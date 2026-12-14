@@ -79,12 +79,17 @@ public sealed partial class OptionalValues : global::System.IEquatable<global::P
 
     global::System.Collections.Generic.IReadOnlyList<uint?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.One => One;
     global::System.Collections.Generic.IReadOnlyList<string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Option<byte>, string?>> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Three => Three;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Option<byte>, global::ProtoPacket.Option<byte>, string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Three => new global::ProtoPacket.DictionaryViewMap<global::ProtoPacket.Option<byte>, string?>(Three);
     global::ProtoPacket.Option<byte?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Four => Four;
     global::ProtoPacket.Option<string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Five => Five;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.Color?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Six => Six;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.IShapeView?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Seven => Seven;
     global::System.Collections.Generic.IReadOnlyList<bool?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Eight => Eight;
+
+    global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesViewMut.AsView()
+    {
+        return this;
+    }
 
     void global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesViewMut.SetFour(global::ProtoPacket.Option<byte?> value)
     {
@@ -589,7 +594,7 @@ public readonly struct OptionalValuesRef : global::ProtoPacket.Test.Structs.Opti
 
     global::System.Collections.Generic.IReadOnlyList<uint?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.One => One;
     global::System.Collections.Generic.IReadOnlyList<string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Option<byte>, string?>> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Three => Three;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Option<byte>, global::ProtoPacket.Option<byte>, string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Three => Three;
     global::ProtoPacket.Option<byte?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Four => Four;
     global::ProtoPacket.Option<string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Five => Five;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.Color?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Six => Six;
@@ -651,7 +656,7 @@ public sealed class OptionalValuesBuf : global::ProtoPacket.Test.Structs.Optiona
 
     global::System.Collections.Generic.IReadOnlyList<uint?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.One => AsRef().One;
     global::System.Collections.Generic.IReadOnlyList<string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Two => AsRef().Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Option<byte>, string?>> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Three => AsRef().Three;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Option<byte>, global::ProtoPacket.Option<byte>, string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Three => AsRef().Three;
     global::ProtoPacket.Option<byte?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Four => AsRef().Four;
     global::ProtoPacket.Option<string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Five => AsRef().Five;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.Color?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Six => AsRef().Six;
@@ -721,6 +726,14 @@ public sealed class OptionalValuesBuf : global::ProtoPacket.Test.Structs.Optiona
     public void Encode(global::System.Buffers.IBufferWriter<byte> target)
     {
         global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView AsView()
+    {
+        return this;
     }
 
     /// <summary>
@@ -916,6 +929,14 @@ public readonly struct OptionalValuesMut : global::ProtoPacket.Test.Structs.Opti
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView AsView()
+    {
+        return AsRef();
+    }
+
+    /// <summary>
     /// Sets the <c>four</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetFour(global::ProtoPacket.Option<byte?> value)
@@ -1073,7 +1094,7 @@ public interface IOptionalValuesView
     /// <summary>
     /// A map of optional keys to optional values.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Option<byte>, string?>> Three { get; }
+    global::ProtoPacket.IMapView<global::ProtoPacket.Option<byte>, global::ProtoPacket.Option<byte>, string?> Three { get; }
 
     /// <summary>
     /// An optional field of an optional fixed-size value.
@@ -1106,6 +1127,11 @@ public interface IOptionalValuesView
 /// </summary>
 public interface IOptionalValuesViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView AsView();
+
     /// <summary>
     /// Sets the <c>four</c> field to the <paramref name="value"/>.
     /// </summary>

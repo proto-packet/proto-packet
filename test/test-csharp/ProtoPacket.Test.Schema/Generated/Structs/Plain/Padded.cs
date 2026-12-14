@@ -32,6 +32,11 @@ public sealed partial class Padded : global::System.IEquatable<global::ProtoPack
     byte global::ProtoPacket.Test.Structs.Plain.IPaddedView.Small => Small;
     uint global::ProtoPacket.Test.Structs.Plain.IPaddedView.Large => Large;
 
+    global::ProtoPacket.Test.Structs.Plain.IPaddedView global::ProtoPacket.Test.Structs.Plain.IPaddedViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Plain.IPaddedViewMut.SetSmall(byte value)
     {
         Small = value;
@@ -473,6 +478,14 @@ public sealed class PaddedBuf : global::ProtoPacket.Test.Structs.Plain.IPaddedVi
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.IPaddedView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>small</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetSmall(byte value)
@@ -524,6 +537,14 @@ public readonly struct PaddedMut : global::ProtoPacket.Test.Structs.Plain.IPadde
     public global::ProtoPacket.Test.Structs.Plain.PaddedRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Plain.PaddedRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.IPaddedView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -617,6 +638,11 @@ public interface IPaddedView
 /// </summary>
 public interface IPaddedViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Plain.IPaddedView AsView();
+
     /// <summary>
     /// Sets the <c>small</c> field to the <paramref name="value"/>.
     /// </summary>

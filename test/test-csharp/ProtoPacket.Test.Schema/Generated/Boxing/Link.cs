@@ -32,6 +32,11 @@ public sealed partial class Link : global::System.IEquatable<global::ProtoPacket
     uint global::ProtoPacket.Test.Boxing.ILinkView.Value => Value;
     global::ProtoPacket.Test.Boxing.IChainView global::ProtoPacket.Test.Boxing.ILinkView.Rest => Rest;
 
+    global::ProtoPacket.Test.Boxing.ILinkView global::ProtoPacket.Test.Boxing.ILinkViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Boxing.ILinkViewMut.SetValue(uint value)
     {
         Value = value;
@@ -472,6 +477,14 @@ public sealed class LinkBuf : global::ProtoPacket.Test.Boxing.ILinkView, global:
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.ILinkView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetValue(uint value)
@@ -523,6 +536,14 @@ public readonly struct LinkMut : global::ProtoPacket.Test.Boxing.ILinkViewMut
     public global::ProtoPacket.Test.Boxing.LinkRef AsRef()
     {
         return new global::ProtoPacket.Test.Boxing.LinkRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.ILinkView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -608,6 +629,11 @@ public interface ILinkView
 /// </summary>
 public interface ILinkViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.ILinkView AsView();
+
     /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>

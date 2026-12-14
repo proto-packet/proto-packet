@@ -287,6 +287,11 @@ func (b *EdgeTagsBuf) Ref() EdgeTagsRef {
 	return EdgeTagsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *EdgeTagsBuf) View() EdgeTagsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *EdgeTagsBuf) Decode() EdgeTags {
 	return b.Ref().Decode()
@@ -336,6 +341,56 @@ func (b *EdgeTagsBuf) SetMax(v protopacket.Option[uint32]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// EdgeTagsView is a shared read-only view of a [EdgeTags], its ref or its buf.
+type EdgeTagsView interface {
+	// Min gets the field `min`, if it is present.
+	Min() protopacket.Option[uint32]
+
+	// Max gets the field `max`, if it is present.
+	Max() protopacket.Option[uint32]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() EdgeTags
+}
+
+// EdgeTagsViewOf gets a shared view of the message.
+func EdgeTagsViewOf(v *EdgeTags) EdgeTagsView {
+	return nativeEdgeTagsView{v: protopacket.OrZero(v)}
+}
+
+// nativeEdgeTagsView views a native [EdgeTags] as a [EdgeTagsView].
+type nativeEdgeTagsView struct {
+	v *EdgeTags
+}
+
+// Min gets the field `min`, if it is present.
+func (n nativeEdgeTagsView) Min() protopacket.Option[uint32] {
+	return n.v.Min
+}
+
+// Max gets the field `max`, if it is present.
+func (n nativeEdgeTagsView) Max() protopacket.Option[uint32] {
+	return n.v.Max
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeEdgeTagsView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeEdgeTagsView) Decode() EdgeTags {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r EdgeTagsRef) View() EdgeTagsView {
+	return r
 }
 
 // A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
@@ -666,6 +721,11 @@ func (b *UnorderedTagsBuf) Ref() UnorderedTagsRef {
 	return UnorderedTagsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *UnorderedTagsBuf) View() UnorderedTagsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *UnorderedTagsBuf) Decode() UnorderedTags {
 	return b.Ref().Decode()
@@ -733,4 +793,62 @@ func (b *UnorderedTagsBuf) SetThree(v protopacket.Option[string]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// UnorderedTagsView is a shared read-only view of a [UnorderedTags], its ref or its buf.
+type UnorderedTagsView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[string]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[string]
+
+	// Three gets the field `three`, if it is present.
+	Three() protopacket.Option[string]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() UnorderedTags
+}
+
+// UnorderedTagsViewOf gets a shared view of the message.
+func UnorderedTagsViewOf(v *UnorderedTags) UnorderedTagsView {
+	return nativeUnorderedTagsView{v: protopacket.OrZero(v)}
+}
+
+// nativeUnorderedTagsView views a native [UnorderedTags] as a [UnorderedTagsView].
+type nativeUnorderedTagsView struct {
+	v *UnorderedTags
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeUnorderedTagsView) One() protopacket.Option[string] {
+	return n.v.One
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeUnorderedTagsView) Two() protopacket.Option[string] {
+	return n.v.Two
+}
+
+// Three gets the field `three`, if it is present.
+func (n nativeUnorderedTagsView) Three() protopacket.Option[string] {
+	return n.v.Three
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeUnorderedTagsView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeUnorderedTagsView) Decode() UnorderedTags {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r UnorderedTagsRef) View() UnorderedTagsView {
+	return r
 }

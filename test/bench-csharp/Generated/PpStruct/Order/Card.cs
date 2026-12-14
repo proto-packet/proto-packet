@@ -29,6 +29,11 @@ public sealed partial class Card : global::System.IEquatable<global::ProtoPacket
     string global::ProtoPacket.Bench.PpStruct.Order_.ICardView.Network => Network;
     ushort global::ProtoPacket.Bench.PpStruct.Order_.ICardView.Last4 => Last4;
 
+    global::ProtoPacket.Bench.PpStruct.Order_.ICardView global::ProtoPacket.Bench.PpStruct.Order_.ICardViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Bench.PpStruct.Order_.ICardViewMut.SetLast4(ushort value)
     {
         Last4 = value;
@@ -469,6 +474,14 @@ public sealed class CardBuf : global::ProtoPacket.Bench.PpStruct.Order_.ICardVie
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Order_.ICardView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>network</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetNetwork(string value)
@@ -520,6 +533,14 @@ public readonly struct CardMut : global::ProtoPacket.Bench.PpStruct.Order_.ICard
     public global::ProtoPacket.Bench.PpStruct.Order_.CardRef AsRef()
     {
         return new global::ProtoPacket.Bench.PpStruct.Order_.CardRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Order_.ICardView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -605,6 +626,11 @@ public interface ICardView
 /// </summary>
 public interface ICardViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Bench.PpStruct.Order_.ICardView AsView();
+
     /// <summary>
     /// Sets the <c>last4</c> field to the <paramref name="value"/>.
     /// </summary>

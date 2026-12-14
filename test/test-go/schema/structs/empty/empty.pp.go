@@ -165,6 +165,11 @@ func (b *EmptyBuf) Ref() EmptyRef {
 	return EmptyRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *EmptyBuf) View() EmptyView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *EmptyBuf) Decode() Empty {
 	return b.Ref().Decode()
@@ -196,8 +201,41 @@ func (m EmptyMut) Ref() EmptyRef {
 	return EmptyRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m EmptyMut) View() EmptyView {
+	return m.Ref().View()
+}
+
+// EmptyView is a shared read-only view of a [Empty], its ref, its buf or its mut.
+type EmptyView interface {
+	// Decode decodes or copies the struct.
+	Decode() Empty
+}
+
+// EmptyViewOf gets a shared view of the struct.
+func EmptyViewOf(v *Empty) EmptyView {
+	return nativeEmptyView{v: protopacket.OrZero(v)}
+}
+
+// nativeEmptyView views a native [Empty] as a [EmptyView].
+type nativeEmptyView struct {
+	v *Empty
+}
+
+// Decode returns a copy of the struct.
+func (n nativeEmptyView) Decode() Empty {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r EmptyRef) View() EmptyView {
+	return r
+}
+
 // EmptyViewMut sets the fixed-size fields of a [Empty], of its buf or of its mut.
 type EmptyViewMut interface {
+	// View gets a shared read-only view.
+	View() EmptyView
 }
 
 // EmptyViewMutOf gets the view mut of the struct, which sets its fields.
@@ -208,4 +246,9 @@ func EmptyViewMutOf(v *Empty) EmptyViewMut {
 // nativeEmpty sets the fields of a [Empty], as a [EmptyViewMut].
 type nativeEmpty struct {
 	v *Empty
+}
+
+// View gets a shared read-only view.
+func (n nativeEmpty) View() EmptyView {
+	return EmptyViewOf(n.v)
 }

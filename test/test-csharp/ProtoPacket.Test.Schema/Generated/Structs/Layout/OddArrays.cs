@@ -41,6 +41,11 @@ public sealed partial class OddArrays : global::System.IEquatable<global::ProtoP
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Empty_.IEmptyView> global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Empties => Empties;
     bool global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Last => Last;
 
+    global::ProtoPacket.Test.Structs.Layout.IOddArraysView global::ProtoPacket.Test.Structs.Layout.IOddArraysViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Layout.IOddArraysViewMut.SetFlags(bool[][] value)
     {
         Flags = value;
@@ -529,6 +534,14 @@ public sealed class OddArraysBuf : global::ProtoPacket.Test.Structs.Layout.IOddA
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.IOddArraysView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>flags</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetFlags(bool[][] value)
@@ -604,6 +617,14 @@ public readonly struct OddArraysMut : global::ProtoPacket.Test.Structs.Layout.IO
     public global::ProtoPacket.Test.Structs.Layout.OddArraysRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Layout.OddArraysRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.IOddArraysView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -735,6 +756,11 @@ public interface IOddArraysView
 /// </summary>
 public interface IOddArraysViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Layout.IOddArraysView AsView();
+
     /// <summary>
     /// Sets the <c>flags</c> field to the <paramref name="value"/>.
     /// </summary>

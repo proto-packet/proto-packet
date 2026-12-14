@@ -25,6 +25,11 @@ public sealed partial class Camel : global::System.IEquatable<global::ProtoPacke
 
     byte global::ProtoPacket.Test.Renames.ICamelView.FooBar => FooBar;
 
+    global::ProtoPacket.Test.Renames.ICamelView global::ProtoPacket.Test.Renames.ICamelViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Renames.ICamelViewMut.SetFooBar(byte value)
     {
         FooBar = value;
@@ -433,6 +438,14 @@ public sealed class CamelBuf : global::ProtoPacket.Test.Renames.ICamelView, glob
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.ICamelView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>fooBar</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetFooBar(byte value)
@@ -476,6 +489,14 @@ public readonly struct CamelMut : global::ProtoPacket.Test.Renames.ICamelViewMut
     public global::ProtoPacket.Test.Renames.CamelRef AsRef()
     {
         return new global::ProtoPacket.Test.Renames.CamelRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.ICamelView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -549,6 +570,11 @@ public interface ICamelView
 /// </summary>
 public interface ICamelViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Renames.ICamelView AsView();
+
     /// <summary>
     /// Sets the <c>fooBar</c> field to the <paramref name="value"/>.
     /// </summary>

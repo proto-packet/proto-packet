@@ -51,7 +51,11 @@ impl CSharpGenerator {
     ) -> Class {
         let mut result: Class = self
             .buf_class(names, true)
-            .with_base_type(names.view_mut_path());
+            .with_base_type(names.view_mut_path())
+            .with_function(
+                self.form_function("AsView", names.view_path(), &[], "Gets the read-only view.")
+                    .with_semi("return this"),
+            );
         let members = fields.iter().zip(layout.fields()).zip(layout.presences());
         for ((field, field_layout), presence) in members {
             let setter: Option<Function> =
@@ -82,7 +86,13 @@ impl CSharpGenerator {
         fields: &[CSharpField],
         layout: &StructLayout,
     ) -> Struct {
-        let mut result: Struct = self.mut_struct(names).with_base_type(names.view_mut_path());
+        let mut result: Struct = self
+            .mut_struct(names)
+            .with_base_type(names.view_mut_path())
+            .with_function(
+                self.form_function("AsView", names.view_path(), &[], "Gets the read-only view.")
+                    .with_semi("return AsRef()"),
+            );
         let members = fields.iter().zip(layout.fields()).zip(layout.presences());
         for ((field, field_layout), presence) in members {
             let setter: Option<Function> =

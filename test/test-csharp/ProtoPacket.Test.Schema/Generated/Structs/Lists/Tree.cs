@@ -32,6 +32,11 @@ public sealed partial class Tree : global::System.IEquatable<global::ProtoPacket
     uint global::ProtoPacket.Test.Structs.Lists.ITreeView.Value => Value;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Lists.ITreeView> global::ProtoPacket.Test.Structs.Lists.ITreeView.Children => Children;
 
+    global::ProtoPacket.Test.Structs.Lists.ITreeView global::ProtoPacket.Test.Structs.Lists.ITreeViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Lists.ITreeViewMut.SetValue(uint value)
     {
         Value = value;
@@ -472,6 +477,14 @@ public sealed class TreeBuf : global::ProtoPacket.Test.Structs.Lists.ITreeView, 
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Lists.ITreeView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetValue(uint value)
@@ -533,6 +546,14 @@ public readonly struct TreeMut : global::ProtoPacket.Test.Structs.Lists.ITreeVie
     public global::ProtoPacket.Test.Structs.Lists.TreeRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Lists.TreeRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Lists.ITreeView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -618,6 +639,11 @@ public interface ITreeView
 /// </summary>
 public interface ITreeViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Lists.ITreeView AsView();
+
     /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>

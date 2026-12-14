@@ -32,6 +32,11 @@ public sealed partial class Letters : global::System.IEquatable<global::ProtoPac
     global::System.Text.Rune global::ProtoPacket.Test.Structs.Plain.ILettersView.First => First;
     global::System.Text.Rune global::ProtoPacket.Test.Structs.Plain.ILettersView.Second => Second;
 
+    global::ProtoPacket.Test.Structs.Plain.ILettersView global::ProtoPacket.Test.Structs.Plain.ILettersViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Plain.ILettersViewMut.SetFirst(global::System.Text.Rune value)
     {
         First = value;
@@ -473,6 +478,14 @@ public sealed class LettersBuf : global::ProtoPacket.Test.Structs.Plain.ILetters
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.ILettersView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>first</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetFirst(global::System.Text.Rune value)
@@ -524,6 +537,14 @@ public readonly struct LettersMut : global::ProtoPacket.Test.Structs.Plain.ILett
     public global::ProtoPacket.Test.Structs.Plain.LettersRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Plain.LettersRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.ILettersView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -617,6 +638,11 @@ public interface ILettersView
 /// </summary>
 public interface ILettersViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Plain.ILettersView AsView();
+
     /// <summary>
     /// Sets the <c>first</c> field to the <paramref name="value"/>.
     /// </summary>

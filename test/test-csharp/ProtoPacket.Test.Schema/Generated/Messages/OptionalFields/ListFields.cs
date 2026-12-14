@@ -46,7 +46,7 @@ public sealed partial class ListFields : global::System.IEquatable<global::Proto
 
     global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.One => One.TryGetValue(out byte[]? v0) ? new global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?>(v0 is { } v1 ? (global::System.ReadOnlyMemory<byte>?)v1 : null) : default;
     global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Two => Two.TryGetValue(out byte[]? v0) ? new global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?>(v0 is { } v1 ? (global::System.ReadOnlyMemory<byte>?)v1 : null) : default;
-    global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Three => Three.TryGetValue(out global::System.Collections.Generic.SortedDictionary<string, byte>? v0) ? new global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?>(v0) : default;
+    global::ProtoPacket.Option<global::ProtoPacket.IMapView<string, string, byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Three => Three.TryGetValue(out global::System.Collections.Generic.SortedDictionary<string, byte>? v0) ? new global::ProtoPacket.Option<global::ProtoPacket.IMapView<string, string, byte>?>(v0 is { } v1 ? (global::ProtoPacket.IMapView<string, string, byte>)new global::ProtoPacket.DictionaryViewMap<string, byte>(v1) : null) : default;
 
     /// <summary>
     /// Encodes the value.
@@ -458,7 +458,7 @@ public readonly struct ListFieldsRef : global::ProtoPacket.Test.Messages.Optiona
 
     global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.One => One;
     global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Two => Two;
-    global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Three => Three.TryGetValue(out global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>? v0) ? new global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?>(v0) : default;
+    global::ProtoPacket.Option<global::ProtoPacket.IMapView<string, string, byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Three => Three.TryGetValue(out global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>? v0) ? new global::ProtoPacket.Option<global::ProtoPacket.IMapView<string, string, byte>?>(v0) : default;
 
     /// <summary>
     /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -515,7 +515,7 @@ public sealed class ListFieldsBuf : global::ProtoPacket.Test.Messages.OptionalFi
 
     global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.One => AsRef().One;
     global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Two => AsRef().Two;
-    global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Three => AsRef().Three.TryGetValue(out global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>? v0) ? new global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?>(v0) : default;
+    global::ProtoPacket.Option<global::ProtoPacket.IMapView<string, string, byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Three => AsRef().Three.TryGetValue(out global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>? v0) ? new global::ProtoPacket.Option<global::ProtoPacket.IMapView<string, string, byte>?>(v0) : default;
 
     /// <summary>
     /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -722,5 +722,5 @@ public interface IListFieldsView
     /// <summary>
     /// An optional map field.
     /// </summary>
-    global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?> Three { get; }
+    global::ProtoPacket.Option<global::ProtoPacket.IMapView<string, string, byte>?> Three { get; }
 }

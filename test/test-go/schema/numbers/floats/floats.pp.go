@@ -226,6 +226,11 @@ func (b *HalvesBuf) Ref() HalvesRef {
 	return HalvesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *HalvesBuf) View() HalvesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *HalvesBuf) Decode() Halves {
 	return b.Ref().Decode()
@@ -281,6 +286,11 @@ func (m HalvesMut) Ref() HalvesRef {
 	return HalvesRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m HalvesMut) View() HalvesView {
+	return m.Ref().View()
+}
+
 // SetA sets the field `a`.
 func (m HalvesMut) SetA(v protopacket.Float16) error {
 	e := protopacket.FieldEncoder(nil)
@@ -305,8 +315,53 @@ func (m HalvesMut) SetB(v protopacket.Float16) error {
 	return nil
 }
 
+// HalvesView is a shared read-only view of a [Halves], its ref, its buf or its mut.
+type HalvesView interface {
+	// A gets the field `a`.
+	A() protopacket.Float16
+
+	// B gets the field `b`.
+	B() protopacket.Float16
+
+	// Decode decodes or copies the struct.
+	Decode() Halves
+}
+
+// HalvesViewOf gets a shared view of the struct.
+func HalvesViewOf(v *Halves) HalvesView {
+	return nativeHalvesView{v: protopacket.OrZero(v)}
+}
+
+// nativeHalvesView views a native [Halves] as a [HalvesView].
+type nativeHalvesView struct {
+	v *Halves
+}
+
+// A gets the field `a`.
+func (n nativeHalvesView) A() protopacket.Float16 {
+	return n.v.A
+}
+
+// B gets the field `b`.
+func (n nativeHalvesView) B() protopacket.Float16 {
+	return n.v.B
+}
+
+// Decode returns a copy of the struct.
+func (n nativeHalvesView) Decode() Halves {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r HalvesRef) View() HalvesView {
+	return r
+}
+
 // HalvesViewMut sets the fixed-size fields of a [Halves], of its buf or of its mut.
 type HalvesViewMut interface {
+	// View gets a shared read-only view.
+	View() HalvesView
+
 	// SetA sets the field `a`.
 	SetA(v protopacket.Float16) error
 
@@ -322,6 +377,11 @@ func HalvesViewMutOf(v *Halves) HalvesViewMut {
 // nativeHalves sets the fields of a [Halves], as a [HalvesViewMut].
 type nativeHalves struct {
 	v *Halves
+}
+
+// View gets a shared read-only view.
+func (n nativeHalves) View() HalvesView {
+	return HalvesViewOf(n.v)
 }
 
 // SetA sets the field `a`.
@@ -556,6 +616,11 @@ func (b *QuadsBuf) Ref() QuadsRef {
 	return QuadsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *QuadsBuf) View() QuadsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *QuadsBuf) Decode() Quads {
 	return b.Ref().Decode()
@@ -611,6 +676,11 @@ func (m QuadsMut) Ref() QuadsRef {
 	return QuadsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m QuadsMut) View() QuadsView {
+	return m.Ref().View()
+}
+
 // SetA sets the field `a`.
 func (m QuadsMut) SetA(v protopacket.Float128) error {
 	e := protopacket.FieldEncoder(nil)
@@ -635,8 +705,53 @@ func (m QuadsMut) SetB(v protopacket.Float128) error {
 	return nil
 }
 
+// QuadsView is a shared read-only view of a [Quads], its ref, its buf or its mut.
+type QuadsView interface {
+	// A gets the field `a`.
+	A() protopacket.Float128
+
+	// B gets the field `b`.
+	B() protopacket.Float128
+
+	// Decode decodes or copies the struct.
+	Decode() Quads
+}
+
+// QuadsViewOf gets a shared view of the struct.
+func QuadsViewOf(v *Quads) QuadsView {
+	return nativeQuadsView{v: protopacket.OrZero(v)}
+}
+
+// nativeQuadsView views a native [Quads] as a [QuadsView].
+type nativeQuadsView struct {
+	v *Quads
+}
+
+// A gets the field `a`.
+func (n nativeQuadsView) A() protopacket.Float128 {
+	return n.v.A
+}
+
+// B gets the field `b`.
+func (n nativeQuadsView) B() protopacket.Float128 {
+	return n.v.B
+}
+
+// Decode returns a copy of the struct.
+func (n nativeQuadsView) Decode() Quads {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r QuadsRef) View() QuadsView {
+	return r
+}
+
 // QuadsViewMut sets the fixed-size fields of a [Quads], of its buf or of its mut.
 type QuadsViewMut interface {
+	// View gets a shared read-only view.
+	View() QuadsView
+
 	// SetA sets the field `a`.
 	SetA(v protopacket.Float128) error
 
@@ -652,6 +767,11 @@ func QuadsViewMutOf(v *Quads) QuadsViewMut {
 // nativeQuads sets the fields of a [Quads], as a [QuadsViewMut].
 type nativeQuads struct {
 	v *Quads
+}
+
+// View gets a shared read-only view.
+func (n nativeQuads) View() QuadsView {
+	return QuadsViewOf(n.v)
 }
 
 // SetA sets the field `a`.
@@ -1489,6 +1609,11 @@ func (b *FloatFieldsBuf) Ref() FloatFieldsRef {
 	return FloatFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FloatFieldsBuf) View() FloatFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *FloatFieldsBuf) Decode() FloatFields {
 	return b.Ref().Decode()
@@ -1864,6 +1989,11 @@ func (m FloatFieldsMut) Ref() FloatFieldsRef {
 	return FloatFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m FloatFieldsMut) View() FloatFieldsView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m FloatFieldsMut) SetOne(v protopacket.Float16) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1947,8 +2077,185 @@ func (m FloatFieldsMut) SetSixAt(i int, v protopacket.Float128) error {
 	return protopacket.SetArrayElement(m, 36, 2, 16, i, value)
 }
 
+// FloatFieldsView is a shared read-only view of a [FloatFields], its ref, its buf or its mut.
+type FloatFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.Float16
+
+	// Two gets the field `two`.
+	Two() protopacket.Float128
+
+	// Three gets the field `three`.
+	Three() protopacket.Option[protopacket.Float16]
+
+	// Four gets the field `four`.
+	Four() protopacket.Option[protopacket.Float128]
+
+	// Five gets the field `five`.
+	Five() protopacket.ListView[protopacket.Float16]
+
+	// Six gets the field `six`.
+	Six() protopacket.ListView[protopacket.Float128]
+
+	// Seven gets the field `seven`.
+	Seven() protopacket.SetView[protopacket.Float16]
+
+	// Eight gets the field `eight`.
+	Eight() protopacket.MapView[protopacket.Float128, protopacket.Float16]
+
+	// Nine gets the field `nine`.
+	Nine() protopacket.ListView[HalvesView]
+
+	// Ten gets the field `ten`.
+	Ten() protopacket.ListView[QuadsView]
+
+	// Decode decodes or copies the struct.
+	Decode() FloatFields
+}
+
+// FloatFieldsViewOf gets a shared view of the struct.
+func FloatFieldsViewOf(v *FloatFields) FloatFieldsView {
+	return nativeFloatFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeFloatFieldsView views a native [FloatFields] as a [FloatFieldsView].
+type nativeFloatFieldsView struct {
+	v *FloatFields
+}
+
+// One gets the field `one`.
+func (n nativeFloatFieldsView) One() protopacket.Float16 {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeFloatFieldsView) Two() protopacket.Float128 {
+	return n.v.Two
+}
+
+// Three gets the field `three`.
+func (n nativeFloatFieldsView) Three() protopacket.Option[protopacket.Float16] {
+	return n.v.Three
+}
+
+// Four gets the field `four`.
+func (n nativeFloatFieldsView) Four() protopacket.Option[protopacket.Float128] {
+	return n.v.Four
+}
+
+// Five gets the field `five`.
+func (n nativeFloatFieldsView) Five() protopacket.ListView[protopacket.Float16] {
+	return protopacket.SliceListView(n.v.Five)
+}
+
+// Six gets the field `six`.
+func (n nativeFloatFieldsView) Six() protopacket.ListView[protopacket.Float128] {
+	return protopacket.SliceListView(n.v.Six[:])
+}
+
+// Seven gets the field `seven`.
+func (n nativeFloatFieldsView) Seven() protopacket.SetView[protopacket.Float16] {
+	return protopacket.SliceSetView(n.v.Seven, protopacket.Float16.Compare)
+}
+
+// Eight gets the field `eight`.
+func (n nativeFloatFieldsView) Eight() protopacket.MapView[protopacket.Float128, protopacket.Float16] {
+	return protopacket.GoMapView(n.v.Eight)
+}
+
+// Nine gets the field `nine`.
+func (n nativeFloatFieldsView) Nine() protopacket.ListView[HalvesView] {
+	return protopacket.MappedSliceView(n.v.Nine, func(v1 Halves) HalvesView {
+		return HalvesViewOf(&v1)
+	})
+}
+
+// Ten gets the field `ten`.
+func (n nativeFloatFieldsView) Ten() protopacket.ListView[QuadsView] {
+	return protopacket.MappedSliceView(n.v.Ten, func(v1 Quads) QuadsView {
+		return QuadsViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeFloatFieldsView) Decode() FloatFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r FloatFieldsRef) View() FloatFieldsView {
+	return refFloatFieldsView{r: r}
+}
+
+// refFloatFieldsView adapts [FloatFieldsRef] to [FloatFieldsView].
+type refFloatFieldsView struct {
+	r FloatFieldsRef
+}
+
+// One gets the field `one`.
+func (r refFloatFieldsView) One() protopacket.Float16 {
+	return r.r.One()
+}
+
+// Two gets the field `two`.
+func (r refFloatFieldsView) Two() protopacket.Float128 {
+	return r.r.Two()
+}
+
+// Three gets the field `three`.
+func (r refFloatFieldsView) Three() protopacket.Option[protopacket.Float16] {
+	return r.r.Three()
+}
+
+// Four gets the field `four`.
+func (r refFloatFieldsView) Four() protopacket.Option[protopacket.Float128] {
+	return r.r.Four()
+}
+
+// Five gets the field `five`.
+func (r refFloatFieldsView) Five() protopacket.ListView[protopacket.Float16] {
+	return r.r.Five()
+}
+
+// Six gets the field `six`.
+func (r refFloatFieldsView) Six() protopacket.ListView[protopacket.Float128] {
+	return r.r.Six()
+}
+
+// Seven gets the field `seven`.
+func (r refFloatFieldsView) Seven() protopacket.SetView[protopacket.Float16] {
+	return r.r.Seven()
+}
+
+// Eight gets the field `eight`.
+func (r refFloatFieldsView) Eight() protopacket.MapView[protopacket.Float128, protopacket.Float16] {
+	return r.r.Eight()
+}
+
+// Nine gets the field `nine`.
+func (r refFloatFieldsView) Nine() protopacket.ListView[HalvesView] {
+	return protopacket.MappedListView(r.r.Nine(), func(v1 HalvesRef) HalvesView {
+		return v1.View()
+	})
+}
+
+// Ten gets the field `ten`.
+func (r refFloatFieldsView) Ten() protopacket.ListView[QuadsView] {
+	return protopacket.MappedListView(r.r.Ten(), func(v1 QuadsRef) QuadsView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refFloatFieldsView) Decode() FloatFields {
+	return r.r.Decode()
+}
+
 // FloatFieldsViewMut sets the fixed-size fields of a [FloatFields], of its buf or of its mut.
 type FloatFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() FloatFieldsView
+
 	// SetOne sets the field `one`.
 	SetOne(v protopacket.Float16) error
 
@@ -1976,6 +2283,11 @@ func FloatFieldsViewMutOf(v *FloatFields) FloatFieldsViewMut {
 // nativeFloatFields sets the fields of a [FloatFields], as a [FloatFieldsViewMut].
 type nativeFloatFields struct {
 	v *FloatFields
+}
+
+// View gets a shared read-only view.
+func (n nativeFloatFields) View() FloatFieldsView {
+	return FloatFieldsViewOf(n.v)
 }
 
 // SetOne sets the field `one`.
@@ -2520,6 +2832,11 @@ func (b *FloatMessageBuf) Ref() FloatMessageRef {
 	return FloatMessageRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FloatMessageBuf) View() FloatMessageView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *FloatMessageBuf) Decode() FloatMessage {
 	return b.Ref().Decode()
@@ -2610,6 +2927,98 @@ func (b *FloatMessageBuf) SetThreeAt(i int, v protopacket.Float128) error {
 	}
 	b.b = set
 	return nil
+}
+
+// FloatMessageView is a shared read-only view of a [FloatMessage], its ref or its buf.
+type FloatMessageView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[protopacket.Float16]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[protopacket.Float128]
+
+	// Three gets the field `three`, if it is present.
+	Three() protopacket.Option[protopacket.ListView[protopacket.Float128]]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() FloatMessage
+}
+
+// FloatMessageViewOf gets a shared view of the message.
+func FloatMessageViewOf(v *FloatMessage) FloatMessageView {
+	return nativeFloatMessageView{v: protopacket.OrZero(v)}
+}
+
+// nativeFloatMessageView views a native [FloatMessage] as a [FloatMessageView].
+type nativeFloatMessageView struct {
+	v *FloatMessage
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeFloatMessageView) One() protopacket.Option[protopacket.Float16] {
+	return n.v.One
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeFloatMessageView) Two() protopacket.Option[protopacket.Float128] {
+	return n.v.Two
+}
+
+// Three gets the field `three`, if it is present.
+func (n nativeFloatMessageView) Three() protopacket.Option[protopacket.ListView[protopacket.Float128]] {
+	return protopacket.MapOption(n.v.Three, func(v0 []protopacket.Float128) protopacket.ListView[protopacket.Float128] {
+		return protopacket.SliceListView(v0)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeFloatMessageView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeFloatMessageView) Decode() FloatMessage {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r FloatMessageRef) View() FloatMessageView {
+	return refFloatMessageView{r: r}
+}
+
+// refFloatMessageView adapts [FloatMessageRef] to [FloatMessageView].
+type refFloatMessageView struct {
+	r FloatMessageRef
+}
+
+// One gets the field `one`, if it is present.
+func (r refFloatMessageView) One() protopacket.Option[protopacket.Float16] {
+	return r.r.One()
+}
+
+// Two gets the field `two`, if it is present.
+func (r refFloatMessageView) Two() protopacket.Option[protopacket.Float128] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`, if it is present.
+func (r refFloatMessageView) Three() protopacket.Option[protopacket.ListView[protopacket.Float128]] {
+	return protopacket.MapOption(r.r.Three(), func(v0 protopacket.ListRef[protopacket.Float128]) protopacket.ListView[protopacket.Float128] {
+		return v0
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refFloatMessageView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refFloatMessageView) Decode() FloatMessage {
+	return r.r.Decode()
 }
 
 // FloatMessageBuilder has the fields of a [FloatMessage], to encode the message without making one.
@@ -3022,6 +3431,11 @@ func (b *FloatCaseBuf) Ref() FloatCaseRef {
 	return FloatCaseRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FloatCaseBuf) View() FloatCaseView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *FloatCaseBuf) Decode() FloatCase {
 	return b.Ref().Decode()
@@ -3055,4 +3469,69 @@ func (b *FloatCaseBuf) SetQuad(v protopacket.Float128) error {
 	}
 	b.b = set
 	return nil
+}
+
+// FloatCaseView is a shared read-only view of a [FloatCase], its ref or its buf.
+type FloatCaseView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Half gets the value of the case `Half`, if it is the case.
+	Half() (protopacket.Float16, bool)
+
+	// Quad gets the value of the case `Quad`, if it is the case.
+	Quad() (protopacket.Float128, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() FloatCase
+}
+
+// FloatCaseViewOf gets a shared view of the variant.
+func FloatCaseViewOf(v FloatCase) FloatCaseView {
+	return nativeFloatCaseView{v: v}
+}
+
+// nativeFloatCaseView views a native [FloatCase] as a [FloatCaseView].
+type nativeFloatCaseView struct {
+	v FloatCase
+}
+
+// Tag gets the tag number of the case.
+func (n nativeFloatCaseView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *FloatCaseHalf:
+		return 1
+	case *FloatCaseQuad:
+		return 2
+	case *FloatCaseUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Half gets the value of the case `Half`, if it is the case.
+func (n nativeFloatCaseView) Half() (value protopacket.Float16, ok bool) {
+	if c, ok := n.v.(*FloatCaseHalf); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Quad gets the value of the case `Quad`, if it is the case.
+func (n nativeFloatCaseView) Quad() (value protopacket.Float128, ok bool) {
+	if c, ok := n.v.(*FloatCaseQuad); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeFloatCaseView) Decode() FloatCase {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r FloatCaseRef) View() FloatCaseView {
+	return r
 }

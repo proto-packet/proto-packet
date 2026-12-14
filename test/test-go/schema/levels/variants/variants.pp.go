@@ -569,6 +569,11 @@ func (b *FruitBuf) Ref() FruitRef {
 	return FruitRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FruitBuf) View() FruitView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *FruitBuf) Decode() Fruit {
 	return b.Ref().Decode()
@@ -632,6 +637,166 @@ func (b *FruitBuf) SetInner(v Fruit) error {
 	}
 	b.b = set
 	return nil
+}
+
+// FruitView is a shared read-only view of a [Fruit], its ref or its buf.
+type FruitView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Seed gets the value of the case `Seed`, if it is the case.
+	Seed() (uint32, bool)
+
+	// Leaf gets the value of the case `Leaf`, if it is the case.
+	Leaf() (structs.LeafView, bool)
+
+	// Bud gets the value of the case `Bud`, if it is the case.
+	Bud() (structs.BudView, bool)
+
+	// Buds gets the value of the case `Buds`, if it is the case.
+	Buds() (protopacket.ListView[structs.BudView], bool)
+
+	// Inner gets the value of the case `Inner`, if it is the case.
+	Inner() (FruitView, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() Fruit
+}
+
+// FruitViewOf gets a shared view of the variant.
+func FruitViewOf(v Fruit) FruitView {
+	return nativeFruitView{v: v}
+}
+
+// nativeFruitView views a native [Fruit] as a [FruitView].
+type nativeFruitView struct {
+	v Fruit
+}
+
+// Tag gets the tag number of the case.
+func (n nativeFruitView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *FruitSeed:
+		return 1
+	case *FruitLeaf:
+		return 2
+	case *FruitBud:
+		return 3
+	case *FruitBuds:
+		return 4
+	case *FruitInner:
+		return 5
+	case *FruitUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Seed gets the value of the case `Seed`, if it is the case.
+func (n nativeFruitView) Seed() (value uint32, ok bool) {
+	if c, ok := n.v.(*FruitSeed); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Leaf gets the value of the case `Leaf`, if it is the case.
+func (n nativeFruitView) Leaf() (value structs.LeafView, ok bool) {
+	if c, ok := n.v.(*FruitLeaf); ok {
+		return structs.LeafViewOf(&c.Value), true
+	}
+	return value, false
+}
+
+// Bud gets the value of the case `Bud`, if it is the case.
+func (n nativeFruitView) Bud() (value structs.BudView, ok bool) {
+	if c, ok := n.v.(*FruitBud); ok {
+		return structs.BudViewOf(&c.Value), true
+	}
+	return value, false
+}
+
+// Buds gets the value of the case `Buds`, if it is the case.
+func (n nativeFruitView) Buds() (value protopacket.ListView[structs.BudView], ok bool) {
+	if c, ok := n.v.(*FruitBuds); ok {
+		return protopacket.MappedSliceView(c.Value, func(v1 structs.Bud) structs.BudView {
+			return structs.BudViewOf(&v1)
+		}), true
+	}
+	return value, false
+}
+
+// Inner gets the value of the case `Inner`, if it is the case.
+func (n nativeFruitView) Inner() (value FruitView, ok bool) {
+	if c, ok := n.v.(*FruitInner); ok {
+		return FruitViewOf(c.Value), true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeFruitView) Decode() Fruit {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r FruitRef) View() FruitView {
+	return refFruitView{r: r}
+}
+
+// refFruitView adapts [FruitRef] to [FruitView].
+type refFruitView struct {
+	r FruitRef
+}
+
+// Tag gets the tag number of the case.
+func (r refFruitView) Tag() uint16 {
+	return r.r.Tag()
+}
+
+// Seed gets the value of the case `Seed`, if it is the case.
+func (r refFruitView) Seed() (value uint32, ok bool) {
+	return r.r.Seed()
+}
+
+// Leaf gets the value of the case `Leaf`, if it is the case.
+func (r refFruitView) Leaf() (value structs.LeafView, ok bool) {
+	if v, ok := r.r.Leaf(); ok {
+		return v.View(), true
+	}
+	return value, false
+}
+
+// Bud gets the value of the case `Bud`, if it is the case.
+func (r refFruitView) Bud() (value structs.BudView, ok bool) {
+	if v, ok := r.r.Bud(); ok {
+		return v.View(), true
+	}
+	return value, false
+}
+
+// Buds gets the value of the case `Buds`, if it is the case.
+func (r refFruitView) Buds() (value protopacket.ListView[structs.BudView], ok bool) {
+	if v, ok := r.r.Buds(); ok {
+		return protopacket.MappedListView(v, func(v1 structs.BudRef) structs.BudView {
+			return v1.View()
+		}), true
+	}
+	return value, false
+}
+
+// Inner gets the value of the case `Inner`, if it is the case.
+func (r refFruitView) Inner() (value FruitView, ok bool) {
+	if v, ok := r.r.Inner(); ok {
+		return v.View(), true
+	}
+	return value, false
+}
+
+// Decode decodes the variant.
+func (r refFruitView) Decode() Fruit {
+	return r.r.Decode()
 }
 
 // FruitBuilder is a case of a [Fruit] or its builder, to encode the variant without making one.

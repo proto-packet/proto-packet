@@ -13,6 +13,11 @@ namespace ProtoPacket.Test.Structs.Empty_;
 /// </summary>
 public sealed partial class Empty : global::System.IEquatable<global::ProtoPacket.Test.Structs.Empty_.Empty>, global::System.IComparable<global::ProtoPacket.Test.Structs.Empty_.Empty>, global::ProtoPacket.Test.Structs.Empty_.IEmptyView, global::ProtoPacket.Test.Structs.Empty_.IEmptyViewMut
 {
+    global::ProtoPacket.Test.Structs.Empty_.IEmptyView global::ProtoPacket.Test.Structs.Empty_.IEmptyViewMut.AsView()
+    {
+        return this;
+    }
+
     /// <summary>
     /// Encodes the value.
     /// </summary>
@@ -382,6 +387,14 @@ public sealed class EmptyBuf : global::ProtoPacket.Test.Structs.Empty_.IEmptyVie
     {
         global::ProtoPacket.Packet.Copy(_bytes, target);
     }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Empty_.IEmptyView AsView()
+    {
+        return this;
+    }
 }
 
 /// <summary>
@@ -419,6 +432,14 @@ public readonly struct EmptyMut : global::ProtoPacket.Test.Structs.Empty_.IEmpty
     public global::ProtoPacket.Test.Structs.Empty_.EmptyRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Empty_.EmptyRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Empty_.IEmptyView AsView()
+    {
+        return AsRef();
     }
 }
 
@@ -471,4 +492,8 @@ public interface IEmptyView
 /// </summary>
 public interface IEmptyViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Empty_.IEmptyView AsView();
 }

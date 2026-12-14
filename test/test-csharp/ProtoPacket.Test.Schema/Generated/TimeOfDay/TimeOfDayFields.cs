@@ -59,6 +59,11 @@ public sealed partial class TimeOfDayFields : global::System.IEquatable<global::
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.TimeOfDay> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Four => Four;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.TimeOfDay.IHoursView> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Five => Five;
 
+    global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsViewMut.SetOne(global::ProtoPacket.TimeOfDay value)
     {
         One = value;
@@ -610,6 +615,14 @@ public sealed class TimeOfDayFieldsBuf : global::ProtoPacket.Test.TimeOfDay.ITim
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(global::ProtoPacket.TimeOfDay value)
@@ -722,6 +735,14 @@ public readonly struct TimeOfDayFieldsMut : global::ProtoPacket.Test.TimeOfDay.I
     public global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -882,6 +903,11 @@ public interface ITimeOfDayFieldsView
 /// </summary>
 public interface ITimeOfDayFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

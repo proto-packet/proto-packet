@@ -60,14 +60,35 @@ impl CSharpContext {
                 self.key_view_of(source, base, local.as_str(), depth + 1)
             ),
             TypeTag::Map { key, value: item } => {
-                let pair: String = self.view_pair_type_of(key, item);
-                format!(
-                    "new global::ProtoPacket.ViewCollection<{}, {pair}>({value}, static {local} \
-                     => new {pair}({}, {}))",
-                    self.source_pair_type_of(source, key, item),
-                    self.key_view_of(source, key, format!("{local}.Key").as_str(), depth + 1),
-                    self.view_of(source, item, format!("{local}.Value").as_str(), depth + 1)
-                )
+                let key_native: String = self.key_type_of(key);
+                let key_view: String = self.view_key_type_of(key);
+                let item_view: String = self.view_type_of(item);
+                let key_var: String = format!("k{depth}");
+                let val_var: String = format!("v{depth}");
+                if source == ViewSource::Native {
+                    let is_same: bool = self.key_conversion(source, key) == ViewConversion::Same
+                        && self.view_conversion(source, item) == ViewConversion::Same;
+                    if is_same {
+                        format!(
+                            "new global::ProtoPacket.DictionaryViewMap<{key_native}, {item_view}>({value})"
+                        )
+                    } else {
+                        format!(
+                            "new global::ProtoPacket.DictionaryViewMap<{key_native}, {}, {key_view}, {item_view}>({value}, static {key_var} => {}, static {val_var} => {})",
+                            self.type_of(item),
+                            self.key_view_of(source, key, key_var.as_str(), depth + 1),
+                            self.view_of(source, item, val_var.as_str(), depth + 1)
+                        )
+                    }
+                } else {
+                    format!(
+                        "new global::ProtoPacket.ViewMap<{key_native}, {}, {}, {key_view}, {item_view}>({value}, static {key_var} => {}, static {val_var} => {})",
+                        self.ref_key_type_of(key),
+                        self.ref_type_of(item),
+                        self.key_view_of(source, key, key_var.as_str(), depth + 1),
+                        self.view_of(source, item, val_var.as_str(), depth + 1)
+                    )
+                }
             }
             TypeTag::Option { base } => self.option_view_of(source, base, value, depth),
             _ => value.to_string(),
@@ -173,7 +194,13 @@ impl CSharpContext {
             TypeTag::Map { key, value } => {
                 let is_same: bool = self.key_conversion(source, key) == ViewConversion::Same
                     && self.view_conversion(source, value) == ViewConversion::Same;
-                collection(is_same, false)
+                if is_native {
+                    ViewConversion::Mapped
+                } else if is_same {
+                    ViewConversion::Implicit
+                } else {
+                    ViewConversion::Mapped
+                }
             }
             TypeTag::Option { base } if matches!(**base, TypeTag::Option { .. }) => {
                 match self.view_conversion(source, base) {
@@ -219,14 +246,5 @@ impl CSharpContext {
             ViewSource::Native => self.key_type_of(type_tag),
             ViewSource::Ref => self.ref_key_type_of(type_tag),
         }
-    }
-
-    /// Gets the C# type of the entries of a map of the `key` & `value` types in the `source`.
-    fn source_pair_type_of(&self, source: ViewSource, key: &TypeTag, value: &TypeTag) -> String {
-        format!(
-            "global::System.Collections.Generic.KeyValuePair<{}, {}>",
-            self.source_key_type_of(source, key),
-            self.source_type_of(source, value)
-        )
     }
 }

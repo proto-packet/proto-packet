@@ -104,6 +104,11 @@ public sealed partial class IntegerFields : global::System.IEquatable<global::Pr
     long global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsView.Nine => Nine;
     global::System.Int128 global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsView.Ten => Ten;
 
+    global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsView global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut.SetOne(byte value)
     {
         One = value;
@@ -809,6 +814,14 @@ public sealed class IntegerFieldsBuf : global::ProtoPacket.Test.Structs.Fields.I
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(byte value)
@@ -924,6 +937,14 @@ public readonly struct IntegerFieldsMut : global::ProtoPacket.Test.Structs.Field
     public global::ProtoPacket.Test.Structs.Fields.IntegerFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Fields.IntegerFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -1177,6 +1198,11 @@ public interface IIntegerFieldsView
 /// </summary>
 public interface IIntegerFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

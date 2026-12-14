@@ -46,7 +46,7 @@ public sealed partial class ListFields : global::System.IEquatable<global::Proto
 
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Messages.Fields.IListFieldsView.One => One is { } v0 ? (global::System.ReadOnlyMemory<byte>?)v0 : null;
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Messages.Fields.IListFieldsView.Two => Two is { } v0 ? (global::System.ReadOnlyMemory<byte>?)v0 : null;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>? global::ProtoPacket.Test.Messages.Fields.IListFieldsView.Three => Three;
+    global::ProtoPacket.IMapView<string, string, byte>? global::ProtoPacket.Test.Messages.Fields.IListFieldsView.Three => Three is { } v0 ? (global::ProtoPacket.IMapView<string, string, byte>)new global::ProtoPacket.DictionaryViewMap<string, byte>(v0) : null;
 
     /// <summary>
     /// Encodes the value.
@@ -458,7 +458,7 @@ public readonly struct ListFieldsRef : global::ProtoPacket.Test.Messages.Fields.
 
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Messages.Fields.IListFieldsView.One => One;
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Messages.Fields.IListFieldsView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>? global::ProtoPacket.Test.Messages.Fields.IListFieldsView.Three => Three;
+    global::ProtoPacket.IMapView<string, string, byte>? global::ProtoPacket.Test.Messages.Fields.IListFieldsView.Three => Three;
 
     /// <summary>
     /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -515,7 +515,7 @@ public sealed class ListFieldsBuf : global::ProtoPacket.Test.Messages.Fields.ILi
 
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Messages.Fields.IListFieldsView.One => AsRef().One;
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Messages.Fields.IListFieldsView.Two => AsRef().Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>? global::ProtoPacket.Test.Messages.Fields.IListFieldsView.Three => AsRef().Three;
+    global::ProtoPacket.IMapView<string, string, byte>? global::ProtoPacket.Test.Messages.Fields.IListFieldsView.Three => AsRef().Three;
 
     /// <summary>
     /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -766,5 +766,5 @@ public interface IListFieldsView
     /// <summary>
     /// A map field.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>? Three { get; }
+    global::ProtoPacket.IMapView<string, string, byte>? Three { get; }
 }

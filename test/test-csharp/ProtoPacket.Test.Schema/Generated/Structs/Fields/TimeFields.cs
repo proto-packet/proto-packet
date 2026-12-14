@@ -59,6 +59,11 @@ public sealed partial class TimeFields : global::System.IEquatable<global::Proto
     global::ProtoPacket.Date global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Four => Four;
     global::ProtoPacket.Duration global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Five => Five;
 
+    global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView global::ProtoPacket.Test.Structs.Fields.ITimeFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Fields.ITimeFieldsViewMut.SetOne(global::ProtoPacket.Nanotime value)
     {
         One = value;
@@ -599,6 +604,14 @@ public sealed class TimeFieldsBuf : global::ProtoPacket.Test.Structs.Fields.ITim
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(global::ProtoPacket.Nanotime value)
@@ -674,6 +687,14 @@ public readonly struct TimeFieldsMut : global::ProtoPacket.Test.Structs.Fields.I
     public global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -827,6 +848,11 @@ public interface ITimeFieldsView
 /// </summary>
 public interface ITimeFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

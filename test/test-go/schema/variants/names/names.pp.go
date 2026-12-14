@@ -162,30 +162,30 @@ func (v *FunctionNamesVariant) EncodeJSON(w *protopacket.JSONWriter) {
 
 // A case named like the view of a type.
 //
-// FunctionNamesView is the case `View` of [FunctionNames].
-type FunctionNamesView struct {
+// FunctionNamesView_ is the case `View` of [FunctionNames].
+type FunctionNamesView_ struct {
 	Value uint8
 }
 
-func (*FunctionNamesView) isFunctionNames() {}
+func (*FunctionNamesView_) isFunctionNames() {}
 
 // MarshalBinary encodes the variant.
-func (v *FunctionNamesView) MarshalBinary() ([]byte, error) {
+func (v *FunctionNamesView_) MarshalBinary() ([]byte, error) {
 	return protopacket.Marshal(v)
 }
 
 // AppendBinary appends the encoding of the variant to the bytes.
-func (v *FunctionNamesView) AppendBinary(b []byte) ([]byte, error) {
+func (v *FunctionNamesView_) AppendBinary(b []byte) ([]byte, error) {
 	return protopacket.AppendBinary(b, v)
 }
 
 // MarshalJSON writes the variant as JSON.
-func (v *FunctionNamesView) MarshalJSON() ([]byte, error) {
+func (v *FunctionNamesView_) MarshalJSON() ([]byte, error) {
 	return protopacket.MarshalJSON(v)
 }
 
 // EncodePacket writes the case.
-func (v *FunctionNamesView) EncodePacket(e *protopacket.Encoder) {
+func (v *FunctionNamesView_) EncodePacket(e *protopacket.Encoder) {
 	if start, ok := e.Case(4); ok {
 		e.Uint8(v.Value)
 		e.EndCase(start)
@@ -193,7 +193,7 @@ func (v *FunctionNamesView) EncodePacket(e *protopacket.Encoder) {
 }
 
 // EncodeJSON writes the case as JSON.
-func (v *FunctionNamesView) EncodeJSON(w *protopacket.JSONWriter) {
+func (v *FunctionNamesView_) EncodeJSON(w *protopacket.JSONWriter) {
 	if !w.Enter() {
 		return
 	}
@@ -286,7 +286,7 @@ func decodeFunctionNamesCase(tag uint16, b []byte, levels int, dst *FunctionName
 		c.Value = b[0]
 		*dst = c
 	case 4:
-		c := &FunctionNamesView{}
+		c := &FunctionNamesView_{}
 		if err := protopacket.CheckLen(b, 1); err != nil {
 			return err
 		}
@@ -325,7 +325,7 @@ func DecodeFunctionNamesJSON(r *protopacket.JSONReader, dst *FunctionNames) {
 		}
 	case "View":
 		if r.CaseValue(value) {
-			c := &FunctionNamesView{}
+			c := &FunctionNamesView_{}
 			c.Value = uint8(r.Uint(8))
 			*dst = c
 		}
@@ -416,8 +416,8 @@ func (r FunctionNamesRef) Variant() (value uint8, ok bool) {
 	return protopacket.ReadUint8(r[2:]), true
 }
 
-// View gets the value of the case `View`, if it is the case.
-func (r FunctionNamesRef) View() (value uint8, ok bool) {
+// View_ gets the value of the case `View`, if it is the case.
+func (r FunctionNamesRef) View_() (value uint8, ok bool) {
 	if r.Tag() != 4 {
 		return value, false
 	}
@@ -474,6 +474,11 @@ func (b *FunctionNamesBuf) Ref() FunctionNamesRef {
 	return FunctionNamesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FunctionNamesBuf) View() FunctionNamesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *FunctionNamesBuf) Decode() FunctionNames {
 	return b.Ref().Decode()
@@ -519,14 +524,105 @@ func (b *FunctionNamesBuf) SetVariant(v uint8) error {
 	return nil
 }
 
-// SetView sets the case `View`.
-func (b *FunctionNamesBuf) SetView(v uint8) error {
-	set, err := protopacket.MarshalVariant(&FunctionNamesView{Value: v})
+// SetView_ sets the case `View`.
+func (b *FunctionNamesBuf) SetView_(v uint8) error {
+	set, err := protopacket.MarshalVariant(&FunctionNamesView_{Value: v})
 	if err != nil {
 		return err
 	}
 	b.b = set
 	return nil
+}
+
+// FunctionNamesView is a shared read-only view of a [FunctionNames], its ref or its buf.
+type FunctionNamesView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Bytes gets the value of the case `Bytes`, if it is the case.
+	Bytes() (uint8, bool)
+
+	// Ref_ gets the value of the case `Ref`, if it is the case.
+	Ref_() (uint8, bool)
+
+	// Variant gets the value of the case `Variant`, if it is the case.
+	Variant() (uint8, bool)
+
+	// View_ gets the value of the case `View`, if it is the case.
+	View_() (uint8, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() FunctionNames
+}
+
+// FunctionNamesViewOf gets a shared view of the variant.
+func FunctionNamesViewOf(v FunctionNames) FunctionNamesView {
+	return nativeFunctionNamesView{v: v}
+}
+
+// nativeFunctionNamesView views a native [FunctionNames] as a [FunctionNamesView].
+type nativeFunctionNamesView struct {
+	v FunctionNames
+}
+
+// Tag gets the tag number of the case.
+func (n nativeFunctionNamesView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *FunctionNamesBytes:
+		return 1
+	case *FunctionNamesRef_:
+		return 2
+	case *FunctionNamesVariant:
+		return 3
+	case *FunctionNamesView_:
+		return 4
+	case *FunctionNamesUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Bytes gets the value of the case `Bytes`, if it is the case.
+func (n nativeFunctionNamesView) Bytes() (value uint8, ok bool) {
+	if c, ok := n.v.(*FunctionNamesBytes); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Ref_ gets the value of the case `Ref`, if it is the case.
+func (n nativeFunctionNamesView) Ref_() (value uint8, ok bool) {
+	if c, ok := n.v.(*FunctionNamesRef_); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Variant gets the value of the case `Variant`, if it is the case.
+func (n nativeFunctionNamesView) Variant() (value uint8, ok bool) {
+	if c, ok := n.v.(*FunctionNamesVariant); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// View_ gets the value of the case `View`, if it is the case.
+func (n nativeFunctionNamesView) View_() (value uint8, ok bool) {
+	if c, ok := n.v.(*FunctionNamesView_); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeFunctionNamesView) Decode() FunctionNames {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r FunctionNamesRef) View() FunctionNamesView {
+	return r
 }
 
 // A variant with cases without values named like the forms of a type.
@@ -583,35 +679,35 @@ func (v *EmptyFormNamesRef_) EncodeJSON(w *protopacket.JSONWriter) {
 
 // A case named like the view of a type.
 //
-// EmptyFormNamesView is the case `View` of [EmptyFormNames].
-type EmptyFormNamesView struct{}
+// EmptyFormNamesView_ is the case `View` of [EmptyFormNames].
+type EmptyFormNamesView_ struct{}
 
-func (*EmptyFormNamesView) isEmptyFormNames() {}
+func (*EmptyFormNamesView_) isEmptyFormNames() {}
 
 // MarshalBinary encodes the variant.
-func (v *EmptyFormNamesView) MarshalBinary() ([]byte, error) {
+func (v *EmptyFormNamesView_) MarshalBinary() ([]byte, error) {
 	return protopacket.Marshal(v)
 }
 
 // AppendBinary appends the encoding of the variant to the bytes.
-func (v *EmptyFormNamesView) AppendBinary(b []byte) ([]byte, error) {
+func (v *EmptyFormNamesView_) AppendBinary(b []byte) ([]byte, error) {
 	return protopacket.AppendBinary(b, v)
 }
 
 // MarshalJSON writes the variant as JSON.
-func (v *EmptyFormNamesView) MarshalJSON() ([]byte, error) {
+func (v *EmptyFormNamesView_) MarshalJSON() ([]byte, error) {
 	return protopacket.MarshalJSON(v)
 }
 
 // EncodePacket writes the case.
-func (v *EmptyFormNamesView) EncodePacket(e *protopacket.Encoder) {
+func (v *EmptyFormNamesView_) EncodePacket(e *protopacket.Encoder) {
 	if start, ok := e.Case(2); ok {
 		e.EndCase(start)
 	}
 }
 
 // EncodeJSON writes the case as JSON.
-func (v *EmptyFormNamesView) EncodeJSON(w *protopacket.JSONWriter) {
+func (v *EmptyFormNamesView_) EncodeJSON(w *protopacket.JSONWriter) {
 	if !w.Enter() {
 		return
 	}
@@ -688,7 +784,7 @@ func decodeEmptyFormNamesCase(tag uint16, b []byte, levels int, dst *EmptyFormNa
 		if err := protopacket.CheckLen(b, 0); err != nil {
 			return err
 		}
-		*dst = &EmptyFormNamesView{}
+		*dst = &EmptyFormNamesView_{}
 	default:
 		*dst = &EmptyFormNamesUnrecognized{Tag: tag, Value: protopacket.DecodeBytes(b)}
 	}
@@ -707,7 +803,7 @@ func DecodeEmptyFormNamesJSON(r *protopacket.JSONReader, dst *EmptyFormNames) {
 		*dst = &EmptyFormNamesRef_{}
 	case "View":
 		r.EmptyCase(value)
-		*dst = &EmptyFormNamesView{}
+		*dst = &EmptyFormNamesView_{}
 	default:
 		if tag, ok := protopacket.ParseTag(name); ok && r.CaseValue(value) {
 			r.FailWith(decodeEmptyFormNamesCase(tag, r.Bytes(), r.Levels(), dst))
@@ -768,8 +864,8 @@ func (r EmptyFormNamesRef) Ref_() bool {
 	return r.Tag() == 1
 }
 
-// View checks if it is the case `View`.
-func (r EmptyFormNamesRef) View() bool {
+// View_ checks if it is the case `View`.
+func (r EmptyFormNamesRef) View_() bool {
 	return r.Tag() == 2
 }
 
@@ -823,6 +919,11 @@ func (b *EmptyFormNamesBuf) Ref() EmptyFormNamesRef {
 	return EmptyFormNamesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *EmptyFormNamesBuf) View() EmptyFormNamesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *EmptyFormNamesBuf) Decode() EmptyFormNames {
 	return b.Ref().Decode()
@@ -848,12 +949,73 @@ func (b *EmptyFormNamesBuf) SetRef_() error {
 	return nil
 }
 
-// SetView sets the case `View`.
-func (b *EmptyFormNamesBuf) SetView() error {
-	set, err := protopacket.MarshalVariant(&EmptyFormNamesView{})
+// SetView_ sets the case `View`.
+func (b *EmptyFormNamesBuf) SetView_() error {
+	set, err := protopacket.MarshalVariant(&EmptyFormNamesView_{})
 	if err != nil {
 		return err
 	}
 	b.b = set
 	return nil
+}
+
+// EmptyFormNamesView is a shared read-only view of a [EmptyFormNames], its ref or its buf.
+type EmptyFormNamesView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Ref_ checks if it is the case `Ref`.
+	Ref_() bool
+
+	// View_ checks if it is the case `View`.
+	View_() bool
+
+	// Decode decodes or returns the variant.
+	Decode() EmptyFormNames
+}
+
+// EmptyFormNamesViewOf gets a shared view of the variant.
+func EmptyFormNamesViewOf(v EmptyFormNames) EmptyFormNamesView {
+	return nativeEmptyFormNamesView{v: v}
+}
+
+// nativeEmptyFormNamesView views a native [EmptyFormNames] as a [EmptyFormNamesView].
+type nativeEmptyFormNamesView struct {
+	v EmptyFormNames
+}
+
+// Tag gets the tag number of the case.
+func (n nativeEmptyFormNamesView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *EmptyFormNamesRef_:
+		return 1
+	case *EmptyFormNamesView_:
+		return 2
+	case *EmptyFormNamesUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Ref_ checks if it is the case `Ref`.
+func (n nativeEmptyFormNamesView) Ref_() bool {
+	_, ok := n.v.(*EmptyFormNamesRef_)
+	return ok
+}
+
+// View_ checks if it is the case `View`.
+func (n nativeEmptyFormNamesView) View_() bool {
+	_, ok := n.v.(*EmptyFormNamesView_)
+	return ok
+}
+
+// Decode returns the variant.
+func (n nativeEmptyFormNamesView) Decode() EmptyFormNames {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r EmptyFormNamesRef) View() EmptyFormNamesView {
+	return r
 }

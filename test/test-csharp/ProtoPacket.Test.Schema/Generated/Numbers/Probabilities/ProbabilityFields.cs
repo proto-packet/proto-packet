@@ -83,8 +83,13 @@ public sealed partial class ProbabilityFields : global::System.IEquatable<global
     global::ProtoPacket.Probability8? global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Four => Four;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Probability32> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Five => Five;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Probability16> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Six => Six;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Probability8, global::ProtoPacket.Probability32>> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Seven => Seven;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Probability8, global::ProtoPacket.Probability8, global::ProtoPacket.Probability32> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Seven => new global::ProtoPacket.DictionaryViewMap<global::ProtoPacket.Probability8, global::ProtoPacket.Probability32>(Seven);
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Probabilities.IOddsView> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Eight => Eight;
+
+    global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsViewMut.AsView()
+    {
+        return this;
+    }
 
     void global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsViewMut.SetOne(global::ProtoPacket.Probability8 value)
     {
@@ -601,7 +606,7 @@ public readonly struct ProbabilityFieldsRef : global::ProtoPacket.Test.Numbers.P
     global::ProtoPacket.Probability8? global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Four => Four;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Probability32> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Five => Five;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Probability16> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Six => Six;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Probability8, global::ProtoPacket.Probability32>> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Seven => Seven;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Probability8, global::ProtoPacket.Probability8, global::ProtoPacket.Probability32> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Seven => Seven;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Probabilities.IOddsView> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Eight => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Numbers.Probabilities.OddsRef, global::ProtoPacket.Test.Numbers.Probabilities.IOddsView>(Eight, static e0 => e0);
 
     /// <summary>
@@ -663,7 +668,7 @@ public sealed class ProbabilityFieldsBuf : global::ProtoPacket.Test.Numbers.Prob
     global::ProtoPacket.Probability8? global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Four => AsRef().Four;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Probability32> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Five => AsRef().Five;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Probability16> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Six => AsRef().Six;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Probability8, global::ProtoPacket.Probability32>> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Seven => AsRef().Seven;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Probability8, global::ProtoPacket.Probability8, global::ProtoPacket.Probability32> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Seven => AsRef().Seven;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Probabilities.IOddsView> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Eight => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Numbers.Probabilities.OddsRef, global::ProtoPacket.Test.Numbers.Probabilities.IOddsView>(AsRef().Eight, static e0 => e0);
 
     /// <summary>
@@ -729,6 +734,14 @@ public sealed class ProbabilityFieldsBuf : global::ProtoPacket.Test.Numbers.Prob
     public void Encode(global::System.Buffers.IBufferWriter<byte> target)
     {
         global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView AsView()
+    {
+        return this;
     }
 
     /// <summary>
@@ -892,6 +905,14 @@ public readonly struct ProbabilityFieldsMut : global::ProtoPacket.Test.Numbers.P
     public global::ProtoPacket.Test.Numbers.Probabilities.ProbabilityFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Numbers.Probabilities.ProbabilityFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -1092,7 +1113,7 @@ public interface IProbabilityFieldsView
     /// <summary>
     /// A map of `p8` keys &amp; `p32` values.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Probability8, global::ProtoPacket.Probability32>> Seven { get; }
+    global::ProtoPacket.IMapView<global::ProtoPacket.Probability8, global::ProtoPacket.Probability8, global::ProtoPacket.Probability32> Seven { get; }
 
     /// <summary>
     /// A list of plain structs of probabilities.
@@ -1105,6 +1126,11 @@ public interface IProbabilityFieldsView
 /// </summary>
 public interface IProbabilityFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

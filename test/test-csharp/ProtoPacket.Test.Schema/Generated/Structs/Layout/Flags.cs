@@ -32,6 +32,11 @@ public sealed partial class Flags : global::System.IEquatable<global::ProtoPacke
     bool global::ProtoPacket.Test.Structs.Layout.IFlagsView.Set => Set;
     byte? global::ProtoPacket.Test.Structs.Layout.IFlagsView.Count => Count;
 
+    global::ProtoPacket.Test.Structs.Layout.IFlagsView global::ProtoPacket.Test.Structs.Layout.IFlagsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Layout.IFlagsViewMut.SetSet(bool value)
     {
         Set = value;
@@ -481,6 +486,14 @@ public sealed class FlagsBuf : global::ProtoPacket.Test.Structs.Layout.IFlagsVie
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.IFlagsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>set</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetSet(bool value)
@@ -541,6 +554,14 @@ public readonly struct FlagsMut : global::ProtoPacket.Test.Structs.Layout.IFlags
     public global::ProtoPacket.Test.Structs.Layout.FlagsRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Layout.FlagsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.IFlagsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -646,6 +667,11 @@ public interface IFlagsView
 /// </summary>
 public interface IFlagsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Layout.IFlagsView AsView();
+
     /// <summary>
     /// Sets the <c>set</c> field to the <paramref name="value"/>.
     /// </summary>

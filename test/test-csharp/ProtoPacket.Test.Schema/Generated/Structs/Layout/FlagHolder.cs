@@ -41,6 +41,11 @@ public sealed partial class FlagHolder : global::System.IEquatable<global::Proto
     global::ProtoPacket.Test.Structs.Layout.IFlagsView global::ProtoPacket.Test.Structs.Layout.IFlagHolderView.Flags => Flags;
     bool global::ProtoPacket.Test.Structs.Layout.IFlagHolderView.Last => Last;
 
+    global::ProtoPacket.Test.Structs.Layout.IFlagHolderView global::ProtoPacket.Test.Structs.Layout.IFlagHolderViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Layout.IFlagHolderViewMut.SetFirst(byte value)
     {
         First = value;
@@ -519,6 +524,14 @@ public sealed class FlagHolderBuf : global::ProtoPacket.Test.Structs.Layout.IFla
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.IFlagHolderView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>first</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetFirst(byte value)
@@ -578,6 +591,14 @@ public readonly struct FlagHolderMut : global::ProtoPacket.Test.Structs.Layout.I
     public global::ProtoPacket.Test.Structs.Layout.FlagHolderRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Layout.FlagHolderRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.IFlagHolderView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -693,6 +714,11 @@ public interface IFlagHolderView
 /// </summary>
 public interface IFlagHolderViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Layout.IFlagHolderView AsView();
+
     /// <summary>
     /// Sets the <c>first</c> field to the <paramref name="value"/>.
     /// </summary>

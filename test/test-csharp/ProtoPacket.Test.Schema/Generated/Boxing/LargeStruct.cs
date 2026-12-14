@@ -23,6 +23,11 @@ public sealed partial class LargeStruct : global::System.IEquatable<global::Prot
 
     global::System.ReadOnlyMemory<byte> global::ProtoPacket.Test.Boxing.ILargeStructView.Large => Large;
 
+    global::ProtoPacket.Test.Boxing.ILargeStructView global::ProtoPacket.Test.Boxing.ILargeStructViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Boxing.ILargeStructViewMut.SetLarge(byte[] value)
     {
         Large = value;
@@ -436,6 +441,14 @@ public sealed class LargeStructBuf : global::ProtoPacket.Test.Boxing.ILargeStruc
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.ILargeStructView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>large</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetLarge(byte[] value)
@@ -487,6 +500,14 @@ public readonly struct LargeStructMut : global::ProtoPacket.Test.Boxing.ILargeSt
     public global::ProtoPacket.Test.Boxing.LargeStructRef AsRef()
     {
         return new global::ProtoPacket.Test.Boxing.LargeStructRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.ILargeStructView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -568,6 +589,11 @@ public interface ILargeStructView
 /// </summary>
 public interface ILargeStructViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.ILargeStructView AsView();
+
     /// <summary>
     /// Sets the <c>large</c> field to the <paramref name="value"/>.
     /// </summary>

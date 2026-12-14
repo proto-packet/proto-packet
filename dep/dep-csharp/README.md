@@ -75,7 +75,7 @@ Each generated struct, message & variant `X` has other forms beside its class:
 | `XMut`      | a struct over the caller's bytes, with a setter of each fixed-size field |
 | `XBuilder`  | encodes the values of the program, without the class                     |
 | `IXView`    | the read access that the class, the ref & the buffer share               |
-| `IXViewMut` | the fixed-size setters that a struct's class, mut & buffer share         |
+| `IXViewMut` | the fixed-size setters and `AsView()` that a struct's class, mut and buffer share |
 
 ```csharp
 PointRef point = PointRef.Create(bytes);
@@ -88,6 +88,7 @@ byte[] built = new PointBuilder { X = 1, Y = 2 }.Encode();
 - `Create` validates the bytes like they are decoded.
 - A string is decoded when it is read, & bytes are memory of the encoding.
 - A ref's collection is a `ListRef`, a `SetRef` or a `MapRef`, & a map finds a key by search.
+- A map view is an `IMapView` with `ContainsKey`, `TryGetValue`, and key indexing.
 - A setter writes in place when the size doesn't change, & else rewrites the bytes.
 - A builder's collection is a `BuildList`, a `BuildArray`, a `BuildSet` or a `BuildMap`.
 - A builder's collection holds an array or a collection, or maps one with a function.
@@ -111,7 +112,7 @@ static void Move<T>(T point) where T : IPointViewMut => point.SetX(5);
 - An absent list or array has no elements, & an absent set or map gets its first one.
 - A set & the keys of a map stay in the order of their codecs.
 - An adder or a remover returns `false` when the field doesn't change.
-- `IXViewMut` sets the fields of the header of a struct, & the elements of its arrays.
+- `IXViewMut` sets the fields of the header of a struct, the elements of its arrays, and gets `IXView` via `AsView()`.
 
 ## Sets & Maps
 

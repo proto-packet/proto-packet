@@ -41,6 +41,11 @@ public sealed partial class Glyph : global::System.IEquatable<global::ProtoPacke
     double global::ProtoPacket.Test.Structs.Plain.IGlyphView.Width => Width;
     global::System.Guid global::ProtoPacket.Test.Structs.Plain.IGlyphView.Id => Id;
 
+    global::ProtoPacket.Test.Structs.Plain.IGlyphView global::ProtoPacket.Test.Structs.Plain.IGlyphViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Plain.IGlyphViewMut.SetCharacter(global::System.Text.Rune value)
     {
         Character = value;
@@ -515,6 +520,14 @@ public sealed class GlyphBuf : global::ProtoPacket.Test.Structs.Plain.IGlyphView
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.IGlyphView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>character</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetCharacter(global::System.Text.Rune value)
@@ -574,6 +587,14 @@ public readonly struct GlyphMut : global::ProtoPacket.Test.Structs.Plain.IGlyphV
     public global::ProtoPacket.Test.Structs.Plain.GlyphRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Plain.GlyphRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.IGlyphView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -687,6 +708,11 @@ public interface IGlyphView
 /// </summary>
 public interface IGlyphViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Plain.IGlyphView AsView();
+
     /// <summary>
     /// Sets the <c>character</c> field to the <paramref name="value"/>.
     /// </summary>

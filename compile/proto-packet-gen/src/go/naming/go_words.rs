@@ -106,8 +106,14 @@ pub(crate) const GO_STRUCT_METHODS: &[&str] = &[
 ];
 
 /// The methods of the ref of a struct, which a getter can't be named.
-pub(crate) const GO_STRUCT_REF_METHODS: &[&str] =
-    &["AppendBinary", "Buf", "Decode", "MarshalBinary", "Validate"];
+pub(crate) const GO_STRUCT_REF_METHODS: &[&str] = &[
+    "AppendBinary",
+    "Buf",
+    "Decode",
+    "MarshalBinary",
+    "Validate",
+    "View",
+];
 
 /// The methods of the ref of a message, which a getter can't be named.
 pub(crate) const GO_MESSAGE_REF_METHODS: &[&str] = &[
@@ -117,6 +123,7 @@ pub(crate) const GO_MESSAGE_REF_METHODS: &[&str] = &[
     "MarshalBinary",
     "UnknownFields",
     "Validate",
+    "View",
 ];
 
 /// The methods of the ref of a variant, which a getter can't be named.
@@ -128,6 +135,7 @@ pub(crate) const GO_VARIANT_REF_METHODS: &[&str] = &[
     "Tag",
     "Validate",
     "Value",
+    "View",
 ];
 
 /// The methods & the field of unknown fields of a generated message, which a field can't be named.

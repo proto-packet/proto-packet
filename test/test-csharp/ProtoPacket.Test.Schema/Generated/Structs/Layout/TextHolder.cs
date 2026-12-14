@@ -41,6 +41,11 @@ public sealed partial class TextHolder : global::System.IEquatable<global::Proto
     global::ProtoPacket.Test.Structs.Layout.ITextsView global::ProtoPacket.Test.Structs.Layout.ITextHolderView.Texts => Texts;
     string global::ProtoPacket.Test.Structs.Layout.ITextHolderView.Note => Note;
 
+    global::ProtoPacket.Test.Structs.Layout.ITextHolderView global::ProtoPacket.Test.Structs.Layout.ITextHolderViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Layout.ITextHolderViewMut.SetId(byte value)
     {
         Id = value;
@@ -512,6 +517,14 @@ public sealed class TextHolderBuf : global::ProtoPacket.Test.Structs.Layout.ITex
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.ITextHolderView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>id</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetId(byte value)
@@ -571,6 +584,14 @@ public readonly struct TextHolderMut : global::ProtoPacket.Test.Structs.Layout.I
     public global::ProtoPacket.Test.Structs.Layout.TextHolderRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Layout.TextHolderRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.ITextHolderView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -671,6 +692,11 @@ public interface ITextHolderView
 /// </summary>
 public interface ITextHolderViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Layout.ITextHolderView AsView();
+
     /// <summary>
     /// Sets the <c>id</c> field to the <paramref name="value"/>.
     /// </summary>

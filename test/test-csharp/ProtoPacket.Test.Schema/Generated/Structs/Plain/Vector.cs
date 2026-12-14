@@ -41,6 +41,11 @@ public sealed partial class Vector : global::System.IEquatable<global::ProtoPack
     float global::ProtoPacket.Test.Structs.Plain.IVectorView.Y => Y;
     float global::ProtoPacket.Test.Structs.Plain.IVectorView.Z => Z;
 
+    global::ProtoPacket.Test.Structs.Plain.IVectorView global::ProtoPacket.Test.Structs.Plain.IVectorViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Plain.IVectorViewMut.SetX(float value)
     {
         X = value;
@@ -515,6 +520,14 @@ public sealed class VectorBuf : global::ProtoPacket.Test.Structs.Plain.IVectorVi
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.IVectorView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetX(float value)
@@ -574,6 +587,14 @@ public readonly struct VectorMut : global::ProtoPacket.Test.Structs.Plain.IVecto
     public global::ProtoPacket.Test.Structs.Plain.VectorRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Plain.VectorRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.IVectorView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -687,6 +708,11 @@ public interface IVectorView
 /// </summary>
 public interface IVectorViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Plain.IVectorView AsView();
+
     /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>

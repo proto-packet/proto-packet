@@ -23,6 +23,11 @@ public sealed partial class NamedFields : global::System.IEquatable<global::Prot
 
     global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView global::ProtoPacket.Test.Structs.Fields.INamedFieldsView.One => One;
 
+    global::ProtoPacket.Test.Structs.Fields.INamedFieldsView global::ProtoPacket.Test.Structs.Fields.INamedFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     /// <summary>
     /// Encodes the value.
     /// </summary>
@@ -430,6 +435,14 @@ public sealed class NamedFieldsBuf : global::ProtoPacket.Test.Structs.Fields.INa
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.INamedFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(global::ProtoPacket.Test.Structs.Fields.GeneralFields value)
@@ -473,6 +486,14 @@ public readonly struct NamedFieldsMut : global::ProtoPacket.Test.Structs.Fields.
     public global::ProtoPacket.Test.Structs.Fields.NamedFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Fields.NamedFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.INamedFieldsView AsView()
+    {
+        return AsRef();
     }
 }
 
@@ -538,4 +559,8 @@ public interface INamedFieldsView
 /// </summary>
 public interface INamedFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Fields.INamedFieldsView AsView();
 }

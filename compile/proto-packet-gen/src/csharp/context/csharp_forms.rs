@@ -439,8 +439,10 @@ impl CSharpContext {
                 self.view_key_type_of(base)
             ),
             TypeTag::Map { key, value } => format!(
-                "global::System.Collections.Generic.IReadOnlyCollection<{}>",
-                self.view_pair_type_of(key, value)
+                "global::ProtoPacket.IMapView<{}, {}, {}>",
+                self.key_type_of(key),
+                self.view_key_type_of(key),
+                self.view_type_of(value)
             ),
             TypeTag::Option { base } => self.view_option_type_of(base),
             _ => self.type_of(type_tag),
@@ -468,14 +470,5 @@ impl CSharpContext {
             _ if self.is_decoded(type_tag) => self.key_type_of(type_tag),
             _ => self.view_type_of(type_tag),
         }
-    }
-
-    /// Gets the C# type of the views of the entries of a map of the `key` & `value` types.
-    pub(crate) fn view_pair_type_of(&self, key: &TypeTag, value: &TypeTag) -> String {
-        format!(
-            "global::System.Collections.Generic.KeyValuePair<{}, {}>",
-            self.view_key_type_of(key),
-            self.view_type_of(value)
-        )
     }
 }

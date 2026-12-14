@@ -281,6 +281,11 @@ func (b *PointBuf) Ref() PointRef {
 	return PointRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *PointBuf) View() PointView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *PointBuf) Decode() Point {
 	return b.Ref().Decode()
@@ -336,6 +341,11 @@ func (m PointMut) Ref() PointRef {
 	return PointRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m PointMut) View() PointView {
+	return m.Ref().View()
+}
+
 // SetX sets the field `x`.
 func (m PointMut) SetX(v int32) error {
 	e := protopacket.FieldEncoder(nil)
@@ -360,8 +370,53 @@ func (m PointMut) SetY(v int32) error {
 	return nil
 }
 
+// PointView is a shared read-only view of a [Point], its ref, its buf or its mut.
+type PointView interface {
+	// X gets the field `x`.
+	X() int32
+
+	// Y gets the field `y`.
+	Y() int32
+
+	// Decode decodes or copies the struct.
+	Decode() Point
+}
+
+// PointViewOf gets a shared view of the struct.
+func PointViewOf(v *Point) PointView {
+	return nativePointView{v: protopacket.OrZero(v)}
+}
+
+// nativePointView views a native [Point] as a [PointView].
+type nativePointView struct {
+	v *Point
+}
+
+// X gets the field `x`.
+func (n nativePointView) X() int32 {
+	return n.v.X
+}
+
+// Y gets the field `y`.
+func (n nativePointView) Y() int32 {
+	return n.v.Y
+}
+
+// Decode returns a copy of the struct.
+func (n nativePointView) Decode() Point {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r PointRef) View() PointView {
+	return r
+}
+
 // PointViewMut sets the fixed-size fields of a [Point], of its buf or of its mut.
 type PointViewMut interface {
+	// View gets a shared read-only view.
+	View() PointView
+
 	// SetX sets the field `x`.
 	SetX(v int32) error
 
@@ -377,6 +432,11 @@ func PointViewMutOf(v *Point) PointViewMut {
 // nativePoint sets the fields of a [Point], as a [PointViewMut].
 type nativePoint struct {
 	v *Point
+}
+
+// View gets a shared read-only view.
+func (n nativePoint) View() PointView {
+	return PointViewOf(n.v)
 }
 
 // SetX sets the field `x`.
@@ -825,6 +885,11 @@ func (b *BoxedFieldsBuf) Ref() BoxedFieldsRef {
 	return BoxedFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *BoxedFieldsBuf) View() BoxedFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *BoxedFieldsBuf) Decode() BoxedFields {
 	return b.Ref().Decode()
@@ -972,6 +1037,11 @@ func (m BoxedFieldsMut) Ref() BoxedFieldsRef {
 	return BoxedFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m BoxedFieldsMut) View() BoxedFieldsView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m BoxedFieldsMut) SetOne(v *Point) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1038,8 +1108,120 @@ func (m BoxedFieldsMut) SetThreeAt(i int, v uint16) error {
 	return protopacket.SetArrayElement(m, 16, 3, 2, i, value)
 }
 
+// BoxedFieldsView is a shared read-only view of a [BoxedFields], its ref, its buf or its mut.
+type BoxedFieldsView interface {
+	// One gets the field `one`.
+	One() PointView
+
+	// Two gets the field `two`.
+	Two() protopacket.Option[PointView]
+
+	// Three gets the field `three`.
+	Three() protopacket.ListView[uint16]
+
+	// Four gets the field `four`.
+	Four() protopacket.Option[protopacket.ListView[string]]
+
+	// Five gets the field `five`.
+	Five() Color
+
+	// Decode decodes or copies the struct.
+	Decode() BoxedFields
+}
+
+// BoxedFieldsViewOf gets a shared view of the struct.
+func BoxedFieldsViewOf(v *BoxedFields) BoxedFieldsView {
+	return nativeBoxedFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeBoxedFieldsView views a native [BoxedFields] as a [BoxedFieldsView].
+type nativeBoxedFieldsView struct {
+	v *BoxedFields
+}
+
+// One gets the field `one`.
+func (n nativeBoxedFieldsView) One() PointView {
+	return PointViewOf(protopacket.OrZero(n.v.One))
+}
+
+// Two gets the field `two`.
+func (n nativeBoxedFieldsView) Two() protopacket.Option[PointView] {
+	return protopacket.MapOptionPointer(n.v.Two, func(v1 Point) PointView {
+		return PointViewOf(&v1)
+	})
+}
+
+// Three gets the field `three`.
+func (n nativeBoxedFieldsView) Three() protopacket.ListView[uint16] {
+	return protopacket.SliceListView((*protopacket.OrZero(n.v.Three))[:])
+}
+
+// Four gets the field `four`.
+func (n nativeBoxedFieldsView) Four() protopacket.Option[protopacket.ListView[string]] {
+	return protopacket.MapOptionPointer(n.v.Four, func(v1 [2]string) protopacket.ListView[string] {
+		return protopacket.SliceListView(v1[:])
+	})
+}
+
+// Five gets the field `five`.
+func (n nativeBoxedFieldsView) Five() Color {
+	return n.v.Five
+}
+
+// Decode returns a copy of the struct.
+func (n nativeBoxedFieldsView) Decode() BoxedFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r BoxedFieldsRef) View() BoxedFieldsView {
+	return refBoxedFieldsView{r: r}
+}
+
+// refBoxedFieldsView adapts [BoxedFieldsRef] to [BoxedFieldsView].
+type refBoxedFieldsView struct {
+	r BoxedFieldsRef
+}
+
+// One gets the field `one`.
+func (r refBoxedFieldsView) One() PointView {
+	return r.r.One().View()
+}
+
+// Two gets the field `two`.
+func (r refBoxedFieldsView) Two() protopacket.Option[PointView] {
+	return protopacket.MapOption(r.r.Two(), func(v1 PointRef) PointView {
+		return v1.View()
+	})
+}
+
+// Three gets the field `three`.
+func (r refBoxedFieldsView) Three() protopacket.ListView[uint16] {
+	return r.r.Three()
+}
+
+// Four gets the field `four`.
+func (r refBoxedFieldsView) Four() protopacket.Option[protopacket.ListView[string]] {
+	return protopacket.MapOption(r.r.Four(), func(v1 protopacket.ListRef[string]) protopacket.ListView[string] {
+		return v1
+	})
+}
+
+// Five gets the field `five`.
+func (r refBoxedFieldsView) Five() Color {
+	return r.r.Five()
+}
+
+// Decode decodes the struct.
+func (r refBoxedFieldsView) Decode() BoxedFields {
+	return r.r.Decode()
+}
+
 // BoxedFieldsViewMut sets the fixed-size fields of a [BoxedFields], of its buf or of its mut.
 type BoxedFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() BoxedFieldsView
+
 	// SetOne sets the field `one`.
 	SetOne(v *Point) error
 
@@ -1064,6 +1246,11 @@ func BoxedFieldsViewMutOf(v *BoxedFields) BoxedFieldsViewMut {
 // nativeBoxedFields sets the fields of a [BoxedFields], as a [BoxedFieldsViewMut].
 type nativeBoxedFields struct {
 	v *BoxedFields
+}
+
+// View gets a shared read-only view.
+func (n nativeBoxedFields) View() BoxedFieldsView {
+	return BoxedFieldsViewOf(n.v)
 }
 
 // SetOne sets the field `one`.
@@ -1294,6 +1481,11 @@ func (b *BoxedPointBuf) Ref() BoxedPointRef {
 	return BoxedPointRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *BoxedPointBuf) View() BoxedPointView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *BoxedPointBuf) Decode() BoxedPoint {
 	return b.Ref().Decode()
@@ -1337,6 +1529,11 @@ func (m BoxedPointMut) Ref() BoxedPointRef {
 	return BoxedPointRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m BoxedPointMut) View() BoxedPointView {
+	return m.Ref().View()
+}
+
 // SetPoint sets the field `point`.
 func (m BoxedPointMut) SetPoint(v *Point) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1349,8 +1546,60 @@ func (m BoxedPointMut) SetPoint(v *Point) error {
 	return nil
 }
 
+// BoxedPointView is a shared read-only view of a [BoxedPoint], its ref, its buf or its mut.
+type BoxedPointView interface {
+	// Point gets the field `point`.
+	Point() PointView
+
+	// Decode decodes or copies the struct.
+	Decode() BoxedPoint
+}
+
+// BoxedPointViewOf gets a shared view of the struct.
+func BoxedPointViewOf(v *BoxedPoint) BoxedPointView {
+	return nativeBoxedPointView{v: protopacket.OrZero(v)}
+}
+
+// nativeBoxedPointView views a native [BoxedPoint] as a [BoxedPointView].
+type nativeBoxedPointView struct {
+	v *BoxedPoint
+}
+
+// Point gets the field `point`.
+func (n nativeBoxedPointView) Point() PointView {
+	return PointViewOf(protopacket.OrZero(n.v.Point))
+}
+
+// Decode returns a copy of the struct.
+func (n nativeBoxedPointView) Decode() BoxedPoint {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r BoxedPointRef) View() BoxedPointView {
+	return refBoxedPointView{r: r}
+}
+
+// refBoxedPointView adapts [BoxedPointRef] to [BoxedPointView].
+type refBoxedPointView struct {
+	r BoxedPointRef
+}
+
+// Point gets the field `point`.
+func (r refBoxedPointView) Point() PointView {
+	return r.r.Point().View()
+}
+
+// Decode decodes the struct.
+func (r refBoxedPointView) Decode() BoxedPoint {
+	return r.r.Decode()
+}
+
 // BoxedPointViewMut sets the fixed-size fields of a [BoxedPoint], of its buf or of its mut.
 type BoxedPointViewMut interface {
+	// View gets a shared read-only view.
+	View() BoxedPointView
+
 	// SetPoint sets the field `point`.
 	SetPoint(v *Point) error
 }
@@ -1363,6 +1612,11 @@ func BoxedPointViewMutOf(v *BoxedPoint) BoxedPointViewMut {
 // nativeBoxedPoint sets the fields of a [BoxedPoint], as a [BoxedPointViewMut].
 type nativeBoxedPoint struct {
 	v *BoxedPoint
+}
+
+// View gets a shared read-only view.
+func (n nativeBoxedPoint) View() BoxedPointView {
+	return BoxedPointViewOf(n.v)
 }
 
 // SetPoint sets the field `point`.
@@ -1597,6 +1851,11 @@ func (b *BoxedPointsBuf) Ref() BoxedPointsRef {
 	return BoxedPointsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *BoxedPointsBuf) View() BoxedPointsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *BoxedPointsBuf) Decode() BoxedPoints {
 	return b.Ref().Decode()
@@ -1667,8 +1926,68 @@ func (m BoxedPointsMut) Ref() BoxedPointsRef {
 	return BoxedPointsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m BoxedPointsMut) View() BoxedPointsView {
+	return m.Ref().View()
+}
+
+// BoxedPointsView is a shared read-only view of a [BoxedPoints], its ref, its buf or its mut.
+type BoxedPointsView interface {
+	// Points gets the field `points`.
+	Points() protopacket.ListView[BoxedPointView]
+
+	// Decode decodes or copies the struct.
+	Decode() BoxedPoints
+}
+
+// BoxedPointsViewOf gets a shared view of the struct.
+func BoxedPointsViewOf(v *BoxedPoints) BoxedPointsView {
+	return nativeBoxedPointsView{v: protopacket.OrZero(v)}
+}
+
+// nativeBoxedPointsView views a native [BoxedPoints] as a [BoxedPointsView].
+type nativeBoxedPointsView struct {
+	v *BoxedPoints
+}
+
+// Points gets the field `points`.
+func (n nativeBoxedPointsView) Points() protopacket.ListView[BoxedPointView] {
+	return protopacket.MappedSliceView(n.v.Points, func(v1 BoxedPoint) BoxedPointView {
+		return BoxedPointViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeBoxedPointsView) Decode() BoxedPoints {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r BoxedPointsRef) View() BoxedPointsView {
+	return refBoxedPointsView{r: r}
+}
+
+// refBoxedPointsView adapts [BoxedPointsRef] to [BoxedPointsView].
+type refBoxedPointsView struct {
+	r BoxedPointsRef
+}
+
+// Points gets the field `points`.
+func (r refBoxedPointsView) Points() protopacket.ListView[BoxedPointView] {
+	return protopacket.MappedListView(r.r.Points(), func(v1 BoxedPointRef) BoxedPointView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refBoxedPointsView) Decode() BoxedPoints {
+	return r.r.Decode()
+}
+
 // BoxedPointsViewMut sets the fixed-size fields of a [BoxedPoints], of its buf or of its mut.
 type BoxedPointsViewMut interface {
+	// View gets a shared read-only view.
+	View() BoxedPointsView
 }
 
 // BoxedPointsViewMutOf gets the view mut of the struct, which sets its fields.
@@ -1679,6 +1998,11 @@ func BoxedPointsViewMutOf(v *BoxedPoints) BoxedPointsViewMut {
 // nativeBoxedPoints sets the fields of a [BoxedPoints], as a [BoxedPointsViewMut].
 type nativeBoxedPoints struct {
 	v *BoxedPoints
+}
+
+// View gets a shared read-only view.
+func (n nativeBoxedPoints) View() BoxedPointsView {
+	return BoxedPointsViewOf(n.v)
 }
 
 // BoxedPointsBuilder has the fields of a [BoxedPoints], to encode the struct without making one.
@@ -1967,6 +2291,11 @@ func (b *NodeBuf) Ref() NodeRef {
 	return NodeRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *NodeBuf) View() NodeView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *NodeBuf) Decode() Node {
 	return b.Ref().Decode()
@@ -2029,6 +2358,11 @@ func (m NodeMut) Ref() NodeRef {
 	return NodeRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m NodeMut) View() NodeView {
+	return m.Ref().View()
+}
+
 // SetValue sets the field `value`.
 func (m NodeMut) SetValue(v uint32) error {
 	e := protopacket.FieldEncoder(nil)
@@ -2041,8 +2375,77 @@ func (m NodeMut) SetValue(v uint32) error {
 	return nil
 }
 
+// NodeView is a shared read-only view of a [Node], its ref, its buf or its mut.
+type NodeView interface {
+	// Value gets the field `value`.
+	Value() uint32
+
+	// Next gets the field `next`.
+	Next() protopacket.Option[NodeView]
+
+	// Decode decodes or copies the struct.
+	Decode() Node
+}
+
+// NodeViewOf gets a shared view of the struct.
+func NodeViewOf(v *Node) NodeView {
+	return nativeNodeView{v: protopacket.OrZero(v)}
+}
+
+// nativeNodeView views a native [Node] as a [NodeView].
+type nativeNodeView struct {
+	v *Node
+}
+
+// Value gets the field `value`.
+func (n nativeNodeView) Value() uint32 {
+	return n.v.Value
+}
+
+// Next gets the field `next`.
+func (n nativeNodeView) Next() protopacket.Option[NodeView] {
+	return protopacket.MapOptionPointer(n.v.Next, func(v1 Node) NodeView {
+		return NodeViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeNodeView) Decode() Node {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r NodeRef) View() NodeView {
+	return refNodeView{r: r}
+}
+
+// refNodeView adapts [NodeRef] to [NodeView].
+type refNodeView struct {
+	r NodeRef
+}
+
+// Value gets the field `value`.
+func (r refNodeView) Value() uint32 {
+	return r.r.Value()
+}
+
+// Next gets the field `next`.
+func (r refNodeView) Next() protopacket.Option[NodeView] {
+	return protopacket.MapOption(r.r.Next(), func(v1 NodeRef) NodeView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refNodeView) Decode() Node {
+	return r.r.Decode()
+}
+
 // NodeViewMut sets the fixed-size fields of a [Node], of its buf or of its mut.
 type NodeViewMut interface {
+	// View gets a shared read-only view.
+	View() NodeView
+
 	// SetValue sets the field `value`.
 	SetValue(v uint32) error
 }
@@ -2055,6 +2458,11 @@ func NodeViewMutOf(v *Node) NodeViewMut {
 // nativeNode sets the fields of a [Node], as a [NodeViewMut].
 type nativeNode struct {
 	v *Node
+}
+
+// View gets a shared read-only view.
+func (n nativeNode) View() NodeView {
+	return NodeViewOf(n.v)
 }
 
 // SetValue sets the field `value`.
@@ -2349,6 +2757,11 @@ func (b *ForkBuf) Ref() ForkRef {
 	return ForkRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ForkBuf) View() ForkView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *ForkBuf) Decode() Fork {
 	return b.Ref().Decode()
@@ -2442,6 +2855,11 @@ func (m ForkMut) Ref() ForkRef {
 	return ForkRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m ForkMut) View() ForkView {
+	return m.Ref().View()
+}
+
 // SetValue sets the field `value`.
 func (m ForkMut) SetValue(v uint32) error {
 	e := protopacket.FieldEncoder(nil)
@@ -2454,8 +2872,81 @@ func (m ForkMut) SetValue(v uint32) error {
 	return nil
 }
 
+// ForkView is a shared read-only view of a [Fork], its ref, its buf or its mut.
+type ForkView interface {
+	// Value gets the field `value`.
+	Value() uint32
+
+	// Branches gets the field `branches`.
+	Branches() protopacket.Option[protopacket.ListView[ForkView]]
+
+	// Decode decodes or copies the struct.
+	Decode() Fork
+}
+
+// ForkViewOf gets a shared view of the struct.
+func ForkViewOf(v *Fork) ForkView {
+	return nativeForkView{v: protopacket.OrZero(v)}
+}
+
+// nativeForkView views a native [Fork] as a [ForkView].
+type nativeForkView struct {
+	v *Fork
+}
+
+// Value gets the field `value`.
+func (n nativeForkView) Value() uint32 {
+	return n.v.Value
+}
+
+// Branches gets the field `branches`.
+func (n nativeForkView) Branches() protopacket.Option[protopacket.ListView[ForkView]] {
+	return protopacket.MapOptionPointer(n.v.Branches, func(v1 [2]Fork) protopacket.ListView[ForkView] {
+		return protopacket.MappedSliceView(v1[:], func(v2 Fork) ForkView {
+			return ForkViewOf(&v2)
+		})
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeForkView) Decode() Fork {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r ForkRef) View() ForkView {
+	return refForkView{r: r}
+}
+
+// refForkView adapts [ForkRef] to [ForkView].
+type refForkView struct {
+	r ForkRef
+}
+
+// Value gets the field `value`.
+func (r refForkView) Value() uint32 {
+	return r.r.Value()
+}
+
+// Branches gets the field `branches`.
+func (r refForkView) Branches() protopacket.Option[protopacket.ListView[ForkView]] {
+	return protopacket.MapOption(r.r.Branches(), func(v1 protopacket.ListRef[ForkRef]) protopacket.ListView[ForkView] {
+		return protopacket.MappedListView(v1, func(v2 ForkRef) ForkView {
+			return v2.View()
+		})
+	})
+}
+
+// Decode decodes the struct.
+func (r refForkView) Decode() Fork {
+	return r.r.Decode()
+}
+
 // ForkViewMut sets the fixed-size fields of a [Fork], of its buf or of its mut.
 type ForkViewMut interface {
+	// View gets a shared read-only view.
+	View() ForkView
+
 	// SetValue sets the field `value`.
 	SetValue(v uint32) error
 }
@@ -2468,6 +2959,11 @@ func ForkViewMutOf(v *Fork) ForkViewMut {
 // nativeFork sets the fields of a [Fork], as a [ForkViewMut].
 type nativeFork struct {
 	v *Fork
+}
+
+// View gets a shared read-only view.
+func (n nativeFork) View() ForkView {
+	return ForkViewOf(n.v)
 }
 
 // SetValue sets the field `value`.
@@ -2828,6 +3324,11 @@ func (b *BoxedMessageBuf) Ref() BoxedMessageRef {
 	return BoxedMessageRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *BoxedMessageBuf) View() BoxedMessageView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *BoxedMessageBuf) Decode() BoxedMessage {
 	return b.Ref().Decode()
@@ -2924,6 +3425,108 @@ func (b *BoxedMessageBuf) SetTwoAt(i int, v byte) error {
 	}
 	b.b = set
 	return nil
+}
+
+// BoxedMessageView is a shared read-only view of a [BoxedMessage], its ref or its buf.
+type BoxedMessageView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[PointView]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[[]byte]
+
+	// Three gets the field `three`, if it is present.
+	Three() protopacket.Option[protopacket.Option[PointView]]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() BoxedMessage
+}
+
+// BoxedMessageViewOf gets a shared view of the message.
+func BoxedMessageViewOf(v *BoxedMessage) BoxedMessageView {
+	return nativeBoxedMessageView{v: protopacket.OrZero(v)}
+}
+
+// nativeBoxedMessageView views a native [BoxedMessage] as a [BoxedMessageView].
+type nativeBoxedMessageView struct {
+	v *BoxedMessage
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeBoxedMessageView) One() protopacket.Option[PointView] {
+	return protopacket.MapOptionPointer(n.v.One, func(v0 Point) PointView {
+		return PointViewOf(&v0)
+	})
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeBoxedMessageView) Two() protopacket.Option[[]byte] {
+	return protopacket.MapOptionPointer(n.v.Two, func(v0 [2]byte) []byte {
+		return v0[:]
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (n nativeBoxedMessageView) Three() protopacket.Option[protopacket.Option[PointView]] {
+	return protopacket.MapOption(n.v.Three, func(v0 *Point) protopacket.Option[PointView] {
+		return protopacket.MapOptionPointer(v0, func(v2 Point) PointView {
+			return PointViewOf(&v2)
+		})
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeBoxedMessageView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeBoxedMessageView) Decode() BoxedMessage {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r BoxedMessageRef) View() BoxedMessageView {
+	return refBoxedMessageView{r: r}
+}
+
+// refBoxedMessageView adapts [BoxedMessageRef] to [BoxedMessageView].
+type refBoxedMessageView struct {
+	r BoxedMessageRef
+}
+
+// One gets the field `one`, if it is present.
+func (r refBoxedMessageView) One() protopacket.Option[PointView] {
+	return protopacket.MapOption(r.r.One(), func(v0 PointRef) PointView {
+		return v0.View()
+	})
+}
+
+// Two gets the field `two`, if it is present.
+func (r refBoxedMessageView) Two() protopacket.Option[[]byte] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`, if it is present.
+func (r refBoxedMessageView) Three() protopacket.Option[protopacket.Option[PointView]] {
+	return protopacket.MapOption(r.r.Three(), func(v0 protopacket.Option[PointRef]) protopacket.Option[PointView] {
+		return protopacket.MapOption(v0, func(v1 PointRef) PointView {
+			return v1.View()
+		})
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refBoxedMessageView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refBoxedMessageView) Decode() BoxedMessage {
+	return r.r.Decode()
 }
 
 // A message that holds itself.
@@ -3251,6 +3854,11 @@ func (b *TreeBuf) Ref() TreeRef {
 	return TreeRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *TreeBuf) View() TreeView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *TreeBuf) Decode() Tree {
 	return b.Ref().Decode()
@@ -3318,6 +3926,102 @@ func (b *TreeBuf) SetRight(v *Tree) error {
 	}
 	b.b = set
 	return nil
+}
+
+// TreeView is a shared read-only view of a [Tree], its ref or its buf.
+type TreeView interface {
+	// Value gets the field `value`, if it is present.
+	Value() protopacket.Option[uint32]
+
+	// Left gets the field `left`, if it is present.
+	Left() protopacket.Option[TreeView]
+
+	// Right gets the field `right`, if it is present.
+	Right() protopacket.Option[TreeView]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() Tree
+}
+
+// TreeViewOf gets a shared view of the message.
+func TreeViewOf(v *Tree) TreeView {
+	return nativeTreeView{v: protopacket.OrZero(v)}
+}
+
+// nativeTreeView views a native [Tree] as a [TreeView].
+type nativeTreeView struct {
+	v *Tree
+}
+
+// Value gets the field `value`, if it is present.
+func (n nativeTreeView) Value() protopacket.Option[uint32] {
+	return n.v.Value
+}
+
+// Left gets the field `left`, if it is present.
+func (n nativeTreeView) Left() protopacket.Option[TreeView] {
+	return protopacket.MapOptionPointer(n.v.Left, func(v0 Tree) TreeView {
+		return TreeViewOf(&v0)
+	})
+}
+
+// Right gets the field `right`, if it is present.
+func (n nativeTreeView) Right() protopacket.Option[TreeView] {
+	return protopacket.MapOptionPointer(n.v.Right, func(v0 Tree) TreeView {
+		return TreeViewOf(&v0)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeTreeView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeTreeView) Decode() Tree {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r TreeRef) View() TreeView {
+	return refTreeView{r: r}
+}
+
+// refTreeView adapts [TreeRef] to [TreeView].
+type refTreeView struct {
+	r TreeRef
+}
+
+// Value gets the field `value`, if it is present.
+func (r refTreeView) Value() protopacket.Option[uint32] {
+	return r.r.Value()
+}
+
+// Left gets the field `left`, if it is present.
+func (r refTreeView) Left() protopacket.Option[TreeView] {
+	return protopacket.MapOption(r.r.Left(), func(v0 TreeRef) TreeView {
+		return v0.View()
+	})
+}
+
+// Right gets the field `right`, if it is present.
+func (r refTreeView) Right() protopacket.Option[TreeView] {
+	return protopacket.MapOption(r.r.Right(), func(v0 TreeRef) TreeView {
+		return v0.View()
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refTreeView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refTreeView) Decode() Tree {
+	return r.r.Decode()
 }
 
 // A variant with boxed cases.
@@ -3743,6 +4447,11 @@ func (b *BoxedVariantBuf) Ref() BoxedVariantRef {
 	return BoxedVariantRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *BoxedVariantBuf) View() BoxedVariantView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *BoxedVariantBuf) Decode() BoxedVariant {
 	return b.Ref().Decode()
@@ -3786,6 +4495,124 @@ func (b *BoxedVariantBuf) SetThree(v *Point) error {
 	}
 	b.b = set
 	return nil
+}
+
+// BoxedVariantView is a shared read-only view of a [BoxedVariant], its ref or its buf.
+type BoxedVariantView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// One gets the value of the case `One`, if it is the case.
+	One() (PointView, bool)
+
+	// Two gets the value of the case `Two`, if it is the case.
+	Two() ([]byte, bool)
+
+	// Three gets the value of the case `Three`, if it is the case.
+	Three() (protopacket.Option[PointView], bool)
+
+	// Decode decodes or returns the variant.
+	Decode() BoxedVariant
+}
+
+// BoxedVariantViewOf gets a shared view of the variant.
+func BoxedVariantViewOf(v BoxedVariant) BoxedVariantView {
+	return nativeBoxedVariantView{v: v}
+}
+
+// nativeBoxedVariantView views a native [BoxedVariant] as a [BoxedVariantView].
+type nativeBoxedVariantView struct {
+	v BoxedVariant
+}
+
+// Tag gets the tag number of the case.
+func (n nativeBoxedVariantView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *BoxedVariantOne:
+		return 1
+	case *BoxedVariantTwo:
+		return 2
+	case *BoxedVariantThree:
+		return 3
+	case *BoxedVariantUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (n nativeBoxedVariantView) One() (value PointView, ok bool) {
+	if c, ok := n.v.(*BoxedVariantOne); ok {
+		return PointViewOf(protopacket.OrZero(c.Value)), true
+	}
+	return value, false
+}
+
+// Two gets the value of the case `Two`, if it is the case.
+func (n nativeBoxedVariantView) Two() (value []byte, ok bool) {
+	if c, ok := n.v.(*BoxedVariantTwo); ok {
+		return (*protopacket.OrZero(c.Value))[:], true
+	}
+	return value, false
+}
+
+// Three gets the value of the case `Three`, if it is the case.
+func (n nativeBoxedVariantView) Three() (value protopacket.Option[PointView], ok bool) {
+	if c, ok := n.v.(*BoxedVariantThree); ok {
+		return protopacket.MapOptionPointer(c.Value, func(v1 Point) PointView {
+			return PointViewOf(&v1)
+		}), true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeBoxedVariantView) Decode() BoxedVariant {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r BoxedVariantRef) View() BoxedVariantView {
+	return refBoxedVariantView{r: r}
+}
+
+// refBoxedVariantView adapts [BoxedVariantRef] to [BoxedVariantView].
+type refBoxedVariantView struct {
+	r BoxedVariantRef
+}
+
+// Tag gets the tag number of the case.
+func (r refBoxedVariantView) Tag() uint16 {
+	return r.r.Tag()
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (r refBoxedVariantView) One() (value PointView, ok bool) {
+	if v, ok := r.r.One(); ok {
+		return v.View(), true
+	}
+	return value, false
+}
+
+// Two gets the value of the case `Two`, if it is the case.
+func (r refBoxedVariantView) Two() (value []byte, ok bool) {
+	return r.r.Two()
+}
+
+// Three gets the value of the case `Three`, if it is the case.
+func (r refBoxedVariantView) Three() (value protopacket.Option[PointView], ok bool) {
+	if v, ok := r.r.Three(); ok {
+		return protopacket.MapOption(v, func(v1 PointRef) PointView {
+			return v1.View()
+		}), true
+	}
+	return value, false
+}
+
+// Decode decodes the variant.
+func (r refBoxedVariantView) Decode() BoxedVariant {
+	return r.r.Decode()
 }
 
 // A variant that holds itself.
@@ -4320,6 +5147,11 @@ func (b *ExpressionBuf) Ref() ExpressionRef {
 	return ExpressionRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ExpressionBuf) View() ExpressionView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *ExpressionBuf) Decode() Expression {
 	return b.Ref().Decode()
@@ -4373,6 +5205,149 @@ func (b *ExpressionBuf) SetAll(v []Expression) error {
 	}
 	b.b = set
 	return nil
+}
+
+// ExpressionView is a shared read-only view of a [Expression], its ref or its buf.
+type ExpressionView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Number gets the value of the case `Number`, if it is the case.
+	Number() (int64, bool)
+
+	// Negate gets the value of the case `Negate`, if it is the case.
+	Negate() (ExpressionView, bool)
+
+	// Pair gets the value of the case `Pair`, if it is the case.
+	Pair() (protopacket.ListView[ExpressionView], bool)
+
+	// All gets the value of the case `All`, if it is the case.
+	All() (protopacket.ListView[ExpressionView], bool)
+
+	// Decode decodes or returns the variant.
+	Decode() Expression
+}
+
+// ExpressionViewOf gets a shared view of the variant.
+func ExpressionViewOf(v Expression) ExpressionView {
+	return nativeExpressionView{v: v}
+}
+
+// nativeExpressionView views a native [Expression] as a [ExpressionView].
+type nativeExpressionView struct {
+	v Expression
+}
+
+// Tag gets the tag number of the case.
+func (n nativeExpressionView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *ExpressionNumber:
+		return 1
+	case *ExpressionNegate:
+		return 2
+	case *ExpressionPair:
+		return 3
+	case *ExpressionAll:
+		return 4
+	case *ExpressionUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Number gets the value of the case `Number`, if it is the case.
+func (n nativeExpressionView) Number() (value int64, ok bool) {
+	if c, ok := n.v.(*ExpressionNumber); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Negate gets the value of the case `Negate`, if it is the case.
+func (n nativeExpressionView) Negate() (value ExpressionView, ok bool) {
+	if c, ok := n.v.(*ExpressionNegate); ok {
+		return ExpressionViewOf(c.Value), true
+	}
+	return value, false
+}
+
+// Pair gets the value of the case `Pair`, if it is the case.
+func (n nativeExpressionView) Pair() (value protopacket.ListView[ExpressionView], ok bool) {
+	if c, ok := n.v.(*ExpressionPair); ok {
+		return protopacket.MappedSliceView((*protopacket.OrZero(c.Value))[:], func(v1 Expression) ExpressionView {
+			return ExpressionViewOf(v1)
+		}), true
+	}
+	return value, false
+}
+
+// All gets the value of the case `All`, if it is the case.
+func (n nativeExpressionView) All() (value protopacket.ListView[ExpressionView], ok bool) {
+	if c, ok := n.v.(*ExpressionAll); ok {
+		return protopacket.MappedSliceView(c.Value, func(v1 Expression) ExpressionView {
+			return ExpressionViewOf(v1)
+		}), true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeExpressionView) Decode() Expression {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r ExpressionRef) View() ExpressionView {
+	return refExpressionView{r: r}
+}
+
+// refExpressionView adapts [ExpressionRef] to [ExpressionView].
+type refExpressionView struct {
+	r ExpressionRef
+}
+
+// Tag gets the tag number of the case.
+func (r refExpressionView) Tag() uint16 {
+	return r.r.Tag()
+}
+
+// Number gets the value of the case `Number`, if it is the case.
+func (r refExpressionView) Number() (value int64, ok bool) {
+	return r.r.Number()
+}
+
+// Negate gets the value of the case `Negate`, if it is the case.
+func (r refExpressionView) Negate() (value ExpressionView, ok bool) {
+	if v, ok := r.r.Negate(); ok {
+		return v.View(), true
+	}
+	return value, false
+}
+
+// Pair gets the value of the case `Pair`, if it is the case.
+func (r refExpressionView) Pair() (value protopacket.ListView[ExpressionView], ok bool) {
+	if v, ok := r.r.Pair(); ok {
+		return protopacket.MappedListView(v, func(v1 ExpressionRef) ExpressionView {
+			return v1.View()
+		}), true
+	}
+	return value, false
+}
+
+// All gets the value of the case `All`, if it is the case.
+func (r refExpressionView) All() (value protopacket.ListView[ExpressionView], ok bool) {
+	if v, ok := r.r.All(); ok {
+		return protopacket.MappedListView(v, func(v1 ExpressionRef) ExpressionView {
+			return v1.View()
+		}), true
+	}
+	return value, false
+}
+
+// Decode decodes the variant.
+func (r refExpressionView) Decode() Expression {
+	return r.r.Decode()
 }
 
 // ExpressionBuilder is a case of a [Expression] or its builder, to encode the variant without making one.
@@ -4687,6 +5662,11 @@ func (b *LargeStructBuf) Ref() LargeStructRef {
 	return LargeStructRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *LargeStructBuf) View() LargeStructView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *LargeStructBuf) Decode() LargeStruct {
 	return b.Ref().Decode()
@@ -4741,6 +5721,11 @@ func (m LargeStructMut) Ref() LargeStructRef {
 	return LargeStructRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m LargeStructMut) View() LargeStructView {
+	return m.Ref().View()
+}
+
 // SetLarge sets the field `large`.
 func (m LargeStructMut) SetLarge(v *[4194304]byte) error {
 	e := protopacket.FieldEncoder(nil)
@@ -4764,8 +5749,45 @@ func (m LargeStructMut) SetLargeAt(i int, v byte) error {
 	return protopacket.SetArrayElement(m, 0, 4194304, 1, i, value)
 }
 
+// LargeStructView is a shared read-only view of a [LargeStruct], its ref, its buf or its mut.
+type LargeStructView interface {
+	// Large gets the field `large`.
+	Large() []byte
+
+	// Decode decodes or copies the struct.
+	Decode() LargeStruct
+}
+
+// LargeStructViewOf gets a shared view of the struct.
+func LargeStructViewOf(v *LargeStruct) LargeStructView {
+	return nativeLargeStructView{v: protopacket.OrZero(v)}
+}
+
+// nativeLargeStructView views a native [LargeStruct] as a [LargeStructView].
+type nativeLargeStructView struct {
+	v *LargeStruct
+}
+
+// Large gets the field `large`.
+func (n nativeLargeStructView) Large() []byte {
+	return (*protopacket.OrZero(n.v.Large))[:]
+}
+
+// Decode returns a copy of the struct.
+func (n nativeLargeStructView) Decode() LargeStruct {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r LargeStructRef) View() LargeStructView {
+	return r
+}
+
 // LargeStructViewMut sets the fixed-size fields of a [LargeStruct], of its buf or of its mut.
 type LargeStructViewMut interface {
+	// View gets a shared read-only view.
+	View() LargeStructView
+
 	// SetLarge sets the field `large`.
 	SetLarge(v *[4194304]byte) error
 
@@ -4781,6 +5803,11 @@ func LargeStructViewMutOf(v *LargeStruct) LargeStructViewMut {
 // nativeLargeStruct sets the fields of a [LargeStruct], as a [LargeStructViewMut].
 type nativeLargeStruct struct {
 	v *LargeStruct
+}
+
+// View gets a shared read-only view.
+func (n nativeLargeStruct) View() LargeStructView {
+	return LargeStructViewOf(n.v)
 }
 
 // SetLarge sets the field `large`.
@@ -5034,6 +6061,11 @@ func (b *LargeMessageBuf) Ref() LargeMessageRef {
 	return LargeMessageRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *LargeMessageBuf) View() LargeMessageView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *LargeMessageBuf) Decode() LargeMessage {
 	return b.Ref().Decode()
@@ -5089,6 +6121,50 @@ func (b *LargeMessageBuf) SetLargeAt(i int, v byte) error {
 	}
 	b.b = set
 	return nil
+}
+
+// LargeMessageView is a shared read-only view of a [LargeMessage], its ref or its buf.
+type LargeMessageView interface {
+	// Large gets the field `large`, if it is present.
+	Large() protopacket.Option[[]byte]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() LargeMessage
+}
+
+// LargeMessageViewOf gets a shared view of the message.
+func LargeMessageViewOf(v *LargeMessage) LargeMessageView {
+	return nativeLargeMessageView{v: protopacket.OrZero(v)}
+}
+
+// nativeLargeMessageView views a native [LargeMessage] as a [LargeMessageView].
+type nativeLargeMessageView struct {
+	v *LargeMessage
+}
+
+// Large gets the field `large`, if it is present.
+func (n nativeLargeMessageView) Large() protopacket.Option[[]byte] {
+	return protopacket.MapOptionPointer(n.v.Large, func(v0 [4194304]byte) []byte {
+		return v0[:]
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeLargeMessageView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeLargeMessageView) Decode() LargeMessage {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r LargeMessageRef) View() LargeMessageView {
+	return r
 }
 
 // A variant with a boxed array larger than the stack of a test thread.
@@ -5343,6 +6419,11 @@ func (b *LargeVariantBuf) Ref() LargeVariantRef {
 	return LargeVariantRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *LargeVariantBuf) View() LargeVariantView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *LargeVariantBuf) Decode() LargeVariant {
 	return b.Ref().Decode()
@@ -5366,6 +6447,58 @@ func (b *LargeVariantBuf) SetLarge(v *[4194304]byte) error {
 	}
 	b.b = set
 	return nil
+}
+
+// LargeVariantView is a shared read-only view of a [LargeVariant], its ref or its buf.
+type LargeVariantView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Large gets the value of the case `Large`, if it is the case.
+	Large() ([]byte, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() LargeVariant
+}
+
+// LargeVariantViewOf gets a shared view of the variant.
+func LargeVariantViewOf(v LargeVariant) LargeVariantView {
+	return nativeLargeVariantView{v: v}
+}
+
+// nativeLargeVariantView views a native [LargeVariant] as a [LargeVariantView].
+type nativeLargeVariantView struct {
+	v LargeVariant
+}
+
+// Tag gets the tag number of the case.
+func (n nativeLargeVariantView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *LargeVariantLarge:
+		return 1
+	case *LargeVariantUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Large gets the value of the case `Large`, if it is the case.
+func (n nativeLargeVariantView) Large() (value []byte, ok bool) {
+	if c, ok := n.v.(*LargeVariantLarge); ok {
+		return (*protopacket.OrZero(c.Value))[:], true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeLargeVariantView) Decode() LargeVariant {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r LargeVariantRef) View() LargeVariantView {
+	return r
 }
 
 // A chain of links, which ends at a case without a value.
@@ -5677,6 +6810,11 @@ func (b *ChainBuf) Ref() ChainRef {
 	return ChainRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ChainBuf) View() ChainView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *ChainBuf) Decode() Chain {
 	return b.Ref().Decode()
@@ -5710,6 +6848,97 @@ func (b *ChainBuf) SetNext(v *Link) error {
 	}
 	b.b = set
 	return nil
+}
+
+// ChainView is a shared read-only view of a [Chain], its ref or its buf.
+type ChainView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// End checks if it is the case `End`.
+	End() bool
+
+	// Next gets the value of the case `Next`, if it is the case.
+	Next() (LinkView, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() Chain
+}
+
+// ChainViewOf gets a shared view of the variant.
+func ChainViewOf(v Chain) ChainView {
+	return nativeChainView{v: v}
+}
+
+// nativeChainView views a native [Chain] as a [ChainView].
+type nativeChainView struct {
+	v Chain
+}
+
+// Tag gets the tag number of the case.
+func (n nativeChainView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *ChainEnd:
+		return 1
+	case *ChainNext:
+		return 2
+	case *ChainUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// End checks if it is the case `End`.
+func (n nativeChainView) End() bool {
+	_, ok := n.v.(*ChainEnd)
+	return ok
+}
+
+// Next gets the value of the case `Next`, if it is the case.
+func (n nativeChainView) Next() (value LinkView, ok bool) {
+	if c, ok := n.v.(*ChainNext); ok {
+		return LinkViewOf(protopacket.OrZero(c.Value)), true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeChainView) Decode() Chain {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r ChainRef) View() ChainView {
+	return refChainView{r: r}
+}
+
+// refChainView adapts [ChainRef] to [ChainView].
+type refChainView struct {
+	r ChainRef
+}
+
+// Tag gets the tag number of the case.
+func (r refChainView) Tag() uint16 {
+	return r.r.Tag()
+}
+
+// End checks if it is the case `End`.
+func (r refChainView) End() bool {
+	return r.r.End()
+}
+
+// Next gets the value of the case `Next`, if it is the case.
+func (r refChainView) Next() (value LinkView, ok bool) {
+	if v, ok := r.r.Next(); ok {
+		return v.View(), true
+	}
+	return value, false
+}
+
+// Decode decodes the variant.
+func (r refChainView) Decode() Chain {
+	return r.r.Decode()
 }
 
 // A link of a chain, which holds the rest of the chain.
@@ -5929,6 +7158,11 @@ func (b *LinkBuf) Ref() LinkRef {
 	return LinkRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *LinkBuf) View() LinkView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *LinkBuf) Decode() Link {
 	return b.Ref().Decode()
@@ -5988,6 +7222,11 @@ func (m LinkMut) Ref() LinkRef {
 	return LinkRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m LinkMut) View() LinkView {
+	return m.Ref().View()
+}
+
 // SetValue sets the field `value`.
 func (m LinkMut) SetValue(v uint32) error {
 	e := protopacket.FieldEncoder(nil)
@@ -6000,8 +7239,73 @@ func (m LinkMut) SetValue(v uint32) error {
 	return nil
 }
 
+// LinkView is a shared read-only view of a [Link], its ref, its buf or its mut.
+type LinkView interface {
+	// Value gets the field `value`.
+	Value() uint32
+
+	// Rest gets the field `rest`.
+	Rest() ChainView
+
+	// Decode decodes or copies the struct.
+	Decode() Link
+}
+
+// LinkViewOf gets a shared view of the struct.
+func LinkViewOf(v *Link) LinkView {
+	return nativeLinkView{v: protopacket.OrZero(v)}
+}
+
+// nativeLinkView views a native [Link] as a [LinkView].
+type nativeLinkView struct {
+	v *Link
+}
+
+// Value gets the field `value`.
+func (n nativeLinkView) Value() uint32 {
+	return n.v.Value
+}
+
+// Rest gets the field `rest`.
+func (n nativeLinkView) Rest() ChainView {
+	return ChainViewOf(n.v.Rest)
+}
+
+// Decode returns a copy of the struct.
+func (n nativeLinkView) Decode() Link {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r LinkRef) View() LinkView {
+	return refLinkView{r: r}
+}
+
+// refLinkView adapts [LinkRef] to [LinkView].
+type refLinkView struct {
+	r LinkRef
+}
+
+// Value gets the field `value`.
+func (r refLinkView) Value() uint32 {
+	return r.r.Value()
+}
+
+// Rest gets the field `rest`.
+func (r refLinkView) Rest() ChainView {
+	return r.r.Rest().View()
+}
+
+// Decode decodes the struct.
+func (r refLinkView) Decode() Link {
+	return r.r.Decode()
+}
+
 // LinkViewMut sets the fixed-size fields of a [Link], of its buf or of its mut.
 type LinkViewMut interface {
+	// View gets a shared read-only view.
+	View() LinkView
+
 	// SetValue sets the field `value`.
 	SetValue(v uint32) error
 }
@@ -6014,6 +7318,11 @@ func LinkViewMutOf(v *Link) LinkViewMut {
 // nativeLink sets the fields of a [Link], as a [LinkViewMut].
 type nativeLink struct {
 	v *Link
+}
+
+// View gets a shared read-only view.
+func (n nativeLink) View() LinkView {
+	return LinkViewOf(n.v)
 }
 
 // SetValue sets the field `value`.

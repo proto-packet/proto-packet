@@ -193,6 +193,11 @@ func (b *OldPointBuf) Ref() OldPointRef {
 	return OldPointRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *OldPointBuf) View() OldPointView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *OldPointBuf) Decode() OldPoint {
 	return b.Ref().Decode()
@@ -236,6 +241,11 @@ func (m OldPointMut) Ref() OldPointRef {
 	return OldPointRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m OldPointMut) View() OldPointView {
+	return m.Ref().View()
+}
+
 // SetX sets the field `x`.
 func (m OldPointMut) SetX(v uint8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -248,8 +258,45 @@ func (m OldPointMut) SetX(v uint8) error {
 	return nil
 }
 
+// OldPointView is a shared read-only view of a [OldPoint], its ref, its buf or its mut.
+type OldPointView interface {
+	// X gets the field `x`.
+	X() uint8
+
+	// Decode decodes or copies the struct.
+	Decode() OldPoint
+}
+
+// OldPointViewOf gets a shared view of the struct.
+func OldPointViewOf(v *OldPoint) OldPointView {
+	return nativeOldPointView{v: protopacket.OrZero(v)}
+}
+
+// nativeOldPointView views a native [OldPoint] as a [OldPointView].
+type nativeOldPointView struct {
+	v *OldPoint
+}
+
+// X gets the field `x`.
+func (n nativeOldPointView) X() uint8 {
+	return n.v.X
+}
+
+// Decode returns a copy of the struct.
+func (n nativeOldPointView) Decode() OldPoint {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r OldPointRef) View() OldPointView {
+	return r
+}
+
 // OldPointViewMut sets the fixed-size fields of a [OldPoint], of its buf or of its mut.
 type OldPointViewMut interface {
+	// View gets a shared read-only view.
+	View() OldPointView
+
 	// SetX sets the field `x`.
 	SetX(v uint8) error
 }
@@ -262,6 +309,11 @@ func OldPointViewMutOf(v *OldPoint) OldPointViewMut {
 // nativeOldPoint sets the fields of a [OldPoint], as a [OldPointViewMut].
 type nativeOldPoint struct {
 	v *OldPoint
+}
+
+// View gets a shared read-only view.
+func (n nativeOldPoint) View() OldPointView {
+	return OldPointViewOf(n.v)
 }
 
 // SetX sets the field `x`.
@@ -459,6 +511,11 @@ func (b *HolderBuf) Ref() HolderRef {
 	return HolderRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *HolderBuf) View() HolderView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *HolderBuf) Decode() Holder {
 	return b.Ref().Decode()
@@ -502,6 +559,11 @@ func (m HolderMut) Ref() HolderRef {
 	return HolderRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m HolderMut) View() HolderView {
+	return m.Ref().View()
+}
+
 // SetPoint sets the field `point`.
 func (m HolderMut) SetPoint(v OldPoint) error {
 	e := protopacket.FieldEncoder(nil)
@@ -514,8 +576,60 @@ func (m HolderMut) SetPoint(v OldPoint) error {
 	return nil
 }
 
+// HolderView is a shared read-only view of a [Holder], its ref, its buf or its mut.
+type HolderView interface {
+	// Point gets the field `point`.
+	Point() OldPointView
+
+	// Decode decodes or copies the struct.
+	Decode() Holder
+}
+
+// HolderViewOf gets a shared view of the struct.
+func HolderViewOf(v *Holder) HolderView {
+	return nativeHolderView{v: protopacket.OrZero(v)}
+}
+
+// nativeHolderView views a native [Holder] as a [HolderView].
+type nativeHolderView struct {
+	v *Holder
+}
+
+// Point gets the field `point`.
+func (n nativeHolderView) Point() OldPointView {
+	return OldPointViewOf(&n.v.Point)
+}
+
+// Decode returns a copy of the struct.
+func (n nativeHolderView) Decode() Holder {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r HolderRef) View() HolderView {
+	return refHolderView{r: r}
+}
+
+// refHolderView adapts [HolderRef] to [HolderView].
+type refHolderView struct {
+	r HolderRef
+}
+
+// Point gets the field `point`.
+func (r refHolderView) Point() OldPointView {
+	return r.r.Point().View()
+}
+
+// Decode decodes the struct.
+func (r refHolderView) Decode() Holder {
+	return r.r.Decode()
+}
+
 // HolderViewMut sets the fixed-size fields of a [Holder], of its buf or of its mut.
 type HolderViewMut interface {
+	// View gets a shared read-only view.
+	View() HolderView
+
 	// SetPoint sets the field `point`.
 	SetPoint(v OldPoint) error
 }
@@ -528,6 +642,11 @@ func HolderViewMutOf(v *Holder) HolderViewMut {
 // nativeHolder sets the fields of a [Holder], as a [HolderViewMut].
 type nativeHolder struct {
 	v *Holder
+}
+
+// View gets a shared read-only view.
+func (n nativeHolder) View() HolderView {
+	return HolderViewOf(n.v)
 }
 
 // SetPoint sets the field `point`.
@@ -825,6 +944,11 @@ func (b *SizesBuf) Ref() SizesRef {
 	return SizesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *SizesBuf) View() SizesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *SizesBuf) Decode() Sizes {
 	return b.Ref().Decode()
@@ -928,6 +1052,11 @@ func (m SizesMut) Ref() SizesRef {
 	return SizesRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m SizesMut) View() SizesView {
+	return m.Ref().View()
+}
+
 // SetWidth sets the field `width`.
 func (m SizesMut) SetWidth(v uint8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -952,8 +1081,86 @@ func (m SizesMut) SetOldWidth(v uint8) error {
 	return nil
 }
 
+// SizesView is a shared read-only view of a [Sizes], its ref, its buf or its mut.
+type SizesView interface {
+	// Width gets the field `width`.
+	Width() uint8
+
+	// OldWidth gets the field `old_width`.
+	OldWidth() uint8
+
+	// OldNames gets the field `old_names`.
+	OldNames() protopacket.ListView[string]
+
+	// Decode decodes or copies the struct.
+	Decode() Sizes
+}
+
+// SizesViewOf gets a shared view of the struct.
+func SizesViewOf(v *Sizes) SizesView {
+	return nativeSizesView{v: protopacket.OrZero(v)}
+}
+
+// nativeSizesView views a native [Sizes] as a [SizesView].
+type nativeSizesView struct {
+	v *Sizes
+}
+
+// Width gets the field `width`.
+func (n nativeSizesView) Width() uint8 {
+	return n.v.Width
+}
+
+// OldWidth gets the field `old_width`.
+func (n nativeSizesView) OldWidth() uint8 {
+	return n.v.OldWidth
+}
+
+// OldNames gets the field `old_names`.
+func (n nativeSizesView) OldNames() protopacket.ListView[string] {
+	return protopacket.SliceListView(n.v.OldNames)
+}
+
+// Decode returns a copy of the struct.
+func (n nativeSizesView) Decode() Sizes {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r SizesRef) View() SizesView {
+	return refSizesView{r: r}
+}
+
+// refSizesView adapts [SizesRef] to [SizesView].
+type refSizesView struct {
+	r SizesRef
+}
+
+// Width gets the field `width`.
+func (r refSizesView) Width() uint8 {
+	return r.r.Width()
+}
+
+// OldWidth gets the field `old_width`.
+func (r refSizesView) OldWidth() uint8 {
+	return r.r.OldWidth()
+}
+
+// OldNames gets the field `old_names`.
+func (r refSizesView) OldNames() protopacket.ListView[string] {
+	return r.r.OldNames()
+}
+
+// Decode decodes the struct.
+func (r refSizesView) Decode() Sizes {
+	return r.r.Decode()
+}
+
 // SizesViewMut sets the fixed-size fields of a [Sizes], of its buf or of its mut.
 type SizesViewMut interface {
+	// View gets a shared read-only view.
+	View() SizesView
+
 	// SetWidth sets the field `width`.
 	SetWidth(v uint8) error
 
@@ -969,6 +1176,11 @@ func SizesViewMutOf(v *Sizes) SizesViewMut {
 // nativeSizes sets the fields of a [Sizes], as a [SizesViewMut].
 type nativeSizes struct {
 	v *Sizes
+}
+
+// View gets a shared read-only view.
+func (n nativeSizes) View() SizesView {
+	return SizesViewOf(n.v)
 }
 
 // SetWidth sets the field `width`.
@@ -1281,6 +1493,11 @@ func (b *OldLabelBuf) Ref() OldLabelRef {
 	return OldLabelRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *OldLabelBuf) View() OldLabelView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *OldLabelBuf) Decode() OldLabel {
 	return b.Ref().Decode()
@@ -1312,6 +1529,48 @@ func (b *OldLabelBuf) SetText(v protopacket.Option[string]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// OldLabelView is a shared read-only view of a [OldLabel], its ref or its buf.
+type OldLabelView interface {
+	// Text gets the field `text`, if it is present.
+	Text() protopacket.Option[string]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() OldLabel
+}
+
+// OldLabelViewOf gets a shared view of the message.
+func OldLabelViewOf(v *OldLabel) OldLabelView {
+	return nativeOldLabelView{v: protopacket.OrZero(v)}
+}
+
+// nativeOldLabelView views a native [OldLabel] as a [OldLabelView].
+type nativeOldLabelView struct {
+	v *OldLabel
+}
+
+// Text gets the field `text`, if it is present.
+func (n nativeOldLabelView) Text() protopacket.Option[string] {
+	return n.v.Text
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeOldLabelView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeOldLabelView) Decode() OldLabel {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r OldLabelRef) View() OldLabelView {
+	return r
 }
 
 // A message with a deprecated field.
@@ -1595,6 +1854,11 @@ func (b *LabelBuf) Ref() LabelRef {
 	return LabelRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *LabelBuf) View() LabelView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *LabelBuf) Decode() Label {
 	return b.Ref().Decode()
@@ -1644,6 +1908,56 @@ func (b *LabelBuf) SetOldText(v protopacket.Option[string]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// LabelView is a shared read-only view of a [Label], its ref or its buf.
+type LabelView interface {
+	// Text gets the field `text`, if it is present.
+	Text() protopacket.Option[string]
+
+	// OldText gets the field `old_text`, if it is present.
+	OldText() protopacket.Option[string]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() Label
+}
+
+// LabelViewOf gets a shared view of the message.
+func LabelViewOf(v *Label) LabelView {
+	return nativeLabelView{v: protopacket.OrZero(v)}
+}
+
+// nativeLabelView views a native [Label] as a [LabelView].
+type nativeLabelView struct {
+	v *Label
+}
+
+// Text gets the field `text`, if it is present.
+func (n nativeLabelView) Text() protopacket.Option[string] {
+	return n.v.Text
+}
+
+// OldText gets the field `old_text`, if it is present.
+func (n nativeLabelView) OldText() protopacket.Option[string] {
+	return n.v.OldText
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeLabelView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeLabelView) Decode() Label {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r LabelRef) View() LabelView {
+	return r
 }
 
 // An enum with a deprecated case.
@@ -2112,6 +2426,11 @@ func (b *AmountBuf) Ref() AmountRef {
 	return AmountRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *AmountBuf) View() AmountView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *AmountBuf) Decode() Amount {
 	return b.Ref().Decode()
@@ -2155,6 +2474,82 @@ func (b *AmountBuf) SetNothing() error {
 	}
 	b.b = set
 	return nil
+}
+
+// AmountView is a shared read-only view of a [Amount], its ref or its buf.
+type AmountView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Number gets the value of the case `Number`, if it is the case.
+	Number() (uint32, bool)
+
+	// OldNumber gets the value of the case `OldNumber`, if it is the case.
+	OldNumber() (uint16, bool)
+
+	// Nothing checks if it is the case `Nothing`.
+	Nothing() bool
+
+	// Decode decodes or returns the variant.
+	Decode() Amount
+}
+
+// AmountViewOf gets a shared view of the variant.
+func AmountViewOf(v Amount) AmountView {
+	return nativeAmountView{v: v}
+}
+
+// nativeAmountView views a native [Amount] as a [AmountView].
+type nativeAmountView struct {
+	v Amount
+}
+
+// Tag gets the tag number of the case.
+func (n nativeAmountView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *AmountNumber:
+		return 1
+	case *AmountOldNumber:
+		return 2
+	case *AmountNothing:
+		return 3
+	case *AmountUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Number gets the value of the case `Number`, if it is the case.
+func (n nativeAmountView) Number() (value uint32, ok bool) {
+	if c, ok := n.v.(*AmountNumber); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// OldNumber gets the value of the case `OldNumber`, if it is the case.
+func (n nativeAmountView) OldNumber() (value uint16, ok bool) {
+	if c, ok := n.v.(*AmountOldNumber); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Nothing checks if it is the case `Nothing`.
+func (n nativeAmountView) Nothing() bool {
+	_, ok := n.v.(*AmountNothing)
+	return ok
+}
+
+// Decode returns the variant.
+func (n nativeAmountView) Decode() Amount {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r AmountRef) View() AmountView {
+	return r
 }
 
 // A deprecated service. Use a greeter instead.
@@ -2626,6 +3021,11 @@ func (b *KeywordBuf) Ref() KeywordRef {
 	return KeywordRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *KeywordBuf) View() KeywordView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *KeywordBuf) Decode() Keyword {
 	return b.Ref().Decode()
@@ -2663,14 +3063,56 @@ func (m KeywordMut) Ref() KeywordRef {
 	return KeywordRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m KeywordMut) View() KeywordView {
+	return m.Ref().View()
+}
+
 // SetDeprecated sets the field `deprecated`.
 func (m KeywordMut) SetDeprecated(v bool) error {
 	protopacket.SetBit(m, 0, 0, v)
 	return nil
 }
 
+// KeywordView is a shared read-only view of a [Keyword], its ref, its buf or its mut.
+type KeywordView interface {
+	// Deprecated gets the field `deprecated`.
+	Deprecated() bool
+
+	// Decode decodes or copies the struct.
+	Decode() Keyword
+}
+
+// KeywordViewOf gets a shared view of the struct.
+func KeywordViewOf(v *Keyword) KeywordView {
+	return nativeKeywordView{v: protopacket.OrZero(v)}
+}
+
+// nativeKeywordView views a native [Keyword] as a [KeywordView].
+type nativeKeywordView struct {
+	v *Keyword
+}
+
+// Deprecated gets the field `deprecated`.
+func (n nativeKeywordView) Deprecated() bool {
+	return n.v.Deprecated
+}
+
+// Decode returns a copy of the struct.
+func (n nativeKeywordView) Decode() Keyword {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r KeywordRef) View() KeywordView {
+	return r
+}
+
 // KeywordViewMut sets the fixed-size fields of a [Keyword], of its buf or of its mut.
 type KeywordViewMut interface {
+	// View gets a shared read-only view.
+	View() KeywordView
+
 	// SetDeprecated sets the field `deprecated`.
 	SetDeprecated(v bool) error
 }
@@ -2683,6 +3125,11 @@ func KeywordViewMutOf(v *Keyword) KeywordViewMut {
 // nativeKeyword sets the fields of a [Keyword], as a [KeywordViewMut].
 type nativeKeyword struct {
 	v *Keyword
+}
+
+// View gets a shared read-only view.
+func (n nativeKeyword) View() KeywordView {
+	return KeywordViewOf(n.v)
 }
 
 // SetDeprecated sets the field `deprecated`.

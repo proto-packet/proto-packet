@@ -32,6 +32,11 @@ public sealed partial class SpecialTypes : global::System.IEquatable<global::Pro
     global::System.Guid global::ProtoPacket.Test.Structs.Types.ISpecialTypesView.One => One;
     string global::ProtoPacket.Test.Structs.Types.ISpecialTypesView.Two => Two;
 
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView global::ProtoPacket.Test.Structs.Types.ISpecialTypesViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Types.ISpecialTypesViewMut.SetOne(global::System.Guid value)
     {
         One = value;
@@ -472,6 +477,14 @@ public sealed class SpecialTypesBuf : global::ProtoPacket.Test.Structs.Types.ISp
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Types.ISpecialTypesView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(global::System.Guid value)
@@ -523,6 +536,14 @@ public readonly struct SpecialTypesMut : global::ProtoPacket.Test.Structs.Types.
     public global::ProtoPacket.Test.Structs.Types.SpecialTypesRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Types.SpecialTypesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Types.ISpecialTypesView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -608,6 +629,11 @@ public interface ISpecialTypesView
 /// </summary>
 public interface ISpecialTypesViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

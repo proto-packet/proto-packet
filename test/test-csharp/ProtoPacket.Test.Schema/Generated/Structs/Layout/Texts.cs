@@ -41,6 +41,11 @@ public sealed partial class Texts : global::System.IEquatable<global::ProtoPacke
     string global::ProtoPacket.Test.Structs.Layout.ITextsView.Two => Two;
     string global::ProtoPacket.Test.Structs.Layout.ITextsView.Three => Three;
 
+    global::ProtoPacket.Test.Structs.Layout.ITextsView global::ProtoPacket.Test.Structs.Layout.ITextsViewMut.AsView()
+    {
+        return this;
+    }
+
     /// <summary>
     /// Encodes the value.
     /// </summary>
@@ -508,6 +513,14 @@ public sealed class TextsBuf : global::ProtoPacket.Test.Structs.Layout.ITextsVie
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.ITextsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(string value)
@@ -567,6 +580,14 @@ public readonly struct TextsMut : global::ProtoPacket.Test.Structs.Layout.ITexts
     public global::ProtoPacket.Test.Structs.Layout.TextsRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Layout.TextsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.ITextsView AsView()
+    {
+        return AsRef();
     }
 }
 
@@ -660,4 +681,8 @@ public interface ITextsView
 /// </summary>
 public interface ITextsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Layout.ITextsView AsView();
 }

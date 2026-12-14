@@ -190,6 +190,11 @@ func (b *LeafBuf) Ref() LeafRef {
 	return LeafRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *LeafBuf) View() LeafView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *LeafBuf) Decode() Leaf {
 	return b.Ref().Decode()
@@ -233,6 +238,11 @@ func (m LeafMut) Ref() LeafRef {
 	return LeafRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m LeafMut) View() LeafView {
+	return m.Ref().View()
+}
+
 // SetValue sets the field `value`.
 func (m LeafMut) SetValue(v uint32) error {
 	e := protopacket.FieldEncoder(nil)
@@ -245,8 +255,45 @@ func (m LeafMut) SetValue(v uint32) error {
 	return nil
 }
 
+// LeafView is a shared read-only view of a [Leaf], its ref, its buf or its mut.
+type LeafView interface {
+	// Value gets the field `value`.
+	Value() uint32
+
+	// Decode decodes or copies the struct.
+	Decode() Leaf
+}
+
+// LeafViewOf gets a shared view of the struct.
+func LeafViewOf(v *Leaf) LeafView {
+	return nativeLeafView{v: protopacket.OrZero(v)}
+}
+
+// nativeLeafView views a native [Leaf] as a [LeafView].
+type nativeLeafView struct {
+	v *Leaf
+}
+
+// Value gets the field `value`.
+func (n nativeLeafView) Value() uint32 {
+	return n.v.Value
+}
+
+// Decode returns a copy of the struct.
+func (n nativeLeafView) Decode() Leaf {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r LeafRef) View() LeafView {
+	return r
+}
+
 // LeafViewMut sets the fixed-size fields of a [Leaf], of its buf or of its mut.
 type LeafViewMut interface {
+	// View gets a shared read-only view.
+	View() LeafView
+
 	// SetValue sets the field `value`.
 	SetValue(v uint32) error
 }
@@ -259,6 +306,11 @@ func LeafViewMutOf(v *Leaf) LeafViewMut {
 // nativeLeaf sets the fields of a [Leaf], as a [LeafViewMut].
 type nativeLeaf struct {
 	v *Leaf
+}
+
+// View gets a shared read-only view.
+func (n nativeLeaf) View() LeafView {
+	return LeafViewOf(n.v)
 }
 
 // SetValue sets the field `value`.
@@ -456,6 +508,11 @@ func (b *TwigBuf) Ref() TwigRef {
 	return TwigRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *TwigBuf) View() TwigView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *TwigBuf) Decode() Twig {
 	return b.Ref().Decode()
@@ -499,6 +556,11 @@ func (m TwigMut) Ref() TwigRef {
 	return TwigRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m TwigMut) View() TwigView {
+	return m.Ref().View()
+}
+
 // SetLeaf sets the field `leaf`.
 func (m TwigMut) SetLeaf(v Leaf) error {
 	e := protopacket.FieldEncoder(nil)
@@ -511,8 +573,60 @@ func (m TwigMut) SetLeaf(v Leaf) error {
 	return nil
 }
 
+// TwigView is a shared read-only view of a [Twig], its ref, its buf or its mut.
+type TwigView interface {
+	// Leaf gets the field `leaf`.
+	Leaf() LeafView
+
+	// Decode decodes or copies the struct.
+	Decode() Twig
+}
+
+// TwigViewOf gets a shared view of the struct.
+func TwigViewOf(v *Twig) TwigView {
+	return nativeTwigView{v: protopacket.OrZero(v)}
+}
+
+// nativeTwigView views a native [Twig] as a [TwigView].
+type nativeTwigView struct {
+	v *Twig
+}
+
+// Leaf gets the field `leaf`.
+func (n nativeTwigView) Leaf() LeafView {
+	return LeafViewOf(&n.v.Leaf)
+}
+
+// Decode returns a copy of the struct.
+func (n nativeTwigView) Decode() Twig {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r TwigRef) View() TwigView {
+	return refTwigView{r: r}
+}
+
+// refTwigView adapts [TwigRef] to [TwigView].
+type refTwigView struct {
+	r TwigRef
+}
+
+// Leaf gets the field `leaf`.
+func (r refTwigView) Leaf() LeafView {
+	return r.r.Leaf().View()
+}
+
+// Decode decodes the struct.
+func (r refTwigView) Decode() Twig {
+	return r.r.Decode()
+}
+
 // TwigViewMut sets the fixed-size fields of a [Twig], of its buf or of its mut.
 type TwigViewMut interface {
+	// View gets a shared read-only view.
+	View() TwigView
+
 	// SetLeaf sets the field `leaf`.
 	SetLeaf(v Leaf) error
 }
@@ -525,6 +639,11 @@ func TwigViewMutOf(v *Twig) TwigViewMut {
 // nativeTwig sets the fields of a [Twig], as a [TwigViewMut].
 type nativeTwig struct {
 	v *Twig
+}
+
+// View gets a shared read-only view.
+func (n nativeTwig) View() TwigView {
+	return TwigViewOf(n.v)
 }
 
 // SetLeaf sets the field `leaf`.
@@ -754,6 +873,11 @@ func (b *BudBuf) Ref() BudRef {
 	return BudRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *BudBuf) View() BudView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *BudBuf) Decode() Bud {
 	return b.Ref().Decode()
@@ -802,6 +926,11 @@ func (m BudMut) Ref() BudRef {
 	return BudRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m BudMut) View() BudView {
+	return m.Ref().View()
+}
+
 // SetLeaf sets the field `leaf`.
 func (m BudMut) SetLeaf(v protopacket.Option[Leaf]) error {
 	e := protopacket.FieldEncoder(nil)
@@ -819,8 +948,64 @@ func (m BudMut) SetLeaf(v protopacket.Option[Leaf]) error {
 	return nil
 }
 
+// BudView is a shared read-only view of a [Bud], its ref, its buf or its mut.
+type BudView interface {
+	// Leaf gets the field `leaf`.
+	Leaf() protopacket.Option[LeafView]
+
+	// Decode decodes or copies the struct.
+	Decode() Bud
+}
+
+// BudViewOf gets a shared view of the struct.
+func BudViewOf(v *Bud) BudView {
+	return nativeBudView{v: protopacket.OrZero(v)}
+}
+
+// nativeBudView views a native [Bud] as a [BudView].
+type nativeBudView struct {
+	v *Bud
+}
+
+// Leaf gets the field `leaf`.
+func (n nativeBudView) Leaf() protopacket.Option[LeafView] {
+	return protopacket.MapOption(n.v.Leaf, func(v1 Leaf) LeafView {
+		return LeafViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeBudView) Decode() Bud {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r BudRef) View() BudView {
+	return refBudView{r: r}
+}
+
+// refBudView adapts [BudRef] to [BudView].
+type refBudView struct {
+	r BudRef
+}
+
+// Leaf gets the field `leaf`.
+func (r refBudView) Leaf() protopacket.Option[LeafView] {
+	return protopacket.MapOption(r.r.Leaf(), func(v1 LeafRef) LeafView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refBudView) Decode() Bud {
+	return r.r.Decode()
+}
+
 // BudViewMut sets the fixed-size fields of a [Bud], of its buf or of its mut.
 type BudViewMut interface {
+	// View gets a shared read-only view.
+	View() BudView
+
 	// SetLeaf sets the field `leaf`.
 	SetLeaf(v protopacket.Option[Leaf]) error
 }
@@ -833,6 +1018,11 @@ func BudViewMutOf(v *Bud) BudViewMut {
 // nativeBud sets the fields of a [Bud], as a [BudViewMut].
 type nativeBud struct {
 	v *Bud
+}
+
+// View gets a shared read-only view.
+func (n nativeBud) View() BudView {
+	return BudViewOf(n.v)
 }
 
 // SetLeaf sets the field `leaf`.
@@ -1098,6 +1288,11 @@ func (b *PotBuf) Ref() PotRef {
 	return PotRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *PotBuf) View() PotView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *PotBuf) Decode() Pot {
 	return b.Ref().Decode()
@@ -1180,6 +1375,11 @@ func (m PotMut) Ref() PotRef {
 	return PotRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m PotMut) View() PotView {
+	return m.Ref().View()
+}
+
 // SetBud sets the field `bud`.
 func (m PotMut) SetBud(v Bud) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1192,8 +1392,77 @@ func (m PotMut) SetBud(v Bud) error {
 	return nil
 }
 
+// PotView is a shared read-only view of a [Pot], its ref, its buf or its mut.
+type PotView interface {
+	// Bud gets the field `bud`.
+	Bud() BudView
+
+	// Buds gets the field `buds`.
+	Buds() protopacket.ListView[BudView]
+
+	// Decode decodes or copies the struct.
+	Decode() Pot
+}
+
+// PotViewOf gets a shared view of the struct.
+func PotViewOf(v *Pot) PotView {
+	return nativePotView{v: protopacket.OrZero(v)}
+}
+
+// nativePotView views a native [Pot] as a [PotView].
+type nativePotView struct {
+	v *Pot
+}
+
+// Bud gets the field `bud`.
+func (n nativePotView) Bud() BudView {
+	return BudViewOf(&n.v.Bud)
+}
+
+// Buds gets the field `buds`.
+func (n nativePotView) Buds() protopacket.ListView[BudView] {
+	return protopacket.MappedSliceView(n.v.Buds, func(v1 Bud) BudView {
+		return BudViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativePotView) Decode() Pot {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r PotRef) View() PotView {
+	return refPotView{r: r}
+}
+
+// refPotView adapts [PotRef] to [PotView].
+type refPotView struct {
+	r PotRef
+}
+
+// Bud gets the field `bud`.
+func (r refPotView) Bud() BudView {
+	return r.r.Bud().View()
+}
+
+// Buds gets the field `buds`.
+func (r refPotView) Buds() protopacket.ListView[BudView] {
+	return protopacket.MappedListView(r.r.Buds(), func(v1 BudRef) BudView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refPotView) Decode() Pot {
+	return r.r.Decode()
+}
+
 // PotViewMut sets the fixed-size fields of a [Pot], of its buf or of its mut.
 type PotViewMut interface {
+	// View gets a shared read-only view.
+	View() PotView
+
 	// SetBud sets the field `bud`.
 	SetBud(v Bud) error
 }
@@ -1206,6 +1475,11 @@ func PotViewMutOf(v *Pot) PotViewMut {
 // nativePot sets the fields of a [Pot], as a [PotViewMut].
 type nativePot struct {
 	v *Pot
+}
+
+// View gets a shared read-only view.
+func (n nativePot) View() PotView {
+	return PotViewOf(n.v)
 }
 
 // SetBud sets the field `bud`.
@@ -1917,6 +2191,11 @@ func (b *BranchBuf) Ref() BranchRef {
 	return BranchRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *BranchBuf) View() BranchView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *BranchBuf) Decode() Branch {
 	return b.Ref().Decode()
@@ -2168,6 +2447,11 @@ func (m BranchMut) Ref() BranchRef {
 	return BranchRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m BranchMut) View() BranchView {
+	return m.Ref().View()
+}
+
 // SetLeaf sets the field `leaf`.
 func (m BranchMut) SetLeaf(v protopacket.Option[Leaf]) error {
 	e := protopacket.FieldEncoder(nil)
@@ -2252,8 +2536,170 @@ func (m BranchMut) SetPairAt(i int, v Bud) error {
 	return protopacket.SetArrayElement(m, 13, 2, 5, i, value)
 }
 
+// BranchView is a shared read-only view of a [Branch], its ref, its buf or its mut.
+type BranchView interface {
+	// Leaf gets the field `leaf`.
+	Leaf() protopacket.Option[LeafView]
+
+	// Twig gets the field `twig`.
+	Twig() protopacket.Option[TwigView]
+
+	// Bud gets the field `bud`.
+	Bud() protopacket.Option[BudView]
+
+	// Pair gets the field `pair`.
+	Pair() protopacket.Option[protopacket.ListView[BudView]]
+
+	// Buds gets the field `buds`.
+	Buds() protopacket.ListView[BudView]
+
+	// Labels gets the field `labels`.
+	Labels() protopacket.MapView[uint8, BudView]
+
+	// Next gets the field `next`.
+	Next() protopacket.Option[BranchView]
+
+	// Decode decodes or copies the struct.
+	Decode() Branch
+}
+
+// BranchViewOf gets a shared view of the struct.
+func BranchViewOf(v *Branch) BranchView {
+	return nativeBranchView{v: protopacket.OrZero(v)}
+}
+
+// nativeBranchView views a native [Branch] as a [BranchView].
+type nativeBranchView struct {
+	v *Branch
+}
+
+// Leaf gets the field `leaf`.
+func (n nativeBranchView) Leaf() protopacket.Option[LeafView] {
+	return protopacket.MapOption(n.v.Leaf, func(v1 Leaf) LeafView {
+		return LeafViewOf(&v1)
+	})
+}
+
+// Twig gets the field `twig`.
+func (n nativeBranchView) Twig() protopacket.Option[TwigView] {
+	return protopacket.MapOption(n.v.Twig, func(v1 Twig) TwigView {
+		return TwigViewOf(&v1)
+	})
+}
+
+// Bud gets the field `bud`.
+func (n nativeBranchView) Bud() protopacket.Option[BudView] {
+	return protopacket.MapOption(n.v.Bud, func(v1 Bud) BudView {
+		return BudViewOf(&v1)
+	})
+}
+
+// Pair gets the field `pair`.
+func (n nativeBranchView) Pair() protopacket.Option[protopacket.ListView[BudView]] {
+	return protopacket.MapOption(n.v.Pair, func(v1 [2]Bud) protopacket.ListView[BudView] {
+		return protopacket.MappedSliceView(v1[:], func(v2 Bud) BudView {
+			return BudViewOf(&v2)
+		})
+	})
+}
+
+// Buds gets the field `buds`.
+func (n nativeBranchView) Buds() protopacket.ListView[BudView] {
+	return protopacket.MappedSliceView(n.v.Buds, func(v1 Bud) BudView {
+		return BudViewOf(&v1)
+	})
+}
+
+// Labels gets the field `labels`.
+func (n nativeBranchView) Labels() protopacket.MapView[uint8, BudView] {
+	return protopacket.MappedGoMapView(n.v.Labels, func(v1 Bud) BudView {
+		return BudViewOf(&v1)
+	})
+}
+
+// Next gets the field `next`.
+func (n nativeBranchView) Next() protopacket.Option[BranchView] {
+	return protopacket.MapOptionPointer(n.v.Next, func(v1 Branch) BranchView {
+		return BranchViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeBranchView) Decode() Branch {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r BranchRef) View() BranchView {
+	return refBranchView{r: r}
+}
+
+// refBranchView adapts [BranchRef] to [BranchView].
+type refBranchView struct {
+	r BranchRef
+}
+
+// Leaf gets the field `leaf`.
+func (r refBranchView) Leaf() protopacket.Option[LeafView] {
+	return protopacket.MapOption(r.r.Leaf(), func(v1 LeafRef) LeafView {
+		return v1.View()
+	})
+}
+
+// Twig gets the field `twig`.
+func (r refBranchView) Twig() protopacket.Option[TwigView] {
+	return protopacket.MapOption(r.r.Twig(), func(v1 TwigRef) TwigView {
+		return v1.View()
+	})
+}
+
+// Bud gets the field `bud`.
+func (r refBranchView) Bud() protopacket.Option[BudView] {
+	return protopacket.MapOption(r.r.Bud(), func(v1 BudRef) BudView {
+		return v1.View()
+	})
+}
+
+// Pair gets the field `pair`.
+func (r refBranchView) Pair() protopacket.Option[protopacket.ListView[BudView]] {
+	return protopacket.MapOption(r.r.Pair(), func(v1 protopacket.ListRef[BudRef]) protopacket.ListView[BudView] {
+		return protopacket.MappedListView(v1, func(v2 BudRef) BudView {
+			return v2.View()
+		})
+	})
+}
+
+// Buds gets the field `buds`.
+func (r refBranchView) Buds() protopacket.ListView[BudView] {
+	return protopacket.MappedListView(r.r.Buds(), func(v1 BudRef) BudView {
+		return v1.View()
+	})
+}
+
+// Labels gets the field `labels`.
+func (r refBranchView) Labels() protopacket.MapView[uint8, BudView] {
+	return protopacket.MappedMapView(r.r.Labels(), func(v1 BudRef) BudView {
+		return v1.View()
+	})
+}
+
+// Next gets the field `next`.
+func (r refBranchView) Next() protopacket.Option[BranchView] {
+	return protopacket.MapOption(r.r.Next(), func(v1 BranchRef) BranchView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refBranchView) Decode() Branch {
+	return r.r.Decode()
+}
+
 // BranchViewMut sets the fixed-size fields of a [Branch], of its buf or of its mut.
 type BranchViewMut interface {
+	// View gets a shared read-only view.
+	View() BranchView
+
 	// SetLeaf sets the field `leaf`.
 	SetLeaf(v protopacket.Option[Leaf]) error
 
@@ -2278,6 +2724,11 @@ func BranchViewMutOf(v *Branch) BranchViewMut {
 // nativeBranch sets the fields of a [Branch], as a [BranchViewMut].
 type nativeBranch struct {
 	v *Branch
+}
+
+// View gets a shared read-only view.
+func (n nativeBranch) View() BranchView {
+	return BranchViewOf(n.v)
 }
 
 // SetLeaf sets the field `leaf`.

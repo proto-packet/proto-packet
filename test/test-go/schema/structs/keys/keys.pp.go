@@ -248,6 +248,11 @@ func (b *PairBuf) Ref() PairRef {
 	return PairRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *PairBuf) View() PairView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *PairBuf) Decode() Pair {
 	return b.Ref().Decode()
@@ -308,6 +313,11 @@ func (m PairMut) Ref() PairRef {
 	return PairRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m PairMut) View() PairView {
+	return m.Ref().View()
+}
+
 // SetFirst sets the field `first`.
 func (m PairMut) SetFirst(v protopacket.Option[uint8]) error {
 	e := protopacket.FieldEncoder(nil)
@@ -337,8 +347,53 @@ func (m PairMut) SetSecond(v uint16) error {
 	return nil
 }
 
+// PairView is a shared read-only view of a [Pair], its ref, its buf or its mut.
+type PairView interface {
+	// First gets the field `first`.
+	First() protopacket.Option[uint8]
+
+	// Second gets the field `second`.
+	Second() uint16
+
+	// Decode decodes or copies the struct.
+	Decode() Pair
+}
+
+// PairViewOf gets a shared view of the struct.
+func PairViewOf(v *Pair) PairView {
+	return nativePairView{v: protopacket.OrZero(v)}
+}
+
+// nativePairView views a native [Pair] as a [PairView].
+type nativePairView struct {
+	v *Pair
+}
+
+// First gets the field `first`.
+func (n nativePairView) First() protopacket.Option[uint8] {
+	return n.v.First
+}
+
+// Second gets the field `second`.
+func (n nativePairView) Second() uint16 {
+	return n.v.Second
+}
+
+// Decode returns a copy of the struct.
+func (n nativePairView) Decode() Pair {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r PairRef) View() PairView {
+	return r
+}
+
 // PairViewMut sets the fixed-size fields of a [Pair], of its buf or of its mut.
 type PairViewMut interface {
+	// View gets a shared read-only view.
+	View() PairView
+
 	// SetFirst sets the field `first`.
 	SetFirst(v protopacket.Option[uint8]) error
 
@@ -354,6 +409,11 @@ func PairViewMutOf(v *Pair) PairViewMut {
 // nativePair sets the fields of a [Pair], as a [PairViewMut].
 type nativePair struct {
 	v *Pair
+}
+
+// View gets a shared read-only view.
+func (n nativePair) View() PairView {
+	return PairViewOf(n.v)
 }
 
 // SetFirst sets the field `first`.
@@ -585,6 +645,11 @@ func (b *LabeledBuf) Ref() LabeledRef {
 	return LabeledRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *LabeledBuf) View() LabeledView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *LabeledBuf) Decode() Labeled {
 	return b.Ref().Decode()
@@ -644,6 +709,11 @@ func (m LabeledMut) Ref() LabeledRef {
 	return LabeledRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m LabeledMut) View() LabeledView {
+	return m.Ref().View()
+}
+
 // SetNumber sets the field `number`.
 func (m LabeledMut) SetNumber(v uint8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -656,8 +726,73 @@ func (m LabeledMut) SetNumber(v uint8) error {
 	return nil
 }
 
+// LabeledView is a shared read-only view of a [Labeled], its ref, its buf or its mut.
+type LabeledView interface {
+	// Label gets the field `label`.
+	Label() nested.LabelView
+
+	// Number gets the field `number`.
+	Number() uint8
+
+	// Decode decodes or copies the struct.
+	Decode() Labeled
+}
+
+// LabeledViewOf gets a shared view of the struct.
+func LabeledViewOf(v *Labeled) LabeledView {
+	return nativeLabeledView{v: protopacket.OrZero(v)}
+}
+
+// nativeLabeledView views a native [Labeled] as a [LabeledView].
+type nativeLabeledView struct {
+	v *Labeled
+}
+
+// Label gets the field `label`.
+func (n nativeLabeledView) Label() nested.LabelView {
+	return nested.LabelViewOf(&n.v.Label)
+}
+
+// Number gets the field `number`.
+func (n nativeLabeledView) Number() uint8 {
+	return n.v.Number
+}
+
+// Decode returns a copy of the struct.
+func (n nativeLabeledView) Decode() Labeled {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r LabeledRef) View() LabeledView {
+	return refLabeledView{r: r}
+}
+
+// refLabeledView adapts [LabeledRef] to [LabeledView].
+type refLabeledView struct {
+	r LabeledRef
+}
+
+// Label gets the field `label`.
+func (r refLabeledView) Label() nested.LabelView {
+	return r.r.Label().View()
+}
+
+// Number gets the field `number`.
+func (r refLabeledView) Number() uint8 {
+	return r.r.Number()
+}
+
+// Decode decodes the struct.
+func (r refLabeledView) Decode() Labeled {
+	return r.r.Decode()
+}
+
 // LabeledViewMut sets the fixed-size fields of a [Labeled], of its buf or of its mut.
 type LabeledViewMut interface {
+	// View gets a shared read-only view.
+	View() LabeledView
+
 	// SetNumber sets the field `number`.
 	SetNumber(v uint8) error
 }
@@ -670,6 +805,11 @@ func LabeledViewMutOf(v *Labeled) LabeledViewMut {
 // nativeLabeled sets the fields of a [Labeled], as a [LabeledViewMut].
 type nativeLabeled struct {
 	v *Labeled
+}
+
+// View gets a shared read-only view.
+func (n nativeLabeled) View() LabeledView {
+	return LabeledViewOf(n.v)
 }
 
 // SetNumber sets the field `number`.
@@ -2340,6 +2480,11 @@ func (b *KeyOrderBuf) Ref() KeyOrderRef {
 	return KeyOrderRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *KeyOrderBuf) View() KeyOrderView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *KeyOrderBuf) Decode() KeyOrder {
 	return b.Ref().Decode()
@@ -3332,8 +3477,185 @@ func (m KeyOrderMut) Ref() KeyOrderRef {
 	return KeyOrderRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m KeyOrderMut) View() KeyOrderView {
+	return m.Ref().View()
+}
+
+// KeyOrderView is a shared read-only view of a [KeyOrder], its ref, its buf or its mut.
+type KeyOrderView interface {
+	// Signed gets the field `signed`.
+	Signed() protopacket.MapView[int32, uint8]
+
+	// Chars gets the field `chars`.
+	Chars() protopacket.MapView[rune, uint8]
+
+	// Floats gets the field `floats`.
+	Floats() protopacket.MapView[float32, uint8]
+
+	// Dates gets the field `dates`.
+	Dates() protopacket.MapView[protopacket.Date, uint8]
+
+	// Ids gets the field `ids`.
+	Ids() protopacket.MapView[protopacket.UUID, uint8]
+
+	// Lists gets the field `lists`.
+	Lists() protopacket.MapView[[]byte, uint8]
+
+	// Arrays gets the field `arrays`.
+	Arrays() protopacket.MapView[[2]uint16, uint8]
+
+	// Maps gets the field `maps`.
+	Maps() protopacket.MapView[map[uint8]uint8, uint8]
+
+	// Pairs gets the field `pairs`.
+	Pairs() protopacket.MapView[Pair, uint8]
+
+	// Labeled gets the field `labeled`.
+	Labeled() protopacket.MapView[Labeled, uint8]
+
+	// Decode decodes or copies the struct.
+	Decode() KeyOrder
+}
+
+// KeyOrderViewOf gets a shared view of the struct.
+func KeyOrderViewOf(v *KeyOrder) KeyOrderView {
+	return nativeKeyOrderView{v: protopacket.OrZero(v)}
+}
+
+// nativeKeyOrderView views a native [KeyOrder] as a [KeyOrderView].
+type nativeKeyOrderView struct {
+	v *KeyOrder
+}
+
+// Signed gets the field `signed`.
+func (n nativeKeyOrderView) Signed() protopacket.MapView[int32, uint8] {
+	return protopacket.GoMapView(n.v.Signed)
+}
+
+// Chars gets the field `chars`.
+func (n nativeKeyOrderView) Chars() protopacket.MapView[rune, uint8] {
+	return protopacket.GoMapView(n.v.Chars)
+}
+
+// Floats gets the field `floats`.
+func (n nativeKeyOrderView) Floats() protopacket.MapView[float32, uint8] {
+	return protopacket.GoMapView(n.v.Floats)
+}
+
+// Dates gets the field `dates`.
+func (n nativeKeyOrderView) Dates() protopacket.MapView[protopacket.Date, uint8] {
+	return protopacket.GoMapView(n.v.Dates)
+}
+
+// Ids gets the field `ids`.
+func (n nativeKeyOrderView) Ids() protopacket.MapView[protopacket.UUID, uint8] {
+	return protopacket.GoMapView(n.v.Ids)
+}
+
+// Lists gets the field `lists`.
+func (n nativeKeyOrderView) Lists() protopacket.MapView[[]byte, uint8] {
+	return protopacket.EntriesMapView(n.v.Lists, protopacket.CompareBytes)
+}
+
+// Arrays gets the field `arrays`.
+func (n nativeKeyOrderView) Arrays() protopacket.MapView[[2]uint16, uint8] {
+	return protopacket.GoMapView(n.v.Arrays)
+}
+
+// Maps gets the field `maps`.
+func (n nativeKeyOrderView) Maps() protopacket.MapView[map[uint8]uint8, uint8] {
+	return protopacket.EntriesMapView(n.v.Maps, func(a1, b1 map[uint8]uint8) int {
+		return protopacket.CompareMaps(a1, b1, protopacket.Compare[uint8], protopacket.Compare[uint8])
+	})
+}
+
+// Pairs gets the field `pairs`.
+func (n nativeKeyOrderView) Pairs() protopacket.MapView[Pair, uint8] {
+	return protopacket.GoMapView(n.v.Pairs)
+}
+
+// Labeled gets the field `labeled`.
+func (n nativeKeyOrderView) Labeled() protopacket.MapView[Labeled, uint8] {
+	return protopacket.EntriesMapView(n.v.Labeled, func(a1, b1 Labeled) int {
+		return a1.Compare(&b1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeKeyOrderView) Decode() KeyOrder {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r KeyOrderRef) View() KeyOrderView {
+	return refKeyOrderView{r: r}
+}
+
+// refKeyOrderView adapts [KeyOrderRef] to [KeyOrderView].
+type refKeyOrderView struct {
+	r KeyOrderRef
+}
+
+// Signed gets the field `signed`.
+func (r refKeyOrderView) Signed() protopacket.MapView[int32, uint8] {
+	return r.r.Signed()
+}
+
+// Chars gets the field `chars`.
+func (r refKeyOrderView) Chars() protopacket.MapView[rune, uint8] {
+	return r.r.Chars()
+}
+
+// Floats gets the field `floats`.
+func (r refKeyOrderView) Floats() protopacket.MapView[float32, uint8] {
+	return r.r.Floats()
+}
+
+// Dates gets the field `dates`.
+func (r refKeyOrderView) Dates() protopacket.MapView[protopacket.Date, uint8] {
+	return r.r.Dates()
+}
+
+// Ids gets the field `ids`.
+func (r refKeyOrderView) Ids() protopacket.MapView[protopacket.UUID, uint8] {
+	return r.r.Ids()
+}
+
+// Lists gets the field `lists`.
+func (r refKeyOrderView) Lists() protopacket.MapView[[]byte, uint8] {
+	return r.r.Lists()
+}
+
+// Arrays gets the field `arrays`.
+func (r refKeyOrderView) Arrays() protopacket.MapView[[2]uint16, uint8] {
+	return r.r.Arrays()
+}
+
+// Maps gets the field `maps`.
+func (r refKeyOrderView) Maps() protopacket.MapView[map[uint8]uint8, uint8] {
+	return r.r.Maps()
+}
+
+// Pairs gets the field `pairs`.
+func (r refKeyOrderView) Pairs() protopacket.MapView[Pair, uint8] {
+	return r.r.Pairs()
+}
+
+// Labeled gets the field `labeled`.
+func (r refKeyOrderView) Labeled() protopacket.MapView[Labeled, uint8] {
+	return r.r.Labeled()
+}
+
+// Decode decodes the struct.
+func (r refKeyOrderView) Decode() KeyOrder {
+	return r.r.Decode()
+}
+
 // KeyOrderViewMut sets the fixed-size fields of a [KeyOrder], of its buf or of its mut.
 type KeyOrderViewMut interface {
+	// View gets a shared read-only view.
+	View() KeyOrderView
 }
 
 // KeyOrderViewMutOf gets the view mut of the struct, which sets its fields.
@@ -3344,6 +3666,11 @@ func KeyOrderViewMutOf(v *KeyOrder) KeyOrderViewMut {
 // nativeKeyOrder sets the fields of a [KeyOrder], as a [KeyOrderViewMut].
 type nativeKeyOrder struct {
 	v *KeyOrder
+}
+
+// View gets a shared read-only view.
+func (n nativeKeyOrder) View() KeyOrderView {
+	return KeyOrderViewOf(n.v)
 }
 
 // KeyOrderBuilder has the fields of a [KeyOrder], to encode the struct without making one.

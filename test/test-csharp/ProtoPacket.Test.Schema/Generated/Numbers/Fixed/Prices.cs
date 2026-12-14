@@ -32,6 +32,11 @@ public sealed partial class Prices : global::System.IEquatable<global::ProtoPack
     global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> global::ProtoPacket.Test.Numbers.Fixed.IPricesView.Low => Low;
     global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> global::ProtoPacket.Test.Numbers.Fixed.IPricesView.High => High;
 
+    global::ProtoPacket.Test.Numbers.Fixed.IPricesView global::ProtoPacket.Test.Numbers.Fixed.IPricesViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Numbers.Fixed.IPricesViewMut.SetLow(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> value)
     {
         Low = value;
@@ -473,6 +478,14 @@ public sealed class PricesBuf : global::ProtoPacket.Test.Numbers.Fixed.IPricesVi
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Fixed.IPricesView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>low</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetLow(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> value)
@@ -524,6 +537,14 @@ public readonly struct PricesMut : global::ProtoPacket.Test.Numbers.Fixed.IPrice
     public global::ProtoPacket.Test.Numbers.Fixed.PricesRef AsRef()
     {
         return new global::ProtoPacket.Test.Numbers.Fixed.PricesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Fixed.IPricesView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -617,6 +638,11 @@ public interface IPricesView
 /// </summary>
 public interface IPricesViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Numbers.Fixed.IPricesView AsView();
+
     /// <summary>
     /// Sets the <c>low</c> field to the <paramref name="value"/>.
     /// </summary>

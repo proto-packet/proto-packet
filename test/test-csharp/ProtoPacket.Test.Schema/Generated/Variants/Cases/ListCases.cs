@@ -189,11 +189,11 @@ public abstract partial class ListCases : global::System.IEquatable<global::Prot
         return false;
     }
 
-    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>> value)
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.IMapView<string, string, byte> value)
     {
         if (this is global::ProtoPacket.Test.Variants.Cases.ListCases.Three item)
         {
-            value = item.Value;
+            value = new global::ProtoPacket.DictionaryViewMap<string, byte>(item.Value);
             return true;
         }
         value = default!;
@@ -699,7 +699,7 @@ public readonly struct ListCasesRef : global::ProtoPacket.Test.Variants.Cases.IL
         return TryGetTwo(out value);
     }
 
-    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>> value)
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.IMapView<string, string, byte> value)
     {
         if (TryGetThree(out global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> item))
         {
@@ -843,7 +843,7 @@ public sealed class ListCasesBuf : global::ProtoPacket.Test.Variants.Cases.IList
         return AsRef().TryGetTwo(out value);
     }
 
-    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>> value)
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.IMapView<string, string, byte> value)
     {
         if (AsRef().TryGetThree(out global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> item))
         {
@@ -1072,7 +1072,7 @@ public interface IListCasesView
     /// <summary>
     /// Gets the value of the <c>Three</c> case. Returns <c>false</c> if it is another case.
     /// </summary>
-    bool TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>> value);
+    bool TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.IMapView<string, string, byte> value);
 
     /// <summary>
     /// Gets the value of the <c>Four</c> case. Returns <c>false</c> if it is another case.

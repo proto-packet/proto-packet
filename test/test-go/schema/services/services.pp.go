@@ -243,6 +243,11 @@ func (b *GreetRequestBuf) Ref() GreetRequestRef {
 	return GreetRequestRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *GreetRequestBuf) View() GreetRequestView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *GreetRequestBuf) Decode() GreetRequest {
 	return b.Ref().Decode()
@@ -274,6 +279,48 @@ func (b *GreetRequestBuf) SetName(v protopacket.Option[string]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// GreetRequestView is a shared read-only view of a [GreetRequest], its ref or its buf.
+type GreetRequestView interface {
+	// Name gets the field `name`, if it is present.
+	Name() protopacket.Option[string]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() GreetRequest
+}
+
+// GreetRequestViewOf gets a shared view of the message.
+func GreetRequestViewOf(v *GreetRequest) GreetRequestView {
+	return nativeGreetRequestView{v: protopacket.OrZero(v)}
+}
+
+// nativeGreetRequestView views a native [GreetRequest] as a [GreetRequestView].
+type nativeGreetRequestView struct {
+	v *GreetRequest
+}
+
+// Name gets the field `name`, if it is present.
+func (n nativeGreetRequestView) Name() protopacket.Option[string] {
+	return n.v.Name
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeGreetRequestView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeGreetRequestView) Decode() GreetRequest {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r GreetRequestRef) View() GreetRequestView {
+	return r
 }
 
 // A greeting response.
@@ -510,6 +557,11 @@ func (b *GreetResponseBuf) Ref() GreetResponseRef {
 	return GreetResponseRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *GreetResponseBuf) View() GreetResponseView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *GreetResponseBuf) Decode() GreetResponse {
 	return b.Ref().Decode()
@@ -541,6 +593,48 @@ func (b *GreetResponseBuf) SetGreeting(v protopacket.Option[string]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// GreetResponseView is a shared read-only view of a [GreetResponse], its ref or its buf.
+type GreetResponseView interface {
+	// Greeting gets the field `greeting`, if it is present.
+	Greeting() protopacket.Option[string]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() GreetResponse
+}
+
+// GreetResponseViewOf gets a shared view of the message.
+func GreetResponseViewOf(v *GreetResponse) GreetResponseView {
+	return nativeGreetResponseView{v: protopacket.OrZero(v)}
+}
+
+// nativeGreetResponseView views a native [GreetResponse] as a [GreetResponseView].
+type nativeGreetResponseView struct {
+	v *GreetResponse
+}
+
+// Greeting gets the field `greeting`, if it is present.
+func (n nativeGreetResponseView) Greeting() protopacket.Option[string] {
+	return n.v.Greeting
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeGreetResponseView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeGreetResponseView) Decode() GreetResponse {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r GreetResponseRef) View() GreetResponseView {
+	return r
 }
 
 // A greeter.

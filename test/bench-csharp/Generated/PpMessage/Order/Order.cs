@@ -72,7 +72,7 @@ public sealed partial class Order : global::System.IEquatable<global::ProtoPacke
     ulong? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Id => Id;
     global::ProtoPacket.Bench.PpMessage.Order_.ICustomerView? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Customer => Customer;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView>? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Items => Items;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, string>>? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Attributes => Attributes;
+    global::ProtoPacket.IMapView<string, string, string>? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Attributes => Attributes is { } v0 ? (global::ProtoPacket.IMapView<string, string, string>)new global::ProtoPacket.DictionaryViewMap<string, string>(v0) : null;
     global::ProtoPacket.Bench.PpMessage.Order_.Status? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Status => Status;
     global::ProtoPacket.Bench.PpMessage.Order_.IPaymentView? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Payment => Payment;
     global::ProtoPacket.Millitime? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Created => Created;
@@ -669,7 +669,7 @@ public readonly struct OrderRef : global::ProtoPacket.Bench.PpMessage.Order_.IOr
     ulong? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Id => Id;
     global::ProtoPacket.Bench.PpMessage.Order_.ICustomerView? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Customer => Customer;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView>? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Items => Items is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Bench.PpMessage.Order_.LineItemRef, global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView>(v0, static e1 => e1) : null;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, string>>? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Attributes => Attributes;
+    global::ProtoPacket.IMapView<string, string, string>? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Attributes => Attributes;
     global::ProtoPacket.Bench.PpMessage.Order_.Status? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Status => Status;
     global::ProtoPacket.Bench.PpMessage.Order_.IPaymentView? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Payment => Payment;
     global::ProtoPacket.Millitime? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Created => Created;
@@ -731,7 +731,7 @@ public sealed class OrderBuf : global::ProtoPacket.Bench.PpMessage.Order_.IOrder
     ulong? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Id => AsRef().Id;
     global::ProtoPacket.Bench.PpMessage.Order_.ICustomerView? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Customer => AsRef().Customer;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView>? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Items => AsRef().Items is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Bench.PpMessage.Order_.LineItemRef, global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView>(v0, static e1 => e1) : null;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, string>>? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Attributes => AsRef().Attributes;
+    global::ProtoPacket.IMapView<string, string, string>? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Attributes => AsRef().Attributes;
     global::ProtoPacket.Bench.PpMessage.Order_.Status? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Status => AsRef().Status;
     global::ProtoPacket.Bench.PpMessage.Order_.IPaymentView? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Payment => AsRef().Payment;
     global::ProtoPacket.Millitime? global::ProtoPacket.Bench.PpMessage.Order_.IOrderView.Created => AsRef().Created;
@@ -1116,7 +1116,7 @@ public interface IOrderView
     /// <summary>
     /// Gets the <c>attributes</c> field.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, string>>? Attributes { get; }
+    global::ProtoPacket.IMapView<string, string, string>? Attributes { get; }
 
     /// <summary>
     /// Gets the <c>status</c> field.

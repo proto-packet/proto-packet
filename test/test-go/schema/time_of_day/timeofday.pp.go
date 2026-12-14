@@ -226,6 +226,11 @@ func (b *HoursBuf) Ref() HoursRef {
 	return HoursRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *HoursBuf) View() HoursView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *HoursBuf) Decode() Hours {
 	return b.Ref().Decode()
@@ -281,6 +286,11 @@ func (m HoursMut) Ref() HoursRef {
 	return HoursRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m HoursMut) View() HoursView {
+	return m.Ref().View()
+}
+
 // SetOpens sets the field `opens`.
 func (m HoursMut) SetOpens(v protopacket.TimeOfDay) error {
 	e := protopacket.FieldEncoder(nil)
@@ -305,8 +315,53 @@ func (m HoursMut) SetCloses(v protopacket.TimeOfDay) error {
 	return nil
 }
 
+// HoursView is a shared read-only view of a [Hours], its ref, its buf or its mut.
+type HoursView interface {
+	// Opens gets the field `opens`.
+	Opens() protopacket.TimeOfDay
+
+	// Closes gets the field `closes`.
+	Closes() protopacket.TimeOfDay
+
+	// Decode decodes or copies the struct.
+	Decode() Hours
+}
+
+// HoursViewOf gets a shared view of the struct.
+func HoursViewOf(v *Hours) HoursView {
+	return nativeHoursView{v: protopacket.OrZero(v)}
+}
+
+// nativeHoursView views a native [Hours] as a [HoursView].
+type nativeHoursView struct {
+	v *Hours
+}
+
+// Opens gets the field `opens`.
+func (n nativeHoursView) Opens() protopacket.TimeOfDay {
+	return n.v.Opens
+}
+
+// Closes gets the field `closes`.
+func (n nativeHoursView) Closes() protopacket.TimeOfDay {
+	return n.v.Closes
+}
+
+// Decode returns a copy of the struct.
+func (n nativeHoursView) Decode() Hours {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r HoursRef) View() HoursView {
+	return r
+}
+
 // HoursViewMut sets the fixed-size fields of a [Hours], of its buf or of its mut.
 type HoursViewMut interface {
+	// View gets a shared read-only view.
+	View() HoursView
+
 	// SetOpens sets the field `opens`.
 	SetOpens(v protopacket.TimeOfDay) error
 
@@ -322,6 +377,11 @@ func HoursViewMutOf(v *Hours) HoursViewMut {
 // nativeHours sets the fields of a [Hours], as a [HoursViewMut].
 type nativeHours struct {
 	v *Hours
+}
+
+// View gets a shared read-only view.
+func (n nativeHours) View() HoursView {
+	return HoursViewOf(n.v)
 }
 
 // SetOpens sets the field `opens`.
@@ -775,6 +835,11 @@ func (b *TimeOfDayFieldsBuf) Ref() TimeOfDayFieldsRef {
 	return TimeOfDayFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *TimeOfDayFieldsBuf) View() TimeOfDayFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *TimeOfDayFieldsBuf) Decode() TimeOfDayFields {
 	return b.Ref().Decode()
@@ -938,6 +1003,11 @@ func (m TimeOfDayFieldsMut) Ref() TimeOfDayFieldsRef {
 	return TimeOfDayFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m TimeOfDayFieldsMut) View() TimeOfDayFieldsView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m TimeOfDayFieldsMut) SetOne(v protopacket.TimeOfDay) error {
 	e := protopacket.FieldEncoder(nil)
@@ -992,8 +1062,116 @@ func (m TimeOfDayFieldsMut) SetFourAt(i int, v protopacket.TimeOfDay) error {
 	return protopacket.SetArrayElement(m, 16, 2, 8, i, value)
 }
 
+// TimeOfDayFieldsView is a shared read-only view of a [TimeOfDayFields], its ref, its buf or its mut.
+type TimeOfDayFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.TimeOfDay
+
+	// Two gets the field `two`.
+	Two() protopacket.Option[protopacket.TimeOfDay]
+
+	// Three gets the field `three`.
+	Three() protopacket.ListView[protopacket.TimeOfDay]
+
+	// Four gets the field `four`.
+	Four() protopacket.ListView[protopacket.TimeOfDay]
+
+	// Five gets the field `five`.
+	Five() protopacket.ListView[HoursView]
+
+	// Decode decodes or copies the struct.
+	Decode() TimeOfDayFields
+}
+
+// TimeOfDayFieldsViewOf gets a shared view of the struct.
+func TimeOfDayFieldsViewOf(v *TimeOfDayFields) TimeOfDayFieldsView {
+	return nativeTimeOfDayFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeTimeOfDayFieldsView views a native [TimeOfDayFields] as a [TimeOfDayFieldsView].
+type nativeTimeOfDayFieldsView struct {
+	v *TimeOfDayFields
+}
+
+// One gets the field `one`.
+func (n nativeTimeOfDayFieldsView) One() protopacket.TimeOfDay {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeTimeOfDayFieldsView) Two() protopacket.Option[protopacket.TimeOfDay] {
+	return n.v.Two
+}
+
+// Three gets the field `three`.
+func (n nativeTimeOfDayFieldsView) Three() protopacket.ListView[protopacket.TimeOfDay] {
+	return protopacket.SliceListView(n.v.Three)
+}
+
+// Four gets the field `four`.
+func (n nativeTimeOfDayFieldsView) Four() protopacket.ListView[protopacket.TimeOfDay] {
+	return protopacket.SliceListView(n.v.Four[:])
+}
+
+// Five gets the field `five`.
+func (n nativeTimeOfDayFieldsView) Five() protopacket.ListView[HoursView] {
+	return protopacket.MappedSliceView(n.v.Five, func(v1 Hours) HoursView {
+		return HoursViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeTimeOfDayFieldsView) Decode() TimeOfDayFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r TimeOfDayFieldsRef) View() TimeOfDayFieldsView {
+	return refTimeOfDayFieldsView{r: r}
+}
+
+// refTimeOfDayFieldsView adapts [TimeOfDayFieldsRef] to [TimeOfDayFieldsView].
+type refTimeOfDayFieldsView struct {
+	r TimeOfDayFieldsRef
+}
+
+// One gets the field `one`.
+func (r refTimeOfDayFieldsView) One() protopacket.TimeOfDay {
+	return r.r.One()
+}
+
+// Two gets the field `two`.
+func (r refTimeOfDayFieldsView) Two() protopacket.Option[protopacket.TimeOfDay] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`.
+func (r refTimeOfDayFieldsView) Three() protopacket.ListView[protopacket.TimeOfDay] {
+	return r.r.Three()
+}
+
+// Four gets the field `four`.
+func (r refTimeOfDayFieldsView) Four() protopacket.ListView[protopacket.TimeOfDay] {
+	return r.r.Four()
+}
+
+// Five gets the field `five`.
+func (r refTimeOfDayFieldsView) Five() protopacket.ListView[HoursView] {
+	return protopacket.MappedListView(r.r.Five(), func(v1 HoursRef) HoursView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refTimeOfDayFieldsView) Decode() TimeOfDayFields {
+	return r.r.Decode()
+}
+
 // TimeOfDayFieldsViewMut sets the fixed-size fields of a [TimeOfDayFields], of its buf or of its mut.
 type TimeOfDayFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() TimeOfDayFieldsView
+
 	// SetOne sets the field `one`.
 	SetOne(v protopacket.TimeOfDay) error
 
@@ -1015,6 +1193,11 @@ func TimeOfDayFieldsViewMutOf(v *TimeOfDayFields) TimeOfDayFieldsViewMut {
 // nativeTimeOfDayFields sets the fields of a [TimeOfDayFields], as a [TimeOfDayFieldsViewMut].
 type nativeTimeOfDayFields struct {
 	v *TimeOfDayFields
+}
+
+// View gets a shared read-only view.
+func (n nativeTimeOfDayFields) View() TimeOfDayFieldsView {
+	return TimeOfDayFieldsViewOf(n.v)
 }
 
 // SetOne sets the field `one`.
@@ -1355,6 +1538,11 @@ func (b *TimeOfDayMessageBuf) Ref() TimeOfDayMessageRef {
 	return TimeOfDayMessageRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *TimeOfDayMessageBuf) View() TimeOfDayMessageView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *TimeOfDayMessageBuf) Decode() TimeOfDayMessage {
 	return b.Ref().Decode()
@@ -1386,6 +1574,48 @@ func (b *TimeOfDayMessageBuf) SetOne(v protopacket.Option[protopacket.TimeOfDay]
 	}
 	b.b = set
 	return nil
+}
+
+// TimeOfDayMessageView is a shared read-only view of a [TimeOfDayMessage], its ref or its buf.
+type TimeOfDayMessageView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[protopacket.TimeOfDay]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() TimeOfDayMessage
+}
+
+// TimeOfDayMessageViewOf gets a shared view of the message.
+func TimeOfDayMessageViewOf(v *TimeOfDayMessage) TimeOfDayMessageView {
+	return nativeTimeOfDayMessageView{v: protopacket.OrZero(v)}
+}
+
+// nativeTimeOfDayMessageView views a native [TimeOfDayMessage] as a [TimeOfDayMessageView].
+type nativeTimeOfDayMessageView struct {
+	v *TimeOfDayMessage
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeTimeOfDayMessageView) One() protopacket.Option[protopacket.TimeOfDay] {
+	return n.v.One
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeTimeOfDayMessageView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeTimeOfDayMessageView) Decode() TimeOfDayMessage {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r TimeOfDayMessageRef) View() TimeOfDayMessageView {
+	return r
 }
 
 // A variant with a `timeofday` case.
@@ -1643,6 +1873,11 @@ func (b *TimeOfDayCaseBuf) Ref() TimeOfDayCaseRef {
 	return TimeOfDayCaseRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *TimeOfDayCaseBuf) View() TimeOfDayCaseView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *TimeOfDayCaseBuf) Decode() TimeOfDayCase {
 	return b.Ref().Decode()
@@ -1666,4 +1901,56 @@ func (b *TimeOfDayCaseBuf) SetOne(v protopacket.TimeOfDay) error {
 	}
 	b.b = set
 	return nil
+}
+
+// TimeOfDayCaseView is a shared read-only view of a [TimeOfDayCase], its ref or its buf.
+type TimeOfDayCaseView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// One gets the value of the case `One`, if it is the case.
+	One() (protopacket.TimeOfDay, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() TimeOfDayCase
+}
+
+// TimeOfDayCaseViewOf gets a shared view of the variant.
+func TimeOfDayCaseViewOf(v TimeOfDayCase) TimeOfDayCaseView {
+	return nativeTimeOfDayCaseView{v: v}
+}
+
+// nativeTimeOfDayCaseView views a native [TimeOfDayCase] as a [TimeOfDayCaseView].
+type nativeTimeOfDayCaseView struct {
+	v TimeOfDayCase
+}
+
+// Tag gets the tag number of the case.
+func (n nativeTimeOfDayCaseView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *TimeOfDayCaseOne:
+		return 1
+	case *TimeOfDayCaseUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (n nativeTimeOfDayCaseView) One() (value protopacket.TimeOfDay, ok bool) {
+	if c, ok := n.v.(*TimeOfDayCaseOne); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeTimeOfDayCaseView) Decode() TimeOfDayCase {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r TimeOfDayCaseRef) View() TimeOfDayCaseView {
+	return r
 }

@@ -50,6 +50,11 @@ public sealed partial class LineItem : global::System.IEquatable<global::ProtoPa
     long global::ProtoPacket.Bench.PpStruct.Order_.ILineItemView.UnitPrice => UnitPrice;
     uint? global::ProtoPacket.Bench.PpStruct.Order_.ILineItemView.Discount => Discount;
 
+    global::ProtoPacket.Bench.PpStruct.Order_.ILineItemView global::ProtoPacket.Bench.PpStruct.Order_.ILineItemViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Bench.PpStruct.Order_.ILineItemViewMut.SetQuantity(uint value)
     {
         Quantity = value;
@@ -596,6 +601,14 @@ public sealed class LineItemBuf : global::ProtoPacket.Bench.PpStruct.Order_.ILin
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Order_.ILineItemView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>sku</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetSku(string value)
@@ -680,6 +693,14 @@ public readonly struct LineItemMut : global::ProtoPacket.Bench.PpStruct.Order_.I
     public global::ProtoPacket.Bench.PpStruct.Order_.LineItemRef AsRef()
     {
         return new global::ProtoPacket.Bench.PpStruct.Order_.LineItemRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Order_.ILineItemView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -832,6 +853,11 @@ public interface ILineItemView
 /// </summary>
 public interface ILineItemViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Bench.PpStruct.Order_.ILineItemView AsView();
+
     /// <summary>
     /// Sets the <c>quantity</c> field to the <paramref name="value"/>.
     /// </summary>

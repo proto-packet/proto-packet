@@ -100,9 +100,14 @@ public sealed partial class FloatFields : global::System.IEquatable<global::Prot
     global::System.Collections.Generic.IReadOnlyList<global::System.Half> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Five => Five;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Float128> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Six => Six;
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Half> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Seven => Seven;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Float128, global::System.Half>> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Eight => Eight;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Float128, global::ProtoPacket.Float128, global::System.Half> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Eight => new global::ProtoPacket.DictionaryViewMap<global::ProtoPacket.Float128, global::System.Half>(Eight);
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Floats.IHalvesView> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Nine => Nine;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Floats.IQuadsView> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Ten => Ten;
+
+    global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsViewMut.AsView()
+    {
+        return this;
+    }
 
     void global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsViewMut.SetOne(global::System.Half value)
     {
@@ -678,7 +683,7 @@ public readonly struct FloatFieldsRef : global::ProtoPacket.Test.Numbers.Floats.
     global::System.Collections.Generic.IReadOnlyList<global::System.Half> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Five => Five;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Float128> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Six => Six;
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Half> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Seven => Seven;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Float128, global::System.Half>> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Eight => Eight;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Float128, global::ProtoPacket.Float128, global::System.Half> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Eight => Eight;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Floats.IHalvesView> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Nine => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Numbers.Floats.HalvesRef, global::ProtoPacket.Test.Numbers.Floats.IHalvesView>(Nine, static e0 => e0);
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Floats.IQuadsView> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Ten => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Numbers.Floats.QuadsRef, global::ProtoPacket.Test.Numbers.Floats.IQuadsView>(Ten, static e0 => e0);
 
@@ -742,7 +747,7 @@ public sealed class FloatFieldsBuf : global::ProtoPacket.Test.Numbers.Floats.IFl
     global::System.Collections.Generic.IReadOnlyList<global::System.Half> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Five => AsRef().Five;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Float128> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Six => AsRef().Six;
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Half> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Seven => AsRef().Seven;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Float128, global::System.Half>> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Eight => AsRef().Eight;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Float128, global::ProtoPacket.Float128, global::System.Half> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Eight => AsRef().Eight;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Floats.IHalvesView> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Nine => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Numbers.Floats.HalvesRef, global::ProtoPacket.Test.Numbers.Floats.IHalvesView>(AsRef().Nine, static e0 => e0);
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Floats.IQuadsView> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Ten => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Numbers.Floats.QuadsRef, global::ProtoPacket.Test.Numbers.Floats.IQuadsView>(AsRef().Ten, static e0 => e0);
 
@@ -809,6 +814,14 @@ public sealed class FloatFieldsBuf : global::ProtoPacket.Test.Numbers.Floats.IFl
     public void Encode(global::System.Buffers.IBufferWriter<byte> target)
     {
         global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView AsView()
+    {
+        return this;
     }
 
     /// <summary>
@@ -1035,6 +1048,14 @@ public readonly struct FloatFieldsMut : global::ProtoPacket.Test.Numbers.Floats.
     public global::ProtoPacket.Test.Numbers.Floats.FloatFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Numbers.Floats.FloatFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -1266,7 +1287,7 @@ public interface IFloatFieldsView
     /// <summary>
     /// A map of `f128` keys &amp; `f16` values.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Float128, global::System.Half>> Eight { get; }
+    global::ProtoPacket.IMapView<global::ProtoPacket.Float128, global::ProtoPacket.Float128, global::System.Half> Eight { get; }
 
     /// <summary>
     /// A list of plain structs of `f16` values.
@@ -1284,6 +1305,11 @@ public interface IFloatFieldsView
 /// </summary>
 public interface IFloatFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

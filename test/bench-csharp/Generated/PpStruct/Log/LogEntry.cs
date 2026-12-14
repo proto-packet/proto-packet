@@ -64,6 +64,11 @@ public sealed partial class LogEntry : global::System.IEquatable<global::ProtoPa
     uint global::ProtoPacket.Bench.PpStruct.Log_.ILogEntryView.Size => Size;
     string global::ProtoPacket.Bench.PpStruct.Log_.ILogEntryView.UserAgent => UserAgent;
 
+    global::ProtoPacket.Bench.PpStruct.Log_.ILogEntryView global::ProtoPacket.Bench.PpStruct.Log_.ILogEntryViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Bench.PpStruct.Log_.ILogEntryViewMut.SetTimestamp(global::ProtoPacket.Millitime value)
     {
         Timestamp = value;
@@ -659,6 +664,14 @@ public sealed class LogEntryBuf : global::ProtoPacket.Bench.PpStruct.Log_.ILogEn
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Log_.ILogEntryView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>timestamp</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetTimestamp(global::ProtoPacket.Millitime value)
@@ -750,6 +763,14 @@ public readonly struct LogEntryMut : global::ProtoPacket.Bench.PpStruct.Log_.ILo
     public global::ProtoPacket.Bench.PpStruct.Log_.LogEntryRef AsRef()
     {
         return new global::ProtoPacket.Bench.PpStruct.Log_.LogEntryRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Log_.ILogEntryView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -916,6 +937,11 @@ public interface ILogEntryView
 /// </summary>
 public interface ILogEntryViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Bench.PpStruct.Log_.ILogEntryView AsView();
+
     /// <summary>
     /// Sets the <c>timestamp</c> field to the <paramref name="value"/>.
     /// </summary>

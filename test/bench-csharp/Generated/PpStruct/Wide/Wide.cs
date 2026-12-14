@@ -239,6 +239,11 @@ public sealed partial class Wide : global::System.IEquatable<global::ProtoPacket
     uint? global::ProtoPacket.Bench.PpStruct.Wide_.IWideView.F31 => F31;
     uint? global::ProtoPacket.Bench.PpStruct.Wide_.IWideView.F32 => F32;
 
+    global::ProtoPacket.Bench.PpStruct.Wide_.IWideView global::ProtoPacket.Bench.PpStruct.Wide_.IWideViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Bench.PpStruct.Wide_.IWideViewMut.SetF01(uint? value)
     {
         F01 = value;
@@ -1810,6 +1815,14 @@ public sealed class WideBuf : global::ProtoPacket.Bench.PpStruct.Wide_.IWideView
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Wide_.IWideView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>f01</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetF01(uint? value)
@@ -2389,6 +2402,14 @@ public readonly struct WideMut : global::ProtoPacket.Bench.PpStruct.Wide_.IWideV
     public global::ProtoPacket.Bench.PpStruct.Wide_.WideRef AsRef()
     {
         return new global::ProtoPacket.Bench.PpStruct.Wide_.WideRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Wide_.IWideView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -3410,6 +3431,11 @@ public interface IWideView
 /// </summary>
 public interface IWideViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Bench.PpStruct.Wide_.IWideView AsView();
+
     /// <summary>
     /// Sets the <c>f01</c> field to the <paramref name="value"/>.
     /// </summary>

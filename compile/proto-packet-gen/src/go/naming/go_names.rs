@@ -97,6 +97,10 @@ impl GoNames {
             self.buf_name(type_name),
             format!("New{type_name}Buf"),
             format!("{type_name}BufOf"),
+            self.view_name(type_name),
+            self.view_of_name(type_name),
+            self.native_view_name(type_name),
+            self.ref_view_name(type_name),
             self.builder_name(type_name),
             self.builder_of_name(type_name),
         ];
@@ -123,6 +127,26 @@ impl GoNames {
     /// Gets the name of the mut of the struct with the Go `type_name`. (ex: `PointMut`)
     pub(crate) fn mut_name(&self, type_name: &str) -> String {
         format!("{type_name}Mut")
+    }
+
+    /// Gets the name of the shared view of the type with the Go `type_name`. (ex: `PointView`)
+    pub(crate) fn view_name(&self, type_name: &str) -> String {
+        format!("{type_name}View")
+    }
+
+    /// Gets the name of the fn that gets the view of a native value. (ex: `PointViewOf`)
+    pub(crate) fn view_of_name(&self, type_name: &str) -> String {
+        format!("{type_name}ViewOf")
+    }
+
+    /// Gets the name of the unexported view of a native value. (ex: `nativePointView`)
+    pub(crate) fn native_view_name(&self, type_name: &str) -> String {
+        format!("native{type_name}View")
+    }
+
+    /// Gets the name of the unexported view of a ref. (ex: `refPointView`)
+    pub(crate) fn ref_view_name(&self, type_name: &str) -> String {
+        format!("ref{type_name}View")
     }
 
     /// Gets the name of the view mut of the struct with the Go `type_name`. (ex: `PointViewMut`)

@@ -39,7 +39,12 @@ public sealed partial class ListFields : global::System.IEquatable<global::Proto
 
     global::System.ReadOnlyMemory<byte> global::ProtoPacket.Test.Structs.Fields.IListFieldsView.One => One;
     global::System.ReadOnlyMemory<byte> global::ProtoPacket.Test.Structs.Fields.IListFieldsView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>> global::ProtoPacket.Test.Structs.Fields.IListFieldsView.Three => Three;
+    global::ProtoPacket.IMapView<string, string, byte> global::ProtoPacket.Test.Structs.Fields.IListFieldsView.Three => new global::ProtoPacket.DictionaryViewMap<string, byte>(Three);
+
+    global::ProtoPacket.Test.Structs.Fields.IListFieldsView global::ProtoPacket.Test.Structs.Fields.IListFieldsViewMut.AsView()
+    {
+        return this;
+    }
 
     void global::ProtoPacket.Test.Structs.Fields.IListFieldsViewMut.SetOne(byte[] value)
     {
@@ -392,7 +397,7 @@ public readonly struct ListFieldsRef : global::ProtoPacket.Test.Structs.Fields.I
 
     global::System.ReadOnlyMemory<byte> global::ProtoPacket.Test.Structs.Fields.IListFieldsView.One => One;
     global::System.ReadOnlyMemory<byte> global::ProtoPacket.Test.Structs.Fields.IListFieldsView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>> global::ProtoPacket.Test.Structs.Fields.IListFieldsView.Three => Three;
+    global::ProtoPacket.IMapView<string, string, byte> global::ProtoPacket.Test.Structs.Fields.IListFieldsView.Three => Three;
 
     /// <summary>
     /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -449,7 +454,7 @@ public sealed class ListFieldsBuf : global::ProtoPacket.Test.Structs.Fields.ILis
 
     global::System.ReadOnlyMemory<byte> global::ProtoPacket.Test.Structs.Fields.IListFieldsView.One => AsRef().One;
     global::System.ReadOnlyMemory<byte> global::ProtoPacket.Test.Structs.Fields.IListFieldsView.Two => AsRef().Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>> global::ProtoPacket.Test.Structs.Fields.IListFieldsView.Three => AsRef().Three;
+    global::ProtoPacket.IMapView<string, string, byte> global::ProtoPacket.Test.Structs.Fields.IListFieldsView.Three => AsRef().Three;
 
     /// <summary>
     /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -514,6 +519,14 @@ public sealed class ListFieldsBuf : global::ProtoPacket.Test.Structs.Fields.ILis
     public void Encode(global::System.Buffers.IBufferWriter<byte> target)
     {
         global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.IListFieldsView AsView()
+    {
+        return this;
     }
 
     /// <summary>
@@ -621,6 +634,14 @@ public readonly struct ListFieldsMut : global::ProtoPacket.Test.Structs.Fields.I
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.IListFieldsView AsView()
+    {
+        return AsRef();
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(byte[] value)
@@ -718,7 +739,7 @@ public interface IListFieldsView
     /// <summary>
     /// A map field.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>> Three { get; }
+    global::ProtoPacket.IMapView<string, string, byte> Three { get; }
 }
 
 /// <summary>
@@ -726,6 +747,11 @@ public interface IListFieldsView
 /// </summary>
 public interface IListFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Fields.IListFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

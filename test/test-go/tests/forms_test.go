@@ -21,9 +21,9 @@ const runtime = "github.com/proto-packet/proto-packet/dep/dep-go"
 
 // The methods of the refs, which a getter of a field or a case named like one has a `_` after.
 var (
-	structRefMethods  = []string{"AppendBinary", "Buf", "Decode", "MarshalBinary", "Validate"}
-	messageRefMethods = []string{"AppendBinary", "Buf", "Decode", "MarshalBinary", "UnknownFields", "Validate"}
-	variantRefMethods = []string{"AppendBinary", "Buf", "Decode", "MarshalBinary", "Tag", "Validate", "Value"}
+	structRefMethods  = []string{"AppendBinary", "Buf", "Decode", "MarshalBinary", "Validate", "View"}
+	messageRefMethods = []string{"AppendBinary", "Buf", "Decode", "MarshalBinary", "UnknownFields", "Validate", "View"}
+	variantRefMethods = []string{"AppendBinary", "Buf", "Decode", "MarshalBinary", "Tag", "Validate", "Value", "View"}
 )
 
 // errorType is the type of an error.

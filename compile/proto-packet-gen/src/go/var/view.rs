@@ -34,6 +34,245 @@ impl GoFile<'_> {
         }
     }
 
+    /// Gets the Go type of the shared view of a value of the `type_tag`.
+    pub(crate) fn shared_view_type(&self, type_tag: &TypeTag) -> String {
+        match type_tag {
+            TypeTag::Named(name) if self.kind(type_tag) != Some(GoKind::Enum) => {
+                let go_name: &str = self.context().named(name.to_ref()).name.as_str();
+                self.qualify(name.to_ref(), GoNames.view_name(go_name).as_str())
+            }
+            TypeTag::List { base } | TypeTag::Array { base, .. } if is_byte(base) => {
+                "[]byte".to_string()
+            }
+            TypeTag::List { base } | TypeTag::Array { base, .. } => {
+                format!("protopacket.ListView[{}]", self.shared_view_type(base))
+            }
+            TypeTag::Set { base } => format!("protopacket.SetView[{}]", self.go_type(base)),
+            TypeTag::Map { key, value } => format!(
+                "protopacket.MapView[{}, {}]",
+                self.go_type(key),
+                self.shared_view_type(value)
+            ),
+            TypeTag::Option { base } => {
+                format!("protopacket.Option[{}]", self.shared_view_type(base))
+            }
+            _ => self.go_type(type_tag),
+        }
+    }
+
+    /// Checks if the native Go type of `type_tag` is identical to its shared view type.
+    pub(crate) fn is_native_exact_view(&self, type_tag: &TypeTag) -> bool {
+        match type_tag {
+            TypeTag::Named(_) => self.kind(type_tag) == Some(GoKind::Enum),
+            TypeTag::List { base } => is_byte(base),
+            TypeTag::Array { .. } | TypeTag::Set { .. } | TypeTag::Map { .. } => false,
+            TypeTag::Option { base } => self.is_native_exact_view(base),
+            _ => true,
+        }
+    }
+
+    /// Checks if the ref view type of `type_tag` is identical to its shared view type.
+    pub(crate) fn is_ref_exact_view(&self, type_tag: &TypeTag) -> bool {
+        match type_tag {
+            TypeTag::Named(_) => self.kind(type_tag) == Some(GoKind::Enum),
+            TypeTag::List { base } | TypeTag::Array { base, .. } => is_byte(base),
+            TypeTag::Set { .. } | TypeTag::Map { .. } => false,
+            TypeTag::Option { base } => self.is_ref_exact_view(base),
+            _ => true,
+        }
+    }
+
+    /// Gets a Go expression converting a native value of `type_tag` at `expr` to its shared view.
+    pub(crate) fn native_view_expr(&self, type_tag: &TypeTag, expr: &str, depth: usize) -> String {
+        let next: usize = depth + 1;
+        match type_tag {
+            TypeTag::Named(name) if self.kind(type_tag) != Some(GoKind::Enum) => {
+                let go_name: &str = self.context().named(name.to_ref()).name.as_str();
+                let view_of: String =
+                    self.qualify(name.to_ref(), GoNames.view_of_name(go_name).as_str());
+                if self.kind(type_tag) == Some(GoKind::Variant) {
+                    format!("{view_of}({expr})")
+                } else {
+                    format!("{view_of}(&{expr})")
+                }
+            }
+            TypeTag::List { base } if is_byte(base) => expr.to_string(),
+            TypeTag::Array { base, .. } if is_byte(base) => format!("{expr}[:]"),
+            TypeTag::List { base } => {
+                if self.is_native_exact_view(base) {
+                    format!("protopacket.SliceListView({expr})")
+                } else {
+                    format!(
+                        "protopacket.MappedSliceView({expr}, {})",
+                        self.native_view_fn(base, next)
+                    )
+                }
+            }
+            TypeTag::Array { base, .. } => {
+                if self.is_native_exact_view(base) {
+                    format!("protopacket.SliceListView({expr}[:])")
+                } else {
+                    format!(
+                        "protopacket.MappedSliceView({expr}[:], {})",
+                        self.native_view_fn(base, next)
+                    )
+                }
+            }
+            TypeTag::Set { base } => format!(
+                "protopacket.SliceSetView({expr}, {})",
+                self.compare_fn(base, next)
+            ),
+            TypeTag::Map { key, value } => {
+                if self.context().is_comparable(key) {
+                    if self.is_native_exact_view(value) {
+                        format!("protopacket.GoMapView({expr})")
+                    } else {
+                        format!(
+                            "protopacket.MappedGoMapView({expr}, {})",
+                            self.native_view_fn(value, next)
+                        )
+                    }
+                } else if self.is_native_exact_view(value) {
+                    format!(
+                        "protopacket.EntriesMapView({expr}, {})",
+                        self.compare_fn(key, next)
+                    )
+                } else {
+                    format!(
+                        "protopacket.MappedEntriesMapView({expr}, {}, {})",
+                        self.compare_fn(key, next),
+                        self.native_view_fn(value, next + 1)
+                    )
+                }
+            }
+            TypeTag::Option { base } => {
+                if self.is_native_exact_view(base) {
+                    expr.to_string()
+                } else {
+                    format!(
+                        "protopacket.MapOption({expr}, {})",
+                        self.native_view_fn(base, next)
+                    )
+                }
+            }
+            _ => expr.to_string(),
+        }
+    }
+
+    /// Gets a Go func converting a native value of `type_tag` to its shared view.
+    pub(crate) fn native_view_fn(&self, type_tag: &TypeTag, depth: usize) -> String {
+        let param: String = format!("v{depth}");
+        let signature: String = format!(
+            "func({param} {}) {}",
+            self.go_type(type_tag),
+            self.shared_view_type(type_tag)
+        );
+        Self::closure(
+            signature.as_str(),
+            self.native_view_expr(type_tag, param.as_str(), depth)
+                .as_str(),
+        )
+    }
+
+    /// Gets a Go expression converting a native member (`is_boxed`, `type_tag`) at `place` to its
+    /// shared view.
+    pub(crate) fn native_member_view_expr(
+        &self,
+        is_boxed: bool,
+        type_tag: &TypeTag,
+        place: &str,
+        depth: usize,
+    ) -> String {
+        if !self.context().is_pointer(is_boxed, type_tag) {
+            return self.native_view_expr(type_tag, place, depth);
+        }
+        match type_tag {
+            TypeTag::Option { base } => {
+                if self.is_native_exact_view(base) {
+                    format!("protopacket.OptionFromPointer({place})")
+                } else {
+                    format!(
+                        "protopacket.MapOptionPointer({place}, {})",
+                        self.native_view_fn(base, depth + 1)
+                    )
+                }
+            }
+            TypeTag::Named(name)
+                if matches!(self.kind(type_tag), Some(GoKind::Struct | GoKind::Message)) =>
+            {
+                let go_name: &str = self.context().named(name.to_ref()).name.as_str();
+                let view_of: String =
+                    self.qualify(name.to_ref(), GoNames.view_of_name(go_name).as_str());
+                format!("{view_of}(protopacket.OrZero({place}))")
+            }
+            _ => self.native_view_expr(
+                type_tag,
+                format!("(*protopacket.OrZero({place}))").as_str(),
+                depth,
+            ),
+        }
+    }
+
+    /// Gets a Go expression converting a ref getter value of `type_tag` at `expr` to its shared
+    /// view.
+    pub(crate) fn ref_view_expr(&self, type_tag: &TypeTag, expr: &str, depth: usize) -> String {
+        let next: usize = depth + 1;
+        match type_tag {
+            TypeTag::Named(_) if self.kind(type_tag) != Some(GoKind::Enum) => {
+                format!("{expr}.View()")
+            }
+            TypeTag::List { base } | TypeTag::Array { base, .. } if is_byte(base) => {
+                expr.to_string()
+            }
+            TypeTag::List { base } | TypeTag::Array { base, .. } => {
+                if self.is_ref_exact_view(base) {
+                    expr.to_string()
+                } else {
+                    format!(
+                        "protopacket.MappedListView({expr}, {})",
+                        self.ref_view_fn(base, next)
+                    )
+                }
+            }
+            TypeTag::Set { .. } => expr.to_string(),
+            TypeTag::Map { value, .. } => {
+                if self.is_ref_exact_view(value) {
+                    expr.to_string()
+                } else {
+                    format!(
+                        "protopacket.MappedMapView({expr}, {})",
+                        self.ref_view_fn(value, next)
+                    )
+                }
+            }
+            TypeTag::Option { base } => {
+                if self.is_ref_exact_view(base) {
+                    expr.to_string()
+                } else {
+                    format!(
+                        "protopacket.MapOption({expr}, {})",
+                        self.ref_view_fn(base, next)
+                    )
+                }
+            }
+            _ => expr.to_string(),
+        }
+    }
+
+    /// Gets a Go func converting a ref getter value of `type_tag` to its shared view.
+    pub(crate) fn ref_view_fn(&self, type_tag: &TypeTag, depth: usize) -> String {
+        let param: String = format!("v{depth}");
+        let signature: String = format!(
+            "func({param} {}) {}",
+            self.view_type(type_tag),
+            self.shared_view_type(type_tag)
+        );
+        Self::closure(
+            signature.as_str(),
+            self.ref_view_expr(type_tag, param.as_str(), depth).as_str(),
+        )
+    }
+
     /// Gets an expression of the view of the checked `src` bytes of a value of the `type_tag`.
     ///
     /// # Note

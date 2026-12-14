@@ -294,6 +294,11 @@ func (b *FunctionNamesBuf) Ref() FunctionNamesRef {
 	return FunctionNamesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FunctionNamesBuf) View() FunctionNamesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *FunctionNamesBuf) Decode() FunctionNames {
 	return b.Ref().Decode()
@@ -385,6 +390,11 @@ func (m FunctionNamesMut) Ref() FunctionNamesRef {
 	return FunctionNamesRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m FunctionNamesMut) View() FunctionNamesView {
+	return m.Ref().View()
+}
+
 // SetNew sets the field `new`.
 func (m FunctionNamesMut) SetNew(v uint8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -445,8 +455,77 @@ func (m FunctionNamesMut) SetInto(v uint8) error {
 	return nil
 }
 
+// FunctionNamesView is a shared read-only view of a [FunctionNames], its ref, its buf or its mut.
+type FunctionNamesView interface {
+	// New gets the field `new`.
+	New() uint8
+
+	// Decode_ gets the field `decode`.
+	Decode_() uint8
+
+	// AsBytes gets the field `as_bytes`.
+	AsBytes() uint8
+
+	// Min gets the field `min`.
+	Min() uint8
+
+	// Into gets the field `into`.
+	Into() uint8
+
+	// Decode decodes or copies the struct.
+	Decode() FunctionNames
+}
+
+// FunctionNamesViewOf gets a shared view of the struct.
+func FunctionNamesViewOf(v *FunctionNames) FunctionNamesView {
+	return nativeFunctionNamesView{v: protopacket.OrZero(v)}
+}
+
+// nativeFunctionNamesView views a native [FunctionNames] as a [FunctionNamesView].
+type nativeFunctionNamesView struct {
+	v *FunctionNames
+}
+
+// New gets the field `new`.
+func (n nativeFunctionNamesView) New() uint8 {
+	return n.v.New
+}
+
+// Decode_ gets the field `decode`.
+func (n nativeFunctionNamesView) Decode_() uint8 {
+	return n.v.Decode
+}
+
+// AsBytes gets the field `as_bytes`.
+func (n nativeFunctionNamesView) AsBytes() uint8 {
+	return n.v.AsBytes
+}
+
+// Min gets the field `min`.
+func (n nativeFunctionNamesView) Min() uint8 {
+	return n.v.Min
+}
+
+// Into gets the field `into`.
+func (n nativeFunctionNamesView) Into() uint8 {
+	return n.v.Into
+}
+
+// Decode returns a copy of the struct.
+func (n nativeFunctionNamesView) Decode() FunctionNames {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r FunctionNamesRef) View() FunctionNamesView {
+	return r
+}
+
 // FunctionNamesViewMut sets the fixed-size fields of a [FunctionNames], of its buf or of its mut.
 type FunctionNamesViewMut interface {
+	// View gets a shared read-only view.
+	View() FunctionNamesView
+
 	// SetNew sets the field `new`.
 	SetNew(v uint8) error
 
@@ -471,6 +550,11 @@ func FunctionNamesViewMutOf(v *FunctionNames) FunctionNamesViewMut {
 // nativeFunctionNames sets the fields of a [FunctionNames], as a [FunctionNamesViewMut].
 type nativeFunctionNames struct {
 	v *FunctionNames
+}
+
+// View gets a shared read-only view.
+func (n nativeFunctionNames) View() FunctionNamesView {
+	return FunctionNamesViewOf(n.v)
 }
 
 // SetNew sets the field `new`.
@@ -687,6 +771,11 @@ func (b *KeywordNamesBuf) Ref() KeywordNamesRef {
 	return KeywordNamesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *KeywordNamesBuf) View() KeywordNamesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *KeywordNamesBuf) Decode() KeywordNames {
 	return b.Ref().Decode()
@@ -730,6 +819,11 @@ func (m KeywordNamesMut) Ref() KeywordNamesRef {
 	return KeywordNamesRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m KeywordNamesMut) View() KeywordNamesView {
+	return m.Ref().View()
+}
+
 // SetOption sets the field `option`.
 func (m KeywordNamesMut) SetOption(v uint8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -742,8 +836,45 @@ func (m KeywordNamesMut) SetOption(v uint8) error {
 	return nil
 }
 
+// KeywordNamesView is a shared read-only view of a [KeywordNames], its ref, its buf or its mut.
+type KeywordNamesView interface {
+	// Option gets the field `option`.
+	Option() uint8
+
+	// Decode decodes or copies the struct.
+	Decode() KeywordNames
+}
+
+// KeywordNamesViewOf gets a shared view of the struct.
+func KeywordNamesViewOf(v *KeywordNames) KeywordNamesView {
+	return nativeKeywordNamesView{v: protopacket.OrZero(v)}
+}
+
+// nativeKeywordNamesView views a native [KeywordNames] as a [KeywordNamesView].
+type nativeKeywordNamesView struct {
+	v *KeywordNames
+}
+
+// Option gets the field `option`.
+func (n nativeKeywordNamesView) Option() uint8 {
+	return n.v.Option
+}
+
+// Decode returns a copy of the struct.
+func (n nativeKeywordNamesView) Decode() KeywordNames {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r KeywordNamesRef) View() KeywordNamesView {
+	return r
+}
+
 // KeywordNamesViewMut sets the fixed-size fields of a [KeywordNames], of its buf or of its mut.
 type KeywordNamesViewMut interface {
+	// View gets a shared read-only view.
+	View() KeywordNamesView
+
 	// SetOption sets the field `option`.
 	SetOption(v uint8) error
 }
@@ -756,6 +887,11 @@ func KeywordNamesViewMutOf(v *KeywordNames) KeywordNamesViewMut {
 // nativeKeywordNames sets the fields of a [KeywordNames], as a [KeywordNamesViewMut].
 type nativeKeywordNames struct {
 	v *KeywordNames
+}
+
+// View gets a shared read-only view.
+func (n nativeKeywordNames) View() KeywordNamesView {
+	return KeywordNamesViewOf(n.v)
 }
 
 // SetOption sets the field `option`.
@@ -974,6 +1110,11 @@ func (b *ClearNamesBuf) Ref() ClearNamesRef {
 	return ClearNamesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ClearNamesBuf) View() ClearNamesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *ClearNamesBuf) Decode() ClearNames {
 	return b.Ref().Decode()
@@ -1029,6 +1170,11 @@ func (m ClearNamesMut) Ref() ClearNamesRef {
 	return ClearNamesRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m ClearNamesMut) View() ClearNamesView {
+	return m.Ref().View()
+}
+
 // SetName sets the field `name`.
 func (m ClearNamesMut) SetName(v uint8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1053,8 +1199,53 @@ func (m ClearNamesMut) SetClearName(v uint8) error {
 	return nil
 }
 
+// ClearNamesView is a shared read-only view of a [ClearNames], its ref, its buf or its mut.
+type ClearNamesView interface {
+	// Name gets the field `name`.
+	Name() uint8
+
+	// ClearName gets the field `clear_name`.
+	ClearName() uint8
+
+	// Decode decodes or copies the struct.
+	Decode() ClearNames
+}
+
+// ClearNamesViewOf gets a shared view of the struct.
+func ClearNamesViewOf(v *ClearNames) ClearNamesView {
+	return nativeClearNamesView{v: protopacket.OrZero(v)}
+}
+
+// nativeClearNamesView views a native [ClearNames] as a [ClearNamesView].
+type nativeClearNamesView struct {
+	v *ClearNames
+}
+
+// Name gets the field `name`.
+func (n nativeClearNamesView) Name() uint8 {
+	return n.v.Name
+}
+
+// ClearName gets the field `clear_name`.
+func (n nativeClearNamesView) ClearName() uint8 {
+	return n.v.ClearName
+}
+
+// Decode returns a copy of the struct.
+func (n nativeClearNamesView) Decode() ClearNames {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r ClearNamesRef) View() ClearNamesView {
+	return r
+}
+
 // ClearNamesViewMut sets the fixed-size fields of a [ClearNames], of its buf or of its mut.
 type ClearNamesViewMut interface {
+	// View gets a shared read-only view.
+	View() ClearNamesView
+
 	// SetName sets the field `name`.
 	SetName(v uint8) error
 
@@ -1070,6 +1261,11 @@ func ClearNamesViewMutOf(v *ClearNames) ClearNamesViewMut {
 // nativeClearNames sets the fields of a [ClearNames], as a [ClearNamesViewMut].
 type nativeClearNames struct {
 	v *ClearNames
+}
+
+// View gets a shared read-only view.
+func (n nativeClearNames) View() ClearNamesView {
+	return ClearNamesViewOf(n.v)
 }
 
 // SetName sets the field `name`.

@@ -407,6 +407,11 @@ func (b *ShapeBuf) Ref() ShapeRef {
 	return ShapeRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ShapeBuf) View() ShapeView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *ShapeBuf) Decode() Shape {
 	return b.Ref().Decode()
@@ -440,6 +445,71 @@ func (b *ShapeBuf) SetName(v string) error {
 	}
 	b.b = set
 	return nil
+}
+
+// ShapeView is a shared read-only view of a [Shape], its ref or its buf.
+type ShapeView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Circle gets the value of the case `Circle`, if it is the case.
+	Circle() (uint32, bool)
+
+	// Name gets the value of the case `Name`, if it is the case.
+	Name() (string, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() Shape
+}
+
+// ShapeViewOf gets a shared view of the variant.
+func ShapeViewOf(v Shape) ShapeView {
+	return nativeShapeView{v: v}
+}
+
+// nativeShapeView views a native [Shape] as a [ShapeView].
+type nativeShapeView struct {
+	v Shape
+}
+
+// Tag gets the tag number of the case.
+func (n nativeShapeView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *ShapeCircle:
+		return 1
+	case *ShapeName:
+		return 2
+	case *ShapeUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Circle gets the value of the case `Circle`, if it is the case.
+func (n nativeShapeView) Circle() (value uint32, ok bool) {
+	if c, ok := n.v.(*ShapeCircle); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Name gets the value of the case `Name`, if it is the case.
+func (n nativeShapeView) Name() (value string, ok bool) {
+	if c, ok := n.v.(*ShapeName); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeShapeView) Decode() Shape {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r ShapeRef) View() ShapeView {
+	return r
 }
 
 // A struct with optional values that aren't its own fields.
@@ -1424,6 +1494,11 @@ func (b *OptionalValuesBuf) Ref() OptionalValuesRef {
 	return OptionalValuesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *OptionalValuesBuf) View() OptionalValuesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *OptionalValuesBuf) Decode() OptionalValues {
 	return b.Ref().Decode()
@@ -1879,6 +1954,11 @@ func (m OptionalValuesMut) Ref() OptionalValuesRef {
 	return OptionalValuesRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m OptionalValuesMut) View() OptionalValuesView {
+	return m.Ref().View()
+}
+
 // SetFour sets the field `four`.
 func (m OptionalValuesMut) SetFour(v protopacket.Option[protopacket.Option[uint8]]) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1936,8 +2016,159 @@ func (m OptionalValuesMut) SetEightAt(i int, v protopacket.Option[bool]) error {
 	return protopacket.SetArrayElement(m, 2, 2, 2, i, value)
 }
 
+// OptionalValuesView is a shared read-only view of a [OptionalValues], its ref, its buf or its mut.
+type OptionalValuesView interface {
+	// One gets the field `one`.
+	One() protopacket.ListView[protopacket.Option[uint32]]
+
+	// Two gets the field `two`.
+	Two() protopacket.ListView[protopacket.Option[string]]
+
+	// Three gets the field `three`.
+	Three() protopacket.MapView[protopacket.Option[uint8], protopacket.Option[string]]
+
+	// Four gets the field `four`.
+	Four() protopacket.Option[protopacket.Option[uint8]]
+
+	// Five gets the field `five`.
+	Five() protopacket.Option[protopacket.Option[string]]
+
+	// Six gets the field `six`.
+	Six() protopacket.ListView[protopacket.Option[Color]]
+
+	// Seven gets the field `seven`.
+	Seven() protopacket.ListView[protopacket.Option[ShapeView]]
+
+	// Eight gets the field `eight`.
+	Eight() protopacket.ListView[protopacket.Option[bool]]
+
+	// Decode decodes or copies the struct.
+	Decode() OptionalValues
+}
+
+// OptionalValuesViewOf gets a shared view of the struct.
+func OptionalValuesViewOf(v *OptionalValues) OptionalValuesView {
+	return nativeOptionalValuesView{v: protopacket.OrZero(v)}
+}
+
+// nativeOptionalValuesView views a native [OptionalValues] as a [OptionalValuesView].
+type nativeOptionalValuesView struct {
+	v *OptionalValues
+}
+
+// One gets the field `one`.
+func (n nativeOptionalValuesView) One() protopacket.ListView[protopacket.Option[uint32]] {
+	return protopacket.SliceListView(n.v.One)
+}
+
+// Two gets the field `two`.
+func (n nativeOptionalValuesView) Two() protopacket.ListView[protopacket.Option[string]] {
+	return protopacket.SliceListView(n.v.Two[:])
+}
+
+// Three gets the field `three`.
+func (n nativeOptionalValuesView) Three() protopacket.MapView[protopacket.Option[uint8], protopacket.Option[string]] {
+	return protopacket.GoMapView(n.v.Three)
+}
+
+// Four gets the field `four`.
+func (n nativeOptionalValuesView) Four() protopacket.Option[protopacket.Option[uint8]] {
+	return n.v.Four
+}
+
+// Five gets the field `five`.
+func (n nativeOptionalValuesView) Five() protopacket.Option[protopacket.Option[string]] {
+	return n.v.Five
+}
+
+// Six gets the field `six`.
+func (n nativeOptionalValuesView) Six() protopacket.ListView[protopacket.Option[Color]] {
+	return protopacket.SliceListView(n.v.Six)
+}
+
+// Seven gets the field `seven`.
+func (n nativeOptionalValuesView) Seven() protopacket.ListView[protopacket.Option[ShapeView]] {
+	return protopacket.MappedSliceView(n.v.Seven, func(v1 protopacket.Option[Shape]) protopacket.Option[ShapeView] {
+		return protopacket.MapOption(v1, func(v2 Shape) ShapeView {
+			return ShapeViewOf(v2)
+		})
+	})
+}
+
+// Eight gets the field `eight`.
+func (n nativeOptionalValuesView) Eight() protopacket.ListView[protopacket.Option[bool]] {
+	return protopacket.SliceListView(n.v.Eight[:])
+}
+
+// Decode returns a copy of the struct.
+func (n nativeOptionalValuesView) Decode() OptionalValues {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r OptionalValuesRef) View() OptionalValuesView {
+	return refOptionalValuesView{r: r}
+}
+
+// refOptionalValuesView adapts [OptionalValuesRef] to [OptionalValuesView].
+type refOptionalValuesView struct {
+	r OptionalValuesRef
+}
+
+// One gets the field `one`.
+func (r refOptionalValuesView) One() protopacket.ListView[protopacket.Option[uint32]] {
+	return r.r.One()
+}
+
+// Two gets the field `two`.
+func (r refOptionalValuesView) Two() protopacket.ListView[protopacket.Option[string]] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`.
+func (r refOptionalValuesView) Three() protopacket.MapView[protopacket.Option[uint8], protopacket.Option[string]] {
+	return r.r.Three()
+}
+
+// Four gets the field `four`.
+func (r refOptionalValuesView) Four() protopacket.Option[protopacket.Option[uint8]] {
+	return r.r.Four()
+}
+
+// Five gets the field `five`.
+func (r refOptionalValuesView) Five() protopacket.Option[protopacket.Option[string]] {
+	return r.r.Five()
+}
+
+// Six gets the field `six`.
+func (r refOptionalValuesView) Six() protopacket.ListView[protopacket.Option[Color]] {
+	return r.r.Six()
+}
+
+// Seven gets the field `seven`.
+func (r refOptionalValuesView) Seven() protopacket.ListView[protopacket.Option[ShapeView]] {
+	return protopacket.MappedListView(r.r.Seven(), func(v1 protopacket.Option[ShapeRef]) protopacket.Option[ShapeView] {
+		return protopacket.MapOption(v1, func(v2 ShapeRef) ShapeView {
+			return v2.View()
+		})
+	})
+}
+
+// Eight gets the field `eight`.
+func (r refOptionalValuesView) Eight() protopacket.ListView[protopacket.Option[bool]] {
+	return r.r.Eight()
+}
+
+// Decode decodes the struct.
+func (r refOptionalValuesView) Decode() OptionalValues {
+	return r.r.Decode()
+}
+
 // OptionalValuesViewMut sets the fixed-size fields of a [OptionalValues], of its buf or of its mut.
 type OptionalValuesViewMut interface {
+	// View gets a shared read-only view.
+	View() OptionalValuesView
+
 	// SetFour sets the field `four`.
 	SetFour(v protopacket.Option[protopacket.Option[uint8]]) error
 
@@ -1956,6 +2187,11 @@ func OptionalValuesViewMutOf(v *OptionalValues) OptionalValuesViewMut {
 // nativeOptionalValues sets the fields of a [OptionalValues], as a [OptionalValuesViewMut].
 type nativeOptionalValues struct {
 	v *OptionalValues
+}
+
+// View gets a shared read-only view.
+func (n nativeOptionalValues) View() OptionalValuesView {
+	return OptionalValuesViewOf(n.v)
 }
 
 // SetFour sets the field `four`.

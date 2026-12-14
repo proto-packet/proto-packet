@@ -59,6 +59,11 @@ public sealed partial class FunctionNames : global::System.IEquatable<global::Pr
     byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.Min => Min;
     byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.Into => Into;
 
+    global::ProtoPacket.Test.Structs.Names.IFunctionNamesView global::ProtoPacket.Test.Structs.Names.IFunctionNamesViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Names.IFunctionNamesViewMut.SetNew(byte value)
     {
         New = value;
@@ -599,6 +604,14 @@ public sealed class FunctionNamesBuf : global::ProtoPacket.Test.Structs.Names.IF
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.IFunctionNamesView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>new</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetNew(byte value)
@@ -674,6 +687,14 @@ public readonly struct FunctionNamesMut : global::ProtoPacket.Test.Structs.Names
     public global::ProtoPacket.Test.Structs.Names.FunctionNamesRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Names.FunctionNamesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.IFunctionNamesView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -827,6 +848,11 @@ public interface IFunctionNamesView
 /// </summary>
 public interface IFunctionNamesViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Names.IFunctionNamesView AsView();
+
     /// <summary>
     /// Sets the <c>new</c> field to the <paramref name="value"/>.
     /// </summary>

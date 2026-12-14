@@ -23,6 +23,11 @@ public sealed partial class Twig : global::System.IEquatable<global::ProtoPacket
 
     global::ProtoPacket.Test.Levels.Structs.ILeafView global::ProtoPacket.Test.Levels.Structs.ITwigView.Leaf => Leaf;
 
+    global::ProtoPacket.Test.Levels.Structs.ITwigView global::ProtoPacket.Test.Levels.Structs.ITwigViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Levels.Structs.ITwigViewMut.SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf value)
     {
         Leaf = value;
@@ -431,6 +436,14 @@ public sealed class TwigBuf : global::ProtoPacket.Test.Levels.Structs.ITwigView,
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.ITwigView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf value)
@@ -474,6 +487,14 @@ public readonly struct TwigMut : global::ProtoPacket.Test.Levels.Structs.ITwigVi
     public global::ProtoPacket.Test.Levels.Structs.TwigRef AsRef()
     {
         return new global::ProtoPacket.Test.Levels.Structs.TwigRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.ITwigView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -547,6 +568,11 @@ public interface ITwigView
 /// </summary>
 public interface ITwigViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.ITwigView AsView();
+
     /// <summary>
     /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
     /// </summary>

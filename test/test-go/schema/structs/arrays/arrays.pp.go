@@ -682,6 +682,11 @@ func (b *ArrayFieldsBuf) Ref() ArrayFieldsRef {
 	return ArrayFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ArrayFieldsBuf) View() ArrayFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *ArrayFieldsBuf) Decode() ArrayFields {
 	return b.Ref().Decode()
@@ -981,6 +986,11 @@ func (m ArrayFieldsMut) Ref() ArrayFieldsRef {
 	return ArrayFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m ArrayFieldsMut) View() ArrayFieldsView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m ArrayFieldsMut) SetOne(v [3]float32) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1112,8 +1122,169 @@ func (m ArrayFieldsMut) SetFiveAt(i int, v uint16) error {
 	return protopacket.SetArrayElement(m, 35, 4, 2, i, value)
 }
 
+// ArrayFieldsView is a shared read-only view of a [ArrayFields], its ref, its buf or its mut.
+type ArrayFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.ListView[float32]
+
+	// Two gets the field `two`.
+	Two() protopacket.ListView[bool]
+
+	// Three gets the field `three`.
+	Three() protopacket.ListView[nested.PointView]
+
+	// Four gets the field `four`.
+	Four() protopacket.ListView[[]byte]
+
+	// Five gets the field `five`.
+	Five() protopacket.Option[protopacket.ListView[uint16]]
+
+	// Six gets the field `six`.
+	Six() protopacket.ListView[protopacket.ListView[uint32]]
+
+	// Seven gets the field `seven`.
+	Seven() protopacket.ListView[string]
+
+	// Eight gets the field `eight`.
+	Eight() protopacket.Option[protopacket.ListView[[]byte]]
+
+	// Decode decodes or copies the struct.
+	Decode() ArrayFields
+}
+
+// ArrayFieldsViewOf gets a shared view of the struct.
+func ArrayFieldsViewOf(v *ArrayFields) ArrayFieldsView {
+	return nativeArrayFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeArrayFieldsView views a native [ArrayFields] as a [ArrayFieldsView].
+type nativeArrayFieldsView struct {
+	v *ArrayFields
+}
+
+// One gets the field `one`.
+func (n nativeArrayFieldsView) One() protopacket.ListView[float32] {
+	return protopacket.SliceListView(n.v.One[:])
+}
+
+// Two gets the field `two`.
+func (n nativeArrayFieldsView) Two() protopacket.ListView[bool] {
+	return protopacket.SliceListView(n.v.Two[:])
+}
+
+// Three gets the field `three`.
+func (n nativeArrayFieldsView) Three() protopacket.ListView[nested.PointView] {
+	return protopacket.MappedSliceView(n.v.Three[:], func(v1 nested.Point) nested.PointView {
+		return nested.PointViewOf(&v1)
+	})
+}
+
+// Four gets the field `four`.
+func (n nativeArrayFieldsView) Four() protopacket.ListView[[]byte] {
+	return protopacket.MappedSliceView(n.v.Four[:], func(v1 [3]byte) []byte {
+		return v1[:]
+	})
+}
+
+// Five gets the field `five`.
+func (n nativeArrayFieldsView) Five() protopacket.Option[protopacket.ListView[uint16]] {
+	return protopacket.MapOption(n.v.Five, func(v1 [4]uint16) protopacket.ListView[uint16] {
+		return protopacket.SliceListView(v1[:])
+	})
+}
+
+// Six gets the field `six`.
+func (n nativeArrayFieldsView) Six() protopacket.ListView[protopacket.ListView[uint32]] {
+	return protopacket.MappedSliceView(n.v.Six, func(v1 [2]uint32) protopacket.ListView[uint32] {
+		return protopacket.SliceListView(v1[:])
+	})
+}
+
+// Seven gets the field `seven`.
+func (n nativeArrayFieldsView) Seven() protopacket.ListView[string] {
+	return protopacket.SliceListView(n.v.Seven[:])
+}
+
+// Eight gets the field `eight`.
+func (n nativeArrayFieldsView) Eight() protopacket.Option[protopacket.ListView[[]byte]] {
+	return protopacket.MapOption(n.v.Eight, func(v1 [2][]byte) protopacket.ListView[[]byte] {
+		return protopacket.SliceListView(v1[:])
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeArrayFieldsView) Decode() ArrayFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r ArrayFieldsRef) View() ArrayFieldsView {
+	return refArrayFieldsView{r: r}
+}
+
+// refArrayFieldsView adapts [ArrayFieldsRef] to [ArrayFieldsView].
+type refArrayFieldsView struct {
+	r ArrayFieldsRef
+}
+
+// One gets the field `one`.
+func (r refArrayFieldsView) One() protopacket.ListView[float32] {
+	return r.r.One()
+}
+
+// Two gets the field `two`.
+func (r refArrayFieldsView) Two() protopacket.ListView[bool] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`.
+func (r refArrayFieldsView) Three() protopacket.ListView[nested.PointView] {
+	return protopacket.MappedListView(r.r.Three(), func(v1 nested.PointRef) nested.PointView {
+		return v1.View()
+	})
+}
+
+// Four gets the field `four`.
+func (r refArrayFieldsView) Four() protopacket.ListView[[]byte] {
+	return r.r.Four()
+}
+
+// Five gets the field `five`.
+func (r refArrayFieldsView) Five() protopacket.Option[protopacket.ListView[uint16]] {
+	return protopacket.MapOption(r.r.Five(), func(v1 protopacket.ListRef[uint16]) protopacket.ListView[uint16] {
+		return v1
+	})
+}
+
+// Six gets the field `six`.
+func (r refArrayFieldsView) Six() protopacket.ListView[protopacket.ListView[uint32]] {
+	return protopacket.MappedListView(r.r.Six(), func(v1 protopacket.ListRef[uint32]) protopacket.ListView[uint32] {
+		return v1
+	})
+}
+
+// Seven gets the field `seven`.
+func (r refArrayFieldsView) Seven() protopacket.ListView[string] {
+	return r.r.Seven()
+}
+
+// Eight gets the field `eight`.
+func (r refArrayFieldsView) Eight() protopacket.Option[protopacket.ListView[[]byte]] {
+	return protopacket.MapOption(r.r.Eight(), func(v1 protopacket.ListRef[[]byte]) protopacket.ListView[[]byte] {
+		return v1
+	})
+}
+
+// Decode decodes the struct.
+func (r refArrayFieldsView) Decode() ArrayFields {
+	return r.r.Decode()
+}
+
 // ArrayFieldsViewMut sets the fixed-size fields of a [ArrayFields], of its buf or of its mut.
 type ArrayFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() ArrayFieldsView
+
 	// SetOne sets the field `one`.
 	SetOne(v [3]float32) error
 
@@ -1153,6 +1324,11 @@ func ArrayFieldsViewMutOf(v *ArrayFields) ArrayFieldsViewMut {
 // nativeArrayFields sets the fields of a [ArrayFields], as a [ArrayFieldsViewMut].
 type nativeArrayFields struct {
 	v *ArrayFields
+}
+
+// View gets a shared read-only view.
+func (n nativeArrayFields) View() ArrayFieldsView {
+	return ArrayFieldsViewOf(n.v)
 }
 
 // SetOne sets the field `one`.

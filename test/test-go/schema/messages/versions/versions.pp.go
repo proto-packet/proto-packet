@@ -286,6 +286,11 @@ func (b *VersionOneBuf) Ref() VersionOneRef {
 	return VersionOneRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *VersionOneBuf) View() VersionOneView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *VersionOneBuf) Decode() VersionOne {
 	return b.Ref().Decode()
@@ -335,6 +340,56 @@ func (b *VersionOneBuf) SetName(v protopacket.Option[string]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// VersionOneView is a shared read-only view of a [VersionOne], its ref or its buf.
+type VersionOneView interface {
+	// Id gets the field `id`, if it is present.
+	Id() protopacket.Option[uint32]
+
+	// Name gets the field `name`, if it is present.
+	Name() protopacket.Option[string]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() VersionOne
+}
+
+// VersionOneViewOf gets a shared view of the message.
+func VersionOneViewOf(v *VersionOne) VersionOneView {
+	return nativeVersionOneView{v: protopacket.OrZero(v)}
+}
+
+// nativeVersionOneView views a native [VersionOne] as a [VersionOneView].
+type nativeVersionOneView struct {
+	v *VersionOne
+}
+
+// Id gets the field `id`, if it is present.
+func (n nativeVersionOneView) Id() protopacket.Option[uint32] {
+	return n.v.Id
+}
+
+// Name gets the field `name`, if it is present.
+func (n nativeVersionOneView) Name() protopacket.Option[string] {
+	return n.v.Name
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeVersionOneView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeVersionOneView) Decode() VersionOne {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r VersionOneRef) View() VersionOneView {
+	return r
 }
 
 // A later version of the message, with fields before, between & after the first ones.
@@ -803,6 +858,11 @@ func (b *VersionTwoBuf) Ref() VersionTwoRef {
 	return VersionTwoRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *VersionTwoBuf) View() VersionTwoView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *VersionTwoBuf) Decode() VersionTwo {
 	return b.Ref().Decode()
@@ -938,6 +998,124 @@ func (b *VersionTwoBuf) SetNotesAt(i int, v string) error {
 	}
 	b.b = set
 	return nil
+}
+
+// VersionTwoView is a shared read-only view of a [VersionTwo], its ref or its buf.
+type VersionTwoView interface {
+	// IsNew gets the field `is_new`, if it is present.
+	IsNew() protopacket.Option[bool]
+
+	// Id gets the field `id`, if it is present.
+	Id() protopacket.Option[uint32]
+
+	// Score gets the field `score`, if it is present.
+	Score() protopacket.Option[float32]
+
+	// Name gets the field `name`, if it is present.
+	Name() protopacket.Option[string]
+
+	// Notes gets the field `notes`, if it is present.
+	Notes() protopacket.Option[protopacket.ListView[string]]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() VersionTwo
+}
+
+// VersionTwoViewOf gets a shared view of the message.
+func VersionTwoViewOf(v *VersionTwo) VersionTwoView {
+	return nativeVersionTwoView{v: protopacket.OrZero(v)}
+}
+
+// nativeVersionTwoView views a native [VersionTwo] as a [VersionTwoView].
+type nativeVersionTwoView struct {
+	v *VersionTwo
+}
+
+// IsNew gets the field `is_new`, if it is present.
+func (n nativeVersionTwoView) IsNew() protopacket.Option[bool] {
+	return n.v.IsNew
+}
+
+// Id gets the field `id`, if it is present.
+func (n nativeVersionTwoView) Id() protopacket.Option[uint32] {
+	return n.v.Id
+}
+
+// Score gets the field `score`, if it is present.
+func (n nativeVersionTwoView) Score() protopacket.Option[float32] {
+	return n.v.Score
+}
+
+// Name gets the field `name`, if it is present.
+func (n nativeVersionTwoView) Name() protopacket.Option[string] {
+	return n.v.Name
+}
+
+// Notes gets the field `notes`, if it is present.
+func (n nativeVersionTwoView) Notes() protopacket.Option[protopacket.ListView[string]] {
+	return protopacket.MapOption(n.v.Notes, func(v0 []string) protopacket.ListView[string] {
+		return protopacket.SliceListView(v0)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeVersionTwoView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeVersionTwoView) Decode() VersionTwo {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r VersionTwoRef) View() VersionTwoView {
+	return refVersionTwoView{r: r}
+}
+
+// refVersionTwoView adapts [VersionTwoRef] to [VersionTwoView].
+type refVersionTwoView struct {
+	r VersionTwoRef
+}
+
+// IsNew gets the field `is_new`, if it is present.
+func (r refVersionTwoView) IsNew() protopacket.Option[bool] {
+	return r.r.IsNew()
+}
+
+// Id gets the field `id`, if it is present.
+func (r refVersionTwoView) Id() protopacket.Option[uint32] {
+	return r.r.Id()
+}
+
+// Score gets the field `score`, if it is present.
+func (r refVersionTwoView) Score() protopacket.Option[float32] {
+	return r.r.Score()
+}
+
+// Name gets the field `name`, if it is present.
+func (r refVersionTwoView) Name() protopacket.Option[string] {
+	return r.r.Name()
+}
+
+// Notes gets the field `notes`, if it is present.
+func (r refVersionTwoView) Notes() protopacket.Option[protopacket.ListView[string]] {
+	return protopacket.MapOption(r.r.Notes(), func(v0 protopacket.ListRef[string]) protopacket.ListView[string] {
+		return v0
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refVersionTwoView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refVersionTwoView) Decode() VersionTwo {
+	return r.r.Decode()
 }
 
 // VersionTwoBuilder has the fields of a [VersionTwo], to encode the message without making one.

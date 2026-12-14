@@ -46,7 +46,7 @@ public sealed partial class EnumMessage : global::System.IEquatable<global::Prot
 
     global::ProtoPacket.Test.Enums.Colors.Color? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.One => One;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Three => Three;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Three => Three is { } v0 ? (global::ProtoPacket.IMapView<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>)new global::ProtoPacket.DictionaryViewMap<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>(v0) : null;
 
     /// <summary>
     /// Encodes the value.
@@ -458,7 +458,7 @@ public readonly struct EnumMessageRef : global::ProtoPacket.Test.Enums.Fields.IE
 
     global::ProtoPacket.Test.Enums.Colors.Color? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.One => One;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Three => Three;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Three => Three;
 
     /// <summary>
     /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -515,7 +515,7 @@ public sealed class EnumMessageBuf : global::ProtoPacket.Test.Enums.Fields.IEnum
 
     global::ProtoPacket.Test.Enums.Colors.Color? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.One => AsRef().One;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Two => AsRef().Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Three => AsRef().Three;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Three => AsRef().Three;
 
     /// <summary>
     /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -756,5 +756,5 @@ public interface IEnumMessageView
     /// <summary>
     /// A map of enum keys &amp; values.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>>? Three { get; }
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>? Three { get; }
 }

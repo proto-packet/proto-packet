@@ -708,6 +708,11 @@ func (b *ListFieldsBuf) Ref() ListFieldsRef {
 	return ListFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ListFieldsBuf) View() ListFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *ListFieldsBuf) Decode() ListFields {
 	return b.Ref().Decode()
@@ -1089,8 +1094,171 @@ func (m ListFieldsMut) Ref() ListFieldsRef {
 	return ListFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m ListFieldsMut) View() ListFieldsView {
+	return m.Ref().View()
+}
+
+// ListFieldsView is a shared read-only view of a [ListFields], its ref, its buf or its mut.
+type ListFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.ListView[uint32]
+
+	// Two gets the field `two`.
+	Two() protopacket.ListView[bool]
+
+	// Three gets the field `three`.
+	Three() protopacket.ListView[string]
+
+	// Four gets the field `four`.
+	Four() protopacket.ListView[nested.PointView]
+
+	// Five gets the field `five`.
+	Five() protopacket.ListView[types.SpecialTypesView]
+
+	// Six gets the field `six`.
+	Six() protopacket.ListView[[]byte]
+
+	// Seven gets the field `seven`.
+	Seven() protopacket.Option[protopacket.ListView[uint16]]
+
+	// Eight gets the field `eight`.
+	Eight() protopacket.ListView[empty.EmptyView]
+
+	// Decode decodes or copies the struct.
+	Decode() ListFields
+}
+
+// ListFieldsViewOf gets a shared view of the struct.
+func ListFieldsViewOf(v *ListFields) ListFieldsView {
+	return nativeListFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeListFieldsView views a native [ListFields] as a [ListFieldsView].
+type nativeListFieldsView struct {
+	v *ListFields
+}
+
+// One gets the field `one`.
+func (n nativeListFieldsView) One() protopacket.ListView[uint32] {
+	return protopacket.SliceListView(n.v.One)
+}
+
+// Two gets the field `two`.
+func (n nativeListFieldsView) Two() protopacket.ListView[bool] {
+	return protopacket.SliceListView(n.v.Two)
+}
+
+// Three gets the field `three`.
+func (n nativeListFieldsView) Three() protopacket.ListView[string] {
+	return protopacket.SliceListView(n.v.Three)
+}
+
+// Four gets the field `four`.
+func (n nativeListFieldsView) Four() protopacket.ListView[nested.PointView] {
+	return protopacket.MappedSliceView(n.v.Four, func(v1 nested.Point) nested.PointView {
+		return nested.PointViewOf(&v1)
+	})
+}
+
+// Five gets the field `five`.
+func (n nativeListFieldsView) Five() protopacket.ListView[types.SpecialTypesView] {
+	return protopacket.MappedSliceView(n.v.Five, func(v1 types.SpecialTypes) types.SpecialTypesView {
+		return types.SpecialTypesViewOf(&v1)
+	})
+}
+
+// Six gets the field `six`.
+func (n nativeListFieldsView) Six() protopacket.ListView[[]byte] {
+	return protopacket.SliceListView(n.v.Six)
+}
+
+// Seven gets the field `seven`.
+func (n nativeListFieldsView) Seven() protopacket.Option[protopacket.ListView[uint16]] {
+	return protopacket.MapOption(n.v.Seven, func(v1 []uint16) protopacket.ListView[uint16] {
+		return protopacket.SliceListView(v1)
+	})
+}
+
+// Eight gets the field `eight`.
+func (n nativeListFieldsView) Eight() protopacket.ListView[empty.EmptyView] {
+	return protopacket.MappedSliceView(n.v.Eight, func(v1 empty.Empty) empty.EmptyView {
+		return empty.EmptyViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeListFieldsView) Decode() ListFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r ListFieldsRef) View() ListFieldsView {
+	return refListFieldsView{r: r}
+}
+
+// refListFieldsView adapts [ListFieldsRef] to [ListFieldsView].
+type refListFieldsView struct {
+	r ListFieldsRef
+}
+
+// One gets the field `one`.
+func (r refListFieldsView) One() protopacket.ListView[uint32] {
+	return r.r.One()
+}
+
+// Two gets the field `two`.
+func (r refListFieldsView) Two() protopacket.ListView[bool] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`.
+func (r refListFieldsView) Three() protopacket.ListView[string] {
+	return r.r.Three()
+}
+
+// Four gets the field `four`.
+func (r refListFieldsView) Four() protopacket.ListView[nested.PointView] {
+	return protopacket.MappedListView(r.r.Four(), func(v1 nested.PointRef) nested.PointView {
+		return v1.View()
+	})
+}
+
+// Five gets the field `five`.
+func (r refListFieldsView) Five() protopacket.ListView[types.SpecialTypesView] {
+	return protopacket.MappedListView(r.r.Five(), func(v1 types.SpecialTypesRef) types.SpecialTypesView {
+		return v1.View()
+	})
+}
+
+// Six gets the field `six`.
+func (r refListFieldsView) Six() protopacket.ListView[[]byte] {
+	return r.r.Six()
+}
+
+// Seven gets the field `seven`.
+func (r refListFieldsView) Seven() protopacket.Option[protopacket.ListView[uint16]] {
+	return protopacket.MapOption(r.r.Seven(), func(v1 protopacket.ListRef[uint16]) protopacket.ListView[uint16] {
+		return v1
+	})
+}
+
+// Eight gets the field `eight`.
+func (r refListFieldsView) Eight() protopacket.ListView[empty.EmptyView] {
+	return protopacket.MappedListView(r.r.Eight(), func(v1 empty.EmptyRef) empty.EmptyView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refListFieldsView) Decode() ListFields {
+	return r.r.Decode()
+}
+
 // ListFieldsViewMut sets the fixed-size fields of a [ListFields], of its buf or of its mut.
 type ListFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() ListFieldsView
 }
 
 // ListFieldsViewMutOf gets the view mut of the struct, which sets its fields.
@@ -1101,6 +1269,11 @@ func ListFieldsViewMutOf(v *ListFields) ListFieldsViewMut {
 // nativeListFields sets the fields of a [ListFields], as a [ListFieldsViewMut].
 type nativeListFields struct {
 	v *ListFields
+}
+
+// View gets a shared read-only view.
+func (n nativeListFields) View() ListFieldsView {
+	return ListFieldsViewOf(n.v)
 }
 
 // ListFieldsBuilder has the fields of a [ListFields], to encode the struct without making one.
@@ -1509,6 +1682,11 @@ func (b *TreeBuf) Ref() TreeRef {
 	return TreeRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *TreeBuf) View() TreeView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *TreeBuf) Decode() Tree {
 	return b.Ref().Decode()
@@ -1600,6 +1778,11 @@ func (m TreeMut) Ref() TreeRef {
 	return TreeRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m TreeMut) View() TreeView {
+	return m.Ref().View()
+}
+
 // SetValue sets the field `value`.
 func (m TreeMut) SetValue(v uint32) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1612,8 +1795,77 @@ func (m TreeMut) SetValue(v uint32) error {
 	return nil
 }
 
+// TreeView is a shared read-only view of a [Tree], its ref, its buf or its mut.
+type TreeView interface {
+	// Value gets the field `value`.
+	Value() uint32
+
+	// Children gets the field `children`.
+	Children() protopacket.ListView[TreeView]
+
+	// Decode decodes or copies the struct.
+	Decode() Tree
+}
+
+// TreeViewOf gets a shared view of the struct.
+func TreeViewOf(v *Tree) TreeView {
+	return nativeTreeView{v: protopacket.OrZero(v)}
+}
+
+// nativeTreeView views a native [Tree] as a [TreeView].
+type nativeTreeView struct {
+	v *Tree
+}
+
+// Value gets the field `value`.
+func (n nativeTreeView) Value() uint32 {
+	return n.v.Value
+}
+
+// Children gets the field `children`.
+func (n nativeTreeView) Children() protopacket.ListView[TreeView] {
+	return protopacket.MappedSliceView(n.v.Children, func(v1 Tree) TreeView {
+		return TreeViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeTreeView) Decode() Tree {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r TreeRef) View() TreeView {
+	return refTreeView{r: r}
+}
+
+// refTreeView adapts [TreeRef] to [TreeView].
+type refTreeView struct {
+	r TreeRef
+}
+
+// Value gets the field `value`.
+func (r refTreeView) Value() uint32 {
+	return r.r.Value()
+}
+
+// Children gets the field `children`.
+func (r refTreeView) Children() protopacket.ListView[TreeView] {
+	return protopacket.MappedListView(r.r.Children(), func(v1 TreeRef) TreeView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refTreeView) Decode() Tree {
+	return r.r.Decode()
+}
+
 // TreeViewMut sets the fixed-size fields of a [Tree], of its buf or of its mut.
 type TreeViewMut interface {
+	// View gets a shared read-only view.
+	View() TreeView
+
 	// SetValue sets the field `value`.
 	SetValue(v uint32) error
 }
@@ -1626,6 +1878,11 @@ func TreeViewMutOf(v *Tree) TreeViewMut {
 // nativeTree sets the fields of a [Tree], as a [TreeViewMut].
 type nativeTree struct {
 	v *Tree
+}
+
+// View gets a shared read-only view.
+func (n nativeTree) View() TreeView {
+	return TreeViewOf(n.v)
 }
 
 // SetValue sets the field `value`.

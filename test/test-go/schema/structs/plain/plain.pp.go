@@ -258,6 +258,11 @@ func (b *VectorBuf) Ref() VectorRef {
 	return VectorRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *VectorBuf) View() VectorView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *VectorBuf) Decode() Vector {
 	return b.Ref().Decode()
@@ -325,6 +330,11 @@ func (m VectorMut) Ref() VectorRef {
 	return VectorRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m VectorMut) View() VectorView {
+	return m.Ref().View()
+}
+
 // SetX sets the field `x`.
 func (m VectorMut) SetX(v float32) error {
 	e := protopacket.FieldEncoder(nil)
@@ -361,8 +371,61 @@ func (m VectorMut) SetZ(v float32) error {
 	return nil
 }
 
+// VectorView is a shared read-only view of a [Vector], its ref, its buf or its mut.
+type VectorView interface {
+	// X gets the field `x`.
+	X() float32
+
+	// Y gets the field `y`.
+	Y() float32
+
+	// Z gets the field `z`.
+	Z() float32
+
+	// Decode decodes or copies the struct.
+	Decode() Vector
+}
+
+// VectorViewOf gets a shared view of the struct.
+func VectorViewOf(v *Vector) VectorView {
+	return nativeVectorView{v: protopacket.OrZero(v)}
+}
+
+// nativeVectorView views a native [Vector] as a [VectorView].
+type nativeVectorView struct {
+	v *Vector
+}
+
+// X gets the field `x`.
+func (n nativeVectorView) X() float32 {
+	return n.v.X
+}
+
+// Y gets the field `y`.
+func (n nativeVectorView) Y() float32 {
+	return n.v.Y
+}
+
+// Z gets the field `z`.
+func (n nativeVectorView) Z() float32 {
+	return n.v.Z
+}
+
+// Decode returns a copy of the struct.
+func (n nativeVectorView) Decode() Vector {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r VectorRef) View() VectorView {
+	return r
+}
+
 // VectorViewMut sets the fixed-size fields of a [Vector], of its buf or of its mut.
 type VectorViewMut interface {
+	// View gets a shared read-only view.
+	View() VectorView
+
 	// SetX sets the field `x`.
 	SetX(v float32) error
 
@@ -381,6 +444,11 @@ func VectorViewMutOf(v *Vector) VectorViewMut {
 // nativeVector sets the fields of a [Vector], as a [VectorViewMut].
 type nativeVector struct {
 	v *Vector
+}
+
+// View gets a shared read-only view.
+func (n nativeVector) View() VectorView {
+	return VectorViewOf(n.v)
 }
 
 // SetX sets the field `x`.
@@ -647,6 +715,11 @@ func (b *TriangleBuf) Ref() TriangleRef {
 	return TriangleRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *TriangleBuf) View() TriangleView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *TriangleBuf) Decode() Triangle {
 	return b.Ref().Decode()
@@ -715,6 +788,11 @@ func (m TriangleMut) Ref() TriangleRef {
 	return TriangleRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m TriangleMut) View() TriangleView {
+	return m.Ref().View()
+}
+
 // SetCorners sets the field `corners`.
 func (m TriangleMut) SetCorners(v [3]Vector) error {
 	e := protopacket.FieldEncoder(nil)
@@ -752,8 +830,77 @@ func (m TriangleMut) SetCornersAt(i int, v Vector) error {
 	return protopacket.SetArrayElement(m, 0, 3, 12, i, value)
 }
 
+// TriangleView is a shared read-only view of a [Triangle], its ref, its buf or its mut.
+type TriangleView interface {
+	// Corners gets the field `corners`.
+	Corners() protopacket.ListView[VectorView]
+
+	// Normal gets the field `normal`.
+	Normal() VectorView
+
+	// Decode decodes or copies the struct.
+	Decode() Triangle
+}
+
+// TriangleViewOf gets a shared view of the struct.
+func TriangleViewOf(v *Triangle) TriangleView {
+	return nativeTriangleView{v: protopacket.OrZero(v)}
+}
+
+// nativeTriangleView views a native [Triangle] as a [TriangleView].
+type nativeTriangleView struct {
+	v *Triangle
+}
+
+// Corners gets the field `corners`.
+func (n nativeTriangleView) Corners() protopacket.ListView[VectorView] {
+	return protopacket.MappedSliceView(n.v.Corners[:], func(v1 Vector) VectorView {
+		return VectorViewOf(&v1)
+	})
+}
+
+// Normal gets the field `normal`.
+func (n nativeTriangleView) Normal() VectorView {
+	return VectorViewOf(&n.v.Normal)
+}
+
+// Decode returns a copy of the struct.
+func (n nativeTriangleView) Decode() Triangle {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r TriangleRef) View() TriangleView {
+	return refTriangleView{r: r}
+}
+
+// refTriangleView adapts [TriangleRef] to [TriangleView].
+type refTriangleView struct {
+	r TriangleRef
+}
+
+// Corners gets the field `corners`.
+func (r refTriangleView) Corners() protopacket.ListView[VectorView] {
+	return protopacket.MappedListView(r.r.Corners(), func(v1 VectorRef) VectorView {
+		return v1.View()
+	})
+}
+
+// Normal gets the field `normal`.
+func (r refTriangleView) Normal() VectorView {
+	return r.r.Normal().View()
+}
+
+// Decode decodes the struct.
+func (r refTriangleView) Decode() Triangle {
+	return r.r.Decode()
+}
+
 // TriangleViewMut sets the fixed-size fields of a [Triangle], of its buf or of its mut.
 type TriangleViewMut interface {
+	// View gets a shared read-only view.
+	View() TriangleView
+
 	// SetCorners sets the field `corners`.
 	SetCorners(v [3]Vector) error
 
@@ -772,6 +919,11 @@ func TriangleViewMutOf(v *Triangle) TriangleViewMut {
 // nativeTriangle sets the fields of a [Triangle], as a [TriangleViewMut].
 type nativeTriangle struct {
 	v *Triangle
+}
+
+// View gets a shared read-only view.
+func (n nativeTriangle) View() TriangleView {
+	return TriangleViewOf(n.v)
 }
 
 // SetCorners sets the field `corners`.
@@ -1010,6 +1162,11 @@ func (b *WeightedBuf) Ref() WeightedRef {
 	return WeightedRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *WeightedBuf) View() WeightedView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *WeightedBuf) Decode() Weighted {
 	return b.Ref().Decode()
@@ -1065,6 +1222,11 @@ func (m WeightedMut) Ref() WeightedRef {
 	return WeightedRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m WeightedMut) View() WeightedView {
+	return m.Ref().View()
+}
+
 // SetId sets the field `id`.
 func (m WeightedMut) SetId(v uint32) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1089,8 +1251,53 @@ func (m WeightedMut) SetWeight(v float32) error {
 	return nil
 }
 
+// WeightedView is a shared read-only view of a [Weighted], its ref, its buf or its mut.
+type WeightedView interface {
+	// Id gets the field `id`.
+	Id() uint32
+
+	// Weight gets the field `weight`.
+	Weight() float32
+
+	// Decode decodes or copies the struct.
+	Decode() Weighted
+}
+
+// WeightedViewOf gets a shared view of the struct.
+func WeightedViewOf(v *Weighted) WeightedView {
+	return nativeWeightedView{v: protopacket.OrZero(v)}
+}
+
+// nativeWeightedView views a native [Weighted] as a [WeightedView].
+type nativeWeightedView struct {
+	v *Weighted
+}
+
+// Id gets the field `id`.
+func (n nativeWeightedView) Id() uint32 {
+	return n.v.Id
+}
+
+// Weight gets the field `weight`.
+func (n nativeWeightedView) Weight() float32 {
+	return n.v.Weight
+}
+
+// Decode returns a copy of the struct.
+func (n nativeWeightedView) Decode() Weighted {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r WeightedRef) View() WeightedView {
+	return r
+}
+
 // WeightedViewMut sets the fixed-size fields of a [Weighted], of its buf or of its mut.
 type WeightedViewMut interface {
+	// View gets a shared read-only view.
+	View() WeightedView
+
 	// SetId sets the field `id`.
 	SetId(v uint32) error
 
@@ -1106,6 +1313,11 @@ func WeightedViewMutOf(v *Weighted) WeightedViewMut {
 // nativeWeighted sets the fields of a [Weighted], as a [WeightedViewMut].
 type nativeWeighted struct {
 	v *Weighted
+}
+
+// View gets a shared read-only view.
+func (n nativeWeighted) View() WeightedView {
+	return WeightedViewOf(n.v)
 }
 
 // SetId sets the field `id`.
@@ -1366,6 +1578,11 @@ func (b *GlyphBuf) Ref() GlyphRef {
 	return GlyphRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *GlyphBuf) View() GlyphView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *GlyphBuf) Decode() Glyph {
 	return b.Ref().Decode()
@@ -1433,6 +1650,11 @@ func (m GlyphMut) Ref() GlyphRef {
 	return GlyphRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m GlyphMut) View() GlyphView {
+	return m.Ref().View()
+}
+
 // SetCharacter sets the field `character`.
 func (m GlyphMut) SetCharacter(v rune) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1469,8 +1691,61 @@ func (m GlyphMut) SetId(v protopacket.UUID) error {
 	return nil
 }
 
+// GlyphView is a shared read-only view of a [Glyph], its ref, its buf or its mut.
+type GlyphView interface {
+	// Character gets the field `character`.
+	Character() rune
+
+	// Width gets the field `width`.
+	Width() float64
+
+	// Id gets the field `id`.
+	Id() protopacket.UUID
+
+	// Decode decodes or copies the struct.
+	Decode() Glyph
+}
+
+// GlyphViewOf gets a shared view of the struct.
+func GlyphViewOf(v *Glyph) GlyphView {
+	return nativeGlyphView{v: protopacket.OrZero(v)}
+}
+
+// nativeGlyphView views a native [Glyph] as a [GlyphView].
+type nativeGlyphView struct {
+	v *Glyph
+}
+
+// Character gets the field `character`.
+func (n nativeGlyphView) Character() rune {
+	return n.v.Character
+}
+
+// Width gets the field `width`.
+func (n nativeGlyphView) Width() float64 {
+	return n.v.Width
+}
+
+// Id gets the field `id`.
+func (n nativeGlyphView) Id() protopacket.UUID {
+	return n.v.Id
+}
+
+// Decode returns a copy of the struct.
+func (n nativeGlyphView) Decode() Glyph {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r GlyphRef) View() GlyphView {
+	return r
+}
+
 // GlyphViewMut sets the fixed-size fields of a [Glyph], of its buf or of its mut.
 type GlyphViewMut interface {
+	// View gets a shared read-only view.
+	View() GlyphView
+
 	// SetCharacter sets the field `character`.
 	SetCharacter(v rune) error
 
@@ -1489,6 +1764,11 @@ func GlyphViewMutOf(v *Glyph) GlyphViewMut {
 // nativeGlyph sets the fields of a [Glyph], as a [GlyphViewMut].
 type nativeGlyph struct {
 	v *Glyph
+}
+
+// View gets a shared read-only view.
+func (n nativeGlyph) View() GlyphView {
+	return GlyphViewOf(n.v)
 }
 
 // SetCharacter sets the field `character`.
@@ -1729,6 +2009,11 @@ func (b *LettersBuf) Ref() LettersRef {
 	return LettersRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *LettersBuf) View() LettersView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *LettersBuf) Decode() Letters {
 	return b.Ref().Decode()
@@ -1784,6 +2069,11 @@ func (m LettersMut) Ref() LettersRef {
 	return LettersRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m LettersMut) View() LettersView {
+	return m.Ref().View()
+}
+
 // SetFirst sets the field `first`.
 func (m LettersMut) SetFirst(v rune) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1808,8 +2098,53 @@ func (m LettersMut) SetSecond(v rune) error {
 	return nil
 }
 
+// LettersView is a shared read-only view of a [Letters], its ref, its buf or its mut.
+type LettersView interface {
+	// First gets the field `first`.
+	First() rune
+
+	// Second gets the field `second`.
+	Second() rune
+
+	// Decode decodes or copies the struct.
+	Decode() Letters
+}
+
+// LettersViewOf gets a shared view of the struct.
+func LettersViewOf(v *Letters) LettersView {
+	return nativeLettersView{v: protopacket.OrZero(v)}
+}
+
+// nativeLettersView views a native [Letters] as a [LettersView].
+type nativeLettersView struct {
+	v *Letters
+}
+
+// First gets the field `first`.
+func (n nativeLettersView) First() rune {
+	return n.v.First
+}
+
+// Second gets the field `second`.
+func (n nativeLettersView) Second() rune {
+	return n.v.Second
+}
+
+// Decode returns a copy of the struct.
+func (n nativeLettersView) Decode() Letters {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r LettersRef) View() LettersView {
+	return r
+}
+
 // LettersViewMut sets the fixed-size fields of a [Letters], of its buf or of its mut.
 type LettersViewMut interface {
+	// View gets a shared read-only view.
+	View() LettersView
+
 	// SetFirst sets the field `first`.
 	SetFirst(v rune) error
 
@@ -1825,6 +2160,11 @@ func LettersViewMutOf(v *Letters) LettersViewMut {
 // nativeLetters sets the fields of a [Letters], as a [LettersViewMut].
 type nativeLetters struct {
 	v *Letters
+}
+
+// View gets a shared read-only view.
+func (n nativeLetters) View() LettersView {
+	return LettersViewOf(n.v)
 }
 
 // SetFirst sets the field `first`.
@@ -2059,6 +2399,11 @@ func (b *WideBuf) Ref() WideRef {
 	return WideRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *WideBuf) View() WideView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *WideBuf) Decode() Wide {
 	return b.Ref().Decode()
@@ -2114,6 +2459,11 @@ func (m WideMut) Ref() WideRef {
 	return WideRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m WideMut) View() WideView {
+	return m.Ref().View()
+}
+
 // SetX sets the field `x`.
 func (m WideMut) SetX(v float64) error {
 	e := protopacket.FieldEncoder(nil)
@@ -2138,8 +2488,53 @@ func (m WideMut) SetY(v float64) error {
 	return nil
 }
 
+// WideView is a shared read-only view of a [Wide], its ref, its buf or its mut.
+type WideView interface {
+	// X gets the field `x`.
+	X() float64
+
+	// Y gets the field `y`.
+	Y() float64
+
+	// Decode decodes or copies the struct.
+	Decode() Wide
+}
+
+// WideViewOf gets a shared view of the struct.
+func WideViewOf(v *Wide) WideView {
+	return nativeWideView{v: protopacket.OrZero(v)}
+}
+
+// nativeWideView views a native [Wide] as a [WideView].
+type nativeWideView struct {
+	v *Wide
+}
+
+// X gets the field `x`.
+func (n nativeWideView) X() float64 {
+	return n.v.X
+}
+
+// Y gets the field `y`.
+func (n nativeWideView) Y() float64 {
+	return n.v.Y
+}
+
+// Decode returns a copy of the struct.
+func (n nativeWideView) Decode() Wide {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r WideRef) View() WideView {
+	return r
+}
+
 // WideViewMut sets the fixed-size fields of a [Wide], of its buf or of its mut.
 type WideViewMut interface {
+	// View gets a shared read-only view.
+	View() WideView
+
 	// SetX sets the field `x`.
 	SetX(v float64) error
 
@@ -2155,6 +2550,11 @@ func WideViewMutOf(v *Wide) WideViewMut {
 // nativeWide sets the fields of a [Wide], as a [WideViewMut].
 type nativeWide struct {
 	v *Wide
+}
+
+// View gets a shared read-only view.
+func (n nativeWide) View() WideView {
+	return WideViewOf(n.v)
 }
 
 // SetX sets the field `x`.
@@ -2379,6 +2779,11 @@ func (b *PaddedBuf) Ref() PaddedRef {
 	return PaddedRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *PaddedBuf) View() PaddedView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *PaddedBuf) Decode() Padded {
 	return b.Ref().Decode()
@@ -2434,6 +2839,11 @@ func (m PaddedMut) Ref() PaddedRef {
 	return PaddedRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m PaddedMut) View() PaddedView {
+	return m.Ref().View()
+}
+
 // SetSmall sets the field `small`.
 func (m PaddedMut) SetSmall(v uint8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -2458,8 +2868,53 @@ func (m PaddedMut) SetLarge(v uint32) error {
 	return nil
 }
 
+// PaddedView is a shared read-only view of a [Padded], its ref, its buf or its mut.
+type PaddedView interface {
+	// Small gets the field `small`.
+	Small() uint8
+
+	// Large gets the field `large`.
+	Large() uint32
+
+	// Decode decodes or copies the struct.
+	Decode() Padded
+}
+
+// PaddedViewOf gets a shared view of the struct.
+func PaddedViewOf(v *Padded) PaddedView {
+	return nativePaddedView{v: protopacket.OrZero(v)}
+}
+
+// nativePaddedView views a native [Padded] as a [PaddedView].
+type nativePaddedView struct {
+	v *Padded
+}
+
+// Small gets the field `small`.
+func (n nativePaddedView) Small() uint8 {
+	return n.v.Small
+}
+
+// Large gets the field `large`.
+func (n nativePaddedView) Large() uint32 {
+	return n.v.Large
+}
+
+// Decode returns a copy of the struct.
+func (n nativePaddedView) Decode() Padded {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r PaddedRef) View() PaddedView {
+	return r
+}
+
 // PaddedViewMut sets the fixed-size fields of a [Padded], of its buf or of its mut.
 type PaddedViewMut interface {
+	// View gets a shared read-only view.
+	View() PaddedView
+
 	// SetSmall sets the field `small`.
 	SetSmall(v uint8) error
 
@@ -2475,6 +2930,11 @@ func PaddedViewMutOf(v *Padded) PaddedViewMut {
 // nativePadded sets the fields of a [Padded], as a [PaddedViewMut].
 type nativePadded struct {
 	v *Padded
+}
+
+// View gets a shared read-only view.
+func (n nativePadded) View() PaddedView {
+	return PaddedViewOf(n.v)
 }
 
 // SetSmall sets the field `small`.
@@ -3181,6 +3641,11 @@ func (b *PlainListsBuf) Ref() PlainListsRef {
 	return PlainListsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *PlainListsBuf) View() PlainListsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *PlainListsBuf) Decode() PlainLists {
 	return b.Ref().Decode()
@@ -3524,8 +3989,179 @@ func (m PlainListsMut) Ref() PlainListsRef {
 	return PlainListsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m PlainListsMut) View() PlainListsView {
+	return m.Ref().View()
+}
+
+// PlainListsView is a shared read-only view of a [PlainLists], its ref, its buf or its mut.
+type PlainListsView interface {
+	// One gets the field `one`.
+	One() protopacket.ListView[nested.PointView]
+
+	// Two gets the field `two`.
+	Two() protopacket.ListView[VectorView]
+
+	// Three gets the field `three`.
+	Three() protopacket.ListView[TriangleView]
+
+	// Four gets the field `four`.
+	Four() protopacket.ListView[WeightedView]
+
+	// Five gets the field `five`.
+	Five() protopacket.ListView[GlyphView]
+
+	// Six gets the field `six`.
+	Six() protopacket.ListView[PaddedView]
+
+	// Seven gets the field `seven`.
+	Seven() protopacket.ListView[float64]
+
+	// Eight gets the field `eight`.
+	Eight() protopacket.ListView[rune]
+
+	// Decode decodes or copies the struct.
+	Decode() PlainLists
+}
+
+// PlainListsViewOf gets a shared view of the struct.
+func PlainListsViewOf(v *PlainLists) PlainListsView {
+	return nativePlainListsView{v: protopacket.OrZero(v)}
+}
+
+// nativePlainListsView views a native [PlainLists] as a [PlainListsView].
+type nativePlainListsView struct {
+	v *PlainLists
+}
+
+// One gets the field `one`.
+func (n nativePlainListsView) One() protopacket.ListView[nested.PointView] {
+	return protopacket.MappedSliceView(n.v.One, func(v1 nested.Point) nested.PointView {
+		return nested.PointViewOf(&v1)
+	})
+}
+
+// Two gets the field `two`.
+func (n nativePlainListsView) Two() protopacket.ListView[VectorView] {
+	return protopacket.MappedSliceView(n.v.Two, func(v1 Vector) VectorView {
+		return VectorViewOf(&v1)
+	})
+}
+
+// Three gets the field `three`.
+func (n nativePlainListsView) Three() protopacket.ListView[TriangleView] {
+	return protopacket.MappedSliceView(n.v.Three, func(v1 Triangle) TriangleView {
+		return TriangleViewOf(&v1)
+	})
+}
+
+// Four gets the field `four`.
+func (n nativePlainListsView) Four() protopacket.ListView[WeightedView] {
+	return protopacket.MappedSliceView(n.v.Four, func(v1 Weighted) WeightedView {
+		return WeightedViewOf(&v1)
+	})
+}
+
+// Five gets the field `five`.
+func (n nativePlainListsView) Five() protopacket.ListView[GlyphView] {
+	return protopacket.MappedSliceView(n.v.Five, func(v1 Glyph) GlyphView {
+		return GlyphViewOf(&v1)
+	})
+}
+
+// Six gets the field `six`.
+func (n nativePlainListsView) Six() protopacket.ListView[PaddedView] {
+	return protopacket.MappedSliceView(n.v.Six, func(v1 Padded) PaddedView {
+		return PaddedViewOf(&v1)
+	})
+}
+
+// Seven gets the field `seven`.
+func (n nativePlainListsView) Seven() protopacket.ListView[float64] {
+	return protopacket.SliceListView(n.v.Seven)
+}
+
+// Eight gets the field `eight`.
+func (n nativePlainListsView) Eight() protopacket.ListView[rune] {
+	return protopacket.SliceListView(n.v.Eight)
+}
+
+// Decode returns a copy of the struct.
+func (n nativePlainListsView) Decode() PlainLists {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r PlainListsRef) View() PlainListsView {
+	return refPlainListsView{r: r}
+}
+
+// refPlainListsView adapts [PlainListsRef] to [PlainListsView].
+type refPlainListsView struct {
+	r PlainListsRef
+}
+
+// One gets the field `one`.
+func (r refPlainListsView) One() protopacket.ListView[nested.PointView] {
+	return protopacket.MappedListView(r.r.One(), func(v1 nested.PointRef) nested.PointView {
+		return v1.View()
+	})
+}
+
+// Two gets the field `two`.
+func (r refPlainListsView) Two() protopacket.ListView[VectorView] {
+	return protopacket.MappedListView(r.r.Two(), func(v1 VectorRef) VectorView {
+		return v1.View()
+	})
+}
+
+// Three gets the field `three`.
+func (r refPlainListsView) Three() protopacket.ListView[TriangleView] {
+	return protopacket.MappedListView(r.r.Three(), func(v1 TriangleRef) TriangleView {
+		return v1.View()
+	})
+}
+
+// Four gets the field `four`.
+func (r refPlainListsView) Four() protopacket.ListView[WeightedView] {
+	return protopacket.MappedListView(r.r.Four(), func(v1 WeightedRef) WeightedView {
+		return v1.View()
+	})
+}
+
+// Five gets the field `five`.
+func (r refPlainListsView) Five() protopacket.ListView[GlyphView] {
+	return protopacket.MappedListView(r.r.Five(), func(v1 GlyphRef) GlyphView {
+		return v1.View()
+	})
+}
+
+// Six gets the field `six`.
+func (r refPlainListsView) Six() protopacket.ListView[PaddedView] {
+	return protopacket.MappedListView(r.r.Six(), func(v1 PaddedRef) PaddedView {
+		return v1.View()
+	})
+}
+
+// Seven gets the field `seven`.
+func (r refPlainListsView) Seven() protopacket.ListView[float64] {
+	return r.r.Seven()
+}
+
+// Eight gets the field `eight`.
+func (r refPlainListsView) Eight() protopacket.ListView[rune] {
+	return r.r.Eight()
+}
+
+// Decode decodes the struct.
+func (r refPlainListsView) Decode() PlainLists {
+	return r.r.Decode()
+}
+
 // PlainListsViewMut sets the fixed-size fields of a [PlainLists], of its buf or of its mut.
 type PlainListsViewMut interface {
+	// View gets a shared read-only view.
+	View() PlainListsView
 }
 
 // PlainListsViewMutOf gets the view mut of the struct, which sets its fields.
@@ -3536,6 +4172,11 @@ func PlainListsViewMutOf(v *PlainLists) PlainListsViewMut {
 // nativePlainLists sets the fields of a [PlainLists], as a [PlainListsViewMut].
 type nativePlainLists struct {
 	v *PlainLists
+}
+
+// View gets a shared read-only view.
+func (n nativePlainLists) View() PlainListsView {
+	return PlainListsViewOf(n.v)
 }
 
 // PlainListsBuilder has the fields of a [PlainLists], to encode the struct without making one.

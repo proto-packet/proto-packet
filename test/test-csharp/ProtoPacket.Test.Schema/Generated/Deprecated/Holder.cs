@@ -24,6 +24,11 @@ public sealed partial class Holder : global::System.IEquatable<global::ProtoPack
 
     global::ProtoPacket.Test.Deprecated.IOldPointView global::ProtoPacket.Test.Deprecated.IHolderView.Point => Point;
 
+    global::ProtoPacket.Test.Deprecated.IHolderView global::ProtoPacket.Test.Deprecated.IHolderViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Deprecated.IHolderViewMut.SetPoint(global::ProtoPacket.Test.Deprecated.OldPoint value)
     {
         Point = value;
@@ -432,6 +437,14 @@ public sealed class HolderBuf : global::ProtoPacket.Test.Deprecated.IHolderView,
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.IHolderView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>point</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetPoint(global::ProtoPacket.Test.Deprecated.OldPoint value)
@@ -475,6 +488,14 @@ public readonly struct HolderMut : global::ProtoPacket.Test.Deprecated.IHolderVi
     public global::ProtoPacket.Test.Deprecated.HolderRef AsRef()
     {
         return new global::ProtoPacket.Test.Deprecated.HolderRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.IHolderView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -548,6 +569,11 @@ public interface IHolderView
 /// </summary>
 public interface IHolderViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Deprecated.IHolderView AsView();
+
     /// <summary>
     /// Sets the <c>point</c> field to the <paramref name="value"/>.
     /// </summary>

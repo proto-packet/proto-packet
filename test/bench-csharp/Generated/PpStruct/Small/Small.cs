@@ -71,6 +71,11 @@ public sealed partial class Small : global::System.IEquatable<global::ProtoPacke
     bool global::ProtoPacket.Bench.PpStruct.Small_.ISmallView.Active => Active;
     uint? global::ProtoPacket.Bench.PpStruct.Small_.ISmallView.Age => Age;
 
+    global::ProtoPacket.Bench.PpStruct.Small_.ISmallView global::ProtoPacket.Bench.PpStruct.Small_.ISmallViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Bench.PpStruct.Small_.ISmallViewMut.SetId(ulong value)
     {
         Id = value;
@@ -715,6 +720,14 @@ public sealed class SmallBuf : global::ProtoPacket.Bench.PpStruct.Small_.ISmallV
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Small_.ISmallView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>id</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetId(ulong value)
@@ -823,6 +836,14 @@ public readonly struct SmallMut : global::ProtoPacket.Bench.PpStruct.Small_.ISma
     public global::ProtoPacket.Bench.PpStruct.Small_.SmallRef AsRef()
     {
         return new global::ProtoPacket.Bench.PpStruct.Small_.SmallRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Small_.ISmallView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -1035,6 +1056,11 @@ public interface ISmallView
 /// </summary>
 public interface ISmallViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Bench.PpStruct.Small_.ISmallView AsView();
+
     /// <summary>
     /// Sets the <c>id</c> field to the <paramref name="value"/>.
     /// </summary>

@@ -61,7 +61,8 @@ A struct, a message or a variant `Point` has forms that read & write its bytes w
 | `PointBuf`       | Owns its bytes, with a setter for each field or case. (ex: `PointBufOf(&point)`)   |
 | `PointMut`       | A `[]byte` of a struct, with a setter for each field of a fixed size.              |
 | `PointBuilder`   | A struct of the sources of the fields, for a type with collections to map.         |
-| `PointViewMut`   | An interface of a struct's fixed-size setters, which its mut & its buf satisfy.    |
+| `PointView`      | A read-only interface that native values, refs, bufs and muts share via `PointViewOf` and `View()`. |
+| `PointViewMut`   | An interface of a struct's fixed-size setters and `View()`, which its mut and its buf satisfy.      |
 
 - A getter of a struct, a message or a variant gets its ref, & a getter of a list, a set or a map
   gets a `protopacket.ListRef`, `SetRef` or `MapRef`, which reads an element when it is got.
@@ -75,6 +76,9 @@ A struct, a message or a variant `Point` has forms that read & write its bytes w
   & `RemoveTagsElement(v)`. A mut has `SetStepsAt` for an array of a fixed size.
 - An index past the last element, or of an absent array, fails with `protopacket.ErrIndexOutOfRange`.
   An absent map or set gets its first entry, & a remover gets if the entry was there.
+- `PointViewOf(&point)` gets the shared view of a native value, and `Ref.View()`, `Buf.View()`,
+  `Mut.View()` and `ViewMut.View()` get the shared view of encoded forms.
+- Collection getters on a shared view return `protopacket.ListView`, `SetView` or `MapView`.
 - `PointViewMutOf(&point)` gets the view mut of a native value. A native struct has no setters of
   its own, since a method on it could clash with a field.
 - A builder holds `protopacket.Elements` & `Entries`, so a list of the program is mapped when it is

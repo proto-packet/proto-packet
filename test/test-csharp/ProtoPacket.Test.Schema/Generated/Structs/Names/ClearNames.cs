@@ -32,6 +32,11 @@ public sealed partial class ClearNames : global::System.IEquatable<global::Proto
     byte global::ProtoPacket.Test.Structs.Names.IClearNamesView.Name => Name;
     byte global::ProtoPacket.Test.Structs.Names.IClearNamesView.ClearName => ClearName;
 
+    global::ProtoPacket.Test.Structs.Names.IClearNamesView global::ProtoPacket.Test.Structs.Names.IClearNamesViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Names.IClearNamesViewMut.SetName(byte value)
     {
         Name = value;
@@ -473,6 +478,14 @@ public sealed class ClearNamesBuf : global::ProtoPacket.Test.Structs.Names.IClea
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.IClearNamesView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>name</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetName(byte value)
@@ -524,6 +537,14 @@ public readonly struct ClearNamesMut : global::ProtoPacket.Test.Structs.Names.IC
     public global::ProtoPacket.Test.Structs.Names.ClearNamesRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Names.ClearNamesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.IClearNamesView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -617,6 +638,11 @@ public interface IClearNamesView
 /// </summary>
 public interface IClearNamesViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Names.IClearNamesView AsView();
+
     /// <summary>
     /// Sets the <c>name</c> field to the <paramref name="value"/>.
     /// </summary>

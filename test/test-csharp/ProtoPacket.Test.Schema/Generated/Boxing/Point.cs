@@ -32,6 +32,11 @@ public sealed partial class Point : global::System.IEquatable<global::ProtoPacke
     int global::ProtoPacket.Test.Boxing.IPointView.X => X;
     int global::ProtoPacket.Test.Boxing.IPointView.Y => Y;
 
+    global::ProtoPacket.Test.Boxing.IPointView global::ProtoPacket.Test.Boxing.IPointViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Boxing.IPointViewMut.SetX(int value)
     {
         X = value;
@@ -473,6 +478,14 @@ public sealed class PointBuf : global::ProtoPacket.Test.Boxing.IPointView, globa
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.IPointView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetX(int value)
@@ -524,6 +537,14 @@ public readonly struct PointMut : global::ProtoPacket.Test.Boxing.IPointViewMut
     public global::ProtoPacket.Test.Boxing.PointRef AsRef()
     {
         return new global::ProtoPacket.Test.Boxing.PointRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.IPointView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -617,6 +638,11 @@ public interface IPointView
 /// </summary>
 public interface IPointViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.IPointView AsView();
+
     /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>

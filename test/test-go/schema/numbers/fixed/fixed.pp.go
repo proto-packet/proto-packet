@@ -226,6 +226,11 @@ func (b *PricesBuf) Ref() PricesRef {
 	return PricesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *PricesBuf) View() PricesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *PricesBuf) Decode() Prices {
 	return b.Ref().Decode()
@@ -281,6 +286,11 @@ func (m PricesMut) Ref() PricesRef {
 	return PricesRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m PricesMut) View() PricesView {
+	return m.Ref().View()
+}
+
 // SetLow sets the field `low`.
 func (m PricesMut) SetLow(v protopacket.Fixed64[protopacket.D10, protopacket.D2]) error {
 	e := protopacket.FieldEncoder(nil)
@@ -305,8 +315,53 @@ func (m PricesMut) SetHigh(v protopacket.Fixed64[protopacket.D10, protopacket.D2
 	return nil
 }
 
+// PricesView is a shared read-only view of a [Prices], its ref, its buf or its mut.
+type PricesView interface {
+	// Low gets the field `low`.
+	Low() protopacket.Fixed64[protopacket.D10, protopacket.D2]
+
+	// High gets the field `high`.
+	High() protopacket.Fixed64[protopacket.D10, protopacket.D2]
+
+	// Decode decodes or copies the struct.
+	Decode() Prices
+}
+
+// PricesViewOf gets a shared view of the struct.
+func PricesViewOf(v *Prices) PricesView {
+	return nativePricesView{v: protopacket.OrZero(v)}
+}
+
+// nativePricesView views a native [Prices] as a [PricesView].
+type nativePricesView struct {
+	v *Prices
+}
+
+// Low gets the field `low`.
+func (n nativePricesView) Low() protopacket.Fixed64[protopacket.D10, protopacket.D2] {
+	return n.v.Low
+}
+
+// High gets the field `high`.
+func (n nativePricesView) High() protopacket.Fixed64[protopacket.D10, protopacket.D2] {
+	return n.v.High
+}
+
+// Decode returns a copy of the struct.
+func (n nativePricesView) Decode() Prices {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r PricesRef) View() PricesView {
+	return r
+}
+
 // PricesViewMut sets the fixed-size fields of a [Prices], of its buf or of its mut.
 type PricesViewMut interface {
+	// View gets a shared read-only view.
+	View() PricesView
+
 	// SetLow sets the field `low`.
 	SetLow(v protopacket.Fixed64[protopacket.D10, protopacket.D2]) error
 
@@ -322,6 +377,11 @@ func PricesViewMutOf(v *Prices) PricesViewMut {
 // nativePrices sets the fields of a [Prices], as a [PricesViewMut].
 type nativePrices struct {
 	v *Prices
+}
+
+// View gets a shared read-only view.
+func (n nativePrices) View() PricesView {
+	return PricesViewOf(n.v)
 }
 
 // SetLow sets the field `low`.
@@ -1090,6 +1150,11 @@ func (b *FixedFieldsBuf) Ref() FixedFieldsRef {
 	return FixedFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FixedFieldsBuf) View() FixedFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *FixedFieldsBuf) Decode() FixedFields {
 	return b.Ref().Decode()
@@ -1433,6 +1498,11 @@ func (m FixedFieldsMut) Ref() FixedFieldsRef {
 	return FixedFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m FixedFieldsMut) View() FixedFieldsView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m FixedFieldsMut) SetOne(v protopacket.Fixed64[protopacket.D18, protopacket.D2]) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1523,8 +1593,181 @@ func (m FixedFieldsMut) SetSevenAt(i int, v protopacket.Fixed128[protopacket.D30
 	return protopacket.SetArrayElement(m, 56, 2, 16, i, value)
 }
 
+// FixedFieldsView is a shared read-only view of a [FixedFields], its ref, its buf or its mut.
+type FixedFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.Fixed64[protopacket.D18, protopacket.D2]
+
+	// Two gets the field `two`.
+	Two() protopacket.Fixed128[protopacket.D19, protopacket.D2]
+
+	// Three gets the field `three`.
+	Three() protopacket.Fixed128[protopacket.D38, protopacket.D38]
+
+	// Four gets the field `four`.
+	Four() protopacket.Fixed64[protopacket.D1, protopacket.D0]
+
+	// Five gets the field `five`.
+	Five() protopacket.Option[protopacket.Fixed64[protopacket.D10, protopacket.D2]]
+
+	// Six gets the field `six`.
+	Six() protopacket.ListView[protopacket.Fixed64[protopacket.D10, protopacket.D2]]
+
+	// Seven gets the field `seven`.
+	Seven() protopacket.ListView[protopacket.Fixed128[protopacket.D30, protopacket.D10]]
+
+	// Eight gets the field `eight`.
+	Eight() protopacket.SetView[protopacket.Fixed64[protopacket.D5, protopacket.D0]]
+
+	// Nine gets the field `nine`.
+	Nine() protopacket.MapView[protopacket.Fixed64[protopacket.D10, protopacket.D2], protopacket.Fixed128[protopacket.D20, protopacket.D5]]
+
+	// Ten gets the field `ten`.
+	Ten() protopacket.ListView[PricesView]
+
+	// Decode decodes or copies the struct.
+	Decode() FixedFields
+}
+
+// FixedFieldsViewOf gets a shared view of the struct.
+func FixedFieldsViewOf(v *FixedFields) FixedFieldsView {
+	return nativeFixedFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeFixedFieldsView views a native [FixedFields] as a [FixedFieldsView].
+type nativeFixedFieldsView struct {
+	v *FixedFields
+}
+
+// One gets the field `one`.
+func (n nativeFixedFieldsView) One() protopacket.Fixed64[protopacket.D18, protopacket.D2] {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeFixedFieldsView) Two() protopacket.Fixed128[protopacket.D19, protopacket.D2] {
+	return n.v.Two
+}
+
+// Three gets the field `three`.
+func (n nativeFixedFieldsView) Three() protopacket.Fixed128[protopacket.D38, protopacket.D38] {
+	return n.v.Three
+}
+
+// Four gets the field `four`.
+func (n nativeFixedFieldsView) Four() protopacket.Fixed64[protopacket.D1, protopacket.D0] {
+	return n.v.Four
+}
+
+// Five gets the field `five`.
+func (n nativeFixedFieldsView) Five() protopacket.Option[protopacket.Fixed64[protopacket.D10, protopacket.D2]] {
+	return n.v.Five
+}
+
+// Six gets the field `six`.
+func (n nativeFixedFieldsView) Six() protopacket.ListView[protopacket.Fixed64[protopacket.D10, protopacket.D2]] {
+	return protopacket.SliceListView(n.v.Six)
+}
+
+// Seven gets the field `seven`.
+func (n nativeFixedFieldsView) Seven() protopacket.ListView[protopacket.Fixed128[protopacket.D30, protopacket.D10]] {
+	return protopacket.SliceListView(n.v.Seven[:])
+}
+
+// Eight gets the field `eight`.
+func (n nativeFixedFieldsView) Eight() protopacket.SetView[protopacket.Fixed64[protopacket.D5, protopacket.D0]] {
+	return protopacket.SliceSetView(n.v.Eight, protopacket.Fixed64[protopacket.D5, protopacket.D0].Compare)
+}
+
+// Nine gets the field `nine`.
+func (n nativeFixedFieldsView) Nine() protopacket.MapView[protopacket.Fixed64[protopacket.D10, protopacket.D2], protopacket.Fixed128[protopacket.D20, protopacket.D5]] {
+	return protopacket.GoMapView(n.v.Nine)
+}
+
+// Ten gets the field `ten`.
+func (n nativeFixedFieldsView) Ten() protopacket.ListView[PricesView] {
+	return protopacket.MappedSliceView(n.v.Ten, func(v1 Prices) PricesView {
+		return PricesViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeFixedFieldsView) Decode() FixedFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r FixedFieldsRef) View() FixedFieldsView {
+	return refFixedFieldsView{r: r}
+}
+
+// refFixedFieldsView adapts [FixedFieldsRef] to [FixedFieldsView].
+type refFixedFieldsView struct {
+	r FixedFieldsRef
+}
+
+// One gets the field `one`.
+func (r refFixedFieldsView) One() protopacket.Fixed64[protopacket.D18, protopacket.D2] {
+	return r.r.One()
+}
+
+// Two gets the field `two`.
+func (r refFixedFieldsView) Two() protopacket.Fixed128[protopacket.D19, protopacket.D2] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`.
+func (r refFixedFieldsView) Three() protopacket.Fixed128[protopacket.D38, protopacket.D38] {
+	return r.r.Three()
+}
+
+// Four gets the field `four`.
+func (r refFixedFieldsView) Four() protopacket.Fixed64[protopacket.D1, protopacket.D0] {
+	return r.r.Four()
+}
+
+// Five gets the field `five`.
+func (r refFixedFieldsView) Five() protopacket.Option[protopacket.Fixed64[protopacket.D10, protopacket.D2]] {
+	return r.r.Five()
+}
+
+// Six gets the field `six`.
+func (r refFixedFieldsView) Six() protopacket.ListView[protopacket.Fixed64[protopacket.D10, protopacket.D2]] {
+	return r.r.Six()
+}
+
+// Seven gets the field `seven`.
+func (r refFixedFieldsView) Seven() protopacket.ListView[protopacket.Fixed128[protopacket.D30, protopacket.D10]] {
+	return r.r.Seven()
+}
+
+// Eight gets the field `eight`.
+func (r refFixedFieldsView) Eight() protopacket.SetView[protopacket.Fixed64[protopacket.D5, protopacket.D0]] {
+	return r.r.Eight()
+}
+
+// Nine gets the field `nine`.
+func (r refFixedFieldsView) Nine() protopacket.MapView[protopacket.Fixed64[protopacket.D10, protopacket.D2], protopacket.Fixed128[protopacket.D20, protopacket.D5]] {
+	return r.r.Nine()
+}
+
+// Ten gets the field `ten`.
+func (r refFixedFieldsView) Ten() protopacket.ListView[PricesView] {
+	return protopacket.MappedListView(r.r.Ten(), func(v1 PricesRef) PricesView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refFixedFieldsView) Decode() FixedFields {
+	return r.r.Decode()
+}
+
 // FixedFieldsViewMut sets the fixed-size fields of a [FixedFields], of its buf or of its mut.
 type FixedFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() FixedFieldsView
+
 	// SetOne sets the field `one`.
 	SetOne(v protopacket.Fixed64[protopacket.D18, protopacket.D2]) error
 
@@ -1555,6 +1798,11 @@ func FixedFieldsViewMutOf(v *FixedFields) FixedFieldsViewMut {
 // nativeFixedFields sets the fields of a [FixedFields], as a [FixedFieldsViewMut].
 type nativeFixedFields struct {
 	v *FixedFields
+}
+
+// View gets a shared read-only view.
+func (n nativeFixedFields) View() FixedFieldsView {
+	return FixedFieldsViewOf(n.v)
 }
 
 // SetOne sets the field `one`.
@@ -2161,6 +2409,11 @@ func (b *FixedMessageBuf) Ref() FixedMessageRef {
 	return FixedMessageRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FixedMessageBuf) View() FixedMessageView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *FixedMessageBuf) Decode() FixedMessage {
 	return b.Ref().Decode()
@@ -2294,6 +2547,98 @@ func (b *FixedMessageBuf) RemoveThreeEntry(k protopacket.Fixed64[protopacket.D10
 	}
 	b.b = set
 	return true, nil
+}
+
+// FixedMessageView is a shared read-only view of a [FixedMessage], its ref or its buf.
+type FixedMessageView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[protopacket.Fixed64[protopacket.D10, protopacket.D2]]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[protopacket.Fixed128[protopacket.D38, protopacket.D0]]
+
+	// Three gets the field `three`, if it is present.
+	Three() protopacket.Option[protopacket.MapView[protopacket.Fixed64[protopacket.D10, protopacket.D2], string]]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() FixedMessage
+}
+
+// FixedMessageViewOf gets a shared view of the message.
+func FixedMessageViewOf(v *FixedMessage) FixedMessageView {
+	return nativeFixedMessageView{v: protopacket.OrZero(v)}
+}
+
+// nativeFixedMessageView views a native [FixedMessage] as a [FixedMessageView].
+type nativeFixedMessageView struct {
+	v *FixedMessage
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeFixedMessageView) One() protopacket.Option[protopacket.Fixed64[protopacket.D10, protopacket.D2]] {
+	return n.v.One
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeFixedMessageView) Two() protopacket.Option[protopacket.Fixed128[protopacket.D38, protopacket.D0]] {
+	return n.v.Two
+}
+
+// Three gets the field `three`, if it is present.
+func (n nativeFixedMessageView) Three() protopacket.Option[protopacket.MapView[protopacket.Fixed64[protopacket.D10, protopacket.D2], string]] {
+	return protopacket.MapOption(n.v.Three, func(v0 map[protopacket.Fixed64[protopacket.D10, protopacket.D2]]string) protopacket.MapView[protopacket.Fixed64[protopacket.D10, protopacket.D2], string] {
+		return protopacket.GoMapView(v0)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeFixedMessageView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeFixedMessageView) Decode() FixedMessage {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r FixedMessageRef) View() FixedMessageView {
+	return refFixedMessageView{r: r}
+}
+
+// refFixedMessageView adapts [FixedMessageRef] to [FixedMessageView].
+type refFixedMessageView struct {
+	r FixedMessageRef
+}
+
+// One gets the field `one`, if it is present.
+func (r refFixedMessageView) One() protopacket.Option[protopacket.Fixed64[protopacket.D10, protopacket.D2]] {
+	return r.r.One()
+}
+
+// Two gets the field `two`, if it is present.
+func (r refFixedMessageView) Two() protopacket.Option[protopacket.Fixed128[protopacket.D38, protopacket.D0]] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`, if it is present.
+func (r refFixedMessageView) Three() protopacket.Option[protopacket.MapView[protopacket.Fixed64[protopacket.D10, protopacket.D2], string]] {
+	return protopacket.MapOption(r.r.Three(), func(v0 protopacket.MapRef[protopacket.Fixed64[protopacket.D10, protopacket.D2], string]) protopacket.MapView[protopacket.Fixed64[protopacket.D10, protopacket.D2], string] {
+		return v0
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refFixedMessageView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refFixedMessageView) Decode() FixedMessage {
+	return r.r.Decode()
 }
 
 // FixedMessageBuilder has the fields of a [FixedMessage], to encode the message without making one.
@@ -2727,6 +3072,11 @@ func (b *FixedCaseBuf) Ref() FixedCaseRef {
 	return FixedCaseRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FixedCaseBuf) View() FixedCaseView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *FixedCaseBuf) Decode() FixedCase {
 	return b.Ref().Decode()
@@ -2760,4 +3110,69 @@ func (b *FixedCaseBuf) SetLarge(v protopacket.Fixed128[protopacket.D38, protopac
 	}
 	b.b = set
 	return nil
+}
+
+// FixedCaseView is a shared read-only view of a [FixedCase], its ref or its buf.
+type FixedCaseView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Small gets the value of the case `Small`, if it is the case.
+	Small() (protopacket.Fixed64[protopacket.D10, protopacket.D2], bool)
+
+	// Large gets the value of the case `Large`, if it is the case.
+	Large() (protopacket.Fixed128[protopacket.D38, protopacket.D10], bool)
+
+	// Decode decodes or returns the variant.
+	Decode() FixedCase
+}
+
+// FixedCaseViewOf gets a shared view of the variant.
+func FixedCaseViewOf(v FixedCase) FixedCaseView {
+	return nativeFixedCaseView{v: v}
+}
+
+// nativeFixedCaseView views a native [FixedCase] as a [FixedCaseView].
+type nativeFixedCaseView struct {
+	v FixedCase
+}
+
+// Tag gets the tag number of the case.
+func (n nativeFixedCaseView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *FixedCaseSmall:
+		return 1
+	case *FixedCaseLarge:
+		return 2
+	case *FixedCaseUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Small gets the value of the case `Small`, if it is the case.
+func (n nativeFixedCaseView) Small() (value protopacket.Fixed64[protopacket.D10, protopacket.D2], ok bool) {
+	if c, ok := n.v.(*FixedCaseSmall); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Large gets the value of the case `Large`, if it is the case.
+func (n nativeFixedCaseView) Large() (value protopacket.Fixed128[protopacket.D38, protopacket.D10], ok bool) {
+	if c, ok := n.v.(*FixedCaseLarge); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeFixedCaseView) Decode() FixedCase {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r FixedCaseRef) View() FixedCaseView {
+	return r
 }

@@ -23,6 +23,11 @@ public sealed partial class Keyword : global::System.IEquatable<global::ProtoPac
 
     bool global::ProtoPacket.Test.Deprecated.IKeywordView.Deprecated => Deprecated;
 
+    global::ProtoPacket.Test.Deprecated.IKeywordView global::ProtoPacket.Test.Deprecated.IKeywordViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Deprecated.IKeywordViewMut.SetDeprecated(bool value)
     {
         Deprecated = value;
@@ -435,6 +440,14 @@ public sealed class KeywordBuf : global::ProtoPacket.Test.Deprecated.IKeywordVie
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.IKeywordView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>deprecated</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetDeprecated(bool value)
@@ -478,6 +491,14 @@ public readonly struct KeywordMut : global::ProtoPacket.Test.Deprecated.IKeyword
     public global::ProtoPacket.Test.Deprecated.KeywordRef AsRef()
     {
         return new global::ProtoPacket.Test.Deprecated.KeywordRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.IKeywordView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -553,6 +574,11 @@ public interface IKeywordView
 /// </summary>
 public interface IKeywordViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Deprecated.IKeywordView AsView();
+
     /// <summary>
     /// Sets the <c>deprecated</c> field to the <paramref name="value"/>.
     /// </summary>

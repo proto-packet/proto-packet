@@ -486,6 +486,11 @@ func (b *BitsetFieldsBuf) Ref() BitsetFieldsRef {
 	return BitsetFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *BitsetFieldsBuf) View() BitsetFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *BitsetFieldsBuf) Decode() BitsetFields {
 	return b.Ref().Decode()
@@ -691,8 +696,103 @@ func (m BitsetFieldsMut) Ref() BitsetFieldsRef {
 	return BitsetFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m BitsetFieldsMut) View() BitsetFieldsView {
+	return m.Ref().View()
+}
+
+// BitsetFieldsView is a shared read-only view of a [BitsetFields], its ref, its buf or its mut.
+type BitsetFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.Bitset
+
+	// Two gets the field `two`.
+	Two() protopacket.Option[protopacket.Bitset]
+
+	// Three gets the field `three`.
+	Three() protopacket.ListView[protopacket.Bitset]
+
+	// Four gets the field `four`.
+	Four() protopacket.MapView[protopacket.Bitset, protopacket.Bitset]
+
+	// Decode decodes or copies the struct.
+	Decode() BitsetFields
+}
+
+// BitsetFieldsViewOf gets a shared view of the struct.
+func BitsetFieldsViewOf(v *BitsetFields) BitsetFieldsView {
+	return nativeBitsetFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeBitsetFieldsView views a native [BitsetFields] as a [BitsetFieldsView].
+type nativeBitsetFieldsView struct {
+	v *BitsetFields
+}
+
+// One gets the field `one`.
+func (n nativeBitsetFieldsView) One() protopacket.Bitset {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeBitsetFieldsView) Two() protopacket.Option[protopacket.Bitset] {
+	return n.v.Two
+}
+
+// Three gets the field `three`.
+func (n nativeBitsetFieldsView) Three() protopacket.ListView[protopacket.Bitset] {
+	return protopacket.SliceListView(n.v.Three)
+}
+
+// Four gets the field `four`.
+func (n nativeBitsetFieldsView) Four() protopacket.MapView[protopacket.Bitset, protopacket.Bitset] {
+	return protopacket.GoMapView(n.v.Four)
+}
+
+// Decode returns a copy of the struct.
+func (n nativeBitsetFieldsView) Decode() BitsetFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r BitsetFieldsRef) View() BitsetFieldsView {
+	return refBitsetFieldsView{r: r}
+}
+
+// refBitsetFieldsView adapts [BitsetFieldsRef] to [BitsetFieldsView].
+type refBitsetFieldsView struct {
+	r BitsetFieldsRef
+}
+
+// One gets the field `one`.
+func (r refBitsetFieldsView) One() protopacket.Bitset {
+	return r.r.One()
+}
+
+// Two gets the field `two`.
+func (r refBitsetFieldsView) Two() protopacket.Option[protopacket.Bitset] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`.
+func (r refBitsetFieldsView) Three() protopacket.ListView[protopacket.Bitset] {
+	return r.r.Three()
+}
+
+// Four gets the field `four`.
+func (r refBitsetFieldsView) Four() protopacket.MapView[protopacket.Bitset, protopacket.Bitset] {
+	return r.r.Four()
+}
+
+// Decode decodes the struct.
+func (r refBitsetFieldsView) Decode() BitsetFields {
+	return r.r.Decode()
+}
+
 // BitsetFieldsViewMut sets the fixed-size fields of a [BitsetFields], of its buf or of its mut.
 type BitsetFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() BitsetFieldsView
 }
 
 // BitsetFieldsViewMutOf gets the view mut of the struct, which sets its fields.
@@ -703,6 +803,11 @@ func BitsetFieldsViewMutOf(v *BitsetFields) BitsetFieldsViewMut {
 // nativeBitsetFields sets the fields of a [BitsetFields], as a [BitsetFieldsViewMut].
 type nativeBitsetFields struct {
 	v *BitsetFields
+}
+
+// View gets a shared read-only view.
+func (n nativeBitsetFields) View() BitsetFieldsView {
+	return BitsetFieldsViewOf(n.v)
 }
 
 // BitsetFieldsBuilder has the fields of a [BitsetFields], to encode the struct without making one.
@@ -1042,6 +1147,11 @@ func (b *BitsetMessageBuf) Ref() BitsetMessageRef {
 	return BitsetMessageRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *BitsetMessageBuf) View() BitsetMessageView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *BitsetMessageBuf) Decode() BitsetMessage {
 	return b.Ref().Decode()
@@ -1073,6 +1183,48 @@ func (b *BitsetMessageBuf) SetOne(v protopacket.Option[protopacket.Bitset]) erro
 	}
 	b.b = set
 	return nil
+}
+
+// BitsetMessageView is a shared read-only view of a [BitsetMessage], its ref or its buf.
+type BitsetMessageView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[protopacket.Bitset]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() BitsetMessage
+}
+
+// BitsetMessageViewOf gets a shared view of the message.
+func BitsetMessageViewOf(v *BitsetMessage) BitsetMessageView {
+	return nativeBitsetMessageView{v: protopacket.OrZero(v)}
+}
+
+// nativeBitsetMessageView views a native [BitsetMessage] as a [BitsetMessageView].
+type nativeBitsetMessageView struct {
+	v *BitsetMessage
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeBitsetMessageView) One() protopacket.Option[protopacket.Bitset] {
+	return n.v.One
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeBitsetMessageView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeBitsetMessageView) Decode() BitsetMessage {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r BitsetMessageRef) View() BitsetMessageView {
+	return r
 }
 
 // A variant with a bitset case.
@@ -1324,6 +1476,11 @@ func (b *BitsetVariantBuf) Ref() BitsetVariantRef {
 	return BitsetVariantRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *BitsetVariantBuf) View() BitsetVariantView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *BitsetVariantBuf) Decode() BitsetVariant {
 	return b.Ref().Decode()
@@ -1347,4 +1504,56 @@ func (b *BitsetVariantBuf) SetBits(v protopacket.Bitset) error {
 	}
 	b.b = set
 	return nil
+}
+
+// BitsetVariantView is a shared read-only view of a [BitsetVariant], its ref or its buf.
+type BitsetVariantView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Bits gets the value of the case `Bits`, if it is the case.
+	Bits() (protopacket.Bitset, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() BitsetVariant
+}
+
+// BitsetVariantViewOf gets a shared view of the variant.
+func BitsetVariantViewOf(v BitsetVariant) BitsetVariantView {
+	return nativeBitsetVariantView{v: v}
+}
+
+// nativeBitsetVariantView views a native [BitsetVariant] as a [BitsetVariantView].
+type nativeBitsetVariantView struct {
+	v BitsetVariant
+}
+
+// Tag gets the tag number of the case.
+func (n nativeBitsetVariantView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *BitsetVariantBits:
+		return 1
+	case *BitsetVariantUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Bits gets the value of the case `Bits`, if it is the case.
+func (n nativeBitsetVariantView) Bits() (value protopacket.Bitset, ok bool) {
+	if c, ok := n.v.(*BitsetVariantBits); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeBitsetVariantView) Decode() BitsetVariant {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r BitsetVariantRef) View() BitsetVariantView {
+	return r
 }

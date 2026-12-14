@@ -86,6 +86,11 @@ public sealed partial class PlainLists : global::System.IEquatable<global::Proto
     global::System.Collections.Generic.IReadOnlyList<double> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Seven => Seven;
     global::System.Collections.Generic.IReadOnlyList<global::System.Text.Rune> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Eight => Eight;
 
+    global::ProtoPacket.Test.Structs.Plain.IPlainListsView global::ProtoPacket.Test.Structs.Plain.IPlainListsViewMut.AsView()
+    {
+        return this;
+    }
+
     /// <summary>
     /// Encodes the value.
     /// </summary>
@@ -698,6 +703,14 @@ public sealed class PlainListsBuf : global::ProtoPacket.Test.Structs.Plain.IPlai
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.IPlainListsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Nested.Point> value)
@@ -878,6 +891,14 @@ public readonly struct PlainListsMut : global::ProtoPacket.Test.Structs.Plain.IP
     {
         return new global::ProtoPacket.Test.Structs.Plain.PlainListsRef(_bytes);
     }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.IPlainListsView AsView()
+    {
+        return AsRef();
+    }
 }
 
 /// <summary>
@@ -1035,4 +1056,8 @@ public interface IPlainListsView
 /// </summary>
 public interface IPlainListsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Plain.IPlainListsView AsView();
 }

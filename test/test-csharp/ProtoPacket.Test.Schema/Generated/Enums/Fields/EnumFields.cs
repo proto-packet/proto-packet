@@ -50,6 +50,11 @@ public sealed partial class EnumFields : global::System.IEquatable<global::Proto
     byte global::ProtoPacket.Test.Enums.Fields.IEnumFieldsView.Three => Three;
     global::ProtoPacket.Test.Enums.Colors.Level global::ProtoPacket.Test.Enums.Fields.IEnumFieldsView.Four => Four;
 
+    global::ProtoPacket.Test.Enums.Fields.IEnumFieldsView global::ProtoPacket.Test.Enums.Fields.IEnumFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Enums.Fields.IEnumFieldsViewMut.SetOne(global::ProtoPacket.Test.Enums.Colors.Color value)
     {
         One = value;
@@ -560,6 +565,14 @@ public sealed class EnumFieldsBuf : global::ProtoPacket.Test.Enums.Fields.IEnumF
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Enums.Fields.IEnumFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(global::ProtoPacket.Test.Enums.Colors.Color value)
@@ -627,6 +640,14 @@ public readonly struct EnumFieldsMut : global::ProtoPacket.Test.Enums.Fields.IEn
     public global::ProtoPacket.Test.Enums.Fields.EnumFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Enums.Fields.EnumFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Enums.Fields.IEnumFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -760,6 +781,11 @@ public interface IEnumFieldsView
 /// </summary>
 public interface IEnumFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Enums.Fields.IEnumFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

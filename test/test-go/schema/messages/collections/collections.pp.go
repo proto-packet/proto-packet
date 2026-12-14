@@ -286,6 +286,11 @@ func (b *EntryBuf) Ref() EntryRef {
 	return EntryRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *EntryBuf) View() EntryView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *EntryBuf) Decode() Entry {
 	return b.Ref().Decode()
@@ -335,6 +340,56 @@ func (b *EntryBuf) SetValue(v protopacket.Option[uint32]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// EntryView is a shared read-only view of a [Entry], its ref or its buf.
+type EntryView interface {
+	// Key gets the field `key`, if it is present.
+	Key() protopacket.Option[string]
+
+	// Value gets the field `value`, if it is present.
+	Value() protopacket.Option[uint32]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() Entry
+}
+
+// EntryViewOf gets a shared view of the message.
+func EntryViewOf(v *Entry) EntryView {
+	return nativeEntryView{v: protopacket.OrZero(v)}
+}
+
+// nativeEntryView views a native [Entry] as a [EntryView].
+type nativeEntryView struct {
+	v *Entry
+}
+
+// Key gets the field `key`, if it is present.
+func (n nativeEntryView) Key() protopacket.Option[string] {
+	return n.v.Key
+}
+
+// Value gets the field `value`, if it is present.
+func (n nativeEntryView) Value() protopacket.Option[uint32] {
+	return n.v.Value
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeEntryView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeEntryView) Decode() Entry {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r EntryRef) View() EntryView {
+	return r
 }
 
 // A message with list, array, map & set fields.
@@ -1453,6 +1508,11 @@ func (b *CollectionsBuf) Ref() CollectionsRef {
 	return CollectionsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *CollectionsBuf) View() CollectionsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *CollectionsBuf) Decode() Collections {
 	return b.Ref().Decode()
@@ -2068,6 +2128,241 @@ func (b *CollectionsBuf) RemoveTenElement(v Entry) (bool, error) {
 	}
 	b.b = set
 	return true, nil
+}
+
+// CollectionsView is a shared read-only view of a [Collections], its ref or its buf.
+type CollectionsView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[protopacket.ListView[uint32]]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[protopacket.ListView[string]]
+
+	// Three gets the field `three`, if it is present.
+	Three() protopacket.Option[protopacket.ListView[EntryView]]
+
+	// Four gets the field `four`, if it is present.
+	Four() protopacket.Option[protopacket.ListView[uint16]]
+
+	// Five gets the field `five`, if it is present.
+	Five() protopacket.Option[protopacket.ListView[bool]]
+
+	// Six gets the field `six`, if it is present.
+	Six() protopacket.Option[protopacket.ListView[string]]
+
+	// Seven gets the field `seven`, if it is present.
+	Seven() protopacket.Option[protopacket.MapView[string, uint32]]
+
+	// Eight gets the field `eight`, if it is present.
+	Eight() protopacket.Option[protopacket.MapView[Entry, EntryView]]
+
+	// Nine gets the field `nine`, if it is present.
+	Nine() protopacket.Option[protopacket.ListView[EntryView]]
+
+	// Ten gets the field `ten`, if it is present.
+	Ten() protopacket.Option[protopacket.SetView[Entry]]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() Collections
+}
+
+// CollectionsViewOf gets a shared view of the message.
+func CollectionsViewOf(v *Collections) CollectionsView {
+	return nativeCollectionsView{v: protopacket.OrZero(v)}
+}
+
+// nativeCollectionsView views a native [Collections] as a [CollectionsView].
+type nativeCollectionsView struct {
+	v *Collections
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeCollectionsView) One() protopacket.Option[protopacket.ListView[uint32]] {
+	return protopacket.MapOption(n.v.One, func(v0 []uint32) protopacket.ListView[uint32] {
+		return protopacket.SliceListView(v0)
+	})
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeCollectionsView) Two() protopacket.Option[protopacket.ListView[string]] {
+	return protopacket.MapOption(n.v.Two, func(v0 []string) protopacket.ListView[string] {
+		return protopacket.SliceListView(v0)
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (n nativeCollectionsView) Three() protopacket.Option[protopacket.ListView[EntryView]] {
+	return protopacket.MapOption(n.v.Three, func(v0 []Entry) protopacket.ListView[EntryView] {
+		return protopacket.MappedSliceView(v0, func(v1 Entry) EntryView {
+			return EntryViewOf(&v1)
+		})
+	})
+}
+
+// Four gets the field `four`, if it is present.
+func (n nativeCollectionsView) Four() protopacket.Option[protopacket.ListView[uint16]] {
+	return protopacket.MapOption(n.v.Four, func(v0 [3]uint16) protopacket.ListView[uint16] {
+		return protopacket.SliceListView(v0[:])
+	})
+}
+
+// Five gets the field `five`, if it is present.
+func (n nativeCollectionsView) Five() protopacket.Option[protopacket.ListView[bool]] {
+	return protopacket.MapOption(n.v.Five, func(v0 [10]bool) protopacket.ListView[bool] {
+		return protopacket.SliceListView(v0[:])
+	})
+}
+
+// Six gets the field `six`, if it is present.
+func (n nativeCollectionsView) Six() protopacket.Option[protopacket.ListView[string]] {
+	return protopacket.MapOption(n.v.Six, func(v0 [2]string) protopacket.ListView[string] {
+		return protopacket.SliceListView(v0[:])
+	})
+}
+
+// Seven gets the field `seven`, if it is present.
+func (n nativeCollectionsView) Seven() protopacket.Option[protopacket.MapView[string, uint32]] {
+	return protopacket.MapOption(n.v.Seven, func(v0 map[string]uint32) protopacket.MapView[string, uint32] {
+		return protopacket.GoMapView(v0)
+	})
+}
+
+// Eight gets the field `eight`, if it is present.
+func (n nativeCollectionsView) Eight() protopacket.Option[protopacket.MapView[Entry, EntryView]] {
+	return protopacket.MapOption(n.v.Eight, func(v0 []protopacket.Entry[Entry, Entry]) protopacket.MapView[Entry, EntryView] {
+		return protopacket.MappedEntriesMapView(v0, func(a1, b1 Entry) int {
+			return protopacket.CompareEncoded(&a1, &b1)
+		}, func(v2 Entry) EntryView {
+			return EntryViewOf(&v2)
+		})
+	})
+}
+
+// Nine gets the field `nine`, if it is present.
+func (n nativeCollectionsView) Nine() protopacket.Option[protopacket.ListView[EntryView]] {
+	return protopacket.MapOptionPointer(n.v.Nine, func(v0 [2]Entry) protopacket.ListView[EntryView] {
+		return protopacket.MappedSliceView(v0[:], func(v1 Entry) EntryView {
+			return EntryViewOf(&v1)
+		})
+	})
+}
+
+// Ten gets the field `ten`, if it is present.
+func (n nativeCollectionsView) Ten() protopacket.Option[protopacket.SetView[Entry]] {
+	return protopacket.MapOption(n.v.Ten, func(v0 []Entry) protopacket.SetView[Entry] {
+		return protopacket.SliceSetView(v0, func(a1, b1 Entry) int {
+			return protopacket.CompareEncoded(&a1, &b1)
+		})
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeCollectionsView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeCollectionsView) Decode() Collections {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r CollectionsRef) View() CollectionsView {
+	return refCollectionsView{r: r}
+}
+
+// refCollectionsView adapts [CollectionsRef] to [CollectionsView].
+type refCollectionsView struct {
+	r CollectionsRef
+}
+
+// One gets the field `one`, if it is present.
+func (r refCollectionsView) One() protopacket.Option[protopacket.ListView[uint32]] {
+	return protopacket.MapOption(r.r.One(), func(v0 protopacket.ListRef[uint32]) protopacket.ListView[uint32] {
+		return v0
+	})
+}
+
+// Two gets the field `two`, if it is present.
+func (r refCollectionsView) Two() protopacket.Option[protopacket.ListView[string]] {
+	return protopacket.MapOption(r.r.Two(), func(v0 protopacket.ListRef[string]) protopacket.ListView[string] {
+		return v0
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (r refCollectionsView) Three() protopacket.Option[protopacket.ListView[EntryView]] {
+	return protopacket.MapOption(r.r.Three(), func(v0 protopacket.ListRef[EntryRef]) protopacket.ListView[EntryView] {
+		return protopacket.MappedListView(v0, func(v1 EntryRef) EntryView {
+			return v1.View()
+		})
+	})
+}
+
+// Four gets the field `four`, if it is present.
+func (r refCollectionsView) Four() protopacket.Option[protopacket.ListView[uint16]] {
+	return protopacket.MapOption(r.r.Four(), func(v0 protopacket.ListRef[uint16]) protopacket.ListView[uint16] {
+		return v0
+	})
+}
+
+// Five gets the field `five`, if it is present.
+func (r refCollectionsView) Five() protopacket.Option[protopacket.ListView[bool]] {
+	return protopacket.MapOption(r.r.Five(), func(v0 protopacket.ListRef[bool]) protopacket.ListView[bool] {
+		return v0
+	})
+}
+
+// Six gets the field `six`, if it is present.
+func (r refCollectionsView) Six() protopacket.Option[protopacket.ListView[string]] {
+	return protopacket.MapOption(r.r.Six(), func(v0 protopacket.ListRef[string]) protopacket.ListView[string] {
+		return v0
+	})
+}
+
+// Seven gets the field `seven`, if it is present.
+func (r refCollectionsView) Seven() protopacket.Option[protopacket.MapView[string, uint32]] {
+	return protopacket.MapOption(r.r.Seven(), func(v0 protopacket.MapRef[string, uint32]) protopacket.MapView[string, uint32] {
+		return v0
+	})
+}
+
+// Eight gets the field `eight`, if it is present.
+func (r refCollectionsView) Eight() protopacket.Option[protopacket.MapView[Entry, EntryView]] {
+	return protopacket.MapOption(r.r.Eight(), func(v0 protopacket.MapRef[Entry, EntryRef]) protopacket.MapView[Entry, EntryView] {
+		return protopacket.MappedMapView(v0, func(v1 EntryRef) EntryView {
+			return v1.View()
+		})
+	})
+}
+
+// Nine gets the field `nine`, if it is present.
+func (r refCollectionsView) Nine() protopacket.Option[protopacket.ListView[EntryView]] {
+	return protopacket.MapOption(r.r.Nine(), func(v0 protopacket.ListRef[EntryRef]) protopacket.ListView[EntryView] {
+		return protopacket.MappedListView(v0, func(v1 EntryRef) EntryView {
+			return v1.View()
+		})
+	})
+}
+
+// Ten gets the field `ten`, if it is present.
+func (r refCollectionsView) Ten() protopacket.Option[protopacket.SetView[Entry]] {
+	return protopacket.MapOption(r.r.Ten(), func(v0 protopacket.SetRef[Entry]) protopacket.SetView[Entry] {
+		return v0
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refCollectionsView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refCollectionsView) Decode() Collections {
+	return r.r.Decode()
 }
 
 // CollectionsBuilder has the fields of a [Collections], to encode the message without making one.
