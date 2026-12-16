@@ -43,6 +43,11 @@ dependencies:
   - mod: cards
     from:
       path: ../other-project
+  - mod: money
+    from:
+      git: https://github.com/example/schemas
+      tag: v1.2.0
+      root: money
 ```
 
 - `mod` is the mod that the types of the dependency are imported from, like `import cards.deck.Card;`.
@@ -51,6 +56,15 @@ dependencies:
 - `compile --serde` needs the crate of each dependency to be compiled with `--serde` too.
 - `breaking` reports no changes of a dependency, which is checked on its own.
 - `gen` reads the file when it is given the `--root` folder.
+
+A `git` dependency is fetched with your own `git`, so it has your logins.
+
+- `tag` is the name of a tag, and `rev` is the full hash of a commit. It needs one of them.
+- `root` is the root folder of the project in the repository, which is the top folder without it.
+- The schema files are fetched once, to `~/.packet/git`. `PACKET_HOME` sets another folder than `~/.packet`.
+- A tag that was moved isn't fetched again until its folder is deleted.
+- The `path` dependencies of a project from git must be in its repository.
+- The language server fetches nothing, so run `packet check` after a new `git` dependency is added.
 
 Only Rust code can use dependencies yet.
 

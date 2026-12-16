@@ -11,6 +11,7 @@ use lsp_types::{
 };
 use proto_packet_test_lsp::{LspClient, range_text};
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 /// The schema file of the project with dependencies.
 const TABLE: &str = "game/schema/table.pps";
@@ -210,4 +211,80 @@ fn config_file_changes() {
     client.write("app/packet.yml", config);
     config_changed(&mut client);
     assert_eq!(client.diagnostics("app/a.pps"), Vec::default());
+}
+
+/// Gets a new empty folder at the `path`.
+fn new_folder(path: PathBuf) -> PathBuf {
+    if path.exists() {
+        std::fs::remove_dir_all(path.as_path()).expect("the old folder is removed");
+    }
+    std::fs::create_dir_all(path.as_path()).expect("a folder");
+    path
+}
+
+/// Runs git with the `args` in the `folder`.
+fn git(folder: &Path, args: &[&str]) {
+    let user: [&str; 4] = ["-c", "user.name=test", "-c", "user.email=test@example.com"];
+    let status = Command::new("git")
+        .arg("-C")
+        .arg(folder)
+        .args(user)
+        .args(args)
+        .status()
+        .expect("git runs");
+    assert!(status.success(), "git {args:?}");
+}
+
+#[test]
+fn git_dependency() {
+    let home: PathBuf = new_folder(LspClient::packet_home());
+    let root: PathBuf = new_folder(PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("git"));
+    for folder in ["app", "core"] {
+        std::fs::create_dir(root.join(folder)).expect("a folder");
+    }
+    let mut client: LspClient = LspClient::start_with(root.clone(), ClientCapabilities::default());
+    client.write("core/b.pps", "struct B {}\n");
+    git(&root.join("core"), &["init", "--quiet"]);
+    git(&root.join("core"), &["add", "--all"]);
+    git(&root.join("core"), &["commit", "--quiet", "--message", "b"]);
+    git(&root.join("core"), &["tag", "v1"]);
+    let url: String = client.uri("core").to_string();
+    client.write(
+        "app/packet.yml",
+        format!("dependencies:\n  - mod: core\n    from:\n      git: {url}\n      tag: v1\n")
+            .as_str(),
+    );
+    client.write(
+        "app/a.pps",
+        "import core.b.B;\n\nstruct A {\n    b: B;\n}\n",
+    );
+
+    // the server doesn't fetch, and says what does
+    client.open("app/a.pps");
+    let published = client.published("app/packet.yml").expect("diagnostics");
+    assert_eq!(published.diagnostics.len(), 1, "{published:?}");
+    assert!(published.diagnostics[0].message.contains("packet check"));
+    assert_eq!(home.read_dir().expect("the home").count(), 0);
+
+    // the check fetches it, and the declaration is in the fetched file
+    let status = Command::new(LspClient::packet_binary())
+        .arg("check")
+        .arg(root.join("app"))
+        .env("PACKET_HOME", home.as_path())
+        .status()
+        .expect("the check runs");
+    assert!(status.success());
+    config_changed(&mut client);
+    let params: GotoDefinitionParams = GotoDefinitionParams {
+        text_document_position_params: client.at("app/a.pps", "B;\n}", 0),
+        work_done_progress_params: Default::default(),
+        partial_result_params: Default::default(),
+    };
+    let Some(GotoDefinitionResponse::Scalar(location)) = client.request::<GotoDefinition>(params)
+    else {
+        panic!("expected one location");
+    };
+    assert!(location.uri.as_str().ends_with("/tag-v1/b.pps"));
+    let published = client.published("app/packet.yml").expect("diagnostics");
+    assert_eq!(published.diagnostics, Vec::default());
 }

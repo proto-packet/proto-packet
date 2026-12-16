@@ -1,0 +1,2 @@
+// error: C_INVALID_CONFIG
+struct A {}

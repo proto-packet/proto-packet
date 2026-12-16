@@ -12,6 +12,10 @@ FUZZ_DIR="$TEST_DIR/fuzz-rust"
 cargo build --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli
 PACKET="$ROOT_DIR/compile/target/debug/packet"
 
+# Home: the dependencies from git are fetched to a new folder, & not to the one of the user
+PACKET_HOME="$(mktemp -d)"
+export PACKET_HOME
+
 # Compile Schema
 "$PACKET" compile --serde "$TEST_DIR/schema" "$RUST_DIR/src"
 
@@ -328,6 +332,87 @@ done
 check_file_error G_UNSUPPORTED_DEPENDENCY check --lang go --package example.com/p \
     "$LINKED_DIR/game/schema"
 
+# Git Dependencies: each tag & the hash of a commit has its own type, which the project uses. The
+# arguments of `write_config` are the lines of where the dependency is from.
+work="$(mktemp -d)"
+repo="$work/repo"
+commit() {
+    git -C "$repo" add --all
+    git -C "$repo" -c user.name=test -c user.email=test@example.com commit --quiet --message "$1"
+}
+write_config() {
+    printf 'dependencies:\n  - mod: core\n    from:\n' >"$work/app/packet.yml"
+    printf '      %s\n' "$@" >>"$work/app/packet.yml"
+}
+use_type() {
+    printf 'import core.b.%s;\n\nstruct A {\n    b: %s;\n}\n' "$1" "$1" >"$work/app/a.pps"
+}
+mkdir -p "$repo/schema" "$repo/shared" "$work/app"
+git -C "$repo" init --quiet
+echo "struct Shared {}" >"$repo/shared/c.pps"
+echo "not a schema file" >"$repo/schema/README.md"
+printf 'dependencies:\n  - mod: shared\n    from:\n      path: ../shared\n' \
+    >"$repo/schema/packet.yml"
+printf 'import shared.c.Shared;\n\nstruct Old {\n    c: Shared;\n}\n' >"$repo/schema/b.pps"
+commit old
+git -C "$repo" -c user.name=test -c user.email=test@example.com tag --annotate --message old v1/old
+echo "struct New {}" >"$repo/schema/b.pps"
+commit new
+git -C "$repo" tag v2
+echo "struct Newest {}" >"$repo/schema/b.pps"
+commit newest
+rev="$(git -C "$repo" rev-parse HEAD)"
+printf 'dependencies:\n  - mod: app\n    from:\n      path: ../../app\n' >"$repo/schema/packet.yml"
+commit outside
+git -C "$repo" tag outside
+
+use_type Old
+write_config "git: file://$repo" "tag: v1/old" "root: schema"
+"$PACKET" check "$work/app"
+use_type Newest
+write_config "git: file://$repo" "rev: $rev" "root: schema"
+"$PACKET" check "$work/app"
+
+# Git Dependencies: a git hook has variables of its repository, whose index stays as it is
+use_type New
+write_config "git: file://$repo" "tag: v2" "root: schema"
+cp "$repo/.git/index" "$work/index"
+GIT_DIR="$repo/.git" GIT_INDEX_FILE="$repo/.git/index" "$PACKET" check "$work/app"
+cmp "$work/index" "$repo/.git/index"
+
+# Git Dependencies: only the files of projects are fetched
+if [[ -n "$(find "$PACKET_HOME" -type f ! -name '*.pps' ! -name packet.yml)" ]]; then
+    echo "expected only the files of projects: $PACKET_HOME" >&2
+    exit 1
+fi
+
+# Git Dependencies: a version, a folder or a path that the repository doesn't have
+write_config "git: file://$repo" "tag: v3" "root: schema"
+check_file_error C_FETCH_DEPENDENCY check "$work/app"
+write_config "git: file://$repo" "tag: v2" "root: missing"
+check_file_error C_MISSING_DEPENDENCY check "$work/app"
+write_config "git: file://$repo" "tag: outside" "root: schema"
+check_file_error C_DEPENDENCY_OUTSIDE_REPOSITORY check "$work/app"
+
+# Git Dependencies: a URL can't name a helper program of git
+write_config "git: ext::true" "tag: v2"
+check_file_error C_FETCH_DEPENDENCY check "$work/app"
+
+# Git Dependencies: the project at a git ref has the version that its config file had
+git -C "$work/app" init --quiet
+use_type Old
+write_config "git: file://$repo" "tag: v1/old" "root: schema"
+git -C "$work/app" add --all
+git -C "$work/app" -c user.name=test -c user.email=test@example.com commit --quiet --message old
+use_type New
+write_config "git: file://$repo" "tag: v2" "root: schema"
+check_file_error B_STRUCT_CHANGED breaking --against HEAD "$work/app"
+
+# Git Dependencies: a version that was fetched needs no repository
+mv "$repo" "$work/gone"
+"$PACKET" check "$work/app"
+rm -rf "$work"
+
 # Rust: Format, Lint, Document & Test, which records the test vectors
 cargo fmt --manifest-path "$RUST_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$RUST_DIR/Cargo.toml" --all-targets -- -D warnings
@@ -424,3 +509,5 @@ cargo fmt --manifest-path "$LSP_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$LSP_DIR/Cargo.toml" --all-targets -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$LSP_DIR/Cargo.toml" --no-deps
 cargo test --manifest-path "$LSP_DIR/Cargo.toml"
+
+rm -r "$PACKET_HOME"

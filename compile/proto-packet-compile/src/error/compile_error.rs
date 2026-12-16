@@ -71,6 +71,36 @@ pub enum CompileError {
         path: PathBuf,
     },
 
+    /// A dependency could not be fetched from its git repository.
+    FetchDependency {
+        /// The path of the config file that lists the dependency.
+        path: PathBuf,
+
+        /// The mod the dependency is mounted on.
+        mount: ModName,
+
+        /// The cause. (ex: the error of git)
+        message: String,
+    },
+
+    /// A dependency isn't fetched yet, and the reader doesn't fetch. (ex: in an editor)
+    DependencyNotFetched {
+        /// The path of the config file that lists the dependency.
+        path: PathBuf,
+
+        /// The mod the dependency is mounted on.
+        mount: ModName,
+    },
+
+    /// The folder of a dependency is outside of the git repository it is from.
+    DependencyOutsideRepository {
+        /// The path of the config file that lists the dependency.
+        path: PathBuf,
+
+        /// The mod the dependency is mounted on.
+        mount: ModName,
+    },
+
     /// A dependency has no folder.
     MissingDependency {
         /// The path of the config file that lists the dependency.
@@ -282,6 +312,9 @@ impl CompileError {
             Self::ReadConfig { .. } => "C_READ_CONFIG",
             Self::InvalidConfig { .. } => "C_INVALID_CONFIG",
             Self::DuplicateConfig { .. } => "C_DUPLICATE_CONFIG",
+            Self::FetchDependency { .. } => "C_FETCH_DEPENDENCY",
+            Self::DependencyNotFetched { .. } => "C_DEPENDENCY_NOT_FETCHED",
+            Self::DependencyOutsideRepository { .. } => "C_DEPENDENCY_OUTSIDE_REPOSITORY",
             Self::MissingDependency { .. } => "C_MISSING_DEPENDENCY",
             Self::DependencyLoop { .. } => "C_DEPENDENCY_LOOP",
             Self::DependencyOverlap { .. } => "C_DEPENDENCY_OVERLAP",
@@ -320,6 +353,9 @@ impl CompileError {
             | Self::ReadConfig { path, .. }
             | Self::InvalidConfig { path, .. }
             | Self::DuplicateConfig { path }
+            | Self::FetchDependency { path, .. }
+            | Self::DependencyNotFetched { path, .. }
+            | Self::DependencyOutsideRepository { path, .. }
             | Self::MissingDependency { path, .. }
             | Self::DependencyLoop { path, .. }
             | Self::DependencyOverlap { path, .. }
@@ -414,6 +450,9 @@ impl CompileError {
             Self::InvalidModPath { path, message } => {
                 self.path_report(path, Some(message.to_string()))
             }
+            Self::FetchDependency { path, message, .. } => {
+                self.path_report(path, Some(message.clone()))
+            }
             Self::Parse { path, .. } | Self::Validate { path, .. } => {
                 match self.reports().into_iter().next() {
                     Some(report) => report,
@@ -436,6 +475,8 @@ impl CompileError {
             Self::LinkedFolder { path }
             | Self::NoSchemaFiles { path }
             | Self::DuplicateConfig { path }
+            | Self::DependencyNotFetched { path, .. }
+            | Self::DependencyOutsideRepository { path, .. }
             | Self::MissingDependency { path, .. }
             | Self::DependencyLoop { path, .. }
             | Self::DependencyOverlap { path, .. }
@@ -545,6 +586,17 @@ impl Display for CompileError {
                 "the project has both a `{}` and a `{}`",
                 ProjectConfig::FILE_NAMES[0],
                 ProjectConfig::FILE_NAMES[1]
+            ),
+            Self::FetchDependency { mount, .. } => {
+                write!(f, "could not fetch the dependency `{mount}`")
+            }
+            Self::DependencyNotFetched { mount, .. } => write!(
+                f,
+                "the dependency `{mount}` isn't fetched yet, and `packet check` fetches it"
+            ),
+            Self::DependencyOutsideRepository { mount, .. } => write!(
+                f,
+                "the folder of the dependency `{mount}` is outside of its git repository"
             ),
             Self::MissingDependency { mount, folder, .. } => write!(
                 f,

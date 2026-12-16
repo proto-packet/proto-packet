@@ -1,7 +1,7 @@
 use crate::{CliError, Command};
 use clerr::Report;
 use proto_packet_compile::{
-    CompileError, DependencyConfig, ProjectConfig, ProjectReader, normalize_path,
+    CompileError, DependencyConfig, DependencyFrom, ProjectConfig, ProjectReader, normalize_path,
 };
 use std::collections::BTreeMap;
 use std::io::Error;
@@ -79,6 +79,7 @@ impl RefProjects<'_> {
     /// # Note
     /// - The config file then lists the folder each dependency is in now.
     /// - A dependency the repository doesn't have at the ref stays where it is.
+    /// - A dependency from git is fetched at its version, so it stays as it is.
     fn write_dependencies(&mut self, folder: &Path, target: &Path) -> Result<(), Vec<Report>> {
         let Some((path, config)) = ProjectReader::new(Vec::default())
             .read_config(target)
@@ -88,9 +89,13 @@ impl RefProjects<'_> {
         };
         let mut dependencies: Vec<DependencyConfig> = Vec::default();
         for dependency in config.dependencies() {
-            let current: PathBuf = normalize_path(folder.join(dependency.path()).as_path());
-            let written: Option<PathBuf> = self.write(current.as_path())?;
-            dependencies.push(dependency.clone().with_path(written.unwrap_or(current)));
+            let DependencyFrom::Path(path) = dependency.from() else {
+                dependencies.push(dependency.clone());
+                continue;
+            };
+            let current: PathBuf = normalize_path(folder.join(path).as_path());
+            let written: PathBuf = self.write(current.as_path())?.unwrap_or(current);
+            dependencies.push(dependency.clone().with_from(DependencyFrom::Path(written)));
         }
         self.write_config(path.as_path(), &ProjectConfig::new(dependencies))
             .map_err(|error: CliError| vec![error.report()])
