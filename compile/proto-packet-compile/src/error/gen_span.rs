@@ -21,6 +21,7 @@ impl CompileError {
                 second: type_name, ..
             }
             | GenError::ModNameConflict { type_name, .. }
+            | GenError::DependencyTypeConflict { type_name, .. }
             | GenError::ReservedTypeName { type_name, .. }
             | GenError::StructTooLarge { type_name, .. } => Some(
                 tree.type_dec_with_name(source, type_name.value())?
@@ -34,6 +35,7 @@ impl CompileError {
             GenError::ReservedModName { .. }
             | GenError::ReservedMount { .. }
             | GenError::UnsupportedDependency { .. }
+            | GenError::MissingPackage { .. }
             | GenError::ModPathConflict { .. }
             | GenError::ImportLoop { .. } => None,
             GenError::ReservedCaseName {

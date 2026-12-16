@@ -1,4 +1,4 @@
-use crate::{DependencySource, SchemaSource};
+use crate::{DependencySource, PackagesConfig, SchemaSource};
 use std::path::{Path, PathBuf};
 
 /// The schema files of a project that were read, with those of its dependencies.
@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 pub struct ProjectSource {
     schema_sources: Vec<SchemaSource>,
     config_path: Option<PathBuf>,
+    packages: PackagesConfig,
     dependencies: Vec<DependencySource>,
 }
 
@@ -15,6 +16,7 @@ impl From<Vec<SchemaSource>> for ProjectSource {
         Self {
             schema_sources,
             config_path: None,
+            packages: PackagesConfig::default(),
             dependencies: Vec::default(),
         }
     }
@@ -31,6 +33,21 @@ impl ProjectSource {
     /// Takes the schema files of the project.
     pub(crate) fn take_schema_sources(&mut self) -> Vec<SchemaSource> {
         std::mem::take(&mut self.schema_sources)
+    }
+}
+
+impl ProjectSource {
+    //! Packages
+
+    /// Takes the package of the generated code in each language that has one.
+    pub(crate) fn take_packages(&mut self) -> PackagesConfig {
+        std::mem::take(&mut self.packages)
+    }
+
+    /// Sets the `packages` of the config file. Returns the source itself.
+    pub fn with_packages(mut self, packages: PackagesConfig) -> Self {
+        self.packages = packages;
+        self
     }
 }
 

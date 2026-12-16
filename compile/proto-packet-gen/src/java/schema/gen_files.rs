@@ -14,7 +14,8 @@ impl JavaGenerator {
     /// # Note
     /// - A service makes its interface, its class that is a runtime service & its client.
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
-        let context: JvmContext = JvmContext::new(self, project);
+        self.check_dependency_types(project)?;
+        let context: JvmContext = JvmContext::new(self, project)?;
         for (mod_path, schema_file) in project.schema_files() {
             let type_decs: &[TypeDec] = schema_file.type_decs();
             let names: Vec<(&TypeDec, String)> = type_decs
@@ -78,7 +79,7 @@ impl JavaGenerator {
         project: &LinkedProject,
         queue: &GeneratedFileQueue,
     ) -> Result<(), GenError> {
-        let context: JvmContext = JvmContext::new(self, project);
+        let context: JvmContext = JvmContext::new(self, project)?;
         for (mod_path, schema_file) in project.schema_files() {
             for type_dec in schema_file.type_decs() {
                 for file in self.gen_type_dec_files(&context, mod_path, type_dec)? {
@@ -108,9 +109,13 @@ impl JavaGenerator {
             files.push(self.gen_file(mod_path, &form_file, code));
         }
         let code: String = match type_dec {
-            TypeDec::Struct(structure) => self
-                .gen_struct(&file, mod_path, type_dec, structure)?
-                .to_code(),
+            TypeDec::Struct(structure) => {
+                let checks: Vec<String> = self.gen_layout_checks(&file, mod_path, type_dec);
+                let code: String = self
+                    .gen_struct(&file, mod_path, type_dec, structure)?
+                    .to_code();
+                self.add_layout_checks(code, checks.as_slice())
+            }
             TypeDec::Message(message) => self
                 .gen_message(&file, mod_path, type_dec, message)?
                 .to_code(),

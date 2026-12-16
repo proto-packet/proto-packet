@@ -3,12 +3,16 @@
 pub use dealer::*;
 pub use r#move::*;
 pub use phase::*;
+pub use round::*;
 pub use seat::*;
+pub use stake::*;
 pub use table::*;
 
 mod dealer;
 mod r#move;
 mod phase;
+mod round;
 mod seat;
+mod stake;
 #[allow(clippy::module_inception)]
 mod table;

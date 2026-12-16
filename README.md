@@ -41,15 +41,26 @@ A schema file then imports its types from that mod. (ex: `import cards.deck.Card
 
 - A `git` dependency has a `tag` or a `rev`, and is fetched once. (see the README of `proto-packet-cli`)
 - Each project is compiled on its own, so its code links to the code of its dependencies.
-- In Rust, the crate of a dependency has the name of its mod. (ex: `::cards::deck::Card`)
-- You add the crate to your `Cargo.toml`, and can rename it there.
-- The code doesn't compile with a crate whose types are stored in another way.
+- You add that code to your build yourself, since the compiler writes no build files.
 - A project only imports from the dependencies it lists, not from theirs.
-- Only Rust code can use dependencies yet.
+- Only Rust and Java code can use dependencies yet.
+
+In Rust, the crate of a dependency has the name of its mod. (ex: `::cards::deck::Card`) You add the
+crate to your `Cargo.toml`, and can rename it there. The code doesn't compile with a crate whose
+types are stored in another way.
 
 ```toml
 [dependencies]
 cards = { package = "other-project", version = "1.2.0" }
+```
+
+In Java, the types of a dependency are in the package that its own `packet.yml` sets. (ex:
+`com.example.cards.deck.Card`) A struct doesn't load with a jar whose types are stored in another
+way, which is a `LinkageError`.
+
+```yaml
+packages:
+  java: com.example.cards
 ```
 
 ## Folders

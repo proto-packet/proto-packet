@@ -1,3 +1,5 @@
+packages:
+  java: io.github.protopacket.test.game
 dependencies:
   - mod: core
     from:

@@ -63,13 +63,13 @@ impl Command {
         file: &Path,
     ) -> Result<(Vec<GeneratedFile>, Vec<FileWarnings>), Vec<Report>> {
         let path: PathBuf = self.path_in_root(root, file)?;
-        let compiler: Compiler = self.compiler()?;
+        let compiler: Compiler = self.compiler(Some(root))?;
         let project: ProjectSource = compiler
             .project_reader()
             .read_project(root)
             .map_err(|error: CompileError| error.reports())?;
         let type_paths: Vec<PathBuf> = self
-            .type_paths(project.schema_sources(), path.as_path())
+            .type_paths(root, project.schema_sources(), path.as_path())
             .ok_or_else(|| self.not_in_project(root, file))?;
         let (queue, warnings): (GeneratedFileQueue, Vec<FileWarnings>) = compiler
             .generate_project(project)
@@ -87,11 +87,16 @@ impl Command {
     ///
     /// # Note
     /// - The schema file is one of the `schema_sources`, or it isn't part of the project.
-    fn type_paths(&self, schema_sources: &[SchemaSource], path: &Path) -> Option<Vec<PathBuf>> {
+    fn type_paths(
+        &self,
+        root: &Path,
+        schema_sources: &[SchemaSource],
+        path: &Path,
+    ) -> Option<Vec<PathBuf>> {
         let schema_source: &SchemaSource = schema_sources
             .iter()
             .find(|schema_source: &&SchemaSource| schema_source.file_path() == path)?;
-        let generator: Box<dyn Generator> = self.generator().ok()?;
+        let generator: Box<dyn Generator> = self.generator(Some(root)).ok()?;
         Some(generator.type_paths(
             schema_source.mod_path().to_ref(),
             schema_source.schema_file(),
@@ -156,7 +161,7 @@ impl Command {
         file: &Path,
     ) -> Result<(Vec<GeneratedFile>, Vec<FileWarnings>), Vec<Report>> {
         let root: &Path = file.parent().unwrap_or(file);
-        let compiler: Compiler = self.compiler()?;
+        let compiler: Compiler = self.compiler(None)?;
         let schema_source: SchemaSource = compiler
             .project_reader()
             .read_schema_source(root, file.to_path_buf())

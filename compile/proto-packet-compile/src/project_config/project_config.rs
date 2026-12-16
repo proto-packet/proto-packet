@@ -1,4 +1,4 @@
-use crate::DependencyConfig;
+use crate::{DependencyConfig, PackagesConfig};
 use serde::{Deserialize, Serialize};
 use serde_norway::Error;
 use std::path::{Path, PathBuf};
@@ -11,6 +11,8 @@ use std::path::{Path, PathBuf};
 #[derive(Clone, Eq, PartialEq, Debug, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ProjectConfig {
+    #[serde(default)]
+    packages: PackagesConfig,
     #[serde(default)]
     dependencies: Vec<DependencyConfig>,
 }
@@ -25,14 +27,20 @@ impl ProjectConfig {
 impl ProjectConfig {
     //! Construction
 
-    /// Creates a new [ProjectConfig] with the `dependencies`.
-    pub const fn new(dependencies: Vec<DependencyConfig>) -> Self {
-        Self { dependencies }
+    /// Sets the `dependencies`. Returns the config itself.
+    pub fn with_dependencies(mut self, dependencies: Vec<DependencyConfig>) -> Self {
+        self.dependencies = dependencies;
+        self
     }
 }
 
 impl ProjectConfig {
     //! Properties
+
+    /// Gets the package of the generated code in each language that has one.
+    pub const fn packages(&self) -> &PackagesConfig {
+        &self.packages
+    }
 
     /// Gets the dependencies.
     pub fn dependencies(&self) -> &[DependencyConfig] {

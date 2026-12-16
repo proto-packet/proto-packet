@@ -37,7 +37,9 @@ impl ProjectReader {
             })
             .collect::<Result<Vec<DependencySource>, CompileError>>()?;
         above.pop();
-        Ok(project.with_dependencies(config_path, dependencies))
+        Ok(project
+            .with_packages(config.packages().clone())
+            .with_dependencies(config_path, dependencies))
     }
 
     /// Reads the `dependency` that the config file at the `config_path` lists.

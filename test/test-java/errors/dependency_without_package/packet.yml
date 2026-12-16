@@ -1,0 +1,4 @@
+dependencies:
+  - mod: renames
+    from:
+      path: ../../schema

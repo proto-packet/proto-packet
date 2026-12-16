@@ -1,6 +1,8 @@
-use crate::ProjectLayout;
 use crate::jvm::JvmGenerator;
-use proto_packet_tree::{LinkedProject, QualifiedName, TypeDec, WithDeprecated, WithTypeName};
+use crate::{GenError, ProjectLayout, StructDependencies};
+use proto_packet_tree::{
+    LinkedProject, ModPath, QualifiedName, SchemaFile, TypeDec, WithDeprecated, WithTypeName,
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The kind of a named type.
@@ -13,7 +15,22 @@ pub(crate) enum NamedKind {
     Service,
 }
 
-/// A named type of the project.
+impl NamedKind {
+    //! Construction
+
+    /// Gets the kind of the `type_dec`.
+    pub(crate) const fn of(type_dec: &TypeDec) -> Self {
+        match type_dec {
+            TypeDec::Struct(_) => Self::Struct,
+            TypeDec::Message(_) => Self::Message,
+            TypeDec::Enum(_) => Self::Enum,
+            TypeDec::Variant(_) => Self::Variant,
+            TypeDec::Service(_) => Self::Service,
+        }
+    }
+}
+
+/// A named type of the project or of a dependency it lists.
 #[derive(Clone, Debug)]
 pub(crate) struct NamedType {
     /// The package.
@@ -43,6 +60,9 @@ pub(crate) struct JvmContext {
     /// The layout of the project.
     layout: ProjectLayout,
 
+    /// The types of the dependencies that the layout of each struct depends on.
+    struct_dependencies: StructDependencies,
+
     /// The named types, by their qualified names.
     named: BTreeMap<QualifiedName, NamedType>,
 
@@ -60,45 +80,59 @@ impl JvmContext {
     //! Construction
 
     /// Creates the context of the `project` for the `generator`.
-    pub(crate) fn new<G: JvmGenerator>(generator: &G, project: &LinkedProject) -> Self {
-        let mut named: BTreeMap<QualifiedName, NamedType> = BTreeMap::default();
-        let mut package_types: BTreeMap<String, BTreeSet<String>> = BTreeMap::default();
-        let mut package_roots: BTreeSet<String> = G::PACKAGE_ROOTS
-            .iter()
-            .map(|root: &&str| root.to_string())
-            .collect();
+    ///
+    /// # Errors
+    /// Returns an error if a dependency has no package. (see [JvmGenerator::dependency_package])
+    pub(crate) fn new<G: JvmGenerator>(
+        generator: &G,
+        project: &LinkedProject,
+    ) -> Result<Self, GenError> {
+        let mut context: Self = Self {
+            layout: ProjectLayout::new(project),
+            struct_dependencies: StructDependencies::new(project),
+            named: BTreeMap::default(),
+            package_types: BTreeMap::default(),
+            package_roots: G::PACKAGE_ROOTS
+                .iter()
+                .map(|root: &&str| root.to_string())
+                .collect(),
+        };
         for (mod_path, schema_file) in project.schema_files() {
             let package: String = generator.package_name(mod_path.to_ref());
-            package_roots.insert(generator.package_root(mod_path.to_ref()));
-            for type_dec in schema_file.type_decs() {
-                let name: String = generator.type_dec_name(type_dec);
-                package_types
-                    .entry(package.clone())
-                    .or_default()
-                    .extend(generator.type_dec_names(type_dec));
-                let qualified: QualifiedName =
-                    QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
-                let kind: NamedKind = match type_dec {
-                    TypeDec::Struct(_) => NamedKind::Struct,
-                    TypeDec::Message(_) => NamedKind::Message,
-                    TypeDec::Enum(_) => NamedKind::Enum,
-                    TypeDec::Variant(_) => NamedKind::Variant,
-                    TypeDec::Service(_) => NamedKind::Service,
-                };
-                let named_type: NamedType = NamedType {
-                    package: package.clone(),
-                    name,
-                    kind,
-                    is_deprecated: type_dec.is_deprecated(),
-                };
-                named.insert(qualified, named_type);
-            }
+            context.add_schema_file(generator, package, mod_path, schema_file);
         }
-        Self {
-            layout: ProjectLayout::new(project),
-            named,
-            package_types,
-            package_roots,
+        for (mod_path, schema_file) in generator.direct_dependency_files(project) {
+            let package: String = generator.dependency_package(project, mod_path)?;
+            context.add_schema_file(generator, package, mod_path, schema_file);
+        }
+        Ok(context)
+    }
+
+    /// Adds the types of the `schema_file` with the `mod_path`, whose code is in the `package`.
+    fn add_schema_file<G: JvmGenerator>(
+        &mut self,
+        generator: &G,
+        package: String,
+        mod_path: &ModPath,
+        schema_file: &SchemaFile,
+    ) {
+        let root: &str = package.split('.').next().unwrap_or_default();
+        self.package_roots.insert(root.to_string());
+        for type_dec in schema_file.type_decs() {
+            self.package_types
+                .entry(package.clone())
+                .or_default()
+                .extend(generator.type_dec_names(type_dec));
+            let named_type: NamedType = NamedType {
+                package: package.clone(),
+                name: generator.type_dec_name(type_dec),
+                kind: NamedKind::of(type_dec),
+                is_deprecated: type_dec.is_deprecated(),
+            };
+            self.named.insert(
+                QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name()),
+                named_type,
+            );
         }
     }
 }
@@ -109,6 +143,11 @@ impl JvmContext {
     /// Gets the layout of the project.
     pub(crate) const fn layout(&self) -> &ProjectLayout {
         &self.layout
+    }
+
+    /// Gets the types of the dependencies that the layout of each struct depends on.
+    pub(crate) const fn struct_dependencies(&self) -> &StructDependencies {
+        &self.struct_dependencies
     }
 
     /// Gets the named type with the `name`.

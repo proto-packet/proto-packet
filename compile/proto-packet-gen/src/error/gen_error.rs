@@ -1,5 +1,7 @@
 use crate::{Language, ProjectLevels, StructLayout};
-use proto_packet_tree::{CallName, CaseName, ConfigName, FieldName, ModPath, TypeName};
+use proto_packet_tree::{
+    CallName, CaseName, ConfigName, FieldName, ModPath, QualifiedName, TypeName,
+};
 use std::fmt::{Display, Formatter};
 
 /// An error generating the code of a linked project.
@@ -89,6 +91,33 @@ pub enum GenError {
 
         /// The mod path the first dependency is mounted on.
         mount: ModPath,
+    },
+
+    /// A dependency has no package in the language, so its types can't be named.
+    MissingPackage {
+        /// The language.
+        language: Language,
+
+        /// The mod path the dependency is mounted on.
+        mount: ModPath,
+    },
+
+    /// A type makes a name that a type of a dependency makes too, in the same package.
+    DependencyTypeConflict {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the schema file with the type.
+        mod_path: ModPath,
+
+        /// The name of the type.
+        type_name: TypeName,
+
+        /// The qualified name of the type of the dependency.
+        dependency_type: QualifiedName,
+
+        /// The full name in the generated code. (ex: `com.example.deck.Card`)
+        name: String,
     },
 
     /// A type has the name of a type the generated code uses without a path. (ex: `Option` in Rust)
@@ -283,6 +312,8 @@ impl GenError {
             Self::ReservedModName { .. } => "G_RESERVED_MOD_NAME",
             Self::ReservedMount { .. } => "G_RESERVED_MOUNT",
             Self::UnsupportedDependency { .. } => "G_UNSUPPORTED_DEPENDENCY",
+            Self::MissingPackage { .. } => "G_MISSING_PACKAGE",
+            Self::DependencyTypeConflict { .. } => "G_DEPENDENCY_TYPE_CONFLICT",
             Self::ReservedTypeName { .. } => "G_RESERVED_TYPE_NAME",
             Self::ReservedCaseName { .. } => "G_RESERVED_CASE_NAME",
             Self::FieldNameConflict { .. } => "G_FIELD_NAME_CONFLICT",
@@ -305,6 +336,8 @@ impl GenError {
             | Self::ReservedModName { language, .. }
             | Self::ReservedMount { language, .. }
             | Self::UnsupportedDependency { language, .. }
+            | Self::MissingPackage { language, .. }
+            | Self::DependencyTypeConflict { language, .. }
             | Self::ReservedTypeName { language, .. }
             | Self::ReservedCaseName { language, .. }
             | Self::FieldNameConflict { language, .. }
@@ -328,6 +361,7 @@ impl GenError {
             | Self::ModNameConflict { mod_path, .. }
             | Self::ModPathConflict { mod_path, .. }
             | Self::ReservedModName { mod_path, .. }
+            | Self::DependencyTypeConflict { mod_path, .. }
             | Self::ReservedTypeName { mod_path, .. }
             | Self::ReservedCaseName { mod_path, .. }
             | Self::FieldNameConflict { mod_path, .. }
@@ -338,7 +372,9 @@ impl GenError {
             | Self::InvalidConfig { mod_path, .. }
             | Self::StructTooLarge { mod_path, .. }
             | Self::StructTooDeep { mod_path, .. } => mod_path,
-            Self::ReservedMount { mount, .. } | Self::UnsupportedDependency { mount, .. } => mount,
+            Self::ReservedMount { mount, .. }
+            | Self::UnsupportedDependency { mount, .. }
+            | Self::MissingPackage { mount, .. } => mount,
         }
     }
 }
@@ -385,6 +421,22 @@ impl Display for GenError {
                 f,
                 "a project with a dependency can't be compiled to {language} yet, \
                  & this one has `{mount}`"
+            ),
+            Self::MissingPackage { mount, .. } => write!(
+                f,
+                "the dependency `{mount}` has no {language} package, \
+                 so add `{}` to the `packages` of its own config file",
+                language.config_mod()
+            ),
+            Self::DependencyTypeConflict {
+                type_name,
+                dependency_type,
+                name,
+                ..
+            } => write!(
+                f,
+                "the type `{type_name}` & the type `{dependency_type}` of a dependency \
+                 both make `{name}` in {language}"
             ),
             Self::ReservedTypeName { type_name, .. } => write!(
                 f,

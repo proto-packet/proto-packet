@@ -2,12 +2,13 @@
 
 use cards::deck::{Card, Deck};
 use core::money::{Amount, Bill, BillBuilder, Currency, Payment};
-use core::shapes::{Point, Tree};
+use core::shapes::{Point, Stride, Tree};
 use proto_packet::message;
 use proto_packet::service::{Format, LocalTransport, ServiceError};
 use proto_packet_test_game::table::{
-    Dealer, DealerClient, DealerService, Move, MoveBuf, MoveRef, MoveView, Seat, SeatBuf,
-    SeatBuilder, SeatMut, SeatRef, SeatView, Table, TableBuf, TableBuilder, TableRef, TableView,
+    Dealer, DealerClient, DealerService, Move, MoveBuf, MoveRef, MoveView, Round, RoundBuf,
+    RoundRef, RoundView, Seat, SeatBuf, SeatBuilder, SeatMut, SeatRef, SeatView, Stake, Table,
+    TableBuf, TableBuilder, TableRef, TableView,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -100,6 +101,23 @@ fn structs() {
         8, 9, 0, 0, 0, 1, 0, // the hand
     ];
     assert_eq!(bytes, expected);
+}
+
+#[test]
+fn optionals() {
+    let steps: [Stride; 2] = [Stride::new(1), Stride::new(2)];
+    let empty: Round = Round::new(None, steps, None, None);
+    let bytes: Vec<u8> = check_forms!(&empty, Round, RoundRef, RoundBuf, RoundView);
+    assert_eq!(bytes, [0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0]);
+
+    let full: Round = Round::new(
+        Some(Stake::new(dollars(3))),
+        steps,
+        Some(Currency::Euro),
+        Some(Payment::Later),
+    );
+    let bytes: Vec<u8> = check_forms!(&full, Round, RoundRef, RoundBuf, RoundView);
+    assert_eq!(bytes, [3, 0, 0, 0, 1, 0, 1, 2, 2, 0, 1, 2, 0]);
 }
 
 #[test]

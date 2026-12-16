@@ -1,7 +1,7 @@
 use crate::CliError;
 use clap::Subcommand;
 use clerr::{Report, Severity, colored};
-use proto_packet_compile::{Compiler, FileWarnings};
+use proto_packet_compile::{CompileError, Compiler, FileWarnings, ProjectConfig, ProjectReader};
 use proto_packet_gen::c::CGenerator;
 use proto_packet_gen::cpp::CppGenerator;
 use proto_packet_gen::csharp::CSharpGenerator;
@@ -48,6 +48,7 @@ pub enum Command {
         ///
         /// It is the root package in Java & Kotlin, the root namespace in C# & C++, the prefix of
         /// the names in C, & the import path of the target folder in Go, which needs it.
+        /// Without it, the package is the one in the `packages` of the project's config file.
         #[arg(long)]
         package: Option<String>,
         /// Also implements serde for the generated Rust types. (see the runtime's `serde` feature)
@@ -128,6 +129,7 @@ pub enum Command {
         ///
         /// It is the root package in Java & Kotlin, the root namespace in C# & C++, the prefix of
         /// the names in C, & the import path of the target folder in Go, which needs it.
+        /// Without it, the package is the one in the `packages` of the project's config file.
         #[arg(long)]
         package: Option<String>,
         /// Also implements serde for the generated Rust types. (see the runtime's `serde` feature)
@@ -182,7 +184,10 @@ impl Command {
     //! Compiler
 
     /// Creates the compiler of the language, which denies warnings with `--deny-warnings`.
-    pub(crate) fn compiler(&self) -> Result<Compiler, Vec<Report>> {
+    ///
+    /// # Note
+    /// - The `root` is the root folder of the project. (see [Command::generator])
+    pub(crate) fn compiler(&self, root: Option<&Path>) -> Result<Compiler, Vec<Report>> {
         let deny_warnings: bool = matches!(
             self,
             Self::Gen {
@@ -196,22 +201,12 @@ impl Command {
                 ..
             }
         );
-        Ok(Compiler::new(self.generator()?).with_deny_warnings(deny_warnings))
+        Ok(Compiler::new(self.generator(root)?).with_deny_warnings(deny_warnings))
     }
 }
 
 impl Command {
     //! Generator
-
-    /// The languages whose code has a package. (see `--package`)
-    const PACKAGE_LANGUAGES: [Language; 6] = [
-        Language::C,
-        Language::Cpp,
-        Language::CSharp,
-        Language::Go,
-        Language::Java,
-        Language::Kotlin,
-    ];
 
     /// Parses the `--lang` of a command, which is the config mod of the language. (ex: `java`)
     fn parse_language(text: &str) -> Result<Language, String> {
@@ -254,19 +249,25 @@ impl Command {
 
     /// Creates the generator of the language of the command, with its options.
     ///
+    /// # Note
+    /// - Without a `--package`, the package is the one in the config file of the `root` folder.
+    ///
     /// # Errors
     /// - A `--package`, `--serde`, or `--serde-feature` the language doesn't use, or a `--package` it needs.
     /// - A `--package` or `--serde-feature` the language can't use. (ex: `app::std` in C++)
-    pub(crate) fn generator(&self) -> Result<Box<dyn Generator>, Vec<Report>> {
+    pub(crate) fn generator(&self, root: Option<&Path>) -> Result<Box<dyn Generator>, Vec<Report>> {
         let (language, package, serde, serde_feature): (
             Language,
             Option<&str>,
             bool,
             Option<&str>,
         ) = self.generator_options();
-        self.check_generator_options(language, package, serde, serde_feature)
+        let package: Option<String> = match package {
+            Some(package) => Some(package.to_string()),
+            None => self.config_package(language, root)?,
+        };
+        self.check_generator_options(language, package.as_deref(), serde, serde_feature)
             .map_err(|error: CliError| vec![error.report()])?;
-        let package: Option<String> = package.map(str::to_string);
         let serde_feature: Option<String> = serde_feature.map(str::to_string);
         Ok(match language {
             Language::C => Box::new(CGenerator::default().with_package(package)),
@@ -286,6 +287,23 @@ impl Command {
         })
     }
 
+    /// Gets the package of the `language` in the config file of the `root` folder, if it has one.
+    fn config_package(
+        &self,
+        language: Language,
+        root: Option<&Path>,
+    ) -> Result<Option<String>, Vec<Report>> {
+        let Some(root) = root.filter(|_| language.has_package()) else {
+            return Ok(None);
+        };
+        let config: Option<(PathBuf, ProjectConfig)> = ProjectReader::new(Vec::default())
+            .read_config(root)
+            .map_err(|error: CompileError| error.reports())?;
+        Ok(config.and_then(|(_, config): (PathBuf, ProjectConfig)| {
+            config.packages().package(language).map(str::to_string)
+        }))
+    }
+
     /// Checks that the `language` uses the options and that their values are valid.
     fn check_generator_options(
         &self,
@@ -294,8 +312,7 @@ impl Command {
         serde: bool,
         serde_feature: Option<&str>,
     ) -> Result<(), CliError> {
-        let has_package: bool = Self::PACKAGE_LANGUAGES.contains(&language);
-        if package.is_some() && !has_package {
+        if package.is_some() && !language.has_package() {
             return Err(CliError::UnusedOption {
                 language,
                 option: "package",
@@ -337,36 +354,14 @@ impl Command {
 
     /// Checks that the `package` is valid for the `language`.
     fn check_package(&self, language: Language, package: &str) -> Result<(), CliError> {
-        let invalid: Option<&'static str> = match language {
-            Language::C if !CGenerator::is_package(package) => {
-                Some("it isn't a valid C identifier prefix")
-            }
-            Language::Cpp if !CppGenerator::is_namespace(package) => {
-                Some("it isn't a namespace of identifiers C++ doesn't reserve")
-            }
-            Language::CSharp if !CSharpGenerator::is_namespace(package) => {
-                Some("it isn't a valid C# namespace")
-            }
-            Language::Go if !GoGenerator::is_import_path(package) => {
-                Some("it isn't a valid Go import path")
-            }
-            Language::Java if !JavaGenerator::is_package(package) => {
-                Some("it isn't a valid Java package")
-            }
-            Language::Kotlin if !KotlinGenerator::is_package(package) => {
-                Some("it isn't a valid Kotlin package")
-            }
-            _ => None,
-        };
-        match invalid {
-            Some(message) => Err(CliError::InvalidOption {
+        language
+            .check_package(package)
+            .map_err(|message: &'static str| CliError::InvalidOption {
                 language,
                 option: "package",
                 value: package.to_string(),
                 message,
-            }),
-            None => Ok(()),
-        }
+            })
     }
 }
 

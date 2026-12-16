@@ -91,7 +91,15 @@ impl JavaGenerator {
                 JavaFile::new(context, package.clone(), form.name(type_name.as_str()));
             let code: String = match type_dec {
                 TypeDec::Struct(structure) => {
-                    self.gen_struct_form(&file, mod_path, type_dec, structure, *form)?
+                    let checks: Vec<String> = match form {
+                        Form::Ref | Form::Builder => {
+                            self.gen_layout_checks(&file, mod_path, type_dec)
+                        }
+                        Form::Buf | Form::Mut | Form::View | Form::ViewMut => Vec::default(),
+                    };
+                    let code: String =
+                        self.gen_struct_form(&file, mod_path, type_dec, structure, *form)?;
+                    self.add_layout_checks(code, checks.as_slice())
                 }
                 TypeDec::Message(message) => {
                     self.gen_message_form(&file, mod_path, type_dec, message, *form)?

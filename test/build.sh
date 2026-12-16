@@ -125,6 +125,22 @@ check_file_error CLI_INVALID_OPTION gen --lang go --package ../evil "$work/sourc
 check_file_error CLI_INVALID_OPTION gen --lang rust --serde-feature 'bad"quote' "$work/source/a.pps"
 check_file_error CLI_UNUSED_OPTION gen --lang go --package example.com/p --serde-feature serde "$work/source/a.pps"
 
+# Packages: the package is the one in the config file, unless the command has one
+printf 'packages:\n  go: example.com/p\n  java: com.example\n' >"$work/source/packet.yml"
+"$PACKET" check --lang go "$work/source"
+for package in com.example com.other; do
+    args=(--lang java --root "$work/source")
+    if [[ "$package" != com.example ]]; then
+        args+=(--package "$package")
+    fi
+    if [[ "$("$PACKET" gen "${args[@]}" "$work/source/a.pps")" != *"package $package.a;"* ]]; then
+        echo "expected the package $package: $work/source" >&2
+        exit 1
+    fi
+done
+rm "$work/source/packet.yml"
+check_file_error CLI_MISSING_OPTION check --lang go "$work/source"
+
 # File Errors: the rest need a mode to stop them, which doesn't stop root
 if [[ "$(id -u)" != 0 ]]; then
     "$PACKET" compile "$work/source" "$work/target"
@@ -326,7 +342,7 @@ fi
 rm -r "$work"
 
 # Dependencies: only the code of some languages can use the code of another project
-for language in c cpp csharp java javascript kotlin python typescript; do
+for language in c cpp csharp javascript kotlin python typescript; do
     check_file_error G_UNSUPPORTED_DEPENDENCY check --lang "$language" "$LINKED_DIR/game/schema"
 done
 check_file_error G_UNSUPPORTED_DEPENDENCY check --lang go --package example.com/p \

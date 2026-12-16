@@ -2,19 +2,44 @@ plugins {
     java
 }
 
-repositories {
-    mavenCentral()
+allprojects {
+    apply(plugin = "java-library")
+
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        "api"("io.github.protopacket:proto-packet:0.3.0")
+        "testImplementation"(platform("org.junit:junit-bom:6.1.3"))
+        "testImplementation"("org.junit.jupiter:junit-jupiter")
+        "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
+    }
+
+    // The code is compiled by the Java that runs Gradle, for Java 21.
+    // - The names of the parameters are kept, for the tests of the builders.
+    tasks.withType<JavaCompile>().configureEach {
+        options.release = 21
+        options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror", "-parameters"))
+    }
+
+    // The docs of the generated code are checked.
+    tasks.withType<Javadoc>().configureEach {
+        val doclet: StandardJavadocDocletOptions = options as StandardJavadocDocletOptions
+        doclet.addBooleanOption("Xdoclint:all", true)
+        doclet.addBooleanOption("Werror", true)
+    }
+
+    tasks.withType<Test>().configureEach {
+        useJUnitPlatform()
+    }
 }
 
 // The formatter of the tests & the check of the generated code, which `build.sh` runs.
 val googleJavaFormat: Configuration = configurations.create("googleJavaFormat")
 
 dependencies {
-    implementation("io.github.protopacket:proto-packet:0.3.0")
     testImplementation("io.github.protopacket:proto-packet-jetty:0.3.0")
-    testImplementation(platform("org.junit:junit-bom:6.1.3"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     googleJavaFormat("com.google.googlejavaformat:google-java-format:1.28.0")
 }
 
@@ -23,23 +48,8 @@ sourceSets.main {
     java.srcDir("src/renames/java")
 }
 
-// The code is compiled by the Java that runs Gradle, for Java 21.
-// - The names of the parameters are kept, for the tests of the builders.
-tasks.withType<JavaCompile>().configureEach {
-    options.release = 21
-    options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror", "-parameters"))
-}
-
-// The docs of the generated code are checked.
-tasks.withType<Javadoc>().configureEach {
-    val doclet: StandardJavadocDocletOptions = options as StandardJavadocDocletOptions
-    doclet.addBooleanOption("Xdoclint:all", true)
-    doclet.addBooleanOption("Werror", true)
-}
-
 // The tests read the vectors of every language.
 tasks.test {
-    useJUnitPlatform()
     systemProperty("vectors", file("../vectors/encodings.jsonl").absolutePath)
     systemProperty("invalidVectors", file("../vectors/invalid.jsonl").absolutePath)
     systemProperty("serviceVectors", file("../vectors/services.jsonl").absolutePath)
@@ -67,11 +77,17 @@ fun registerFormat(name: String, mode: List<String>, files: FileTree) {
 }
 
 // Formats the tests.
-registerFormat("format", listOf("--replace"), fileTree("src/test") { include("**/*.java") })
+registerFormat(
+    "format",
+    listOf("--replace"),
+    fileTree(".") { include("src/test/**/*.java", "dependencies/*/src/test/**/*.java") },
+)
 
 // Checks that the formatter leaves the generated code as it is, & names each file it would change.
 registerFormat(
     "checkFormat",
     listOf("--dry-run", "--set-exit-if-changed"),
-    fileTree("src") { include("main/**/*.java", "renames/**/*.java") },
+    fileTree(".") {
+        include("src/main/**/*.java", "src/renames/**/*.java", "dependencies/*/src/main/**/*.java")
+    },
 )

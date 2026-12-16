@@ -211,6 +211,7 @@ impl Compiler {
         let mut project: Project = self
             .project_reader
             .create_project(source.take_schema_sources())?;
+        project.set_packages(source.take_packages().into());
         self.add_dependencies(&mut project, source)?;
         let (project, warnings): (LinkedProject, Vec<LinkWarning>) = self
             .project_linker

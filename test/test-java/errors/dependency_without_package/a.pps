@@ -1,0 +1,2 @@
+// error: G_MISSING_PACKAGE
+struct A {}
