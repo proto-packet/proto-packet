@@ -1,0 +1,14 @@
+[workspace]
+members = ["cards", "core", "game"]
+resolver = "3"
+
+[workspace.package]
+version = "0.0.0"
+repository = "https://github.com/proto-packet/proto-packet"
+homepage = "https://github.com/proto-packet/proto-packet/tree/master/test/test-dependencies"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+proto-packet = { path = "../../dep/dep-rust", features = ["axum", "json", "serde"] }

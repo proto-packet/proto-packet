@@ -17,6 +17,25 @@ fn validate_mod_path(mod_path: &str) -> Result<(), &'static str> {
     )
 }
 
+impl From<ModNameRef<'_>> for ModPath {
+    fn from(mod_name: ModNameRef<'_>) -> Self {
+        Self {
+            value: mod_name.value().to_string(),
+        }
+    }
+}
+
+impl ModPath {
+    //! Mounts
+
+    /// Gets the mod path in a dependency that is mounted on the `mount`. (ex: `core.money`)
+    pub fn to_mounted(&self, mount: ModNameRef<'_>) -> Self {
+        Self {
+            value: format!("{mount}.{self}"),
+        }
+    }
+}
+
 impl ModPath {
     //! Properties
 

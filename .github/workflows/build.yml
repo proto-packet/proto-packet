@@ -42,6 +42,7 @@ jobs:
             test/bench-rust
             test/fuzz-rust
             test/test-lsp
+            test/test-dependencies
 
       # C & C++: the HTTP transport of clients needs libcurl & its headers
       - if: matrix.part == 'c' || matrix.part == 'cpp'

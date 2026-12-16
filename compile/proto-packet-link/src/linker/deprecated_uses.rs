@@ -15,7 +15,7 @@ impl ProjectLinker {
     /// Gets the warning of each member of the linked `project` that names a deprecated type.
     pub(crate) fn deprecated_uses(&self, project: &Project) -> Vec<LinkWarning> {
         let deprecated: BTreeSet<QualifiedName> = project
-            .type_decs()
+            .all_type_decs()
             .filter(|(_, type_dec): &(QualifiedName, &TypeDec)| type_dec.is_deprecated())
             .map(|(name, _): (QualifiedName, &TypeDec)| name)
             .collect();

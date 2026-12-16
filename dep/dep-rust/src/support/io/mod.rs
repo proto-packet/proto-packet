@@ -5,6 +5,7 @@ pub use edit::*;
 pub use encode::*;
 pub use levels::*;
 pub use list_encoding::*;
+pub use stored::*;
 pub use tail::*;
 pub use values::*;
 
@@ -15,6 +16,7 @@ mod edit;
 mod encode;
 mod levels;
 mod list_encoding;
+mod stored;
 mod tail;
 mod values;
 

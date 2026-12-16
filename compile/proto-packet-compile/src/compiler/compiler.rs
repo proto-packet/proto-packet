@@ -1,11 +1,17 @@
-use crate::{CompileError, FileWarnings, ProjectReader, SchemaSource, TargetWriter};
+use crate::{
+    CompileError, DependencySource, FileWarnings, ProjectReader, ProjectSource, SchemaSource,
+    TargetWriter,
+};
 use proto_packet_gen::{GenError, GeneratedFileQueue, Generator, Language};
 use proto_packet_link::{LinkError, LinkWarning, ProjectLinker};
-use proto_packet_tree::{LinkedProject, ModPath, Project};
-use std::collections::BTreeMap;
+use proto_packet_tree::{LinkedProject, ModName, ModPath, Project, TreeError};
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 /// The path of the schema file of each mod path, a linked project & its warnings.
+///
+/// # Note
+/// - The mod path a dependency is mounted on has the path of the config file that lists it.
 pub type Linked = (BTreeMap<ModPath, PathBuf>, LinkedProject, Vec<LinkWarning>);
 
 /// A compiler of projects.
@@ -33,6 +39,14 @@ impl Compiler {
             target_writer: TargetWriter,
             deny_warnings: false,
         }
+    }
+
+    /// Sets the text of the `open_files`, by their paths. Returns the compiler.
+    ///
+    /// (see [ProjectReader::with_open_files])
+    pub fn with_open_files(mut self, open_files: HashMap<PathBuf, String>) -> Self {
+        self.project_reader = self.project_reader.with_open_files(open_files);
+        self
     }
 
     /// Sets if the warnings are denied, so a project with warnings fails. Returns the compiler.
@@ -102,19 +116,22 @@ impl Compiler {
         &self,
         source: &Path,
     ) -> Result<(GeneratedFileQueue, Vec<FileWarnings>), CompileError> {
-        let schema_sources: Vec<SchemaSource> = self.project_reader.read_schema_sources(source)?;
-        self.generate_sources(schema_sources)
+        self.generate_project(self.project_reader.read_project(source)?)
     }
 
-    /// Generates the code of the project of the `schema_sources`.
+    /// Generates the code of the project that was read as the `source`.
     ///
     /// Returns the code, & the warnings of each schema file with warnings.
-    pub fn generate_sources(
+    ///
+    /// # Note
+    /// - The code of the dependencies isn't generated, since each is compiled on its own.
+    pub fn generate_project(
         &self,
-        schema_sources: Vec<SchemaSource>,
+        source: ProjectSource,
     ) -> Result<(GeneratedFileQueue, Vec<FileWarnings>), CompileError> {
         let ((file_paths, project, warnings), sources): (Linked, BTreeMap<PathBuf, String>) =
-            self.link_sources_with_text(schema_sources)?;
+            self.link_with_text(source)?;
+        self.check_language(&file_paths, &sources, &project)?;
         let queue: GeneratedFileQueue = GeneratedFileQueue::default();
         self.generator
             .generate(&project, &queue)
@@ -130,52 +147,95 @@ impl Compiler {
     ///
     /// Returns the warnings of each schema file with warnings.
     pub fn check(&self, source: &Path) -> Result<Vec<FileWarnings>, CompileError> {
-        let schema_sources: Vec<SchemaSource> = self.project_reader.read_schema_sources(source)?;
-        self.check_sources(schema_sources)
+        self.check_project(self.project_reader.read_project(source)?)
     }
 
-    /// Checks that the code of the project of the `schema_sources` can be generated.
+    /// Checks that the code of the project that was read as the `source` can be generated.
     ///
     /// Returns the warnings of each schema file with warnings.
-    pub fn check_sources(
-        &self,
-        schema_sources: Vec<SchemaSource>,
-    ) -> Result<Vec<FileWarnings>, CompileError> {
+    pub fn check_project(&self, source: ProjectSource) -> Result<Vec<FileWarnings>, CompileError> {
         let ((file_paths, project, warnings), sources): (Linked, BTreeMap<PathBuf, String>) =
-            self.link_sources_with_text(schema_sources)?;
+            self.link_with_text(source)?;
+        self.check_language(&file_paths, &sources, &project)?;
         self.generator
             .check(&project)
             .map_err(|error: GenError| self.gen_error(&file_paths, &sources, error))?;
         self.file_warnings(&file_paths, &sources, warnings)
+    }
+
+    /// Checks that the generator can use the code of the dependencies of the `project`.
+    fn check_language(
+        &self,
+        file_paths: &BTreeMap<ModPath, PathBuf>,
+        sources: &BTreeMap<PathBuf, String>,
+        project: &LinkedProject,
+    ) -> Result<(), CompileError> {
+        let language: Language = self.generator.language();
+        match project.mounts().next() {
+            Some(mount) if !language.has_dependencies() => {
+                let mount: ModPath = ModPath::from(mount.to_ref());
+                let error: GenError = GenError::UnsupportedDependency { language, mount };
+                Err(self.gen_error(file_paths, sources, error))
+            }
+            _ => Ok(()),
+        }
     }
 }
 
 impl Compiler {
     //! Link
 
-    /// Creates & links the project of the `schema_sources`, & checks its structs.
+    /// Creates & links the project that was read as the `source`, & checks its structs.
     ///
     /// Returns the path of the schema file of each mod path, the linked project & its warnings.
-    pub fn link_sources(&self, schema_sources: Vec<SchemaSource>) -> Result<Linked, CompileError> {
-        let (linked, _): (Linked, BTreeMap<PathBuf, String>) =
-            self.link_sources_with_text(schema_sources)?;
+    pub fn link_project(&self, source: ProjectSource) -> Result<Linked, CompileError> {
+        let (linked, _): (Linked, BTreeMap<PathBuf, String>) = self.link_with_text(source)?;
         Ok(linked)
     }
 
     /// Creates and links the project while retaining the schema source text for spans.
-    pub(crate) fn link_sources_with_text(
+    pub(crate) fn link_with_text(
         &self,
-        schema_sources: Vec<SchemaSource>,
+        mut source: ProjectSource,
     ) -> Result<(Linked, BTreeMap<PathBuf, String>), CompileError> {
-        let file_paths: BTreeMap<ModPath, PathBuf> = self.file_paths(&schema_sources);
-        let sources: BTreeMap<PathBuf, String> = self.file_sources(&schema_sources);
-        let project: Project = self.project_reader.create_project(schema_sources)?;
+        let file_paths: BTreeMap<ModPath, PathBuf> = self.file_paths(&source);
+        let sources: BTreeMap<PathBuf, String> = self.file_sources(source.schema_sources());
+        let mut project: Project = self
+            .project_reader
+            .create_project(source.take_schema_sources())?;
+        self.add_dependencies(&mut project, source)?;
         let (project, warnings): (LinkedProject, Vec<LinkWarning>) = self
             .project_linker
             .link(project)
             .map_err(|error: LinkError| self.link_error(&file_paths, &sources, error))?;
         self.check_structs(&file_paths, &sources, &project)?;
         Ok(((file_paths, project, warnings), sources))
+    }
+
+    /// Links each dependency of the `source`, and adds it to the `project`.
+    ///
+    /// # Note
+    /// - An error of a dependency is in its own schema files.
+    /// - The warnings of a dependency are left to its own compile.
+    fn add_dependencies(
+        &self,
+        project: &mut Project,
+        mut source: ProjectSource,
+    ) -> Result<(), CompileError> {
+        for dependency in source.take_dependencies() {
+            let (mount, dependency): (ModName, ProjectSource) = dependency.into_parts();
+            let (_, dependency, _): Linked = self.link_project(dependency)?;
+            project
+                .add_dependency(mount, dependency)
+                .map_err(|error: TreeError| CompileError::Tree {
+                    path: source
+                        .config_path()
+                        .map(Path::to_path_buf)
+                        .unwrap_or_default(),
+                    error,
+                })?;
+        }
+        Ok(())
     }
 
     /// Gets the link `warnings` of each schema file with warnings, with its path and its source.
@@ -223,20 +283,37 @@ impl Compiler {
             .collect()
     }
 
-    /// Gets the path of the schema file of each mod path of the `schema_sources`.
-    fn file_paths(&self, schema_sources: &[SchemaSource]) -> BTreeMap<ModPath, PathBuf> {
-        schema_sources
+    /// Gets the path of the schema file of each mod path of the `source`.
+    ///
+    /// # Note
+    /// - The mod path a dependency is mounted on has the path of the config file.
+    fn file_paths(&self, source: &ProjectSource) -> BTreeMap<ModPath, PathBuf> {
+        let config_path: &Path = source.config_path().unwrap_or(Path::new(""));
+        let mounts = source
+            .dependencies()
+            .iter()
+            .map(|dependency: &DependencySource| {
+                (
+                    ModPath::from(dependency.mount().to_ref()),
+                    config_path.to_path_buf(),
+                )
+            });
+        let schema_files = source
+            .schema_sources()
             .iter()
             .map(|schema_source: &SchemaSource| {
                 (
                     schema_source.mod_path().clone(),
                     schema_source.file_path().to_path_buf(),
                 )
-            })
-            .collect()
+            });
+        mounts.chain(schema_files).collect()
     }
 
     /// Gets the path of the schema file with the `mod_path`, from the `file_paths`.
+    ///
+    /// # Note
+    /// - It is the path of the config file for the mod path a dependency is mounted on.
     pub(crate) fn file_path(
         &self,
         file_paths: &BTreeMap<ModPath, PathBuf>,

@@ -299,11 +299,10 @@ impl QuickFixer<'_> {
 
     /// Gets the qualified name of each type with the `type_name` that another schema file declares.
     ///
-    /// The other schema files are those of the project other than the `file`.
+    /// The other schema files are those of the project & its dependencies other than the `file`.
     fn declared(&self, file: &IndexedFile, type_name: &str) -> Vec<String> {
         self.index
-            .files()
-            .iter()
+            .all_files()
             .filter(|other: &&IndexedFile| other.path() != file.path())
             .filter(|other: &&IndexedFile| {
                 other.tree().type_decs.iter().any(|type_dec: &TypeDecTree| {

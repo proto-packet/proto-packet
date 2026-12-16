@@ -43,7 +43,7 @@ fn rename_point(client: &mut LspClient) {
 
 #[test]
 fn registration() {
-    // a client that registers watchers as it runs is asked to watch the schema files
+    // a client that registers watchers as it runs is asked to watch the schema & config files
     let mut client: LspClient = LspClient::start_with(copy("registration"), watching());
     let params: Value = client.server_request("client/registerCapability");
     let params: RegistrationParams = serde_json::from_value(params).expect("registrations");
@@ -53,11 +53,14 @@ fn registration() {
     let options: Value = registration.register_options.expect("options");
     let options: DidChangeWatchedFilesRegistrationOptions =
         serde_json::from_value(options).expect("watchers");
-    let expected: FileSystemWatcher = FileSystemWatcher {
-        glob_pattern: GlobPattern::String("**/*.pps".to_string()),
-        kind: None,
-    };
-    assert_eq!(options.watchers, vec![expected]);
+    let expected: Vec<FileSystemWatcher> = ["**/*.pps", "**/packet.yml", "**/packet.yaml"]
+        .into_iter()
+        .map(|pattern: &str| FileSystemWatcher {
+            glob_pattern: GlobPattern::String(pattern.to_string()),
+            kind: None,
+        })
+        .collect();
+    assert_eq!(options.watchers, expected);
 
     // a change on disk checks the open files again
     client.open("shapes.pps");

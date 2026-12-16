@@ -5,7 +5,7 @@ use std::fmt::{Display, Formatter};
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub enum LinkError {
-    /// An import names a type the project doesn't declare.
+    /// An import names a type that neither the project nor a dependency declares.
     UnresolvedImport {
         /// The mod path of the schema file with the import.
         mod_path: ModPath,
@@ -23,7 +23,7 @@ pub enum LinkError {
         qualified_name: QualifiedName,
     },
 
-    /// A field or a case names a type the project doesn't declare.
+    /// A field or a case names a type that neither the project nor a dependency declares.
     UnresolvedType {
         /// The mod path of the schema file with the field or the case.
         mod_path: ModPath,

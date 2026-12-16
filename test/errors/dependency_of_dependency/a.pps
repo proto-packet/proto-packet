@@ -1,0 +1,6 @@
+// error: L_UNRESOLVED_IMPORT
+import cards.money.money.Amount;
+
+struct A {
+    amount: Amount;
+}

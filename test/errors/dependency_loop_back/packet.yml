@@ -1,0 +1,4 @@
+dependencies:
+  - mod: there
+    from:
+      path: ../dependency_loop

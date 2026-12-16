@@ -1,4 +1,4 @@
-use crate::{CompileError, Compiler, FileChanges, Linked, SchemaSource};
+use crate::{CompileError, Compiler, FileChanges, Linked};
 use proto_packet_breaking::{BreakingChange, BreakingChecker};
 use proto_packet_tree::{ModPath, ModPathRef};
 use std::collections::BTreeMap;
@@ -13,6 +13,7 @@ impl Compiler {
     /// # Note
     /// - A removed type is reported in the old schema file, & any other change in the new one.
     /// - The warnings of the projects aren't reported, since neither is compiled.
+    /// - The changes of the dependencies aren't reported, since they are projects of their own.
     pub fn breaking_changes(
         &self,
         old: &Path,
@@ -32,9 +33,7 @@ impl Compiler {
         &self,
         source: &Path,
     ) -> Result<(Linked, BTreeMap<PathBuf, String>), CompileError> {
-        let schema_sources: Vec<SchemaSource> =
-            self.project_reader().read_schema_sources(source)?;
-        self.link_sources_with_text(schema_sources)
+        self.link_with_text(self.project_reader().read_project(source)?)
     }
 
     /// Gets the `changes` of each schema file with changes, with its path and its source.

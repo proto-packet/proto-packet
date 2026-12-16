@@ -2,7 +2,7 @@ use crate::{CliError, Command};
 use clerr::Report;
 use clerr::colored;
 use clerr::colored::Colorize;
-use proto_packet_compile::{CompileError, Compiler, FileWarnings, SchemaSource};
+use proto_packet_compile::{CompileError, Compiler, FileWarnings, ProjectSource, SchemaSource};
 use proto_packet_gen::{GeneratedFile, GeneratedFileQueue, Generator};
 use std::io::{Error, IsTerminal};
 use std::path::{Path, PathBuf};
@@ -64,15 +64,15 @@ impl Command {
     ) -> Result<(Vec<GeneratedFile>, Vec<FileWarnings>), Vec<Report>> {
         let path: PathBuf = self.path_in_root(root, file)?;
         let compiler: Compiler = self.compiler()?;
-        let schema_sources: Vec<SchemaSource> = compiler
+        let project: ProjectSource = compiler
             .project_reader()
-            .read_schema_sources(root)
+            .read_project(root)
             .map_err(|error: CompileError| error.reports())?;
         let type_paths: Vec<PathBuf> = self
-            .type_paths(&schema_sources, path.as_path())
+            .type_paths(project.schema_sources(), path.as_path())
             .ok_or_else(|| self.not_in_project(root, file))?;
         let (queue, warnings): (GeneratedFileQueue, Vec<FileWarnings>) = compiler
-            .generate_sources(schema_sources)
+            .generate_project(project)
             .map_err(|error: CompileError| error.reports())?;
         let mut files: Vec<GeneratedFile> = self.sorted_files(&queue);
         files.retain(|generated: &GeneratedFile| {
@@ -150,6 +150,7 @@ impl Command {
     /// # Note
     /// - The folder of the schema file is the root, so its mod path is its file name.
     /// - An import of another schema file doesn't link.
+    /// - The config file of the folder isn't read, so there are no dependencies.
     fn generate_alone(
         &self,
         file: &Path,
@@ -161,7 +162,7 @@ impl Command {
             .read_schema_source(root, file.to_path_buf())
             .map_err(|error: CompileError| error.reports())?;
         let (queue, warnings): (GeneratedFileQueue, Vec<FileWarnings>) = compiler
-            .generate_sources(vec![schema_source])
+            .generate_project(ProjectSource::from(vec![schema_source]))
             .map_err(|error: CompileError| error.reports())?;
         Ok((self.sorted_files(&queue), warnings))
     }

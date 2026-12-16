@@ -4,6 +4,12 @@
 //! - They aren't part of the API, & they can change in any version.
 //! - The traits & the refs of the values are here too, so generated code needs one import.
 
+/// The `core` crate, which the macros name from here.
+///
+/// # Note
+/// - The crate that uses a macro can have another crate with the name `core`.
+pub use ::core;
+
 pub use crate::io::{ArrayRef, BitsetRef, Element, ListRef, MapRef, SetRef, Source};
 
 pub use io::*;

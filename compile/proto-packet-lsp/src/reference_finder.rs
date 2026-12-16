@@ -60,6 +60,7 @@ impl<'a> ReferenceFinder<'a> {
     ///
     /// # Note
     /// - The declaration is first, & a type without one in the project has only its names.
+    /// - A type of a dependency has its declaration there, & its names in the project.
     pub(crate) fn find(&self, qualified: &str) -> Vec<Reference<'a>> {
         let mut references: Vec<Reference<'a>> = Vec::default();
         if let Some((file, type_dec)) = self.index.declaration(qualified) {

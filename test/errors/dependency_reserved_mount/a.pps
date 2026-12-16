@@ -1,0 +1,2 @@
+// error: G_RESERVED_MOUNT
+struct A {}

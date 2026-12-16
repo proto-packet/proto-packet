@@ -1,0 +1,7 @@
+dependencies:
+  - mod: core
+    from:
+      path: ../../core/schema
+  - mod: cards
+    from:
+      path: ../../cards/schema

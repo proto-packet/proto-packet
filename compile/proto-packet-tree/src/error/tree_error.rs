@@ -1,4 +1,4 @@
-use crate::{CallName, CaseName, ConfigName, FieldName, ModPath, TagRange, TypeName};
+use crate::{CallName, CaseName, ConfigName, FieldName, ModName, ModPath, TagRange, TypeName};
 use std::fmt::{Display, Formatter};
 use std::num::NonZeroU16;
 
@@ -69,6 +69,21 @@ pub enum TreeError {
     /// There was a duplicate mod path.
     DuplicateModPath {
         /// The mod path.
+        mod_path: ModPath,
+    },
+
+    /// Two dependencies were mounted on the same mod.
+    DuplicateMount {
+        /// The mod.
+        mount: ModName,
+    },
+
+    /// A dependency was mounted on a mod of the project.
+    MountConflict {
+        /// The mod.
+        mount: ModName,
+
+        /// The mod path of a schema file in the mod.
         mod_path: ModPath,
     },
 
@@ -151,6 +166,13 @@ impl Display for TreeError {
             Self::DuplicateModPath { mod_path } => {
                 write!(f, "duplicate mod path `{mod_path}`")
             }
+            Self::DuplicateMount { mount } => {
+                write!(f, "two dependencies have the mod `{mount}`")
+            }
+            Self::MountConflict { mount, mod_path } => write!(
+                f,
+                "the mod `{mount}` is a dependency, but the project has the schema file `{mod_path}`"
+            ),
             Self::DuplicateReserved { item } => write!(f, "`{item}` is already reserved"),
             Self::InvalidTagRange { start, end } => {
                 write!(f, "the tag range `{start} to {end}` ends before it starts")

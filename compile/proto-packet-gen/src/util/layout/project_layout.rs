@@ -8,11 +8,13 @@ use std::collections::{BTreeMap, BTreeSet};
 /// - A struct is laid out from the sizes of the structs it holds.
 /// - A message & a variant are always variable-size.
 /// - An enum is the `u16` of its tag number.
+/// - The types of the dependencies have their sizes too.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Debug)]
 pub struct ProjectLayout {
     sizes: BTreeMap<QualifiedName, Option<u64>>,
     enums: BTreeSet<QualifiedName>,
+    messages: BTreeSet<QualifiedName>,
     variants: BTreeSet<QualifiedName>,
 }
 
@@ -29,9 +31,10 @@ impl ProjectLayout {
         let mut layout: Self = Self {
             sizes: BTreeMap::default(),
             enums: BTreeSet::default(),
+            messages: BTreeSet::default(),
             variants: BTreeSet::default(),
         };
-        for (name, type_dec) in project.type_decs() {
+        for (name, type_dec) in project.all_type_decs() {
             layout.add_type_dec(name, type_dec);
         }
         layout.add_struct_sizes(project);
@@ -45,8 +48,12 @@ impl ProjectLayout {
     /// - A service holds no values, so it has no size.
     fn add_type_dec(&mut self, name: QualifiedName, type_dec: &TypeDec) {
         match type_dec {
-            TypeDec::Struct(_) | TypeDec::Message(_) => {
+            TypeDec::Struct(_) => {
                 self.sizes.insert(name, None);
+            }
+            TypeDec::Message(_) => {
+                self.sizes.insert(name.clone(), None);
+                self.messages.insert(name);
             }
             TypeDec::Variant(_) => {
                 self.sizes.insert(name.clone(), None);
@@ -126,6 +133,20 @@ impl ProjectLayout {
     #[must_use]
     pub fn is_never_zero(&self, type_tag: &TypeTag) -> bool {
         self.is_enum(type_tag) || self.is_variant(type_tag)
+    }
+
+    /// Checks if the values of the `type_tag` are ordered by their encoded bytes.
+    ///
+    /// # Note
+    /// - Only the values of a message and a variant are.
+    #[must_use]
+    pub(crate) fn is_ordered_by_bytes(&self, type_tag: &TypeTag) -> bool {
+        self.is_message(type_tag) || self.is_variant(type_tag)
+    }
+
+    /// Checks if the `type_tag` is a message of the project.
+    fn is_message(&self, type_tag: &TypeTag) -> bool {
+        matches!(type_tag, TypeTag::Named(name) if self.messages.contains(name.value()))
     }
 
     /// Checks if the `type_tag` is a variant of the project.

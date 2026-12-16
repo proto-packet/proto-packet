@@ -12,8 +12,8 @@ macro_rules! impl_enum_element {
             type Native = Self;
 
             #[inline]
-            fn source_len(&self) -> ::core::result::Result<usize, $crate::Error> {
-                ::core::result::Result::Ok(2)
+            fn source_len(&self) -> $crate::support::core::result::Result<usize, $crate::Error> {
+                $crate::support::core::result::Result::Ok(2)
             }
 
             #[inline]
@@ -28,14 +28,18 @@ macro_rules! impl_enum_element {
 
             type View<'a> = Self;
 
-            const SIZE: ::core::option::Option<usize> = ::core::option::Option::Some(2);
+            const SIZE: $crate::support::core::option::Option<usize> =
+                $crate::support::core::option::Option::Some(2);
 
-            const LEVELS: ::core::option::Option<usize> = ::core::option::Option::Some(0);
+            const LEVELS: $crate::support::core::option::Option<usize> =
+                $crate::support::core::option::Option::Some(0);
 
             const IS_NEVER_ZERO: bool = true;
 
             #[inline]
-            fn validate_element(bytes: &[u8]) -> ::core::result::Result<(), $crate::Error> {
+            fn validate_element(
+                bytes: &[u8],
+            ) -> $crate::support::core::result::Result<(), $crate::Error> {
                 $crate::support::check_exact_len(bytes, 2)?;
                 $crate::support::check_enum(bytes, 0)
             }
@@ -73,16 +77,16 @@ macro_rules! impl_enum_element {
             fn cmp_element(
                 &self,
                 element: <Self as $crate::io::Element>::Ref<'_>,
-            ) -> ::core::cmp::Ordering {
-                ::core::cmp::Ord::cmp(self, &element)
+            ) -> $crate::support::core::cmp::Ordering {
+                $crate::support::core::cmp::Ord::cmp(self, &element)
             }
 
             #[inline]
             fn cmp_refs(
                 a: <Self as $crate::io::Element>::Ref<'_>,
                 b: <Self as $crate::io::Element>::Ref<'_>,
-            ) -> ::core::cmp::Ordering {
-                ::core::cmp::Ord::cmp(&a, &b)
+            ) -> $crate::support::core::cmp::Ordering {
+                $crate::support::core::cmp::Ord::cmp(&a, &b)
             }
         }
     };

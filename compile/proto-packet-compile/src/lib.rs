@@ -3,11 +3,13 @@
 pub use compiler::*;
 pub use error::*;
 pub use finding::*;
+pub use project_config::*;
 pub use project_reader::*;
 pub use target_writer::*;
 
 mod compiler;
 mod error;
 mod finding;
+mod project_config;
 mod project_reader;
 mod target_writer;

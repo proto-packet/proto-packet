@@ -14,8 +14,9 @@ impl RustGenerator {
         let layout: ProjectLayout = ProjectLayout::new(project);
         let order: StructOrder<'_> = StructOrder::new(project);
         let copy_types: BTreeSet<QualifiedName> = self.copy_types(&order, &layout);
+        let dependency_types: BTreeSet<QualifiedName> = self.dependency_types(project);
         let plain_structs: BTreeMap<QualifiedName, PlainStruct> =
-            self.plain_structs(&order, &layout);
+            self.plain_structs(&order, &layout, &dependency_types);
         let borrowed_builders: BTreeSet<QualifiedName> =
             self.borrowed_builders(project, &copy_types);
         ProjectContext::new(
@@ -27,6 +28,7 @@ impl RustGenerator {
             plain_structs,
             borrowed_builders,
         )
+        .with_dependency_types(dependency_types)
     }
 
     /// Gets the name of each type of the `project` whose native type is `Copy`.
@@ -56,12 +58,25 @@ impl RustGenerator {
 }
 
 impl RustGenerator {
+    //! Dependency Types
+
+    /// Gets the name of each type of the dependencies of the `project`.
+    fn dependency_types(&self, project: &LinkedProject) -> BTreeSet<QualifiedName> {
+        project
+            .all_type_decs()
+            .map(|(name, _): (QualifiedName, &TypeDec)| name)
+            .filter(|name: &QualifiedName| project.type_mount(name.to_ref()).is_some())
+            .collect()
+    }
+}
+
+impl RustGenerator {
     //! Renamed Types
 
     /// Gets the name in Rust of each type of the `project` with a `rust.name` config.
     fn type_names(&self, project: &LinkedProject) -> BTreeMap<QualifiedName, String> {
         let mut type_names: BTreeMap<QualifiedName, String> = BTreeMap::default();
-        for (name, type_dec) in project.type_decs() {
+        for (name, type_dec) in project.all_type_decs() {
             let rust_name: &str = Self::LANGUAGE.type_name(type_dec);
             if rust_name != type_dec.type_name().value() {
                 type_names.insert(name, rust_name.to_string());
@@ -132,7 +147,7 @@ impl RustGenerator {
     /// - A case of a variant has an uppercase name, so it is never named `from`.
     fn types_with_from_field(&self, project: &LinkedProject) -> BTreeSet<QualifiedName> {
         project
-            .type_decs()
+            .all_type_decs()
             .filter(|(_, type_dec): &(QualifiedName, &TypeDec)| self.is_from_type_dec(type_dec))
             .map(|(name, _): (QualifiedName, &TypeDec)| name)
             .collect()

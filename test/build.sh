@@ -272,6 +272,62 @@ if output="$("$PACKET" breaking --against=--full-tree "$repo/schema" 2>&1)" ||
 fi
 rm -rf "$repo"
 
+# Breaking Changes Against a Git Ref: a dependency in the repository is read at the ref too, so the
+# old project links with a type that the dependency has no more
+repo="$(mktemp -d)"
+git -C "$repo" init --quiet
+mkdir "$repo/core" "$repo/app"
+echo "struct Old {}" >"$repo/core/b.pps"
+printf 'dependencies:\n  - mod: core\n    from:\n      path: ../core\n' >"$repo/app/packet.yml"
+printf 'import core.b.Old;\n\nstruct A {\n    b: Old;\n}\n' >"$repo/app/a.pps"
+git -C "$repo" add --all
+git -C "$repo" -c user.name=test -c user.email=test@example.com commit --quiet --message old
+"$PACKET" breaking --against HEAD "$repo/app"
+echo "struct New {}" >"$repo/core/b.pps"
+printf 'import core.b.New;\n\nstruct A {\n    b: New;\n}\n' >"$repo/app/a.pps"
+if output="$("$PACKET" breaking --against HEAD "$repo/app" 2>&1)" ||
+    [[ "$output" != *"error[B_STRUCT_CHANGED]"* ]]; then
+    echo "expected B_STRUCT_CHANGED against HEAD: $repo" >&2
+    echo "$output" >&2
+    exit 1
+fi
+rm -rf "$repo"
+
+# Dependencies: each project is compiled on its own, and the tests use the crates of all of them
+LINKED_DIR="$TEST_DIR/test-dependencies"
+for project in core cards game; do
+    "$PACKET" check --deny-warnings "$LINKED_DIR/$project/schema"
+    "$PACKET" fmt --check "$LINKED_DIR/$project/schema"
+    "$PACKET" compile --serde "$LINKED_DIR/$project/schema" "$LINKED_DIR/$project/src"
+done
+cargo fmt --manifest-path "$LINKED_DIR/Cargo.toml" --all
+cargo clippy --manifest-path "$LINKED_DIR/Cargo.toml" --workspace --all-targets -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$LINKED_DIR/Cargo.toml" --workspace --no-deps
+cargo test --manifest-path "$LINKED_DIR/Cargo.toml" --workspace
+
+# Dependencies: a crate doesn't compile with a dependency from another version of its schema
+work="$(mktemp -d)"
+cp -R "$LINKED_DIR/Cargo.toml" "$LINKED_DIR/Cargo.lock" "$LINKED_DIR/core" "$LINKED_DIR/cards" \
+    "$LINKED_DIR/game" "$work"
+sed -i.bak "s|path = \"../../dep|path = \"$ROOT_DIR/dep|" "$work/Cargo.toml"
+sed -i.bak "s|    units: u32;|    units: u64;|" "$work/core/schema/money.pps"
+"$PACKET" compile --serde "$work/core/schema" "$work/core/src"
+if output="$(CARGO_TARGET_DIR="$LINKED_DIR/target" cargo check --offline \
+    --manifest-path "$work/Cargo.toml" -p proto-packet-test-cards 2>&1)" ||
+    [[ "$output" != *'`money.money.Amount` is from another version of its schema'* ]]; then
+    echo "expected the crate to need the same version of its dependency: $work" >&2
+    echo "$output" >&2
+    exit 1
+fi
+rm -r "$work"
+
+# Dependencies: only the code of some languages can use the code of another project
+for language in c cpp csharp java javascript kotlin python typescript; do
+    check_file_error G_UNSUPPORTED_DEPENDENCY check --lang "$language" "$LINKED_DIR/game/schema"
+done
+check_file_error G_UNSUPPORTED_DEPENDENCY check --lang go --package example.com/p \
+    "$LINKED_DIR/game/schema"
+
 # Rust: Format, Lint, Document & Test, which records the test vectors
 cargo fmt --manifest-path "$RUST_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$RUST_DIR/Cargo.toml" --all-targets -- -D warnings

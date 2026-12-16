@@ -7,7 +7,7 @@ use code_gen::rust::{
     Function, Signature, Var, WithAttributes, WithResult, WithUnsafeFlag, WithVarParams,
 };
 use proto_packet_tree::{GeneralType, QualifiedName, Struct, StructField, TypeTag, WithTypeTag};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 impl RustGenerator {
     //! Plain Structs
@@ -18,14 +18,19 @@ impl RustGenerator {
     /// - Each struct is checked once, after the structs it holds.
     /// - A struct in a loop holds a struct that isn't checked yet, so it isn't plain.
     /// - A loop has a boxed field, & a boxed field isn't plain.
+    /// - A struct of the `dependency_types` isn't plain, since its crate can be of another version.
+    /// - The bytes of a struct that holds it are then never copied without its own checks.
     pub(crate) fn plain_structs(
         &self,
         order: &StructOrder<'_>,
         layout: &ProjectLayout,
+        dependency_types: &BTreeSet<QualifiedName>,
     ) -> BTreeMap<QualifiedName, PlainStruct> {
         let mut plain_structs: BTreeMap<QualifiedName, PlainStruct> = BTreeMap::default();
         for (name, structure) in order.structs() {
-            if let Some(plain) = self.plain_struct(layout, &plain_structs, structure) {
+            if !dependency_types.contains(name)
+                && let Some(plain) = self.plain_struct(layout, &plain_structs, structure)
+            {
                 plain_structs.insert(name.clone(), plain);
             }
         }

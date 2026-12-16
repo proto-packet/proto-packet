@@ -1,0 +1,19 @@
+// A point, whose bytes can be copied.
+struct Point {
+
+    // The x coordinate.
+    x: u32;
+
+    // The y coordinate.
+    y: u32;
+}
+
+// A tree of points.
+struct Tree {
+
+    // The point.
+    point: Point;
+
+    // The branches.
+    branches: []Tree;
+}

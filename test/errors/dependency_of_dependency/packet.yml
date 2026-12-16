@@ -1,0 +1,4 @@
+dependencies:
+  - mod: cards
+    from:
+      path: ../../test-dependencies/cards/schema

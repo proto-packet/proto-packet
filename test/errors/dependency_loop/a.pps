@@ -1,0 +1,2 @@
+// error: C_DEPENDENCY_LOOP
+struct A {}

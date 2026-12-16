@@ -1,0 +1,85 @@
+import cards.deck.Card;
+import cards.deck.Deck;
+import core.money.Amount;
+import core.money.Bill;
+import core.money.Currency;
+import core.money.Payment;
+import core.shapes.Point;
+import core.shapes.Tree;
+
+// A struct with the types of the dependencies.
+struct Seat {
+
+    // A plain struct.
+    place: Point;
+
+    // Plain structs.
+    path: []Point;
+
+    // An optional struct.
+    tip: option<Amount>;
+
+    // An enum.
+    currency: Currency;
+
+    // Structs of a dependency with a struct of its own dependency.
+    hand: []Card;
+}
+
+// A message with the types of the dependencies.
+message Table {
+
+    // The seats.
+    seats: []Seat = 1;
+
+    // A message.
+    deck: Deck = 2;
+
+    // Messages.
+    bills: []Bill = 3;
+
+    // Variants by enum.
+    payments: map<Currency, Payment> = 4;
+
+    // A set of messages.
+    paid: set<Bill> = 5;
+
+    // A recursive struct.
+    tree: Tree = 6;
+
+    // A boxed struct.
+    boxed: box Card = 7;
+}
+
+// A variant with the types of the dependencies.
+variant Move {
+
+    // A card is played.
+    Play: Card = 1;
+
+    // A payment is made.
+    Pay: Payment = 2;
+
+    // The table is left.
+    Leave = 3;
+}
+
+// An enum of the project, whose code has no types of the dependencies.
+enum Phase {
+
+    // The deal.
+    Deal = 1;
+
+    // The end.
+    End = 2;
+}
+
+// A service with the types of the dependencies.
+service Dealer {
+
+    // Deals a card.
+    deal: Deck returns Card;
+
+    // Pays a bill.
+    pay: Bill returns Payment;
+}

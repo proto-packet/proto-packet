@@ -1,0 +1,10 @@
+// error: B_STRUCT_CHANGED
+
+import core.b.Size;
+
+// A struct that uses a struct of a dependency.
+struct Line {
+
+    // The start.
+    start: Size;
+}

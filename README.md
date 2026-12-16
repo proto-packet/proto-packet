@@ -20,6 +20,32 @@ packet compile --lang java --package com.example.model schema model/src/main/jav
 - Only the Rust runtime is published yet, as the `proto-packet` crate, whose version must be the
   compiler's.
 
+## Dependencies
+
+A project can use the types of another project. The `packet.yml` file in its root folder lists each
+dependency, with the mod it is mounted on and where it is.
+
+```yaml
+dependencies:
+  - mod: cards
+    from:
+      path: ../other-project
+```
+
+A schema file then imports its types from that mod. (ex: `import cards.deck.Card;`)
+
+- Each project is compiled on its own, so its code links to the code of its dependencies.
+- In Rust, the crate of a dependency has the name of its mod. (ex: `::cards::deck::Card`)
+- You add the crate to your `Cargo.toml`, and can rename it there.
+- The code doesn't compile with a crate whose types are stored in another way.
+- A project only imports from the dependencies it lists, not from theirs.
+- Only Rust code can use dependencies yet.
+
+```toml
+[dependencies]
+cards = { package = "other-project", version = "1.2.0" }
+```
+
 ## Folders
 
 - `compile/`: the compiler, with the `packet` command in `proto-packet-cli`.

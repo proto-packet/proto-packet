@@ -1,12 +1,13 @@
 use crate::IndexedFile;
-use proto_packet_compile::ProjectReader;
+use proto_packet_compile::{ProjectConfig, ProjectReader};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 /// A finder of the root folder of the project of a schema file.
 ///
 /// # Note
-/// - The root is the folder above the schema file where the most of the files it names are.
+/// - The root is the nearest folder above the schema file with a config file. (ex: `packet.yml`)
+/// - Without one, it is the folder where the most of the files the schema file names are.
 /// - The nearest of them is the root on a tie.
 /// - A file is named by its path from the root. (ex: `a/b.pps` for `import a.b.Node;`)
 /// - A schema file that names no other schema file has no root.
@@ -23,6 +24,9 @@ impl RootFinder {
     /// - The file names a schema file by an import, or by a type with a mod path.
     /// - A file being written names what it can be parsed to name.
     pub(crate) fn root(&self, path: &Path, source: &str) -> Option<PathBuf> {
+        if let Some(root) = self.config_root(path) {
+            return Some(root);
+        }
         let file: IndexedFile =
             IndexedFile::new(Path::new(""), path.to_path_buf(), source.to_string());
         let named: BTreeSet<PathBuf> = file
@@ -31,6 +35,14 @@ impl RootFinder {
             .map(|mod_path: &String| self.mod_file_path(mod_path))
             .collect();
         self.root_of_files(path, &named)
+    }
+
+    /// Finds the nearest folder above the schema file at the `path` with a config file.
+    fn config_root(&self, path: &Path) -> Option<PathBuf> {
+        path.parent()?
+            .ancestors()
+            .find(|folder: &&Path| !ProjectConfig::file_paths(folder).is_empty())
+            .map(Path::to_path_buf)
     }
 
     /// Finds the root folder of the schema file at the `path`.

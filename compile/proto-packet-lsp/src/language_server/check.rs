@@ -90,7 +90,7 @@ impl LanguageServer {
     /// Checks the `projects`, & adds their errors to the `diagnostics`. Gets their warnings.
     fn check_projects(&self, projects: &Projects, diagnostics: &mut Diagnostics) -> Warnings {
         let sources: HashMap<PathBuf, &str> = self.sources();
-        let checker: ProjectChecker<'_> = ProjectChecker::new(&sources);
+        let checker: ProjectChecker = ProjectChecker::new(&sources);
         let mut warnings: Warnings = Warnings::default();
         for (root, members) in &projects.roots {
             match checker.check_root(root.as_path()) {

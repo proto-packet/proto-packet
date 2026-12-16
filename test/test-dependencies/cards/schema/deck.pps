@@ -1,0 +1,22 @@
+import money.money.Amount;
+import money.money.Currency;
+
+// A card with a price.
+struct Card {
+
+    // The rank.
+    rank: u8;
+
+    // The price.
+    price: Amount;
+}
+
+// A deck of cards.
+message Deck {
+
+    // The cards.
+    cards: []Card = 1;
+
+    // The price of each currency.
+    prices: map<Currency, Amount> = 2;
+}
