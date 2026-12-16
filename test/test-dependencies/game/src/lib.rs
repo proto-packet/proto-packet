@@ -34,6 +34,10 @@ const _: () = assert!(
     "`core.shapes.Point` is from another version of its schema"
 );
 const _: () = assert!(
+    proto_packet::support::is_stored_as::<::core::shapes::Stride>(Some(1), Some(1), false, false),
+    "`core.shapes.Step` is from another version of its schema"
+);
+const _: () = assert!(
     proto_packet::support::is_stored_as::<::core::shapes::Tree>(None, None, false, false),
     "`core.shapes.Tree` is from another version of its schema"
 );

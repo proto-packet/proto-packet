@@ -12,6 +12,8 @@ mod struct_bit;
 mod struct_layout;
 mod type_layout;
 
+pub(crate) use struct_dependencies::*;
 pub(crate) use struct_order::*;
 
+mod struct_dependencies;
 mod struct_order;

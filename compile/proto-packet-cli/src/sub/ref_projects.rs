@@ -97,7 +97,7 @@ impl RefProjects<'_> {
             let written: PathBuf = self.write(current.as_path())?.unwrap_or(current);
             dependencies.push(dependency.clone().with_from(DependencyFrom::Path(written)));
         }
-        self.write_config(path.as_path(), &ProjectConfig::new(dependencies))
+        self.write_config(path.as_path(), &config.with_dependencies(dependencies))
             .map_err(|error: CliError| vec![error.report()])
     }
 

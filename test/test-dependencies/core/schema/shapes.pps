@@ -17,3 +17,12 @@ struct Tree {
     // The branches.
     branches: []Tree;
 }
+
+// A step, which has another name in the generated code.
+struct Step {
+    config java.name = "Stride";
+    config rust.name = "Stride";
+
+    // The distance.
+    distance: u8;
+}

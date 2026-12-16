@@ -1,4 +1,9 @@
-use proto_packet_tree::{ModNameRef, ModPathRef, Service, TypeDec};
+use crate::{GenError, Generator};
+use proto_packet_tree::{
+    DependencyFile, LinkedProject, ModNameRef, ModPath, ModPathRef, QualifiedName, SchemaFile,
+    Service, TypeDec, WithTypeName,
+};
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// A form of a struct, a message or a variant, which is a type of its own.
@@ -59,7 +64,7 @@ impl Form {
 }
 
 /// A generator of a JVM language, which names packages & types the same way as the others.
-pub(crate) trait JvmGenerator {
+pub(crate) trait JvmGenerator: Generator {
     /// The first names of the packages the generated code names in full. (ex: `java`)
     const PACKAGE_ROOTS: &'static [&'static str];
 
@@ -143,13 +148,20 @@ pub(crate) trait JvmGenerator {
     /// - The package is the mod path, under the root package if there is one.
     /// - A mod name that is a keyword gets a trailing `_`.
     fn package_name(&self, mod_path: ModPathRef<'_>) -> String {
-        let mut names: Vec<String> = Vec::default();
-        if let Some(package) = self.root_package() {
-            names.push(package.to_string());
-        }
-        for mod_name in mod_path.mod_names() {
-            names.push(self.escape_keyword(mod_name.value()));
-        }
+        self.package_of_mods(self.root_package(), mod_path.mod_names())
+    }
+
+    /// Gets the package of the `mod_names`, under the `root` package if there is one.
+    fn package_of_mods<'a, I>(&self, root: Option<&str>, mod_names: I) -> String
+    where
+        I: Iterator<Item = ModNameRef<'a>>,
+    {
+        let mod_names = mod_names.map(|name: ModNameRef<'_>| self.escape_keyword(name.value()));
+        let names: Vec<String> = root
+            .map(str::to_string)
+            .into_iter()
+            .chain(mod_names)
+            .collect();
         names.join(".")
     }
 
@@ -158,19 +170,87 @@ pub(crate) trait JvmGenerator {
         self.package_name(mod_path).split('.').collect()
     }
 
-    /// Gets the first name of the package of the schema file with the `mod_path`.
+    /// Gets the package of the schema file of a dependency with the `mod_path` in the `project`.
     ///
     /// # Note
-    /// - A local or a member with this name would hide the package from a full type name.
-    fn package_root(&self, mod_path: ModPathRef<'_>) -> String {
-        match self.root_package() {
-            Some(package) => package.split('.').next().unwrap_or(package).to_string(),
-            None => {
-                let first: Option<ModNameRef<'_>> = mod_path.mod_names().next();
-                first.map_or_else(String::default, |first: ModNameRef<'_>| {
-                    self.escape_keyword(first.value())
-                })
+    /// - The first mod is the one the dependency is mounted on, which isn't in its own code.
+    ///
+    /// # Errors
+    /// Returns an error if the config file of the dependency has no package in the language.
+    fn dependency_package(
+        &self,
+        project: &LinkedProject,
+        mod_path: &ModPath,
+    ) -> Result<String, GenError> {
+        let mut mod_names = mod_path.mod_names();
+        let mount: ModNameRef<'_> = mod_names
+            .next()
+            .expect("the schema file of a dependency is in the mod it is mounted on");
+        let root: &str = project
+            .mount_package(mount, self.language().config_mod())
+            .ok_or_else(|| GenError::MissingPackage {
+                language: self.language(),
+                mount: ModPath::from(mount),
+            })?;
+        Ok(self.package_of_mods(Some(root), mod_names))
+    }
+
+    /// Checks that no type of the `project` makes the full name of a type of a dependency.
+    ///
+    /// # Note
+    /// - The code of the project would use its own type for the one of the dependency.
+    fn check_dependency_types(&self, project: &LinkedProject) -> Result<(), GenError> {
+        let mut dependency_types: BTreeMap<String, QualifiedName> = BTreeMap::default();
+        for (mod_path, file) in self.direct_dependency_files(project) {
+            let package: String = self.dependency_package(project, mod_path)?;
+            for (name, type_dec) in self.full_names(package.as_str(), file) {
+                let type_name: QualifiedName =
+                    QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+                dependency_types.insert(name, type_name);
             }
         }
+        for (mod_path, file) in project.schema_files() {
+            let package: String = self.package_name(mod_path.to_ref());
+            for (name, type_dec) in self.full_names(package.as_str(), file) {
+                if let Some(dependency_type) = dependency_types.remove(name.as_str()) {
+                    return Err(GenError::DependencyTypeConflict {
+                        language: self.language(),
+                        mod_path: mod_path.clone(),
+                        type_name: type_dec.type_name().into(),
+                        dependency_type,
+                        name,
+                    });
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Gets the schema files of the dependencies whose types the `project` can name.
+    fn direct_dependency_files<'a>(
+        &self,
+        project: &'a LinkedProject,
+    ) -> impl Iterator<Item = (&'a ModPath, &'a SchemaFile)> {
+        project
+            .dependency_files()
+            .filter(|(_, file): &(&ModPath, &DependencyFile)| file.is_direct())
+            .map(|(mod_path, file): (&ModPath, &DependencyFile)| (mod_path, file.schema_file()))
+    }
+
+    /// Gets the full name of each type the types of the `schema_file` make in the `package`.
+    fn full_names<'a>(
+        &self,
+        package: &str,
+        schema_file: &'a SchemaFile,
+    ) -> Vec<(String, &'a TypeDec)> {
+        schema_file
+            .type_decs()
+            .iter()
+            .flat_map(|type_dec: &TypeDec| {
+                self.type_dec_names(type_dec)
+                    .into_iter()
+                    .map(move |name: String| (format!("{package}.{name}"), type_dec))
+            })
+            .collect()
     }
 }

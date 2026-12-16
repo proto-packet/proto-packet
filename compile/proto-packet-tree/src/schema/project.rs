@@ -2,7 +2,7 @@ use crate::{
     DependencyFile, LinkedProject, ModName, ModNameRef, ModPath, ModPathRef, QualifiedName,
     QualifiedNameRef, SchemaFile, TreeError, TypeDec, TypeNameRef, TypeTag, WithTypeName,
 };
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::convert::Infallible;
 
 /// A project.
@@ -14,7 +14,8 @@ use std::convert::Infallible;
 #[derive(Clone, Eq, PartialEq, Hash, Debug, Default)]
 pub struct Project {
     schema_files: BTreeMap<ModPath, SchemaFile>,
-    mounts: BTreeSet<ModName>,
+    packages: BTreeMap<String, String>,
+    mounts: BTreeMap<ModName, BTreeMap<String, String>>,
     dependency_files: BTreeMap<ModPath, DependencyFile>,
 }
 
@@ -56,7 +57,22 @@ impl Project {
     /// Gets the mount of the dependency whose schema files the `mod_path` is in.
     fn mount_of(&self, mod_path: ModPathRef<'_>) -> Option<&ModName> {
         let first: ModNameRef<'_> = mod_path.mod_names().next()?;
-        self.mounts.get(first.value())
+        self.mounts
+            .get_key_value(first.value())
+            .map(|(mount, _): (&ModName, &BTreeMap<String, String>)| mount)
+    }
+}
+
+impl Project {
+    //! Packages
+
+    /// Sets the package of the generated code in each language that has one.
+    ///
+    /// # Note
+    /// - A language has the name of its config mod. (ex: `java`)
+    /// - A project that depends on this one has them too. (see [Project::mount_package])
+    pub fn set_packages(&mut self, packages: BTreeMap<String, String>) {
+        self.packages = packages;
     }
 }
 
@@ -70,7 +86,18 @@ impl Project {
 
     /// Gets the mods the dependencies are mounted on.
     pub fn mounts(&self) -> impl Iterator<Item = &ModName> {
-        self.mounts.iter()
+        self.mounts.keys()
+    }
+
+    /// Gets the package of the code of the dependency on the `mount` in the `language`.
+    ///
+    /// # Note
+    /// - The `language` is the name of its config mod. (ex: `java`)
+    pub fn mount_package(&self, mount: ModNameRef<'_>, language: &str) -> Option<&str> {
+        self.mounts
+            .get(mount.value())?
+            .get(language)
+            .map(String::as_str)
     }
 
     /// Gets the schema files of the dependencies with their mod paths.
@@ -109,13 +136,13 @@ impl Project {
             let file_mount: ModPath = nested.to_mounted(mount.to_ref());
             self.add_dependency_file(mount.to_ref(), file_mount, mod_path, schema_file);
         }
-        self.mounts.insert(mount);
+        self.mounts.insert(mount, project.packages);
         Ok(())
     }
 
     /// Checks if a dependency can be mounted on the `mount`.
     fn can_add_dependency(&self, mount: &ModName) -> Result<(), TreeError> {
-        if self.mounts.contains(mount) {
+        if self.mounts.contains_key(mount) {
             return Err(TreeError::DuplicateMount {
                 mount: mount.clone(),
             });

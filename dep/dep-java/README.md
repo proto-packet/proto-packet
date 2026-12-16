@@ -22,6 +22,15 @@ of this library. It needs Java 21 & has no dependencies.
 | `io.github.protopacket.jetty`   | The Jetty handler of a service, in `proto-packet-jetty`.                  |
 | `io.github.protopacket.ktor`    | The Ktor routes of a service, in `proto-packet-ktor`.                     |
 
+## Dependencies
+
+The code of a project uses the code of the projects it depends on, whose jars you add to your build.
+
+- The types of a dependency are in the `java` package of its own `packet.yml` file.
+- The code of a struct has the sizes of the types it holds. Its classes fail to load with a
+  `LinkageError` when the jar of a dependency is from another version of its schema.
+- Only Java code can use dependencies yet.
+
 ## Values
 
 | Schema                          | Java                                                          |

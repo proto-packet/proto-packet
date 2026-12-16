@@ -1,3 +1,5 @@
+packages:
+  java: io.github.protopacket.test.cards
 dependencies:
   - mod: money
     from:

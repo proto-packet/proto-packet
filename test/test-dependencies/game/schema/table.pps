@@ -5,6 +5,7 @@ import core.money.Bill;
 import core.money.Currency;
 import core.money.Payment;
 import core.shapes.Point;
+import core.shapes.Step;
 import core.shapes.Tree;
 
 // A struct with the types of the dependencies.
@@ -24,6 +25,29 @@ struct Seat {
 
     // Structs of a dependency with a struct of its own dependency.
     hand: []Card;
+}
+
+// A struct of the project that holds a struct of a dependency.
+struct Stake {
+
+    // The amount.
+    amount: Amount;
+}
+
+// A struct whose layout depends on the types of the dependencies.
+struct Round {
+
+    // An optional struct, which holds a struct of a dependency.
+    stake: option<Stake>;
+
+    // An array of renamed structs.
+    steps: [2]Step;
+
+    // An optional enum.
+    currency: option<Currency>;
+
+    // An optional variant.
+    payment: option<Payment>;
 }
 
 // A message with the types of the dependencies.
