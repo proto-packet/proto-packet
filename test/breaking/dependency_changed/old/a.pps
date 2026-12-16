@@ -1,0 +1,8 @@
+import core.b.Point;
+
+// A struct that uses a struct of a dependency.
+struct Line {
+
+    // The start.
+    start: Point;
+}

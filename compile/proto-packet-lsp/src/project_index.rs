@@ -1,5 +1,5 @@
 use crate::{IndexedFile, RootFinder};
-use proto_packet_compile::ProjectReader;
+use proto_packet_compile::{DependencyConfig, ProjectConfig, ProjectReader, normalize_path};
 use proto_packet_parse::TypeDecTree;
 use std::collections::HashMap;
 use std::ffi::OsStr;
@@ -11,10 +11,12 @@ use std::path::{Path, PathBuf};
 /// # Note
 /// - An open schema file is read with its text in the editor, & any other with its file.
 /// - A schema file is parsed with what has no errors, so a file being written still has names.
+/// - The schema files of the dependencies are apart, since the project only names their types.
 #[derive(Clone, Debug)]
 pub(crate) struct ProjectIndex {
     root: PathBuf,
     files: Vec<IndexedFile>,
+    dependency_files: Vec<IndexedFile>,
 }
 
 impl ProjectIndex {
@@ -33,14 +35,13 @@ impl ProjectIndex {
             }
         }
         paths.sort();
-        let files: Vec<IndexedFile> = paths
-            .into_iter()
-            .filter_map(|file: PathBuf| {
-                let source: String = read_source(file.as_path(), sources)?;
-                Some(IndexedFile::new(root.as_path(), file, source))
-            })
-            .collect();
-        Self { root, files }
+        let files: Vec<IndexedFile> = index_files(root.as_path(), paths, sources);
+        let dependency_files: Vec<IndexedFile> = dependency_files(root.as_path(), sources);
+        Self {
+            root,
+            files,
+            dependency_files,
+        }
     }
 
     /// Creates a single-file [ProjectIndex] for a non-file buffer.
@@ -50,6 +51,7 @@ impl ProjectIndex {
         Self {
             root,
             files: vec![file],
+            dependency_files: Vec::default(),
         }
     }
 
@@ -104,6 +106,11 @@ impl ProjectIndex {
         self.files.as_slice()
     }
 
+    /// Gets the schema files of the project and the dependencies it lists.
+    pub(crate) fn all_files(&self) -> impl Iterator<Item = &IndexedFile> {
+        self.files.iter().chain(&self.dependency_files)
+    }
+
     /// Gets the schema file at the `path`.
     pub(crate) fn file(&self, path: &Path) -> Option<&IndexedFile> {
         self.files
@@ -111,15 +118,70 @@ impl ProjectIndex {
             .find(|file: &&IndexedFile| file.path() == path)
     }
 
+    /// Checks if a dependency declares the type with the `qualified` name.
+    pub(crate) fn is_in_dependency(&self, qualified: &str) -> bool {
+        qualified
+            .rsplit_once('.')
+            .is_some_and(|(mod_path, _): (&str, &str)| {
+                self.dependency_files
+                    .iter()
+                    .any(|file: &IndexedFile| file.mod_path() == mod_path)
+            })
+    }
+
     /// Gets the schema file & the declaration of the type with the `qualified` name.
+    ///
+    /// # Note
+    /// - The type can be one of a dependency.
     pub(crate) fn declaration(&self, qualified: &str) -> Option<(&IndexedFile, &TypeDecTree)> {
         let (mod_path, type_name): (&str, &str) = qualified.rsplit_once('.')?;
         let file: &IndexedFile = self
-            .files
-            .iter()
+            .all_files()
             .find(|file: &&IndexedFile| file.mod_path() == mod_path)?;
         Some((file, file.type_dec(type_name)?))
     }
+}
+
+/// Indexes the schema file at each of the `paths` of the project in the `root` folder.
+///
+/// # Note
+/// - A file that can't be read is left out.
+fn index_files(
+    root: &Path,
+    paths: Vec<PathBuf>,
+    sources: &HashMap<PathBuf, &str>,
+) -> Vec<IndexedFile> {
+    paths
+        .into_iter()
+        .filter_map(|path: PathBuf| {
+            let source: String = read_source(path.as_path(), sources)?;
+            Some(IndexedFile::new(root, path, source))
+        })
+        .collect()
+}
+
+/// Indexes the schema files of the dependencies of the project in the `root` folder.
+///
+/// # Note
+/// - A config file that isn't valid lists no dependencies.
+/// - The dependencies of a dependency are left out, since the project can't name their types.
+fn dependency_files(root: &Path, sources: &HashMap<PathBuf, &str>) -> Vec<IndexedFile> {
+    let config: ProjectConfig = ProjectConfig::file_paths(root)
+        .first()
+        .and_then(|path: &PathBuf| read_source(path.as_path(), sources))
+        .and_then(|yaml: String| ProjectConfig::from_yaml(yaml.as_str()).ok())
+        .unwrap_or_default();
+    config
+        .dependencies()
+        .iter()
+        .flat_map(|dependency: &DependencyConfig| {
+            let folder: PathBuf = normalize_path(root.join(dependency.path()).as_path());
+            let paths: Vec<PathBuf> = schema_file_paths(folder.as_path());
+            index_files(folder.as_path(), paths, sources)
+                .into_iter()
+                .map(|file: IndexedFile| file.with_mount(dependency.mount()))
+        })
+        .collect()
 }
 
 /// Walks the `root` folder for schema files while skipping unreadable and linked folders.

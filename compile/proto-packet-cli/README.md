@@ -34,6 +34,28 @@ cargo install proto-packet-cli
 - `--ignore-renames` stops `breaking` from reporting a renamed field or case.
 - `--check` makes `fmt` change nothing and fail on any schema file that isn't formatted.
 
+## Dependencies
+
+A `packet.yml` file in the root folder of a project lists the projects it depends on.
+
+```yaml
+dependencies:
+  - mod: cards
+    from:
+      path: ../other-project
+```
+
+- `mod` is the mod that the types of the dependency are imported from, like `import cards.deck.Card;`.
+- `path` is the root folder of the dependency, from the folder of the `packet.yml` file.
+- `compile` generates no code of a dependency. In Rust, its types are in the crate with the name of its `mod`.
+- `compile --serde` needs the crate of each dependency to be compiled with `--serde` too.
+- `breaking` reports no changes of a dependency, which is checked on its own.
+- `gen` reads the file when it is given the `--root` folder.
+
+Only Rust code can use dependencies yet.
+
+## Generated Code
+
 Generated code depends on the runtime of the same version. For Rust, that is the [proto-packet](https://crates.io/crates/proto-packet) crate.
 
 The guide to the compiler is at [protopacket.com](https://protopacket.com/schema/compiler).

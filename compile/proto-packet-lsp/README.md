@@ -28,7 +28,10 @@ member), a call (a method), & a config name (a decorator). A declaration & a dep
 their modifiers. It also colors the keywords, the comments, the strings & the numbers, so an editor
 needs no grammar of the language, & a new keyword needs no change of an editor.
 
-The root folder of a project is found from the schema files a file names: it is the folder above
+The root folder of a project is the nearest folder above a file with a `packet.yml` file. The types
+of the dependencies it lists are found & completed like those of the project, but not renamed.
+
+Without one, the root folder is found from the schema files a file names: it is the folder above
 the file where the most of them are found. A file that names no other schema file, or whose names
 are found in no folder, is checked alone. To find & rename names, & to complete them, such a file
 is in the project of the open file whose root holds it.

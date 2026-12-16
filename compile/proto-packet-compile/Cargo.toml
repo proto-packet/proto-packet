@@ -23,3 +23,5 @@ clerr = { workspace = true }
 custom-string = { workspace = true }
 lex = { workspace = true }
 rayon = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_norway = { workspace = true }

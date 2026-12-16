@@ -17,10 +17,14 @@ impl RustGenerator {
     /// - Every type declaration is a folder in the folder of its schema file's module.
     /// - The folder of a type declaration has a file for each of its forms, and a `mod.rs` file.
     /// - An enum and a service are one file, in the folder of its schema file's module.
-    pub(crate) fn gen_type_dec_files(&self, project: &LinkedProject, queue: &GeneratedFileQueue) {
-        let project_context: ProjectContext = self.project_context(project);
+    pub(crate) fn gen_type_dec_files(
+        &self,
+        project_context: &ProjectContext,
+        project: &LinkedProject,
+        queue: &GeneratedFileQueue,
+    ) {
         let deprecated_types: BTreeSet<QualifiedName> = project
-            .type_decs()
+            .all_type_decs()
             .filter(|(_, type_dec): &(QualifiedName, &TypeDec)| type_dec.is_deprecated())
             .map(|(name, _): (QualifiedName, &TypeDec)| name)
             .collect();
@@ -30,7 +34,7 @@ impl RustGenerator {
                 let name: QualifiedName =
                     QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
                 let files: Vec<(String, Block)> =
-                    self.gen_type_dec(&project_context, name.to_ref(), type_dec);
+                    self.gen_type_dec(project_context, name.to_ref(), type_dec);
                 let allow_deprecated: bool = self.touches_deprecated(&deprecated_types, type_dec);
                 match self.type_dec_folder(mod_folder.as_path(), type_dec) {
                     Some(folder) => {

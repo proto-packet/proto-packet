@@ -1,5 +1,6 @@
 use crate::{
-    FixedType, FloatType, GeneralType, IntegerType, ProbabilityType, QualifiedName, TimeType,
+    FixedType, FloatType, GeneralType, IntegerType, ModNameRef, ProbabilityType, QualifiedName,
+    TimeType,
 };
 use std::num::NonZeroU32;
 
@@ -116,6 +117,31 @@ impl From<TimeType> for TypeTag {
 impl From<QualifiedName> for TypeTag {
     fn from(name: QualifiedName) -> Self {
         Self::Named(name)
+    }
+}
+
+impl TypeTag {
+    //! Mounts
+
+    /// Gets the type tag in a dependency that is mounted on the `mount`.
+    ///
+    /// # Note
+    /// - Every named type of the type tag must have its mod path.
+    pub fn to_mounted(&self, mount: ModNameRef<'_>) -> Self {
+        match self {
+            Self::Named(name) => Self::Named(name.to_mounted(mount)),
+            Self::List { base } => base.to_mounted(mount).to_list(),
+            Self::Array { len, base } => base.to_mounted(mount).to_array(*len),
+            Self::Set { base } => base.to_mounted(mount).to_set(),
+            Self::Map { key, value } => Self::map(key.to_mounted(mount), value.to_mounted(mount)),
+            Self::Option { base } => base.to_mounted(mount).to_option(),
+            Self::General(_)
+            | Self::Integer(_)
+            | Self::Float(_)
+            | Self::Fixed(_)
+            | Self::Probability(_)
+            | Self::Time(_) => self.clone(),
+        }
     }
 }
 

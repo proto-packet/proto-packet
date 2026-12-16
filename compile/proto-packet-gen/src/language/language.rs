@@ -94,6 +94,12 @@ impl Language {
         }
     }
 
+    /// Checks if the generator can use the code of the dependencies of a project.
+    #[must_use]
+    pub const fn has_dependencies(self) -> bool {
+        matches!(self, Self::Rust)
+    }
+
     /// Gets the config mods of every language.
     pub fn config_mods() -> Vec<&'static str> {
         Self::ALL

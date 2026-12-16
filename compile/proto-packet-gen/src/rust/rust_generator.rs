@@ -1,3 +1,4 @@
+use crate::rust::ProjectContext;
 use crate::{
     ConfigChecker, FieldLayout, GenError, GeneratedFileQueue, Generator, Language, ProjectLayout,
     ProjectLevels, StructLayout,
@@ -93,9 +94,10 @@ impl Generator for RustGenerator {
         queue: &GeneratedFileQueue,
     ) -> Result<(), GenError> {
         self.check(project)?;
+        let project_context: ProjectContext = self.project_context(project);
         std::thread::scope(|scope: &Scope<'_, '_>| {
-            scope.spawn(|| self.gen_mod_files(project, queue));
-            scope.spawn(|| self.gen_type_dec_files(project, queue));
+            scope.spawn(|| self.gen_mod_files(&project_context, project, queue));
+            scope.spawn(|| self.gen_type_dec_files(&project_context, project, queue));
         });
         Ok(())
     }

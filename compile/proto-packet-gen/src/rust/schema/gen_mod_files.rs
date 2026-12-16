@@ -1,7 +1,7 @@
 use crate::GeneratedFileQueue;
-use crate::rust::{ModFile, RustGenerator};
+use crate::rust::{ModFile, ProjectContext, RustGenerator};
 use code_gen::{Block, Statement, WithStatements};
-use proto_packet_tree::{ModPathRef, Project, SchemaFile, WithDeprecated};
+use proto_packet_tree::{LinkedProject, ModPathRef, Project, SchemaFile, WithDeprecated};
 use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
@@ -14,14 +14,24 @@ impl RustGenerator {
     /// # Note
     /// - Every module is a folder with a `mod.rs` file, starting with the root as `lib.rs`.
     /// - The `mod.rs` file of a type declaration's folder is generated with the files in it.
-    pub(crate) fn gen_mod_files(&self, project: &Project, queue: &GeneratedFileQueue) {
+    /// - The `lib.rs` file has the checks of the types of the dependencies.
+    pub(crate) fn gen_mod_files(
+        &self,
+        project_context: &ProjectContext,
+        project: &LinkedProject,
+        queue: &GeneratedFileQueue,
+    ) {
         let lib_start: String = self.lib_start();
+        let lib_end: String = self
+            .gen_dependency_checks(project_context, project)
+            .map(|checks: String| format!("\n{checks}\n"))
+            .unwrap_or_default();
         for (folder, mod_file) in self.mod_files(project) {
             let path: PathBuf = self.mod_file_path(folder.as_path());
             let folder_name: Option<&str> = folder.file_name().and_then(OsStr::to_str);
             let code: String = self.gen_mod_file(folder_name, &mod_file).to_code();
             let code: String = if folder.as_os_str().is_empty() {
-                format!("{lib_start}\n\n{code}")
+                format!("{lib_start}\n\n{code}{lib_end}")
             } else {
                 code
             };

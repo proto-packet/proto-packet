@@ -20,6 +20,7 @@ impl ProjectLinker {
     //! - An array always has elements, so a field of an array holds the base type of the array.
     //! - A list, a set or a map can be empty, so it isn't part of a loop.
     //! - An option has the place of its base type even when it is absent, so it holds its base.
+    //! - A type of a dependency can't hold a type of the project, so it isn't part of a loop.
 
     /// Checks the loops of types in the linked `project`.
     pub(crate) fn check_loops(&self, project: &Project) -> Result<(), LinkError> {

@@ -2,6 +2,7 @@ use crate::{LineIndex, span_holds};
 use lex::lexer::Span;
 use lsp_types::{Position, Range, TextEdit};
 use proto_packet_parse::{ImportTree, NameTree, ParseError, SchemaFileTree, TypeDecTree};
+use proto_packet_tree::ModName;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -34,6 +35,16 @@ impl IndexedFile {
 }
 
 impl IndexedFile {
+    //! Mounts
+
+    /// Puts the schema file in the dependency that is mounted on the `mount`. Returns the file itself.
+    pub(crate) fn with_mount(mut self, mount: &ModName) -> Self {
+        self.mod_path = format!("{mount}.{}", self.mod_path);
+        self
+    }
+}
+
+impl IndexedFile {
     //! Properties
 
     /// Gets the path.
@@ -47,6 +58,9 @@ impl IndexedFile {
     }
 
     /// Gets the mod path. (ex: `a.b` for `a/b.pps`)
+    ///
+    /// # Note
+    /// - A schema file of a dependency is in its mod. (ex: `core.a.b`)
     pub(crate) fn mod_path(&self) -> &str {
         self.mod_path.as_str()
     }

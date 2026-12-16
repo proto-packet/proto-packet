@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 /// - A list or a map isn't followed, since its elements aren't part of the struct that holds it.
 /// - Only structs are in the order, & only the fields of a struct are followed.
 /// - A struct in a loop comes before one of the structs it holds.
+/// - The structs of the dependencies are in the order too.
 #[must_use]
 #[derive(Clone, Debug)]
 pub(crate) struct StructOrder<'a> {
@@ -32,10 +33,10 @@ impl<'a> StructOrder<'a> {
         }
     }
 
-    /// Gets each struct of the `project` with its name.
+    /// Gets each struct of the `project` and its dependencies with its name.
     fn project_structs(project: &'a LinkedProject) -> Vec<(QualifiedName, &'a Struct)> {
         project
-            .type_decs()
+            .all_type_decs()
             .filter_map(
                 |(name, type_dec): (QualifiedName, &'a TypeDec)| match type_dec {
                     TypeDec::Struct(structure) => Some((name, structure)),

@@ -1,4 +1,4 @@
-use crate::{ModPath, ModPathRef, TypeName, TypeNameRef, WithTypeName};
+use crate::{ModNameRef, ModPath, ModPathRef, TypeName, TypeNameRef, WithTypeName};
 use custom_string::{ValidationError, custom_string};
 
 custom_string!(
@@ -32,6 +32,17 @@ impl QualifiedName {
     pub fn from_parts(mod_path: ModPathRef<'_>, type_name: TypeNameRef<'_>) -> Self {
         Self {
             value: format!("{mod_path}.{type_name}"),
+        }
+    }
+}
+
+impl QualifiedName {
+    //! Mounts
+
+    /// Gets the name in a dependency that is mounted on the `mount`. (ex: `core.money.Amount`)
+    pub fn to_mounted(&self, mount: ModNameRef<'_>) -> Self {
+        Self {
+            value: format!("{mount}.{self}"),
         }
     }
 }

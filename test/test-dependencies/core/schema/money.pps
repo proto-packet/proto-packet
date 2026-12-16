@@ -1,0 +1,39 @@
+// A currency.
+enum Currency {
+
+    // The dollar.
+    Dollar = 1;
+
+    // The euro.
+    Euro = 2;
+}
+
+// An amount of money.
+struct Amount {
+
+    // The units of the currency.
+    units: u32;
+
+    // The currency.
+    currency: Currency;
+}
+
+// A bill.
+message Bill {
+
+    // The amount.
+    amount: Amount = 1;
+
+    // The note.
+    note: string = 2;
+}
+
+// A way to pay.
+variant Payment {
+
+    // Paid with cash.
+    Cash: Amount = 1;
+
+    // Paid later.
+    Later = 2;
+}

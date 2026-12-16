@@ -19,7 +19,7 @@ impl ProjectReader {
         source: &Path,
         path: PathBuf,
     ) -> Result<SchemaSource, CompileError> {
-        let text: String = std::fs::read_to_string(path.as_path()).map_err(|error: Error| {
+        let text: String = self.read_text(path.as_path()).map_err(|error: Error| {
             CompileError::ReadSchemaFile {
                 path: path.clone(),
                 error,
@@ -29,10 +29,7 @@ impl ProjectReader {
     }
 
     /// Parses & validates the `text` of the schema file at the `path` in the `source` folder.
-    ///
-    /// # Note
-    /// - The `text` isn't read from the file. (ex: the text of a file an editor has open)
-    pub fn parse_schema_source(
+    fn parse_schema_source(
         &self,
         source: &Path,
         path: PathBuf,

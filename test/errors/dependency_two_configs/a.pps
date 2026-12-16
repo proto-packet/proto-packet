@@ -1,0 +1,2 @@
+// error: C_DUPLICATE_CONFIG
+struct A {}

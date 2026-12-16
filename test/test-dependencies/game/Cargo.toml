@@ -1,0 +1,17 @@
+[package]
+name = "proto-packet-test-game"
+description = "This library tests the generated Rust code of linked projects."
+version.workspace = true
+repository.workspace = true
+homepage.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+cards = { package = "proto-packet-test-cards", path = "../cards" }
+core = { package = "proto-packet-test-core", path = "../core" }
+proto-packet = { workspace = true }
+
+[dev-dependencies]
+serde_json = "1.0.154"

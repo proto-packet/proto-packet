@@ -1,7 +1,7 @@
 use crate::rust::RustGenerator;
 use crate::{GenError, ProjectLayout};
 use proto_packet_tree::{
-    LinkedProject, ModNameRef, ModPath, Project, SchemaFile, TypeNameRef, WithTypeName,
+    LinkedProject, ModName, ModNameRef, ModPath, Project, SchemaFile, TypeNameRef, WithTypeName,
 };
 use std::collections::BTreeMap;
 
@@ -14,6 +14,9 @@ impl RustGenerator {
     /// - The module `lib` would be a second file of the root `lib.rs` module.
     /// - Cargo builds each file in the `bin` folder as a binary.
     const RESERVED_MODS: [&str; 2] = ["bin", "lib"];
+
+    /// The mods a dependency can't be mounted on, since the generated code uses their crates.
+    const RESERVED_MOUNTS: [&str; 2] = ["proto_packet", "std"];
 }
 
 impl RustGenerator {
@@ -24,6 +27,7 @@ impl RustGenerator {
     /// # Note
     /// - A name that only conflicts with a function of a generated type is renamed. (ex: `new_`)
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
+        self.check_mounts(project)?;
         let child_mods: BTreeMap<String, BTreeMap<&str, &ModPath>> = self.child_mods(project);
         self.check_sibling_mod_paths(&child_mods)?;
         let project_layout: ProjectLayout = ProjectLayout::new(project);
@@ -38,6 +42,20 @@ impl RustGenerator {
             }
         }
         Ok(())
+    }
+
+    /// Checks that no dependency of the `project` has the name of a crate the generated code uses.
+    fn check_mounts(&self, project: &Project) -> Result<(), GenError> {
+        match project
+            .mounts()
+            .find(|mount: &&ModName| Self::RESERVED_MOUNTS.contains(&mount.value()))
+        {
+            Some(mount) => Err(GenError::ReservedMount {
+                language: Self::LANGUAGE,
+                mount: ModPath::from(mount.to_ref()),
+            }),
+            None => Ok(()),
+        }
     }
 
     /// Checks that no two sibling modules differ only by ASCII case on disk.

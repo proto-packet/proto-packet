@@ -1,0 +1,4 @@
+dependencies:
+  - mod: old
+    from:
+      path: ../deprecated_use

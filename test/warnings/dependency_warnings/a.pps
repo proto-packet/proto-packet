@@ -1,0 +1,8 @@
+import old.a.Line;
+
+// A struct that uses a struct of a dependency, whose own warnings aren't reported.
+struct Shape {
+
+    // The side.
+    side: Line;
+}

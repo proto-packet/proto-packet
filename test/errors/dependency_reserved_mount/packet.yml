@@ -1,0 +1,4 @@
+dependencies:
+  - mod: std
+    from:
+      path: ../../test-dependencies/core/schema

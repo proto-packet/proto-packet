@@ -1,0 +1,4 @@
+dependencies:
+  - mod: service
+    from:
+      path: ../imported_service

@@ -217,13 +217,15 @@ impl TypeCompleter<'_> {
     }
 
     /// Gets each type declaration of the schema files of the project other than the `file`.
+    ///
+    /// # Note
+    /// - The types of the dependencies are here too.
     fn other_types<'f>(
         &'f self,
         file: &'f IndexedFile,
     ) -> impl Iterator<Item = (&'f IndexedFile, &'f TypeDecTree)> {
         self.index
-            .files()
-            .iter()
+            .all_files()
             .filter(move |other: &&IndexedFile| other.path() != file.path())
             .flat_map(|other: &IndexedFile| {
                 other

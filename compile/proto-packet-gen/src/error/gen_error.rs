@@ -73,6 +73,24 @@ pub enum GenError {
         mod_path: ModPath,
     },
 
+    /// A dependency is mounted on a mod with a name the generated code uses. (ex: `std` in Rust)
+    ReservedMount {
+        /// The language.
+        language: Language,
+
+        /// The mod path the dependency is mounted on.
+        mount: ModPath,
+    },
+
+    /// The project has a dependency, and the generator can't use the code of another project.
+    UnsupportedDependency {
+        /// The language.
+        language: Language,
+
+        /// The mod path the first dependency is mounted on.
+        mount: ModPath,
+    },
+
     /// A type has the name of a type the generated code uses without a path. (ex: `Option` in Rust)
     ReservedTypeName {
         /// The language.
@@ -263,6 +281,8 @@ impl GenError {
             Self::ModNameConflict { .. } => "G_MOD_NAME_CONFLICT",
             Self::ModPathConflict { .. } => "G_MOD_PATH_CONFLICT",
             Self::ReservedModName { .. } => "G_RESERVED_MOD_NAME",
+            Self::ReservedMount { .. } => "G_RESERVED_MOUNT",
+            Self::UnsupportedDependency { .. } => "G_UNSUPPORTED_DEPENDENCY",
             Self::ReservedTypeName { .. } => "G_RESERVED_TYPE_NAME",
             Self::ReservedCaseName { .. } => "G_RESERVED_CASE_NAME",
             Self::FieldNameConflict { .. } => "G_FIELD_NAME_CONFLICT",
@@ -283,6 +303,8 @@ impl GenError {
             | Self::ModNameConflict { language, .. }
             | Self::ModPathConflict { language, .. }
             | Self::ReservedModName { language, .. }
+            | Self::ReservedMount { language, .. }
+            | Self::UnsupportedDependency { language, .. }
             | Self::ReservedTypeName { language, .. }
             | Self::ReservedCaseName { language, .. }
             | Self::FieldNameConflict { language, .. }
@@ -297,6 +319,9 @@ impl GenError {
     }
 
     /// Gets the mod path of the schema file with the error.
+    ///
+    /// # Note
+    /// - An error of a dependency has the mod path it is mounted on.
     pub const fn mod_path(&self) -> &ModPath {
         match self {
             Self::TypeNameConflict { mod_path, .. }
@@ -313,6 +338,7 @@ impl GenError {
             | Self::InvalidConfig { mod_path, .. }
             | Self::StructTooLarge { mod_path, .. }
             | Self::StructTooDeep { mod_path, .. } => mod_path,
+            Self::ReservedMount { mount, .. } | Self::UnsupportedDependency { mount, .. } => mount,
         }
     }
 }
@@ -350,6 +376,15 @@ impl Display for GenError {
             Self::ReservedModName { mod_path, .. } => write!(
                 f,
                 "the first module of the schema file `{mod_path}` is reserved in {language}"
+            ),
+            Self::ReservedMount { mount, .. } => write!(
+                f,
+                "a dependency can't have the mod `{mount}`, which is reserved in {language}"
+            ),
+            Self::UnsupportedDependency { mount, .. } => write!(
+                f,
+                "a project with a dependency can't be compiled to {language} yet, \
+                 & this one has `{mount}`"
             ),
             Self::ReservedTypeName { type_name, .. } => write!(
                 f,

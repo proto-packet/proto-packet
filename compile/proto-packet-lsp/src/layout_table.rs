@@ -1,5 +1,7 @@
 use proto_packet_gen::{FieldLayout, FieldPresence, ProjectLayout, StructLayout};
-use proto_packet_tree::{LinkedProject, Struct, StructField, TypeDec, WithFieldName};
+use proto_packet_tree::{
+    LinkedProject, QualifiedNameRef, Struct, StructField, TypeDec, WithFieldName,
+};
 
 /// A table of the layout of a struct, in Markdown.
 ///
@@ -28,12 +30,8 @@ impl LayoutTable<'_> {
     /// - A variable-size field has its entry of the tail.
     /// - The presence of an optional field is shown when the struct has one.
     pub(crate) fn markdown(&self, qualified: &str) -> Option<String> {
-        let (mod_path, type_name): (&str, &str) = qualified.rsplit_once('.')?;
-        let TypeDec::Struct(structure) = self
-            .project
-            .schema_file_with_mod_path(mod_path)?
-            .type_dec_with_name(type_name)?
-        else {
+        let name: QualifiedNameRef<'_> = QualifiedNameRef::new(qualified).ok()?;
+        let TypeDec::Struct(structure) = self.project.type_dec_with_name(name)? else {
             return None;
         };
         let layout: StructLayout = StructLayout::new(&ProjectLayout::new(self.project), structure);

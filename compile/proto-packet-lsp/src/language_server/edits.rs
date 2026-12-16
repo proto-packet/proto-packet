@@ -43,6 +43,7 @@ impl LanguageServer {
     ///
     /// # Note
     /// - A built-in type, a type the project doesn't declare & an import alias have no range.
+    /// - A type of a dependency has none either, since other projects can name it.
     /// - So they can't be renamed.
     /// - A field, a case or a call is renamed where it is declared. (see [MemberRenamer])
     pub(super) fn prepare_rename(
@@ -73,6 +74,9 @@ impl LanguageServer {
         qualified: &str,
     ) -> Option<Span> {
         index.declaration(qualified)?;
+        if index.is_in_dependency(qualified) {
+            return None;
+        }
         ReferenceFinder::new(index)
             .find(qualified)
             .into_iter()

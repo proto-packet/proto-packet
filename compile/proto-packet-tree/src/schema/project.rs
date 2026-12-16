@@ -1,16 +1,21 @@
 use crate::{
-    ModPath, QualifiedName, QualifiedNameRef, SchemaFile, TreeError, TypeDec, WithTypeName,
+    DependencyFile, LinkedProject, ModName, ModNameRef, ModPath, ModPathRef, QualifiedName,
+    QualifiedNameRef, SchemaFile, TreeError, TypeDec, TypeNameRef, TypeTag, WithTypeName,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::convert::Infallible;
 
 /// A project.
 ///
 /// # Contract
 /// - No two schema files have the same mod path.
+/// - No schema file is in the mod a dependency is mounted on.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug, Default)]
 pub struct Project {
     schema_files: BTreeMap<ModPath, SchemaFile>,
+    mounts: BTreeSet<ModName>,
+    dependency_files: BTreeMap<ModPath, DependencyFile>,
 }
 
 impl Project {
@@ -40,29 +45,161 @@ impl Project {
         if self.schema_files.contains_key(&mod_path) {
             return Err(TreeError::DuplicateModPath { mod_path });
         }
+        if let Some(mount) = self.mount_of(mod_path.to_ref()) {
+            let mount: ModName = mount.clone();
+            return Err(TreeError::MountConflict { mount, mod_path });
+        }
         self.schema_files.insert(mod_path, schema_file);
         Ok(())
+    }
+
+    /// Gets the mount of the dependency whose schema files the `mod_path` is in.
+    fn mount_of(&self, mod_path: ModPathRef<'_>) -> Option<&ModName> {
+        let first: ModNameRef<'_> = mod_path.mod_names().next()?;
+        self.mounts.get(first.value())
+    }
+}
+
+impl Project {
+    //! Dependencies
+    //!
+    //! # Note
+    //! - A dependency is mounted on a mod, so its schema files are in that mod.
+    //! - The dependencies of a dependency are mounted in it. (ex: `cards.core`)
+    //! - The project can't name their types, but a type of the dependency can hold them.
+
+    /// Gets the mods the dependencies are mounted on.
+    pub fn mounts(&self) -> impl Iterator<Item = &ModName> {
+        self.mounts.iter()
+    }
+
+    /// Gets the schema files of the dependencies with their mod paths.
+    pub fn dependency_files(&self) -> impl Iterator<Item = (&ModPath, &DependencyFile)> {
+        self.dependency_files.iter()
+    }
+
+    /// Gets the schema file of a dependency with the `mod_path`.
+    pub fn dependency_file_with_mod_path(&self, mod_path: &str) -> Option<&DependencyFile> {
+        self.dependency_files.get(mod_path)
+    }
+
+    /// Gets the mod path the dependency that declares the type with the `name` is mounted on.
+    ///
+    /// # Note
+    /// - A type the project declares has none.
+    pub fn type_mount(&self, name: QualifiedNameRef<'_>) -> Option<&ModPath> {
+        self.dependency_file_with_mod_path(name.mod_path()?.value())
+            .map(DependencyFile::mount)
+    }
+
+    /// Adds the `dependency`, mounted on the `mount`.
+    pub fn add_dependency(
+        &mut self,
+        mount: ModName,
+        dependency: LinkedProject,
+    ) -> Result<(), TreeError> {
+        self.can_add_dependency(&mount)?;
+        let project: Self = dependency.into_project();
+        for (mod_path, schema_file) in project.schema_files {
+            let file_mount: ModPath = ModPath::from(mount.to_ref());
+            self.add_dependency_file(mount.to_ref(), file_mount, mod_path, schema_file);
+        }
+        for (mod_path, dependency_file) in project.dependency_files {
+            let (nested, schema_file): (ModPath, SchemaFile) = dependency_file.into_parts();
+            let file_mount: ModPath = nested.to_mounted(mount.to_ref());
+            self.add_dependency_file(mount.to_ref(), file_mount, mod_path, schema_file);
+        }
+        self.mounts.insert(mount);
+        Ok(())
+    }
+
+    /// Checks if a dependency can be mounted on the `mount`.
+    fn can_add_dependency(&self, mount: &ModName) -> Result<(), TreeError> {
+        if self.mounts.contains(mount) {
+            return Err(TreeError::DuplicateMount {
+                mount: mount.clone(),
+            });
+        }
+        match self
+            .schema_files
+            .keys()
+            .find(|mod_path: &&ModPath| mod_path.mod_names().next() == Some(mount.to_ref()))
+        {
+            Some(mod_path) => Err(TreeError::MountConflict {
+                mount: mount.clone(),
+                mod_path: mod_path.clone(),
+            }),
+            None => Ok(()),
+        }
+    }
+
+    /// Adds the `schema_file` of the dependency that is mounted on the `mount`.
+    ///
+    /// # Note
+    /// - The `file_mount` is of the project the schema file is in.
+    /// - The `mod_path` is from the root of the dependency.
+    fn add_dependency_file(
+        &mut self,
+        mount: ModNameRef<'_>,
+        file_mount: ModPath,
+        mod_path: ModPath,
+        mut schema_file: SchemaFile,
+    ) {
+        let to_mounted = |_: TypeNameRef<'_>, _: &str, type_tag: &TypeTag| {
+            Ok::<TypeTag, Infallible>(type_tag.to_mounted(mount))
+        };
+        match schema_file.try_map_type_tags(to_mounted) {
+            Ok(()) => {}
+            Err(never) => match never {},
+        }
+        self.dependency_files.insert(
+            mod_path.to_mounted(mount),
+            DependencyFile::new(file_mount, schema_file),
+        );
     }
 }
 
 impl Project {
     //! Type Declarations
 
-    /// Gets each type declaration with its qualified name.
+    /// Gets each type declaration of the project with its qualified name.
+    ///
+    /// # Note
+    /// - The types of the dependencies aren't here. (see [Project::all_type_decs])
     pub fn type_decs(&self) -> impl Iterator<Item = (QualifiedName, &TypeDec)> {
-        self.schema_files()
-            .flat_map(|(mod_path, schema_file): (&ModPath, &SchemaFile)| {
-                schema_file.type_decs().iter().map(|type_dec: &TypeDec| {
-                    let name: QualifiedName =
-                        QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
-                    (name, type_dec)
-                })
-            })
+        self.schema_files().flat_map(Self::file_type_decs)
     }
 
-    /// Gets the type declaration with the qualified `name`.
+    /// Gets each type declaration of the project and its dependencies with its qualified name.
+    pub fn all_type_decs(&self) -> impl Iterator<Item = (QualifiedName, &TypeDec)> {
+        let dependencies = self
+            .dependency_files()
+            .map(|(mod_path, file): (&ModPath, &DependencyFile)| (mod_path, file.schema_file()));
+        self.schema_files()
+            .chain(dependencies)
+            .flat_map(Self::file_type_decs)
+    }
+
+    /// Gets each type declaration of the schema `file` with its qualified name.
+    fn file_type_decs<'a>(
+        file: (&'a ModPath, &'a SchemaFile),
+    ) -> impl Iterator<Item = (QualifiedName, &'a TypeDec)> {
+        let (mod_path, schema_file): (&ModPath, &SchemaFile) = file;
+        schema_file.type_decs().iter().map(|type_dec: &TypeDec| {
+            let name: QualifiedName =
+                QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+            (name, type_dec)
+        })
+    }
+
+    /// Gets the type declaration of the project or a dependency with the qualified `name`.
     pub fn type_dec_with_name(&self, name: QualifiedNameRef<'_>) -> Option<&TypeDec> {
-        self.schema_file_with_mod_path(name.mod_path()?.value())?
+        let mod_path: &str = name.mod_path()?.value();
+        self.schema_file_with_mod_path(mod_path)
+            .or_else(|| {
+                self.dependency_file_with_mod_path(mod_path)
+                    .map(DependencyFile::schema_file)
+            })?
             .type_dec_with_name(name.type_name().value())
     }
 }

@@ -14,6 +14,7 @@ pub(crate) struct ProjectContext {
     from_types: BTreeSet<QualifiedName>,
     plain_structs: BTreeMap<QualifiedName, PlainStruct>,
     borrowed_builders: BTreeSet<QualifiedName>,
+    dependency_types: BTreeSet<QualifiedName>,
 }
 
 impl ProjectContext {
@@ -37,7 +38,14 @@ impl ProjectContext {
             from_types,
             plain_structs,
             borrowed_builders,
+            dependency_types: BTreeSet::new(),
         }
+    }
+
+    /// Sets the names of the types of the dependencies. Returns the context itself.
+    pub(crate) fn with_dependency_types(mut self, names: BTreeSet<QualifiedName>) -> Self {
+        self.dependency_types = names;
+        self
     }
 }
 
@@ -52,6 +60,11 @@ impl ProjectContext {
         self.type_names
             .get(name.value())
             .map_or_else(|| name.type_name().value(), String::as_str)
+    }
+
+    /// Checks if a dependency declares the type with the `name`, so its code is in another crate.
+    pub(crate) fn is_dependency_type(&self, name: QualifiedNameRef<'_>) -> bool {
+        self.dependency_types.contains(name.value())
     }
 
     /// Gets the layout.

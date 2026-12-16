@@ -82,6 +82,8 @@ impl ValidateErrorReason {
             TreeError::ImportNameConflict { .. } => "V_IMPORT_NAME_CONFLICT",
             TreeError::DuplicateConfig { .. } => "V_DUPLICATE_CONFIG",
             TreeError::DuplicateModPath { .. } => "V_DUPLICATE_MOD_PATH",
+            TreeError::DuplicateMount { .. } => "V_DUPLICATE_MOUNT",
+            TreeError::MountConflict { .. } => "V_MOUNT_CONFLICT",
             TreeError::DuplicateReserved { .. } => "V_DUPLICATE_RESERVED",
             TreeError::InvalidTagRange { .. } => "V_INVALID_TAG_RANGE",
             TreeError::ReservedTagNumber { .. } => "V_RESERVED_TAG_NUMBER",

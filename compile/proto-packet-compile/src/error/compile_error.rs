@@ -1,10 +1,10 @@
-use crate::FileWarnings;
+use crate::{FileWarnings, ProjectConfig};
 use clerr::{Code, Properties, Report, Severity};
 use lex::lexer::Span;
 use proto_packet_gen::{GenError, ProjectLevels, StructLayout};
 use proto_packet_link::{LinkError, LinkWarning};
 use proto_packet_parse::{ParseError, SpanReport};
-use proto_packet_tree::{FieldName, TreeError, TypeName};
+use proto_packet_tree::{FieldName, ModName, TreeError, TypeName};
 use proto_packet_validate::ValidateError;
 use std::fmt::{Display, Formatter};
 use std::io;
@@ -44,6 +44,68 @@ pub enum CompileError {
         path: PathBuf,
     },
 
+    /// A config file could not be read.
+    ReadConfig {
+        /// The path of the config file.
+        path: PathBuf,
+
+        /// The cause.
+        error: io::Error,
+    },
+
+    /// A config file is not valid.
+    InvalidConfig {
+        /// The path of the config file.
+        path: PathBuf,
+
+        /// The source of the config file.
+        source: String,
+
+        /// The cause, boxed since it is large.
+        error: Box<serde_norway::Error>,
+    },
+
+    /// A project has more than one config file.
+    DuplicateConfig {
+        /// The path of the second config file.
+        path: PathBuf,
+    },
+
+    /// A dependency has no folder.
+    MissingDependency {
+        /// The path of the config file that lists the dependency.
+        path: PathBuf,
+
+        /// The mod the dependency is mounted on.
+        mount: ModName,
+
+        /// The path of the folder.
+        folder: PathBuf,
+    },
+
+    /// A project is in its own dependencies.
+    DependencyLoop {
+        /// The path of the config file that lists the first project again.
+        path: PathBuf,
+
+        /// The root folder of each project of the loop, where each depends on the next.
+        ///
+        /// The first project is also the last to make error reporting understandable.
+        folders: Vec<PathBuf>,
+    },
+
+    /// The folder of a dependency holds the project, or is in the project.
+    DependencyOverlap {
+        /// The path of the config file that lists the dependency.
+        path: PathBuf,
+
+        /// The mod the dependency is mounted on.
+        mount: ModName,
+
+        /// The path of the folder of the dependency.
+        folder: PathBuf,
+    },
+
     /// The path of a schema file is not a mod path.
     InvalidModPath {
         /// The path of the schema file.
@@ -77,9 +139,9 @@ pub enum CompileError {
         errors: Vec<ValidateError>,
     },
 
-    /// The project rejects a schema file. (ex: a duplicate mod path)
+    /// The project rejects a schema file or a dependency. (ex: a duplicate mod path)
     Tree {
-        /// The path of the schema file.
+        /// The path of the schema file, or of the config file that lists the dependency.
         path: PathBuf,
 
         /// The cause.
@@ -100,7 +162,7 @@ pub enum CompileError {
 
     /// The code of the project could not be generated. (ex: two names that conflict in Rust)
     Gen {
-        /// The path of the schema file with the error.
+        /// The path of the schema file with the error, or of the config file.
         path: PathBuf,
 
         /// The source of the schema file, or an empty string if it can't be read again.
@@ -217,6 +279,12 @@ impl CompileError {
             Self::ReadSchemaFile { .. } => "C_READ_SCHEMA_FILE",
             Self::LinkedFolder { .. } => "C_LINKED_FOLDER",
             Self::NoSchemaFiles { .. } => "C_NO_SCHEMA_FILES",
+            Self::ReadConfig { .. } => "C_READ_CONFIG",
+            Self::InvalidConfig { .. } => "C_INVALID_CONFIG",
+            Self::DuplicateConfig { .. } => "C_DUPLICATE_CONFIG",
+            Self::MissingDependency { .. } => "C_MISSING_DEPENDENCY",
+            Self::DependencyLoop { .. } => "C_DEPENDENCY_LOOP",
+            Self::DependencyOverlap { .. } => "C_DEPENDENCY_OVERLAP",
             Self::InvalidModPath { .. } => "C_INVALID_MOD_PATH",
             Self::Parse { errors, .. } => errors
                 .first()
@@ -249,6 +317,12 @@ impl CompileError {
             | Self::ReadSchemaFile { path, .. }
             | Self::LinkedFolder { path }
             | Self::NoSchemaFiles { path }
+            | Self::ReadConfig { path, .. }
+            | Self::InvalidConfig { path, .. }
+            | Self::DuplicateConfig { path }
+            | Self::MissingDependency { path, .. }
+            | Self::DependencyLoop { path, .. }
+            | Self::DependencyOverlap { path, .. }
             | Self::InvalidModPath { path, .. }
             | Self::Parse { path, .. }
             | Self::Validate { path, .. }
@@ -332,6 +406,7 @@ impl CompileError {
         match self {
             Self::ReadFolder { path, error }
             | Self::ReadSchemaFile { path, error }
+            | Self::ReadConfig { path, error }
             | Self::ReadFile { path, error }
             | Self::Move { path, error }
             | Self::RemoveFile { path, error }
@@ -350,7 +425,8 @@ impl CompileError {
                 None => self.path_report(self.path(), None),
             },
             Self::Tree { path, .. } => self.path_report(path, None),
-            Self::Link { path, source, .. }
+            Self::InvalidConfig { path, source, .. }
+            | Self::Link { path, source, .. }
             | Self::Gen { path, source, .. }
             | Self::StructTooLarge { path, source, .. }
             | Self::StructTooDeep { path, source, .. }
@@ -359,6 +435,10 @@ impl CompileError {
             }
             Self::LinkedFolder { path }
             | Self::NoSchemaFiles { path }
+            | Self::DuplicateConfig { path }
+            | Self::MissingDependency { path, .. }
+            | Self::DependencyLoop { path, .. }
+            | Self::DependencyOverlap { path, .. }
             | Self::SourceInTarget { path }
             | Self::TargetNotGenerated { path } => self.path_report(path, None),
         }
@@ -373,6 +453,7 @@ impl CompileError {
         match self {
             Self::Parse { errors, .. } => errors.first().map(|error: &ParseError| error.span()),
             Self::Validate { errors, .. } => errors.first().map(ValidateError::span),
+            Self::InvalidConfig { error, .. } => self.config_file_span(source, error),
             Self::Link { error, .. } => self.link_span(source, error),
             Self::Gen { error, .. } => self.gen_span(source, error),
             Self::StructTooLarge { type_name, .. } => self.struct_span(source, type_name),
@@ -416,16 +497,33 @@ impl CompileError {
     }
 }
 
+impl CompileError {
+    //! Display
+
+    /// Formats the `folders` of a loop. (ex: `` `a` -> `b` -> `a` ``)
+    fn fmt_folders(&self, folders: &[PathBuf], f: &mut Formatter<'_>) -> std::fmt::Result {
+        for (index, folder) in folders.iter().enumerate() {
+            if index > 0 {
+                f.write_str(" -> ")?;
+            }
+            write!(f, "`{}`", folder.display())?;
+        }
+        Ok(())
+    }
+}
+
 impl std::error::Error for CompileError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::ReadFolder { error, .. }
             | Self::ReadSchemaFile { error, .. }
+            | Self::ReadConfig { error, .. }
             | Self::ReadFile { error, .. }
             | Self::Move { error, .. }
             | Self::RemoveFile { error, .. }
             | Self::WriteFile { error, .. } => Some(error),
             Self::Tree { error, .. } => Some(error),
+            Self::InvalidConfig { error, .. } => Some(&**error),
             _ => None,
         }
     }
@@ -440,6 +538,28 @@ impl Display for CompileError {
                 f.write_str("the source folder has a symbolic link to a folder")
             }
             Self::NoSchemaFiles { .. } => f.write_str("the source folder has no schema files"),
+            Self::ReadConfig { .. } => f.write_str("could not read the config file"),
+            Self::InvalidConfig { error, .. } => write!(f, "invalid config: {error}"),
+            Self::DuplicateConfig { .. } => write!(
+                f,
+                "the project has both a `{}` and a `{}`",
+                ProjectConfig::FILE_NAMES[0],
+                ProjectConfig::FILE_NAMES[1]
+            ),
+            Self::MissingDependency { mount, folder, .. } => write!(
+                f,
+                "the dependency `{mount}` has no folder at `{}`",
+                folder.display()
+            ),
+            Self::DependencyLoop { folders, .. } => {
+                f.write_str("a project depends on itself: ")?;
+                self.fmt_folders(folders, f)
+            }
+            Self::DependencyOverlap { mount, folder, .. } => write!(
+                f,
+                "the folder `{}` of the dependency `{mount}` isn't apart from the project",
+                folder.display()
+            ),
             Self::InvalidModPath { .. } => f.write_str("invalid schema file path"),
             Self::Parse { errors, .. } => match errors.first() {
                 Some(error) => Display::fmt(error, f),

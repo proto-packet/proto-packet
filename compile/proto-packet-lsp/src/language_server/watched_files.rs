@@ -7,7 +7,7 @@ use lsp_types::{
     DidChangeWatchedFilesClientCapabilities, DidChangeWatchedFilesRegistrationOptions,
     FileSystemWatcher, GlobPattern, Registration, RegistrationParams,
 };
-use proto_packet_compile::ProjectReader;
+use proto_packet_compile::{ProjectConfig, ProjectReader};
 
 impl LanguageServer {
     //! Watched Files
@@ -15,7 +15,7 @@ impl LanguageServer {
     /// The ID of the registration that watches the schema files, & of the request that registers it.
     const WATCH_ID: &'static str = "watch-schema-files";
 
-    /// Asks the client to tell the server when a schema file changes on disk, if it can.
+    /// Asks the client to tell the server when a schema file or a config file changes on disk.
     ///
     /// # Note
     /// - A file can change outside the editor. (ex: a `git checkout`)
@@ -24,13 +24,19 @@ impl LanguageServer {
         if !self.can_register_watchers() {
             return Ok(());
         }
-        let pattern: String = format!("**/*.{}", ProjectReader::SCHEMA_EXTENSION);
+        let schema_files: String = format!("**/*.{}", ProjectReader::SCHEMA_EXTENSION);
+        let config_files = ProjectConfig::FILE_NAMES
+            .iter()
+            .map(|name: &&str| format!("**/{name}"));
         let options: DidChangeWatchedFilesRegistrationOptions =
             DidChangeWatchedFilesRegistrationOptions {
-                watchers: vec![FileSystemWatcher {
-                    glob_pattern: GlobPattern::String(pattern),
-                    kind: None,
-                }],
+                watchers: std::iter::once(schema_files)
+                    .chain(config_files)
+                    .map(|pattern: String| FileSystemWatcher {
+                        glob_pattern: GlobPattern::String(pattern),
+                        kind: None,
+                    })
+                    .collect(),
             };
         let registration: Registration = Registration {
             id: Self::WATCH_ID.to_string(),
@@ -57,7 +63,7 @@ impl LanguageServer {
             .unwrap_or(false)
     }
 
-    /// Makes the files stale, since a schema file changed on disk.
+    /// Makes the files stale, since a schema file or a config file changed on disk.
     pub(super) fn watched_files_changed(&mut self) {
         self.mark_stale();
     }

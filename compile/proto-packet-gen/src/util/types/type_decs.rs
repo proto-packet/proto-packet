@@ -72,7 +72,7 @@ pub(crate) fn value_type_decs(schema_file: &SchemaFile) -> impl Iterator<Item = 
         .filter(|type_dec: &&TypeDec| !matches!(type_dec, TypeDec::Service(_)))
 }
 
-/// Gets the names of the types of the `project` that the `is_found` fn finds.
+/// Gets the names of the types of the `project` and its dependencies that the `is_found` fn finds.
 ///
 /// # Note
 /// - The `is_found` fn gets the names found so far, since a type can be found by those it holds.
@@ -84,7 +84,7 @@ where
     let mut names: BTreeSet<QualifiedName> = BTreeSet::default();
     loop {
         let mut is_added: bool = false;
-        for (name, type_dec) in project.type_decs() {
+        for (name, type_dec) in project.all_type_decs() {
             if !names.contains(&name) && is_found(&names, type_dec) {
                 is_added |= names.insert(name);
             }

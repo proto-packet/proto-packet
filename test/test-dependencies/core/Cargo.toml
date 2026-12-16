@@ -1,0 +1,12 @@
+[package]
+name = "proto-packet-test-core"
+description = "This library is a dependency in the tests of linked projects."
+version.workspace = true
+repository.workspace = true
+homepage.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+proto-packet = { workspace = true }
