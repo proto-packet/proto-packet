@@ -1,7 +1,7 @@
-use crate::sub::{RefProjects, TempFolder};
+use crate::sub::RefProjects;
 use crate::{CliError, Command};
 use clerr::Report;
-use proto_packet_compile::{CompileError, FileChanges, ProjectConfig, ProjectReader};
+use proto_packet_compile::{CompileError, FileChanges, ProjectConfig, ProjectReader, TempFolder};
 use std::ffi::OsStr;
 use std::io::Error;
 use std::path::{Component, Path, PathBuf};
@@ -23,7 +23,9 @@ impl Command {
         git_ref: &str,
         ignore_renames: bool,
     ) -> Result<(), Vec<Report>> {
-        let temp: TempFolder = TempFolder::new().map_err(|error: CliError| vec![error.report()])?;
+        let temp: TempFolder = self
+            .temp_folder()
+            .map_err(|error: CliError| vec![error.report()])?;
         let mut projects: RefProjects<'_> = RefProjects::new(self, source, git_ref, temp.path())
             .map_err(|error: CliError| vec![error.report()])?;
         let Some(old) = projects.write(source)? else {
@@ -162,6 +164,13 @@ impl Command {
             std::fs::create_dir_all(folder).map_err(write)?;
         }
         std::fs::write(path, bytes).map_err(write)
+    }
+
+    /// Creates a temporary folder.
+    fn temp_folder(&self) -> Result<TempFolder, CliError> {
+        let path: PathBuf = std::env::temp_dir();
+        TempFolder::new_in(path.as_path())
+            .map_err(|error: Error| CliError::CreateTempFolder { path, error })
     }
 
     /// Runs git with the `args` in the `folder`. Returns what it wrote to its output.

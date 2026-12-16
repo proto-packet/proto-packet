@@ -49,6 +49,14 @@ impl Compiler {
         self
     }
 
+    /// Sets that no dependency is fetched. Returns the compiler.
+    ///
+    /// (see [ProjectReader::without_fetching])
+    pub fn without_fetching(mut self) -> Self {
+        self.project_reader = self.project_reader.without_fetching();
+        self
+    }
+
     /// Sets if the warnings are denied, so a project with warnings fails. Returns the compiler.
     ///
     /// # Note

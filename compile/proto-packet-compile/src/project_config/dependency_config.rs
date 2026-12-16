@@ -1,3 +1,4 @@
+use crate::{DependencyFrom, GitCache, normalize_path};
 use proto_packet_tree::ModName;
 use serde::de::Error;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -17,14 +18,6 @@ pub struct DependencyConfig {
     from: DependencyFrom,
 }
 
-/// The place of the schema files of a dependency.
-#[must_use]
-#[derive(Clone, Eq, PartialEq, Debug, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct DependencyFrom {
-    path: PathBuf,
-}
-
 impl DependencyConfig {
     //! Properties
 
@@ -33,15 +26,32 @@ impl DependencyConfig {
         &self.mount
     }
 
-    /// Gets the path of the root folder of the dependency, from the folder of the config file.
-    pub fn path(&self) -> &Path {
-        self.from.path.as_path()
+    /// Gets where the dependency is from.
+    pub const fn from(&self) -> &DependencyFrom {
+        &self.from
     }
 
-    /// Sets the `path` of the root folder of the dependency. Returns the config itself.
-    pub fn with_path(mut self, path: PathBuf) -> Self {
-        self.from.path = path;
+    /// Sets where the dependency is `from`. Returns the config itself.
+    pub fn with_from(mut self, from: DependencyFrom) -> Self {
+        self.from = from;
         self
+    }
+}
+
+impl DependencyConfig {
+    //! Folder
+
+    /// Gets the root folder of the dependency of the project in the `root` folder.
+    ///
+    /// # Note
+    /// - Nothing is fetched, so a dependency from git has no folder until the `cache` has it.
+    #[must_use]
+    pub fn folder(&self, root: &Path, cache: &GitCache) -> Option<PathBuf> {
+        let folder: PathBuf = match &self.from {
+            DependencyFrom::Path(path) => root.join(path),
+            DependencyFrom::Git(git) => cache.cached_folder(git)?.join(git.root()),
+        };
+        Some(normalize_path(folder.as_path()))
     }
 }
 

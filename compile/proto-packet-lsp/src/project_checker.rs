@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 ///
 /// # Note
 /// - An open schema file is checked with its text in the editor, & any other with its file.
+/// - No dependency is fetched, so an editor never waits for a network.
 #[must_use]
 pub(crate) struct ProjectChecker {
     compiler: Compiler,
@@ -25,7 +26,9 @@ impl ProjectChecker {
             .map(|(path, source): (&PathBuf, &&str)| (path.clone(), source.to_string()))
             .collect();
         Self {
-            compiler: Compiler::new(Box::new(RustGenerator::default())).with_open_files(open_files),
+            compiler: Compiler::new(Box::new(RustGenerator::default()))
+                .with_open_files(open_files)
+                .without_fetching(),
         }
     }
 }

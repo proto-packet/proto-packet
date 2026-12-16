@@ -1,0 +1,4 @@
+dependencies:
+  - mod: core
+    from:
+      git: https://example.com/schemas

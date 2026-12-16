@@ -30,10 +30,16 @@ dependencies:
   - mod: cards
     from:
       path: ../other-project
+  - mod: money
+    from:
+      git: https://github.com/example/schemas
+      tag: v1.2.0
+      root: money
 ```
 
 A schema file then imports its types from that mod. (ex: `import cards.deck.Card;`)
 
+- A `git` dependency has a `tag` or a `rev`, and is fetched once. (see the README of `proto-packet-cli`)
 - Each project is compiled on its own, so its code links to the code of its dependencies.
 - In Rust, the crate of a dependency has the name of its mod. (ex: `::cards::deck::Card`)
 - You add the crate to your `Cargo.toml`, and can rename it there.

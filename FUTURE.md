@@ -22,10 +22,10 @@
 
 ## Dependencies
 
-- Add `git` dependencies, with a required tag or revision.
 - Add dependencies to C, C++, C#, Go, Java, JavaScript, Kotlin, Python and TypeScript.
 - Copy lists of plain structs that hold a struct of a dependency, which are read one by one.
 - Accept an empty list of a dependency's structs at the last nested level, as one project does.
+- Check the open files again in an editor once `packet check` fetched a dependency.
 
 ## Go
 

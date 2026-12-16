@@ -1,5 +1,5 @@
 use crate::{IndexedFile, RootFinder};
-use proto_packet_compile::{DependencyConfig, ProjectConfig, ProjectReader, normalize_path};
+use proto_packet_compile::{DependencyConfig, GitCache, ProjectConfig, ProjectReader};
 use proto_packet_parse::TypeDecTree;
 use std::collections::HashMap;
 use std::ffi::OsStr;
@@ -164,6 +164,7 @@ fn index_files(
 ///
 /// # Note
 /// - A config file that isn't valid lists no dependencies.
+/// - A dependency from git that isn't fetched yet has no schema files.
 /// - The dependencies of a dependency are left out, since the project can't name their types.
 fn dependency_files(root: &Path, sources: &HashMap<PathBuf, &str>) -> Vec<IndexedFile> {
     let config: ProjectConfig = ProjectConfig::file_paths(root)
@@ -171,11 +172,14 @@ fn dependency_files(root: &Path, sources: &HashMap<PathBuf, &str>) -> Vec<Indexe
         .and_then(|path: &PathBuf| read_source(path.as_path(), sources))
         .and_then(|yaml: String| ProjectConfig::from_yaml(yaml.as_str()).ok())
         .unwrap_or_default();
+    let cache: GitCache = GitCache::of_user();
     config
         .dependencies()
         .iter()
-        .flat_map(|dependency: &DependencyConfig| {
-            let folder: PathBuf = normalize_path(root.join(dependency.path()).as_path());
+        .filter_map(|dependency: &DependencyConfig| {
+            Some((dependency, dependency.folder(root, &cache)?))
+        })
+        .flat_map(|(dependency, folder): (&DependencyConfig, PathBuf)| {
             let paths: Vec<PathBuf> = schema_file_paths(folder.as_path());
             index_files(folder.as_path(), paths, sources)
                 .into_iter()

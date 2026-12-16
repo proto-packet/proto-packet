@@ -123,6 +123,12 @@ impl LspClient {
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../compile/target/debug/packet")
     }
 
+    /// Gets the folder that the servers of the tests read the fetched dependencies from.
+    #[must_use]
+    pub fn packet_home() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/packet-home")
+    }
+
     /// Gets the `project/` folder.
     #[must_use]
     pub fn project() -> PathBuf {
@@ -151,6 +157,7 @@ impl LspClient {
         );
         Command::new(&binary)
             .arg("lsp")
+            .env("PACKET_HOME", Self::packet_home())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())

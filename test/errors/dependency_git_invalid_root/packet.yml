@@ -1,0 +1,6 @@
+dependencies:
+  - mod: core
+    from:
+      git: https://example.com/schemas
+      tag: v1.0.0
+      root: ../schema

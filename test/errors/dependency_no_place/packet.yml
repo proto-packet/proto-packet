@@ -1,0 +1,4 @@
+dependencies:
+  - mod: core
+    from:
+      tag: v1.0.0

@@ -29,7 +29,8 @@ their modifiers. It also colors the keywords, the comments, the strings & the nu
 needs no grammar of the language, & a new keyword needs no change of an editor.
 
 The root folder of a project is the nearest folder above a file with a `packet.yml` file. The types
-of the dependencies it lists are found & completed like those of the project, but not renamed.
+of the dependencies it lists are found & completed like those of the project, but not renamed. A
+dependency from git is an error until `packet check` fetches it.
 
 Without one, the root folder is found from the schema files a file names: it is the folder above
 the file where the most of them are found. A file that names no other schema file, or whose names

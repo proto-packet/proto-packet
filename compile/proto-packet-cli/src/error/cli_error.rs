@@ -19,7 +19,7 @@ pub enum CliError {
 
     /// A temporary folder could not be created.
     CreateTempFolder {
-        /// The path of the folder.
+        /// The path of the folder it is in.
         path: PathBuf,
 
         /// The cause.
