@@ -733,6 +733,7 @@ class _FloatFields__Codec(pps.StructCodec[FloatFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> FloatFields:
+        pps.check_level(levels)
         pps.check_header(s, e, 85)
         one_, two_, three_, four_ = _FloatFields__S0.unpack_from(b, s)
         bits, e0, e1, e2, e3 = _FloatFields__S1.unpack_from(b, s + 68)
@@ -754,11 +755,12 @@ class _FloatFields__Codec(pps.StructCodec[FloatFields]):
             _FloatFields__six.decode(b, s + 36, s + 68, levels),
             _FloatFields__seven.decode(b, p[1], p[2], levels),
             _FloatFields__eight.decode(b, p[2], p[3], levels),
-            _FloatFields__nine.decode(b, p[3], p[4], levels),
-            _FloatFields__ten.decode(b, p[4], p[5], levels),
+            _FloatFields__nine.decode(b, p[3], p[4], levels - 1),
+            _FloatFields__ten.decode(b, p[4], p[5], levels - 1),
         )
 
     def encode(self, v: FloatFields, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.three is not None:
@@ -782,9 +784,9 @@ class _FloatFields__Codec(pps.StructCodec[FloatFields]):
         e1 = len(out) - t
         _FloatFields__eight.encode(v.eight, out, levels)
         e2 = len(out) - t
-        _FloatFields__nine.encode(v.nine, out, levels)
+        _FloatFields__nine.encode(v.nine, out, levels - 1)
         e3 = len(out) - t
-        _FloatFields__ten.encode(v.ten, out, levels)
+        _FloatFields__ten.encode(v.ten, out, levels - 1)
         _FloatFields__E.pack_into(out, t, e0, e1, e2, e3)
         pps.check_len(out, start)
 
@@ -837,7 +839,14 @@ class _FloatMessage__Codec(pps.MessageCodec[FloatMessage]):
 
 _Halves = _Halves__Codec(Halves, HalvesRef, 4, levels=1)
 _Quads = _Quads__Codec(Quads, QuadsRef, 32, levels=1)
-_FloatFields = _FloatFields__Codec(FloatFields, FloatFieldsRef, None, 69, levels=2)
+_FloatFields = _FloatFields__Codec(
+    FloatFields,
+    FloatFieldsRef,
+    None,
+    69,
+    levels=2,
+    counted=True,
+)
 _FloatMessage = _FloatMessage__Codec(FloatMessage, FloatMessageRef, levels=1)
 _FloatCase = pps.VariantCodec(FloatCase, FloatCaseUnrecognized, FloatCaseRef, levels=1)
 
@@ -847,8 +856,8 @@ _FloatFields__five = pps.ListCodec(pps.F16)
 _FloatFields__six = pps.ArrayCodec(pps.F128, 2)
 _FloatFields__seven = pps.SetCodec(pps.F16)
 _FloatFields__eight = pps.MapCodec(pps.F128, pps.F16)
-_FloatFields__nine = pps.ListCodec(_Halves)
-_FloatFields__ten = pps.ListCodec(_Quads)
+_FloatFields__nine = pps.ListCodec(pps.Uncounted(_Halves, 1))
+_FloatFields__ten = pps.ListCodec(pps.Uncounted(_Quads, 1))
 _FloatFields__S0 = struct.Struct("<e16se16s")
 _FloatFields__S1 = struct.Struct("<BIIII")
 _FloatFields__E = struct.Struct("<4I")

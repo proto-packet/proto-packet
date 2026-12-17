@@ -15,16 +15,31 @@ impl OrderRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
+        Self::validate_nested(bytes, proto_packet::io::MAX_NESTED_LEVELS)
+    }
+
+    /// Validates the `bytes`, with the `levels` that are left for the message.
+    ///
+    /// # Errors
+    /// Returns an error if the `bytes` are not a valid encoding.
+    /// Returns an error if the message needs more than the `levels`.
+    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
+        proto_packet::support::check_nested_levels(levels, 1)?;
         let mut fields: proto_packet::support::MessageValidator<'_> =
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
                 1 => field.validate_value::<u64>()?,
-                2 => field.validate_value::<crate::pp_message::order::Customer>()?,
-                3 => field.validate_value::<Vec<crate::pp_message::order::LineItem>>()?,
+                2 => {
+                    field.validate_value_nested::<crate::pp_message::order::Customer>(levels - 1)?
+                }
+                3 => field
+                    .validate_value_nested::<Vec<crate::pp_message::order::LineItem>>(levels - 1)?,
                 4 => field.validate_value::<std::collections::BTreeMap<String, String>>()?,
                 5 => field.validate_value::<crate::pp_message::order::Status>()?,
-                6 => field.validate_value::<crate::pp_message::order::Payment>()?,
+                6 => {
+                    field.validate_value_nested::<crate::pp_message::order::Payment>(levels - 1)?
+                }
                 7 => field.validate_value::<proto_packet::types::Millitime>()?,
                 8 => field.validate_value::<String>()?,
                 _ => {}
@@ -221,6 +236,12 @@ unsafe impl proto_packet::io::Source for OrderRef<'_> {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::OrderRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

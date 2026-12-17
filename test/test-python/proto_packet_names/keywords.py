@@ -693,6 +693,7 @@ class _KeywordMessage__Codec(pps.MessageCodec[KeywordMessage]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> KeywordMessage:
+        pps.check_level(levels)
         import__ = None
         unknown_fields__ = None
         from_json__ = None
@@ -700,7 +701,7 @@ class _KeywordMessage__Codec(pps.MessageCodec[KeywordMessage]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    import__ = _Keywords.decode(b, fs, fe, levels)
+                    import__ = _KeywordMessage__import_.decode(b, fs, fe, levels - 1)
                 case 2:
                     unknown_fields__ = pps.U8.decode(b, fs, fe, levels)
                 case 3:
@@ -724,7 +725,7 @@ class _KeywordMessage__Codec(pps.MessageCodec[KeywordMessage]):
             tags.append(3)
         w = pps.MessageWriter(out, tags)
         if v.import_ is not None:
-            _Keywords.encode(v.import_, out, levels)
+            _KeywordMessage__import_.encode(v.import_, out, levels - 1)
             w.end()
         if v.unknown_fields_ is not None:
             pps.U8.encode(v.unknown_fields_, out, levels)
@@ -748,12 +749,18 @@ class _C__Codec(pps.StructCodec[C]):
 
 
 _Keywords = _Keywords__Codec(Keywords, KeywordsRef, 8, levels=1)
-_KeywordMessage = _KeywordMessage__Codec(KeywordMessage, KeywordMessageRef, levels=2)
+_KeywordMessage = _KeywordMessage__Codec(
+    KeywordMessage,
+    KeywordMessageRef,
+    levels=2,
+    counted=True,
+)
 _Weekday = pps.EnumCodec(Weekday)
 _Signal = pps.VariantCodec(Signal, SignalUnrecognized, SignalRef, levels=1)
 _C = _C__Codec(C, CRef, 1, levels=1)
 
 _Keywords__S0 = struct.Struct("<BBiBB")
+_KeywordMessage__import_ = pps.Uncounted(_Keywords, 1)
 _C__S0 = struct.Struct("<B")
 _Commands__import__response = pps.OptionCodec(pps.U8)
 
@@ -765,7 +772,7 @@ _Keywords.define(
     pps.Field("global_value", "global_", pps.U8, at=6),
 )
 _KeywordMessage.define(
-    pps.Field("import", "import_", _Keywords, tag=1),
+    pps.Field("import", "import_", _KeywordMessage__import_, tag=1),
     pps.Field("unknown_fields", "unknown_fields_", pps.U8, tag=2),
     pps.Field("from_json", "from_json_", pps.STRING, tag=3),
 )

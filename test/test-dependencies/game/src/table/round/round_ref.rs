@@ -15,21 +15,36 @@ impl RoundRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
+        Self::validate_nested(bytes, proto_packet::io::MAX_NESTED_LEVELS)
+    }
+
+    /// Validates the `bytes`, with the `levels` that are left for the struct.
+    ///
+    /// # Errors
+    /// Returns an error if the `bytes` are not a valid encoding.
+    /// Returns an error if the struct needs more than the `levels`.
+    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
         use proto_packet::support;
 
+        support::check_nested_levels(levels, 1)?;
         support::check_tail(bytes, 11, 0)?;
         support::check_unused_bits(bytes[10], 1)?;
         unsafe {
             if support::decode_bool_bit_unchecked(bytes, 10, 0) {
-                crate::table::StakeRef::validate(&bytes[0..6])?;
+                <crate::table::Stake as support::Element>::validate_nested_element(
+                    &bytes[0..6],
+                    levels - 1,
+                )?;
             } else {
                 support::check_absent(bytes, 0, 6)?;
             }
         }
-        support::ArrayRef::<::core::shapes::Stride, 2>::validate(&bytes[6..8])?;
+        support::ArrayRef::<::core::shapes::Stride, 2>::validate_nested(&bytes[6..8], levels - 1)?;
         unsafe {
             support::read_optional_tail_unchecked(bytes, 11, 0, 0)
-                .map_or(Ok(()), ::core::money::PaymentRef::validate)?;
+                .map_or(Ok(()), |entry: &[u8]| {
+                    ::core::money::PaymentRef::validate_nested(entry, levels - 1)
+                })?;
         }
         Ok(())
     }
@@ -191,6 +206,12 @@ unsafe impl proto_packet::io::Source for RoundRef<'_> {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::RoundRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

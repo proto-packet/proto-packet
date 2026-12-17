@@ -418,6 +418,7 @@ class _TimeOfDayFields__Codec(pps.StructCodec[TimeOfDayFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> TimeOfDayFields:
+        pps.check_level(levels)
         pps.check_header(s, e, 37)
         one_, two_ = _TimeOfDayFields__S0.unpack_from(b, s)
         bits, e0 = _TimeOfDayFields__S1.unpack_from(b, s + 32)
@@ -430,10 +431,11 @@ class _TimeOfDayFields__Codec(pps.StructCodec[TimeOfDayFields]):
             two_,
             _TimeOfDayFields__three.decode(b, p[0], p[1], levels),
             _TimeOfDayFields__four.decode(b, s + 16, s + 32, levels),
-            _TimeOfDayFields__five.decode(b, p[1], p[2], levels),
+            _TimeOfDayFields__five.decode(b, p[1], p[2], levels - 1),
         )
 
     def encode(self, v: TimeOfDayFields, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.two is not None:
@@ -445,7 +447,7 @@ class _TimeOfDayFields__Codec(pps.StructCodec[TimeOfDayFields]):
         t = start + 33
         _TimeOfDayFields__three.encode(v.three, out, levels)
         e0 = len(out) - t
-        _TimeOfDayFields__five.encode(v.five, out, levels)
+        _TimeOfDayFields__five.encode(v.five, out, levels - 1)
         _TimeOfDayFields__E.pack_into(out, t, e0)
         pps.check_len(out, start)
 
@@ -485,6 +487,7 @@ _TimeOfDayFields = _TimeOfDayFields__Codec(
     None,
     33,
     levels=2,
+    counted=True,
 )
 _TimeOfDayMessage = _TimeOfDayMessage__Codec(
     TimeOfDayMessage,
@@ -501,7 +504,7 @@ _TimeOfDayCase = pps.VariantCodec(
 _Hours__S0 = struct.Struct("<QQ")
 _TimeOfDayFields__three = pps.ListCodec(pps.TIME_OF_DAY)
 _TimeOfDayFields__four = pps.ArrayCodec(pps.TIME_OF_DAY, 2)
-_TimeOfDayFields__five = pps.ListCodec(_Hours)
+_TimeOfDayFields__five = pps.ListCodec(pps.Uncounted(_Hours, 1))
 _TimeOfDayFields__S0 = struct.Struct("<QQ")
 _TimeOfDayFields__S1 = struct.Struct("<BI")
 _TimeOfDayFields__E = struct.Struct("<1I")

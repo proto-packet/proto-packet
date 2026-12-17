@@ -282,13 +282,14 @@ class _Bill__Codec(pps.MessageCodec[Bill]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Bill:
+        pps.check_level(levels)
         amount_ = None
         note_ = None
         unknown: list[pp.UnknownField] = []
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    amount_ = _Amount.decode(b, fs, fe, levels)
+                    amount_ = _Bill__amount.decode(b, fs, fe, levels - 1)
                 case 2:
                     note_ = pps.to_str(b, fs, fe)
                 case _:
@@ -307,7 +308,7 @@ class _Bill__Codec(pps.MessageCodec[Bill]):
             tags.append(2)
         w = pps.MessageWriter(out, tags)
         if v.amount is not None:
-            _Amount.encode(v.amount, out, levels)
+            _Bill__amount.encode(v.amount, out, levels - 1)
             w.end()
         if v.note is not None:
             out += pps.str_bytes(v.note)
@@ -317,10 +318,17 @@ class _Bill__Codec(pps.MessageCodec[Bill]):
 
 _Currency = pps.EnumCodec(Currency)
 _Amount = _Amount__Codec(Amount, AmountRef, 6, levels=1)
-_Bill = _Bill__Codec(Bill, BillRef, levels=2)
-_Payment = pps.VariantCodec(Payment, PaymentUnrecognized, PaymentRef, levels=2)
+_Bill = _Bill__Codec(Bill, BillRef, levels=2, counted=True)
+_Payment = pps.VariantCodec(
+    Payment,
+    PaymentUnrecognized,
+    PaymentRef,
+    levels=2,
+    counted=True,
+)
 
 _Amount__S0 = struct.Struct("<IH")
+_Bill__amount = pps.Uncounted(_Amount, 1)
 
 _Currency.define(
     (Currency.DOLLAR, "Dollar"),
@@ -331,10 +339,10 @@ _Amount.define(
     pps.Field("currency", "currency", _Currency, at=4),
 )
 _Bill.define(
-    pps.Field("amount", "amount", _Amount, tag=1),
+    pps.Field("amount", "amount", _Bill__amount, tag=1),
     pps.Field("note", "note", pps.STRING, tag=2),
 )
 _Payment.define(
-    pps.Case("Cash", 1, PaymentCash, _Amount),
+    pps.Case("Cash", 1, PaymentCash, pps.Uncounted(_Amount, 1)),
     pps.Case("Later", 2, PaymentLater),
 )

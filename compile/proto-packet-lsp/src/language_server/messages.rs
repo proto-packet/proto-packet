@@ -26,6 +26,9 @@ impl LanguageServer {
     pub(super) fn received(&mut self, message: Message) -> Result<(), LspError> {
         match message {
             Message::Request(request) => {
+                if !self.is_stale && self.has_fetched_dependencies() {
+                    self.mark_stale();
+                }
                 if self.is_stale {
                     self.check()?;
                 }

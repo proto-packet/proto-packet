@@ -248,10 +248,10 @@ namespace proto_packet::codec {
 
 // The dependencies must be of the same schemas as this code.
 static_assert(is_stored_as<Type<::test::cards::deck::Card>>(true, 7, false, 2, false, false, false), "`cards.deck.Card` is from another version of its schema");
-static_assert(is_stored_as<Type<::test::cards::deck::Deck>>(false, 0, false, 3, false, true, false), "`cards.deck.Deck` is from another version of its schema");
-static_assert(is_stored_as<Type<::test::core::money::Bill>>(false, 0, false, 2, false, true, false), "`core.money.Bill` is from another version of its schema");
+static_assert(is_stored_as<Type<::test::cards::deck::Deck>>(false, 0, true, 0, false, true, false), "`cards.deck.Deck` is from another version of its schema");
+static_assert(is_stored_as<Type<::test::core::money::Bill>>(false, 0, true, 0, false, true, false), "`core.money.Bill` is from another version of its schema");
 static_assert(is_stored_as<Enum<::test::core::money::Currency>>(true, 2, true, 0, true, false, true), "`core.money.Currency` is from another version of its schema");
-static_assert(is_stored_as<Type<::test::core::money::Payment>>(false, 0, false, 2, true, true, false), "`core.money.Payment` is from another version of its schema");
+static_assert(is_stored_as<Type<::test::core::money::Payment>>(false, 0, true, 0, true, true, false), "`core.money.Payment` is from another version of its schema");
 static_assert(is_stored_as<Type<::test::core::shapes::Tree>>(false, 0, true, 0, false, false, false), "`core.shapes.Tree` is from another version of its schema");
 
 inline Error Type<::test::game::table::Table>::measure(const Value& value, std::size_t& len, int levels) {

@@ -1072,12 +1072,13 @@ class _NamedFields__Codec(pps.MessageCodec[NamedFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> NamedFields:
+        pps.check_level(levels)
         one_ = None
         unknown: list[pp.UnknownField] = []
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    one_ = pp.Some(_NamedFields__one.decode(b, fs, fe, levels))
+                    one_ = pp.Some(_NamedFields__one.decode(b, fs, fe, levels - 1))
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return NamedFields(
@@ -1091,7 +1092,7 @@ class _NamedFields__Codec(pps.MessageCodec[NamedFields]):
             tags.append(1)
         w = pps.MessageWriter(out, tags)
         if v.one is not None:
-            _NamedFields__one.encode(v.one.value, out, levels)
+            _NamedFields__one.encode(v.one.value, out, levels - 1)
             w.end()
         w.finish()
 
@@ -1101,7 +1102,7 @@ _IntegerFields = _IntegerFields__Codec(IntegerFields, IntegerFieldsRef, levels=1
 _FloatFields = _FloatFields__Codec(FloatFields, FloatFieldsRef, levels=1)
 _TimeFields = _TimeFields__Codec(TimeFields, TimeFieldsRef, levels=1)
 _ListFields = _ListFields__Codec(ListFields, ListFieldsRef, levels=1)
-_NamedFields = _NamedFields__Codec(NamedFields, NamedFieldsRef, levels=2)
+_NamedFields = _NamedFields__Codec(NamedFields, NamedFieldsRef, levels=2, counted=True)
 
 _GeneralFields__one = pps.OptionCodec(pps.BOOL)
 _GeneralFields__two = pps.OptionCodec(pps.UUID)
@@ -1127,7 +1128,7 @@ _TimeFields__five = pps.OptionCodec(pps.DURATION)
 _ListFields__one = pps.OptionCodec(pps.FixedBytesCodec(3))
 _ListFields__two = pps.OptionCodec(pps.BYTES)
 _ListFields__three = pps.OptionCodec(pps.MapCodec(pps.STRING, pps.U8))
-_NamedFields__one = pps.OptionCodec(_GeneralFields)
+_NamedFields__one = pps.OptionCodec(pps.Uncounted(_GeneralFields, 1))
 
 _GeneralFields.define(
     pps.Field("one", "one", _GeneralFields__one, tag=1, some=True),

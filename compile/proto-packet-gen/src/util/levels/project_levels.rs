@@ -1,7 +1,5 @@
 use crate::{TypeLevels, member_types, named_types, post_order};
-use proto_packet_tree::{
-    LinkedProject, ModPath, QualifiedName, QualifiedNameRef, TypeDec, TypeTag,
-};
+use proto_packet_tree::{LinkedProject, QualifiedName, QualifiedNameRef, TypeDec, TypeTag};
 use std::collections::BTreeMap;
 
 /// Gets the levels of the type with a name.
@@ -47,11 +45,7 @@ impl ProjectLevels {
         let held: Vec<Vec<usize>> = Self::held_indexes(type_decs.as_slice(), &index_of);
         let mut levels: Vec<TypeLevels> =
             Self::uncounted_levels(type_decs.as_slice(), held.as_slice(), &index_of);
-        let mounts: Vec<Option<&ModPath>> = type_decs
-            .iter()
-            .map(|(name, _): &(QualifiedName, &TypeDec)| project.type_mount(name.to_ref()))
-            .collect();
-        Self::set_counted(held.as_slice(), mounts.as_slice(), levels.as_mut_slice());
+        Self::set_counted(levels.as_mut_slice());
         Self {
             levels: type_decs
                 .into_iter()
@@ -173,34 +167,20 @@ impl ProjectLevels {
     /// Sets which of the types with the `levels` count them.
     ///
     /// # Note
-    /// - The `held` indexes of a type are the types it holds.
-    /// - A type with no most levels, or with more than a value nests, counts them.
-    /// - A value held by a type that counts can be left with any number of levels.
-    /// - So its type counts them too, unless every value of it has the same levels.
-    ///
-    /// # Dependencies
-    /// - The `mounts` are of the dependency that declares each type, if one does.
-    /// - The code of a dependency is generated without the project that holds its types.
-    /// - So a type only makes the types of its own project count their levels.
-    fn set_counted(held: &[Vec<usize>], mounts: &[Option<&ModPath>], levels: &mut [TypeLevels]) {
-        let mut counted: Vec<usize> = Vec::default();
-        for (index, type_levels) in levels.iter_mut().enumerate() {
-            if type_levels
-                .most()
-                .is_none_or(|most: usize| most > Self::MAX_NESTED_LEVELS)
+    /// - A type counts its levels when its values can have different levels, or more than a value
+    ///   can nest.
+    /// - A type whose values all have the same levels (up to [Self::MAX_NESTED_LEVELS]) doesn't
+    ///   count them, since checking its most levels is exact.
+    /// - Counting every non-exact type means a dependency compiled on its own behaves the same as
+    ///   in one project when another project nests it inside a recursive type.
+    fn set_counted(levels: &mut [TypeLevels]) {
+        for type_levels in levels {
+            if !type_levels.is_exact()
+                || type_levels
+                    .most()
+                    .is_none_or(|most: usize| most > Self::MAX_NESTED_LEVELS)
             {
                 *type_levels = type_levels.with_counted(true);
-                counted.push(index);
-            }
-        }
-        while let Some(index) = counted.pop() {
-            for held_index in &held[index] {
-                let held_levels: TypeLevels = levels[*held_index];
-                let is_same_project: bool = mounts[*held_index] == mounts[index];
-                if is_same_project && !held_levels.is_counted() && !held_levels.is_exact() {
-                    levels[*held_index] = held_levels.with_counted(true);
-                    counted.push(*held_index);
-                }
             }
         }
     }

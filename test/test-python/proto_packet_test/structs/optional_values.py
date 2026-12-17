@@ -372,6 +372,7 @@ class _OptionalValues__Codec(pps.StructCodec[OptionalValues]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> OptionalValues:
+        pps.check_level(levels)
         pps.check_header(s, e, 27)
         bits, e0, e1, e2, e3, e4 = _OptionalValues__S0.unpack_from(b, s + 6)
         if bits >> 2:
@@ -392,11 +393,12 @@ class _OptionalValues__Codec(pps.StructCodec[OptionalValues]):
             four_,
             five_,
             _OptionalValues__six.decode(b, p[4], p[5], levels),
-            _OptionalValues__seven.decode(b, p[5], p[6], levels),
+            _OptionalValues__seven.decode(b, p[5], p[6], levels - 1),
             _OptionalValues__eight.decode(b, s + 2, s + 6, levels),
         )
 
     def encode(self, v: OptionalValues, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.four is not None:
@@ -421,7 +423,7 @@ class _OptionalValues__Codec(pps.StructCodec[OptionalValues]):
         e3 = len(out) - t
         _OptionalValues__six.encode(v.six, out, levels)
         e4 = len(out) - t
-        _OptionalValues__seven.encode(v.seven, out, levels)
+        _OptionalValues__seven.encode(v.seven, out, levels - 1)
         _OptionalValues__E.pack_into(out, t, e0, e1, e2, e3, e4)
         pps.check_len(out, start)
 
@@ -434,6 +436,7 @@ _OptionalValues = _OptionalValues__Codec(
     None,
     7,
     levels=2,
+    counted=True,
 )
 
 _OptionalValues__one = pps.ListCodec(pps.OptionCodec(pps.U32))
@@ -445,7 +448,7 @@ _OptionalValues__three = pps.MapCodec(
 _OptionalValues__four = pps.OptionCodec(pps.U8)
 _OptionalValues__five = pps.OptionCodec(pps.STRING)
 _OptionalValues__six = pps.ListCodec(pps.OptionCodec(_Color))
-_OptionalValues__seven = pps.ListCodec(pps.OptionCodec(_Shape))
+_OptionalValues__seven = pps.ListCodec(pps.OptionCodec(pps.Uncounted(_Shape, 1)))
 _OptionalValues__eight = pps.ArrayCodec(pps.OptionCodec(pps.BOOL), 2)
 _OptionalValues__S0 = struct.Struct("<BIIIII")
 _OptionalValues__E = struct.Struct("<5I")

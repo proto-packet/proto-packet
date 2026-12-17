@@ -23,11 +23,7 @@ impl PaymentBuilder<'_> {
     /// Returns an error if the builder can't be encoded.
     #[inline]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        match *self {
-            Self::Card(ref value) => proto_packet::support::variant_len(value),
-            Self::Bank(ref value) => proto_packet::support::variant_len(value),
-            Self::Cash(ref value) => proto_packet::support::variant_len(value),
-        }
+        proto_packet::io::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
     /// Encodes the builder to the `target` slice.
@@ -93,6 +89,16 @@ unsafe impl proto_packet::io::Source for PaymentBuilder<'_> {
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
         Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        match *self {
+            Self::Card(ref value) => proto_packet::support::variant_len_nested(value, levels - 1),
+            Self::Bank(ref value) => proto_packet::support::variant_len(value),
+            Self::Cash(ref value) => proto_packet::support::variant_len(value),
+        }
     }
 
     #[inline]

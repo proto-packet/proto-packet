@@ -58,6 +58,14 @@ pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
     /// - An absent element of such a type is zeros, or no bytes when the type is variable-size.
     const IS_NEVER_ZERO: bool = false;
 
+    /// If the type is a plain struct whose memory layout matches its encoded bytes.
+    ///
+    /// # Note
+    /// - A plain struct is `#[repr(C)]`, fixed-size, non-empty, & has no padding.
+    /// - On little-endian targets its bytes in memory are its encoding, so a list of them is
+    ///   copied directly once validated.
+    const IS_PLAIN: bool = false;
+
     /// Validates the `bytes` of an element, with every level left for it.
     ///
     /// # Errors

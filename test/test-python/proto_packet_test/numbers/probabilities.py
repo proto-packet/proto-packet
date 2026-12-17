@@ -544,6 +544,7 @@ class _ProbabilityFields__Codec(pps.StructCodec[ProbabilityFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> ProbabilityFields:
+        pps.check_level(levels)
         pps.check_header(s, e, 23)
         one_, two_, three_, four_ = _ProbabilityFields__S0.unpack_from(b, s)
         bits, e0, e1 = _ProbabilityFields__S1.unpack_from(b, s + 14)
@@ -559,10 +560,11 @@ class _ProbabilityFields__Codec(pps.StructCodec[ProbabilityFields]):
             _ProbabilityFields__five.decode(b, p[0], p[1], levels),
             _ProbabilityFields__six.decode(b, s + 8, s + 14, levels),
             _ProbabilityFields__seven.decode(b, p[1], p[2], levels),
-            _ProbabilityFields__eight.decode(b, p[2], p[3], levels),
+            _ProbabilityFields__eight.decode(b, p[2], p[3], levels - 1),
         )
 
     def encode(self, v: ProbabilityFields, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.four is not None:
@@ -581,7 +583,7 @@ class _ProbabilityFields__Codec(pps.StructCodec[ProbabilityFields]):
         e0 = len(out) - t
         _ProbabilityFields__seven.encode(v.seven, out, levels)
         e1 = len(out) - t
-        _ProbabilityFields__eight.encode(v.eight, out, levels)
+        _ProbabilityFields__eight.encode(v.eight, out, levels - 1)
         _ProbabilityFields__E.pack_into(out, t, e0, e1)
         pps.check_len(out, start)
 
@@ -630,6 +632,7 @@ _ProbabilityFields = _ProbabilityFields__Codec(
     None,
     15,
     levels=2,
+    counted=True,
 )
 _ProbabilityMessage = _ProbabilityMessage__Codec(
     ProbabilityMessage,
@@ -647,7 +650,7 @@ _Odds__S0 = struct.Struct("<HH")
 _ProbabilityFields__five = pps.ListCodec(pps.P32)
 _ProbabilityFields__six = pps.ArrayCodec(pps.P16, 3)
 _ProbabilityFields__seven = pps.MapCodec(pps.P8, pps.P32)
-_ProbabilityFields__eight = pps.ListCodec(_Odds)
+_ProbabilityFields__eight = pps.ListCodec(pps.Uncounted(_Odds, 1))
 _ProbabilityFields__S0 = struct.Struct("<BHIB")
 _ProbabilityFields__S1 = struct.Struct("<BII")
 _ProbabilityFields__E = struct.Struct("<2I")

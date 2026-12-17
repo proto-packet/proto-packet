@@ -6,38 +6,78 @@ pub mod table;
 
 // The crate of each dependency must be generated from the same schema as this code.
 const _: () = assert!(
-    proto_packet::support::is_stored_as::<::cards::deck::Card>(Some(7), Some(2), false, false),
+    proto_packet::support::is_stored_as::<::cards::deck::Card>(
+        Some(7),
+        Some(2),
+        false,
+        false,
+        false
+    ),
     "`cards.deck.Card` is from another version of its schema"
 );
 const _: () = assert!(
-    proto_packet::support::is_stored_as::<::cards::deck::Deck>(None, Some(3), false, true),
+    proto_packet::support::is_stored_as::<::cards::deck::Deck>(None, Some(3), false, true, false),
     "`cards.deck.Deck` is from another version of its schema"
 );
 const _: () = assert!(
-    proto_packet::support::is_stored_as::<::core::money::Amount>(Some(6), Some(1), false, false),
+    proto_packet::support::is_stored_as::<::core::money::Amount>(
+        Some(6),
+        Some(1),
+        false,
+        false,
+        false
+    ),
     "`core.money.Amount` is from another version of its schema"
 );
 const _: () = assert!(
-    proto_packet::support::is_stored_as::<::core::money::Bill>(None, Some(2), false, true),
+    proto_packet::support::is_stored_as::<::core::money::Bill>(None, Some(2), false, true, false),
     "`core.money.Bill` is from another version of its schema"
 );
 const _: () = assert!(
-    proto_packet::support::is_stored_as::<::core::money::Currency>(Some(2), Some(0), true, false),
+    proto_packet::support::is_stored_as::<::core::money::Currency>(
+        Some(2),
+        Some(0),
+        true,
+        false,
+        false
+    ),
     "`core.money.Currency` is from another version of its schema"
 );
 const _: () = assert!(
-    proto_packet::support::is_stored_as::<::core::money::Payment>(None, Some(2), true, true),
+    proto_packet::support::is_stored_as::<::core::money::Payment>(None, Some(2), true, true, false),
     "`core.money.Payment` is from another version of its schema"
 );
 const _: () = assert!(
-    proto_packet::support::is_stored_as::<::core::shapes::Point>(Some(8), Some(1), false, false),
+    proto_packet::support::is_stored_as::<::core::shapes::Point>(
+        Some(8),
+        Some(1),
+        false,
+        false,
+        true
+    ),
     "`core.shapes.Point` is from another version of its schema"
 );
 const _: () = assert!(
-    proto_packet::support::is_stored_as::<::core::shapes::Stride>(Some(1), Some(1), false, false),
+    proto_packet::support::is_stored_as::<::core::shapes::Stride>(
+        Some(1),
+        Some(1),
+        false,
+        false,
+        true
+    ),
     "`core.shapes.Step` is from another version of its schema"
 );
 const _: () = assert!(
-    proto_packet::support::is_stored_as::<::core::shapes::Tree>(None, None, false, false),
+    proto_packet::support::is_stored_as::<::core::shapes::Trail>(
+        None,
+        Some(2),
+        false,
+        false,
+        false
+    ),
+    "`core.shapes.Trail` is from another version of its schema"
+);
+const _: () = assert!(
+    proto_packet::support::is_stored_as::<::core::shapes::Tree>(None, None, false, false, false),
     "`core.shapes.Tree` is from another version of its schema"
 );

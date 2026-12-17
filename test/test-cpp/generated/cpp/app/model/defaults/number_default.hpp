@@ -128,17 +128,20 @@ inline std::optional<proto_packet::MapView<proto_packet::codec::U8, proto_packet
 
 namespace proto_packet::codec {
 
-inline Error Type<::app::model::defaults::NumberDefault>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::app::model::defaults::NumberDefault>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_value<U32>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<U32>(std::get<0>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_value<MapCodec<U8, Type<::app::model::defaults::Leaf>>>(std::get<1>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<MapCodec<U8, Type<::app::model::defaults::Leaf>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
@@ -171,7 +174,10 @@ inline std::uint8_t* Type<::app::model::defaults::NumberDefault>::write(const Va
     }
 }
 
-inline Error Type<::app::model::defaults::NumberDefault>::read(Bytes bytes, Value& value) {
+inline Error Type<::app::model::defaults::NumberDefault>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -179,10 +185,10 @@ inline Error Type<::app::model::defaults::NumberDefault>::read(Bytes bytes, Valu
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return read_value<U32>(rest, value.value.emplace<0>().value);
+            return read_value<U32>(rest, value.value.emplace<0>().value, levels);
         }
         case 2: {
-            return read_value<MapCodec<U8, Type<::app::model::defaults::Leaf>>>(rest, value.value.emplace<1>().value);
+            return read_value<MapCodec<U8, Type<::app::model::defaults::Leaf>>>(rest, value.value.emplace<1>().value, levels);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<2>());
@@ -215,7 +221,10 @@ inline Error Type<::app::model::defaults::NumberDefault>::write_json(JsonWriter&
     }
 }
 
-inline Error Type<::app::model::defaults::NumberDefault>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::app::model::defaults::NumberDefault>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -226,13 +235,13 @@ inline Error Type<::app::model::defaults::NumberDefault>::read_json(JsonReader& 
     }
     Error error = Error::None;
     if (key == "Number") {
-        error = read_json_value<U32>(in, value.value.emplace<0>().value);
+        error = read_json_value<U32>(in, value.value.emplace<0>().value, levels);
     } else if (key == "1") {
-        error = reader.read_encoded<U32>(value.value.emplace<0>().value);
+        error = reader.read_encoded<U32>(value.value.emplace<0>().value, levels);
     } else if (key == "Leaves") {
-        error = read_json_value<MapCodec<U8, Type<::app::model::defaults::Leaf>>>(in, value.value.emplace<1>().value);
+        error = read_json_value<MapCodec<U8, Type<::app::model::defaults::Leaf>>>(in, value.value.emplace<1>().value, levels);
     } else if (key == "2") {
-        error = reader.read_encoded<MapCodec<U8, Type<::app::model::defaults::Leaf>>>(value.value.emplace<1>().value);
+        error = reader.read_encoded<MapCodec<U8, Type<::app::model::defaults::Leaf>>>(value.value.emplace<1>().value, levels);
     } else {
         error = reader.read_unknown(value.value.emplace<2>());
     }
@@ -242,7 +251,10 @@ inline Error Type<::app::model::defaults::NumberDefault>::read_json(JsonReader& 
     return reader.close();
 }
 
-inline Error Type<::app::model::defaults::NumberDefault>::validate(Bytes bytes) {
+inline Error Type<::app::model::defaults::NumberDefault>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -250,10 +262,10 @@ inline Error Type<::app::model::defaults::NumberDefault>::validate(Bytes bytes) 
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return check_value<U32>(rest);
+            return check_value<U32>(rest, levels);
         }
         case 2: {
-            return check_value<MapCodec<U8, Type<::app::model::defaults::Leaf>>>(rest);
+            return check_value<MapCodec<U8, Type<::app::model::defaults::Leaf>>>(rest, levels);
         }
         default: {
             return check_unknown_case(tag);
@@ -277,17 +289,20 @@ inline std::strong_ordering Type<::app::model::defaults::NumberDefault>::compare
     });
 }
 
-inline Error Type<::app::model::defaults::NumberDefault>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::app::model::defaults::NumberDefault>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<U32>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<U32>(std::get<0>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_source<MapCodec<U8, Type<::app::model::defaults::Leaf>>>(std::get<1>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<MapCodec<U8, Type<::app::model::defaults::Leaf>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;

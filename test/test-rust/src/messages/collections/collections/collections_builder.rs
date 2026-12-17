@@ -54,30 +54,7 @@ impl CollectionsBuilder<'_> {
     /// Returns an error if the builder can't be encoded.
     #[inline]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        let count: usize = usize::from(self.one.is_some())
-            + usize::from(self.two.is_some())
-            + usize::from(self.three.is_some())
-            + usize::from(self.four.is_some())
-            + usize::from(self.five.is_some())
-            + usize::from(self.six.is_some())
-            + usize::from(self.seven.is_some())
-            + usize::from(self.eight.is_some())
-            + usize::from(self.nine.is_some())
-            + usize::from(self.ten.is_some());
-        let high: usize = 0;
-        let mut len: proto_packet::support::MessageLen =
-            proto_packet::support::MessageLen::with_counts(count, high);
-        len.add_value(self.one.as_ref())?;
-        len.add_value(self.two.as_ref())?;
-        len.add_value(self.three.as_ref())?;
-        len.add_value(self.four.as_ref())?;
-        len.add_value(self.five.as_ref())?;
-        len.add_value(self.six.as_ref())?;
-        len.add_value(self.seven.as_ref())?;
-        len.add_value(self.eight.as_ref())?;
-        len.add_value(self.nine.as_ref())?;
-        len.add_value(self.ten.as_ref())?;
-        len.encoded_len()
+        proto_packet::io::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
     /// Encodes the builder to the `target` slice.
@@ -176,6 +153,35 @@ unsafe impl proto_packet::io::Source for CollectionsBuilder<'_> {
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
         Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        let count: usize = usize::from(self.one.is_some())
+            + usize::from(self.two.is_some())
+            + usize::from(self.three.is_some())
+            + usize::from(self.four.is_some())
+            + usize::from(self.five.is_some())
+            + usize::from(self.six.is_some())
+            + usize::from(self.seven.is_some())
+            + usize::from(self.eight.is_some())
+            + usize::from(self.nine.is_some())
+            + usize::from(self.ten.is_some());
+        let high: usize = 0;
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::with_counts(count, high);
+        len.add_value(self.one.as_ref())?;
+        len.add_value(self.two.as_ref())?;
+        len.add_value_nested(self.three.as_ref(), levels - 1)?;
+        len.add_value(self.four.as_ref())?;
+        len.add_value(self.five.as_ref())?;
+        len.add_value(self.six.as_ref())?;
+        len.add_value(self.seven.as_ref())?;
+        len.add_value_nested(self.eight.as_ref(), levels - 1)?;
+        len.add_value_nested(self.nine.as_ref(), levels - 1)?;
+        len.add_value_nested(self.ten.as_ref(), levels - 1)?;
+        len.encoded_len()
     }
 
     #[inline]

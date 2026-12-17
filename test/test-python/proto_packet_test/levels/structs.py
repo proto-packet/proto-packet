@@ -590,16 +590,18 @@ class _Pot__Codec(pps.StructCodec[Pot]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Pot:
+        pps.check_level(levels)
         pps.check_header(s, e, 5)
         return Pot(
-            _Bud.decode(b, s, s + 5, levels),
-            _Pot__buds.decode(b, s + 5, e, levels),
+            _Bud.decode(b, s, s + 5, levels - 1),
+            _Pot__buds.decode(b, s + 5, e, levels - 1),
         )
 
     def encode(self, v: Pot, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
         start = len(out)
-        _Bud.encode(v.bud, out, levels)
-        _Pot__buds.encode(v.buds, out, levels)
+        _Bud.encode(v.bud, out, levels - 1)
+        _Pot__buds.encode(v.buds, out, levels - 1)
         pps.check_len(out, start)
 
 
@@ -688,7 +690,7 @@ class _Branch__Codec(pps.StructCodec[Branch]):
 _Leaf = _Leaf__Codec(Leaf, LeafRef, 4, levels=1)
 _Twig = _Twig__Codec(Twig, TwigRef, 4, levels=2)
 _Bud = _Bud__Codec(Bud, BudRef, 5, levels=2, counted=True)
-_Pot = _Pot__Codec(Pot, PotRef, None, 5, levels=3)
+_Pot = _Pot__Codec(Pot, PotRef, None, 5, levels=3, counted=True)
 _Branch = _Branch__Codec(Branch, BranchRef, None, 24, counted=True)
 
 _Leaf__S0 = struct.Struct("<I")

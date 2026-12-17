@@ -153,19 +153,22 @@ namespace proto_packet::codec {
 
 // The dependencies must be of the same schemas as this code.
 static_assert(is_stored_as<Type<::test::cards::deck::Card>>(true, 7, false, 2, false, false, false), "`cards.deck.Card` is from another version of its schema");
-static_assert(is_stored_as<Type<::test::core::money::Payment>>(false, 0, false, 2, true, true, false), "`core.money.Payment` is from another version of its schema");
+static_assert(is_stored_as<Type<::test::core::money::Payment>>(false, 0, true, 0, true, true, false), "`core.money.Payment` is from another version of its schema");
 
-inline Error Type<::test::game::table::Move>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::test::game::table::Move>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 2;
     switch (value.value.index()) {
         case 1: {
-            if (const Error error = measure_value<Type<::test::cards::deck::Card>>(std::get<1>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Type<::test::cards::deck::Card>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_value<Type<::test::core::money::Payment>>(std::get<2>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Type<::test::core::money::Payment>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
@@ -204,7 +207,10 @@ inline std::uint8_t* Type<::test::game::table::Move>::write(const Value& value, 
     }
 }
 
-inline Error Type<::test::game::table::Move>::read(Bytes bytes, Value& value) {
+inline Error Type<::test::game::table::Move>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -216,10 +222,10 @@ inline Error Type<::test::game::table::Move>::read(Bytes bytes, Value& value) {
             return read_empty_case(rest);
         }
         case 1: {
-            return read_value<Type<::test::cards::deck::Card>>(rest, value.value.emplace<1>().value);
+            return read_value<Type<::test::cards::deck::Card>>(rest, value.value.emplace<1>().value, levels);
         }
         case 2: {
-            return read_value<Type<::test::core::money::Payment>>(rest, value.value.emplace<2>().value);
+            return read_value<Type<::test::core::money::Payment>>(rest, value.value.emplace<2>().value, levels);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<3>());
@@ -256,7 +262,10 @@ inline Error Type<::test::game::table::Move>::write_json(JsonWriter& out, const 
     }
 }
 
-inline Error Type<::test::game::table::Move>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::test::game::table::Move>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -277,13 +286,13 @@ inline Error Type<::test::game::table::Move>::read_json(JsonReader& in, Value& v
         value.value.emplace<0>();
         error = reader.read_encoded_empty();
     } else if (key == "Play") {
-        error = read_json_value<Type<::test::cards::deck::Card>>(in, value.value.emplace<1>().value);
+        error = read_json_value<Type<::test::cards::deck::Card>>(in, value.value.emplace<1>().value, levels);
     } else if (key == "1") {
-        error = reader.read_encoded<Type<::test::cards::deck::Card>>(value.value.emplace<1>().value);
+        error = reader.read_encoded<Type<::test::cards::deck::Card>>(value.value.emplace<1>().value, levels);
     } else if (key == "Pay") {
-        error = read_json_value<Type<::test::core::money::Payment>>(in, value.value.emplace<2>().value);
+        error = read_json_value<Type<::test::core::money::Payment>>(in, value.value.emplace<2>().value, levels);
     } else if (key == "2") {
-        error = reader.read_encoded<Type<::test::core::money::Payment>>(value.value.emplace<2>().value);
+        error = reader.read_encoded<Type<::test::core::money::Payment>>(value.value.emplace<2>().value, levels);
     } else {
         error = reader.read_unknown(value.value.emplace<3>());
     }
@@ -293,7 +302,10 @@ inline Error Type<::test::game::table::Move>::read_json(JsonReader& in, Value& v
     return reader.close();
 }
 
-inline Error Type<::test::game::table::Move>::validate(Bytes bytes) {
+inline Error Type<::test::game::table::Move>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -304,10 +316,10 @@ inline Error Type<::test::game::table::Move>::validate(Bytes bytes) {
             return read_empty_case(rest);
         }
         case 1: {
-            return check_value<Type<::test::cards::deck::Card>>(rest);
+            return check_value<Type<::test::cards::deck::Card>>(rest, levels);
         }
         case 2: {
-            return check_value<Type<::test::core::money::Payment>>(rest);
+            return check_value<Type<::test::core::money::Payment>>(rest, levels);
         }
         default: {
             return check_unknown_case(tag);
@@ -331,17 +343,20 @@ inline std::strong_ordering Type<::test::game::table::Move>::compare(const Value
     });
 }
 
-inline Error Type<::test::game::table::Move>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::test::game::table::Move>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 2;
     switch (value.value.index()) {
         case 1: {
-            if (const Error error = measure_source<Type<::test::cards::deck::Card>>(std::get<1>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Type<::test::cards::deck::Card>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_source<Type<::test::core::money::Payment>>(std::get<2>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Type<::test::core::money::Payment>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;

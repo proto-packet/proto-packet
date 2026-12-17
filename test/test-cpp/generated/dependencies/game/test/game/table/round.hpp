@@ -235,21 +235,24 @@ namespace proto_packet::codec {
 
 // The dependencies must be of the same schemas as this code.
 static_assert(is_stored_as<Enum<::test::core::money::Currency>>(true, 2, true, 0, true, false, true), "`core.money.Currency` is from another version of its schema");
-static_assert(is_stored_as<Type<::test::core::money::Payment>>(false, 0, false, 2, true, true, false), "`core.money.Payment` is from another version of its schema");
+static_assert(is_stored_as<Type<::test::core::money::Payment>>(false, 0, true, 0, true, true, false), "`core.money.Payment` is from another version of its schema");
 static_assert(is_stored_as<Type<::test::core::shapes::Stride>>(true, 1, false, 1, false, false, false), "`core.shapes.Step` is from another version of its schema");
 
-inline Error Type<::test::game::table::Round>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::test::game::table::Round>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 1;
-    if (const Error error = measure_slot<Type<::test::game::table::Stake>>(value.stake, size); error != Error::None) {
+    if (const Error error = measure_slot<Type<::test::game::table::Stake>>(value.stake, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<Type<::test::core::shapes::Stride>, 2>>(value.steps, size); error != Error::None) {
+    if (const Error error = measure_value<Array<Type<::test::core::shapes::Stride>, 2>>(value.steps, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Option<Enum<::test::core::money::Currency>>>(value.currency, size); error != Error::None) {
+    if (const Error error = measure_value<Option<Enum<::test::core::money::Currency>>>(value.currency, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Option<Type<::test::core::money::Payment>>>(value.payment, size); error != Error::None) {
+    if (const Error error = measure_value<Option<Type<::test::core::money::Payment>>>(value.payment, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -269,25 +272,28 @@ inline std::uint8_t* Type<::test::game::table::Round>::write(const Value& value,
     return entries.out();
 }
 
-inline Error Type<::test::game::table::Round>::read(Bytes bytes, Value& value) {
+inline Error Type<::test::game::table::Round>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 11); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = read_fixed_slot<Type<::test::game::table::Stake>>(p, value.stake, (p[10] & 1) != 0); error != Error::None) {
+    if (const Error error = read_fixed_slot<Type<::test::game::table::Stake>>(p, value.stake, (p[10] & 1) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_value<Array<Type<::test::core::shapes::Stride>, 2>>(p + 6, value.steps); error != Error::None) {
+    if (const Error error = read_fixed_value<Array<Type<::test::core::shapes::Stride>, 2>>(p + 6, value.steps, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_value<Option<Enum<::test::core::money::Currency>>>(p + 8, value.currency); error != Error::None) {
+    if (const Error error = read_fixed_value<Option<Enum<::test::core::money::Currency>>>(p + 8, value.currency, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[10], 1); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(11), 1);
-    if (const Error error = entries.read<Option<Type<::test::core::money::Payment>>>(value.payment); error != Error::None) {
+    if (const Error error = entries.read<Option<Type<::test::core::money::Payment>>>(value.payment, levels); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -326,23 +332,26 @@ inline Error Type<::test::game::table::Round>::write_json(JsonWriter& out, const
     return Error::None;
 }
 
-inline Error Type<::test::game::table::Round>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::test::game::table::Round>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.stake.reset();
     value.currency.reset();
     value.payment.reset();
     std::array<bool, 4> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "stake") {
-            return read_json_slot<Type<::test::game::table::Stake>>(in, value.stake, seen[1]);
+            return read_json_slot<Type<::test::game::table::Stake>>(in, value.stake, seen[1], levels);
         }
         if (key == "steps") {
-            return read_json_field<Array<Type<::test::core::shapes::Stride>, 2>>(in, value.steps, seen[0]);
+            return read_json_field<Array<Type<::test::core::shapes::Stride>, 2>>(in, value.steps, seen[0], levels);
         }
         if (key == "currency") {
-            return read_json_slot<Enum<::test::core::money::Currency>>(in, value.currency, seen[2]);
+            return read_json_slot<Enum<::test::core::money::Currency>>(in, value.currency, seen[2], levels);
         }
         if (key == "payment") {
-            return read_json_slot<Type<::test::core::money::Payment>>(in, value.payment, seen[3]);
+            return read_json_slot<Type<::test::core::money::Payment>>(in, value.payment, seen[3], levels);
         }
         return in.skip();
     });
@@ -352,42 +361,48 @@ inline Error Type<::test::game::table::Round>::read_json(JsonReader& in, Value& 
     return check_seen<1>(seen);
 }
 
-inline Error Type<::test::game::table::Round>::validate(Bytes bytes) {
+inline Error Type<::test::game::table::Round>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 11); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed_slot<Type<::test::game::table::Stake>>(p, (p[10] & 1) != 0); error != Error::None) {
+    if (const Error error = check_fixed_slot<Type<::test::game::table::Stake>>(p, (p[10] & 1) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Array<Type<::test::core::shapes::Stride>, 2>>(p + 6); error != Error::None) {
+    if (const Error error = check_fixed<Array<Type<::test::core::shapes::Stride>, 2>>(p + 6, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Option<Enum<::test::core::money::Currency>>>(p + 8); error != Error::None) {
+    if (const Error error = check_fixed<Option<Enum<::test::core::money::Currency>>>(p + 8, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[10], 1); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(11), 1);
-    if (const Error error = check_entry<Option<Type<::test::core::money::Payment>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<Option<Type<::test::core::money::Payment>>>(entries, levels); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::test::game::table::Round>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::test::game::table::Round>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 1;
-    if (const Error error = measure_slot_source<Type<::test::game::table::Stake>>(value.stake, size); error != Error::None) {
+    if (const Error error = measure_slot_source<Type<::test::game::table::Stake>>(value.stake, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<Type<::test::core::shapes::Stride>, 2>>(value.steps, size); error != Error::None) {
+    if (const Error error = measure_source<Array<Type<::test::core::shapes::Stride>, 2>>(value.steps, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Option<Enum<::test::core::money::Currency>>>(value.currency, size); error != Error::None) {
+    if (const Error error = measure_source<Option<Enum<::test::core::money::Currency>>>(value.currency, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Option<Type<::test::core::money::Payment>>>(value.payment, size); error != Error::None) {
+    if (const Error error = measure_source<Option<Type<::test::core::money::Payment>>>(value.payment, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

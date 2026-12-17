@@ -15,10 +15,20 @@ impl PaymentRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
+        Self::validate_nested(bytes, proto_packet::io::MAX_NESTED_LEVELS)
+    }
+
+    /// Validates the `bytes`, with the `levels` that are left for the variant.
+    ///
+    /// # Errors
+    /// Returns an error if the `bytes` are not a valid encoding.
+    /// Returns an error if the variant needs more than the `levels`.
+    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
+        proto_packet::support::check_nested_levels(levels, 1)?;
         let variant: proto_packet::variant::VariantRef<'_> =
             proto_packet::variant::VariantRef::new(bytes)?;
         match variant.tag().get() {
-            1 => variant.validate_value::<crate::pp_struct::order::Card>(),
+            1 => variant.validate_value_nested::<crate::pp_struct::order::Card>(levels - 1),
             2 => variant.validate_value::<String>(),
             3 => variant.validate_value::<i64>(),
             _ => Ok(()),
@@ -186,6 +196,12 @@ unsafe impl proto_packet::io::Source for PaymentRef<'_> {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::PaymentRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

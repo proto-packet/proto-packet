@@ -320,30 +320,33 @@ inline proto_packet::Error ProbabilityFieldsViewMut::set_six_at(std::size_t inde
 
 namespace proto_packet::codec {
 
-inline Error Type<::numbers::probabilities::ProbabilityFields>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::numbers::probabilities::ProbabilityFields>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 9;
-    if (const Error error = measure_value<P8>(value.one, size); error != Error::None) {
+    if (const Error error = measure_value<P8>(value.one, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<P16>(value.two, size); error != Error::None) {
+    if (const Error error = measure_value<P16>(value.two, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<P32>(value.three, size); error != Error::None) {
+    if (const Error error = measure_value<P32>(value.three, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<P8>(value.four, size); error != Error::None) {
+    if (const Error error = measure_slot<P8>(value.four, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<P32>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_value<List<P32>>(value.five, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<P16, 3>>(value.six, size); error != Error::None) {
+    if (const Error error = measure_value<Array<P16, 3>>(value.six, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<P8, P32>>(value.seven, size); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<P8, P32>>(value.seven, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::numbers::probabilities::Odds>>>(value.eight, size); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::numbers::probabilities::Odds>>>(value.eight, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -367,37 +370,40 @@ inline std::uint8_t* Type<::numbers::probabilities::ProbabilityFields>::write(co
     return entries.out();
 }
 
-inline Error Type<::numbers::probabilities::ProbabilityFields>::read(Bytes bytes, Value& value) {
+inline Error Type<::numbers::probabilities::ProbabilityFields>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 23); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = read_fixed_value<P8>(p, value.one); error != Error::None) {
+    if (const Error error = read_fixed_value<P8>(p, value.one, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_value<P16>(p + 1, value.two); error != Error::None) {
+    if (const Error error = read_fixed_value<P16>(p + 1, value.two, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_value<P32>(p + 3, value.three); error != Error::None) {
+    if (const Error error = read_fixed_value<P32>(p + 3, value.three, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<P8>(p + 7, value.four, (p[14] & 1) != 0); error != Error::None) {
+    if (const Error error = read_fixed_slot<P8>(p + 7, value.four, (p[14] & 1) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_value<Array<P16, 3>>(p + 8, value.six); error != Error::None) {
+    if (const Error error = read_fixed_value<Array<P16, 3>>(p + 8, value.six, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[14], 1); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(15), 3);
-    if (const Error error = entries.read<List<P32>>(value.five); error != Error::None) {
+    if (const Error error = entries.read<List<P32>>(value.five, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<MapCodec<P8, P32>>(value.seven); error != Error::None) {
+    if (const Error error = entries.read<MapCodec<P8, P32>>(value.seven, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Type<::numbers::probabilities::Odds>>>(value.eight); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::numbers::probabilities::Odds>>>(value.eight, levels); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -450,33 +456,36 @@ inline Error Type<::numbers::probabilities::ProbabilityFields>::write_json(JsonW
     return Error::None;
 }
 
-inline Error Type<::numbers::probabilities::ProbabilityFields>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::numbers::probabilities::ProbabilityFields>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.four.reset();
     std::array<bool, 8> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<P8>(in, value.one, seen[0]);
+            return read_json_field<P8>(in, value.one, seen[0], levels);
         }
         if (key == "two") {
-            return read_json_field<P16>(in, value.two, seen[1]);
+            return read_json_field<P16>(in, value.two, seen[1], levels);
         }
         if (key == "three") {
-            return read_json_field<P32>(in, value.three, seen[2]);
+            return read_json_field<P32>(in, value.three, seen[2], levels);
         }
         if (key == "four") {
-            return read_json_slot<P8>(in, value.four, seen[7]);
+            return read_json_slot<P8>(in, value.four, seen[7], levels);
         }
         if (key == "five") {
-            return read_json_field<List<P32>>(in, value.five, seen[3]);
+            return read_json_field<List<P32>>(in, value.five, seen[3], levels);
         }
         if (key == "six") {
-            return read_json_field<Array<P16, 3>>(in, value.six, seen[4]);
+            return read_json_field<Array<P16, 3>>(in, value.six, seen[4], levels);
         }
         if (key == "seven") {
-            return read_json_field<MapCodec<P8, P32>>(in, value.seven, seen[5]);
+            return read_json_field<MapCodec<P8, P32>>(in, value.seven, seen[5], levels);
         }
         if (key == "eight") {
-            return read_json_field<List<Type<::numbers::probabilities::Odds>>>(in, value.eight, seen[6]);
+            return read_json_field<List<Type<::numbers::probabilities::Odds>>>(in, value.eight, seen[6], levels);
         }
         return in.skip();
     });
@@ -486,66 +495,72 @@ inline Error Type<::numbers::probabilities::ProbabilityFields>::read_json(JsonRe
     return check_seen<7>(seen);
 }
 
-inline Error Type<::numbers::probabilities::ProbabilityFields>::validate(Bytes bytes) {
+inline Error Type<::numbers::probabilities::ProbabilityFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 23); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<P8>(p); error != Error::None) {
+    if (const Error error = check_fixed<P8>(p, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<P16>(p + 1); error != Error::None) {
+    if (const Error error = check_fixed<P16>(p + 1, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<P32>(p + 3); error != Error::None) {
+    if (const Error error = check_fixed<P32>(p + 3, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<P8>(p + 7, (p[14] & 1) != 0); error != Error::None) {
+    if (const Error error = check_fixed_slot<P8>(p + 7, (p[14] & 1) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Array<P16, 3>>(p + 8); error != Error::None) {
+    if (const Error error = check_fixed<Array<P16, 3>>(p + 8, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[14], 1); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(15), 3);
-    if (const Error error = check_entry<List<P32>>(entries); error != Error::None) {
+    if (const Error error = check_entry<List<P32>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<MapCodec<P8, P32>>(entries); error != Error::None) {
+    if (const Error error = check_entry<MapCodec<P8, P32>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Type<::numbers::probabilities::Odds>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::numbers::probabilities::Odds>>>(entries, levels); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::numbers::probabilities::ProbabilityFields>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::numbers::probabilities::ProbabilityFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 9;
-    if (const Error error = measure_source<P8>(value.one, size); error != Error::None) {
+    if (const Error error = measure_source<P8>(value.one, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<P16>(value.two, size); error != Error::None) {
+    if (const Error error = measure_source<P16>(value.two, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<P32>(value.three, size); error != Error::None) {
+    if (const Error error = measure_source<P32>(value.three, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<P8>(value.four, size); error != Error::None) {
+    if (const Error error = measure_slot_source<P8>(value.four, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<P32>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_source<List<P32>>(value.five, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<P16, 3>>(value.six, size); error != Error::None) {
+    if (const Error error = measure_source<Array<P16, 3>>(value.six, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<P8, P32>>(value.seven, size); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<P8, P32>>(value.seven, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::numbers::probabilities::Odds>>>(value.eight, size); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::numbers::probabilities::Odds>>>(value.eight, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

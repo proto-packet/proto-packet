@@ -687,6 +687,7 @@ _NamedCases = pps.VariantCodec(
     NamedCasesUnrecognized,
     NamedCasesRef,
     levels=2,
+    counted=True,
 )
 
 _GeneralCases.define(
@@ -729,5 +730,5 @@ _ListCases.define(
     ),
 )
 _NamedCases.define(
-    pps.Case("One", 1, NamedCasesOne, pps.OptionCodec(_GeneralCases)),
+    pps.Case("One", 1, NamedCasesOne, pps.OptionCodec(pps.Uncounted(_GeneralCases, 1))),
 )
