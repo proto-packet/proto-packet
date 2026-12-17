@@ -5,7 +5,7 @@
 This library serves the services of generated ProtoPacket code in C# with ASP.NET Core.
 
 ```xml
-<PackageReference Include="ProtoPacket.AspNetCore" Version="0.3.0" />
+<PackageReference Include="ProtoPacket.AspNetCore" Version="0.4.0" />
 ```
 
 It maps a `ServiceRouter` of the [ProtoPacket][runtime] runtime to an endpoint.

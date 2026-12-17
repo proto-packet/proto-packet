@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(proto_packet VERSION 0.3.0 LANGUAGES CXX)
+project(proto_packet VERSION 0.4.0 LANGUAGES CXX)
 
 # Runtime: a header-only library of C++20
 include(GNUInstallDirs)

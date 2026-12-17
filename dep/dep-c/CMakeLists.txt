@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(proto_packet VERSION 0.3.0 LANGUAGES C)
+project(proto_packet VERSION 0.4.0 LANGUAGES C)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
