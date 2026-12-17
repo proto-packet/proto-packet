@@ -393,36 +393,39 @@ inline proto_packet::Error FloatFieldsViewMut::set_six_at(std::size_t index, pro
 
 namespace proto_packet::codec {
 
-inline Error Type<::numbers::floats::FloatFields>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::numbers::floats::FloatFields>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 17;
-    if (const Error error = measure_value<F16>(value.one, size); error != Error::None) {
+    if (const Error error = measure_value<F16>(value.one, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<F128>(value.two, size); error != Error::None) {
+    if (const Error error = measure_value<F128>(value.two, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<F16>(value.three, size); error != Error::None) {
+    if (const Error error = measure_slot<F16>(value.three, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<F128>(value.four, size); error != Error::None) {
+    if (const Error error = measure_slot<F128>(value.four, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<F16>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_value<List<F16>>(value.five, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<F128, 2>>(value.six, size); error != Error::None) {
+    if (const Error error = measure_value<Array<F128, 2>>(value.six, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<F16>>(value.seven, size); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<F16>>(value.seven, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<F128, F16>>(value.eight, size); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<F128, F16>>(value.eight, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::numbers::floats::Halves>>>(value.nine, size); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::numbers::floats::Halves>>>(value.nine, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::numbers::floats::Quads>>>(value.ten, size); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::numbers::floats::Quads>>>(value.ten, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -448,43 +451,46 @@ inline std::uint8_t* Type<::numbers::floats::FloatFields>::write(const Value& va
     return entries.out();
 }
 
-inline Error Type<::numbers::floats::FloatFields>::read(Bytes bytes, Value& value) {
+inline Error Type<::numbers::floats::FloatFields>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 85); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = read_fixed_value<F16>(p, value.one); error != Error::None) {
+    if (const Error error = read_fixed_value<F16>(p, value.one, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_value<F128>(p + 2, value.two); error != Error::None) {
+    if (const Error error = read_fixed_value<F128>(p + 2, value.two, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<F16>(p + 18, value.three, (p[68] & 1) != 0); error != Error::None) {
+    if (const Error error = read_fixed_slot<F16>(p + 18, value.three, (p[68] & 1) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<F128>(p + 20, value.four, (p[68] & 2) != 0); error != Error::None) {
+    if (const Error error = read_fixed_slot<F128>(p + 20, value.four, (p[68] & 2) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_value<Array<F128, 2>>(p + 36, value.six); error != Error::None) {
+    if (const Error error = read_fixed_value<Array<F128, 2>>(p + 36, value.six, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[68], 2); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(69), 5);
-    if (const Error error = entries.read<List<F16>>(value.five); error != Error::None) {
+    if (const Error error = entries.read<List<F16>>(value.five, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<SetCodec<F16>>(value.seven); error != Error::None) {
+    if (const Error error = entries.read<SetCodec<F16>>(value.seven, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<MapCodec<F128, F16>>(value.eight); error != Error::None) {
+    if (const Error error = entries.read<MapCodec<F128, F16>>(value.eight, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Type<::numbers::floats::Halves>>>(value.nine); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::numbers::floats::Halves>>>(value.nine, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Type<::numbers::floats::Quads>>>(value.ten); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::numbers::floats::Quads>>>(value.ten, levels); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -549,40 +555,43 @@ inline Error Type<::numbers::floats::FloatFields>::write_json(JsonWriter& out, c
     return Error::None;
 }
 
-inline Error Type<::numbers::floats::FloatFields>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::numbers::floats::FloatFields>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.three.reset();
     value.four.reset();
     std::array<bool, 10> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<F16>(in, value.one, seen[0]);
+            return read_json_field<F16>(in, value.one, seen[0], levels);
         }
         if (key == "two") {
-            return read_json_field<F128>(in, value.two, seen[1]);
+            return read_json_field<F128>(in, value.two, seen[1], levels);
         }
         if (key == "three") {
-            return read_json_slot<F16>(in, value.three, seen[8]);
+            return read_json_slot<F16>(in, value.three, seen[8], levels);
         }
         if (key == "four") {
-            return read_json_slot<F128>(in, value.four, seen[9]);
+            return read_json_slot<F128>(in, value.four, seen[9], levels);
         }
         if (key == "five") {
-            return read_json_field<List<F16>>(in, value.five, seen[2]);
+            return read_json_field<List<F16>>(in, value.five, seen[2], levels);
         }
         if (key == "six") {
-            return read_json_field<Array<F128, 2>>(in, value.six, seen[3]);
+            return read_json_field<Array<F128, 2>>(in, value.six, seen[3], levels);
         }
         if (key == "seven") {
-            return read_json_field<SetCodec<F16>>(in, value.seven, seen[4]);
+            return read_json_field<SetCodec<F16>>(in, value.seven, seen[4], levels);
         }
         if (key == "eight") {
-            return read_json_field<MapCodec<F128, F16>>(in, value.eight, seen[5]);
+            return read_json_field<MapCodec<F128, F16>>(in, value.eight, seen[5], levels);
         }
         if (key == "nine") {
-            return read_json_field<List<Type<::numbers::floats::Halves>>>(in, value.nine, seen[6]);
+            return read_json_field<List<Type<::numbers::floats::Halves>>>(in, value.nine, seen[6], levels);
         }
         if (key == "ten") {
-            return read_json_field<List<Type<::numbers::floats::Quads>>>(in, value.ten, seen[7]);
+            return read_json_field<List<Type<::numbers::floats::Quads>>>(in, value.ten, seen[7], levels);
         }
         return in.skip();
     });
@@ -592,78 +601,84 @@ inline Error Type<::numbers::floats::FloatFields>::read_json(JsonReader& in, Val
     return check_seen<8>(seen);
 }
 
-inline Error Type<::numbers::floats::FloatFields>::validate(Bytes bytes) {
+inline Error Type<::numbers::floats::FloatFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 85); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<F16>(p); error != Error::None) {
+    if (const Error error = check_fixed<F16>(p, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<F128>(p + 2); error != Error::None) {
+    if (const Error error = check_fixed<F128>(p + 2, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<F16>(p + 18, (p[68] & 1) != 0); error != Error::None) {
+    if (const Error error = check_fixed_slot<F16>(p + 18, (p[68] & 1) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<F128>(p + 20, (p[68] & 2) != 0); error != Error::None) {
+    if (const Error error = check_fixed_slot<F128>(p + 20, (p[68] & 2) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Array<F128, 2>>(p + 36); error != Error::None) {
+    if (const Error error = check_fixed<Array<F128, 2>>(p + 36, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[68], 2); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(69), 5);
-    if (const Error error = check_entry<List<F16>>(entries); error != Error::None) {
+    if (const Error error = check_entry<List<F16>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<SetCodec<F16>>(entries); error != Error::None) {
+    if (const Error error = check_entry<SetCodec<F16>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<MapCodec<F128, F16>>(entries); error != Error::None) {
+    if (const Error error = check_entry<MapCodec<F128, F16>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Type<::numbers::floats::Halves>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::numbers::floats::Halves>>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Type<::numbers::floats::Quads>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::numbers::floats::Quads>>>(entries, levels); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::numbers::floats::FloatFields>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::numbers::floats::FloatFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 17;
-    if (const Error error = measure_source<F16>(value.one, size); error != Error::None) {
+    if (const Error error = measure_source<F16>(value.one, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<F128>(value.two, size); error != Error::None) {
+    if (const Error error = measure_source<F128>(value.two, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<F16>(value.three, size); error != Error::None) {
+    if (const Error error = measure_slot_source<F16>(value.three, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<F128>(value.four, size); error != Error::None) {
+    if (const Error error = measure_slot_source<F128>(value.four, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<F16>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_source<List<F16>>(value.five, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<F128, 2>>(value.six, size); error != Error::None) {
+    if (const Error error = measure_source<Array<F128, 2>>(value.six, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<F16>>(value.seven, size); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<F16>>(value.seven, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<F128, F16>>(value.eight, size); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<F128, F16>>(value.eight, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::numbers::floats::Halves>>>(value.nine, size); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::numbers::floats::Halves>>>(value.nine, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::numbers::floats::Quads>>>(value.ten, size); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::numbers::floats::Quads>>>(value.ten, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

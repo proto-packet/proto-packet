@@ -219,16 +219,7 @@ impl ShapeTwo {
     /// # Errors
     /// Returns an error if the variant can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        match self {
-            Self::Unrecognized(unrecognized) => {
-                proto_packet::support::variant_bytes_len(unrecognized.value.len())
-            }
-            Self::Circle(value) => proto_packet::support::variant_len(value),
-            Self::Square(value) => proto_packet::support::variant_len(value),
-            Self::Text(value) => proto_packet::support::variant_len(value),
-            Self::Flag(value) => proto_packet::support::variant_len(value),
-            Self::Polygon(value) => proto_packet::support::variant_len(value),
-        }
+        proto_packet::io::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
     /// Encodes the variant to the `target` slice.
@@ -347,6 +338,20 @@ unsafe impl proto_packet::io::Source for ShapeTwo {
         Self::encoded_len(self)
     }
 
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        match self {
+            Self::Unrecognized(unrecognized) => {
+                proto_packet::support::variant_bytes_len(unrecognized.value.len())
+            }
+            Self::Circle(value) => proto_packet::support::variant_len(value),
+            Self::Square(value) => proto_packet::support::variant_len_nested(value, levels - 1),
+            Self::Text(value) => proto_packet::support::variant_len(value),
+            Self::Flag(value) => proto_packet::support::variant_len(value),
+            Self::Polygon(value) => proto_packet::support::variant_len(value),
+        }
+    }
+
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
@@ -366,6 +371,10 @@ unsafe impl proto_packet::io::Element for ShapeTwo {
 
     fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::ShapeTwoRef::validate(bytes)
+    }
+
+    fn validate_nested_element(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
+        super::ShapeTwoRef::validate_nested(bytes, levels)
     }
 
     unsafe fn read_element_unchecked(bytes: &[u8]) -> Self::Ref<'_> {

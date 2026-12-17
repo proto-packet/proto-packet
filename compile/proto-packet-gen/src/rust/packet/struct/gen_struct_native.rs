@@ -92,11 +92,18 @@ impl RustGenerator {
         len_nested: Option<Function>,
         block: &mut Block,
     ) {
+        let mut constants: Vec<ConstInit> = Vec::default();
+        if context.plain().is_some() {
+            constants.push(ConstInit::from((
+                Var::from(("IS_PLAIN", "bool")),
+                Literal::from("true"),
+            )));
+        }
         let mut element_functions: Vec<(&'static str, Function)> =
             self.plain_element_functions(context);
         element_functions.extend(self.struct_order_functions(context));
         let [source, element]: [ImplBlock; 2] =
-            self.gen_native_element(context, len_nested, Vec::default(), element_functions);
+            self.gen_native_element(context, len_nested, constants, element_functions);
         block.add_statement(source);
         block.add_empty_line();
         block.add_statement(element);

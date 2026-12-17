@@ -15,6 +15,16 @@ impl CustomerRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
+        Self::validate_nested(bytes, proto_packet::io::MAX_NESTED_LEVELS)
+    }
+
+    /// Validates the `bytes`, with the `levels` that are left for the message.
+    ///
+    /// # Errors
+    /// Returns an error if the `bytes` are not a valid encoding.
+    /// Returns an error if the message needs more than the `levels`.
+    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
+        proto_packet::support::check_nested_levels(levels, 1)?;
         let mut fields: proto_packet::support::MessageValidator<'_> =
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
@@ -22,7 +32,9 @@ impl CustomerRef<'_> {
                 1 => field.validate_value::<u64>()?,
                 2 => field.validate_value::<String>()?,
                 3 => field.validate_value::<String>()?,
-                4 => field.validate_value::<crate::pp_message::order::Address>()?,
+                4 => {
+                    field.validate_value_nested::<crate::pp_message::order::Address>(levels - 1)?
+                }
                 _ => {}
             }
         }
@@ -176,6 +188,12 @@ unsafe impl proto_packet::io::Source for CustomerRef<'_> {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::CustomerRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

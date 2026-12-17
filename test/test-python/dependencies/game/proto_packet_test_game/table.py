@@ -72,6 +72,50 @@ class Stake(pp.Struct):
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
+class Segment(pp.Struct):
+    """A plain struct of the project that holds a plain struct of a dependency.
+
+    ```pps
+    struct Segment {
+        // The start.
+        start: core.shapes.Point;
+
+        // The end.
+        end: core.shapes.Point;
+    }
+    ```
+    """
+
+    start: _shapes.Point
+    """The start."""
+
+    end: _shapes.Point
+    """The end."""
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class Chain(pp.Struct):
+    """A recursive struct that holds a non-exact struct of a dependency.
+
+    ```pps
+    struct Chain {
+        // The next link.
+        next: box option<table.Chain>;
+
+        // A trail of the dependency.
+        trail: option<core.shapes.Trail>;
+    }
+    ```
+    """
+
+    next: Chain | None
+    """The next link."""
+
+    trail: _shapes.Trail | None
+    """A trail of the dependency."""
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
 class Round(pp.Struct):
     """A struct whose layout depends on the types of the dependencies.
 
@@ -511,6 +555,138 @@ class StakeBuf(pp.StructBuf[Stake, StakeView], StakeMut):
     __slots__ = ()
 
 
+class SegmentView(typing.Protocol):
+    """The fields of a `Segment`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def start(self) -> _shapes.PointView: ...
+
+    @property
+    def end(self) -> _shapes.PointView: ...
+
+
+class SegmentViewMut(SegmentView, typing.Protocol):
+    """The fields of a `Segment` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def start(self) -> _shapes.PointView: ...
+
+    @start.setter
+    def start(self, value: _shapes.PointView) -> None: ...
+
+    @property
+    def end(self) -> _shapes.PointView: ...
+
+    @end.setter
+    def end(self, value: _shapes.PointView) -> None: ...
+
+
+class SegmentRef(pp.StructRef[Segment]):
+    """The encoded bytes of a `Segment`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def start(self) -> _shapes.PointRef:
+        value: _shapes.PointRef = self._get(0)
+        return value
+
+    @property
+    def end(self) -> _shapes.PointRef:
+        value: _shapes.PointRef = self._get(1)
+        return value
+
+
+class SegmentMut(pp.StructMut[Segment], SegmentRef):
+    """The encoded bytes of a `Segment` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def start(self) -> _shapes.PointRef:
+        value: _shapes.PointRef = self._get(0)
+        return value
+
+    @start.setter
+    def start(self, value: _shapes.PointView) -> None:
+        self._set(0, value)
+
+    @property
+    def end(self) -> _shapes.PointRef:
+        value: _shapes.PointRef = self._get(1)
+        return value
+
+    @end.setter
+    def end(self, value: _shapes.PointView) -> None:
+        self._set(1, value)
+
+
+class SegmentBuf(pp.StructBuf[Segment, SegmentView], SegmentMut):
+    """The owned encoded bytes of a `Segment`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class ChainView(typing.Protocol):
+    """The fields of a `Chain`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def next(self) -> ChainView | None: ...
+
+    @property
+    def trail(self) -> _shapes.TrailView | None: ...
+
+
+class ChainViewMut(ChainView, typing.Protocol):
+    """The fields of a `Chain` that are set in place, which its `Mut` & its `Buf` set."""
+
+
+class ChainRef(pp.StructRef[Chain]):
+    """The encoded bytes of a `Chain`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def next(self) -> ChainRef | None:
+        value: ChainRef | None = self._get(0)
+        return value
+
+    @property
+    def trail(self) -> _shapes.TrailRef | None:
+        value: _shapes.TrailRef | None = self._get(1)
+        return value
+
+
+class ChainMut(pp.StructMut[Chain], ChainRef):
+    """The encoded bytes of a `Chain` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+
+class ChainBuf(pp.StructBuf[Chain, ChainView], ChainMut):
+    """The owned encoded bytes of a `Chain`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def next(self) -> ChainRef | None:
+        value: ChainRef | None = self._get(0)
+        return value
+
+    @next.setter
+    def next(self, value: ChainView | None) -> None:
+        self._set(0, value)
+
+    @property
+    def trail(self) -> _shapes.TrailRef | None:
+        value: _shapes.TrailRef | None = self._get(1)
+        return value
+
+    @trail.setter
+    def trail(self, value: _shapes.TrailView | None) -> None:
+        self._set(1, value)
+
+
 class RoundView(typing.Protocol):
     """The fields of a `Round`, which any value that encodes as one has. (ex: its `Ref`)"""
 
@@ -880,28 +1056,87 @@ class _Stake__Codec(pps.StructCodec[Stake]):
         _money__Amount.encode(v.amount, out, levels)
 
 
+class _Segment__Codec(pps.StructCodec[Segment]):
+    __slots__ = ()
+
+    def decode(self, b: bytes, s: int, e: int, levels: int) -> Segment:
+        pps.check_size(s, e, 16)
+        return Segment(
+            _shapes__Point.decode(b, s, s + 8, levels),
+            _shapes__Point.decode(b, s + 8, s + 16, levels),
+        )
+
+    def encode(self, v: Segment, out: bytearray, levels: int) -> None:
+        _shapes__Point.encode(v.start, out, levels)
+        _shapes__Point.encode(v.end, out, levels)
+
+
+class _Chain__Codec(pps.StructCodec[Chain]):
+    __slots__ = ()
+
+    def decode(self, b: bytes, s: int, e: int, levels: int) -> Chain:
+        pps.check_level(levels)
+        pps.check_header(s, e, 5)
+        bits, e0 = _Chain__S0.unpack_from(b, s)
+        if bits >> 2:
+            pps.invalid_bits()
+        p = pps.tail(s + 1, e, (e0,))
+        if bits & 1:
+            next_ = _Chain.decode(b, p[0], p[1], levels - 1)
+        else:
+            next_ = pps.empty(p[0], p[1])
+        if bits & 2:
+            trail_ = _shapes__Trail.decode(b, p[1], p[2], levels - 1)
+        else:
+            trail_ = pps.empty(p[1], p[2])
+        return Chain(next_, trail_)
+
+    def encode(self, v: Chain, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
+        start = len(out)
+        bits = 0
+        if v.next is not None:
+            bits |= 1
+        if v.trail is not None:
+            bits |= 2
+        out += _Chain__S0.pack(bits, 0)
+        t = start + 1
+        if v.next is not None:
+            _Chain.encode(v.next, out, levels - 1)
+        e0 = len(out) - t
+        if v.trail is not None:
+            _shapes__Trail.encode(v.trail, out, levels - 1)
+        _Chain__E.pack_into(out, t, e0)
+        pps.check_len(out, start)
+
+
 class _Round__Codec(pps.StructCodec[Round]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Round:
+        pps.check_level(levels)
         pps.check_header(s, e, 11)
         currency_, bits = _Round__S0.unpack_from(b, s + 8)
         if bits >> 1:
             pps.invalid_bits()
         if bits & 1:
-            stake_ = _Stake.decode(b, s, s + 6, levels)
+            stake_ = _Round__stake.decode(b, s, s + 6, levels - 1)
         else:
             stake_ = pps.zeros(b, s, s + 6)
         currency_ = _money__Currency.of(currency_) if currency_ else None
-        payment_ = None if s + 11 == e else _money__Payment.decode(b, s + 11, e, levels)
+        if s + 11 == e:
+            payment_ = None
+        else:
+            payment_ = _money__Payment.decode(b, s + 11, e, levels - 1)
         return Round(
             stake_,
-            _Round__steps.decode(b, s + 6, s + 8, levels),
+            _Round__steps.decode(b, s + 6, s + 8, levels - 1),
             currency_,
             payment_,
         )
 
     def encode(self, v: Round, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.stake is not None:
@@ -910,11 +1145,11 @@ class _Round__Codec(pps.StructCodec[Round]):
         if v.stake is None:
             out += bytes(6)
         else:
-            _Stake.encode(v.stake, out, levels)
-        _Round__steps.encode(v.steps, out, levels)
+            _Round__stake.encode(v.stake, out, levels - 1)
+        _Round__steps.encode(v.steps, out, levels - 1)
         out += _Round__S0.pack(currency_, bits)
         if v.payment is not None:
-            _money__Payment.encode(v.payment, out, levels)
+            _money__Payment.encode(v.payment, out, levels - 1)
         pps.check_len(out, start)
 
 
@@ -936,7 +1171,7 @@ class _Table__Codec(pps.MessageCodec[Table]):
                 case 1:
                     seats_ = _Table__seats.decode(b, fs, fe, levels - 1)
                 case 2:
-                    deck_ = _Table__deck.decode(b, fs, fe, levels - 1)
+                    deck_ = _deck__Deck.decode(b, fs, fe, levels - 1)
                 case 3:
                     bills_ = _Table__bills.decode(b, fs, fe, levels - 1)
                 case 4:
@@ -981,7 +1216,7 @@ class _Table__Codec(pps.MessageCodec[Table]):
             _Table__seats.encode(v.seats, out, levels - 1)
             w.end()
         if v.deck is not None:
-            _Table__deck.encode(v.deck, out, levels - 1)
+            _deck__Deck.encode(v.deck, out, levels - 1)
             w.end()
         if v.bills is not None:
             _Table__bills.encode(v.bills, out, levels - 1)
@@ -1003,9 +1238,11 @@ class _Table__Codec(pps.MessageCodec[Table]):
 
 _Seat = _Seat__Codec(Seat, SeatRef, None, 17, levels=3, counted=True)
 _Stake = _Stake__Codec(Stake, StakeRef, 6, levels=2)
-_Round = _Round__Codec(Round, RoundRef, None, 11, levels=3)
+_Segment = _Segment__Codec(Segment, SegmentRef, 16, levels=2)
+_Chain = _Chain__Codec(Chain, ChainRef, None, 1, counted=True)
+_Round = _Round__Codec(Round, RoundRef, None, 11, levels=3, counted=True)
 _Table = _Table__Codec(Table, TableRef, counted=True)
-_Move = pps.VariantCodec(Move, MoveUnrecognized, MoveRef, levels=3)
+_Move = pps.VariantCodec(Move, MoveUnrecognized, MoveRef, levels=3, counted=True)
 _Phase = pps.EnumCodec(Phase)
 
 _deck__Card = pps.Lazy(lambda: _deck.Card, 7)
@@ -1016,6 +1253,7 @@ _money__Currency = pps.LazyEnum(lambda: _money.Currency)
 _money__Payment = pps.Lazy(lambda: _money.Payment, None, is_variant=True)
 _shapes__Point = pps.Lazy(lambda: _shapes.Point, 8)
 _shapes__Stride = pps.Lazy(lambda: _shapes.Stride, 1)
+_shapes__Trail = pps.Lazy(lambda: _shapes.Trail, None)
 _shapes__Tree = pps.Lazy(lambda: _shapes.Tree, None)
 
 _Seat__place = pps.Uncounted(_shapes__Point, 1)
@@ -1024,13 +1262,15 @@ _Seat__tip = pps.Uncounted(_money__Amount, 1)
 _Seat__hand = pps.ListCodec(pps.Uncounted(_deck__Card, 2))
 _Seat__S0 = struct.Struct("<HBI")
 _Seat__E = struct.Struct("<1I")
-_Round__steps = pps.ArrayCodec(_shapes__Stride, 2)
+_Chain__S0 = struct.Struct("<BI")
+_Chain__E = struct.Struct("<1I")
+_Round__stake = pps.Uncounted(_Stake, 2)
+_Round__steps = pps.ArrayCodec(pps.Uncounted(_shapes__Stride, 1), 2)
 _Round__S0 = struct.Struct("<HB")
 _Table__seats = pps.ListCodec(_Seat)
-_Table__deck = pps.Uncounted(_deck__Deck, 3)
-_Table__bills = pps.ListCodec(pps.Uncounted(_money__Bill, 2))
-_Table__payments = pps.MapCodec(_money__Currency, pps.Uncounted(_money__Payment, 2))
-_Table__paid = pps.SetCodec(pps.Uncounted(_money__Bill, 2))
+_Table__bills = pps.ListCodec(_money__Bill)
+_Table__payments = pps.MapCodec(_money__Currency, _money__Payment)
+_Table__paid = pps.SetCodec(_money__Bill)
 _Table__boxed = pps.Uncounted(_deck__Card, 2)
 
 _Seat.define(
@@ -1043,15 +1283,23 @@ _Seat.define(
 _Stake.define(
     pps.Field("amount", "amount", _money__Amount, at=0),
 )
+_Segment.define(
+    pps.Field("start", "start", _shapes__Point, at=0),
+    pps.Field("end", "end", _shapes__Point, at=8),
+)
+_Chain.define(
+    pps.Field("next", "next", _Chain, optional=True, entry=0, flag=0),
+    pps.Field("trail", "trail", _shapes__Trail, optional=True, entry=1, flag=1),
+)
 _Round.define(
-    pps.Field("stake", "stake", _Stake, optional=True, at=0, flag=80),
+    pps.Field("stake", "stake", _Round__stake, optional=True, at=0, flag=80),
     pps.Field("steps", "steps", _Round__steps, at=6),
     pps.Field("currency", "currency", _money__Currency, optional=True, at=8),
     pps.Field("payment", "payment", _money__Payment, optional=True, entry=0),
 )
 _Table.define(
     pps.Field("seats", "seats", _Table__seats, tag=1),
-    pps.Field("deck", "deck", _Table__deck, tag=2),
+    pps.Field("deck", "deck", _deck__Deck, tag=2),
     pps.Field("bills", "bills", _Table__bills, tag=3),
     pps.Field("payments", "payments", _Table__payments, tag=4),
     pps.Field("paid", "paid", _Table__paid, tag=5),
@@ -1059,7 +1307,7 @@ _Table.define(
     pps.Field("boxed", "boxed", _Table__boxed, tag=7),
 )
 _Move.define(
-    pps.Case("Play", 1, MovePlay, _deck__Card),
+    pps.Case("Play", 1, MovePlay, pps.Uncounted(_deck__Card, 2)),
     pps.Case("Pay", 2, MovePay, _money__Payment),
     pps.Case("Leave", 3, MoveLeave),
 )
@@ -1068,9 +1316,9 @@ _Phase.define(
     (Phase.END, "End"),
 )
 pps.check_dependency("cards.deck.Card", _deck.Card, 7, levels=2)
-pps.check_dependency("cards.deck.Deck", _deck.Deck, None, levels=3)
+pps.check_dependency("cards.deck.Deck", _deck.Deck, None, levels=3, counted=True)
 pps.check_dependency("core.money.Amount", _money.Amount, 6, levels=1)
-pps.check_dependency("core.money.Bill", _money.Bill, None, levels=2)
+pps.check_dependency("core.money.Bill", _money.Bill, None, levels=2, counted=True)
 pps.check_dependency("core.money.Currency", _money.Currency, 2, is_enum=True, levels=0)
 pps.check_dependency(
     "core.money.Payment",
@@ -1078,7 +1326,9 @@ pps.check_dependency(
     None,
     is_variant=True,
     levels=2,
+    counted=True,
 )
 pps.check_dependency("core.shapes.Point", _shapes.Point, 8, levels=1)
 pps.check_dependency("core.shapes.Step", _shapes.Stride, 1, levels=1)
+pps.check_dependency("core.shapes.Trail", _shapes.Trail, None, levels=2, counted=True)
 pps.check_dependency("core.shapes.Tree", _shapes.Tree, None, counted=True)

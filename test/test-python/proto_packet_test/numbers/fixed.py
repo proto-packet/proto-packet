@@ -630,6 +630,7 @@ class _FixedFields__Codec(pps.StructCodec[FixedFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> FixedFields:
+        pps.check_level(levels)
         pps.check_header(s, e, 101)
         one_, two_, three_, four_, five_ = _FixedFields__S0.unpack_from(b, s)
         bits, e0, e1, e2 = _FixedFields__S1.unpack_from(b, s + 88)
@@ -650,10 +651,11 @@ class _FixedFields__Codec(pps.StructCodec[FixedFields]):
             _FixedFields__seven.decode(b, s + 56, s + 88, levels),
             _FixedFields__eight.decode(b, p[1], p[2], levels),
             _FixedFields__nine.decode(b, p[2], p[3], levels),
-            _FixedFields__ten.decode(b, p[3], p[4], levels),
+            _FixedFields__ten.decode(b, p[3], p[4], levels - 1),
         )
 
     def encode(self, v: FixedFields, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.five is not None:
@@ -675,7 +677,7 @@ class _FixedFields__Codec(pps.StructCodec[FixedFields]):
         e1 = len(out) - t
         _FixedFields__nine.encode(v.nine, out, levels)
         e2 = len(out) - t
-        _FixedFields__ten.encode(v.ten, out, levels)
+        _FixedFields__ten.encode(v.ten, out, levels - 1)
         _FixedFields__E.pack_into(out, t, e0, e1, e2)
         pps.check_len(out, start)
 
@@ -727,7 +729,14 @@ class _FixedMessage__Codec(pps.MessageCodec[FixedMessage]):
 
 
 _Prices = _Prices__Codec(Prices, PricesRef, 16, levels=1)
-_FixedFields = _FixedFields__Codec(FixedFields, FixedFieldsRef, None, 89, levels=2)
+_FixedFields = _FixedFields__Codec(
+    FixedFields,
+    FixedFieldsRef,
+    None,
+    89,
+    levels=2,
+    counted=True,
+)
 _FixedMessage = _FixedMessage__Codec(FixedMessage, FixedMessageRef, levels=1)
 _FixedCase = pps.VariantCodec(FixedCase, FixedCaseUnrecognized, FixedCaseRef, levels=1)
 
@@ -743,7 +752,7 @@ _FixedFields__six = pps.ListCodec(pps.FixedCodec(10, 2))
 _FixedFields__seven = pps.ArrayCodec(pps.FixedCodec(30, 10), 2)
 _FixedFields__eight = pps.SetCodec(pps.FixedCodec(5, 0))
 _FixedFields__nine = pps.MapCodec(pps.FixedCodec(10, 2), pps.FixedCodec(20, 5))
-_FixedFields__ten = pps.ListCodec(_Prices)
+_FixedFields__ten = pps.ListCodec(pps.Uncounted(_Prices, 1))
 _FixedFields__S0 = struct.Struct("<q16s16sqq")
 _FixedFields__S1 = struct.Struct("<BIII")
 _FixedFields__E = struct.Struct("<3I")

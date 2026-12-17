@@ -3,6 +3,7 @@
 import * as pp from 'proto-packet';
 
 const listTree = pp.list(() => Tree);
+const listPoint = pp.list(() => Point);
 
 /**
  * A point, whose bytes can be copied.
@@ -249,6 +250,104 @@ export class TreeBuf extends TreeMut {
    */
   setBranchesAt(index: number, value: pp.Build<Tree>): void {
     this.$editTail(8, 0, 0, pp.listWithElement(listTree, index, value));
+  }
+}
+
+/**
+ * A trail of points.
+ *
+ * ```pps
+ * struct Trail {
+ *     // The points.
+ *     points: []shapes.Point;
+ * }
+ * ```
+ */
+export interface Trail {
+  /** The points. */
+  points: Point[];
+}
+
+/** The codec of {@link Trail}, with its binary & JSON functions. */
+export const Trail: pp.Struct<Trail, TrailRef> = pp.struct({
+  size: -1,
+  fields: ['points'],
+  ref: () => TrailRef,
+  write(w, value, levels) {
+    pp.checkValue(value, levels);
+    const start = w.length;
+    listPoint.write(w, value.points, levels - 1);
+    w.checkLen(start);
+  },
+  read(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 0, 0);
+    return { points: listPoint.read(r, start, end, levels - 1) };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 0, 0);
+    listPoint.check(r, start, end, levels - 1);
+  },
+  compare(a, b) {
+    return listPoint.compare(a.points, b.points);
+  },
+  toJson(value) {
+    let json = '';
+    json += ',"points":' + listPoint.toJson(value.points);
+    return '{' + json.slice(1) + '}';
+  },
+  readFields(f, levels) {
+    return { points: pp.required(listPoint, f[0], levels) };
+  },
+});
+
+/** The read-only fields of {@link Trail}, which its native value & its forms have. */
+export interface TrailView {
+  /** The points. */
+  readonly points: pp.ListView<PointView>;
+}
+
+/** The fields of {@link Trail}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface TrailViewMut extends TrailView {}
+
+/** A ref of an encoded {@link Trail}, which reads each field when it is got. */
+export class TrailRef extends pp.PacketRef<Trail> implements TrailView {
+  protected override get $type(): pp.Struct<Trail, TrailRef> {
+    return Trail;
+  }
+
+  /** The points. */
+  get points(): pp.ListView<PointRef> {
+    return listPoint.view(this.$r, this.$start, this.$end);
+  }
+}
+
+/** A ref of an encoded {@link Trail} in the program's bytes, whose fixed-size fields are set in place. */
+export class TrailMut extends TrailRef {}
+
+/** A buf of an encoded {@link Trail}, which owns its bytes & sets each field. */
+export class TrailBuf extends TrailMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get points(): pp.ListView<PointRef> {
+    return super.points;
+  }
+
+  override set points(value: pp.Build<Point[]>) {
+    this.$setTail(0, 0, 0, listPoint, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `points` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setPointsAt(index: number, value: pp.Build<Point>): void {
+    this.$editTail(0, 0, 0, pp.listWithElement(listPoint, index, value));
   }
 }
 

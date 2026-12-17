@@ -189,6 +189,8 @@ unsafe impl proto_packet::io::Element for ClearNames {
 
     const LEVELS: Option<usize> = Some(1);
 
+    const IS_PLAIN: bool = true;
+
     fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::ClearNamesRef::validate(bytes)
     }

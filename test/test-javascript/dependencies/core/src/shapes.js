@@ -3,6 +3,7 @@
 import * as pp from 'proto-packet';
 
 const listTree = pp.list(() => Tree);
+const listPoint = pp.list(() => Point);
 
 /**
  * A point, whose bytes can be copied.
@@ -188,6 +189,83 @@ export class TreeBuf extends TreeMut {
 
   setBranchesAt(index, value) {
     this.$editTail(8, 0, 0, pp.listWithElement(listTree, index, value));
+  }
+}
+
+/**
+ * A trail of points.
+ *
+ * ```pps
+ * struct Trail {
+ *     // The points.
+ *     points: []shapes.Point;
+ * }
+ * ```
+ */
+export const Trail = pp.struct({
+  size: -1,
+  fields: ['points'],
+  ref: () => TrailRef,
+  write(w, value, levels) {
+    pp.checkValue(value, levels);
+    const start = w.length;
+    listPoint.write(w, value.points, levels - 1);
+    w.checkLen(start);
+  },
+  read(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 0, 0);
+    return { points: listPoint.read(r, start, end, levels - 1) };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 0, 0);
+    listPoint.check(r, start, end, levels - 1);
+  },
+  compare(a, b) {
+    return listPoint.compare(a.points, b.points);
+  },
+  toJson(value) {
+    let json = '';
+    json += ',"points":' + listPoint.toJson(value.points);
+    return '{' + json.slice(1) + '}';
+  },
+  readFields(f, levels) {
+    return { points: pp.required(listPoint, f[0], levels) };
+  },
+});
+
+/** A ref of an encoded {@link Trail}, which reads each field when it is got. */
+export class TrailRef extends pp.PacketRef {
+  get $type() {
+    return Trail;
+  }
+
+  get points() {
+    return listPoint.view(this.$r, this.$start, this.$end);
+  }
+}
+
+/** A ref of an encoded {@link Trail} in the program's bytes, whose fixed-size fields are set in place. */
+export class TrailMut extends TrailRef {}
+
+/** A buf of an encoded {@link Trail}, which owns its bytes & sets each field. */
+export class TrailBuf extends TrailMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get points() {
+    return super.points;
+  }
+
+  set points(value) {
+    this.$setTail(0, 0, 0, listPoint, value);
+  }
+
+  setPointsAt(index, value) {
+    this.$editTail(0, 0, 0, pp.listWithElement(listPoint, index, value));
   }
 }
 

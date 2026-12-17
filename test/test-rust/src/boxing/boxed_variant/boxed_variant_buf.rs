@@ -81,7 +81,7 @@ impl BoxedVariantBuf {
     /// Sets the `One` case.
     ///
     /// # Errors
-    /// Returns an error if the variant would be too large.
+    /// Returns an error if the variant would be too large or have too many levels.
     pub fn set_one<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = crate::boxing::Point> + ?Sized,
@@ -108,7 +108,7 @@ impl BoxedVariantBuf {
     /// Sets the `Three` case.
     ///
     /// # Errors
-    /// Returns an error if the variant would be too large.
+    /// Returns an error if the variant would be too large or have too many levels.
     pub fn set_three(
         &mut self,
         value: &Option<crate::boxing::Point>,
@@ -188,6 +188,12 @@ unsafe impl proto_packet::io::Source for BoxedVariantBuf {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::BoxedVariantRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

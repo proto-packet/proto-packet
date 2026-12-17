@@ -135,7 +135,7 @@ impl CollectionsBuf {
     /// Sets the `three` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_three<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::messages::collections::Entry>> + ?Sized,
@@ -231,7 +231,7 @@ impl CollectionsBuf {
     /// Sets the `eight` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_eight<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<
@@ -263,7 +263,7 @@ impl CollectionsBuf {
     /// Sets the `nine` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_nine(
         &mut self,
         value: Option<&[crate::messages::collections::Entry; 2]>,
@@ -280,7 +280,7 @@ impl CollectionsBuf {
     /// Sets the `ten` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_ten<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<
@@ -753,6 +753,12 @@ unsafe impl proto_packet::io::Source for CollectionsBuf {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::CollectionsRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

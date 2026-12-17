@@ -232,21 +232,24 @@ inline proto_packet::Error TimeOfDayFieldsViewMut::set_four_at(std::size_t index
 
 namespace proto_packet::codec {
 
-inline Error Type<::time_of_day::TimeOfDayFields>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::time_of_day::TimeOfDayFields>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 5;
-    if (const Error error = measure_value<TimeOfDayCodec>(value.one, size); error != Error::None) {
+    if (const Error error = measure_value<TimeOfDayCodec>(value.one, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<TimeOfDayCodec>(value.two, size); error != Error::None) {
+    if (const Error error = measure_slot<TimeOfDayCodec>(value.two, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<TimeOfDayCodec>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_value<List<TimeOfDayCodec>>(value.three, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<TimeOfDayCodec, 2>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_value<Array<TimeOfDayCodec, 2>>(value.four, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::time_of_day::Hours>>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::time_of_day::Hours>>>(value.five, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -267,28 +270,31 @@ inline std::uint8_t* Type<::time_of_day::TimeOfDayFields>::write(const Value& va
     return entries.out();
 }
 
-inline Error Type<::time_of_day::TimeOfDayFields>::read(Bytes bytes, Value& value) {
+inline Error Type<::time_of_day::TimeOfDayFields>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 37); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = read_fixed_value<TimeOfDayCodec>(p, value.one); error != Error::None) {
+    if (const Error error = read_fixed_value<TimeOfDayCodec>(p, value.one, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<TimeOfDayCodec>(p + 8, value.two, (p[32] & 1) != 0); error != Error::None) {
+    if (const Error error = read_fixed_slot<TimeOfDayCodec>(p + 8, value.two, (p[32] & 1) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_value<Array<TimeOfDayCodec, 2>>(p + 16, value.four); error != Error::None) {
+    if (const Error error = read_fixed_value<Array<TimeOfDayCodec, 2>>(p + 16, value.four, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[32], 1); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(33), 2);
-    if (const Error error = entries.read<List<TimeOfDayCodec>>(value.three); error != Error::None) {
+    if (const Error error = entries.read<List<TimeOfDayCodec>>(value.three, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Type<::time_of_day::Hours>>>(value.five); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::time_of_day::Hours>>>(value.five, levels); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -326,24 +332,27 @@ inline Error Type<::time_of_day::TimeOfDayFields>::write_json(JsonWriter& out, c
     return Error::None;
 }
 
-inline Error Type<::time_of_day::TimeOfDayFields>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::time_of_day::TimeOfDayFields>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.two.reset();
     std::array<bool, 5> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<TimeOfDayCodec>(in, value.one, seen[0]);
+            return read_json_field<TimeOfDayCodec>(in, value.one, seen[0], levels);
         }
         if (key == "two") {
-            return read_json_slot<TimeOfDayCodec>(in, value.two, seen[4]);
+            return read_json_slot<TimeOfDayCodec>(in, value.two, seen[4], levels);
         }
         if (key == "three") {
-            return read_json_field<List<TimeOfDayCodec>>(in, value.three, seen[1]);
+            return read_json_field<List<TimeOfDayCodec>>(in, value.three, seen[1], levels);
         }
         if (key == "four") {
-            return read_json_field<Array<TimeOfDayCodec, 2>>(in, value.four, seen[2]);
+            return read_json_field<Array<TimeOfDayCodec, 2>>(in, value.four, seen[2], levels);
         }
         if (key == "five") {
-            return read_json_field<List<Type<::time_of_day::Hours>>>(in, value.five, seen[3]);
+            return read_json_field<List<Type<::time_of_day::Hours>>>(in, value.five, seen[3], levels);
         }
         return in.skip();
     });
@@ -353,48 +362,54 @@ inline Error Type<::time_of_day::TimeOfDayFields>::read_json(JsonReader& in, Val
     return check_seen<4>(seen);
 }
 
-inline Error Type<::time_of_day::TimeOfDayFields>::validate(Bytes bytes) {
+inline Error Type<::time_of_day::TimeOfDayFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 37); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<TimeOfDayCodec>(p); error != Error::None) {
+    if (const Error error = check_fixed<TimeOfDayCodec>(p, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<TimeOfDayCodec>(p + 8, (p[32] & 1) != 0); error != Error::None) {
+    if (const Error error = check_fixed_slot<TimeOfDayCodec>(p + 8, (p[32] & 1) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Array<TimeOfDayCodec, 2>>(p + 16); error != Error::None) {
+    if (const Error error = check_fixed<Array<TimeOfDayCodec, 2>>(p + 16, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[32], 1); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(33), 2);
-    if (const Error error = check_entry<List<TimeOfDayCodec>>(entries); error != Error::None) {
+    if (const Error error = check_entry<List<TimeOfDayCodec>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Type<::time_of_day::Hours>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::time_of_day::Hours>>>(entries, levels); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::time_of_day::TimeOfDayFields>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::time_of_day::TimeOfDayFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 5;
-    if (const Error error = measure_source<TimeOfDayCodec>(value.one, size); error != Error::None) {
+    if (const Error error = measure_source<TimeOfDayCodec>(value.one, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<TimeOfDayCodec>(value.two, size); error != Error::None) {
+    if (const Error error = measure_slot_source<TimeOfDayCodec>(value.two, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<TimeOfDayCodec>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_source<List<TimeOfDayCodec>>(value.three, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<TimeOfDayCodec, 2>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_source<Array<TimeOfDayCodec, 2>>(value.four, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::time_of_day::Hours>>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::time_of_day::Hours>>>(value.five, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

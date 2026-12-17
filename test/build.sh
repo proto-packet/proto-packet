@@ -344,6 +344,25 @@ if output="$(CARGO_TARGET_DIR="$LINKED_DIR/target" cargo check --offline \
 fi
 rm -r "$work"
 
+# Dependencies: changing a plain struct to a same-size non-plain struct also fails to compile
+work="$(mktemp -d)"
+cp -R "$LINKED_DIR/Cargo.toml" "$LINKED_DIR/Cargo.lock" "$LINKED_DIR/core" "$LINKED_DIR/cards" \
+    "$LINKED_DIR/game" "$work"
+sed -i.bak "s|path = \"../../dep|path = \"$ROOT_DIR/dep|" "$work/Cargo.toml"
+printf 'import money.Currency;\n\n' >"$work/core/schema/shapes.pps.tmp"
+sed 's|    y: u32;|    c: Currency;\n    y: u16;|' "$work/core/schema/shapes.pps" \
+    >>"$work/core/schema/shapes.pps.tmp"
+mv "$work/core/schema/shapes.pps.tmp" "$work/core/schema/shapes.pps"
+"$PACKET" compile --serde "$work/core/schema" "$work/core/src"
+if output="$(CARGO_TARGET_DIR="$LINKED_DIR/target" cargo check --offline \
+    --manifest-path "$work/Cargo.toml" -p proto-packet-test-game 2>&1)" ||
+    [[ "$output" != *'`core.shapes.Point` is from another version of its schema'* ]]; then
+    echo "expected the crate to reject a non-plain replacement of Point: $work" >&2
+    echo "$output" >&2
+    exit 1
+fi
+rm -r "$work"
+
 # Dependencies: every language checks the project with dependencies
 for language in c cpp csharp go java javascript kotlin python rust typescript; do
     "$PACKET" check --lang "$language" "$LINKED_DIR/game/schema"

@@ -20,6 +20,7 @@ func init() {
 	protopacket.CheckDependency("core.money.Payment", money.ProtoPacketLayoutPayment(), protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty})
 	protopacket.CheckDependency("core.shapes.Point", shapes.ProtoPacketLayoutPoint(), protopacket.Layout{Size: 8, Absence: protopacket.AbsencePresenceByte})
 	protopacket.CheckDependency("core.shapes.Step", shapes.ProtoPacketLayoutStride(), protopacket.Layout{Size: 1, Absence: protopacket.AbsencePresenceByte})
+	protopacket.CheckDependency("core.shapes.Trail", shapes.ProtoPacketLayoutTrail(), protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte})
 	protopacket.CheckDependency("core.shapes.Tree", shapes.ProtoPacketLayoutTree(), protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte})
 }
 
@@ -1214,6 +1215,923 @@ func (n nativeStake) SetAmount(v money.Amount) error {
 // ProtoPacketLayoutStake is how [Stake] is stored, for projects that depend on it.
 func ProtoPacketLayoutStake() protopacket.Layout {
 	return protopacket.Layout{Size: 6, Absence: protopacket.AbsencePresenceByte}
+}
+
+// A plain struct of the project that holds a plain struct of a dependency.
+//
+//	struct Segment {
+//	    // The start.
+//	    start: core.shapes.Point;
+//
+//	    // The end.
+//	    end: core.shapes.Point;
+//	}
+type Segment struct {
+	// The start.
+	Start shapes.Point
+
+	// The end.
+	End shapes.Point
+}
+
+// MarshalBinary encodes the struct.
+func (v *Segment) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *Segment) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// UnmarshalBinary decodes the struct from its exact bytes.
+func (v *Segment) UnmarshalBinary(data []byte) error {
+	return protopacket.Unmarshal(data, v)
+}
+
+// MarshalJSON writes the struct as JSON.
+func (v *Segment) MarshalJSON() ([]byte, error) {
+	return protopacket.MarshalJSON(v)
+}
+
+// UnmarshalJSON reads the struct from JSON.
+func (v *Segment) UnmarshalJSON(data []byte) error {
+	return protopacket.UnmarshalJSON(data, v)
+}
+
+// Compare compares the struct with another, field by field.
+func (v *Segment) Compare(o *Segment) int {
+	if c := v.Start.Compare(&o.Start); c != 0 {
+		return c
+	}
+	return v.End.Compare(&o.End)
+}
+
+// EncodePacket writes the struct.
+func (v *Segment) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	v.Start.EncodePacket(e)
+	v.End.EncodePacket(e)
+	e.Exit()
+}
+
+// DecodePacket reads the struct from its exact bytes, with the levels left for it.
+func (v *Segment) DecodePacket(b []byte, levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(b, 16); err != nil {
+		return err
+	}
+	*v = Segment{}
+	if err := v.Start.DecodePacket(b[0:8], levels-1); err != nil {
+		return err
+	}
+	if err := v.End.DecodePacket(b[8:16], levels-1); err != nil {
+		return err
+	}
+	return nil
+}
+
+// EncodeJSON writes the struct as JSON, without its absent fields.
+func (v *Segment) EncodeJSON(w *protopacket.JSONWriter) {
+	if !w.Enter() {
+		return
+	}
+	w.ObjectStart()
+	w.Key("start")
+	v.Start.EncodeJSON(w)
+	w.Key("end")
+	v.End.EncodeJSON(w)
+	w.ObjectEnd()
+	w.Exit()
+}
+
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
+func (v *Segment) DecodeJSON(r *protopacket.JSONReader) {
+	if !r.Enter() {
+		return
+	}
+	*v = Segment{}
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.Start.DecodeJSON(r)
+		}
+		if r.Field(1, 2) {
+			v.End.DecodeJSON(r)
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "start":
+					if r.Once(&seen[0]) {
+						v.Start.DecodeJSON(r)
+					}
+				case "end":
+					if r.Once(&seen[1]) {
+						v.End.DecodeJSON(r)
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "start")
+		r.Require(seen[1], "end")
+	}
+	r.Exit()
+}
+
+// SegmentRef is a view of the encoded bytes of a [Segment], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type SegmentRef []byte
+
+// NewSegmentRef checks the bytes of a struct like its decoding, & views them.
+func NewSegmentRef(b []byte) (SegmentRef, error) {
+	if err := SegmentRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return SegmentRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r SegmentRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 16); err != nil {
+		return err
+	}
+	if err := shapes.PointRef(r[0:8]).Validate(levels - 1); err != nil {
+		return err
+	}
+	if err := shapes.PointRef(r[8:16]).Validate(levels - 1); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Start gets the field `start`.
+func (r SegmentRef) Start() shapes.PointRef {
+	return protopacket.ReadRef[shapes.PointRef](r[0:8])
+}
+
+// End gets the field `end`.
+func (r SegmentRef) End() shapes.PointRef {
+	return protopacket.ReadRef[shapes.PointRef](r[8:16])
+}
+
+// Decode decodes the struct.
+func (r SegmentRef) Decode() Segment {
+	var v Segment
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r SegmentRef) Buf() SegmentBuf {
+	return SegmentBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r SegmentRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r SegmentRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// SegmentBuf owns the encoded bytes of a [Segment], which its setters change.
+type SegmentBuf struct {
+	b []byte
+}
+
+// NewSegmentBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewSegmentBuf(b []byte) (SegmentBuf, error) {
+	r, err := NewSegmentRef(b)
+	if err != nil {
+		return SegmentBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// SegmentBufOf encodes the struct into a buf.
+func SegmentBufOf(v *Segment) (SegmentBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return SegmentBuf{}, err
+	}
+	return SegmentBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *SegmentBuf) Ref() SegmentRef {
+	return SegmentRef(b.b)
+}
+
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *SegmentBuf) View() SegmentView {
+	return b.Ref().View()
+}
+
+// Decode decodes the struct.
+func (b *SegmentBuf) Decode() Segment {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *SegmentBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *SegmentBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetStart sets the field `start`.
+func (b *SegmentBuf) SetStart(v shapes.Point) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:8], value)
+	return nil
+}
+
+// SetEnd sets the field `end`.
+func (b *SegmentBuf) SetEnd(v shapes.Point) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[8:16], value)
+	return nil
+}
+
+// SegmentMut is a view of the encoded bytes of a [Segment], which sets its fixed-size fields in place.
+type SegmentMut []byte
+
+// NewSegmentMut checks the bytes of a struct, & views them to set fields.
+func NewSegmentMut(b []byte) (SegmentMut, error) {
+	if err := SegmentRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return SegmentMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m SegmentMut) Ref() SegmentRef {
+	return SegmentRef(m)
+}
+
+// View gets a shared read-only view of the bytes.
+func (m SegmentMut) View() SegmentView {
+	return m.Ref().View()
+}
+
+// SetStart sets the field `start`.
+func (m SegmentMut) SetStart(v shapes.Point) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:8], value)
+	return nil
+}
+
+// SetEnd sets the field `end`.
+func (m SegmentMut) SetEnd(v shapes.Point) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[8:16], value)
+	return nil
+}
+
+// SegmentView is a shared read-only view of a [Segment], its ref, its buf or its mut.
+type SegmentView interface {
+	// Start gets the field `start`.
+	Start() shapes.PointView
+
+	// End gets the field `end`.
+	End() shapes.PointView
+
+	// Decode decodes or copies the struct.
+	Decode() Segment
+}
+
+// SegmentViewOf gets a shared view of the struct.
+func SegmentViewOf(v *Segment) SegmentView {
+	return nativeSegmentView{v: protopacket.OrZero(v)}
+}
+
+// nativeSegmentView views a native [Segment] as a [SegmentView].
+type nativeSegmentView struct {
+	v *Segment
+}
+
+// Start gets the field `start`.
+func (n nativeSegmentView) Start() shapes.PointView {
+	return shapes.PointViewOf(&n.v.Start)
+}
+
+// End gets the field `end`.
+func (n nativeSegmentView) End() shapes.PointView {
+	return shapes.PointViewOf(&n.v.End)
+}
+
+// Decode returns a copy of the struct.
+func (n nativeSegmentView) Decode() Segment {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r SegmentRef) View() SegmentView {
+	return refSegmentView{r: r}
+}
+
+// refSegmentView adapts [SegmentRef] to [SegmentView].
+type refSegmentView struct {
+	r SegmentRef
+}
+
+// Start gets the field `start`.
+func (r refSegmentView) Start() shapes.PointView {
+	return r.r.Start().View()
+}
+
+// End gets the field `end`.
+func (r refSegmentView) End() shapes.PointView {
+	return r.r.End().View()
+}
+
+// Decode decodes the struct.
+func (r refSegmentView) Decode() Segment {
+	return r.r.Decode()
+}
+
+// SegmentViewMut sets the fixed-size fields of a [Segment], of its buf or of its mut.
+type SegmentViewMut interface {
+	// View gets a shared read-only view.
+	View() SegmentView
+
+	// SetStart sets the field `start`.
+	SetStart(v shapes.Point) error
+
+	// SetEnd sets the field `end`.
+	SetEnd(v shapes.Point) error
+}
+
+// SegmentViewMutOf gets the view mut of the struct, which sets its fields.
+func SegmentViewMutOf(v *Segment) SegmentViewMut {
+	return nativeSegment{v: v}
+}
+
+// nativeSegment sets the fields of a [Segment], as a [SegmentViewMut].
+type nativeSegment struct {
+	v *Segment
+}
+
+// View gets a shared read-only view.
+func (n nativeSegment) View() SegmentView {
+	return SegmentViewOf(n.v)
+}
+
+// SetStart sets the field `start`.
+func (n nativeSegment) SetStart(v shapes.Point) error {
+	n.v.Start = v
+	return nil
+}
+
+// SetEnd sets the field `end`.
+func (n nativeSegment) SetEnd(v shapes.Point) error {
+	n.v.End = v
+	return nil
+}
+
+// ProtoPacketLayoutSegment is how [Segment] is stored, for projects that depend on it.
+func ProtoPacketLayoutSegment() protopacket.Layout {
+	return protopacket.Layout{Size: 16, Absence: protopacket.AbsencePresenceByte}
+}
+
+// A recursive struct that holds a non-exact struct of a dependency.
+//
+//	struct Chain {
+//	    // The next link.
+//	    next: box option<table.Chain>;
+//
+//	    // A trail of the dependency.
+//	    trail: option<core.shapes.Trail>;
+//	}
+type Chain struct {
+	// The next link.
+	Next *Chain
+
+	// A trail of the dependency.
+	Trail protopacket.Option[shapes.Trail]
+}
+
+// MarshalBinary encodes the struct.
+func (v *Chain) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *Chain) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// UnmarshalBinary decodes the struct from its exact bytes.
+func (v *Chain) UnmarshalBinary(data []byte) error {
+	return protopacket.Unmarshal(data, v)
+}
+
+// MarshalJSON writes the struct as JSON.
+func (v *Chain) MarshalJSON() ([]byte, error) {
+	return protopacket.MarshalJSON(v)
+}
+
+// UnmarshalJSON reads the struct from JSON.
+func (v *Chain) UnmarshalJSON(data []byte) error {
+	return protopacket.UnmarshalJSON(data, v)
+}
+
+// Compare compares the struct with another, field by field.
+func (v *Chain) Compare(o *Chain) int {
+	if c := protopacket.CompareOptionalPointers(v.Next, o.Next, func(a0, b0 *Chain) int {
+		return (*a0).Compare(&(*b0))
+	}); c != 0 {
+		return c
+	}
+	return protopacket.CompareOptions(v.Trail, o.Trail, func(a0, b0 shapes.Trail) int {
+		return a0.Compare(&b0)
+	})
+}
+
+// EncodePacket writes the struct.
+func (v *Chain) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	e.Uint8(protopacket.Bit(v.Next != nil, 0) | protopacket.Bit(v.Trail.Valid, 1))
+	ends := e.Reserve(4)
+	if v.Next != nil {
+		v.Next.EncodePacket(e)
+	}
+	e.End(ends, 0)
+	if v.Trail.Valid {
+		v.Trail.Value.EncodePacket(e)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// DecodePacket reads the struct from its exact bytes, with the levels left for it.
+func (v *Chain) DecodePacket(b []byte, levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(b, 1, 1); err != nil {
+		return err
+	}
+	if err := protopacket.CheckUnusedBits(b[0], 2); err != nil {
+		return err
+	}
+	*v = Chain{}
+	if protopacket.GetBit(b[0], 0) {
+		v.Next = new(Chain)
+		if err := v.Next.DecodePacket(protopacket.Element(b[1:], 2, 0), levels-1); err != nil {
+			return err
+		}
+	} else if err := protopacket.CheckEmpty(protopacket.Element(b[1:], 2, 0)); err != nil {
+		return err
+	}
+	if protopacket.GetBit(b[0], 1) {
+		if err := v.Trail.Value.DecodePacket(protopacket.Element(b[1:], 2, 1), levels-1); err != nil {
+			return err
+		}
+		v.Trail.Valid = true
+	} else if err := protopacket.CheckEmpty(protopacket.Element(b[1:], 2, 1)); err != nil {
+		return err
+	}
+	return nil
+}
+
+// EncodeJSON writes the struct as JSON, without its absent fields.
+func (v *Chain) EncodeJSON(w *protopacket.JSONWriter) {
+	if !w.Enter() {
+		return
+	}
+	w.ObjectStart()
+	if v.Next != nil {
+		w.Key("next")
+		v.Next.EncodeJSON(w)
+	}
+	if v.Trail.Valid {
+		w.Key("trail")
+		v.Trail.Value.EncodeJSON(w)
+	}
+	w.ObjectEnd()
+	w.Exit()
+}
+
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
+func (v *Chain) DecodeJSON(r *protopacket.JSONReader) {
+	if !r.Enter() {
+		return
+	}
+	*v = Chain{}
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			if !r.Null() {
+				v.Next = new(Chain)
+				v.Next.DecodeJSON(r)
+			}
+		}
+		if r.Field(1, 2) {
+			if !r.Null() {
+				v.Trail.Value.DecodeJSON(r)
+				v.Trail.Valid = true
+			}
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "next":
+					if r.Once(&seen[0]) {
+						if !r.Null() {
+							v.Next = new(Chain)
+							v.Next.DecodeJSON(r)
+						}
+					}
+				case "trail":
+					if r.Once(&seen[1]) {
+						if !r.Null() {
+							v.Trail.Value.DecodeJSON(r)
+							v.Trail.Valid = true
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+	}
+	r.Exit()
+}
+
+// ChainRef is a view of the encoded bytes of a [Chain], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type ChainRef []byte
+
+// NewChainRef checks the bytes of a struct like its decoding, & views them.
+func NewChainRef(b []byte) (ChainRef, error) {
+	if err := ChainRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ChainRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r ChainRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 1, 1); err != nil {
+		return err
+	}
+	if err := protopacket.CheckUnusedBits(r[0], 2); err != nil {
+		return err
+	}
+	if protopacket.GetBit(r[0], 0) {
+		if err := ChainRef(protopacket.Element(r[1:], 2, 0)).Validate(levels - 1); err != nil {
+			return err
+		}
+	} else if err := protopacket.CheckEmpty(protopacket.Element(r[1:], 2, 0)); err != nil {
+		return err
+	}
+	if protopacket.GetBit(r[0], 1) {
+		if err := shapes.TrailRef(protopacket.Element(r[1:], 2, 1)).Validate(levels - 1); err != nil {
+			return err
+		}
+	} else if err := protopacket.CheckEmpty(protopacket.Element(r[1:], 2, 1)); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Next gets the field `next`, if it is present.
+func (r ChainRef) Next() protopacket.Option[ChainRef] {
+	if !protopacket.GetBit(r[0], 0) {
+		return protopacket.None[ChainRef]()
+	}
+	return protopacket.Some(protopacket.ReadRef[ChainRef](protopacket.Element(r[1:], 2, 0)))
+}
+
+// Trail gets the field `trail`, if it is present.
+func (r ChainRef) Trail() protopacket.Option[shapes.TrailRef] {
+	if !protopacket.GetBit(r[0], 1) {
+		return protopacket.None[shapes.TrailRef]()
+	}
+	return protopacket.Some(protopacket.ReadRef[shapes.TrailRef](protopacket.Element(r[1:], 2, 1)))
+}
+
+// Decode decodes the struct.
+func (r ChainRef) Decode() Chain {
+	var v Chain
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r ChainRef) Buf() ChainBuf {
+	return ChainBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r ChainRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r ChainRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// ChainBuf owns the encoded bytes of a [Chain], which its setters change.
+type ChainBuf struct {
+	b []byte
+}
+
+// NewChainBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewChainBuf(b []byte) (ChainBuf, error) {
+	r, err := NewChainRef(b)
+	if err != nil {
+		return ChainBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// ChainBufOf encodes the struct into a buf.
+func ChainBufOf(v *Chain) (ChainBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return ChainBuf{}, err
+	}
+	return ChainBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *ChainBuf) Ref() ChainRef {
+	return ChainRef(b.b)
+}
+
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ChainBuf) View() ChainView {
+	return b.Ref().View()
+}
+
+// Decode decodes the struct.
+func (b *ChainBuf) Decode() Chain {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *ChainBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *ChainBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetNext sets the field `next`.
+func (b *ChainBuf) SetNext(v *Chain) error {
+	e := protopacket.FieldEncoder(nil)
+	if v != nil {
+		v.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 1, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 0, 0, v != nil)
+	return nil
+}
+
+// SetTrail sets the field `trail`.
+func (b *ChainBuf) SetTrail(v protopacket.Option[shapes.Trail]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 1, 1, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 0, 1, v.Valid)
+	return nil
+}
+
+// ChainMut is a view of the encoded bytes of a [Chain], which sets its fixed-size fields in place.
+type ChainMut []byte
+
+// NewChainMut checks the bytes of a struct, & views them to set fields.
+func NewChainMut(b []byte) (ChainMut, error) {
+	if err := ChainRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ChainMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m ChainMut) Ref() ChainRef {
+	return ChainRef(m)
+}
+
+// View gets a shared read-only view of the bytes.
+func (m ChainMut) View() ChainView {
+	return m.Ref().View()
+}
+
+// ChainView is a shared read-only view of a [Chain], its ref, its buf or its mut.
+type ChainView interface {
+	// Next gets the field `next`.
+	Next() protopacket.Option[ChainView]
+
+	// Trail gets the field `trail`.
+	Trail() protopacket.Option[shapes.TrailView]
+
+	// Decode decodes or copies the struct.
+	Decode() Chain
+}
+
+// ChainViewOf gets a shared view of the struct.
+func ChainViewOf(v *Chain) ChainView {
+	return nativeChainView{v: protopacket.OrZero(v)}
+}
+
+// nativeChainView views a native [Chain] as a [ChainView].
+type nativeChainView struct {
+	v *Chain
+}
+
+// Next gets the field `next`.
+func (n nativeChainView) Next() protopacket.Option[ChainView] {
+	return protopacket.MapOptionPointer(n.v.Next, func(v1 Chain) ChainView {
+		return ChainViewOf(&v1)
+	})
+}
+
+// Trail gets the field `trail`.
+func (n nativeChainView) Trail() protopacket.Option[shapes.TrailView] {
+	return protopacket.MapOption(n.v.Trail, func(v1 shapes.Trail) shapes.TrailView {
+		return shapes.TrailViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeChainView) Decode() Chain {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r ChainRef) View() ChainView {
+	return refChainView{r: r}
+}
+
+// refChainView adapts [ChainRef] to [ChainView].
+type refChainView struct {
+	r ChainRef
+}
+
+// Next gets the field `next`.
+func (r refChainView) Next() protopacket.Option[ChainView] {
+	return protopacket.MapOption(r.r.Next(), func(v1 ChainRef) ChainView {
+		return v1.View()
+	})
+}
+
+// Trail gets the field `trail`.
+func (r refChainView) Trail() protopacket.Option[shapes.TrailView] {
+	return protopacket.MapOption(r.r.Trail(), func(v1 shapes.TrailRef) shapes.TrailView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refChainView) Decode() Chain {
+	return r.r.Decode()
+}
+
+// ChainViewMut sets the fixed-size fields of a [Chain], of its buf or of its mut.
+type ChainViewMut interface {
+	// View gets a shared read-only view.
+	View() ChainView
+}
+
+// ChainViewMutOf gets the view mut of the struct, which sets its fields.
+func ChainViewMutOf(v *Chain) ChainViewMut {
+	return nativeChain{v: v}
+}
+
+// nativeChain sets the fields of a [Chain], as a [ChainViewMut].
+type nativeChain struct {
+	v *Chain
+}
+
+// View gets a shared read-only view.
+func (n nativeChain) View() ChainView {
+	return ChainViewOf(n.v)
+}
+
+// ChainBuilder has the fields of a [Chain], to encode the struct without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type ChainBuilder struct {
+	// The next link.
+	Next *ChainBuilder
+
+	// A trail of the dependency.
+	Trail protopacket.Option[shapes.TrailBuilder]
+}
+
+// MarshalBinary encodes the struct.
+func (v *ChainBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *ChainBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the struct.
+func (v *ChainBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	e.Uint8(protopacket.Bit(v.Next != nil, 0) | protopacket.Bit(v.Trail.Valid, 1))
+	ends := e.Reserve(4)
+	if v.Next != nil {
+		v.Next.EncodePacket(e)
+	}
+	e.End(ends, 0)
+	if v.Trail.Valid {
+		v.Trail.Value.EncodePacket(e)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// ChainBuilderOf gets the builder of the struct, which reads its fields.
+func ChainBuilderOf(v *Chain) ChainBuilder {
+	var b ChainBuilder
+	b.Next = protopacket.MapPointer(v.Next, ChainBuilderOf)
+	b.Trail = protopacket.MapOption(v.Trail, func(e0 shapes.Trail) shapes.TrailBuilder {
+		return shapes.TrailBuilderOf(&e0)
+	})
+	return b
+}
+
+// ProtoPacketLayoutChain is how [Chain] is stored, for projects that depend on it.
+func ProtoPacketLayoutChain() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct whose layout depends on the types of the dependencies.

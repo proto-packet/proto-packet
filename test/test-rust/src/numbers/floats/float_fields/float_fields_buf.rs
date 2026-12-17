@@ -158,7 +158,7 @@ impl FloatFieldsBuf {
     /// Sets the `nine` field.
     ///
     /// # Errors
-    /// Returns an error if the struct would be too large.
+    /// Returns an error if the struct would be too large or have too many levels.
     pub fn set_nine<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::numbers::floats::Halves>> + ?Sized,
@@ -171,7 +171,7 @@ impl FloatFieldsBuf {
     /// Sets the `ten` field.
     ///
     /// # Errors
-    /// Returns an error if the struct would be too large.
+    /// Returns an error if the struct would be too large or have too many levels.
     pub fn set_ten<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::numbers::floats::Quads>> + ?Sized,
@@ -411,6 +411,12 @@ unsafe impl proto_packet::io::Source for FloatFieldsBuf {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::FloatFieldsRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

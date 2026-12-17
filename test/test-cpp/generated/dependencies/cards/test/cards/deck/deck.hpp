@@ -126,11 +126,14 @@ namespace proto_packet::codec {
 static_assert(is_stored_as<Type<::test::core::money::Amount>>(true, 6, false, 1, false, false, false), "`money.money.Amount` is from another version of its schema");
 static_assert(is_stored_as<Enum<::test::core::money::Currency>>(true, 2, true, 0, true, false, true), "`money.money.Currency` is from another version of its schema");
 
-inline Error Type<::test::cards::deck::Deck>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::test::cards::deck::Deck>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     MessageSize size;
     if (value.cards) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<List<Type<::test::cards::deck::Card>>>(*value.cards, field_len); error != Error::None) {
+        if (const Error error = measure_value<List<Type<::test::cards::deck::Card>>>(*value.cards, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(1, field_len); error != Error::None) {
@@ -139,7 +142,7 @@ inline Error Type<::test::cards::deck::Deck>::measure(const Value& value, std::s
     }
     if (value.prices) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(*value.prices, field_len); error != Error::None) {
+        if (const Error error = measure_value<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(*value.prices, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(2, field_len); error != Error::None) {
@@ -166,17 +169,20 @@ inline std::uint8_t* Type<::test::cards::deck::Deck>::write(const Value& value, 
     return writer.finish();
 }
 
-inline Error Type<::test::cards::deck::Deck>::read(Bytes bytes, Value& value) {
+inline Error Type<::test::cards::deck::Deck>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.cards.reset();
     value.prices.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return read_value<List<Type<::test::cards::deck::Card>>>(field, value.cards.emplace());
+                return read_value<List<Type<::test::cards::deck::Card>>>(field, value.cards.emplace(), levels);
             }
             case 2: {
-                return read_value<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(field, value.prices.emplace());
+                return read_value<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(field, value.prices.emplace(), levels);
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -207,7 +213,10 @@ inline Error Type<::test::cards::deck::Deck>::write_json(JsonWriter& out, const 
     return Error::None;
 }
 
-inline Error Type<::test::cards::deck::Deck>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::test::cards::deck::Deck>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.cards.reset();
     value.prices.reset();
     value.unknown_fields.clear();
@@ -215,16 +224,16 @@ inline Error Type<::test::cards::deck::Deck>::read_json(JsonReader& in, Value& v
     std::vector<UnknownField> unknown;
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "cards") {
-            return read_json_slot<List<Type<::test::cards::deck::Card>>>(in, value.cards, seen[0]);
+            return read_json_slot<List<Type<::test::cards::deck::Card>>>(in, value.cards, seen[0], levels);
         }
         if (key == "1") {
-            return read_json_encoded_slot<List<Type<::test::cards::deck::Card>>>(in, value.cards, seen[0]);
+            return read_json_encoded_slot<List<Type<::test::cards::deck::Card>>>(in, value.cards, seen[0], levels);
         }
         if (key == "prices") {
-            return read_json_slot<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(in, value.prices, seen[1]);
+            return read_json_slot<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(in, value.prices, seen[1], levels);
         }
         if (key == "2") {
-            return read_json_encoded_slot<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(in, value.prices, seen[1]);
+            return read_json_encoded_slot<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(in, value.prices, seen[1], levels);
         }
         return read_json_unknown_field(in, key, unknown);
     });
@@ -237,14 +246,17 @@ inline Error Type<::test::cards::deck::Deck>::read_json(JsonReader& in, Value& v
     return Error::None;
 }
 
-inline Error Type<::test::cards::deck::Deck>::validate(Bytes bytes) {
+inline Error Type<::test::cards::deck::Deck>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<List<Type<::test::cards::deck::Card>>>(field);
+                return check_value<List<Type<::test::cards::deck::Card>>>(field, levels);
             }
             case 2: {
-                return check_value<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(field);
+                return check_value<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(field, levels);
             }
             default: {
                 return Error::None;
@@ -278,11 +290,14 @@ inline std::strong_ordering Type<::test::cards::deck::Deck>::compare(const Value
     return compare_each(std::tie(a.cards, a.prices, a.unknown_fields), std::tie(b.cards, b.prices, b.unknown_fields));
 }
 
-inline Error Type<::test::cards::deck::Deck>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::test::cards::deck::Deck>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     MessageSize size;
     if (value.cards) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<List<Type<::test::cards::deck::Card>>>(*value.cards, field_len); error != Error::None) {
+        if (const Error error = measure_source<List<Type<::test::cards::deck::Card>>>(*value.cards, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(1, field_len); error != Error::None) {
@@ -291,7 +306,7 @@ inline Error Type<::test::cards::deck::Deck>::measure(const Builder& value, std:
     }
     if (value.prices) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(*value.prices, field_len); error != Error::None) {
+        if (const Error error = measure_source<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(*value.prices, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(2, field_len); error != Error::None) {

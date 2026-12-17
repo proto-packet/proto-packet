@@ -29,11 +29,7 @@ impl TimeOfDayFieldsBuilder<'_> {
     /// Returns an error if the builder can't be encoded.
     #[inline]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::support::check_struct_lens([
-            37,
-            proto_packet::support::Source::source_len(&self.three)?,
-            proto_packet::support::Source::source_len(&self.five)?,
-        ])
+        proto_packet::io::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
     /// Encodes the builder to the `target` slice.
@@ -87,6 +83,16 @@ unsafe impl proto_packet::io::Source for TimeOfDayFieldsBuilder<'_> {
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
         Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        proto_packet::support::check_struct_lens([
+            37,
+            proto_packet::support::Source::source_len(&self.three)?,
+            proto_packet::support::Source::source_len_nested(&self.five, levels - 1)?,
+        ])
     }
 
     #[inline]

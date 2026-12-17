@@ -163,6 +163,8 @@ unsafe impl proto_packet::io::Element for Camel {
 
     const LEVELS: Option<usize> = Some(1);
 
+    const IS_PLAIN: bool = true;
+
     fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::CamelRef::validate(bytes)
     }

@@ -81,7 +81,7 @@ impl MoveBuf {
     /// Sets the `Play` case.
     ///
     /// # Errors
-    /// Returns an error if the variant would be too large.
+    /// Returns an error if the variant would be too large or have too many levels.
     pub fn set_play<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = ::cards::deck::Card> + ?Sized,
@@ -96,7 +96,7 @@ impl MoveBuf {
     /// Sets the `Pay` case.
     ///
     /// # Errors
-    /// Returns an error if the variant would be too large.
+    /// Returns an error if the variant would be too large or have too many levels.
     pub fn set_pay<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = ::core::money::Payment> + ?Sized,
@@ -184,6 +184,12 @@ unsafe impl proto_packet::io::Source for MoveBuf {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::MoveRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

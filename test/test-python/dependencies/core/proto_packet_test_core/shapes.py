@@ -55,6 +55,22 @@ class Tree(pp.Struct):
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
+class Trail(pp.Struct):
+    """A trail of points.
+
+    ```pps
+    struct Trail {
+        // The points.
+        points: []shapes.Point;
+    }
+    ```
+    """
+
+    points: tuple[Point, ...]
+    """The points."""
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
 class Stride(pp.Struct):
     """A step, which has another name in the generated code.
 
@@ -223,6 +239,53 @@ class TreeBuf(pp.StructBuf[Tree, TreeView], TreeMut):
         self._set_element(1, index, value)
 
 
+class TrailView(typing.Protocol):
+    """The fields of a `Trail`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def points(self) -> pp.ListView[PointView]: ...
+
+
+class TrailViewMut(TrailView, typing.Protocol):
+    """The fields of a `Trail` that are set in place, which its `Mut` & its `Buf` set."""
+
+
+class TrailRef(pp.StructRef[Trail]):
+    """The encoded bytes of a `Trail`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def points(self) -> pp.ListRef[PointRef]:
+        value: pp.ListRef[PointRef] = self._get(0)
+        return value
+
+
+class TrailMut(pp.StructMut[Trail], TrailRef):
+    """The encoded bytes of a `Trail` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+
+class TrailBuf(pp.StructBuf[Trail, TrailView], TrailMut):
+    """The owned encoded bytes of a `Trail`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def points(self) -> pp.ListRef[PointRef]:
+        value: pp.ListRef[PointRef] = self._get(0)
+        return value
+
+    @points.setter
+    def points(self, value: pp.ListView[PointView]) -> None:
+        self._set(0, value)
+
+    def set_points_at(self, index: int, value: PointView) -> None:
+        """Sets the element at the `index` of the `points` field."""
+        self._set_element(0, index, value)
+
+
 class StrideView(typing.Protocol):
     """The fields of a `Stride`, which any value that encodes as one has. (ex: its `Ref`)"""
 
@@ -303,6 +366,21 @@ class _Tree__Codec(pps.StructCodec[Tree]):
         pps.check_len(out, start)
 
 
+class _Trail__Codec(pps.StructCodec[Trail]):
+    __slots__ = ()
+
+    def decode(self, b: bytes, s: int, e: int, levels: int) -> Trail:
+        pps.check_level(levels)
+        pps.check_header(s, e, 0)
+        return Trail(_Trail__points.decode(b, s, e, levels - 1))
+
+    def encode(self, v: Trail, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
+        start = len(out)
+        _Trail__points.encode(v.points, out, levels - 1)
+        pps.check_len(out, start)
+
+
 class _Stride__Codec(pps.StructCodec[Stride]):
     __slots__ = ()
 
@@ -317,11 +395,13 @@ class _Stride__Codec(pps.StructCodec[Stride]):
 
 _Point = _Point__Codec(Point, PointRef, 8, levels=1)
 _Tree = _Tree__Codec(Tree, TreeRef, None, 8, counted=True)
+_Trail = _Trail__Codec(Trail, TrailRef, None, 0, levels=2, counted=True)
 _Stride = _Stride__Codec(Stride, StrideRef, 1, levels=1)
 
 _Point__S0 = struct.Struct("<II")
 _Tree__point = pps.Uncounted(_Point, 1)
 _Tree__branches = pps.ListCodec(_Tree)
+_Trail__points = pps.ListCodec(pps.Uncounted(_Point, 1))
 _Stride__S0 = struct.Struct("<B")
 
 _Point.define(
@@ -331,6 +411,9 @@ _Point.define(
 _Tree.define(
     pps.Field("point", "point", _Tree__point, at=0),
     pps.Field("branches", "branches", _Tree__branches, entry=0),
+)
+_Trail.define(
+    pps.Field("points", "points", _Trail__points, entry=0),
 )
 _Stride.define(
     pps.Field("distance", "distance", pps.U8, at=0),

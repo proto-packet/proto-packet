@@ -95,7 +95,7 @@ impl OrderBuf {
     /// Sets the `customer` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_customer<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = crate::pp_message::order::Customer> + ?Sized,
@@ -122,7 +122,7 @@ impl OrderBuf {
     /// Sets the `items` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_items<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::pp_message::order::LineItem>> + ?Sized,
@@ -193,7 +193,7 @@ impl OrderBuf {
     /// Sets the `payment` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_payment<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = crate::pp_message::order::Payment> + ?Sized,
@@ -407,6 +407,12 @@ unsafe impl proto_packet::io::Source for OrderBuf {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::OrderRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

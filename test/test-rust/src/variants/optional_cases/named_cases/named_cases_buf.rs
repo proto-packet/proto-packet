@@ -81,7 +81,7 @@ impl NamedCasesBuf {
     /// Sets the `One` case.
     ///
     /// # Errors
-    /// Returns an error if the variant would be too large.
+    /// Returns an error if the variant would be too large or have too many levels.
     pub fn set_one(
         &mut self,
         value: &Option<crate::variants::optional_cases::GeneralCases>,
@@ -161,6 +161,12 @@ unsafe impl proto_packet::io::Source for NamedCasesBuf {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::NamedCasesRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

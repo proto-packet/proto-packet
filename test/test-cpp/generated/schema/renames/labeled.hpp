@@ -104,11 +104,14 @@ inline proto_packet::UnknownFieldsView LabeledView::unknown_fields() const noexc
 
 namespace proto_packet::codec {
 
-inline Error Type<::renames::Labeled>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::renames::Labeled>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     MessageSize size;
     if (value.name) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<String>(*value.name, field_len); error != Error::None) {
+        if (const Error error = measure_value<String>(*value.name, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(1, field_len); error != Error::None) {
@@ -117,7 +120,7 @@ inline Error Type<::renames::Labeled>::measure(const Value& value, std::size_t& 
     }
     if (value.link) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<Type<::renames::NodeLink>>(*value.link, field_len); error != Error::None) {
+        if (const Error error = measure_value<Type<::renames::NodeLink>>(*value.link, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(2, field_len); error != Error::None) {
@@ -144,17 +147,20 @@ inline std::uint8_t* Type<::renames::Labeled>::write(const Value& value, std::ui
     return writer.finish();
 }
 
-inline Error Type<::renames::Labeled>::read(Bytes bytes, Value& value) {
+inline Error Type<::renames::Labeled>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.name.reset();
     value.link.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return read_value<String>(field, value.name.emplace());
+                return read_value<String>(field, value.name.emplace(), levels);
             }
             case 2: {
-                return read_value<Type<::renames::NodeLink>>(field, value.link.emplace());
+                return read_value<Type<::renames::NodeLink>>(field, value.link.emplace(), levels);
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -185,7 +191,10 @@ inline Error Type<::renames::Labeled>::write_json(JsonWriter& out, const Value& 
     return Error::None;
 }
 
-inline Error Type<::renames::Labeled>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::renames::Labeled>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.name.reset();
     value.link.reset();
     value.unknown_fields.clear();
@@ -193,16 +202,16 @@ inline Error Type<::renames::Labeled>::read_json(JsonReader& in, Value& value) {
     std::vector<UnknownField> unknown;
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "name") {
-            return read_json_slot<String>(in, value.name, seen[0]);
+            return read_json_slot<String>(in, value.name, seen[0], levels);
         }
         if (key == "1") {
-            return read_json_encoded_slot<String>(in, value.name, seen[0]);
+            return read_json_encoded_slot<String>(in, value.name, seen[0], levels);
         }
         if (key == "link") {
-            return read_json_slot<Type<::renames::NodeLink>>(in, value.link, seen[1]);
+            return read_json_slot<Type<::renames::NodeLink>>(in, value.link, seen[1], levels);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Type<::renames::NodeLink>>(in, value.link, seen[1]);
+            return read_json_encoded_slot<Type<::renames::NodeLink>>(in, value.link, seen[1], levels);
         }
         return read_json_unknown_field(in, key, unknown);
     });
@@ -215,14 +224,17 @@ inline Error Type<::renames::Labeled>::read_json(JsonReader& in, Value& value) {
     return Error::None;
 }
 
-inline Error Type<::renames::Labeled>::validate(Bytes bytes) {
+inline Error Type<::renames::Labeled>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<String>(field);
+                return check_value<String>(field, levels);
             }
             case 2: {
-                return check_value<Type<::renames::NodeLink>>(field);
+                return check_value<Type<::renames::NodeLink>>(field, levels);
             }
             default: {
                 return Error::None;
@@ -256,11 +268,14 @@ inline std::strong_ordering Type<::renames::Labeled>::compare(const Value& a, co
     return compare_each(std::tie(a.name, a.link, a.unknown_fields), std::tie(b.name, b.link, b.unknown_fields));
 }
 
-inline Error Type<::renames::Labeled>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::renames::Labeled>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     MessageSize size;
     if (value.name) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<String>(*value.name, field_len); error != Error::None) {
+        if (const Error error = measure_source<String>(*value.name, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(1, field_len); error != Error::None) {
@@ -269,7 +284,7 @@ inline Error Type<::renames::Labeled>::measure(const Builder& value, std::size_t
     }
     if (value.link) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<Type<::renames::NodeLink>>(*value.link, field_len); error != Error::None) {
+        if (const Error error = measure_source<Type<::renames::NodeLink>>(*value.link, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(2, field_len); error != Error::None) {

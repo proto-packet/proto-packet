@@ -503,6 +503,17 @@ impl LspClient {
         diagnostics_of(&message, &uri).expect("diagnostics")
     }
 
+    /// Waits for the server to publish diagnostics of the `file` without sending it a message.
+    ///
+    /// # Panics
+    /// Panics if the server doesn't publish diagnostics for the `file` within the timeout.
+    pub fn wait_published(&mut self, file: &str) -> PublishDiagnosticsParams {
+        let uri: Uri = self.uri(file);
+        let message: Value =
+            self.wait_for(|message: &Value| diagnostics_of(message, &uri).is_some());
+        diagnostics_of(&message, &uri).expect("diagnostics")
+    }
+
     /// Gets the diagnostics of the `file` that the server published last.
     ///
     /// There are none if the server published none since they were last read.

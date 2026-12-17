@@ -806,7 +806,7 @@ fn types_that_do_not_count() {
         Err(Error::NestedTooDeep)
     );
 
-    // a struct that doesn't hold itself is checked by the most levels of its type
+    // a struct whose values can have different levels counts them, even when not held in a loop
     let pot: Pot = Pot::new(
         Bud::new(Some(Leaf::new(1))),
         vec![Bud::new(None), Bud::new(Some(Leaf::new(2)))],
@@ -823,14 +823,14 @@ fn types_that_do_not_count() {
     );
     assert!(is_too_deep(&builder.source_len_nested(2).unwrap_err()));
 
-    // a value with fewer levels than the most of its type is checked the same
+    // a value with fewer levels than the most of its type fits in those levels
     let shallow: Vec<Pot> = vec![Pot::new(Bud::new(None), Vec::default())];
-    assert!(shallow.source_len_nested(3).is_ok());
-    assert!(is_too_deep(&shallow.source_len_nested(2).unwrap_err()));
+    assert!(shallow.source_len_nested(2).is_ok());
+    assert!(is_too_deep(&shallow.source_len_nested(1).unwrap_err()));
     let bytes: Vec<u8> = encode_to_vec(shallow.as_slice()).unwrap();
-    assert!(ListRef::<Pot>::validate_nested(&bytes, 3).is_ok());
+    assert!(ListRef::<Pot>::validate_nested(&bytes, 2).is_ok());
     assert_eq!(
-        ListRef::<Pot>::validate_nested(&bytes, 2),
+        ListRef::<Pot>::validate_nested(&bytes, 1),
         Err(Error::NestedTooDeep)
     );
 }

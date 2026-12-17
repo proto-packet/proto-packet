@@ -1,14 +1,16 @@
 //! Tests of the types of a project with the types of its dependencies.
 
-use cards::deck::{Card, Deck};
+use cards::deck::{Card, Deck, DeckRef};
 use core::money::{Amount, Bill, BillBuilder, Currency, Payment};
-use core::shapes::{Point, Stride, Tree};
-use proto_packet::message;
+use core::shapes::{Point, Stride, Trail, Tree};
+use proto_packet::io::{Element, ListRef, MAX_NESTED_LEVELS, Source};
 use proto_packet::service::{Format, LocalTransport, ServiceError};
+use proto_packet::{Error, message};
 use proto_packet_test_game::table::{
-    Dealer, DealerClient, DealerService, Move, MoveBuf, MoveRef, MoveView, Round, RoundBuf,
-    RoundRef, RoundView, Seat, SeatBuf, SeatBuilder, SeatMut, SeatRef, SeatView, Stake, Table,
-    TableBuf, TableBuilder, TableRef, TableView,
+    Chain, ChainBuf, ChainRef, ChainView, Dealer, DealerClient, DealerService, Move, MoveBuf,
+    MoveRef, MoveView, Round, RoundBuf, RoundRef, RoundView, Seat, SeatBuf, SeatBuilder, SeatMut,
+    SeatRef, SeatView, Segment, SegmentBuf, SegmentRef, SegmentView, Stake, Table, TableBuf,
+    TableBuilder, TableRef, TableView,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -221,6 +223,85 @@ where
         std::task::Poll::Ready(output) => output,
         std::task::Poll::Pending => panic!("the future waits"),
     }
+}
+
+#[test]
+fn plain_structs_with_dependency() {
+    const {
+        assert!(<Point as Element>::IS_PLAIN);
+        assert!(<Stride as Element>::IS_PLAIN);
+        assert!(<Segment as Element>::IS_PLAIN);
+        assert!(!<Stake as Element>::IS_PLAIN);
+        assert!(std::mem::size_of::<Segment>() == 16);
+    }
+
+    let segments: Vec<Segment> = vec![
+        Segment::new(Point::new(1, 2), Point::new(3, 4)),
+        Segment::new(Point::new(5, 6), Point::new(7, 8)),
+    ];
+    for segment in &segments {
+        check_forms!(segment, Segment, SegmentRef, SegmentBuf, SegmentView);
+    }
+    let len: usize = segments.as_slice().source_len().unwrap();
+    let mut bytes: Vec<u8> = vec![0; len];
+    let written: usize = unsafe { segments.as_slice().encode_source_unchecked(&mut bytes) };
+    assert_eq!(written, 32);
+    let list: ListRef<'_, Segment> = ListRef::new(&bytes).unwrap();
+    assert_eq!(list.decode(), segments);
+}
+
+/// Creates a chain of `count` links, ending in `last`.
+fn chain(count: usize, last: Chain) -> Chain {
+    let mut value: Chain = last;
+    for _ in 1..count {
+        value = Chain::new(Some(Box::new(value)), None);
+    }
+    value
+}
+
+#[test]
+fn empty_list_of_dependency_structs_at_last_level() {
+    // a 63-link chain holding a Trail with an empty list of Points has 64 levels
+    let last_ok: Chain = chain(
+        MAX_NESTED_LEVELS - 1,
+        Chain::new(None, Some(Trail::new(Vec::default()))),
+    );
+    check_forms!(&last_ok, Chain, ChainRef, ChainBuf, ChainView);
+
+    // adding a Point inside Trail pushes the nesting to 65 levels
+    let too_deep_element: Chain = chain(
+        MAX_NESTED_LEVELS - 1,
+        Chain::new(None, Some(Trail::new(vec![Point::new(1, 2)]))),
+    );
+    assert_eq!(too_deep_element.encoded_len(), Err(Error::NestedTooDeep));
+    assert_eq!(too_deep_element.encode_to_vec(), Err(Error::NestedTooDeep));
+
+    // putting even an empty Trail at level 65 fails
+    let too_deep_trail: Chain = chain(
+        MAX_NESTED_LEVELS,
+        Chain::new(None, Some(Trail::new(Vec::default()))),
+    );
+    assert_eq!(too_deep_trail.encoded_len(), Err(Error::NestedTooDeep));
+
+    // a non-exact message of a dependency (Deck) with an empty list fits in 1 level
+    let empty_deck: Deck = Deck::default().with_cards(Some(Vec::default()));
+    assert!(empty_deck.source_len_nested(1).is_ok());
+    let empty_bytes: Vec<u8> = empty_deck.encode_to_vec().unwrap();
+    assert!(DeckRef::validate_nested(&empty_bytes, 1).is_ok());
+    assert_eq!(
+        DeckRef::validate_nested(&empty_bytes, 0),
+        Err(Error::NestedTooDeep)
+    );
+
+    let full_deck: Deck = Deck::default().with_cards(Some(vec![Card::new(1, dollars(2))]));
+    assert!(full_deck.source_len_nested(3).is_ok());
+    assert_eq!(full_deck.source_len_nested(2), Err(Error::NestedTooDeep));
+    let full_bytes: Vec<u8> = full_deck.encode_to_vec().unwrap();
+    assert!(DeckRef::validate_nested(&full_bytes, 3).is_ok());
+    assert_eq!(
+        DeckRef::validate_nested(&full_bytes, 2),
+        Err(Error::NestedTooDeep)
+    );
 }
 
 #[test]

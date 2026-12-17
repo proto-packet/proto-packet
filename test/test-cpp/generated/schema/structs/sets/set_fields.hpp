@@ -294,30 +294,33 @@ inline proto_packet::SetView<proto_packet::codec::Bool> SetFieldsView::eight() c
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::sets::SetFields>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::structs::sets::SetFields>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 29;
-    if (const Error error = measure_value<SetCodec<U32>>(value.one, size); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<U32>>(value.one, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<String>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<String>>(value.two, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<Type<::structs::nested::Point>>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<Type<::structs::nested::Point>>>(value.three, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<List<U8>>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<List<U8>>>(value.four, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<SetCodec<U8>>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<SetCodec<U8>>>(value.five, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<SetCodec<UuidCodec>>(value.six, size); error != Error::None) {
+    if (const Error error = measure_slot<SetCodec<UuidCodec>>(value.six, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<Type<::structs::empty::Empty>>>(value.seven, size); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<Type<::structs::empty::Empty>>>(value.seven, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<Bool>>(value.eight, size); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<Bool>>(value.eight, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -341,7 +344,10 @@ inline std::uint8_t* Type<::structs::sets::SetFields>::write(const Value& value,
     return entries.out();
 }
 
-inline Error Type<::structs::sets::SetFields>::read(Bytes bytes, Value& value) {
+inline Error Type<::structs::sets::SetFields>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 29); error != Error::None) {
         return error;
     }
@@ -350,28 +356,28 @@ inline Error Type<::structs::sets::SetFields>::read(Bytes bytes, Value& value) {
         return error;
     }
     EntryReader entries(bytes.subspan(1), 8);
-    if (const Error error = entries.read<SetCodec<U32>>(value.one); error != Error::None) {
+    if (const Error error = entries.read<SetCodec<U32>>(value.one, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<SetCodec<String>>(value.two); error != Error::None) {
+    if (const Error error = entries.read<SetCodec<String>>(value.two, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<SetCodec<Type<::structs::nested::Point>>>(value.three); error != Error::None) {
+    if (const Error error = entries.read<SetCodec<Type<::structs::nested::Point>>>(value.three, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<SetCodec<List<U8>>>(value.four); error != Error::None) {
+    if (const Error error = entries.read<SetCodec<List<U8>>>(value.four, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<SetCodec<SetCodec<U8>>>(value.five); error != Error::None) {
+    if (const Error error = entries.read<SetCodec<SetCodec<U8>>>(value.five, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read_slot<SetCodec<UuidCodec>>(value.six, (p[0] & 1) != 0); error != Error::None) {
+    if (const Error error = entries.read_slot<SetCodec<UuidCodec>>(value.six, (p[0] & 1) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<SetCodec<Type<::structs::empty::Empty>>>(value.seven); error != Error::None) {
+    if (const Error error = entries.read<SetCodec<Type<::structs::empty::Empty>>>(value.seven, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<SetCodec<Bool>>(value.eight); error != Error::None) {
+    if (const Error error = entries.read<SetCodec<Bool>>(value.eight, levels); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -424,33 +430,36 @@ inline Error Type<::structs::sets::SetFields>::write_json(JsonWriter& out, const
     return Error::None;
 }
 
-inline Error Type<::structs::sets::SetFields>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::structs::sets::SetFields>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.six.reset();
     std::array<bool, 8> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<SetCodec<U32>>(in, value.one, seen[0]);
+            return read_json_field<SetCodec<U32>>(in, value.one, seen[0], levels);
         }
         if (key == "two") {
-            return read_json_field<SetCodec<String>>(in, value.two, seen[1]);
+            return read_json_field<SetCodec<String>>(in, value.two, seen[1], levels);
         }
         if (key == "three") {
-            return read_json_field<SetCodec<Type<::structs::nested::Point>>>(in, value.three, seen[2]);
+            return read_json_field<SetCodec<Type<::structs::nested::Point>>>(in, value.three, seen[2], levels);
         }
         if (key == "four") {
-            return read_json_field<SetCodec<List<U8>>>(in, value.four, seen[3]);
+            return read_json_field<SetCodec<List<U8>>>(in, value.four, seen[3], levels);
         }
         if (key == "five") {
-            return read_json_field<SetCodec<SetCodec<U8>>>(in, value.five, seen[4]);
+            return read_json_field<SetCodec<SetCodec<U8>>>(in, value.five, seen[4], levels);
         }
         if (key == "six") {
-            return read_json_slot<SetCodec<UuidCodec>>(in, value.six, seen[7]);
+            return read_json_slot<SetCodec<UuidCodec>>(in, value.six, seen[7], levels);
         }
         if (key == "seven") {
-            return read_json_field<SetCodec<Type<::structs::empty::Empty>>>(in, value.seven, seen[5]);
+            return read_json_field<SetCodec<Type<::structs::empty::Empty>>>(in, value.seven, seen[5], levels);
         }
         if (key == "eight") {
-            return read_json_field<SetCodec<Bool>>(in, value.eight, seen[6]);
+            return read_json_field<SetCodec<Bool>>(in, value.eight, seen[6], levels);
         }
         return in.skip();
     });
@@ -460,7 +469,10 @@ inline Error Type<::structs::sets::SetFields>::read_json(JsonReader& in, Value& 
     return check_seen<7>(seen);
 }
 
-inline Error Type<::structs::sets::SetFields>::validate(Bytes bytes) {
+inline Error Type<::structs::sets::SetFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 29); error != Error::None) {
         return error;
     }
@@ -469,57 +481,60 @@ inline Error Type<::structs::sets::SetFields>::validate(Bytes bytes) {
         return error;
     }
     EntryReader entries(bytes.subspan(1), 8);
-    if (const Error error = check_entry<SetCodec<U32>>(entries); error != Error::None) {
+    if (const Error error = check_entry<SetCodec<U32>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<SetCodec<String>>(entries); error != Error::None) {
+    if (const Error error = check_entry<SetCodec<String>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<SetCodec<Type<::structs::nested::Point>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<SetCodec<Type<::structs::nested::Point>>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<SetCodec<List<U8>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<SetCodec<List<U8>>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<SetCodec<SetCodec<U8>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<SetCodec<SetCodec<U8>>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry_slot<SetCodec<UuidCodec>>(entries, (p[0] & 1) != 0); error != Error::None) {
+    if (const Error error = check_entry_slot<SetCodec<UuidCodec>>(entries, (p[0] & 1) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<SetCodec<Type<::structs::empty::Empty>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<SetCodec<Type<::structs::empty::Empty>>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<SetCodec<Bool>>(entries); error != Error::None) {
+    if (const Error error = check_entry<SetCodec<Bool>>(entries, levels); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::sets::SetFields>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::structs::sets::SetFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 29;
-    if (const Error error = measure_source<SetCodec<U32>>(value.one, size); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<U32>>(value.one, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<String>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<String>>(value.two, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<Type<::structs::nested::Point>>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<Type<::structs::nested::Point>>>(value.three, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<List<U8>>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<List<U8>>>(value.four, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<SetCodec<U8>>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<SetCodec<U8>>>(value.five, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<SetCodec<UuidCodec>>(value.six, size); error != Error::None) {
+    if (const Error error = measure_slot_source<SetCodec<UuidCodec>>(value.six, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<Type<::structs::empty::Empty>>>(value.seven, size); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<Type<::structs::empty::Empty>>>(value.seven, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<Bool>>(value.eight, size); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<Bool>>(value.eight, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

@@ -362,6 +362,7 @@ class _ListFields__Codec(pps.StructCodec[ListFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> ListFields:
+        pps.check_level(levels)
         pps.check_header(s, e, 29)
         bits, e0, e1, e2, e3, e4, e5, e6 = _ListFields__S0.unpack_from(b, s)
         if bits >> 1:
@@ -375,14 +376,15 @@ class _ListFields__Codec(pps.StructCodec[ListFields]):
             _ListFields__one.decode(b, p[0], p[1], levels),
             _ListFields__two.decode(b, p[1], p[2], levels),
             _ListFields__three.decode(b, p[2], p[3], levels),
-            _ListFields__four.decode(b, p[3], p[4], levels),
-            _ListFields__five.decode(b, p[4], p[5], levels),
+            _ListFields__four.decode(b, p[3], p[4], levels - 1),
+            _ListFields__five.decode(b, p[4], p[5], levels - 1),
             _ListFields__six.decode(b, p[5], p[6], levels),
             seven_,
-            _ListFields__eight.decode(b, p[7], p[8], levels),
+            _ListFields__eight.decode(b, p[7], p[8], levels - 1),
         )
 
     def encode(self, v: ListFields, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.seven is not None:
@@ -395,16 +397,16 @@ class _ListFields__Codec(pps.StructCodec[ListFields]):
         e1 = len(out) - t
         _ListFields__three.encode(v.three, out, levels)
         e2 = len(out) - t
-        _ListFields__four.encode(v.four, out, levels)
+        _ListFields__four.encode(v.four, out, levels - 1)
         e3 = len(out) - t
-        _ListFields__five.encode(v.five, out, levels)
+        _ListFields__five.encode(v.five, out, levels - 1)
         e4 = len(out) - t
         _ListFields__six.encode(v.six, out, levels)
         e5 = len(out) - t
         if v.seven is not None:
             _ListFields__seven.encode(v.seven, out, levels)
         e6 = len(out) - t
-        _ListFields__eight.encode(v.eight, out, levels)
+        _ListFields__eight.encode(v.eight, out, levels - 1)
         _ListFields__E.pack_into(out, t, e0, e1, e2, e3, e4, e5, e6)
         pps.check_len(out, start)
 
@@ -426,7 +428,14 @@ class _Tree__Codec(pps.StructCodec[Tree]):
         pps.check_len(out, start)
 
 
-_ListFields = _ListFields__Codec(ListFields, ListFieldsRef, None, 1, levels=2)
+_ListFields = _ListFields__Codec(
+    ListFields,
+    ListFieldsRef,
+    None,
+    1,
+    levels=2,
+    counted=True,
+)
 _Tree = _Tree__Codec(Tree, TreeRef, None, 4, counted=True)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)
@@ -436,11 +445,11 @@ _types__SpecialTypes = pps.Lazy(lambda: _types.SpecialTypes, None)
 _ListFields__one = pps.ListCodec(pps.U32)
 _ListFields__two = pps.ListCodec(pps.BOOL)
 _ListFields__three = pps.ListCodec(pps.STRING)
-_ListFields__four = pps.ListCodec(_nested__Point)
-_ListFields__five = pps.ListCodec(_types__SpecialTypes)
+_ListFields__four = pps.ListCodec(pps.Uncounted(_nested__Point, 1))
+_ListFields__five = pps.ListCodec(pps.Uncounted(_types__SpecialTypes, 1))
 _ListFields__six = pps.ListCodec(pps.BYTES)
 _ListFields__seven = pps.ListCodec(pps.U16)
-_ListFields__eight = pps.ListCodec(_empty__Empty)
+_ListFields__eight = pps.ListCodec(pps.Uncounted(_empty__Empty, 1))
 _ListFields__S0 = struct.Struct("<BIIIIIII")
 _ListFields__E = struct.Struct("<7I")
 _Tree__children = pps.ListCodec(_Tree)
