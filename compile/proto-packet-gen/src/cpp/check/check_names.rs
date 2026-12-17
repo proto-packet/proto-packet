@@ -1,16 +1,18 @@
 use crate::cpp::CppGenerator;
 use crate::{GenError, NameErrors, snake_case};
 use proto_packet_tree::{
-    EnumCase, FieldNameRef, LinkedProject, MessageField, SchemaFile, ServiceCall, StructField,
-    TypeDec, TypeNameRef, TypeTag, VariantCase, WithCallName, WithCaseName, WithConfig,
-    WithFieldName, WithTypeName, WithTypeTag,
+    DependencyFile, EnumCase, FieldNameRef, LinkedProject, MessageField, ModNameRef, ModPath,
+    QualifiedName, SchemaFile, ServiceCall, StructField, TypeDec, TypeNameRef, TypeTag,
+    VariantCase, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
 };
+use std::collections::BTreeMap;
 
 impl CppGenerator {
     //! Check Names
 
     /// Checks that the names of the `project` don't conflict in C++.
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
+        self.check_dependencies(project)?;
         for (mod_path, schema_file) in project.schema_files() {
             let errors: NameErrors<'_> = NameErrors::new(Self::LANGUAGE, mod_path);
             self.check_type_names(errors, schema_file)?;
@@ -19,6 +21,87 @@ impl CppGenerator {
             }
         }
         Ok(())
+    }
+
+    /// Checks that each direct dependency has a C++ package and no type conflicts with it.
+    fn check_dependencies(&self, project: &LinkedProject) -> Result<(), GenError> {
+        for mount in project.mounts() {
+            let _package: &str = self.dependency_package(project, mount.to_ref())?;
+        }
+        let mut dependency_types: BTreeMap<String, QualifiedName> = BTreeMap::default();
+        for (mod_path, file) in project.dependency_files() {
+            let file: &DependencyFile = file;
+            if !file.is_direct() {
+                continue;
+            }
+            let mut mod_names = mod_path.mod_names();
+            let mount: ModNameRef<'_> = mod_names
+                .next()
+                .expect("the schema file of a dependency is in the mod it is mounted on");
+            let root: &str = self.dependency_package(project, mount)?;
+            let namespace: String = self.namespace_of_mods(Some(root), mod_names);
+            for type_dec in file.schema_file().type_decs() {
+                let qualified: QualifiedName =
+                    QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+                for name in self.type_dec_made_names(type_dec) {
+                    dependency_types.insert(format!("{namespace}::{name}"), qualified.clone());
+                }
+            }
+        }
+        for (mod_path, schema_file) in project.schema_files() {
+            let namespace: String = self.namespace(mod_path.to_ref());
+            for type_dec in schema_file.type_decs() {
+                for name in self.type_dec_made_names(type_dec) {
+                    let full_name: String = format!("{namespace}::{name}");
+                    if let Some(dependency_type) = dependency_types.remove(full_name.as_str()) {
+                        return Err(GenError::DependencyTypeConflict {
+                            language: Self::LANGUAGE,
+                            mod_path: mod_path.clone(),
+                            type_name: type_dec.type_name().into(),
+                            dependency_type,
+                            name: full_name,
+                        });
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Gets the C++ root namespace of the dependency mounted on `mount`.
+    fn dependency_package<'a>(
+        &self,
+        project: &'a LinkedProject,
+        mount: ModNameRef<'_>,
+    ) -> Result<&'a str, GenError> {
+        project
+            .mount_package(mount, Self::LANGUAGE.config_mod())
+            .ok_or_else(|| GenError::MissingPackage {
+                language: Self::LANGUAGE,
+                mount: ModPath::from(mount),
+            })
+    }
+
+    /// Gets the C++ names and header filename that the `type_dec` makes in its namespace.
+    fn type_dec_made_names(&self, type_dec: &TypeDec) -> Vec<String> {
+        let cpp_name: &str = Self::LANGUAGE.type_name(type_dec);
+        let mut names: Vec<String> = vec![
+            cpp_name.to_string(),
+            format!("{}.hpp", snake_case(cpp_name)),
+        ];
+        let forms: &[&str] = match type_dec {
+            TypeDec::Struct(_) => &["Ref", "Mut", "Buf", "View", "ViewMut", "Builder"],
+            TypeDec::Message(_) | TypeDec::Variant(_) => &["Ref", "Buf", "View", "Builder"],
+            TypeDec::Enum(_) | TypeDec::Service(_) => &[],
+        };
+        for form in forms {
+            names.push(format!("{cpp_name}{form}"));
+        }
+        if matches!(type_dec, TypeDec::Service(_)) {
+            names.push(self.dispatcher_name(cpp_name));
+            names.push(self.client_name(cpp_name));
+        }
+        names
     }
 
     /// Checks that the types of the `schema_file` don't make the same name or header.
@@ -46,26 +129,7 @@ impl CppGenerator {
                 .type_decs()
                 .iter()
                 .flat_map(|type_dec: &TypeDec| {
-                    let cpp_name: &str = Self::LANGUAGE.type_name(type_dec);
-                    let mut names: Vec<String> = vec![
-                        cpp_name.to_string(),
-                        format!("{}.hpp", snake_case(cpp_name)),
-                    ];
-                    let forms: &[&str] = match type_dec {
-                        TypeDec::Struct(_) => &["Ref", "Mut", "Buf", "View", "ViewMut", "Builder"],
-                        TypeDec::Message(_) | TypeDec::Variant(_) => {
-                            &["Ref", "Buf", "View", "Builder"]
-                        }
-                        TypeDec::Enum(_) | TypeDec::Service(_) => &[],
-                    };
-                    for form in forms {
-                        names.push(format!("{cpp_name}{form}"));
-                    }
-                    if matches!(type_dec, TypeDec::Service(_)) {
-                        names.push(self.dispatcher_name(cpp_name));
-                        names.push(self.client_name(cpp_name));
-                    }
-                    names
+                    self.type_dec_made_names(type_dec)
                         .into_iter()
                         .map(|name: String| (type_dec.type_name(), name))
                 }),

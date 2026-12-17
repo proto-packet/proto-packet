@@ -1625,18 +1625,19 @@ class _Link__Codec(pps.StructCodec[Link]):
 
 
 _Color = pps.EnumCodec(Color)
-_Point = _Point__Codec(Point, PointRef, 8)
-_BoxedFields = _BoxedFields__Codec(BoxedFields, BoxedFieldsRef, None, 25)
-_BoxedPoint = _BoxedPoint__Codec(BoxedPoint, BoxedPointRef, 8)
-_BoxedPoints = _BoxedPoints__Codec(BoxedPoints, BoxedPointsRef, None, 0)
+_Point = _Point__Codec(Point, PointRef, 8, levels=1)
+_BoxedFields = _BoxedFields__Codec(BoxedFields, BoxedFieldsRef, None, 25, levels=2)
+_BoxedPoint = _BoxedPoint__Codec(BoxedPoint, BoxedPointRef, 8, levels=2)
+_BoxedPoints = _BoxedPoints__Codec(BoxedPoints, BoxedPointsRef, None, 0, levels=3)
 _Node = _Node__Codec(Node, NodeRef, None, 5, counted=True)
 _Fork = _Fork__Codec(Fork, ForkRef, None, 5, counted=True)
-_BoxedMessage = _BoxedMessage__Codec(BoxedMessage, BoxedMessageRef)
+_BoxedMessage = _BoxedMessage__Codec(BoxedMessage, BoxedMessageRef, levels=2)
 _Tree = _Tree__Codec(Tree, TreeRef, counted=True)
 _BoxedVariant = pps.VariantCodec(
     BoxedVariant,
     BoxedVariantUnrecognized,
     BoxedVariantRef,
+    levels=2,
 )
 _Expression = pps.VariantCodec(
     Expression,
@@ -1644,12 +1645,13 @@ _Expression = pps.VariantCodec(
     ExpressionRef,
     counted=True,
 )
-_LargeStruct = _LargeStruct__Codec(LargeStruct, LargeStructRef, 4194304)
-_LargeMessage = _LargeMessage__Codec(LargeMessage, LargeMessageRef)
+_LargeStruct = _LargeStruct__Codec(LargeStruct, LargeStructRef, 4194304, levels=1)
+_LargeMessage = _LargeMessage__Codec(LargeMessage, LargeMessageRef, levels=1)
 _LargeVariant = pps.VariantCodec(
     LargeVariant,
     LargeVariantUnrecognized,
     LargeVariantRef,
+    levels=1,
 )
 _Chain = pps.VariantCodec(Chain, ChainUnrecognized, ChainRef, counted=True)
 _Link = _Link__Codec(Link, LinkRef, None, 4, counted=True)

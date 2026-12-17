@@ -14635,6 +14635,9 @@ static inline bool test_Set_uuidRef_find(test_Set_uuidRef ref, pp_uuid key, size
     return pp_ref_find(&test_Set_uuid_type, ref.data, ref.len, &key, index);
 }
 
+#define test_boxing_Color_kind PP_KIND_ENUM
+#define test_boxing_Color_fixed_size 2
+
 extern const pp_type test_boxing_Color_type;
 
 static inline pp_error test_boxing_Color_encoded_len(const test_boxing_Color *value, size_t *len) {
@@ -14700,6 +14703,9 @@ static inline pp_error test_boxing_Color_read_json(
 ) {
     return pp_read_json(&test_boxing_Color_type, json, len, arena, value);
 }
+
+#define test_boxing_Point_kind PP_KIND_STRUCT
+#define test_boxing_Point_fixed_size 8
 
 extern const pp_type test_boxing_Point_type;
 
@@ -14960,6 +14966,9 @@ static inline pp_error test_boxing_PointViewMut_set_y(
         &value
     );
 }
+
+#define test_boxing_BoxedFields_kind PP_KIND_STRUCT
+#define test_boxing_BoxedFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_boxing_BoxedFields_type;
 
@@ -15403,6 +15412,9 @@ static inline pp_error test_boxing_BoxedFieldsViewMut_set_three_at(
     );
 }
 
+#define test_boxing_BoxedPoint_kind PP_KIND_STRUCT
+#define test_boxing_BoxedPoint_fixed_size 8
+
 extern const pp_type test_boxing_BoxedPoint_type;
 
 static inline pp_error test_boxing_BoxedPoint_encoded_len(
@@ -15656,6 +15668,9 @@ static inline pp_error test_boxing_BoxedPointViewMut_set_point(
     );
 }
 
+#define test_boxing_BoxedPoints_kind PP_KIND_STRUCT
+#define test_boxing_BoxedPoints_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_boxing_BoxedPoints_type;
 
 static inline pp_error test_boxing_BoxedPoints_encoded_len(
@@ -15895,6 +15910,9 @@ static inline test_boxing_BoxedPointsViewMut test_boxing_BoxedPointsMut_view_mut
     view.mut = mut;
     return view;
 }
+
+#define test_boxing_Node_kind PP_KIND_STRUCT
+#define test_boxing_Node_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_boxing_Node_type;
 
@@ -16143,6 +16161,9 @@ static inline pp_error test_boxing_NodeViewMut_set_value(
         &value
     );
 }
+
+#define test_boxing_Fork_kind PP_KIND_STRUCT
+#define test_boxing_Fork_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_boxing_Fork_type;
 
@@ -16402,6 +16423,9 @@ static inline pp_error test_boxing_ForkViewMut_set_value(
     );
 }
 
+#define test_boxing_BoxedMessage_kind PP_KIND_MESSAGE
+#define test_boxing_BoxedMessage_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_boxing_BoxedMessage_type;
 
 static inline pp_error test_boxing_BoxedMessage_encoded_len(
@@ -16642,6 +16666,9 @@ static inline pp_error test_boxing_BoxedMessageBuf_set_two_at(
     return pp_buf_set_element(&test_boxing_BoxedMessage_type, buf, 2, index, &value);
 }
 
+#define test_boxing_Tree_kind PP_KIND_MESSAGE
+#define test_boxing_Tree_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_boxing_Tree_type;
 
 static inline pp_error test_boxing_Tree_encoded_len(const test_boxing_Tree *value, size_t *len) {
@@ -16838,6 +16865,9 @@ static inline pp_error test_boxing_TreeBuf_set_right(
 static inline pp_error test_boxing_TreeBuf_clear_right(test_boxing_TreeBuf *buf) {
     return pp_buf_set_message_field(&test_boxing_Tree_type, buf, 3, NULL);
 }
+
+#define test_boxing_BoxedVariant_kind PP_KIND_VARIANT
+#define test_boxing_BoxedVariant_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_boxing_BoxedVariant_type;
 
@@ -17073,6 +17103,9 @@ static inline pp_error test_boxing_BoxedVariantBuf_set_three(
         (const void *)&value
     );
 }
+
+#define test_boxing_Expression_kind PP_KIND_VARIANT
+#define test_boxing_Expression_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_boxing_Expression_type;
 
@@ -17334,6 +17367,9 @@ static inline pp_error test_boxing_ExpressionBuf_set_all(
         value
     );
 }
+
+#define test_boxing_LargeStruct_kind PP_KIND_STRUCT
+#define test_boxing_LargeStruct_fixed_size 4194304
 
 extern const pp_type test_boxing_LargeStruct_type;
 
@@ -17620,6 +17656,9 @@ static inline pp_error test_boxing_LargeStructViewMut_set_large_at(
     );
 }
 
+#define test_boxing_LargeMessage_kind PP_KIND_MESSAGE
+#define test_boxing_LargeMessage_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_boxing_LargeMessage_type;
 
 static inline pp_error test_boxing_LargeMessage_encoded_len(
@@ -17808,6 +17847,9 @@ static inline pp_error test_boxing_LargeMessageBuf_set_large_at(
     return pp_buf_set_element(&test_boxing_LargeMessage_type, buf, 1, index, &value);
 }
 
+#define test_boxing_LargeVariant_kind PP_KIND_VARIANT
+#define test_boxing_LargeVariant_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_boxing_LargeVariant_type;
 
 static inline pp_error test_boxing_LargeVariant_encoded_len(
@@ -17990,6 +18032,9 @@ static inline pp_error test_boxing_LargeVariantBuf_set_large(
         value
     );
 }
+
+#define test_boxing_Chain_kind PP_KIND_VARIANT
+#define test_boxing_Chain_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_boxing_Chain_type;
 
@@ -18175,6 +18220,9 @@ static inline pp_error test_boxing_ChainBuf_set_next(
 ) {
     return pp_buf_set_variant_case(&test_boxing_Chain_type, buf, test_boxing_Chain_Next, value);
 }
+
+#define test_boxing_Link_kind PP_KIND_STRUCT
+#define test_boxing_Link_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_boxing_Link_type;
 
@@ -18419,6 +18467,9 @@ static inline pp_error test_boxing_LinkViewMut_set_value(
         &value
     );
 }
+
+#define test_deprecated_OldPoint_kind PP_KIND_STRUCT
+#define test_deprecated_OldPoint_fixed_size 1
 
 extern const pp_type test_deprecated_OldPoint_type;
 
@@ -18672,6 +18723,9 @@ static inline pp_error test_deprecated_OldPointViewMut_set_x(
     );
 }
 
+#define test_deprecated_Holder_kind PP_KIND_STRUCT
+#define test_deprecated_Holder_fixed_size 1
+
 extern const pp_type test_deprecated_Holder_type;
 
 static inline pp_error test_deprecated_Holder_encoded_len(
@@ -18924,6 +18978,9 @@ static inline pp_error test_deprecated_HolderViewMut_set_point(
         value
     );
 }
+
+#define test_deprecated_Sizes_kind PP_KIND_STRUCT
+#define test_deprecated_Sizes_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_deprecated_Sizes_type;
 
@@ -19231,6 +19288,9 @@ static inline pp_error test_deprecated_SizesViewMut_set_old_width(
     );
 }
 
+#define test_deprecated_OldLabel_kind PP_KIND_MESSAGE
+#define test_deprecated_OldLabel_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_deprecated_OldLabel_type;
 
 static inline pp_error test_deprecated_OldLabel_encoded_len(
@@ -19410,6 +19470,9 @@ static inline pp_error test_deprecated_OldLabelBuf_set_text(
 static inline pp_error test_deprecated_OldLabelBuf_clear_text(test_deprecated_OldLabelBuf *buf) {
     return pp_buf_set_message_field(&test_deprecated_OldLabel_type, buf, 1, NULL);
 }
+
+#define test_deprecated_Label_kind PP_KIND_MESSAGE
+#define test_deprecated_Label_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_deprecated_Label_type;
 
@@ -19601,6 +19664,9 @@ static inline pp_error test_deprecated_LabelBuf_clear_old_text(test_deprecated_L
     return pp_buf_set_message_field(&test_deprecated_Label_type, buf, 2, NULL);
 }
 
+#define test_deprecated_Level_kind PP_KIND_ENUM
+#define test_deprecated_Level_fixed_size 2
+
 extern const pp_type test_deprecated_Level_type;
 
 static inline pp_error test_deprecated_Level_encoded_len(
@@ -19669,6 +19735,9 @@ static inline pp_error test_deprecated_Level_read_json(
 ) {
     return pp_read_json(&test_deprecated_Level_type, json, len, arena, value);
 }
+
+#define test_deprecated_Amount_kind PP_KIND_VARIANT
+#define test_deprecated_Amount_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_deprecated_Amount_type;
 
@@ -19898,6 +19967,9 @@ static inline pp_error test_deprecated_AmountBuf_set_nothing(test_deprecated_Amo
         NULL
     );
 }
+
+#define test_deprecated_Keyword_kind PP_KIND_STRUCT
+#define test_deprecated_Keyword_fixed_size 1
 
 extern const pp_type test_deprecated_Keyword_type;
 
@@ -20151,6 +20223,9 @@ static inline pp_error test_deprecated_KeywordViewMut_set_deprecated(
     );
 }
 
+#define test_enums_cases_NoCases_kind PP_KIND_ENUM
+#define test_enums_cases_NoCases_fixed_size 2
+
 extern const pp_type test_enums_cases_NoCases_type;
 
 static inline pp_error test_enums_cases_NoCases_encoded_len(
@@ -20219,6 +20294,9 @@ static inline pp_error test_enums_cases_NoCases_read_json(
 ) {
     return pp_read_json(&test_enums_cases_NoCases_type, json, len, arena, value);
 }
+
+#define test_enums_cases_OneCase_kind PP_KIND_ENUM
+#define test_enums_cases_OneCase_fixed_size 2
 
 extern const pp_type test_enums_cases_OneCase_type;
 
@@ -20289,6 +20367,9 @@ static inline pp_error test_enums_cases_OneCase_read_json(
     return pp_read_json(&test_enums_cases_OneCase_type, json, len, arena, value);
 }
 
+#define test_enums_cases_ManyCases_kind PP_KIND_ENUM
+#define test_enums_cases_ManyCases_fixed_size 2
+
 extern const pp_type test_enums_cases_ManyCases_type;
 
 static inline pp_error test_enums_cases_ManyCases_encoded_len(
@@ -20357,6 +20438,9 @@ static inline pp_error test_enums_cases_ManyCases_read_json(
 ) {
     return pp_read_json(&test_enums_cases_ManyCases_type, json, len, arena, value);
 }
+
+#define test_enums_cases_FormNames_kind PP_KIND_ENUM
+#define test_enums_cases_FormNames_fixed_size 2
 
 extern const pp_type test_enums_cases_FormNames_type;
 
@@ -20427,6 +20511,9 @@ static inline pp_error test_enums_cases_FormNames_read_json(
     return pp_read_json(&test_enums_cases_FormNames_type, json, len, arena, value);
 }
 
+#define test_enums_colors_Color_kind PP_KIND_ENUM
+#define test_enums_colors_Color_fixed_size 2
+
 extern const pp_type test_enums_colors_Color_type;
 
 static inline pp_error test_enums_colors_Color_encoded_len(
@@ -20495,6 +20582,9 @@ static inline pp_error test_enums_colors_Color_read_json(
 ) {
     return pp_read_json(&test_enums_colors_Color_type, json, len, arena, value);
 }
+
+#define test_enums_colors_ColorTwo_kind PP_KIND_ENUM
+#define test_enums_colors_ColorTwo_fixed_size 2
 
 extern const pp_type test_enums_colors_ColorTwo_type;
 
@@ -20565,6 +20655,9 @@ static inline pp_error test_enums_colors_ColorTwo_read_json(
     return pp_read_json(&test_enums_colors_ColorTwo_type, json, len, arena, value);
 }
 
+#define test_enums_colors_Level_kind PP_KIND_ENUM
+#define test_enums_colors_Level_fixed_size 2
+
 extern const pp_type test_enums_colors_Level_type;
 
 static inline pp_error test_enums_colors_Level_encoded_len(
@@ -20633,6 +20726,9 @@ static inline pp_error test_enums_colors_Level_read_json(
 ) {
     return pp_read_json(&test_enums_colors_Level_type, json, len, arena, value);
 }
+
+#define test_enums_fields_EnumFields_kind PP_KIND_STRUCT
+#define test_enums_fields_EnumFields_fixed_size 7
 
 extern const pp_type test_enums_fields_EnumFields_type;
 
@@ -21049,6 +21145,9 @@ static inline pp_error test_enums_fields_EnumFieldsViewMut_set_four(
         &value
     );
 }
+
+#define test_enums_fields_EnumCollections_kind PP_KIND_STRUCT
+#define test_enums_fields_EnumCollections_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_enums_fields_EnumCollections_type;
 
@@ -21540,6 +21639,9 @@ static inline pp_error test_enums_fields_EnumCollectionsViewMut_set_four_at(
     );
 }
 
+#define test_enums_fields_EnumMessage_kind PP_KIND_MESSAGE
+#define test_enums_fields_EnumMessage_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_enums_fields_EnumMessage_type;
 
 static inline pp_error test_enums_fields_EnumMessage_encoded_len(
@@ -21807,6 +21909,9 @@ static inline pp_error test_enums_fields_EnumMessageBuf_remove_three_entry(
     return pp_buf_remove_entry(&test_enums_fields_EnumMessage_type, buf, 3, &key, removed);
 }
 
+#define test_generic_names_messages_A_kind PP_KIND_MESSAGE
+#define test_generic_names_messages_A_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_generic_names_messages_A_type;
 
 static inline pp_error test_generic_names_messages_A_encoded_len(
@@ -21994,6 +22099,9 @@ static inline pp_error test_generic_names_messages_ABuf_clear_one(
 ) {
     return pp_buf_set_message_field(&test_generic_names_messages_A_type, buf, 1, NULL);
 }
+
+#define test_generic_names_structs_A_kind PP_KIND_STRUCT
+#define test_generic_names_structs_A_fixed_size 1
 
 extern const pp_type test_generic_names_structs_A_type;
 
@@ -22253,6 +22361,9 @@ static inline pp_error test_generic_names_structs_AViewMut_set_one(
     );
 }
 
+#define test_generic_names_variants_A_kind PP_KIND_VARIANT
+#define test_generic_names_variants_A_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_generic_names_variants_A_type;
 
 static inline pp_error test_generic_names_variants_A_encoded_len(
@@ -22435,6 +22546,9 @@ static inline pp_error test_generic_names_variants_ABuf_set_one(
         &value
     );
 }
+
+#define test_generic_names_variants_E_kind PP_KIND_VARIANT
+#define test_generic_names_variants_E_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_generic_names_variants_E_type;
 
@@ -22640,6 +22754,9 @@ static inline pp_error test_generic_names_variants_EBuf_set_one(
         &value
     );
 }
+
+#define test_imports_Aliases_kind PP_KIND_MESSAGE
+#define test_imports_Aliases_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_imports_Aliases_type;
 
@@ -22870,6 +22987,9 @@ static inline pp_error test_imports_AliasesBuf_set_boxing_point(
 static inline pp_error test_imports_AliasesBuf_clear_boxing_point(test_imports_AliasesBuf *buf) {
     return pp_buf_set_message_field(&test_imports_Aliases_type, buf, 4, NULL);
 }
+
+#define test_levels_messages_Vine_kind PP_KIND_MESSAGE
+#define test_levels_messages_Vine_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_levels_messages_Vine_type;
 
@@ -23165,6 +23285,9 @@ static inline pp_error test_levels_messages_VineBuf_set_buds_at(
     return pp_buf_set_element(&test_levels_messages_Vine_type, buf, 4, index, value);
 }
 
+#define test_levels_structs_Leaf_kind PP_KIND_STRUCT
+#define test_levels_structs_Leaf_fixed_size 4
+
 extern const pp_type test_levels_structs_Leaf_type;
 
 static inline pp_error test_levels_structs_Leaf_encoded_len(
@@ -23416,6 +23539,9 @@ static inline pp_error test_levels_structs_LeafViewMut_set_value(
         &value
     );
 }
+
+#define test_levels_structs_Twig_kind PP_KIND_STRUCT
+#define test_levels_structs_Twig_fixed_size 4
 
 extern const pp_type test_levels_structs_Twig_type;
 
@@ -23669,6 +23795,9 @@ static inline pp_error test_levels_structs_TwigViewMut_set_leaf(
         value
     );
 }
+
+#define test_levels_structs_Bud_kind PP_KIND_STRUCT
+#define test_levels_structs_Bud_fixed_size 5
 
 extern const pp_type test_levels_structs_Bud_type;
 
@@ -23943,6 +24072,9 @@ static inline pp_error test_levels_structs_BudViewMut_clear_leaf(
         NULL
     );
 }
+
+#define test_levels_structs_Pot_kind PP_KIND_STRUCT
+#define test_levels_structs_Pot_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_levels_structs_Pot_type;
 
@@ -24219,6 +24351,9 @@ static inline pp_error test_levels_structs_PotViewMut_set_bud(
         value
     );
 }
+
+#define test_levels_structs_Branch_kind PP_KIND_STRUCT
+#define test_levels_structs_Branch_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_levels_structs_Branch_type;
 
@@ -24827,6 +24962,9 @@ static inline pp_error test_levels_structs_BranchViewMut_set_pair_at(
     );
 }
 
+#define test_levels_variants_Fruit_kind PP_KIND_VARIANT
+#define test_levels_variants_Fruit_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_levels_variants_Fruit_type;
 
 static inline pp_error test_levels_variants_Fruit_encoded_len(
@@ -25114,6 +25252,9 @@ static inline pp_error test_levels_variants_FruitBuf_set_inner(
     );
 }
 
+#define test_messages_collections_Entry_kind PP_KIND_MESSAGE
+#define test_messages_collections_Entry_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_messages_collections_Entry_type;
 
 static inline pp_error test_messages_collections_Entry_encoded_len(
@@ -25331,6 +25472,9 @@ static inline pp_error test_messages_collections_EntryBuf_clear_value(
 ) {
     return pp_buf_set_message_field(&test_messages_collections_Entry_type, buf, 2, NULL);
 }
+
+#define test_messages_collections_Collections_kind PP_KIND_MESSAGE
+#define test_messages_collections_Collections_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_messages_collections_Collections_type;
 
@@ -25886,6 +26030,9 @@ static inline pp_error test_messages_collections_CollectionsBuf_remove_ten_eleme
     );
 }
 
+#define test_messages_empty_Empty_kind PP_KIND_MESSAGE
+#define test_messages_empty_Empty_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_messages_empty_Empty_type;
 
 static inline pp_error test_messages_empty_Empty_encoded_len(
@@ -26039,6 +26186,9 @@ static inline pp_error test_messages_empty_EmptyBuf_encode(
 ) {
     return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
 }
+
+#define test_messages_fields_GeneralFields_kind PP_KIND_MESSAGE
+#define test_messages_fields_GeneralFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_messages_fields_GeneralFields_type;
 
@@ -26313,6 +26463,9 @@ static inline pp_error test_messages_fields_GeneralFieldsBuf_clear_four(
 ) {
     return pp_buf_set_message_field(&test_messages_fields_GeneralFields_type, buf, 4, NULL);
 }
+
+#define test_messages_fields_IntegerFields_kind PP_KIND_MESSAGE
+#define test_messages_fields_IntegerFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_messages_fields_IntegerFields_type;
 
@@ -26756,6 +26909,9 @@ static inline pp_error test_messages_fields_IntegerFieldsBuf_clear_ten(
     return pp_buf_set_message_field(&test_messages_fields_IntegerFields_type, buf, 10, NULL);
 }
 
+#define test_messages_fields_FloatFields_kind PP_KIND_MESSAGE
+#define test_messages_fields_FloatFields_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_messages_fields_FloatFields_type;
 
 static inline pp_error test_messages_fields_FloatFields_encoded_len(
@@ -26973,6 +27129,9 @@ static inline pp_error test_messages_fields_FloatFieldsBuf_clear_two(
 ) {
     return pp_buf_set_message_field(&test_messages_fields_FloatFields_type, buf, 2, NULL);
 }
+
+#define test_messages_fields_TimeFields_kind PP_KIND_MESSAGE
+#define test_messages_fields_TimeFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_messages_fields_TimeFields_type;
 
@@ -27276,6 +27435,9 @@ static inline pp_error test_messages_fields_TimeFieldsBuf_clear_five(
     return pp_buf_set_message_field(&test_messages_fields_TimeFields_type, buf, 5, NULL);
 }
 
+#define test_messages_fields_ListFields_kind PP_KIND_MESSAGE
+#define test_messages_fields_ListFields_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_messages_fields_ListFields_type;
 
 static inline pp_error test_messages_fields_ListFields_encoded_len(
@@ -27554,6 +27716,9 @@ static inline pp_error test_messages_fields_ListFieldsBuf_remove_three_entry(
     return pp_buf_remove_entry(&test_messages_fields_ListFields_type, buf, 3, &key, removed);
 }
 
+#define test_messages_fields_NamedFields_kind PP_KIND_MESSAGE
+#define test_messages_fields_NamedFields_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_messages_fields_NamedFields_type;
 
 static inline pp_error test_messages_fields_NamedFields_encoded_len(
@@ -27742,6 +27907,9 @@ static inline pp_error test_messages_fields_NamedFieldsBuf_clear_one(
 ) {
     return pp_buf_set_message_field(&test_messages_fields_NamedFields_type, buf, 1, NULL);
 }
+
+#define test_messages_names_FunctionNames_kind PP_KIND_MESSAGE
+#define test_messages_names_FunctionNames_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_messages_names_FunctionNames_type;
 
@@ -28129,6 +28297,9 @@ static inline pp_error test_messages_names_FunctionNamesBuf_clear_into(
     return pp_buf_set_message_field(&test_messages_names_FunctionNames_type, buf, 8, NULL);
 }
 
+#define test_messages_names_ClearNames_kind PP_KIND_MESSAGE
+#define test_messages_names_ClearNames_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_messages_names_ClearNames_type;
 
 static inline pp_error test_messages_names_ClearNames_encoded_len(
@@ -28345,6 +28516,9 @@ static inline pp_error test_messages_names_ClearNamesBuf_clear_clear_name(
     return pp_buf_set_message_field(&test_messages_names_ClearNames_type, buf, 2, NULL);
 }
 
+#define test_messages_nested_Label_kind PP_KIND_MESSAGE
+#define test_messages_nested_Label_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_messages_nested_Label_type;
 
 static inline pp_error test_messages_nested_Label_encoded_len(
@@ -28532,6 +28706,9 @@ static inline pp_error test_messages_nested_LabelBuf_clear_text(
 ) {
     return pp_buf_set_message_field(&test_messages_nested_Label_type, buf, 1, NULL);
 }
+
+#define test_messages_nested_NamedFields_kind PP_KIND_MESSAGE
+#define test_messages_nested_NamedFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_messages_nested_NamedFields_type;
 
@@ -28833,6 +29010,9 @@ static inline pp_error test_messages_nested_NamedFieldsBuf_clear_five(
 ) {
     return pp_buf_set_message_field(&test_messages_nested_NamedFields_type, buf, 5, NULL);
 }
+
+#define test_messages_nested_MessageFields_kind PP_KIND_STRUCT
+#define test_messages_nested_MessageFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_messages_nested_MessageFields_type;
 
@@ -29143,6 +29323,9 @@ static inline pp_error test_messages_nested_MessageFieldsViewMut_set_three(
         &value
     );
 }
+
+#define test_messages_optional_fields_GeneralFields_kind PP_KIND_MESSAGE
+#define test_messages_optional_fields_GeneralFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_messages_optional_fields_GeneralFields_type;
 
@@ -29487,6 +29670,9 @@ static inline pp_error test_messages_optional_fields_GeneralFieldsBuf_clear_four
         NULL
     );
 }
+
+#define test_messages_optional_fields_IntegerFields_kind PP_KIND_MESSAGE
+#define test_messages_optional_fields_IntegerFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_messages_optional_fields_IntegerFields_type;
 
@@ -30060,6 +30246,9 @@ static inline pp_error test_messages_optional_fields_IntegerFieldsBuf_clear_ten(
     );
 }
 
+#define test_messages_optional_fields_FloatFields_kind PP_KIND_MESSAGE
+#define test_messages_optional_fields_FloatFields_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_messages_optional_fields_FloatFields_type;
 
 static inline pp_error test_messages_optional_fields_FloatFields_encoded_len(
@@ -30296,6 +30485,9 @@ static inline pp_error test_messages_optional_fields_FloatFieldsBuf_clear_two(
 ) {
     return pp_buf_set_message_field(&test_messages_optional_fields_FloatFields_type, buf, 2, NULL);
 }
+
+#define test_messages_optional_fields_TimeFields_kind PP_KIND_MESSAGE
+#define test_messages_optional_fields_TimeFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_messages_optional_fields_TimeFields_type;
 
@@ -30618,6 +30810,9 @@ static inline pp_error test_messages_optional_fields_TimeFieldsBuf_clear_five(
     return pp_buf_set_message_field(&test_messages_optional_fields_TimeFields_type, buf, 5, NULL);
 }
 
+#define test_messages_optional_fields_ListFields_kind PP_KIND_MESSAGE
+#define test_messages_optional_fields_ListFields_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_messages_optional_fields_ListFields_type;
 
 static inline pp_error test_messages_optional_fields_ListFields_encoded_len(
@@ -30884,6 +31079,9 @@ static inline pp_error test_messages_optional_fields_ListFieldsBuf_clear_three(
     return pp_buf_set_message_field(&test_messages_optional_fields_ListFields_type, buf, 3, NULL);
 }
 
+#define test_messages_optional_fields_NamedFields_kind PP_KIND_MESSAGE
+#define test_messages_optional_fields_NamedFields_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_messages_optional_fields_NamedFields_type;
 
 static inline pp_error test_messages_optional_fields_NamedFields_encoded_len(
@@ -31093,6 +31291,9 @@ static inline pp_error test_messages_optional_fields_NamedFieldsBuf_clear_one(
 ) {
     return pp_buf_set_message_field(&test_messages_optional_fields_NamedFields_type, buf, 1, NULL);
 }
+
+#define test_messages_tags_EdgeTags_kind PP_KIND_MESSAGE
+#define test_messages_tags_EdgeTags_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_messages_tags_EdgeTags_type;
 
@@ -31309,6 +31510,9 @@ static inline pp_error test_messages_tags_EdgeTagsBuf_clear_max(
 ) {
     return pp_buf_set_message_field(&test_messages_tags_EdgeTags_type, buf, 65535, NULL);
 }
+
+#define test_messages_tags_UnorderedTags_kind PP_KIND_MESSAGE
+#define test_messages_tags_UnorderedTags_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_messages_tags_UnorderedTags_type;
 
@@ -31556,6 +31760,9 @@ static inline pp_error test_messages_tags_UnorderedTagsBuf_clear_two(
     return pp_buf_set_message_field(&test_messages_tags_UnorderedTags_type, buf, 2, NULL);
 }
 
+#define test_messages_versions_VersionOne_kind PP_KIND_MESSAGE
+#define test_messages_versions_VersionOne_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_messages_versions_VersionOne_type;
 
 static inline pp_error test_messages_versions_VersionOne_encoded_len(
@@ -31773,6 +31980,9 @@ static inline pp_error test_messages_versions_VersionOneBuf_clear_name(
 ) {
     return pp_buf_set_message_field(&test_messages_versions_VersionOne_type, buf, 4, NULL);
 }
+
+#define test_messages_versions_VersionTwo_kind PP_KIND_MESSAGE
+#define test_messages_versions_VersionTwo_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_messages_versions_VersionTwo_type;
 
@@ -32083,6 +32293,9 @@ static inline pp_error test_messages_versions_VersionTwoBuf_set_notes_at(
 ) {
     return pp_buf_set_element(&test_messages_versions_VersionTwo_type, buf, 5, index, &value);
 }
+
+#define test_numbers_big_ints_BigIntFields_kind PP_KIND_STRUCT
+#define test_numbers_big_ints_BigIntFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_numbers_big_ints_BigIntFields_type;
 
@@ -32487,6 +32700,9 @@ test_numbers_big_ints_BigIntFieldsMut_view_mut(test_numbers_big_ints_BigIntField
     return view;
 }
 
+#define test_numbers_big_ints_BigIntMessage_kind PP_KIND_MESSAGE
+#define test_numbers_big_ints_BigIntMessage_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_numbers_big_ints_BigIntMessage_type;
 
 static inline pp_error test_numbers_big_ints_BigIntMessage_encoded_len(
@@ -32757,6 +32973,9 @@ static inline pp_error test_numbers_big_ints_BigIntMessageBuf_remove_three_entry
     return pp_buf_remove_entry(&test_numbers_big_ints_BigIntMessage_type, buf, 3, &key, removed);
 }
 
+#define test_numbers_big_ints_BigIntCase_kind PP_KIND_VARIANT
+#define test_numbers_big_ints_BigIntCase_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_numbers_big_ints_BigIntCase_type;
 
 static inline pp_error test_numbers_big_ints_BigIntCase_encoded_len(
@@ -32969,6 +33188,9 @@ static inline pp_error test_numbers_big_ints_BigIntCaseBuf_set_list(
         value
     );
 }
+
+#define test_numbers_fixed_Prices_kind PP_KIND_STRUCT
+#define test_numbers_fixed_Prices_fixed_size 16
 
 extern const pp_type test_numbers_fixed_Prices_type;
 
@@ -33268,6 +33490,9 @@ static inline pp_error test_numbers_fixed_PricesViewMut_set_high(
         &value
     );
 }
+
+#define test_numbers_fixed_FixedFields_kind PP_KIND_STRUCT
+#define test_numbers_fixed_FixedFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_numbers_fixed_FixedFields_type;
 
@@ -33986,6 +34211,9 @@ static inline pp_error test_numbers_fixed_FixedFieldsViewMut_set_seven_at(
     );
 }
 
+#define test_numbers_fixed_FixedMessage_kind PP_KIND_MESSAGE
+#define test_numbers_fixed_FixedMessage_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_numbers_fixed_FixedMessage_type;
 
 static inline pp_error test_numbers_fixed_FixedMessage_encoded_len(
@@ -34248,6 +34476,9 @@ static inline pp_error test_numbers_fixed_FixedMessageBuf_remove_three_entry(
     return pp_buf_remove_entry(&test_numbers_fixed_FixedMessage_type, buf, 3, &key, removed);
 }
 
+#define test_numbers_fixed_FixedCase_kind PP_KIND_VARIANT
+#define test_numbers_fixed_FixedCase_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_numbers_fixed_FixedCase_type;
 
 static inline pp_error test_numbers_fixed_FixedCase_encoded_len(
@@ -34456,6 +34687,9 @@ static inline pp_error test_numbers_fixed_FixedCaseBuf_set_large(
         &value
     );
 }
+
+#define test_numbers_floats_Halves_kind PP_KIND_STRUCT
+#define test_numbers_floats_Halves_fixed_size 4
 
 extern const pp_type test_numbers_floats_Halves_type;
 
@@ -34756,6 +34990,9 @@ static inline pp_error test_numbers_floats_HalvesViewMut_set_b(
     );
 }
 
+#define test_numbers_floats_Quads_kind PP_KIND_STRUCT
+#define test_numbers_floats_Quads_fixed_size 32
+
 extern const pp_type test_numbers_floats_Quads_type;
 
 static inline pp_error test_numbers_floats_Quads_encoded_len(
@@ -35054,6 +35291,9 @@ static inline pp_error test_numbers_floats_QuadsViewMut_set_b(
         &value
     );
 }
+
+#define test_numbers_floats_FloatFields_kind PP_KIND_STRUCT
+#define test_numbers_floats_FloatFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_numbers_floats_FloatFields_type;
 
@@ -35786,6 +36026,9 @@ static inline pp_error test_numbers_floats_FloatFieldsViewMut_set_six_at(
     );
 }
 
+#define test_numbers_floats_FloatMessage_kind PP_KIND_MESSAGE
+#define test_numbers_floats_FloatMessage_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_numbers_floats_FloatMessage_type;
 
 static inline pp_error test_numbers_floats_FloatMessage_encoded_len(
@@ -36040,6 +36283,9 @@ static inline pp_error test_numbers_floats_FloatMessageBuf_set_three_at(
     return pp_buf_set_element(&test_numbers_floats_FloatMessage_type, buf, 3, index, &value);
 }
 
+#define test_numbers_floats_FloatCase_kind PP_KIND_VARIANT
+#define test_numbers_floats_FloatCase_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_numbers_floats_FloatCase_type;
 
 static inline pp_error test_numbers_floats_FloatCase_encoded_len(
@@ -36248,6 +36494,9 @@ static inline pp_error test_numbers_floats_FloatCaseBuf_set_quad(
         &value
     );
 }
+
+#define test_numbers_probabilities_Odds_kind PP_KIND_STRUCT
+#define test_numbers_probabilities_Odds_fixed_size 4
 
 extern const pp_type test_numbers_probabilities_Odds_type;
 
@@ -36565,6 +36814,9 @@ static inline pp_error test_numbers_probabilities_OddsViewMut_set_loss(
         &value
     );
 }
+
+#define test_numbers_probabilities_ProbabilityFields_kind PP_KIND_STRUCT
+#define test_numbers_probabilities_ProbabilityFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_numbers_probabilities_ProbabilityFields_type;
 
@@ -37321,6 +37573,9 @@ static inline pp_error test_numbers_probabilities_ProbabilityFieldsViewMut_set_s
     );
 }
 
+#define test_numbers_probabilities_ProbabilityMessage_kind PP_KIND_MESSAGE
+#define test_numbers_probabilities_ProbabilityMessage_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_numbers_probabilities_ProbabilityMessage_type;
 
 static inline pp_error test_numbers_probabilities_ProbabilityMessage_encoded_len(
@@ -37600,6 +37855,9 @@ static inline pp_error test_numbers_probabilities_ProbabilityMessageBuf_clear_tw
     );
 }
 
+#define test_numbers_probabilities_ProbabilityCase_kind PP_KIND_VARIANT
+#define test_numbers_probabilities_ProbabilityCase_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_numbers_probabilities_ProbabilityCase_type;
 
 static inline pp_error test_numbers_probabilities_ProbabilityCase_encoded_len(
@@ -37848,6 +38106,9 @@ static inline pp_error test_numbers_probabilities_ProbabilityCaseBuf_set_thirty_
     );
 }
 
+#define test_renames_Node_kind PP_KIND_STRUCT
+#define test_renames_Node_fixed_size 1
+
 extern const pp_type test_renames_Node_type;
 
 static inline pp_error test_renames_Node_encoded_len(const test_renames_Node *value, size_t *len) {
@@ -38078,6 +38339,9 @@ static inline pp_error test_renames_NodeViewMut_set_value(
         &value
     );
 }
+
+#define test_renames_NodeLink_kind PP_KIND_STRUCT
+#define test_renames_NodeLink_fixed_size 1
 
 extern const pp_type test_renames_NodeLink_type;
 
@@ -38325,6 +38589,9 @@ static inline pp_error test_renames_NodeLinkViewMut_set_node(
         value
     );
 }
+
+#define test_renames_Coords_kind PP_KIND_STRUCT
+#define test_renames_Coords_fixed_size 12
 
 extern const pp_type test_renames_Coords_type;
 
@@ -38628,6 +38895,9 @@ static inline pp_error test_renames_CoordsViewMut_set_set_y(
     );
 }
 
+#define test_renames_Labeled_kind PP_KIND_MESSAGE
+#define test_renames_Labeled_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_renames_Labeled_type;
 
 static inline pp_error test_renames_Labeled_encoded_len(
@@ -38818,6 +39088,9 @@ static inline pp_error test_renames_LabeledBuf_clear_link(test_renames_LabeledBu
     return pp_buf_set_message_field(&test_renames_Labeled_type, buf, 2, NULL);
 }
 
+#define test_renames_Shade_kind PP_KIND_ENUM
+#define test_renames_Shade_fixed_size 2
+
 extern const pp_type test_renames_Shade_type;
 
 static inline pp_error test_renames_Shade_encoded_len(
@@ -38886,6 +39159,9 @@ static inline pp_error test_renames_Shade_read_json(
 ) {
     return pp_read_json(&test_renames_Shade_type, json, len, arena, value);
 }
+
+#define test_renames_Value_kind PP_KIND_VARIANT
+#define test_renames_Value_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_renames_Value_type;
 
@@ -39087,6 +39363,9 @@ static inline pp_error test_renames_ValueBuf_set_unrecognized(
         &value
     );
 }
+
+#define test_renames_Camel_kind PP_KIND_STRUCT
+#define test_renames_Camel_fixed_size 1
 
 extern const pp_type test_renames_Camel_type;
 
@@ -39322,6 +39601,9 @@ static inline pp_error test_renames_CamelViewMut_set_fooBar(
     );
 }
 
+#define test_services_GreetRequest_kind PP_KIND_MESSAGE
+#define test_services_GreetRequest_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_services_GreetRequest_type;
 
 static inline pp_error test_services_GreetRequest_encoded_len(
@@ -39510,6 +39792,9 @@ static inline pp_error test_services_GreetRequestBuf_clear_name(
     return pp_buf_set_message_field(&test_services_GreetRequest_type, buf, 1, NULL);
 }
 
+#define test_services_GreetResponse_kind PP_KIND_MESSAGE
+#define test_services_GreetResponse_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_services_GreetResponse_type;
 
 static inline pp_error test_services_GreetResponse_encoded_len(
@@ -39697,6 +39982,9 @@ static inline pp_error test_services_GreetResponseBuf_clear_greeting(
 ) {
     return pp_buf_set_message_field(&test_services_GreetResponse_type, buf, 1, NULL);
 }
+
+#define test_structs_arrays_ArrayFields_kind PP_KIND_STRUCT
+#define test_structs_arrays_ArrayFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_structs_arrays_ArrayFields_type;
 
@@ -40484,6 +40772,9 @@ static inline pp_error test_structs_arrays_ArrayFieldsViewMut_set_five_at(
     );
 }
 
+#define test_structs_bitsets_BitsetFields_kind PP_KIND_STRUCT
+#define test_structs_bitsets_BitsetFields_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_structs_bitsets_BitsetFields_type;
 
 static inline pp_error test_structs_bitsets_BitsetFields_encoded_len(
@@ -40819,6 +41110,9 @@ test_structs_bitsets_BitsetFieldsMut_view_mut(test_structs_bitsets_BitsetFieldsM
     return view;
 }
 
+#define test_structs_bitsets_BitsetMessage_kind PP_KIND_MESSAGE
+#define test_structs_bitsets_BitsetMessage_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_structs_bitsets_BitsetMessage_type;
 
 static inline pp_error test_structs_bitsets_BitsetMessage_encoded_len(
@@ -41008,6 +41302,9 @@ static inline pp_error test_structs_bitsets_BitsetMessageBuf_clear_one(
 ) {
     return pp_buf_set_message_field(&test_structs_bitsets_BitsetMessage_type, buf, 1, NULL);
 }
+
+#define test_structs_bitsets_BitsetVariant_kind PP_KIND_VARIANT
+#define test_structs_bitsets_BitsetVariant_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_structs_bitsets_BitsetVariant_type;
 
@@ -41200,6 +41497,9 @@ static inline pp_error test_structs_bitsets_BitsetVariantBuf_set_bits(
         &value
     );
 }
+
+#define test_structs_empty_Empty_kind PP_KIND_STRUCT
+#define test_structs_empty_Empty_fixed_size 0
 
 extern const pp_type test_structs_empty_Empty_type;
 
@@ -41417,6 +41717,9 @@ static inline test_structs_empty_EmptyViewMut test_structs_empty_EmptyMut_view_m
     view.mut = mut;
     return view;
 }
+
+#define test_structs_fields_GeneralFields_kind PP_KIND_STRUCT
+#define test_structs_fields_GeneralFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_structs_fields_GeneralFields_type;
 
@@ -41791,6 +42094,9 @@ static inline pp_error test_structs_fields_GeneralFieldsViewMut_set_three(
         &value
     );
 }
+
+#define test_structs_fields_IntegerFields_kind PP_KIND_STRUCT
+#define test_structs_fields_IntegerFields_fixed_size 62
 
 extern const pp_type test_structs_fields_IntegerFields_type;
 
@@ -42451,6 +42757,9 @@ static inline pp_error test_structs_fields_IntegerFieldsViewMut_set_ten(
     );
 }
 
+#define test_structs_fields_FloatFields_kind PP_KIND_STRUCT
+#define test_structs_fields_FloatFields_fixed_size 12
+
 extern const pp_type test_structs_fields_FloatFields_type;
 
 static inline pp_error test_structs_fields_FloatFields_encoded_len(
@@ -42755,6 +43064,9 @@ static inline pp_error test_structs_fields_FloatFieldsViewMut_set_two(
         &value
     );
 }
+
+#define test_structs_fields_TimeFields_kind PP_KIND_STRUCT
+#define test_structs_fields_TimeFields_fixed_size 36
 
 extern const pp_type test_structs_fields_TimeFields_type;
 
@@ -43188,6 +43500,9 @@ static inline pp_error test_structs_fields_TimeFieldsViewMut_set_five(
     );
 }
 
+#define test_structs_fields_ListFields_kind PP_KIND_STRUCT
+#define test_structs_fields_ListFields_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_structs_fields_ListFields_type;
 
 static inline pp_error test_structs_fields_ListFields_encoded_len(
@@ -43561,6 +43876,9 @@ static inline pp_error test_structs_fields_ListFieldsViewMut_set_one_at(
     );
 }
 
+#define test_structs_fields_NamedFields_kind PP_KIND_STRUCT
+#define test_structs_fields_NamedFields_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_structs_fields_NamedFields_type;
 
 static inline pp_error test_structs_fields_NamedFields_encoded_len(
@@ -43801,6 +44119,9 @@ static inline test_structs_fields_NamedFieldsViewMut test_structs_fields_NamedFi
     view.mut = mut;
     return view;
 }
+
+#define test_structs_keys_Pair_kind PP_KIND_STRUCT
+#define test_structs_keys_Pair_fixed_size 4
 
 extern const pp_type test_structs_keys_Pair_type;
 
@@ -44112,6 +44433,9 @@ static inline pp_error test_structs_keys_PairViewMut_set_second(
     );
 }
 
+#define test_structs_keys_Labeled_kind PP_KIND_STRUCT
+#define test_structs_keys_Labeled_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_structs_keys_Labeled_type;
 
 static inline pp_error test_structs_keys_Labeled_encoded_len(
@@ -44385,6 +44709,9 @@ static inline pp_error test_structs_keys_LabeledViewMut_set_number(
         &value
     );
 }
+
+#define test_structs_keys_KeyOrder_kind PP_KIND_STRUCT
+#define test_structs_keys_KeyOrder_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_structs_keys_KeyOrder_type;
 
@@ -44982,6 +45309,9 @@ static inline test_structs_keys_KeyOrderViewMut test_structs_keys_KeyOrderMut_vi
     view.mut = mut;
     return view;
 }
+
+#define test_structs_layout_ManyBits_kind PP_KIND_STRUCT
+#define test_structs_layout_ManyBits_fixed_size 2
 
 extern const pp_type test_structs_layout_ManyBits_type;
 
@@ -45639,6 +45969,9 @@ static inline pp_error test_structs_layout_ManyBitsViewMut_clear_ten(
     );
 }
 
+#define test_structs_layout_Flags_kind PP_KIND_STRUCT
+#define test_structs_layout_Flags_fixed_size 2
+
 extern const pp_type test_structs_layout_Flags_type;
 
 static inline pp_error test_structs_layout_Flags_encoded_len(
@@ -45950,6 +46283,9 @@ static inline pp_error test_structs_layout_FlagsViewMut_clear_count(
         NULL
     );
 }
+
+#define test_structs_layout_FlagHolder_kind PP_KIND_STRUCT
+#define test_structs_layout_FlagHolder_fixed_size 4
 
 extern const pp_type test_structs_layout_FlagHolder_type;
 
@@ -46303,6 +46639,9 @@ static inline pp_error test_structs_layout_FlagHolderViewMut_set_last(
     );
 }
 
+#define test_structs_layout_Texts_kind PP_KIND_STRUCT
+#define test_structs_layout_Texts_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_structs_layout_Texts_type;
 
 static inline pp_error test_structs_layout_Texts_encoded_len(
@@ -46579,6 +46918,9 @@ static inline test_structs_layout_TextsViewMut test_structs_layout_TextsMut_view
     view.mut = mut;
     return view;
 }
+
+#define test_structs_layout_TextHolder_kind PP_KIND_STRUCT
+#define test_structs_layout_TextHolder_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_structs_layout_TextHolder_type;
 
@@ -46883,6 +47225,9 @@ static inline pp_error test_structs_layout_TextHolderViewMut_set_id(
         &value
     );
 }
+
+#define test_structs_layout_OddArrays_kind PP_KIND_STRUCT
+#define test_structs_layout_OddArrays_fixed_size 3
 
 extern const pp_type test_structs_layout_OddArrays_type;
 
@@ -47317,6 +47662,9 @@ static inline pp_error test_structs_layout_OddArraysViewMut_set_empties_at(
         value
     );
 }
+
+#define test_structs_lists_ListFields_kind PP_KIND_STRUCT
+#define test_structs_lists_ListFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_structs_lists_ListFields_type;
 
@@ -47781,6 +48129,9 @@ static inline test_structs_lists_ListFieldsViewMut test_structs_lists_ListFields
     return view;
 }
 
+#define test_structs_lists_Tree_kind PP_KIND_STRUCT
+#define test_structs_lists_Tree_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_structs_lists_Tree_type;
 
 static inline pp_error test_structs_lists_Tree_encoded_len(
@@ -48055,6 +48406,9 @@ static inline pp_error test_structs_lists_TreeViewMut_set_value(
         &value
     );
 }
+
+#define test_structs_maps_MapFields_kind PP_KIND_STRUCT
+#define test_structs_maps_MapFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_structs_maps_MapFields_type;
 
@@ -48544,6 +48898,9 @@ static inline test_structs_maps_MapFieldsViewMut test_structs_maps_MapFieldsMut_
     return view;
 }
 
+#define test_structs_names_FunctionNames_kind PP_KIND_STRUCT
+#define test_structs_names_FunctionNames_fixed_size 5
+
 extern const pp_type test_structs_names_FunctionNames_type;
 
 static inline pp_error test_structs_names_FunctionNames_encoded_len(
@@ -48978,6 +49335,9 @@ static inline pp_error test_structs_names_FunctionNamesViewMut_set_into(
     );
 }
 
+#define test_structs_names_KeywordNames_kind PP_KIND_STRUCT
+#define test_structs_names_KeywordNames_fixed_size 1
+
 extern const pp_type test_structs_names_KeywordNames_type;
 
 static inline pp_error test_structs_names_KeywordNames_encoded_len(
@@ -49239,6 +49599,9 @@ static inline pp_error test_structs_names_KeywordNamesViewMut_set_option(
         &value
     );
 }
+
+#define test_structs_names_ClearNames_kind PP_KIND_STRUCT
+#define test_structs_names_ClearNames_fixed_size 2
 
 extern const pp_type test_structs_names_ClearNames_type;
 
@@ -49543,6 +49906,9 @@ static inline pp_error test_structs_names_ClearNamesViewMut_set_clear_name(
     );
 }
 
+#define test_structs_nested_Point_kind PP_KIND_STRUCT
+#define test_structs_nested_Point_fixed_size 8
+
 extern const pp_type test_structs_nested_Point_type;
 
 static inline pp_error test_structs_nested_Point_encoded_len(
@@ -49829,6 +50195,9 @@ static inline pp_error test_structs_nested_PointViewMut_set_y(
         &value
     );
 }
+
+#define test_structs_nested_StructFields_kind PP_KIND_STRUCT
+#define test_structs_nested_StructFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_structs_nested_StructFields_type;
 
@@ -50226,6 +50595,9 @@ static inline pp_error test_structs_nested_StructFieldsViewMut_clear_two(
         NULL
     );
 }
+
+#define test_structs_optional_fields_GeneralFields_kind PP_KIND_STRUCT
+#define test_structs_optional_fields_GeneralFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_structs_optional_fields_GeneralFields_type;
 
@@ -50766,6 +51138,9 @@ static inline pp_error test_structs_optional_fields_GeneralFieldsViewMut_clear_t
         NULL
     );
 }
+
+#define test_structs_optional_fields_IntegerFields_kind PP_KIND_STRUCT
+#define test_structs_optional_fields_IntegerFields_fixed_size 64
 
 extern const pp_type test_structs_optional_fields_IntegerFields_type;
 
@@ -51845,6 +52220,9 @@ static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_clear_t
     );
 }
 
+#define test_structs_optional_fields_FloatFields_kind PP_KIND_STRUCT
+#define test_structs_optional_fields_FloatFields_fixed_size 13
+
 extern const pp_type test_structs_optional_fields_FloatFields_type;
 
 static inline pp_error test_structs_optional_fields_FloatFields_encoded_len(
@@ -52239,6 +52617,9 @@ static inline pp_error test_structs_optional_fields_FloatFieldsViewMut_clear_two
         NULL
     );
 }
+
+#define test_structs_optional_fields_TimeFields_kind PP_KIND_STRUCT
+#define test_structs_optional_fields_TimeFields_fixed_size 37
 
 extern const pp_type test_structs_optional_fields_TimeFields_type;
 
@@ -52863,6 +53244,9 @@ static inline pp_error test_structs_optional_fields_TimeFieldsViewMut_clear_five
     );
 }
 
+#define test_structs_optional_fields_ListFields_kind PP_KIND_STRUCT
+#define test_structs_optional_fields_ListFields_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_structs_optional_fields_ListFields_type;
 
 static inline pp_error test_structs_optional_fields_ListFields_encoded_len(
@@ -53311,6 +53695,9 @@ static inline pp_error test_structs_optional_fields_ListFieldsViewMut_set_one_at
     );
 }
 
+#define test_structs_optional_fields_NamedFields_kind PP_KIND_STRUCT
+#define test_structs_optional_fields_NamedFields_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_structs_optional_fields_NamedFields_type;
 
 static inline pp_error test_structs_optional_fields_NamedFields_encoded_len(
@@ -53583,6 +53970,9 @@ test_structs_optional_fields_NamedFieldsMut_view_mut(
     return view;
 }
 
+#define test_structs_optional_values_Color_kind PP_KIND_ENUM
+#define test_structs_optional_values_Color_fixed_size 2
+
 extern const pp_type test_structs_optional_values_Color_type;
 
 static inline pp_error test_structs_optional_values_Color_encoded_len(
@@ -53651,6 +54041,9 @@ static inline pp_error test_structs_optional_values_Color_read_json(
 ) {
     return pp_read_json(&test_structs_optional_values_Color_type, json, len, arena, value);
 }
+
+#define test_structs_optional_values_Shape_kind PP_KIND_VARIANT
+#define test_structs_optional_values_Shape_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_structs_optional_values_Shape_type;
 
@@ -53869,6 +54262,9 @@ static inline pp_error test_structs_optional_values_ShapeBuf_set_name(
         &value
     );
 }
+
+#define test_structs_optional_values_OptionalValues_kind PP_KIND_STRUCT
+#define test_structs_optional_values_OptionalValues_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_structs_optional_values_OptionalValues_type;
 
@@ -54563,6 +54959,9 @@ static inline pp_error test_structs_optional_values_OptionalValuesViewMut_set_ei
     );
 }
 
+#define test_structs_plain_Vector_kind PP_KIND_STRUCT
+#define test_structs_plain_Vector_fixed_size 12
+
 extern const pp_type test_structs_plain_Vector_type;
 
 static inline pp_error test_structs_plain_Vector_encoded_len(
@@ -54884,6 +55283,9 @@ static inline pp_error test_structs_plain_VectorViewMut_set_z(
         &value
     );
 }
+
+#define test_structs_plain_Triangle_kind PP_KIND_STRUCT
+#define test_structs_plain_Triangle_fixed_size 48
 
 extern const pp_type test_structs_plain_Triangle_type;
 
@@ -55227,6 +55629,9 @@ static inline pp_error test_structs_plain_TriangleViewMut_set_corners_at(
     );
 }
 
+#define test_structs_plain_Weighted_kind PP_KIND_STRUCT
+#define test_structs_plain_Weighted_fixed_size 8
+
 extern const pp_type test_structs_plain_Weighted_type;
 
 static inline pp_error test_structs_plain_Weighted_encoded_len(
@@ -55513,6 +55918,9 @@ static inline pp_error test_structs_plain_WeightedViewMut_set_weight(
         &value
     );
 }
+
+#define test_structs_plain_Glyph_kind PP_KIND_STRUCT
+#define test_structs_plain_Glyph_fixed_size 28
 
 extern const pp_type test_structs_plain_Glyph_type;
 
@@ -55835,6 +56243,9 @@ static inline pp_error test_structs_plain_GlyphViewMut_set_id(
     );
 }
 
+#define test_structs_plain_Letters_kind PP_KIND_STRUCT
+#define test_structs_plain_Letters_fixed_size 8
+
 extern const pp_type test_structs_plain_Letters_type;
 
 static inline pp_error test_structs_plain_Letters_encoded_len(
@@ -56121,6 +56532,9 @@ static inline pp_error test_structs_plain_LettersViewMut_set_second(
         &value
     );
 }
+
+#define test_structs_plain_Wide_kind PP_KIND_STRUCT
+#define test_structs_plain_Wide_fixed_size 16
 
 extern const pp_type test_structs_plain_Wide_type;
 
@@ -56409,6 +56823,9 @@ static inline pp_error test_structs_plain_WideViewMut_set_y(
     );
 }
 
+#define test_structs_plain_Padded_kind PP_KIND_STRUCT
+#define test_structs_plain_Padded_fixed_size 5
+
 extern const pp_type test_structs_plain_Padded_type;
 
 static inline pp_error test_structs_plain_Padded_encoded_len(
@@ -56695,6 +57112,9 @@ static inline pp_error test_structs_plain_PaddedViewMut_set_large(
         &value
     );
 }
+
+#define test_structs_plain_PlainLists_kind PP_KIND_STRUCT
+#define test_structs_plain_PlainLists_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_structs_plain_PlainLists_type;
 
@@ -57152,6 +57572,9 @@ static inline test_structs_plain_PlainListsViewMut test_structs_plain_PlainLists
     view.mut = mut;
     return view;
 }
+
+#define test_structs_sets_SetFields_kind PP_KIND_STRUCT
+#define test_structs_sets_SetFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_structs_sets_SetFields_type;
 
@@ -57680,6 +58103,9 @@ static inline test_structs_sets_SetFieldsViewMut test_structs_sets_SetFieldsMut_
     return view;
 }
 
+#define test_structs_types_SpecialTypes_kind PP_KIND_STRUCT
+#define test_structs_types_SpecialTypes_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_structs_types_SpecialTypes_type;
 
 static inline pp_error test_structs_types_SpecialTypes_encoded_len(
@@ -57970,6 +58396,9 @@ static inline pp_error test_structs_types_SpecialTypesViewMut_set_one(
     );
 }
 
+#define test_time_of_day_Hours_kind PP_KIND_STRUCT
+#define test_time_of_day_Hours_fixed_size 16
+
 extern const pp_type test_time_of_day_Hours_type;
 
 static inline pp_error test_time_of_day_Hours_encoded_len(
@@ -58256,6 +58685,9 @@ static inline pp_error test_time_of_day_HoursViewMut_set_closes(
         &value
     );
 }
+
+#define test_time_of_day_TimeOfDayFields_kind PP_KIND_STRUCT
+#define test_time_of_day_TimeOfDayFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_time_of_day_TimeOfDayFields_type;
 
@@ -58743,6 +59175,9 @@ static inline pp_error test_time_of_day_TimeOfDayFieldsViewMut_set_four_at(
     );
 }
 
+#define test_time_of_day_TimeOfDayMessage_kind PP_KIND_MESSAGE
+#define test_time_of_day_TimeOfDayMessage_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_time_of_day_TimeOfDayMessage_type;
 
 static inline pp_error test_time_of_day_TimeOfDayMessage_encoded_len(
@@ -58933,6 +59368,9 @@ static inline pp_error test_time_of_day_TimeOfDayMessageBuf_clear_one(
     return pp_buf_set_message_field(&test_time_of_day_TimeOfDayMessage_type, buf, 1, NULL);
 }
 
+#define test_time_of_day_TimeOfDayCase_kind PP_KIND_VARIANT
+#define test_time_of_day_TimeOfDayCase_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_time_of_day_TimeOfDayCase_type;
 
 static inline pp_error test_time_of_day_TimeOfDayCase_encoded_len(
@@ -59117,6 +59555,9 @@ static inline pp_error test_time_of_day_TimeOfDayCaseBuf_set_one(
         &value
     );
 }
+
+#define test_variants_cases_GeneralCases_kind PP_KIND_VARIANT
+#define test_variants_cases_GeneralCases_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_variants_cases_GeneralCases_type;
 
@@ -59382,6 +59823,9 @@ static inline pp_error test_variants_cases_GeneralCasesBuf_set_four(
         &value
     );
 }
+
+#define test_variants_cases_IntegerCases_kind PP_KIND_VARIANT
+#define test_variants_cases_IntegerCases_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_variants_cases_IntegerCases_type;
 
@@ -59804,6 +60248,9 @@ static inline pp_error test_variants_cases_IntegerCasesBuf_set_ten(
     );
 }
 
+#define test_variants_cases_FloatCases_kind PP_KIND_VARIANT
+#define test_variants_cases_FloatCases_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_variants_cases_FloatCases_type;
 
 static inline pp_error test_variants_cases_FloatCases_encoded_len(
@@ -60014,6 +60461,9 @@ static inline pp_error test_variants_cases_FloatCasesBuf_set_two(
         &value
     );
 }
+
+#define test_variants_cases_TimeCases_kind PP_KIND_VARIANT
+#define test_variants_cases_TimeCases_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_variants_cases_TimeCases_type;
 
@@ -60302,6 +60752,9 @@ static inline pp_error test_variants_cases_TimeCasesBuf_set_five(
     );
 }
 
+#define test_variants_cases_ListCases_kind PP_KIND_VARIANT
+#define test_variants_cases_ListCases_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_variants_cases_ListCases_type;
 
 static inline pp_error test_variants_cases_ListCases_encoded_len(
@@ -60563,6 +61016,9 @@ static inline pp_error test_variants_cases_ListCasesBuf_set_four(
     );
 }
 
+#define test_variants_cases_NamedCases_kind PP_KIND_VARIANT
+#define test_variants_cases_NamedCases_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_variants_cases_NamedCases_type;
 
 static inline pp_error test_variants_cases_NamedCases_encoded_len(
@@ -60747,6 +61203,9 @@ static inline pp_error test_variants_cases_NamedCasesBuf_set_one(
         value
     );
 }
+
+#define test_variants_empty_cases_Value_kind PP_KIND_VARIANT
+#define test_variants_empty_cases_Value_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_variants_empty_cases_Value_type;
 
@@ -60983,6 +61442,9 @@ static inline pp_error test_variants_empty_cases_ValueBuf_set_unknown_(
     );
 }
 
+#define test_variants_empty_cases_Signal_kind PP_KIND_VARIANT
+#define test_variants_empty_cases_Signal_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_variants_empty_cases_Signal_type;
 
 static inline pp_error test_variants_empty_cases_Signal_encoded_len(
@@ -61191,6 +61653,9 @@ static inline pp_error test_variants_empty_cases_SignalBuf_set_stop(
         NULL
     );
 }
+
+#define test_variants_fields_VariantFields_kind PP_KIND_STRUCT
+#define test_variants_fields_VariantFields_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_variants_fields_VariantFields_type;
 
@@ -61502,6 +61967,9 @@ static inline pp_error test_variants_fields_VariantFieldsViewMut_set_three(
     );
 }
 
+#define test_variants_fields_VariantMessage_kind PP_KIND_MESSAGE
+#define test_variants_fields_VariantMessage_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_variants_fields_VariantMessage_type;
 
 static inline pp_error test_variants_fields_VariantMessage_encoded_len(
@@ -61769,6 +62237,9 @@ static inline pp_error test_variants_fields_VariantMessageBuf_remove_three_entry
 ) {
     return pp_buf_remove_entry(&test_variants_fields_VariantMessage_type, buf, 3, key, removed);
 }
+
+#define test_variants_names_FunctionNames_kind PP_KIND_VARIANT
+#define test_variants_names_FunctionNames_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_variants_names_FunctionNames_type;
 
@@ -62040,6 +62511,9 @@ static inline pp_error test_variants_names_FunctionNamesBuf_set_view(
     );
 }
 
+#define test_variants_names_EmptyFormNames_kind PP_KIND_VARIANT
+#define test_variants_names_EmptyFormNames_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_variants_names_EmptyFormNames_type;
 
 static inline pp_error test_variants_names_EmptyFormNames_encoded_len(
@@ -62253,6 +62727,9 @@ static inline pp_error test_variants_names_EmptyFormNamesBuf_set_view(
         NULL
     );
 }
+
+#define test_variants_optional_cases_GeneralCases_kind PP_KIND_VARIANT
+#define test_variants_optional_cases_GeneralCases_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_variants_optional_cases_GeneralCases_type;
 
@@ -62542,6 +63019,9 @@ static inline pp_error test_variants_optional_cases_GeneralCasesBuf_set_four(
         value
     );
 }
+
+#define test_variants_optional_cases_IntegerCases_kind PP_KIND_VARIANT
+#define test_variants_optional_cases_IntegerCases_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_variants_optional_cases_IntegerCases_type;
 
@@ -62988,6 +63468,9 @@ static inline pp_error test_variants_optional_cases_IntegerCasesBuf_set_ten(
     );
 }
 
+#define test_variants_optional_cases_FloatCases_kind PP_KIND_VARIANT
+#define test_variants_optional_cases_FloatCases_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_variants_optional_cases_FloatCases_type;
 
 static inline pp_error test_variants_optional_cases_FloatCases_encoded_len(
@@ -63224,6 +63707,9 @@ static inline pp_error test_variants_optional_cases_FloatCasesBuf_set_two(
         value
     );
 }
+
+#define test_variants_optional_cases_TimeCases_kind PP_KIND_VARIANT
+#define test_variants_optional_cases_TimeCases_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_variants_optional_cases_TimeCases_type;
 
@@ -63534,6 +64020,9 @@ static inline pp_error test_variants_optional_cases_TimeCasesBuf_set_five(
     );
 }
 
+#define test_variants_optional_cases_ListCases_kind PP_KIND_VARIANT
+#define test_variants_optional_cases_ListCases_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_variants_optional_cases_ListCases_type;
 
 static inline pp_error test_variants_optional_cases_ListCases_encoded_len(
@@ -63791,6 +64280,9 @@ static inline pp_error test_variants_optional_cases_ListCasesBuf_set_three(
     );
 }
 
+#define test_variants_optional_cases_NamedCases_kind PP_KIND_VARIANT
+#define test_variants_optional_cases_NamedCases_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_variants_optional_cases_NamedCases_type;
 
 static inline pp_error test_variants_optional_cases_NamedCases_encoded_len(
@@ -64002,6 +64494,9 @@ static inline pp_error test_variants_optional_cases_NamedCasesBuf_set_one(
     );
 }
 
+#define test_variants_shapes_Empty_kind PP_KIND_VARIANT
+#define test_variants_shapes_Empty_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type test_variants_shapes_Empty_type;
 
 static inline pp_error test_variants_shapes_Empty_encoded_len(
@@ -64158,6 +64653,9 @@ static inline pp_error test_variants_shapes_EmptyBuf_encode(
 ) {
     return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
 }
+
+#define test_variants_shapes_Shape_kind PP_KIND_VARIANT
+#define test_variants_shapes_Shape_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_variants_shapes_Shape_type;
 
@@ -64419,6 +64917,9 @@ static inline pp_error test_variants_shapes_ShapeBuf_set_flag(
         &value
     );
 }
+
+#define test_variants_shapes_ShapeTwo_kind PP_KIND_VARIANT
+#define test_variants_shapes_ShapeTwo_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type test_variants_shapes_ShapeTwo_type;
 

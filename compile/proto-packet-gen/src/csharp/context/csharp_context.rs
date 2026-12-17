@@ -1,5 +1,5 @@
-use crate::ProjectLayout;
 use crate::csharp::Namespaces;
+use crate::{ProjectLayout, StructDependencies};
 use proto_packet_tree::{ModPathRef, QualifiedName, QualifiedNameRef};
 use std::collections::BTreeMap;
 
@@ -10,6 +10,7 @@ pub(crate) struct CSharpContext {
     namespaces: Namespaces,
     type_idents: BTreeMap<QualifiedName, String>,
     layout: ProjectLayout,
+    struct_dependencies: StructDependencies,
 }
 
 impl CSharpContext {
@@ -23,11 +24,13 @@ impl CSharpContext {
         namespaces: Namespaces,
         type_idents: BTreeMap<QualifiedName, String>,
         layout: ProjectLayout,
+        struct_dependencies: StructDependencies,
     ) -> Self {
         Self {
             namespaces,
             type_idents,
             layout,
+            struct_dependencies,
         }
     }
 }
@@ -38,6 +41,11 @@ impl CSharpContext {
     /// Gets the layout.
     pub(crate) fn layout(&self) -> &ProjectLayout {
         &self.layout
+    }
+
+    /// Gets the types of the dependencies that the layout of each struct depends on.
+    pub(crate) const fn struct_dependencies(&self) -> &StructDependencies {
+        &self.struct_dependencies
     }
 
     /// Gets the namespace of the schema file with the `mod_path`.

@@ -903,14 +903,14 @@ class _Keyword__Codec(pps.StructCodec[Keyword]):
         out += _Keyword__S0.pack(bits)
 
 
-_OldPoint = _OldPoint__Codec(OldPoint, OldPointRef, 1)
-_Holder = _Holder__Codec(Holder, HolderRef, 1)
-_Sizes = _Sizes__Codec(Sizes, SizesRef, None, 2)
-_OldLabel = _OldLabel__Codec(OldLabel, OldLabelRef)
-_Label = _Label__Codec(Label, LabelRef)
+_OldPoint = _OldPoint__Codec(OldPoint, OldPointRef, 1, levels=1)
+_Holder = _Holder__Codec(Holder, HolderRef, 1, levels=2)
+_Sizes = _Sizes__Codec(Sizes, SizesRef, None, 2, levels=1)
+_OldLabel = _OldLabel__Codec(OldLabel, OldLabelRef, levels=1)
+_Label = _Label__Codec(Label, LabelRef, levels=1)
 _Level = pps.EnumCodec(Level)
-_Amount = pps.VariantCodec(Amount, AmountUnrecognized, AmountRef)
-_Keyword = _Keyword__Codec(Keyword, KeywordRef, 1)
+_Amount = pps.VariantCodec(Amount, AmountUnrecognized, AmountRef, levels=1)
+_Keyword = _Keyword__Codec(Keyword, KeywordRef, 1, levels=1)
 
 _OldPoint__S0 = struct.Struct("<B")
 _Sizes__old_names = pps.ListCodec(pps.STRING)

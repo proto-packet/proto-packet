@@ -327,12 +327,13 @@ class _BitsetMessage__Codec(pps.MessageCodec[BitsetMessage]):
         w.finish()
 
 
-_BitsetFields = _BitsetFields__Codec(BitsetFields, BitsetFieldsRef, None, 1)
-_BitsetMessage = _BitsetMessage__Codec(BitsetMessage, BitsetMessageRef)
+_BitsetFields = _BitsetFields__Codec(BitsetFields, BitsetFieldsRef, None, 1, levels=1)
+_BitsetMessage = _BitsetMessage__Codec(BitsetMessage, BitsetMessageRef, levels=1)
 _BitsetVariant = pps.VariantCodec(
     BitsetVariant,
     BitsetVariantUnrecognized,
     BitsetVariantRef,
+    levels=1,
 )
 
 _BitsetFields__three = pps.ListCodec(pps.BITSET)

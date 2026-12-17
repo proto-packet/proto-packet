@@ -26,6 +26,13 @@ read -r -a compilers <<<"$COMPILERS"
 "$PACKET" compile --lang cpp "$ROOT_DIR/test/schema" "$CPP_DIR/generated/schema"
 "$PACKET" compile --lang cpp --package app::model "$CPP_DIR/schema" "$CPP_DIR/generated/cpp"
 
+# Compile Dependencies: each project in its own folder under `generated/dependencies/`
+LINKED_DIR="$ROOT_DIR/test/test-dependencies"
+for project in core cards game; do
+    "$PACKET" compile --lang cpp "$LINKED_DIR/$project/schema" \
+        "$CPP_DIR/generated/dependencies/$project"
+done
+
 # Schema Errors: each schema file fails with the error code on its first line
 # - A `// package: ` line after it is the `--package` of the file.
 for file in "$CPP_DIR/errors/"*.pps; do
@@ -43,6 +50,18 @@ for file in "$CPP_DIR/errors/"*.pps; do
     fi
 done
 
+# Project Errors: the first schema file of each project has the error code on its first line
+for project in "$CPP_DIR/errors/"*/; do
+    file="$(find "$project" -name '*.pps' | LC_ALL=C sort | head -n 1)"
+    code="$(head -n 1 "$file" | sed -n 's|^// error: ||p')"
+    if output="$("$PACKET" check --lang cpp "$project" 2>&1)" ||
+        [[ -z "$code" || "$output" != *"error[$code]"* ]]; then
+        echo "expected ${code:-an error code}: $project" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+done
+
 # Format: the runtime & the tests are formatted, & the style leaves the generated code as it is
 "$PACKET" fmt --check "$CPP_DIR/schema" "$CPP_DIR/errors"
 find "$DEP_DIR/include" "$CPP_DIR/src" \( -name '*.hpp' -o -name '*.cpp' \) -print0 |
@@ -55,7 +74,13 @@ find "$CPP_DIR/generated" -name '*.hpp' -print0 |
 # - Clang & GCC both use the `.gch` next to the header given to `-include`.
 # - Every declaration header includes the runtime, & one is checked without the precompiled one.
 # - That one includes no other generated header, which would include the runtime for it.
-check_header=("${compilers[0]}" -std=c++20 -Wall -Wextra -Wpedantic -Werror -I"$DEP_DIR/include")
+check_header=(
+    "${compilers[0]}" -std=c++20 -Wall -Wextra -Wpedantic -Werror
+    -I"$DEP_DIR/include"
+    -I"$CPP_DIR/generated/dependencies/core"
+    -I"$CPP_DIR/generated/dependencies/cards"
+    -I"$CPP_DIR/generated/dependencies/game"
+)
 precompiled="$BUILD_DIR/headers/proto_packet.hpp"
 mkdir -p "$BUILD_DIR/headers"
 echo "#include <proto_packet/proto_packet.hpp>" >"$precompiled"
@@ -66,6 +91,21 @@ find "$CPP_DIR/generated" -name '*.hpp' -print0 |
 alone="$(grep -rL --include='*.decl.hpp' '#include "' "$CPP_DIR/generated" | LC_ALL=C sort |
     head -n 1)"
 echo "#include \"$alone\"" | "${check_header[@]}" -fsyntax-only -x c++ -
+
+# Changed Dependency: compiling fails when a dependency is from another version of its schema
+work="$(mktemp -d)"
+cp -R "$LINKED_DIR/core/schema" "$work/schema"
+sed -i.bak "s|    units: u32;|    units: u64;|" "$work/schema/money.pps"
+"$PACKET" compile --lang cpp "$work/schema" "$work/core"
+if output="$(echo '#include <test/cards/deck/card.hpp>' | "${compilers[0]}" -std=c++20 \
+    -I"$DEP_DIR/include" -I"$work/core" -I"$CPP_DIR/generated/dependencies/cards" \
+    -fsyntax-only -x c++ - 2>&1)" ||
+    [[ "$output" != *'money.Amount` is from another version of its schema'* ]]; then
+    echo "expected changed dependency compile to fail: $work" >&2
+    echo "$output" >&2
+    exit 1
+fi
+rm -r "$work"
 
 # Deprecated: code that uses a deprecated type or member is warned, unlike the generated code
 # - Each use is an expression after the headers, which fails to compile with `-Werror`.
@@ -139,7 +179,14 @@ if [[ -n "$clang_build" ]]; then
     headers="$BUILD_DIR/headers/all.cpp"
     find "$DEP_DIR/include" "$CPP_DIR/generated" -name '*.hpp' | LC_ALL=C sort |
         sed 's|.*|#include "&"|' >"$headers"
-    includes=(-I"$DEP_DIR/include" -I"$CPP_DIR/generated/schema" -I"$CPP_DIR/generated/cpp")
+    includes=(
+        -I"$DEP_DIR/include"
+        -I"$CPP_DIR/generated/schema"
+        -I"$CPP_DIR/generated/cpp"
+        -I"$CPP_DIR/generated/dependencies/core"
+        -I"$CPP_DIR/generated/dependencies/cards"
+        -I"$CPP_DIR/generated/dependencies/game"
+    )
     while IFS= read -r folder; do
         if [[ -f "$folder/httplib.h" && "$folder" != /usr/include ]]; then
             includes+=("-isystem$folder")
@@ -155,7 +202,10 @@ if [[ -n "$clang_build" ]]; then
         xargs -0 -P 8 -n 1 "${tidy[@]}" -p "$clang_build" \
             "--extra-arg-before=-isystem$DEP_DIR/include" \
             "--extra-arg-before=-isystem$CPP_DIR/generated/schema" \
-            "--extra-arg-before=-isystem$CPP_DIR/generated/cpp"
+            "--extra-arg-before=-isystem$CPP_DIR/generated/cpp" \
+            "--extra-arg-before=-isystem$CPP_DIR/generated/dependencies/core" \
+            "--extra-arg-before=-isystem$CPP_DIR/generated/dependencies/cards" \
+            "--extra-arg-before=-isystem$CPP_DIR/generated/dependencies/game"
     wait "$lint_headers"
     wait "$lint_portable"
 fi

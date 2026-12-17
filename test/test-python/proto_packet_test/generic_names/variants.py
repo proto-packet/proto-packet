@@ -129,8 +129,8 @@ class EBuf(pp.VariantBuf[E, EView], ERef):
         self._set_case(2, value)
 
 
-_A = pps.VariantCodec(A, AUnrecognized, ARef)
-_E = pps.VariantCodec(E, EUnrecognized, ERef)
+_A = pps.VariantCodec(A, AUnrecognized, ARef, levels=1)
+_E = pps.VariantCodec(E, EUnrecognized, ERef, levels=1)
 
 _A.define(
     pps.Case("One", 1, AOne, pps.U8),

@@ -9,3 +9,4 @@
 # .NET
 bin/
 obj/
+build/

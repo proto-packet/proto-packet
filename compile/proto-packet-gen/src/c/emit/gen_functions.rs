@@ -1,4 +1,5 @@
 use crate::c::{CContext, CGenerator, CTypeDec};
+use proto_packet_tree::TypeDec;
 
 /// A function of a type that calls the runtime with the `pp_type` of the type.
 struct CFunction {
@@ -22,8 +23,10 @@ impl CGenerator {
     ///
     /// # Note
     /// - The type, its info & its fields or cases are in the source file.
-    pub(crate) const TYPE_SUFFIXES: [&'static str; 17] = [
+    pub(crate) const TYPE_SUFFIXES: [&'static str; 19] = [
         "type",
+        "kind",
+        "fixed_size",
         "info",
         "fields",
         "cases",
@@ -54,7 +57,19 @@ impl CGenerator {
         code: &mut String,
     ) {
         let name: &str = context.type_dec_name(type_dec);
+        let kind: &str = Self::c_kind(type_dec.type_dec);
+        let fixed_size: Option<usize> = match type_dec.type_dec {
+            TypeDec::Struct(_) | TypeDec::Enum(_) => context
+                .layout()
+                .fixed_size(type_dec.qualified_name().to_ref()),
+            _ => None,
+        };
         code.push('\n');
+        code.push_str(&format!("#define {name}_kind {kind}\n"));
+        code.push_str(&format!(
+            "#define {name}_fixed_size {}\n\n",
+            self.fixed_size_text(fixed_size)
+        ));
         self.write_declaration(
             code,
             0,

@@ -18,10 +18,10 @@
 #include <proto_packet/httplib.hpp>
 #include <proto_packet/service.hpp>
 
+#include "app/model/names/context.hpp"
+#include "app/model/names/finder.hpp"
+#include "app/model/names/members.hpp"
 #include "enums/colors/color.hpp"
-#include "names/context.hpp"
-#include "names/finder.hpp"
-#include "names/members.hpp"
 #include "server.hpp"
 #include "services/greet_request.hpp"
 #include "services/greet_response.hpp"

@@ -3,7 +3,10 @@ use crate::cpp::CppGenerator;
 use crate::csharp::CSharpGenerator;
 use crate::go::GoGenerator;
 use crate::java::JavaGenerator;
+use crate::javascript::JavaScriptGenerator;
 use crate::kotlin::KotlinGenerator;
+use crate::python::PythonGenerator;
+use crate::typescript::TypeScriptGenerator;
 use proto_packet_tree::{
     ConfigValue, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName,
 };
@@ -100,12 +103,6 @@ impl Language {
         }
     }
 
-    /// Checks if the generator can use the code of the dependencies of a project.
-    #[must_use]
-    pub const fn has_dependencies(self) -> bool {
-        matches!(self, Self::Java | Self::Rust)
-    }
-
     /// Gets the config mods of every language.
     pub fn config_mods() -> Vec<&'static str> {
         Self::ALL
@@ -140,14 +137,13 @@ impl Language {
     /// Checks if the generated code has a package.
     ///
     /// # Note
-    /// - It is the root namespace in C++ & C#, & the prefix of the names in C.
-    /// - It is the import path of the target folder in Go.
+    /// - It is the root package in Java & Kotlin, & the root namespace in C# & C++.
+    /// - It is the prefix of the names in C.
+    /// - It is the import path of the target folder in Go & Python, & its npm package in
+    ///   JavaScript & TypeScript.
     #[must_use]
     pub const fn has_package(self) -> bool {
-        matches!(
-            self,
-            Self::C | Self::Cpp | Self::CSharp | Self::Go | Self::Java | Self::Kotlin
-        )
+        !matches!(self, Self::Rust)
     }
 
     /// Checks that the `package` is valid. Returns the rule it breaks otherwise.
@@ -173,13 +169,23 @@ impl Language {
                 JavaGenerator::is_package(package),
                 "it isn't a valid Java package",
             ),
+            Self::JavaScript => (
+                JavaScriptGenerator::is_package(package),
+                "it isn't a valid npm package name",
+            ),
             Self::Kotlin => (
                 KotlinGenerator::is_package(package),
                 "it isn't a valid Kotlin package",
             ),
-            Self::JavaScript | Self::Python | Self::Rust | Self::TypeScript => {
-                (false, "the language has no packages")
-            }
+            Self::Python => (
+                PythonGenerator::is_package(package),
+                "it isn't a valid Python package",
+            ),
+            Self::TypeScript => (
+                TypeScriptGenerator::is_package(package),
+                "it isn't a valid npm package name",
+            ),
+            Self::Rust => (false, "the language has no packages"),
         };
         if is_valid { Ok(()) } else { Err(rule) }
     }

@@ -1,6 +1,9 @@
 use crate::csharp::{CSharpGenerator, Namespaces};
 use crate::{GenError, NameErrors};
-use proto_packet_tree::{LinkedProject, SchemaFile, TypeDec, WithTypeName};
+use proto_packet_tree::{
+    DependencyFile, LinkedProject, QualifiedName, SchemaFile, TypeDec, WithTypeName,
+};
+use std::collections::BTreeMap;
 
 impl CSharpGenerator {
     //! Check Names
@@ -10,12 +13,54 @@ impl CSharpGenerator {
     /// # Note
     /// - A name that only conflicts with a generated name gets a trailing `_`. (ex: `Equals_`)
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
-        let _namespaces: Namespaces = self.namespaces(project)?;
+        let namespaces: Namespaces = self.namespaces(project)?;
+        self.check_dependency_types(project, &namespaces)?;
         for (mod_path, schema_file) in project.schema_files() {
             let errors: NameErrors<'_> = NameErrors::new(Self::LANGUAGE, mod_path);
             self.check_type_names(errors, schema_file)?;
             for type_dec in schema_file.type_decs() {
                 self.check_member_names(errors, type_dec)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Checks that no type of the `project` makes the full name of a type of a dependency.
+    fn check_dependency_types(
+        &self,
+        project: &LinkedProject,
+        namespaces: &Namespaces,
+    ) -> Result<(), GenError> {
+        let mut dependency_types: BTreeMap<String, QualifiedName> = BTreeMap::default();
+        for (mod_path, file) in project.dependency_files() {
+            let file: &DependencyFile = file;
+            if !file.is_direct() {
+                continue;
+            }
+            let namespace: String = namespaces.namespace(mod_path.to_ref());
+            for type_dec in file.schema_file().type_decs() {
+                let qualified: QualifiedName =
+                    QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+                for ident in self.type_dec_idents(type_dec) {
+                    dependency_types.insert(format!("{namespace}.{ident}"), qualified.clone());
+                }
+            }
+        }
+        for (mod_path, schema_file) in project.schema_files() {
+            let namespace: String = namespaces.namespace(mod_path.to_ref());
+            for type_dec in schema_file.type_decs() {
+                for ident in self.type_dec_idents(type_dec) {
+                    let full_name: String = format!("{namespace}.{ident}");
+                    if let Some(dependency_type) = dependency_types.remove(full_name.as_str()) {
+                        return Err(GenError::DependencyTypeConflict {
+                            language: Self::LANGUAGE,
+                            mod_path: mod_path.clone(),
+                            type_name: type_dec.type_name().into(),
+                            dependency_type,
+                            name: full_name,
+                        });
+                    }
+                }
             }
         }
         Ok(())

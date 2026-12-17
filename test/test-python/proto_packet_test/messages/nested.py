@@ -444,9 +444,15 @@ class _MessageFields__Codec(pps.StructCodec[MessageFields]):
         pps.check_len(out, start)
 
 
-_Label = _Label__Codec(Label, LabelRef)
+_Label = _Label__Codec(Label, LabelRef, levels=1)
 _NamedFields = _NamedFields__Codec(NamedFields, NamedFieldsRef, counted=True)
-_MessageFields = _MessageFields__Codec(MessageFields, MessageFieldsRef, None, 5)
+_MessageFields = _MessageFields__Codec(
+    MessageFields,
+    MessageFieldsRef,
+    None,
+    5,
+    levels=2,
+)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)

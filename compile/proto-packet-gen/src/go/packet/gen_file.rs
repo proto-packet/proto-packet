@@ -1,6 +1,6 @@
-use crate::GeneratedFile;
 use crate::go::{GoCode, GoFile, GoNames};
-use proto_packet_tree::{SchemaFile, TypeDec};
+use crate::{GeneratedFile, imported_types};
+use proto_packet_tree::{QualifiedName, SchemaFile, TypeDec, TypeTag, WithTypeName};
 
 impl GoFile<'_> {
     //! File
@@ -26,6 +26,7 @@ impl GoFile<'_> {
         }
         code.blank();
         self.gen_imports(&mut code, schema_file);
+        self.gen_dependency_checks(&mut code, schema_file);
         for type_dec in schema_file.type_decs() {
             code.start_fn();
             code.blank();
@@ -37,8 +38,76 @@ impl GoFile<'_> {
                 TypeDec::Variant(variant) => self.gen_variant(&mut code, variant),
                 TypeDec::Service(service) => self.gen_service(&mut code, service),
             }
+            if !matches!(type_dec, TypeDec::Service(_)) {
+                self.gen_layout_fn(&mut code, type_dec);
+            }
         }
         code.into_code()
+    }
+
+    /// Writes the `init` function checking the dependencies the `schema_file` uses.
+    fn gen_dependency_checks(&self, code: &mut GoCode, schema_file: &SchemaFile) {
+        let deps: Vec<&QualifiedName> = imported_types(self.mod_path().to_ref(), schema_file)
+            .into_iter()
+            .filter(|name: &&QualifiedName| self.context().is_dependency(name.to_ref()))
+            .collect();
+        if deps.is_empty() {
+            return;
+        }
+        code.blank();
+        code.line("// The dependencies must be of the same schemas as this code.");
+        code.open("func init() {");
+        for dep in deps {
+            let layout_fn: String = self.qualify(
+                dep.to_ref(),
+                GoNames
+                    .layout_name(self.context().named(dep.to_ref()).name.as_str())
+                    .as_str(),
+            );
+            let expected: String = self.layout_literal(dep);
+            code.line(
+                format!(
+                    "protopacket.CheckDependency(\"{}\", {layout_fn}(), {expected})",
+                    dep.value()
+                )
+                .as_str(),
+            );
+        }
+        code.close();
+    }
+
+    /// Writes the function returning how the `type_dec` is stored, for projects that depend on it.
+    fn gen_layout_fn(&self, code: &mut GoCode, type_dec: &TypeDec) {
+        let name: QualifiedName =
+            QualifiedName::from_parts(self.mod_path().to_ref(), type_dec.type_name());
+        let go_name: String = GoNames.type_name(type_dec);
+        let fn_name: String = GoNames.layout_name(go_name.as_str());
+        let literal: String = self.layout_literal(&name);
+        code.blank();
+        code.line(
+            format!("// {fn_name} is how [{go_name}] is stored, for projects that depend on it.")
+                .as_str(),
+        );
+        code.open(format!("func {fn_name}() protopacket.Layout {{").as_str());
+        code.line(format!("return {literal}").as_str());
+        code.close();
+    }
+
+    /// Gets the `protopacket.Layout{...}` literal of the type with the `name`.
+    fn layout_literal(&self, name: &QualifiedName) -> String {
+        let type_tag: TypeTag = TypeTag::Named(name.clone());
+        let size: String = match self.layout().fixed_size(name.to_ref()) {
+            Some(size) => size.to_string(),
+            None => "protopacket.SizeVariable".to_string(),
+        };
+        let absence: &str = if self.layout().is_enum(&type_tag) {
+            "protopacket.AbsenceZeroTag"
+        } else if self.layout().is_variant(&type_tag) {
+            "protopacket.AbsenceEmpty"
+        } else {
+            "protopacket.AbsencePresenceByte"
+        };
+        format!("protopacket.Layout{{Size: {size}, Absence: {absence}}}")
     }
 
     /// Writes the imports of the file, in the order of their paths.

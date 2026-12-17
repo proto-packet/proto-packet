@@ -685,10 +685,10 @@ class _Branch__Codec(pps.StructCodec[Branch]):
         pps.check_len(out, start)
 
 
-_Leaf = _Leaf__Codec(Leaf, LeafRef, 4)
-_Twig = _Twig__Codec(Twig, TwigRef, 4)
-_Bud = _Bud__Codec(Bud, BudRef, 5, counted=True)
-_Pot = _Pot__Codec(Pot, PotRef, None, 5)
+_Leaf = _Leaf__Codec(Leaf, LeafRef, 4, levels=1)
+_Twig = _Twig__Codec(Twig, TwigRef, 4, levels=2)
+_Bud = _Bud__Codec(Bud, BudRef, 5, levels=2, counted=True)
+_Pot = _Pot__Codec(Pot, PotRef, None, 5, levels=3)
 _Branch = _Branch__Codec(Branch, BranchRef, None, 24, counted=True)
 
 _Leaf__S0 = struct.Struct("<I")

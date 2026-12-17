@@ -386,6 +386,11 @@ func (n nativeOdds) SetLoss(v protopacket.Probability16) error {
 	return nil
 }
 
+// ProtoPacketLayoutOdds is how [Odds] is stored, for projects that depend on it.
+func ProtoPacketLayoutOdds() protopacket.Layout {
+	return protopacket.Layout{Size: 4, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct with probability fields of each kind.
 //
 //	struct ProbabilityFields {
@@ -1665,6 +1670,11 @@ func ProbabilityFieldsBuilderOf(v *ProbabilityFields) ProbabilityFieldsBuilder {
 	return b
 }
 
+// ProtoPacketLayoutProbabilityFields is how [ProbabilityFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutProbabilityFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with probability fields.
 //
 //	message ProbabilityMessage {
@@ -2050,6 +2060,11 @@ func (n nativeProbabilityMessageView) Decode() ProbabilityMessage {
 // View gets a shared view of the message.
 func (r ProbabilityMessageRef) View() ProbabilityMessageView {
 	return r
+}
+
+// ProtoPacketLayoutProbabilityMessage is how [ProbabilityMessage] is stored, for projects that depend on it.
+func ProtoPacketLayoutProbabilityMessage() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A variant with probability cases.
@@ -2477,4 +2492,9 @@ func (n nativeProbabilityCaseView) Decode() ProbabilityCase {
 // View gets a shared view of the variant.
 func (r ProbabilityCaseRef) View() ProbabilityCaseView {
 	return r
+}
+
+// ProtoPacketLayoutProbabilityCase is how [ProbabilityCase] is stored, for projects that depend on it.
+func ProtoPacketLayoutProbabilityCase() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }

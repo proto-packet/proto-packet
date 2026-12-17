@@ -304,8 +304,14 @@ class _VariantMessage__Codec(pps.MessageCodec[VariantMessage]):
         w.finish()
 
 
-_VariantFields = _VariantFields__Codec(VariantFields, VariantFieldsRef, None, 1)
-_VariantMessage = _VariantMessage__Codec(VariantMessage, VariantMessageRef)
+_VariantFields = _VariantFields__Codec(
+    VariantFields,
+    VariantFieldsRef,
+    None,
+    1,
+    levels=3,
+)
+_VariantMessage = _VariantMessage__Codec(VariantMessage, VariantMessageRef, levels=3)
 
 _shapes__Shape = pps.Lazy(lambda: _shapes.Shape, None, is_variant=True)
 

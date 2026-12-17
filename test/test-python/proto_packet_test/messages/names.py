@@ -425,8 +425,8 @@ class _ClearNames__Codec(pps.MessageCodec[ClearNames]):
         w.finish()
 
 
-_FunctionNames = _FunctionNames__Codec(FunctionNames, FunctionNamesRef)
-_ClearNames = _ClearNames__Codec(ClearNames, ClearNamesRef)
+_FunctionNames = _FunctionNames__Codec(FunctionNames, FunctionNamesRef, levels=1)
+_ClearNames = _ClearNames__Codec(ClearNames, ClearNamesRef, levels=1)
 
 _FunctionNames.define(
     pps.Field("default", "default", pps.U8, tag=1),

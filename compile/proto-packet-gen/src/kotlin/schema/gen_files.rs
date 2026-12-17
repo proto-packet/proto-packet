@@ -112,8 +112,11 @@ impl KotlinGenerator {
         let code: String = match type_dec {
             TypeDec::Struct(structure) => {
                 file.add_nested(Self::COMPANION);
-                self.gen_struct(&file, mod_path, type_dec, structure)?
-                    .to_code()
+                let checks: Vec<String> = self.gen_layout_checks(&file, mod_path, type_dec);
+                let code: String = self
+                    .gen_struct(&file, mod_path, type_dec, structure)?
+                    .to_code();
+                self.add_layout_checks(code, checks.as_slice())
             }
             TypeDec::Message(message) => {
                 file.add_nested(Self::COMPANION);

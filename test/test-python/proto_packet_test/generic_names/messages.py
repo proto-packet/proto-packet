@@ -88,7 +88,7 @@ class _A__Codec(pps.MessageCodec[A]):
         w.finish()
 
 
-_A = _A__Codec(A, ARef)
+_A = _A__Codec(A, ARef, levels=1)
 
 _A.define(
     pps.Field("one", "one", pps.U8, tag=1),

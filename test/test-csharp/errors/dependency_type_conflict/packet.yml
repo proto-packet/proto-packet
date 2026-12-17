@@ -1,0 +1,6 @@
+packages:
+  csharp: ProtoPacket.Test.Core
+dependencies:
+  - mod: core
+    from:
+      path: ../../../test-dependencies/core/schema

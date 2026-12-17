@@ -320,6 +320,11 @@ func (n nativeNode) SetValue(v uint8) error {
 	return nil
 }
 
+// ProtoPacketLayoutNode is how [Node] is stored, for projects that depend on it.
+func ProtoPacketLayoutNode() protopacket.Layout {
+	return protopacket.Layout{Size: 1, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct that has the name of the `Ref` form of `Node`, renamed in every language.
 //
 //	struct NodeRef {
@@ -662,6 +667,11 @@ func (n nativeNodeLink) View() NodeLinkView {
 func (n nativeNodeLink) SetNode(v Node) error {
 	n.v.Node = v
 	return nil
+}
+
+// ProtoPacketLayoutNodeLink is how [NodeLink] is stored, for projects that depend on it.
+func ProtoPacketLayoutNodeLink() protopacket.Layout {
+	return protopacket.Layout{Size: 1, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct renamed in Rust, with renamed fields.
@@ -1117,6 +1127,11 @@ func (n nativeCoords) SetSetY(v uint32) error {
 	return nil
 }
 
+// ProtoPacketLayoutCoords is how [Coords] is stored, for projects that depend on it.
+func ProtoPacketLayoutCoords() protopacket.Layout {
+	return protopacket.Layout{Size: 12, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with a renamed field & a field of a renamed type.
 //
 //	message Labeled {
@@ -1533,6 +1548,11 @@ func (r refLabeledView) Decode() Labeled {
 	return r.r.Decode()
 }
 
+// ProtoPacketLayoutLabeled is how [Labeled] is stored, for projects that depend on it.
+func ProtoPacketLayoutLabeled() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // An enum renamed in Rust, with a renamed case & a reserved tag number.
 //
 //	enum Shade {
@@ -1617,6 +1637,11 @@ func (c *Shade) DecodeJSON(r *protopacket.JSONReader) {
 		tag = r.EnumTag(name, tag)
 	}
 	*c = Shade(tag)
+}
+
+// ProtoPacketLayoutShade is how [Shade] is stored, for projects that depend on it.
+func ProtoPacketLayoutShade() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsenceZeroTag}
 }
 
 // A variant with renamed cases.
@@ -2050,6 +2075,11 @@ func (r ValueRef) View() ValueView {
 	return r
 }
 
+// ProtoPacketLayoutValue is how [Value] is stored, for projects that depend on it.
+func ProtoPacketLayoutValue() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
+}
+
 // A service renamed in Rust, with a renamed call.
 //
 //	service Lookup {
@@ -2471,4 +2501,9 @@ func (n nativeCamel) View() CamelView {
 func (n nativeCamel) SetFooBar(v uint8) error {
 	n.v.FooBar = v
 	return nil
+}
+
+// ProtoPacketLayoutCamel is how [Camel] is stored, for projects that depend on it.
+func ProtoPacketLayoutCamel() protopacket.Layout {
+	return protopacket.Layout{Size: 1, Absence: protopacket.AbsencePresenceByte}
 }

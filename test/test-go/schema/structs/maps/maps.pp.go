@@ -2483,3 +2483,8 @@ func MapFieldsBuilderOf(v *MapFields) MapFieldsBuilder {
 	b.Seven = protopacket.EntriesOf(v.Seven)
 	return b
 }
+
+// ProtoPacketLayoutMapFields is how [MapFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutMapFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}

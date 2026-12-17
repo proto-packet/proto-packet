@@ -553,6 +553,11 @@ func (n nativeEnumFields) SetFour(v colors.Level) error {
 	return nil
 }
 
+// ProtoPacketLayoutEnumFields is how [EnumFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutEnumFields() protopacket.Layout {
+	return protopacket.Layout{Size: 7, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct with collections of enums.
 //
 //	struct EnumCollections {
@@ -1565,6 +1570,11 @@ func EnumCollectionsBuilderOf(v *EnumCollections) EnumCollectionsBuilder {
 	return b
 }
 
+// ProtoPacketLayoutEnumCollections is how [EnumCollections] is stored, for projects that depend on it.
+func ProtoPacketLayoutEnumCollections() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with enum fields.
 //
 //	message EnumMessage {
@@ -2368,4 +2378,9 @@ func EnumMessageBuilderOf(v *EnumMessage) EnumMessageBuilder {
 	})
 	b.UnknownFields = v.UnknownFields
 	return b
+}
+
+// ProtoPacketLayoutEnumMessage is how [EnumMessage] is stored, for projects that depend on it.
+func ProtoPacketLayoutEnumMessage() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

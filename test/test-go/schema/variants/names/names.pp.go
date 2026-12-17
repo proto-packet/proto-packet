@@ -625,6 +625,11 @@ func (r FunctionNamesRef) View() FunctionNamesView {
 	return r
 }
 
+// ProtoPacketLayoutFunctionNames is how [FunctionNames] is stored, for projects that depend on it.
+func ProtoPacketLayoutFunctionNames() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
+}
+
 // A variant with cases without values named like the forms of a type.
 //
 //	variant EmptyFormNames {
@@ -1018,4 +1023,9 @@ func (n nativeEmptyFormNamesView) Decode() EmptyFormNames {
 // View gets a shared view of the variant.
 func (r EmptyFormNamesRef) View() EmptyFormNamesView {
 	return r
+}
+
+// ProtoPacketLayoutEmptyFormNames is how [EmptyFormNames] is stored, for projects that depend on it.
+func ProtoPacketLayoutEmptyFormNames() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }

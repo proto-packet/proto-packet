@@ -2,10 +2,10 @@
 #include <string>
 #include <variant>
 
-#include "class/holder.hpp"
-#include "names/choice.hpp"
-#include "names/fields.hpp"
-#include "names/tone.hpp"
+#include "app/model/class/holder.hpp"
+#include "app/model/names/choice.hpp"
+#include "app/model/names/fields.hpp"
+#include "app/model/names/tone.hpp"
 #include "test.hpp"
 
 using app::model::class_::Holder;

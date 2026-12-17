@@ -108,6 +108,7 @@ export {
 export { compareStrings } from './text.ts';
 export {
   caseValue,
+  checkDependency,
   checkLevels,
   checkValue,
   compareOptional,

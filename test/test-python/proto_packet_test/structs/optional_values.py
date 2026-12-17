@@ -427,8 +427,14 @@ class _OptionalValues__Codec(pps.StructCodec[OptionalValues]):
 
 
 _Color = pps.EnumCodec(Color)
-_Shape = pps.VariantCodec(Shape, ShapeUnrecognized, ShapeRef)
-_OptionalValues = _OptionalValues__Codec(OptionalValues, OptionalValuesRef, None, 7)
+_Shape = pps.VariantCodec(Shape, ShapeUnrecognized, ShapeRef, levels=1)
+_OptionalValues = _OptionalValues__Codec(
+    OptionalValues,
+    OptionalValuesRef,
+    None,
+    7,
+    levels=2,
+)
 
 _OptionalValues__one = pps.ListCodec(pps.OptionCodec(pps.U32))
 _OptionalValues__two = pps.ArrayCodec(pps.OptionCodec(pps.STRING), 3)

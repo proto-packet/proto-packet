@@ -1,11 +1,11 @@
 use crate::cpp::{CppGenerator, Deprecated, ProjectContext, VariantIncludes};
 use crate::{
-    ProjectLayout, ProjectLevels, fixed_point_names, has_deprecated_member, member_types,
+    GenError, ProjectLayout, ProjectLevels, fixed_point_names, has_deprecated_member, member_types,
     named_type_by_value, named_types, used_types,
 };
 use proto_packet_tree::{
-    GeneralType, LinkedProject, QualifiedName, StructField, TypeDec, TypeTag, Variant, VariantCase,
-    WithDeprecated, WithTypeName, WithTypeTag,
+    GeneralType, LinkedProject, ModPath, QualifiedName, StructField, TypeDec, TypeTag, Variant,
+    VariantCase, WithDeprecated, WithTypeName, WithTypeTag,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -13,12 +13,28 @@ impl CppGenerator {
     //! Project Context
 
     /// Creates the context of the linked `project`.
-    pub(crate) fn project_context(&self, project: &LinkedProject) -> ProjectContext {
+    ///
+    /// # Errors
+    /// - A direct dependency has no C++ package in its own config file.
+    pub(crate) fn project_context(
+        &self,
+        project: &LinkedProject,
+    ) -> Result<ProjectContext, GenError> {
+        let mut dependency_packages: BTreeMap<String, String> = BTreeMap::default();
+        for mount in project.mounts() {
+            let package: &str = project
+                .mount_package(mount.to_ref(), Self::LANGUAGE.config_mod())
+                .ok_or_else(|| GenError::MissingPackage {
+                    language: Self::LANGUAGE,
+                    mount: ModPath::from(mount.to_ref()),
+                })?;
+            dependency_packages.insert(mount.value().to_string(), package.to_string());
+        }
         let layout: ProjectLayout = ProjectLayout::new(project);
         let self_built: BTreeSet<QualifiedName> = self.self_built_types(project, &layout);
         let variant_includes: BTreeMap<QualifiedName, VariantIncludes> =
             self.variant_includes(project, &layout);
-        ProjectContext::new(
+        Ok(ProjectContext::new(
             layout,
             ProjectLevels::new(project),
             self.type_names(project),
@@ -27,13 +43,14 @@ impl CppGenerator {
             self.first_cases(project),
             self_built,
         )
-        .with_deprecated(self.deprecated_types(project))
+        .with_dependency_packages(dependency_packages)
+        .with_deprecated(self.deprecated_types(project)))
     }
 
-    /// Gets the C++ name of each type of the `project` with a `cpp.name` config.
+    /// Gets the C++ name of each type of the `project` and its dependencies with a `cpp.name` config.
     fn type_names(&self, project: &LinkedProject) -> BTreeMap<QualifiedName, String> {
         let mut type_names: BTreeMap<QualifiedName, String> = BTreeMap::default();
-        for (name, type_dec) in project.type_decs() {
+        for (name, type_dec) in project.all_type_decs() {
             let cpp_name: &str = Self::LANGUAGE.type_name(type_dec);
             if cpp_name != name.type_name().value() {
                 type_names.insert(name, cpp_name.to_string());
@@ -53,7 +70,7 @@ impl CppGenerator {
     /// - It uses the cases of an enum it names too, since a default value is a case.
     fn deprecated_types(&self, project: &LinkedProject) -> Deprecated {
         let types: BTreeSet<QualifiedName> = project
-            .type_decs()
+            .all_type_decs()
             .filter(|(_, type_dec): &(QualifiedName, &TypeDec)| type_dec.is_deprecated())
             .map(|(name, _): (QualifiedName, &TypeDec)| name)
             .collect();
@@ -140,10 +157,10 @@ impl CppGenerator {
 impl CppGenerator {
     //! First Cases
 
-    /// Gets the C++ name of the first case of each enum of the `project` with a case.
+    /// Gets the C++ name of the first case of each enum of the `project` and its dependencies.
     fn first_cases(&self, project: &LinkedProject) -> BTreeMap<QualifiedName, String> {
         project
-            .type_decs()
+            .all_type_decs()
             .filter_map(
                 |(name, type_dec): (QualifiedName, &TypeDec)| match type_dec {
                     TypeDec::Enum(enumeration) => {
@@ -172,7 +189,7 @@ impl CppGenerator {
         let mut is_added: bool = true;
         while is_added {
             is_added = false;
-            for (name, type_dec) in project.type_decs() {
+            for (name, type_dec) in project.all_type_decs() {
                 if defaults.contains(&name) || !self.has_default(&defaults, type_dec) {
                     continue;
                 }
@@ -283,7 +300,10 @@ impl CppGenerator {
         while let Some(type_dec) = next.pop() {
             for (type_tag, _) in member_types(type_dec) {
                 for name in named_types(type_tag) {
-                    if !layout.enums().contains(name) && held.insert(name.clone()) {
+                    if !layout.enums().contains(name)
+                        && held.insert(name.clone())
+                        && project.type_mount(name.to_ref()).is_none()
+                    {
                         next.extend(project.type_dec_with_name(name.to_ref()));
                     }
                 }

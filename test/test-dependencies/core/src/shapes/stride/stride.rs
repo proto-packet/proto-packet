@@ -3,8 +3,16 @@
 /// ```pps
 /// // A step, which has another name in the generated code.
 /// struct Step {
+///     config c.name = "Stride";
+///     config cpp.name = "Stride";
+///     config csharp.name = "Stride";
+///     config go.name = "Stride";
 ///     config java.name = "Stride";
+///     config javascript.name = "Stride";
+///     config kotlin.name = "Stride";
+///     config python.name = "Stride";
 ///     config rust.name = "Stride";
+///     config typescript.name = "Stride";
 ///
 ///     // The distance.
 ///     distance: u8;

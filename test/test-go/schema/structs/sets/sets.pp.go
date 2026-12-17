@@ -2125,3 +2125,8 @@ func SetFieldsBuilderOf(v *SetFields) SetFieldsBuilder {
 	b.Eight = protopacket.Slice[bool](v.Eight)
 	return b
 }
+
+// ProtoPacketLayoutSetFields is how [SetFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutSetFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}

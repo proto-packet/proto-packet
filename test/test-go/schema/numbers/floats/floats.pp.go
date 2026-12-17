@@ -396,6 +396,11 @@ func (n nativeHalves) SetB(v protopacket.Float16) error {
 	return nil
 }
 
+// ProtoPacketLayoutHalves is how [Halves] is stored, for projects that depend on it.
+func ProtoPacketLayoutHalves() protopacket.Layout {
+	return protopacket.Layout{Size: 4, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A plain struct of `f128` values.
 //
 //	struct Quads {
@@ -784,6 +789,11 @@ func (n nativeQuads) SetA(v protopacket.Float128) error {
 func (n nativeQuads) SetB(v protopacket.Float128) error {
 	n.v.B = v
 	return nil
+}
+
+// ProtoPacketLayoutQuads is how [Quads] is stored, for projects that depend on it.
+func ProtoPacketLayoutQuads() protopacket.Layout {
+	return protopacket.Layout{Size: 32, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct with `f16` & `f128` fields of each kind.
@@ -2466,6 +2476,11 @@ func FloatFieldsBuilderOf(v *FloatFields) FloatFieldsBuilder {
 	return b
 }
 
+// ProtoPacketLayoutFloatFields is how [FloatFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutFloatFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with `f16` & `f128` fields.
 //
 //	message FloatMessage {
@@ -3099,6 +3114,11 @@ func FloatMessageBuilderOf(v *FloatMessage) FloatMessageBuilder {
 	return b
 }
 
+// ProtoPacketLayoutFloatMessage is how [FloatMessage] is stored, for projects that depend on it.
+func ProtoPacketLayoutFloatMessage() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A variant with `f16` & `f128` cases.
 //
 //	variant FloatCase {
@@ -3534,4 +3554,9 @@ func (n nativeFloatCaseView) Decode() FloatCase {
 // View gets a shared view of the variant.
 func (r FloatCaseRef) View() FloatCaseView {
 	return r
+}
+
+// ProtoPacketLayoutFloatCase is how [FloatCase] is stored, for projects that depend on it.
+func ProtoPacketLayoutFloatCase() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }

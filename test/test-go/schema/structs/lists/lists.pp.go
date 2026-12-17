@@ -1421,6 +1421,11 @@ func ListFieldsBuilderOf(v *ListFields) ListFieldsBuilder {
 	return b
 }
 
+// ProtoPacketLayoutListFields is how [ListFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutListFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct that holds itself through a list.
 //
 //	struct Tree {
@@ -1944,4 +1949,9 @@ func TreeBuilderOf(v *Tree) TreeBuilder {
 		return TreeBuilderOf(&e0)
 	})
 	return b
+}
+
+// ProtoPacketLayoutTree is how [Tree] is stored, for projects that depend on it.
+func ProtoPacketLayoutTree() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

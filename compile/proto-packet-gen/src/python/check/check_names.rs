@@ -1,10 +1,11 @@
 use crate::python::PythonGenerator;
 use crate::{GenError, NameErrors};
 use proto_packet_tree::{
-    EnumCase, FieldNameRef, LinkedProject, MessageField, SchemaFile, ServiceCall, StructField,
-    TypeDec, TypeNameRef, TypeTag, VariantCase, WithCallName, WithCaseName, WithConfig,
-    WithFieldName, WithTypeName, WithTypeTag,
+    DependencyFile, EnumCase, FieldNameRef, LinkedProject, MessageField, ModNameRef, ModPath,
+    QualifiedName, SchemaFile, ServiceCall, StructField, TypeDec, TypeNameRef, TypeTag,
+    VariantCase, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
 };
+use std::collections::BTreeMap;
 
 impl PythonGenerator {
     //! Check Names
@@ -15,6 +16,7 @@ impl PythonGenerator {
     /// - A name that is a keyword, or that a generated member has, gets a trailing `_`.
     /// - So only two names that make the same name conflict, such as by a `python.name`.
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
+        self.check_dependencies(project)?;
         for (mod_path, schema_file) in project.schema_files() {
             let errors: NameErrors<'_> = NameErrors::new(Self::LANGUAGE, mod_path);
             for type_dec in schema_file.type_decs() {
@@ -23,6 +25,83 @@ impl PythonGenerator {
             self.check_class_names(errors, schema_file)?;
         }
         Ok(())
+    }
+
+    /// Checks that each direct dependency has a Python package and no type conflicts with it.
+    fn check_dependencies(&self, project: &LinkedProject) -> Result<(), GenError> {
+        for mount in project.mounts() {
+            let _package: &str = self.dependency_package(project, mount.to_ref())?;
+        }
+        let Some(root) = self.package() else {
+            return Ok(());
+        };
+        let mut dependency_types: BTreeMap<String, QualifiedName> = BTreeMap::default();
+        for (mod_path, file) in project.dependency_files() {
+            let file: &DependencyFile = file;
+            if !file.is_direct() {
+                continue;
+            }
+            let module: String = self.dependency_module_name(project, mod_path)?;
+            for type_dec in file.schema_file().type_decs() {
+                let qualified: QualifiedName =
+                    QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+                for class in self.class_names(type_dec) {
+                    dependency_types.insert(format!("{module}.{class}"), qualified.clone());
+                }
+            }
+        }
+        for (mod_path, schema_file) in project.schema_files() {
+            let module: String = format!(
+                "{root}.{}",
+                self.mod_file_names(mod_path.to_ref()).join(".")
+            );
+            for type_dec in schema_file.type_decs() {
+                for class in self.class_names(type_dec) {
+                    let full_name: String = format!("{module}.{class}");
+                    if let Some(dependency_type) = dependency_types.remove(full_name.as_str()) {
+                        return Err(GenError::DependencyTypeConflict {
+                            language: Self::LANGUAGE,
+                            mod_path: mod_path.clone(),
+                            type_name: type_dec.type_name().into(),
+                            dependency_type,
+                            name: full_name,
+                        });
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Gets the Python root package of the dependency mounted on `mount`.
+    pub(crate) fn dependency_package<'a>(
+        &self,
+        project: &'a LinkedProject,
+        mount: ModNameRef<'_>,
+    ) -> Result<&'a str, GenError> {
+        project
+            .mount_package(mount, Self::LANGUAGE.config_mod())
+            .ok_or_else(|| GenError::MissingPackage {
+                language: Self::LANGUAGE,
+                mount: ModPath::from(mount),
+            })
+    }
+
+    /// Gets the dotted Python module path of a direct dependency schema file with `mod_path`.
+    fn dependency_module_name(
+        &self,
+        project: &LinkedProject,
+        mod_path: &ModPath,
+    ) -> Result<String, GenError> {
+        let mut mod_names = mod_path.mod_names();
+        let mount: ModNameRef<'_> = mod_names
+            .next()
+            .expect("the schema file of a dependency is in the mod it is mounted on");
+        let root: &str = self.dependency_package(project, mount)?;
+        let parts: Vec<String> = mod_names
+            .map(|name: ModNameRef<'_>| self.mod_file_name(name))
+            .collect();
+        Ok(format!("{root}.{}", parts.join(".")))
     }
 
     /// Checks that the members of the `type_dec` don't make the same attribute or member.

@@ -338,6 +338,11 @@ func (r ARef) View() AView {
 	return r
 }
 
+// ProtoPacketLayoutA is how [A] is stored, for projects that depend on it.
+func ProtoPacketLayoutA() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
+}
+
 // A variant with a case without a value, named like the generic param of a visitor.
 //
 //	variant E {
@@ -747,4 +752,9 @@ func (n nativeEView) Decode() E {
 // View gets a shared view of the variant.
 func (r ERef) View() EView {
 	return r
+}
+
+// ProtoPacketLayoutE is how [E] is stored, for projects that depend on it.
+func ProtoPacketLayoutE() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }

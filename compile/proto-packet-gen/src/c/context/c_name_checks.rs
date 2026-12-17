@@ -1,9 +1,10 @@
 use crate::c::{CCall, CContext, CGenerator, CMember, CType, CTypeDec};
 use crate::{GenError, NameErrors};
 use proto_packet_tree::{
-    CaseNameRef, EnumCase, MessageField, StructField, TypeDec, TypeNameRef, VariantCase,
-    WithCaseName, WithFieldName, WithTypeName,
+    CaseNameRef, EnumCase, MessageField, QualifiedName, StructField, TypeDec, TypeNameRef,
+    VariantCase, WithCaseName, WithFieldName, WithTypeName,
 };
+use std::collections::BTreeMap;
 
 impl CContext<'_> {
     //! Name Checks
@@ -34,6 +35,7 @@ impl CContext<'_> {
                 names.push((owner, function.name));
             }
         }
+        self.check_dependency_names(&names)?;
         match NameErrors::find_conflict(names) {
             Some((first, second, name)) => {
                 let errors: NameErrors<'_> = NameErrors::new(CGenerator::LANGUAGE, second.mod_path);
@@ -42,6 +44,32 @@ impl CContext<'_> {
             }
             None => Ok(()),
         }
+    }
+
+    /// Checks that no global name of this project conflicts with a direct dependency's type names.
+    fn check_dependency_names(&self, names: &[(CTypeDec<'_>, String)]) -> Result<(), GenError> {
+        if self.dependency_type_decs().is_empty() {
+            return Ok(());
+        }
+        let mut dependency_names: BTreeMap<String, QualifiedName> = BTreeMap::default();
+        for type_dec in self.dependency_type_decs() {
+            let qualified: QualifiedName = type_dec.qualified_name();
+            for name in self.type_dec_global_names(type_dec) {
+                dependency_names.insert(name, qualified.clone());
+            }
+        }
+        for (owner, name) in names {
+            if let Some(dependency_type) = dependency_names.get(name.as_str()) {
+                return Err(GenError::DependencyTypeConflict {
+                    language: CGenerator::LANGUAGE,
+                    mod_path: owner.mod_path.clone(),
+                    type_name: owner.type_dec.type_name().into(),
+                    dependency_type: dependency_type.clone(),
+                    name: name.clone(),
+                });
+            }
+        }
+        Ok(())
     }
 
     /// Gets the global names the `type_dec` makes: its type, its constants & its functions, & the

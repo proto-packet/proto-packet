@@ -1,23 +1,28 @@
 use crate::c::{CCall, CMember, CMemberName, CType, CTypeDec};
 use crate::{
-    Docs, Language, ProjectLayout, TypeLayout, escape, is_c_family_reserved, snake_case,
-    value_type_decs,
+    Docs, GenError, Language, ProjectLayout, TypeLayout, escape, is_c_family_reserved, named_types,
+    snake_case, used_types, value_type_decs,
 };
 use proto_packet_tree::{
-    EnumCase, FloatType, GeneralType, IntegerType, LinkedProject, MessageField, ProbabilityType,
-    QualifiedName, ServiceCall, StructField, TimeType, TypeDec, TypeTag, VariantCase, WithCallName,
-    WithCaseName, WithFieldName, WithTypeTag,
+    DependencyFile, EnumCase, FloatType, GeneralType, IntegerType, LinkedProject, MessageField,
+    ModNameRef, ModPath, ProbabilityType, QualifiedName, ServiceCall, StructField, TimeType,
+    TypeDec, TypeTag, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeTag,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// The names & the C types of a linked project, which the generated files share.
 #[must_use]
 #[derive(Debug)]
 pub(crate) struct CContext<'a> {
+    project: &'a LinkedProject,
     layout: ProjectLayout,
     prefix: String,
     type_decs: Vec<CTypeDec<'a>>,
     services: Vec<CTypeDec<'a>>,
+    dependency_type_decs: Vec<CTypeDec<'a>>,
+    dependency_names: BTreeSet<String>,
+    dependency_headers: BTreeSet<String>,
+    used_dependencies: BTreeMap<QualifiedName, &'a TypeDec>,
     names: BTreeMap<String, String>,
     shapes: BTreeMap<String, (CType, CTypeDec<'a>)>,
 }
@@ -55,7 +60,20 @@ impl<'a> CContext<'a> {
     ///
     /// # Note
     /// - A service has no values, so its type declaration is apart from the others.
-    pub(crate) fn new(prefix: String, project: &'a LinkedProject) -> Self {
+    ///
+    /// # Errors
+    /// - A dependency has no C package in its own config file.
+    pub(crate) fn new(prefix: String, project: &'a LinkedProject) -> Result<Self, GenError> {
+        let mut mount_packages: BTreeMap<&str, &str> = BTreeMap::default();
+        for mount in project.mounts() {
+            let package: &str = project
+                .mount_package(mount.to_ref(), Language::C.config_mod())
+                .ok_or_else(|| GenError::MissingPackage {
+                    language: Language::C,
+                    mount: ModPath::from(mount.to_ref()),
+                })?;
+            mount_packages.insert(mount.value(), package);
+        }
         let type_decs: Vec<CTypeDec<'a>> = project
             .schema_files()
             .flat_map(|(mod_path, schema_file)| {
@@ -73,22 +91,44 @@ impl<'a> CContext<'a> {
                     .map(move |type_dec: &TypeDec| CTypeDec { mod_path, type_dec })
             })
             .collect();
+        let dependency_type_decs: Vec<CTypeDec<'a>> = project
+            .dependency_files()
+            .filter(|(_, file): &(&ModPath, &DependencyFile)| file.is_direct())
+            .flat_map(|(mod_path, file): (&ModPath, &DependencyFile)| {
+                file.schema_file()
+                    .type_decs()
+                    .iter()
+                    .map(move |type_dec: &TypeDec| CTypeDec { mod_path, type_dec })
+            })
+            .collect();
         let mut context: Self = Self {
+            project,
             layout: ProjectLayout::new(project),
             prefix,
             type_decs,
             services,
+            dependency_type_decs,
+            dependency_names: BTreeSet::default(),
+            dependency_headers: BTreeSet::default(),
+            used_dependencies: BTreeMap::default(),
             names: BTreeMap::default(),
             shapes: BTreeMap::default(),
         };
-        context.names = context.type_dec_names();
+        context.names = context.type_dec_names(&mount_packages);
+        context.dependency_names = context
+            .dependency_type_decs
+            .iter()
+            .map(CTypeDec::schema_name)
+            .collect();
+        context.collect_used_dependencies(&mount_packages);
         context.shapes = context.collect_shapes();
-        context
+        Ok(context)
     }
 
-    /// Gets the C name of each type declaration & service, by its name in the schema.
-    fn type_dec_names(&self) -> BTreeMap<String, String> {
-        self.type_decs
+    /// Gets the C name of each type declaration & service, and each direct dependency type.
+    fn type_dec_names(&self, mount_packages: &BTreeMap<&str, &str>) -> BTreeMap<String, String> {
+        let mut names: BTreeMap<String, String> = self
+            .type_decs
             .iter()
             .chain(&self.services)
             .map(|type_dec: &CTypeDec<'_>| {
@@ -97,7 +137,43 @@ impl<'a> CContext<'a> {
                 let c_name: String = format!("{}{mods}_{name}", self.prefix);
                 (type_dec.schema_name(), c_name)
             })
-            .collect()
+            .collect();
+        for type_dec in &self.dependency_type_decs {
+            let mut mod_names = type_dec.mod_path.mod_names();
+            let mount: ModNameRef<'_> = mod_names
+                .next()
+                .expect("the schema file of a dependency is in the mod it is mounted on");
+            let package: &str = mount_packages[mount.value()];
+            let mods: String = mod_names
+                .map(|name: ModNameRef<'_>| name.value())
+                .collect::<Vec<&str>>()
+                .join("_");
+            let name: &str = Language::C.type_name(type_dec.type_dec);
+            let c_name: String = format!("{package}_{mods}_{name}");
+            names.insert(type_dec.schema_name(), c_name);
+        }
+        names
+    }
+
+    /// Collects the direct dependency types used by the project, and the headers that declare them.
+    fn collect_used_dependencies(&mut self, mount_packages: &BTreeMap<&str, &str>) {
+        for type_dec in self.type_decs.iter().chain(&self.services) {
+            for type_tag in used_types(type_dec.type_dec) {
+                for name in named_types(type_tag) {
+                    if self.dependency_names.contains(name.value()) {
+                        let dep: &'a TypeDec = self
+                            .project
+                            .type_dec_with_name(name.to_ref())
+                            .expect("the project must be linked");
+                        self.used_dependencies.insert(name.clone(), dep);
+                        if let Some(mount) = name.mod_path().and_then(|m| m.mod_names().next()) {
+                            let header: String = format!("{}.h", mount_packages[mount.value()]);
+                            self.dependency_headers.insert(header);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// Gets each shape the members of the type declarations & the calls of the services hold.
@@ -162,6 +238,21 @@ impl<'a> CContext<'a> {
     /// Gets the services, in the order of the schema files.
     pub(crate) fn services(&self) -> &[CTypeDec<'a>] {
         &self.services
+    }
+
+    /// Gets the direct dependency type declarations & services.
+    pub(crate) fn dependency_type_decs(&self) -> &[CTypeDec<'a>] {
+        &self.dependency_type_decs
+    }
+
+    /// Gets the sorted header filenames of the used direct dependencies.
+    pub(crate) fn dependency_headers(&self) -> &BTreeSet<String> {
+        &self.dependency_headers
+    }
+
+    /// Gets the direct dependency value types used by this project, by schema name.
+    pub(crate) fn used_dependencies(&self) -> &BTreeMap<QualifiedName, &'a TypeDec> {
+        &self.used_dependencies
     }
 
     /// Gets the shapes, by their atoms, with the first type declaration or service of each.
@@ -318,6 +409,7 @@ impl<'a> CContext<'a> {
         let type_name: &str = self
             .type_decs
             .iter()
+            .chain(&self.dependency_type_decs)
             .find(|c_type_dec: &&CTypeDec<'_>| std::ptr::eq(c_type_dec.type_dec, type_dec))
             .map(|c_type_dec: &CTypeDec<'_>| self.type_dec_name(c_type_dec))
             .unwrap_or_default();
@@ -339,10 +431,14 @@ impl CContext<'_> {
             CType::Fixed(fixed) => format!("Fixed{}_{}", fixed.precision(), fixed.scale()),
             CType::Named(name) => {
                 let c_name: &str = self.type_name(name.value());
-                c_name
-                    .strip_prefix(self.prefix.as_str())
-                    .unwrap_or(c_name)
-                    .to_string()
+                if self.dependency_names.contains(name.value()) {
+                    c_name.to_string()
+                } else {
+                    c_name
+                        .strip_prefix(self.prefix.as_str())
+                        .unwrap_or(c_name)
+                        .to_string()
+                }
             }
             CType::List(base) => format!("List_{}", self.atom(base)),
             CType::Set(base) => format!("Set_{}", self.atom(base)),

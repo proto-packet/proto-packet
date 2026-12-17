@@ -587,3 +587,8 @@ func (r refAliasesView) UnknownFields() protopacket.UnknownFields {
 func (r refAliasesView) Decode() Aliases {
 	return r.r.Decode()
 }
+
+// ProtoPacketLayoutAliases is how [Aliases] is stored, for projects that depend on it.
+func ProtoPacketLayoutAliases() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}

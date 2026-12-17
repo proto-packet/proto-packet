@@ -481,6 +481,11 @@ func (n nativeVariantFields) SetThree(v uint8) error {
 	return nil
 }
 
+// ProtoPacketLayoutVariantFields is how [VariantFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutVariantFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with variant fields.
 //
 //	message VariantMessage {
@@ -1386,4 +1391,9 @@ func VariantMessageBuilderOf(v *VariantMessage) VariantMessageBuilder {
 	})
 	b.UnknownFields = v.UnknownFields
 	return b
+}
+
+// ProtoPacketLayoutVariantMessage is how [VariantMessage] is stored, for projects that depend on it.
+func ProtoPacketLayoutVariantMessage() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

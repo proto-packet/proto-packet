@@ -26,6 +26,17 @@ export DOTNET_NOLOGO=1
 "$PACKET" compile --lang csharp --package ProtoPacket.Renamed "$CSHARP_DIR/renames" \
     "$SCHEMA_DIR/Renamed"
 
+# Compile Dependencies: each project in its own library, & another version of `core`
+LINKED_DIR="$TEST_DIR/test-dependencies"
+"$PACKET" compile --lang csharp "$LINKED_DIR/core/schema" "$CSHARP_DIR/dependencies/Core/Generated"
+"$PACKET" compile --lang csharp "$LINKED_DIR/cards/schema" "$CSHARP_DIR/dependencies/Cards/Generated"
+"$PACKET" compile --lang csharp "$LINKED_DIR/game/schema" "$CSHARP_DIR/dependencies/Game/Generated"
+work="$(mktemp -d)"
+cp -R "$LINKED_DIR/core/schema" "$work"
+sed -i.bak "s|    units: u32;|    units: u64;|" "$work/schema/money.pps"
+"$PACKET" compile --lang csharp "$work/schema" "$CSHARP_DIR/dependencies/Changed/Core/build/changed"
+rm -r "$work"
+
 # Compile Benchmarks: the schema of the Rust benchmarks
 "$PACKET" compile --lang csharp --package ProtoPacket.Bench \
     "$TEST_DIR/bench-rust/schema/proto-packet" "$BENCH_DIR/Generated"
@@ -78,6 +89,10 @@ dotnet format "$RUNTIME_DIR/ProtoPacket.csproj" --verify-no-changes
 dotnet format "$ASPNETCORE_DIR/ProtoPacket.AspNetCore.csproj" --verify-no-changes
 dotnet format "$SCHEMA_DIR/ProtoPacket.Test.Schema.csproj" --verify-no-changes --include-generated
 dotnet format "$TESTS_DIR/ProtoPacket.Test.csproj" --verify-no-changes
+dotnet format "$CSHARP_DIR/dependencies/Core/ProtoPacket.Test.Core.csproj" --verify-no-changes --include-generated
+dotnet format "$CSHARP_DIR/dependencies/Cards/ProtoPacket.Test.Cards.csproj" --verify-no-changes --include-generated
+dotnet format "$CSHARP_DIR/dependencies/Game/ProtoPacket.Test.Game.csproj" --verify-no-changes --include-generated
+dotnet format "$CSHARP_DIR/dependencies/Linked/ProtoPacket.Test.Linked.csproj" --verify-no-changes
 dotnet format "$BENCH_DIR/ProtoPacket.Bench.csproj" --verify-no-changes --include-generated
 dotnet format "$FUZZ_DIR/ProtoPacket.Fuzz.csproj" --verify-no-changes
 
@@ -85,11 +100,16 @@ dotnet format "$FUZZ_DIR/ProtoPacket.Fuzz.csproj" --verify-no-changes
 dotnet build --nologo "$RUNTIME_DIR/ProtoPacket.csproj"
 dotnet build --nologo "$ASPNETCORE_DIR/ProtoPacket.AspNetCore.csproj"
 dotnet build --nologo "$TESTS_DIR/ProtoPacket.Test.csproj"
+dotnet build --nologo "$CSHARP_DIR/dependencies/Linked/ProtoPacket.Test.Linked.csproj"
+dotnet format "$CSHARP_DIR/dependencies/Changed/Tests/ProtoPacket.Test.Changed.csproj" --verify-no-changes
+dotnet build --nologo "$CSHARP_DIR/dependencies/Changed/Tests/ProtoPacket.Test.Changed.csproj"
 dotnet build --nologo "$BENCH_DIR/ProtoPacket.Bench.csproj"
 dotnet build --nologo "$FUZZ_DIR/ProtoPacket.Fuzz.csproj"
 
 # Test
 dotnet test --nologo --no-build "$TESTS_DIR/ProtoPacket.Test.csproj"
+dotnet test --nologo --no-build "$CSHARP_DIR/dependencies/Linked/ProtoPacket.Test.Linked.csproj"
+dotnet test --nologo --no-build "$CSHARP_DIR/dependencies/Changed/Tests/ProtoPacket.Test.Changed.csproj"
 
 # Benchmarks: a check of every case times nothing, but it checks what each measurement reads
 dotnet run --no-build --project "$BENCH_DIR/ProtoPacket.Bench.csproj" -- --check >/dev/null

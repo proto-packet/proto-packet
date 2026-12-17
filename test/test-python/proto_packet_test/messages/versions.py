@@ -331,8 +331,8 @@ class _VersionTwo__Codec(pps.MessageCodec[VersionTwo]):
         w.finish()
 
 
-_VersionOne = _VersionOne__Codec(VersionOne, VersionOneRef)
-_VersionTwo = _VersionTwo__Codec(VersionTwo, VersionTwoRef)
+_VersionOne = _VersionOne__Codec(VersionOne, VersionOneRef, levels=1)
+_VersionTwo = _VersionTwo__Codec(VersionTwo, VersionTwoRef, levels=1)
 
 _VersionTwo__notes = pps.ListCodec(pps.STRING)
 

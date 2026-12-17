@@ -587,6 +587,11 @@ func (n nativeFunctionNames) SetInto(v uint8) error {
 	return nil
 }
 
+// ProtoPacketLayoutFunctionNames is how [FunctionNames] is stored, for projects that depend on it.
+func ProtoPacketLayoutFunctionNames() protopacket.Layout {
+	return protopacket.Layout{Size: 5, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct with a field named like the keyword of an option.
 //
 //	struct KeywordNames {
@@ -898,6 +903,11 @@ func (n nativeKeywordNames) View() KeywordNamesView {
 func (n nativeKeywordNames) SetOption(v uint8) error {
 	n.v.Option = v
 	return nil
+}
+
+// ProtoPacketLayoutKeywordNames is how [KeywordNames] is stored, for projects that depend on it.
+func ProtoPacketLayoutKeywordNames() protopacket.Layout {
+	return protopacket.Layout{Size: 1, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct with a field named like the clear function another field doesn't have.
@@ -1278,4 +1288,9 @@ func (n nativeClearNames) SetName(v uint8) error {
 func (n nativeClearNames) SetClearName(v uint8) error {
 	n.v.ClearName = v
 	return nil
+}
+
+// ProtoPacketLayoutClearNames is how [ClearNames] is stored, for projects that depend on it.
+func ProtoPacketLayoutClearNames() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsencePresenceByte}
 }

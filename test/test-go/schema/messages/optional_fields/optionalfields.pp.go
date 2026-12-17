@@ -649,6 +649,11 @@ func (r GeneralFieldsRef) View() GeneralFieldsView {
 	return r
 }
 
+// ProtoPacketLayoutGeneralFields is how [GeneralFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutGeneralFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with optional integer fields.
 //
 //	message IntegerFields {
@@ -1862,6 +1867,11 @@ func (r IntegerFieldsRef) View() IntegerFieldsView {
 	return r
 }
 
+// ProtoPacketLayoutIntegerFields is how [IntegerFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutIntegerFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with optional float fields.
 //
 //	message FloatFields {
@@ -2309,6 +2319,11 @@ func (n nativeFloatFieldsView) Decode() FloatFields {
 // View gets a shared view of the message.
 func (r FloatFieldsRef) View() FloatFieldsView {
 	return r
+}
+
+// ProtoPacketLayoutFloatFields is how [FloatFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutFloatFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A message with optional time fields.
@@ -3037,6 +3052,11 @@ func (n nativeTimeFieldsView) Decode() TimeFields {
 // View gets a shared view of the message.
 func (r TimeFieldsRef) View() TimeFieldsView {
 	return r
+}
+
+// ProtoPacketLayoutTimeFields is how [TimeFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutTimeFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A message with optional list fields.
@@ -3845,6 +3865,11 @@ func ListFieldsBuilderOf(v *ListFields) ListFieldsBuilder {
 	return b
 }
 
+// ProtoPacketLayoutListFields is how [ListFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutListFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with optional named fields.
 //
 //	message NamedFields {
@@ -4211,4 +4236,9 @@ func (r refNamedFieldsView) UnknownFields() protopacket.UnknownFields {
 // Decode decodes the message.
 func (r refNamedFieldsView) Decode() NamedFields {
 	return r.r.Decode()
+}
+
+// ProtoPacketLayoutNamedFields is how [NamedFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutNamedFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

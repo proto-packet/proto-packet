@@ -19,11 +19,14 @@ npx tsc -p tests
 npx tsc
 node --test
 
-# Compile Schema: the test schema, & the renames & wide types of this language
+# Compile Schema: the test schema, the renames & wide types, & the dependency projects
 "$PACKET" compile --lang typescript "$ROOT_DIR/test/schema" "$TS_DIR/src"
 "$PACKET" compile --lang typescript "$TS_DIR/schema" "$TS_DIR/renames"
+"$PACKET" compile --lang typescript "$ROOT_DIR/test/test-dependencies/core/schema" "$TS_DIR/dependencies/core/src"
+"$PACKET" compile --lang typescript "$ROOT_DIR/test/test-dependencies/cards/schema" "$TS_DIR/dependencies/cards/src"
+"$PACKET" compile --lang typescript "$ROOT_DIR/test/test-dependencies/game/schema" "$TS_DIR/dependencies/game/src"
 
-# Name Errors: each schema file fails with the error code on its first line
+# Name Errors: each schema file or project fails with the error code on its first line
 for file in "$TS_DIR/errors/"*.pps; do
     code="$(head -n 1 "$file" | sed -n 's|^// error: ||p')"
     if output="$("$PACKET" gen --lang typescript "$file" 2>&1)" ||
@@ -33,14 +36,46 @@ for file in "$TS_DIR/errors/"*.pps; do
         exit 1
     fi
 done
+for dir in "$TS_DIR/errors/"*/; do
+    file="$(find "$dir" -maxdepth 1 -name '*.pps' | head -n 1)"
+    code="$(head -n 1 "$file" | sed -n 's|^// error: ||p')"
+    if output="$("$PACKET" check --lang typescript "$dir" 2>&1)" ||
+        [[ -z "$code" || "$output" != *"error[$code]"* ]]; then
+        echo "expected ${code:-an error code}: $dir" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+done
 
 # Test Project: Install, Format (the generated code is already formatted), Lint & Test
 cd "$TS_DIR"
 npm ci --no-audit --no-fund --loglevel=error
-npx prettier --check --log-level=warn src renames
+npx prettier --check --log-level=warn src renames dependencies/core/src dependencies/cards/src dependencies/game/src
 npx prettier --write --log-level=warn .
 npx tsc -p .
 node --test
+
+# Changed Dependency: a dependency compiled from another version of its schema fails at load
+CHANGED_DIR="$(mktemp -d)"
+trap 'rm -rf "$CHANGED_DIR"' EXIT
+cp -R "$ROOT_DIR/test/test-dependencies/core/schema" "$CHANGED_DIR/schema"
+sed 's/units: u32;/units: u64;/' "$CHANGED_DIR/schema/money.pps" > "$CHANGED_DIR/schema/money.pps.tmp"
+mv "$CHANGED_DIR/schema/money.pps.tmp" "$CHANGED_DIR/schema/money.pps"
+mkdir -p "$CHANGED_DIR/node_modules" "$CHANGED_DIR/packages/core"
+ln -s "$DEP_DIR" "$CHANGED_DIR/node_modules/proto-packet"
+cp "$TS_DIR/dependencies/core/package.json" "$CHANGED_DIR/packages/core/package.json"
+"$PACKET" compile --lang typescript "$CHANGED_DIR/schema" "$CHANGED_DIR/packages/core/src"
+cp -R "$TS_DIR/dependencies/cards" "$CHANGED_DIR/packages/cards"
+cp -R "$TS_DIR/dependencies/game" "$CHANGED_DIR/packages/game"
+ln -s "$CHANGED_DIR/packages/core" "$CHANGED_DIR/node_modules/proto-packet-test-core"
+ln -s "$CHANGED_DIR/packages/cards" "$CHANGED_DIR/node_modules/proto-packet-test-cards"
+ln -s "$CHANGED_DIR/packages/game" "$CHANGED_DIR/node_modules/proto-packet-test-game"
+if output="$(cd "$CHANGED_DIR" && node --input-type=module -e "await import('proto-packet-test-game/table')" 2>&1)" ||
+    [[ "$output" != *'is from another version of its schema'* ]]; then
+    echo "expected a changed dependency error" >&2
+    echo "$output" >&2
+    exit 1
+fi
 
 # Fuzz Targets: Install, Format, Lint & Run each target over its seeds, which needs no fuzzer
 cd "$FUZZ_DIR"

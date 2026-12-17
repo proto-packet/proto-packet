@@ -1,6 +1,6 @@
 use crate::mod_folder;
 use crate::typescript::{Dialect, ScriptGenerator};
-use proto_packet_tree::{ModNameRef, ModPathRef};
+use proto_packet_tree::{LinkedProject, ModNameRef, ModPathRef};
 use std::path::PathBuf;
 
 impl ScriptGenerator {
@@ -34,6 +34,46 @@ impl ScriptGenerator {
         let mut path: PathBuf = mod_folder(mod_path, |mod_name: ModNameRef<'_>| mod_name.value());
         path.set_extension(extension);
         path
+    }
+
+    /// Gets the import path of the schema file `to`, imported from `from` in the `project`.
+    ///
+    /// # Note
+    /// - A dependency module is imported by its package & mod path without a file extension.
+    /// - A module of this project is imported by its relative path with its file extension.
+    pub(crate) fn module_import_path(
+        &self,
+        project: &LinkedProject,
+        from: ModPathRef<'_>,
+        to: ModPathRef<'_>,
+    ) -> String {
+        self.dependency_import_path(project, to)
+            .unwrap_or_else(|| self.import_path(from, to))
+    }
+
+    /// Gets the package import path of the dependency schema file `to`, or `None` if it is local.
+    ///
+    /// # Note
+    /// - The path is `<package>/<mod/path>` without a file extension. (ex: `@example/cards/deck`)
+    pub(crate) fn dependency_import_path(
+        &self,
+        project: &LinkedProject,
+        to: ModPathRef<'_>,
+    ) -> Option<String> {
+        project.dependency_file_with_mod_path(to.value())?;
+        let mut mod_names = to.mod_names();
+        let mount: ModNameRef<'_> = mod_names
+            .next()
+            .expect("the schema file of a dependency is in the mod it is mounted on");
+        let package: &str = project
+            .mount_package(mount, self.language().config_mod())
+            .expect("checked in check_names");
+        let mut path: String = package.to_string();
+        for mod_name in mod_names {
+            path.push('/');
+            path.push_str(mod_name.value());
+        }
+        Some(path)
     }
 
     /// Gets the relative path of the code file of the schema file `to`, imported from `from`.

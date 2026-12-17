@@ -1,24 +1,60 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
 plugins {
     kotlin("jvm") version "2.5.0"
     id("org.jetbrains.dokka") version "2.2.0"
 }
 
-repositories {
-    mavenCentral()
+allprojects {
+    apply(plugin = "java-library")
+    apply(plugin = "org.jetbrains.kotlin.jvm")
+    apply(plugin = "org.jetbrains.dokka")
+
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        "api"("io.github.protopacket:proto-packet:0.3.0")
+        "testImplementation"(platform("org.junit:junit-bom:6.1.3"))
+        "testImplementation"("org.junit.jupiter:junit-jupiter")
+        "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
+    }
+
+    // The code is compiled by the Java that runs Gradle, for Java 21, with every warning as an error.
+    // - The names of the parameters are kept, for the tests of the builders.
+    extensions.configure<JavaPluginExtension> {
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    extensions.configure<KotlinJvmProjectExtension> {
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_21
+            allWarningsAsErrors = true
+            javaParameters = true
+        }
+    }
+
+    // The docs of the generated code are checked, with every warning as an error.
+    // - Undocumented members aren't reported, since an override can't inherit the runtime's docs.
+    extensions.configure<org.jetbrains.dokka.gradle.DokkaExtension> {
+        dokkaPublications.named("html") {
+            failOnWarning = true
+        }
+    }
+
+    tasks.withType<Test>().configureEach {
+        useJUnitPlatform()
+    }
 }
 
 // The formatter of the code, which `build.sh` runs.
 val ktfmt: Configuration = configurations.create("ktfmt")
 
 dependencies {
-    implementation("io.github.protopacket:proto-packet:0.3.0")
     testImplementation("io.github.protopacket:proto-packet-ktor:0.3.0")
     testImplementation("io.ktor:ktor-server-cio:3.6.2")
-    testImplementation(platform("org.junit:junit-bom:6.1.3"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     ktfmt("com.facebook:ktfmt:0.64")
 }
 
@@ -27,31 +63,8 @@ sourceSets.main {
     kotlin.srcDir("src/renames/kotlin")
 }
 
-// The code is compiled by the Java that runs Gradle, for Java 21, with every warning as an error.
-// - The names of the parameters are kept, for the tests of the builders.
-java {
-    targetCompatibility = JavaVersion.VERSION_21
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget = JvmTarget.JVM_21
-        allWarningsAsErrors = true
-        javaParameters = true
-    }
-}
-
-// The docs of the generated code are checked, with every warning as an error.
-// - Undocumented members aren't reported, since an override can't inherit the runtime's docs.
-dokka {
-    dokkaPublications.html {
-        failOnWarning = true
-    }
-}
-
 // The tests read the vectors of every language.
 tasks.test {
-    useJUnitPlatform()
     systemProperty("vectors", file("../vectors/encodings.jsonl").absolutePath)
     systemProperty("invalidVectors", file("../vectors/invalid.jsonl").absolutePath)
     systemProperty("serviceVectors", file("../vectors/services.jsonl").absolutePath)
@@ -64,7 +77,8 @@ tasks.register<JavaExec>("format") {
     if (JavaVersion.current() >= JavaVersion.VERSION_24) {
         jvmArgs("--sun-misc-unsafe-memory-access=allow")
     }
-    val files: FileTree = fileTree("src") { include("**/*.kt") }
+    val files: FileTree =
+        fileTree(".") { include("src/**/*.kt", "dependencies/*/src/**/*.kt") }
     inputs.files(files)
     argumentProviders.add(
         CommandLineArgumentProvider {

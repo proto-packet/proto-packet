@@ -469,6 +469,11 @@ func (n nativeVector) SetZ(v float32) error {
 	return nil
 }
 
+// ProtoPacketLayoutVector is how [Vector] is stored, for projects that depend on it.
+func ProtoPacketLayoutVector() protopacket.Layout {
+	return protopacket.Layout{Size: 12, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct of plain structs & an array of them.
 //
 //	struct Triangle {
@@ -947,6 +952,11 @@ func (n nativeTriangle) SetNormal(v Vector) error {
 	return nil
 }
 
+// ProtoPacketLayoutTriangle is how [Triangle] is stored, for projects that depend on it.
+func ProtoPacketLayoutTriangle() protopacket.Layout {
+	return protopacket.Layout{Size: 48, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct with a number that is checked & one that isn't.
 //
 //	struct Weighted {
@@ -1330,6 +1340,11 @@ func (n nativeWeighted) SetId(v uint32) error {
 func (n nativeWeighted) SetWeight(v float32) error {
 	n.v.Weight = v
 	return nil
+}
+
+// ProtoPacketLayoutWeighted is how [Weighted] is stored, for projects that depend on it.
+func ProtoPacketLayoutWeighted() protopacket.Layout {
+	return protopacket.Layout{Size: 8, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct with fields that are checked in different ways.
@@ -1789,6 +1804,11 @@ func (n nativeGlyph) SetId(v protopacket.UUID) error {
 	return nil
 }
 
+// ProtoPacketLayoutGlyph is how [Glyph] is stored, for projects that depend on it.
+func ProtoPacketLayoutGlyph() protopacket.Layout {
+	return protopacket.Layout{Size: 28, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct of only `char` fields, which is its bytes in memory.
 //
 //	struct Letters {
@@ -2177,6 +2197,11 @@ func (n nativeLetters) SetFirst(v rune) error {
 func (n nativeLetters) SetSecond(v rune) error {
 	n.v.Second = v
 	return nil
+}
+
+// ProtoPacketLayoutLetters is how [Letters] is stored, for projects that depend on it.
+func ProtoPacketLayoutLetters() protopacket.Layout {
+	return protopacket.Layout{Size: 8, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct of only `f64` fields, which is its bytes in memory.
@@ -2569,6 +2594,11 @@ func (n nativeWide) SetY(v float64) error {
 	return nil
 }
 
+// ProtoPacketLayoutWide is how [Wide] is stored, for projects that depend on it.
+func ProtoPacketLayoutWide() protopacket.Layout {
+	return protopacket.Layout{Size: 16, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct that isn't its bytes in memory, since a `u32` doesn't start at an odd byte.
 //
 //	struct Padded {
@@ -2947,6 +2977,11 @@ func (n nativePadded) SetSmall(v uint8) error {
 func (n nativePadded) SetLarge(v uint32) error {
 	n.v.Large = v
 	return nil
+}
+
+// ProtoPacketLayoutPadded is how [Padded] is stored, for projects that depend on it.
+func ProtoPacketLayoutPadded() protopacket.Layout {
+	return protopacket.Layout{Size: 5, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct with lists of structs that are decoded together.
@@ -4280,4 +4315,9 @@ func PlainListsBuilderOf(v *PlainLists) PlainListsBuilder {
 	b.Seven = protopacket.Slice[float64](v.Seven)
 	b.Eight = protopacket.Slice[rune](v.Eight)
 	return b
+}
+
+// ProtoPacketLayoutPlainLists is how [PlainLists] is stored, for projects that depend on it.
+func ProtoPacketLayoutPlainLists() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

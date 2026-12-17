@@ -318,3 +318,8 @@ func (n nativeA) SetOne(v uint8) error {
 	n.v.One = v
 	return nil
 }
+
+// ProtoPacketLayoutA is how [A] is stored, for projects that depend on it.
+func ProtoPacketLayoutA() protopacket.Layout {
+	return protopacket.Layout{Size: 1, Absence: protopacket.AbsencePresenceByte}
+}

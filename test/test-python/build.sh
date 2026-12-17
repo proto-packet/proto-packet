@@ -36,6 +36,13 @@ export PYTHONDONTWRITEBYTECODE=1
 "$PACKET" compile --lang python "$TEST_DIR/schema" "$PYTHON_DIR/proto_packet_test"
 "$PACKET" compile --lang python "$PYTHON_DIR/schema" "$PYTHON_DIR/proto_packet_names"
 
+# Compile Dependencies: each project in its own package folder under `dependencies/`
+LINKED_DIR="$TEST_DIR/test-dependencies"
+for project in core cards game; do
+    "$PACKET" compile --lang python "$LINKED_DIR/$project/schema" \
+        "$PYTHON_DIR/dependencies/$project/proto_packet_test_$project"
+done
+
 # Name Errors: each schema file fails with the error code on its first line
 for file in "$PYTHON_DIR/errors/"*.pps; do
     code="$(head -n 1 "$file" | sed -n 's|^// error: ||p')"
@@ -47,17 +54,51 @@ for file in "$PYTHON_DIR/errors/"*.pps; do
     fi
 done
 
+# Project Errors: the first schema file of each project has the error code on its first line
+for project in "$PYTHON_DIR/errors/"*/; do
+    file="$(find "$project" -name '*.pps' | LC_ALL=C sort | head -n 1)"
+    code="$(head -n 1 "$file" | sed -n 's|^// error: ||p')"
+    if output="$("$PACKET" check --lang python "$project" 2>&1)" ||
+        [[ -z "$code" || "$output" != *"error[$code]"* ]]; then
+        echo "expected ${code:-an error code}: $project" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+done
+
 # Generated Code: formatted as ruff formats it, & no lint or type errors
-ruff format --no-cache --check "$PYTHON_DIR/proto_packet_test" "$PYTHON_DIR/proto_packet_names"
-ruff check --no-cache "$PYTHON_DIR/proto_packet_test" "$PYTHON_DIR/proto_packet_names"
+GEN_DIRS=(
+    "$PYTHON_DIR/proto_packet_test"
+    "$PYTHON_DIR/proto_packet_names"
+    "$PYTHON_DIR/dependencies/core/proto_packet_test_core"
+    "$PYTHON_DIR/dependencies/cards/proto_packet_test_cards"
+    "$PYTHON_DIR/dependencies/game/proto_packet_test_game"
+)
+ruff format --no-cache --check "${GEN_DIRS[@]}"
+ruff check --no-cache "${GEN_DIRS[@]}"
 
 # Runtime & Tests: Format, Lint & Type Check
 ruff format --no-cache "$DEP_DIR" "$PYTHON_DIR/tests"
 ruff check --no-cache "$DEP_DIR" "$PYTHON_DIR/tests"
 mypy --cache-dir=/dev/null --config-file "$DEP_DIR/pyproject.toml" "$DEP_DIR/src"
 mypy --cache-dir=/dev/null --config-file "$PYTHON_DIR/pyproject.toml" \
-    "$PYTHON_DIR/proto_packet_test" "$PYTHON_DIR/proto_packet_names" "$PYTHON_DIR/tests"
+    "${GEN_DIRS[@]}" "$PYTHON_DIR/tests"
 
 # Test: the vectors, the one encoding of each & the tests of the API, with the runtime from source
-PYTHONPATH="$DEP_DIR/src:$PYTHON_DIR" "$PYTHON" -m unittest discover --quiet \
+DEPS_PATH="$PYTHON_DIR/dependencies/core:$PYTHON_DIR/dependencies/cards:$PYTHON_DIR/dependencies/game"
+PYTHONPATH="$DEP_DIR/src:$PYTHON_DIR:$DEPS_PATH" "$PYTHON" -m unittest discover --quiet \
     --start-directory "$PYTHON_DIR/tests" --top-level-directory "$PYTHON_DIR"
+
+# Changed Dependency: importing fails when a dependency is from another version of its schema
+work="$(mktemp -d)"
+cp -R "$LINKED_DIR/core/schema" "$work/schema"
+sed -i.bak "s|    units: u32;|    units: u64;|" "$work/schema/money.pps"
+"$PACKET" compile --lang python "$work/schema" "$work/proto_packet_test_core"
+if output="$(PYTHONPATH="$DEP_DIR/src:$work:$PYTHON_DIR/dependencies/cards:$PYTHON_DIR/dependencies/game" \
+    "$PYTHON" -c 'import proto_packet_test_game.table' 2>&1)" ||
+    [[ "$output" != *'money.Amount` is from another version of its schema'* ]]; then
+    echo "expected changed dependency import to fail: $work" >&2
+    echo "$output" >&2
+    exit 1
+fi
+rm -r "$work"

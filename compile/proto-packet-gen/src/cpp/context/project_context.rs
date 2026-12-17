@@ -1,6 +1,6 @@
 use crate::cpp::{Deprecated, VariantIncludes};
 use crate::{ProjectLayout, ProjectLevels};
-use proto_packet_tree::{QualifiedName, QualifiedNameRef, TypeTag};
+use proto_packet_tree::{ModPathRef, QualifiedName, QualifiedNameRef, TypeTag};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// What the generator knows about a project.
@@ -14,6 +14,7 @@ pub(crate) struct ProjectContext {
     variant_includes: BTreeMap<QualifiedName, VariantIncludes>,
     first_cases: BTreeMap<QualifiedName, String>,
     self_built: BTreeSet<QualifiedName>,
+    dependency_packages: BTreeMap<String, String>,
     deprecated: Deprecated,
 }
 
@@ -38,6 +39,7 @@ impl ProjectContext {
             variant_includes,
             first_cases,
             self_built,
+            dependency_packages: BTreeMap::default(),
             deprecated: Deprecated::default(),
         }
     }
@@ -45,6 +47,15 @@ impl ProjectContext {
 
 impl ProjectContext {
     //! Builder
+
+    /// Sets the `dependency_packages`, mapping each direct mount name to its C++ root namespace.
+    pub(crate) fn with_dependency_packages(
+        mut self,
+        dependency_packages: BTreeMap<String, String>,
+    ) -> Self {
+        self.dependency_packages = dependency_packages;
+        self
+    }
 
     /// Sets the `deprecated` types. Returns the context itself.
     pub(crate) fn with_deprecated(mut self, deprecated: Deprecated) -> Self {
@@ -115,5 +126,17 @@ impl ProjectContext {
     /// Checks if the code of the type with the `name` uses a deprecated element.
     pub(crate) fn uses_deprecated(&self, name: QualifiedNameRef<'_>) -> bool {
         self.deprecated.users.contains(name.value())
+    }
+
+    /// Gets the C++ root namespace of the direct dependency that owns `mod_path`, if any.
+    pub(crate) fn dependency_package(&self, mod_path: ModPathRef<'_>) -> Option<&str> {
+        let first: &str = mod_path.mod_names().next()?.value();
+        self.dependency_packages.get(first).map(String::as_str)
+    }
+
+    /// Checks if the type with the `name` is declared by a direct dependency.
+    pub(crate) fn is_dependency(&self, name: QualifiedNameRef<'_>) -> bool {
+        name.mod_path()
+            .is_some_and(|mod_path: ModPathRef<'_>| self.dependency_package(mod_path).is_some())
     }
 }

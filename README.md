@@ -15,8 +15,9 @@ packet compile --lang java --package com.example.model schema model/src/main/jav
 ```
 
 - `--lang` is the language, which is `rust` without it.
-- `--package` is the root package in Java & Kotlin, the root namespace in C# & C++, the prefix of
-  the names in C, & the import path of the target folder in Go, which needs it.
+- `--package` is the root package in Java, Kotlin & Python, the root namespace in C# & C++, the
+  prefix of the names in C, the npm package in JavaScript & TypeScript, & the import path of the
+  target folder in Go, which needs it.
 - Only the Rust runtime is published yet, as the `proto-packet` crate, whose version must be the
   compiler's.
 
@@ -43,7 +44,6 @@ A schema file then imports its types from that mod. (ex: `import cards.deck.Card
 - Each project is compiled on its own, so its code links to the code of its dependencies.
 - You add that code to your build yourself, since the compiler writes no build files.
 - A project only imports from the dependencies it lists, not from theirs.
-- Only Rust and Java code can use dependencies yet.
 
 In Rust, the crate of a dependency has the name of its mod. (ex: `::cards::deck::Card`) You add the
 crate to your `Cargo.toml`, and can rename it there. The code doesn't compile with a crate whose
@@ -54,13 +54,14 @@ types are stored in another way.
 cards = { package = "other-project", version = "1.2.0" }
 ```
 
-In Java, the types of a dependency are in the package that its own `packet.yml` sets. (ex:
-`com.example.cards.deck.Card`) A struct doesn't load with a jar whose types are stored in another
-way, which is a `LinkageError`.
+In every other language, the types of a dependency are under the package that its own `packet.yml`
+sets. Code compiled against another version of a dependency fails to compile (C, C++, Rust) or fails
+to load (C#, Go, Java, JavaScript, Kotlin, Python, TypeScript).
 
 ```yaml
 packages:
   java: com.example.cards
+  typescript: "@example/cards"
 ```
 
 ## Folders

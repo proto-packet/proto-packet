@@ -548,6 +548,9 @@ extern const pp_type Option_u64_type;
 /** The type of `option<u8>`. */
 extern const pp_type Option_u8_type;
 
+#define high_tags_SingleHigh_kind PP_KIND_MESSAGE
+#define high_tags_SingleHigh_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type high_tags_SingleHigh_type;
 
 static inline pp_error high_tags_SingleHigh_encoded_len(
@@ -718,6 +721,9 @@ static inline pp_error high_tags_SingleHighBuf_set_first(
 static inline pp_error high_tags_SingleHighBuf_clear_first(high_tags_SingleHighBuf *buf) {
     return pp_buf_set_message_field(&high_tags_SingleHigh_type, buf, 65, NULL);
 }
+
+#define high_tags_OnlyHighTags_kind PP_KIND_MESSAGE
+#define high_tags_OnlyHighTags_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type high_tags_OnlyHighTags_type;
 
@@ -937,6 +943,9 @@ static inline pp_error high_tags_OnlyHighTagsBuf_set_last(
 static inline pp_error high_tags_OnlyHighTagsBuf_clear_last(high_tags_OnlyHighTagsBuf *buf) {
     return pp_buf_set_message_field(&high_tags_OnlyHighTags_type, buf, 65535, NULL);
 }
+
+#define high_tags_MixedHighTags_kind PP_KIND_MESSAGE
+#define high_tags_MixedHighTags_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type high_tags_MixedHighTags_type;
 
@@ -1207,6 +1216,9 @@ static inline pp_error high_tags_MixedHighTagsBuf_clear_last_high(high_tags_Mixe
     return pp_buf_set_message_field(&high_tags_MixedHighTags_type, buf, 65535, NULL);
 }
 
+#define my_mod_Item_kind PP_KIND_STRUCT
+#define my_mod_Item_fixed_size 1
+
 extern const pp_type my_mod_Item_type;
 
 static inline pp_error my_mod_Item_encoded_len(const my_mod_Item *value, size_t *len) {
@@ -1412,6 +1424,9 @@ static inline pp_error my_mod_ItemViewMut_set_value(my_mod_ItemViewMut view, uin
         &value
     );
 }
+
+#define my_mod_ModItem_kind PP_KIND_STRUCT
+#define my_mod_ModItem_fixed_size 1
 
 extern const pp_type my_mod_ModItem_type;
 
@@ -1633,6 +1648,9 @@ static inline pp_error my_mod_ModItemViewMut_set_value(my_mod_ModItemViewMut vie
         &value
     );
 }
+
+#define names_Vec2_kind PP_KIND_STRUCT
+#define names_Vec2_fixed_size 9
 
 extern const pp_type names_Vec2_type;
 
@@ -1884,6 +1902,9 @@ static inline pp_error names_Vec2ViewMut_set_errno_(names_Vec2ViewMut view, uint
     );
 }
 
+#define names_Labels_kind PP_KIND_MESSAGE
+#define names_Labels_fixed_size PP_VARIABLE_SIZE
+
 extern const pp_type names_Labels_type;
 
 static inline pp_error names_Labels_encoded_len(const names_Labels *value, size_t *len) {
@@ -2061,6 +2082,9 @@ static inline pp_error names_LabelsBuf_clear_point(names_LabelsBuf *buf) {
     return pp_buf_set_message_field(&names_Labels_type, buf, 3, NULL);
 }
 
+#define names_Tone_kind PP_KIND_ENUM
+#define names_Tone_fixed_size 2
+
 extern const pp_type names_Tone_type;
 
 static inline pp_error names_Tone_encoded_len(const names_Tone *value, size_t *len) {
@@ -2122,6 +2146,9 @@ static inline pp_error names_Tone_read_json(
 ) {
     return pp_read_json(&names_Tone_type, json, len, arena, value);
 }
+
+#define names_Choice_kind PP_KIND_VARIANT
+#define names_Choice_fixed_size PP_VARIABLE_SIZE
 
 extern const pp_type names_Choice_type;
 
@@ -2310,6 +2337,9 @@ static inline pp_error names_ChoiceBuf_set_int_(names_ChoiceBuf *buf, uint32_t v
 static inline pp_error names_ChoiceBuf_set_static_(names_ChoiceBuf *buf) {
     return pp_buf_set_variant_case(&names_Choice_type, buf, names_Choice_Static, NULL);
 }
+
+#define names_Camel_kind PP_KIND_STRUCT
+#define names_Camel_fixed_size 1
 
 extern const pp_type names_Camel_type;
 

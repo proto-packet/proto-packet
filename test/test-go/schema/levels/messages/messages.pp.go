@@ -820,3 +820,8 @@ func VineBuilderOf(v *Vine) VineBuilder {
 	b.UnknownFields = v.UnknownFields
 	return b
 }
+
+// ProtoPacketLayoutVine is how [Vine] is stored, for projects that depend on it.
+func ProtoPacketLayoutVine() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}

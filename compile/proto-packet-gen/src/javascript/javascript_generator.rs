@@ -10,17 +10,45 @@ use std::path::PathBuf;
 /// - Each `.js` file has a `.d.ts` file of its types beside it.
 /// - The TypeScript generator writes the same code, so it does the work.
 #[must_use]
-#[derive(Copy, Clone, Debug, Default)]
-pub struct JavaScriptGenerator;
+#[derive(Clone, Debug)]
+pub struct JavaScriptGenerator {
+    script: ScriptGenerator,
+}
+
+impl Default for JavaScriptGenerator {
+    fn default() -> Self {
+        Self {
+            script: ScriptGenerator::new(Dialect::JavaScript),
+        }
+    }
+}
 
 impl JavaScriptGenerator {
     //! Constants
 
     /// The language of the generator.
     pub(crate) const LANGUAGE: Language = Language::JavaScript;
+}
 
-    /// The generator of the script code.
-    const SCRIPT: ScriptGenerator = ScriptGenerator::new(Dialect::JavaScript);
+impl JavaScriptGenerator {
+    //! Package
+
+    /// Gets the npm package name of the target folder. (ex: `@example/model`)
+    pub fn package(&self) -> Option<&str> {
+        self.script.package()
+    }
+
+    /// Sets the `package`. Returns the generator itself. (see [Self::package])
+    pub fn with_package(mut self, package: Option<String>) -> Self {
+        self.script = self.script.with_package(package);
+        self
+    }
+
+    /// Checks if the `package` is a valid npm package name or subpath.
+    #[must_use]
+    pub fn is_package(package: &str) -> bool {
+        ScriptGenerator::is_package(package)
+    }
 }
 
 impl Generator for JavaScriptGenerator {
@@ -29,7 +57,7 @@ impl Generator for JavaScriptGenerator {
     }
 
     fn check(&self, project: &LinkedProject) -> Result<(), GenError> {
-        Self::SCRIPT.check(project)
+        self.script.check(project)
     }
 
     fn generate(
@@ -37,10 +65,10 @@ impl Generator for JavaScriptGenerator {
         project: &LinkedProject,
         queue: &GeneratedFileQueue,
     ) -> Result<(), GenError> {
-        Self::SCRIPT.generate(project, queue)
+        self.script.generate(project, queue)
     }
 
     fn type_paths(&self, mod_path: ModPathRef<'_>, schema_file: &SchemaFile) -> Vec<PathBuf> {
-        Self::SCRIPT.type_paths(mod_path, schema_file)
+        self.script.type_paths(mod_path, schema_file)
     }
 }

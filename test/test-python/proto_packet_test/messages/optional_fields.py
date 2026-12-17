@@ -1096,12 +1096,12 @@ class _NamedFields__Codec(pps.MessageCodec[NamedFields]):
         w.finish()
 
 
-_GeneralFields = _GeneralFields__Codec(GeneralFields, GeneralFieldsRef)
-_IntegerFields = _IntegerFields__Codec(IntegerFields, IntegerFieldsRef)
-_FloatFields = _FloatFields__Codec(FloatFields, FloatFieldsRef)
-_TimeFields = _TimeFields__Codec(TimeFields, TimeFieldsRef)
-_ListFields = _ListFields__Codec(ListFields, ListFieldsRef)
-_NamedFields = _NamedFields__Codec(NamedFields, NamedFieldsRef)
+_GeneralFields = _GeneralFields__Codec(GeneralFields, GeneralFieldsRef, levels=1)
+_IntegerFields = _IntegerFields__Codec(IntegerFields, IntegerFieldsRef, levels=1)
+_FloatFields = _FloatFields__Codec(FloatFields, FloatFieldsRef, levels=1)
+_TimeFields = _TimeFields__Codec(TimeFields, TimeFieldsRef, levels=1)
+_ListFields = _ListFields__Codec(ListFields, ListFieldsRef, levels=1)
+_NamedFields = _NamedFields__Codec(NamedFields, NamedFieldsRef, levels=2)
 
 _GeneralFields__one = pps.OptionCodec(pps.BOOL)
 _GeneralFields__two = pps.OptionCodec(pps.UUID)

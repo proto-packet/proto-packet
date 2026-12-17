@@ -556,14 +556,15 @@ class _EnumMessage__Codec(pps.MessageCodec[EnumMessage]):
         w.finish()
 
 
-_EnumFields = _EnumFields__Codec(EnumFields, EnumFieldsRef, 7)
+_EnumFields = _EnumFields__Codec(EnumFields, EnumFieldsRef, 7, levels=1)
 _EnumCollections = _EnumCollections__Codec(
     EnumCollections,
     EnumCollectionsRef,
     None,
     11,
+    levels=1,
 )
-_EnumMessage = _EnumMessage__Codec(EnumMessage, EnumMessageRef)
+_EnumMessage = _EnumMessage__Codec(EnumMessage, EnumMessageRef, levels=1)
 
 _colors__Color = pps.LazyEnum(lambda: _colors.Color)
 _colors__Level = pps.LazyEnum(lambda: _colors.Level)

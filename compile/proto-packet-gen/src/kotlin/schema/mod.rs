@@ -5,6 +5,7 @@ mod gen_docs;
 mod gen_enum;
 mod gen_fields;
 mod gen_files;
+mod gen_layout_checks;
 mod gen_message;
 mod gen_object;
 mod gen_service;

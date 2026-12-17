@@ -1251,6 +1251,11 @@ func BigIntFieldsBuilderOf(v *BigIntFields) BigIntFieldsBuilder {
 	return b
 }
 
+// ProtoPacketLayoutBigIntFields is how [BigIntFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutBigIntFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with `bigint` fields.
 //
 //	message BigIntMessage {
@@ -2112,6 +2117,11 @@ func BigIntMessageBuilderOf(v *BigIntMessage) BigIntMessageBuilder {
 	return b
 }
 
+// ProtoPacketLayoutBigIntMessage is how [BigIntMessage] is stored, for projects that depend on it.
+func ProtoPacketLayoutBigIntMessage() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A variant with `bigint` cases.
 //
 //	variant BigIntCase {
@@ -2652,4 +2662,9 @@ func BigIntCaseBuilderOf(v BigIntCase) BigIntCaseBuilder {
 		return &BigIntCaseListBuilder{Value: protopacket.Slice[protopacket.BigInt](c.Value)}
 	}
 	return v
+}
+
+// ProtoPacketLayoutBigIntCase is how [BigIntCase] is stored, for projects that depend on it.
+func ProtoPacketLayoutBigIntCase() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }

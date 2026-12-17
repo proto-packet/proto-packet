@@ -1,9 +1,23 @@
 use crate::python::{PyExpr, PythonGenerator};
-use crate::{ProjectLayout, ProjectLevels, TypeLevels, import_aliases};
+use crate::{Language, ProjectLayout, ProjectLevels, TypeLevels, import_aliases};
 use proto_packet_tree::{
-    LinkedProject, ModPath, ModPathRef, QualifiedName, SchemaFile, TypeDec, TypeTag, WithTypeName,
+    LinkedProject, ModNameRef, ModPath, ModPathRef, QualifiedName, SchemaFile, TypeDec, TypeTag,
+    WithTypeName,
 };
 use std::collections::BTreeMap;
+
+/// A Python module imported by a generated module.
+#[derive(Clone, Debug)]
+pub(crate) struct PyImport {
+    /// The root package of a dependency module, or `None` for a module of this project.
+    pub(crate) package: Option<String>,
+
+    /// The file/folder names of the module (without the dependency mount mod).
+    pub(crate) names: Vec<String>,
+
+    /// The local alias in this module. (ex: `_money`)
+    pub(crate) alias: String,
+}
 
 /// The context of the module of a schema file.
 #[derive(Debug)]
@@ -14,7 +28,7 @@ pub(crate) struct ModuleContext<'a> {
     levels: &'a ProjectLevels,
     mod_path: &'a ModPath,
     aliases: BTreeMap<String, String>,
-    imports: Vec<(Vec<String>, String)>,
+    imports: Vec<PyImport>,
 }
 
 impl<'a> ModuleContext<'a> {
@@ -39,7 +53,7 @@ impl<'a> ModuleContext<'a> {
             .map(|mod_path: &ModPathRef<'_>| generator.mod_file_names(*mod_path))
             .collect();
         let mut aliases: BTreeMap<String, String> = BTreeMap::default();
-        let mut imports: Vec<(Vec<String>, String)> = Vec::with_capacity(imported.len());
+        let mut imports: Vec<PyImport> = Vec::with_capacity(imported.len());
         let named = imported
             .iter()
             .zip(&file_names)
@@ -47,7 +61,29 @@ impl<'a> ModuleContext<'a> {
         for ((mod_path, names), alias) in named {
             let alias: String = format!("_{alias}");
             aliases.insert(mod_path.value().to_string(), alias.clone());
-            imports.push((names.clone(), alias));
+            let (package, import_names): (Option<String>, Vec<String>) = if project
+                .dependency_file_with_mod_path(mod_path.value())
+                .is_some()
+            {
+                let mut mod_names = mod_path.mod_names();
+                let mount: ModNameRef<'_> = mod_names
+                    .next()
+                    .expect("the schema file of a dependency is in the mod it is mounted on");
+                let root: &str = project
+                    .mount_package(mount, Language::Python.config_mod())
+                    .expect("checked in check_names");
+                let stripped: Vec<String> = mod_names
+                    .map(|name: ModNameRef<'_>| generator.mod_file_name(name))
+                    .collect();
+                (Some(root.to_string()), stripped)
+            } else {
+                (None, names.clone())
+            };
+            imports.push(PyImport {
+                package,
+                names: import_names,
+                alias,
+            });
         }
         Self {
             generator,
@@ -81,9 +117,20 @@ impl<'a> ModuleContext<'a> {
             .expect("the module must be in the project")
     }
 
-    /// Gets the names of the files or the folders of each imported module, with its alias.
-    pub(crate) fn imports(&self) -> &[(Vec<String>, String)] {
+    /// Gets the imported modules of this module.
+    pub(crate) fn imports(&self) -> &[PyImport] {
         self.imports.as_slice()
+    }
+
+    /// Checks if the type with the `name` is declared by a dependency.
+    #[must_use]
+    pub(crate) fn is_dependency(&self, name: &QualifiedName) -> bool {
+        self.project.type_mount(name.to_ref()).is_some()
+    }
+
+    /// Gets the levels of the named type with the `name`.
+    pub(crate) fn named_levels(&self, name: &QualifiedName) -> TypeLevels {
+        self.levels.named_levels(name.to_ref())
     }
 
     /// Checks if the `type_tag` is an enum.

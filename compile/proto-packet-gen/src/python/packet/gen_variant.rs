@@ -60,7 +60,7 @@ impl PythonGenerator {
             PyExpr::atom(unrecognized),
             PyExpr::atom(format!("{class}Ref")),
         ];
-        args.extend(self.counted_arg(levels));
+        args.extend(self.codec_level_args(levels));
         sections
             .codecs
             .push((format!("_{class}"), PyExpr::call("pps.VariantCodec", args)));

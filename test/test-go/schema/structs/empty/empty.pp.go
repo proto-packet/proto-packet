@@ -252,3 +252,8 @@ type nativeEmpty struct {
 func (n nativeEmpty) View() EmptyView {
 	return EmptyViewOf(n.v)
 }
+
+// ProtoPacketLayoutEmpty is how [Empty] is stored, for projects that depend on it.
+func ProtoPacketLayoutEmpty() protopacket.Layout {
+	return protopacket.Layout{Size: 0, Absence: protopacket.AbsencePresenceByte}
+}

@@ -393,6 +393,11 @@ func (r EdgeTagsRef) View() EdgeTagsView {
 	return r
 }
 
+// ProtoPacketLayoutEdgeTags is how [EdgeTags] is stored, for projects that depend on it.
+func ProtoPacketLayoutEdgeTags() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
 // & the names of removed fields reserved.
 //
@@ -851,4 +856,9 @@ func (n nativeUnorderedTagsView) Decode() UnorderedTags {
 // View gets a shared view of the message.
 func (r UnorderedTagsRef) View() UnorderedTagsView {
 	return r
+}
+
+// ProtoPacketLayoutUnorderedTags is how [UnorderedTags] is stored, for projects that depend on it.
+func ProtoPacketLayoutUnorderedTags() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

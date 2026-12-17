@@ -37,7 +37,7 @@ The `--package` is a namespace of identifiers C++ doesn't reserve. (ex: `app::mo
 | `[]T`, `[N]T` | `std::vector<T>`, `std::array<T, N>`                                      |
 | `set`, `map`  | `proto_packet::Set<T>`, `proto_packet::Map<K, V>`, in the format's order. |
 
-A type `T` in `x/y.pps` is in the header `x/y/t.hpp`, which is the header to include.
+A type `T` in `x/y.pps` is in the header `x/y/t.hpp`, or `app/model/x/y/t.hpp` under `--package app::model`, which is the header to include.
 
 The `std::variant` of a variant has its default case first, then its other cases in the order of
 the schema, & then the case it doesn't know. The default case is the first case whose value can be
@@ -53,7 +53,7 @@ The generated code uses them without a warning, by `PROTO_PACKET_ALLOW_DEPRECATE
 The runtime does the same, since it uses them only through the types its templates are given.
 
 ```cpp
-#include <shapes/point.hpp>
+#include <app/model/shapes/point.hpp>
 
 using app::model::shapes::Point;
 
@@ -64,6 +64,16 @@ const proto_packet::Result<std::string> json = proto_packet::to_json(point);
 ```
 
 A function fails with a `proto_packet::Error`, & doesn't throw, but for an allocation that fails.
+
+## Dependencies
+
+The code of a project uses the code of the projects it depends on, whose generated header folders you
+add to your include paths.
+
+- Each dependency needs a `cpp` package in its own `packet.yml`, which is its root namespace & header
+  path prefix. (ex: `#include <example/cards/deck/card.hpp>`)
+- Generated headers check the layouts of imported types with `static_assert`, so a header from
+  another version of a dependency fails to compile.
 
 ## Numbers
 
@@ -113,7 +123,7 @@ A struct, a message & a variant `T` also have forms that work on its encoded byt
 - A struct of numbers, enums & other such types is its own builder.
 
 ```cpp
-#include <shapes/label.hpp>
+#include <app/model/shapes/label.hpp>
 
 using app::model::shapes::Label;
 using app::model::shapes::LabelBuf;
@@ -173,7 +183,7 @@ Both are templates of the type of the context of a call, which is `std::monostat
 A call gets its context, like the user who made it, before its request.
 
 ```cpp
-#include <greeting/greeter.hpp>
+#include <app/model/greeting/greeter.hpp>
 
 using app::model::greeting::GreetRequest;
 using app::model::greeting::GreetResponse;

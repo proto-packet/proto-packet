@@ -539,8 +539,8 @@ class _Collections__Codec(pps.MessageCodec[Collections]):
         w.finish()
 
 
-_Entry = _Entry__Codec(Entry, EntryRef)
-_Collections = _Collections__Codec(Collections, CollectionsRef)
+_Entry = _Entry__Codec(Entry, EntryRef, levels=1)
+_Collections = _Collections__Codec(Collections, CollectionsRef, levels=2)
 
 _Collections__one = pps.ListCodec(pps.U32)
 _Collections__two = pps.ListCodec(pps.STRING)

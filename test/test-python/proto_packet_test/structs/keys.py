@@ -622,9 +622,9 @@ class _KeyOrder__Codec(pps.StructCodec[KeyOrder]):
         pps.check_len(out, start)
 
 
-_Pair = _Pair__Codec(Pair, PairRef, 4)
-_Labeled = _Labeled__Codec(Labeled, LabeledRef, None, 1)
-_KeyOrder = _KeyOrder__Codec(KeyOrder, KeyOrderRef, None, 0)
+_Pair = _Pair__Codec(Pair, PairRef, 4, levels=1)
+_Labeled = _Labeled__Codec(Labeled, LabeledRef, None, 1, levels=2)
+_KeyOrder = _KeyOrder__Codec(KeyOrder, KeyOrderRef, None, 0, levels=3)
 
 _nested__Label = pps.Lazy(lambda: _nested.Label, None)
 

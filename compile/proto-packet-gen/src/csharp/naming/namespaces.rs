@@ -1,12 +1,12 @@
 use crate::csharp::CSharpGenerator;
 use crate::{GenError, escape, pascal_case};
 use proto_packet_tree::{
-    ModNameRef, ModPath, ModPathRef, Project, SchemaFile, TypeDec, WithTypeName,
+    DependencyFile, ModNameRef, ModPath, ModPathRef, Project, SchemaFile, TypeDec, WithTypeName,
 };
 use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
 
-/// The C# namespaces of the schema files of a project.
+/// The C# namespaces of the schema files of a project and its direct dependencies.
 ///
 /// # Note
 /// - The package is the root namespace, & each mod name adds a segment in pascal case.
@@ -14,8 +14,7 @@ use std::collections::btree_map::Entry;
 #[must_use]
 #[derive(Clone, Debug)]
 pub(crate) struct Namespaces {
-    package: Option<String>,
-    segments: BTreeMap<String, String>,
+    namespaces: BTreeMap<ModPath, String>,
 }
 
 impl Namespaces {
@@ -23,28 +22,35 @@ impl Namespaces {
 
     /// Gets the namespace of the schema file with the `mod_path`.
     pub(crate) fn namespace(&self, mod_path: ModPathRef<'_>) -> String {
-        let mut names: Vec<&str> = self.package.iter().map(String::as_str).collect();
-        let mut prefix: String = String::default();
-        for mod_name in mod_path.mod_names() {
-            if !prefix.is_empty() {
-                prefix.push('.');
-            }
-            prefix.push_str(mod_name.value());
-            names.push(self.segments.get(&prefix).map_or("", String::as_str));
-        }
-        names.join(".")
+        self.namespaces
+            .get(mod_path.value())
+            .cloned()
+            .unwrap_or_default()
     }
 }
 
 impl CSharpGenerator {
     //! Namespaces
 
-    /// Gets the namespaces of the schema files of the `project`.
+    /// Gets the namespaces of the schema files of the `project` and its direct dependencies.
     ///
     /// # Errors
+    /// - A dependency has no C# package in its own config file.
     /// - A segment with a trailing `_` is still named like a type.
     /// - Two modules in a module make the same segment or folder.
     pub(crate) fn namespaces(&self, project: &Project) -> Result<Namespaces, GenError> {
+        let mut namespaces: BTreeMap<ModPath, String> = BTreeMap::default();
+        self.add_project_namespaces(project, &mut namespaces)?;
+        self.add_dependency_namespaces(project, &mut namespaces)?;
+        Ok(Namespaces { namespaces })
+    }
+
+    /// Adds the namespaces of the schema files of the `project` itself to `namespaces`.
+    fn add_project_namespaces(
+        &self,
+        project: &Project,
+        namespaces: &mut BTreeMap<ModPath, String>,
+    ) -> Result<(), GenError> {
         let files: BTreeMap<&str, (&ModPath, &SchemaFile)> = project
             .schema_files()
             .map(|file: (&ModPath, &SchemaFile)| (file.0.value(), file))
@@ -64,11 +70,114 @@ impl CSharpGenerator {
                     entry.insert(segment);
                 }
             }
+            namespaces.insert(
+                mod_path.clone(),
+                Self::join_namespace(self.package(), &segments, mod_names.as_slice()),
+            );
         }
-        Ok(Namespaces {
-            package: self.package().map(str::to_string),
-            segments,
-        })
+        Ok(())
+    }
+
+    /// Adds the namespaces of the schema files of each direct dependency to `namespaces`.
+    ///
+    /// # Note
+    /// - Each dependency's segments are computed from its own files without its mount mod, so they
+    ///   match the namespaces it generates when compiled on its own.
+    fn add_dependency_namespaces(
+        &self,
+        project: &Project,
+        namespaces: &mut BTreeMap<ModPath, String>,
+    ) -> Result<(), GenError> {
+        type MountedFiles<'a> = Vec<(&'a ModPath, Vec<&'a str>, &'a SchemaFile)>;
+        let mut by_mount: BTreeMap<&str, MountedFiles<'_>> = BTreeMap::default();
+        for mount in project.mounts() {
+            let _package: &str = self.dependency_package(project, mount.to_ref())?;
+            by_mount.entry(mount.value()).or_default();
+        }
+        for (mod_path, file) in project.dependency_files() {
+            let file: &DependencyFile = file;
+            if !file.is_direct() {
+                continue;
+            }
+            let mut mod_names = mod_path.mod_names();
+            let mount: ModNameRef<'_> = mod_names
+                .next()
+                .expect("the schema file of a dependency is in the mod it is mounted on");
+            let stripped: Vec<&str> = mod_names
+                .map(|mod_name: ModNameRef<'_>| mod_name.value())
+                .collect();
+            by_mount.entry(mount.value()).or_default().push((
+                mod_path,
+                stripped,
+                file.schema_file(),
+            ));
+        }
+        for (mount, dep_files) in by_mount {
+            let mount_ref: ModNameRef<'_> = project
+                .mounts()
+                .find(|candidate| candidate.value() == mount)
+                .expect("mount must be present")
+                .to_ref();
+            let package: &str = self.dependency_package(project, mount_ref)?;
+            let files: BTreeMap<String, (&ModPath, &SchemaFile)> = dep_files
+                .iter()
+                .map(|(mod_path, stripped, schema_file)| {
+                    (stripped.join("."), (*mod_path, *schema_file))
+                })
+                .collect();
+            let files_ref: BTreeMap<&str, (&ModPath, &SchemaFile)> = files
+                .iter()
+                .map(|(key, value)| (key.as_str(), *value))
+                .collect();
+            let mut segments: BTreeMap<String, String> = BTreeMap::default();
+            for (mod_path, stripped, _) in &dep_files {
+                for index in 1..=stripped.len() {
+                    let prefix: String = stripped[..index].join(".");
+                    if let Entry::Vacant(entry) = segments.entry(prefix) {
+                        let segment: String =
+                            self.dependency_segment(&files_ref, &stripped[..index]);
+                        entry.insert(segment);
+                    }
+                }
+                namespaces.insert(
+                    (*mod_path).clone(),
+                    Self::join_namespace(Some(package), &segments, stripped.as_slice()),
+                );
+            }
+        }
+        Ok(())
+    }
+
+    /// Gets the C# root namespace of the dependency mounted on `mount`.
+    pub(crate) fn dependency_package<'a>(
+        &self,
+        project: &'a Project,
+        mount: ModNameRef<'_>,
+    ) -> Result<&'a str, GenError> {
+        project
+            .mount_package(mount, Self::LANGUAGE.config_mod())
+            .ok_or_else(|| GenError::MissingPackage {
+                language: Self::LANGUAGE,
+                mount: ModPath::from(mount),
+            })
+    }
+
+    /// Joins the optional `package` and the resolved `segments` for `mod_names`.
+    fn join_namespace(
+        package: Option<&str>,
+        segments: &BTreeMap<String, String>,
+        mod_names: &[&str],
+    ) -> String {
+        let mut names: Vec<&str> = package.into_iter().collect();
+        let mut prefix: String = String::default();
+        for mod_name in mod_names {
+            if !prefix.is_empty() {
+                prefix.push('.');
+            }
+            prefix.push_str(mod_name);
+            names.push(segments.get(&prefix).map_or("", String::as_str));
+        }
+        names.join(".")
     }
 
     /// Adds the folder & the segment of the module with the `mod_names` to the `children`.
@@ -99,6 +208,26 @@ impl CSharpGenerator {
             }
         }
         Ok(())
+    }
+
+    /// Gets the namespace segment of a dependency's module with the `mod_names`.
+    fn dependency_segment(
+        &self,
+        files: &BTreeMap<&str, (&ModPath, &SchemaFile)>,
+        mod_names: &[&str],
+    ) -> String {
+        let (last, parent): (&&str, &[&str]) = mod_names.split_last().unwrap_or((&"", &[]));
+        let keys: [String; 2] = [parent.join("."), mod_names.join(".")];
+        let holders: Vec<(&ModPath, &SchemaFile)> = keys
+            .iter()
+            .filter_map(|key: &String| files.get(key.as_str()).copied())
+            .collect();
+        let segment: String = pascal_case(last);
+        if self.type_with_ident(&holders, segment.as_str()).is_none() {
+            segment
+        } else {
+            escape(segment.as_str(), true)
+        }
     }
 
     /// Gets the namespace segment of the module with the `mod_names`.

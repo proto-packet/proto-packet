@@ -1137,14 +1137,14 @@ class _PlainLists__Codec(pps.StructCodec[PlainLists]):
         pps.check_len(out, start)
 
 
-_Vector = _Vector__Codec(Vector, VectorRef, 12)
-_Triangle = _Triangle__Codec(Triangle, TriangleRef, 48)
-_Weighted = _Weighted__Codec(Weighted, WeightedRef, 8)
-_Glyph = _Glyph__Codec(Glyph, GlyphRef, 28)
-_Letters = _Letters__Codec(Letters, LettersRef, 8)
-_Wide = _Wide__Codec(Wide, WideRef, 16)
-_Padded = _Padded__Codec(Padded, PaddedRef, 5)
-_PlainLists = _PlainLists__Codec(PlainLists, PlainListsRef, None, 0)
+_Vector = _Vector__Codec(Vector, VectorRef, 12, levels=1)
+_Triangle = _Triangle__Codec(Triangle, TriangleRef, 48, levels=2)
+_Weighted = _Weighted__Codec(Weighted, WeightedRef, 8, levels=1)
+_Glyph = _Glyph__Codec(Glyph, GlyphRef, 28, levels=1)
+_Letters = _Letters__Codec(Letters, LettersRef, 8, levels=1)
+_Wide = _Wide__Codec(Wide, WideRef, 16, levels=1)
+_Padded = _Padded__Codec(Padded, PaddedRef, 5, levels=1)
+_PlainLists = _PlainLists__Codec(PlainLists, PlainListsRef, None, 0, levels=3)
 
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
 

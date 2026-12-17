@@ -22,6 +22,20 @@ fi
 "$PACKET" compile --lang kotlin --package io.github.protopacket.test "$TEST_DIR/schema" \
     "$TEST_DIR/src/renames/kotlin"
 
+# Generate: the code of the projects that depend on each other, in the package of each
+LINKED_DIR="$ROOT_DIR/test/test-dependencies"
+for project in core cards game; do
+    "$PACKET" compile --lang kotlin "$LINKED_DIR/$project/schema" \
+        "$TEST_DIR/dependencies/$project/src/main/kotlin"
+done
+
+# Generate: the code of another version of a dependency, which the code of the others doesn't load
+work="$(mktemp -d)"
+cp -R "$LINKED_DIR/core/schema" "$work"
+sed -i.bak "s|    units: u32;|    units: u64;|" "$work/schema/money.pps"
+"$PACKET" compile --lang kotlin "$work/schema" "$TEST_DIR/dependencies/changed/build/changed"
+rm -r "$work"
+
 # Name Errors: each schema file fails with the error code on its first line
 "$PACKET" fmt --check "$TEST_DIR/errors"
 for file in "$TEST_DIR/errors/"*.pps; do
@@ -29,6 +43,18 @@ for file in "$TEST_DIR/errors/"*.pps; do
     if output="$("$PACKET" gen --lang kotlin "$file" 2>&1)" ||
         [[ -z "$code" || "$output" != *"error[$code]"* ]]; then
         echo "expected ${code:-an error code}: $file" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+done
+
+# Project Errors: the first schema file of each project has the error code on its first line
+for project in "$TEST_DIR/errors/"*/; do
+    file="$(find "$project" -name '*.pps' | sort | head -n 1)"
+    code="$(head -n 1 "$file" | sed -n 's|^// error: ||p')"
+    if output="$("$PACKET" check --lang kotlin "$project" 2>&1)" ||
+        [[ -z "$code" || "$output" != *"error[$code]"* ]]; then
+        echo "expected ${code:-an error code}: $project" >&2
         echo "$output" >&2
         exit 1
     fi

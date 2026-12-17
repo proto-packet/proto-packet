@@ -323,6 +323,11 @@ func (r GreetRequestRef) View() GreetRequestView {
 	return r
 }
 
+// ProtoPacketLayoutGreetRequest is how [GreetRequest] is stored, for projects that depend on it.
+func ProtoPacketLayoutGreetRequest() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A greeting response.
 //
 //	message GreetResponse {
@@ -635,6 +640,11 @@ func (n nativeGreetResponseView) Decode() GreetResponse {
 // View gets a shared view of the message.
 func (r GreetResponseRef) View() GreetResponseView {
 	return r
+}
+
+// ProtoPacketLayoutGreetResponse is how [GreetResponse] is stored, for projects that depend on it.
+func ProtoPacketLayoutGreetResponse() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A greeter.

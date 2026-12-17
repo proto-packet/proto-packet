@@ -34,7 +34,6 @@ impl CompileError {
             } => self.member_name_span(&tree, source, type_name, field_name.value()),
             GenError::ReservedModName { .. }
             | GenError::ReservedMount { .. }
-            | GenError::UnsupportedDependency { .. }
             | GenError::MissingPackage { .. }
             | GenError::ModPathConflict { .. }
             | GenError::ImportLoop { .. } => None,

@@ -87,7 +87,7 @@ class _None___Codec(pps.StructCodec[None_]):
         out += _None___S0.pack(v.from_)
 
 
-_None_ = _None___Codec(None_, None_Ref, 1)
+_None_ = _None___Codec(None_, None_Ref, 1, levels=1)
 
 _None___S0 = struct.Struct("<B")
 

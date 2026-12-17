@@ -114,7 +114,7 @@ class _SpecialTypes__Codec(pps.StructCodec[SpecialTypes]):
         pps.check_len(out, start)
 
 
-_SpecialTypes = _SpecialTypes__Codec(SpecialTypes, SpecialTypesRef, None, 16)
+_SpecialTypes = _SpecialTypes__Codec(SpecialTypes, SpecialTypesRef, None, 16, levels=1)
 
 _SpecialTypes__S0 = struct.Struct("<16s")
 

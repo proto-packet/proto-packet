@@ -388,9 +388,9 @@ class _ClearNames__Codec(pps.StructCodec[ClearNames]):
         out += _ClearNames__S0.pack(v.name, v.clear_name)
 
 
-_FunctionNames = _FunctionNames__Codec(FunctionNames, FunctionNamesRef, 5)
-_KeywordNames = _KeywordNames__Codec(KeywordNames, KeywordNamesRef, 1)
-_ClearNames = _ClearNames__Codec(ClearNames, ClearNamesRef, 2)
+_FunctionNames = _FunctionNames__Codec(FunctionNames, FunctionNamesRef, 5, levels=1)
+_KeywordNames = _KeywordNames__Codec(KeywordNames, KeywordNamesRef, 1, levels=1)
+_ClearNames = _ClearNames__Codec(ClearNames, ClearNamesRef, 2, levels=1)
 
 _FunctionNames__S0 = struct.Struct("<BBBBB")
 _KeywordNames__S0 = struct.Struct("<B")

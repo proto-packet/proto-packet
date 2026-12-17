@@ -482,9 +482,14 @@ class _BigIntMessage__Codec(pps.MessageCodec[BigIntMessage]):
         w.finish()
 
 
-_BigIntFields = _BigIntFields__Codec(BigIntFields, BigIntFieldsRef, None, 1)
-_BigIntMessage = _BigIntMessage__Codec(BigIntMessage, BigIntMessageRef)
-_BigIntCase = pps.VariantCodec(BigIntCase, BigIntCaseUnrecognized, BigIntCaseRef)
+_BigIntFields = _BigIntFields__Codec(BigIntFields, BigIntFieldsRef, None, 1, levels=1)
+_BigIntMessage = _BigIntMessage__Codec(BigIntMessage, BigIntMessageRef, levels=1)
+_BigIntCase = pps.VariantCodec(
+    BigIntCase,
+    BigIntCaseUnrecognized,
+    BigIntCaseRef,
+    levels=1,
+)
 
 _BigIntFields__three = pps.ListCodec(pps.BIGINT)
 _BigIntFields__four = pps.ArrayCodec(pps.BIGINT, 2)

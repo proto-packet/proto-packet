@@ -145,8 +145,8 @@ class SignalBuf(pp.VariantBuf[Signal, SignalView], SignalRef):
         self._set_case(2, None)
 
 
-_Value = pps.VariantCodec(Value, ValueUnrecognized, ValueRef)
-_Signal = pps.VariantCodec(Signal, SignalUnrecognized, SignalRef)
+_Value = pps.VariantCodec(Value, ValueUnrecognized, ValueRef, levels=1)
+_Signal = pps.VariantCodec(Signal, SignalUnrecognized, SignalRef, levels=1)
 
 _Value.define(
     pps.Case("None", 1, ValueNone),

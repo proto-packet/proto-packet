@@ -1,6 +1,6 @@
 use crate::typescript::{Dialect, FileContext, Import, ScriptCode, ScriptExpr};
 use crate::{Docs, GeneratedFile};
-use proto_packet_tree::TypeDec;
+use proto_packet_tree::{QualifiedName, TypeDec, WithTypeName};
 
 /// The code of a type declaration.
 struct TypeCode {
@@ -87,13 +87,32 @@ impl FileContext<'_> {
             .iter()
             .map(|type_dec: &TypeDec| self.gen_type_code(type_dec))
             .collect();
+        for type_dec in self.schema_file.type_decs() {
+            if matches!(type_dec, TypeDec::Struct(_)) {
+                let name: QualifiedName =
+                    QualifiedName::from_parts(self.mod_path, type_dec.type_name());
+                let deps: Vec<QualifiedName> = self.dependencies.types(&name).cloned().collect();
+                for dep in deps {
+                    self.dependency_checks.insert(dep);
+                }
+            }
+        }
+        let checks: Vec<(QualifiedName, String)> = self
+            .dependency_checks
+            .clone()
+            .into_iter()
+            .map(|dep: QualifiedName| {
+                let alias: String = self.named_value(dep.to_ref());
+                (dep, alias)
+            })
+            .collect();
         match self.generator.dialect() {
             Dialect::TypeScript => {
-                let code: String = self.gen_code_file(types.as_slice(), true);
+                let code: String = self.gen_code_file(types.as_slice(), checks.as_slice(), true);
                 vec![self.file(self.generator.code_path(self.mod_path), code)]
             }
             Dialect::JavaScript => {
-                let code: String = self.gen_code_file(types.as_slice(), false);
+                let code: String = self.gen_code_file(types.as_slice(), checks.as_slice(), false);
                 let declarations: String = self.gen_declaration_file(types.as_slice());
                 vec![
                     self.file(self.generator.code_path(self.mod_path), code),
@@ -199,10 +218,21 @@ impl FileContext<'_> {
     }
 
     /// Generates the code file of the `types`, with their declarations when `is_typed`.
-    fn gen_code_file(&self, types: &[TypeCode], is_typed: bool) -> String {
+    fn gen_code_file(
+        &self,
+        types: &[TypeCode],
+        checks: &[(QualifiedName, String)],
+        is_typed: bool,
+    ) -> String {
         let mut code: ScriptCode = ScriptCode::default();
         code.line("import * as pp from 'proto-packet';");
         self.gen_imports(&mut code, is_typed, false);
+        if !checks.is_empty() {
+            code.blank();
+            for (dep, alias) in checks {
+                self.gen_dependency_check(&mut code, dep, alias.as_str());
+            }
+        }
         if !self.codecs.is_empty() {
             code.blank();
             for (name, callee, args) in &self.codecs {
@@ -297,6 +327,32 @@ impl FileContext<'_> {
         code.into()
     }
 
+    /// Writes the layout check of the dependency type with the `name` & the `alias`.
+    fn gen_dependency_check(&self, code: &mut ScriptCode, name: &QualifiedName, alias: &str) {
+        let type_dec: &TypeDec = self
+            .project
+            .type_dec_with_name(name.to_ref())
+            .expect("the project must be linked");
+        let (size, kind): (String, Option<&str>) = match type_dec {
+            TypeDec::Enum(_) => ("2".to_string(), Some("'enum'")),
+            TypeDec::Variant(_) => ("-1".to_string(), Some("'variant'")),
+            TypeDec::Struct(_) | TypeDec::Message(_) | TypeDec::Service(_) => {
+                let size: String = self
+                    .layout
+                    .fixed_size(name.to_ref())
+                    .map_or("-1".to_string(), |size: usize| size.to_string());
+                (size, None)
+            }
+        };
+        let quoted: String = format!("'{name}'");
+        let mut args: Vec<&str> = vec![quoted.as_str(), alias, size.as_str()];
+        if let Some(kind) = kind {
+            args.push(kind);
+        }
+        let check: ScriptExpr = ScriptExpr::call("pp.checkDependency", args.as_slice());
+        code.expr("", &check, ";");
+    }
+
     /// Generates the imports of the types of other modules.
     ///
     /// # Note
@@ -307,7 +363,15 @@ impl FileContext<'_> {
         for (path, names) in &self.imports {
             let names: Vec<(&String, &Import)> = names
                 .iter()
-                .filter(|(_, import): &(&String, &Import)| is_typed || !import.is_type)
+                .filter(|(_, import): &(&String, &Import)| {
+                    if is_declaration {
+                        import.is_type
+                    } else if is_typed {
+                        import.is_type || import.is_value
+                    } else {
+                        import.is_value
+                    }
+                })
                 .collect();
             if names.is_empty() {
                 continue;
@@ -315,11 +379,11 @@ impl FileContext<'_> {
             let is_type_only: bool = is_declaration
                 || names
                     .iter()
-                    .all(|(_, import): &(&String, &Import)| import.is_type);
+                    .all(|(_, import): &(&String, &Import)| !import.is_value);
             let names: Vec<String> = names
                 .iter()
                 .map(|(name, import): &(&String, &Import)| {
-                    let modifier: &str = if import.is_type && !is_type_only {
+                    let modifier: &str = if !import.is_value && !is_type_only {
                         "type "
                     } else {
                         ""

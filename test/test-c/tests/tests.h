@@ -49,4 +49,7 @@ extern const size_t builder_test_count;
 extern const test_case element_tests[];
 extern const size_t element_test_count;
 
+extern const test_case dependency_tests[];
+extern const size_t dependency_test_count;
+
 #endif

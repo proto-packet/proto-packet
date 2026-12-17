@@ -27,7 +27,7 @@ cargo install proto-packet-cli
 ## Options
 
 - `--lang` sets the target language for `compile`, `check`, and `gen`. The default is `rust`, and the supported languages are `c`, `cpp`, `csharp`, `go`, `java`, `javascript`, `kotlin`, `python`, `rust`, and `typescript`.
-- `--package` sets the root package in Java and Kotlin, the root namespace in C# and C++, the name prefix in C, and the import path of the target folder in Go. Without it, the package is the one in the `packet.yml` file.
+- `--package` sets the root package in Java, Kotlin, and Python, the root namespace in C# and C++, the name prefix in C, the npm package in JavaScript and TypeScript, and the import path of the target folder in Go. Without it, the package is the one in the `packet.yml` file.
 - `--root` sets the project root folder for `gen`.
 - `--serde` implements serde for generated Rust types, and `--serde-feature` gates those impls behind a Cargo feature.
 - `--deny-warnings` makes `compile`, `check`, and `gen` fail on any warning, and `compile` writes nothing.
@@ -44,7 +44,7 @@ packages:
   kotlin: com.example.cards
 ```
 
-- The languages are `c`, `cpp`, `csharp`, `go`, `java`, and `kotlin`.
+- The languages are `c`, `cpp`, `csharp`, `go`, `java`, `javascript`, `kotlin`, `python`, and `typescript`.
 - `--package` replaces the package of one command, which the projects that depend on this one don't see.
 
 ## Dependencies
@@ -67,7 +67,7 @@ dependencies:
 - `path` is the root folder of the dependency, from the folder of the `packet.yml` file.
 - `compile` generates no code of a dependency, whose own code has its types.
 - In Rust, its types are in the crate with the name of its `mod`.
-- In Java, its types are in the `java` package of its own `packet.yml` file, which it needs.
+- In every other language, its types are under that language's package in its own `packet.yml` file, which it needs.
 - `compile --serde` needs the crate of each dependency to be compiled with `--serde` too.
 - `breaking` reports no changes of a dependency, which is checked on its own.
 - `gen` reads the file when it is given the `--root` folder.
@@ -80,8 +80,6 @@ A `git` dependency is fetched with your own `git`, so it has your logins.
 - A tag that was moved isn't fetched again until its folder is deleted.
 - The `path` dependencies of a project from git must be in its repository.
 - The language server fetches nothing, so run `packet check` after a new `git` dependency is added.
-
-Only Rust and Java code can use dependencies yet.
 
 ## Generated Code
 

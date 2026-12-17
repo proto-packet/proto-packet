@@ -825,6 +825,11 @@ func (r FunctionNamesRef) View() FunctionNamesView {
 	return r
 }
 
+// ProtoPacketLayoutFunctionNames is how [FunctionNames] is stored, for projects that depend on it.
+func ProtoPacketLayoutFunctionNames() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with a field named like the clear function another field doesn't have.
 //
 //	message ClearNames {
@@ -1210,4 +1215,9 @@ func (n nativeClearNamesView) Decode() ClearNames {
 // View gets a shared view of the message.
 func (r ClearNamesRef) View() ClearNamesView {
 	return r
+}
+
+// ProtoPacketLayoutClearNames is how [ClearNames] is stored, for projects that depend on it.
+func ProtoPacketLayoutClearNames() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

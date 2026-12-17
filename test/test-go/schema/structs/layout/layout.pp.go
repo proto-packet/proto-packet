@@ -823,6 +823,11 @@ func (n nativeManyBits) SetTen(v protopacket.Option[bool]) error {
 	return nil
 }
 
+// ProtoPacketLayoutManyBits is how [ManyBits] is stored, for projects that depend on it.
+func ProtoPacketLayoutManyBits() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A fixed-size struct with bits of its own, & a presence bit.
 //
 //	struct Flags {
@@ -1229,6 +1234,11 @@ func (n nativeFlags) SetSet(v bool) error {
 func (n nativeFlags) SetCount(v protopacket.Option[uint8]) error {
 	n.v.Count = v
 	return nil
+}
+
+// ProtoPacketLayoutFlags is how [Flags] is stored, for projects that depend on it.
+func ProtoPacketLayoutFlags() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct that holds a fixed-size struct with bits in its header.
@@ -1702,6 +1712,11 @@ func (n nativeFlagHolder) SetLast(v bool) error {
 	return nil
 }
 
+// ProtoPacketLayoutFlagHolder is how [FlagHolder] is stored, for projects that depend on it.
+func ProtoPacketLayoutFlagHolder() protopacket.Layout {
+	return protopacket.Layout{Size: 4, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct with three entries in its tail.
 //
 //	struct Texts {
@@ -2116,6 +2131,11 @@ type nativeTexts struct {
 // View gets a shared read-only view.
 func (n nativeTexts) View() TextsView {
 	return TextsViewOf(n.v)
+}
+
+// ProtoPacketLayoutTexts is how [Texts] is stored, for projects that depend on it.
+func ProtoPacketLayoutTexts() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct that holds a struct with ends in its tail.
@@ -2568,6 +2588,11 @@ func (n nativeTextHolder) View() TextHolderView {
 func (n nativeTextHolder) SetId(v uint8) error {
 	n.v.Id = v
 	return nil
+}
+
+// ProtoPacketLayoutTextHolder is how [TextHolder] is stored, for projects that depend on it.
+func ProtoPacketLayoutTextHolder() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct with arrays of `bool` & of elements of no size.
@@ -3184,4 +3209,9 @@ func (n nativeOddArrays) SetEmptiesAt(i int, v empty.Empty) error {
 func (n nativeOddArrays) SetLast(v bool) error {
 	n.v.Last = v
 	return nil
+}
+
+// ProtoPacketLayoutOddArrays is how [OddArrays] is stored, for projects that depend on it.
+func ProtoPacketLayoutOddArrays() protopacket.Layout {
+	return protopacket.Layout{Size: 3, Absence: protopacket.AbsencePresenceByte}
 }

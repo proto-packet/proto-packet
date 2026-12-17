@@ -1,5 +1,5 @@
 use crate::cpp::CppGenerator;
-use crate::{escape, is_c_family_reserved, is_listed, mod_folder, snake_case};
+use crate::{escape, is_c_family_reserved, is_listed, snake_case};
 use proto_packet_tree::{
     ModNameRef, ModPathRef, ServiceCall, TypeTag, WithCaseName, WithConfig, WithFieldName,
 };
@@ -153,13 +153,35 @@ impl CppGenerator {
     /// # Note
     /// - The package is the root namespace.
     pub(crate) fn namespace(&self, mod_path: ModPathRef<'_>) -> String {
-        let mods: Vec<String> = mod_path
-            .mod_names()
+        self.namespace_of_mods(self.package(), mod_path.mod_names())
+    }
+
+    /// Gets the namespace of the `mod_names`, under the `root` namespace if there is one.
+    pub(crate) fn namespace_of_mods<'a, I>(&self, root: Option<&str>, mod_names: I) -> String
+    where
+        I: Iterator<Item = ModNameRef<'a>>,
+    {
+        let mods: Vec<String> = mod_names
             .map(|mod_name: ModNameRef<'_>| self.ident(mod_name.value()))
             .collect();
-        match self.package() {
+        match root {
             Some(package) => format!("{package}::{}", mods.join("::")),
             None => mods.join("::"),
+        }
+    }
+
+    /// Gets the namespace of the `mod_path` in the `cx`, resolving direct dependencies.
+    pub(crate) fn namespace_of(
+        &self,
+        cx: &crate::cpp::ProjectContext,
+        mod_path: ModPathRef<'_>,
+    ) -> String {
+        if let Some(dep_package) = cx.dependency_package(mod_path) {
+            let mut mod_names = mod_path.mod_names();
+            let _mount = mod_names.next();
+            self.namespace_of_mods(Some(dep_package), mod_names)
+        } else {
+            self.namespace(mod_path)
         }
     }
 }
@@ -168,7 +190,27 @@ impl CppGenerator {
     //! Files
 
     /// Gets the folder of the module with the `mod_path`, within the target folder.
+    ///
+    /// # Note
+    /// - When a package is set, its `::`-separated segments prefix the folder.
     pub(crate) fn mod_folder(&self, mod_path: ModPathRef<'_>) -> PathBuf {
-        mod_folder(mod_path, |mod_name: ModNameRef<'_>| mod_name.value())
+        self.folder_of_mods(self.package(), mod_path.mod_names())
+    }
+
+    /// Gets the folder of the `mod_names`, under the `root` namespace if there is one.
+    pub(crate) fn folder_of_mods<'a, I>(&self, root: Option<&str>, mod_names: I) -> PathBuf
+    where
+        I: Iterator<Item = ModNameRef<'a>>,
+    {
+        let mut path: PathBuf = PathBuf::default();
+        if let Some(package) = root {
+            for segment in package.split("::") {
+                path.push(segment);
+            }
+        }
+        for mod_name in mod_names {
+            path.push(mod_name.value());
+        }
+        path
     }
 }

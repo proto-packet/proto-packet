@@ -2,19 +2,19 @@
 #include <cstdint>
 #include <variant>
 
-#include "defaults/boxed_default.hpp"
-#include "defaults/chain.hpp"
-#include "defaults/expr.hpp"
-#include "defaults/link.hpp"
-#include "defaults/list_default.hpp"
-#include "defaults/looped.hpp"
-#include "defaults/looped_list.hpp"
-#include "defaults/number_default.hpp"
-#include "defaults/shade.hpp"
-#include "defaults/shaded.hpp"
-#include "defaults/shaded_link.hpp"
-#include "defaults/shades.hpp"
-#include "defaults/unknown_default.hpp"
+#include "app/model/defaults/boxed_default.hpp"
+#include "app/model/defaults/chain.hpp"
+#include "app/model/defaults/expr.hpp"
+#include "app/model/defaults/link.hpp"
+#include "app/model/defaults/list_default.hpp"
+#include "app/model/defaults/looped.hpp"
+#include "app/model/defaults/looped_list.hpp"
+#include "app/model/defaults/number_default.hpp"
+#include "app/model/defaults/shade.hpp"
+#include "app/model/defaults/shaded.hpp"
+#include "app/model/defaults/shaded_link.hpp"
+#include "app/model/defaults/shades.hpp"
+#include "app/model/defaults/unknown_default.hpp"
 #include "test.hpp"
 
 using app::model::defaults::BoxedDefault;

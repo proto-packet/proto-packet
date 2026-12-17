@@ -1,10 +1,11 @@
 use crate::go::{GoFile, GoGenerator, GoNames};
 use crate::{GenError, NameErrors};
 use proto_packet_tree::{
-    CaseNameRef, EnumCase, FieldNameRef, LinkedProject, MessageField, SchemaFile, ServiceCall,
-    StructField, TypeDec, TypeNameRef, TypeTag, VariantCase, WithCallName, WithCaseName,
-    WithFieldName, WithTypeName, WithTypeTag,
+    CaseNameRef, DependencyFile, EnumCase, FieldNameRef, LinkedProject, MessageField, ModNameRef,
+    ModPath, QualifiedName, SchemaFile, ServiceCall, StructField, TypeDec, TypeNameRef, TypeTag,
+    VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeName, WithTypeTag,
 };
+use std::collections::BTreeMap;
 
 /// A name a type makes in its package, with the case that makes it if a case does.
 type MadeName<'a> = (TypeNameRef<'a>, Option<CaseNameRef<'a>>);
@@ -17,6 +18,7 @@ impl GoGenerator {
     /// # Note
     /// - A name that only conflicts with a method or a variable of the generated code is renamed.
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
+        self.check_dependencies(project)?;
         for (mod_path, schema_file) in project.schema_files() {
             let errors: NameErrors<'_> = NameErrors::new(Self::LANGUAGE, mod_path);
             for type_dec in schema_file.type_decs() {
@@ -25,6 +27,86 @@ impl GoGenerator {
             Self::check_package_names(errors, schema_file)?;
         }
         Ok(())
+    }
+
+    /// Checks that each direct dependency has a Go package and no type conflicts with it.
+    fn check_dependencies(&self, project: &LinkedProject) -> Result<(), GenError> {
+        for mount in project.mounts() {
+            let _package: &str = self.dependency_package(project, mount.to_ref())?;
+        }
+        let mut dependency_types: BTreeMap<String, QualifiedName> = BTreeMap::default();
+        for (mod_path, file) in project.dependency_files() {
+            let file: &DependencyFile = file;
+            if !file.is_direct() {
+                continue;
+            }
+            let import_path: String = self.dependency_import_path(project, mod_path)?;
+            for type_dec in file.schema_file().type_decs() {
+                let qualified: QualifiedName =
+                    QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+                for (_, name) in Self::package_names(type_dec) {
+                    dependency_types.insert(format!("{import_path}.{name}"), qualified.clone());
+                }
+            }
+        }
+        let root: &str = self.package().unwrap_or_default().trim_end_matches('/');
+        for (mod_path, schema_file) in project.schema_files() {
+            let folders: String = GoNames.package_folders(mod_path.to_ref()).join("/");
+            let import_path: String = if root.is_empty() {
+                folders
+            } else {
+                format!("{root}/{folders}")
+            };
+            for type_dec in schema_file.type_decs() {
+                for (_, name) in Self::package_names(type_dec) {
+                    let full_name: String = format!("{import_path}.{name}");
+                    if let Some(dependency_type) = dependency_types.remove(full_name.as_str()) {
+                        return Err(GenError::DependencyTypeConflict {
+                            language: Self::LANGUAGE,
+                            mod_path: mod_path.clone(),
+                            type_name: type_dec.type_name().into(),
+                            dependency_type,
+                            name: full_name,
+                        });
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Gets the Go import path of the dependency mounted on `mount`.
+    fn dependency_package<'a>(
+        &self,
+        project: &'a LinkedProject,
+        mount: ModNameRef<'_>,
+    ) -> Result<&'a str, GenError> {
+        project
+            .mount_package(mount, Self::LANGUAGE.config_mod())
+            .ok_or_else(|| GenError::MissingPackage {
+                language: Self::LANGUAGE,
+                mount: ModPath::from(mount),
+            })
+    }
+
+    /// Gets the Go import path of a direct dependency's schema file with the mounted `mod_path`.
+    fn dependency_import_path(
+        &self,
+        project: &LinkedProject,
+        mod_path: &ModPath,
+    ) -> Result<String, GenError> {
+        let mut mod_names = mod_path.mod_names();
+        let mount: ModNameRef<'_> = mod_names
+            .next()
+            .expect("the schema file of a dependency is in the mod it is mounted on");
+        let root: &str = self
+            .dependency_package(project, mount)?
+            .trim_end_matches('/');
+        let folders: String = mod_names
+            .map(|name: ModNameRef<'_>| GoNames.package_name(name))
+            .collect::<Vec<String>>()
+            .join("/");
+        Ok(format!("{root}/{folders}"))
     }
 
     /// Checks that the fields, the cases or the calls of the `type_dec` don't make the same name.
@@ -144,12 +226,14 @@ impl GoGenerator {
         match type_dec {
             TypeDec::Struct(_) | TypeDec::Message(_) => {
                 let is_struct: bool = matches!(type_dec, TypeDec::Struct(_));
+                names.push(((type_name, None), GoNames.layout_name(name.as_str())));
                 for made in GoNames.form_names(name.as_str(), is_struct) {
                     names.push(((type_name, None), made));
                 }
                 names.push(((type_name, None), name));
             }
             TypeDec::Enum(enumeration) => {
+                names.push(((type_name, None), GoNames.layout_name(name.as_str())));
                 names.push(((type_name, None), format!("Parse{name}")));
                 for case in enumeration.cases() {
                     let case_name: String = GoNames.case_name(case);
@@ -161,6 +245,7 @@ impl GoGenerator {
                 names.push(((type_name, None), name));
             }
             TypeDec::Variant(variant) => {
+                names.push(((type_name, None), GoNames.layout_name(name.as_str())));
                 for made in [
                     format!("{name}{}", GoNames::UNRECOGNIZED),
                     format!("Unmarshal{name}"),

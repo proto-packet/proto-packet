@@ -2,13 +2,13 @@ use crate::csharp::packet::forms::FormNames;
 use crate::csharp::{CSharpContext, CSharpField, CSharpGenerator, ViewSource};
 use crate::{Docs, StructLayout};
 use code_gen::csharp::{
-    Class, Function, IfStatement, Interface, Modifier, Struct, WithBaseTypes, WithFunctions,
-    WithModifiers, WithProperties,
+    Class, Constructor, Function, IfStatement, Interface, Modifier, Struct, WithBaseTypes,
+    WithConstructors, WithFunctions, WithModifiers, WithProperties,
 };
 use code_gen::{Block, Statement, WithStatements};
 use proto_packet_tree::{
-    QualifiedNameRef, Struct as StructDec, StructField, TypeDec, WithDeprecated, WithFieldName,
-    WithTypeTag,
+    QualifiedNameRef, Struct as StructDec, StructField, TypeDec, TypeTag, WithDeprecated,
+    WithFieldName, WithTypeTag,
 };
 
 impl CSharpGenerator {
@@ -46,11 +46,11 @@ impl CSharpGenerator {
             class.add_function(function);
         }
         self.add_class_members(&mut class, type_path, names.codec_path());
-        let codec: Struct = self.gen_struct_codec(context, &fields, &layout, &names);
+        let codec: Struct = self.gen_struct_codec(context, name, &fields, &layout, &names);
         let ref_struct: Struct = self.gen_struct_ref(context, &names, &fields, &layout);
         let buf: Class = self.gen_struct_buf(context, &names, &fields, &layout);
         let mut_struct: Struct = self.gen_struct_mut(context, &names, &fields, &layout);
-        let builder: Struct = self.gen_struct_builder(context, &names, &fields, &layout);
+        let builder: Struct = self.gen_struct_builder(context, name, &names, &fields, &layout);
         let view: Interface = self.gen_fields_view(context, &names, &fields);
         let view_mut: Interface = self.gen_struct_view_mut(context, &names, &fields, &layout);
         vec![
@@ -93,13 +93,15 @@ impl CSharpGenerator {
     fn gen_struct_codec(
         &self,
         context: &CSharpContext,
+        name: QualifiedNameRef<'_>,
         fields: &[CSharpField],
         layout: &StructLayout,
         names: &FormNames,
     ) -> Struct {
         let type_path: &str = names.type_path();
         let size: Option<usize> = layout.is_fixed_size().then_some(layout.size());
-        self.ref_codec_struct(type_path, names.type_ident(), names.ref_path())
+        let mut codec: Struct = self
+            .ref_codec_struct(type_path, names.type_ident(), names.ref_path())
             .with_property(self.codec_size(size))
             .with_function(self.gen_struct_write(context, fields, layout, type_path))
             .with_function(self.gen_struct_read(context, fields, layout, type_path))
@@ -109,7 +111,44 @@ impl CSharpGenerator {
             .with_function(self.fields_are_equal(context, fields, type_path, false))
             .with_function(self.fields_hash(context, fields, type_path, false))
             .with_function(self.fields_write_json(context, fields, type_path, false))
-            .with_function(self.gen_struct_read_json(context, fields, type_path))
+            .with_function(self.gen_struct_read_json(context, fields, type_path));
+        if let Some(ctor) = self.gen_layout_constructor(
+            context,
+            name,
+            format!("{}Codec", names.type_ident()).as_str(),
+        ) {
+            codec.add_constructor(ctor);
+        }
+        codec
+    }
+
+    /// Generates the static constructor checking the dependency types the layout of `name` depends on.
+    pub(super) fn gen_layout_constructor(
+        &self,
+        context: &CSharpContext,
+        name: QualifiedNameRef<'_>,
+        ident: &str,
+    ) -> Option<Constructor> {
+        let owned = name.into_owned();
+        let mut deps = context.struct_dependencies().types(&owned).peekable();
+        deps.peek()?;
+        let mut ctor: Constructor = Constructor::from(format!("static {ident}"));
+        for dep in deps {
+            let type_tag: TypeTag = TypeTag::Named(dep.clone());
+            let size: String = match context.layout().fixed_size(dep.to_ref()) {
+                Some(size) => size.to_string(),
+                None => format!("{}.Codec.VariableSize", CSharpContext::CODECS),
+            };
+            let is_never_zero: bool = context.layout().is_never_zero(&type_tag);
+            ctor.add_semi(format!(
+                "{}.Dependencies.Check<{}, {}>(\"{}\", {size}, {is_never_zero})",
+                CSharpContext::CODECS,
+                context.type_path(dep.to_ref()),
+                context.codec_path(dep.to_ref()),
+                dep.value(),
+            ));
+        }
+        Some(ctor)
     }
 
     /// Generates the `Compare` function of the codec of a struct with the `fields`.

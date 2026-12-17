@@ -189,7 +189,7 @@ class _Aliases__Codec(pps.MessageCodec[Aliases]):
         w.finish()
 
 
-_Aliases = _Aliases__Codec(Aliases, AliasesRef)
+_Aliases = _Aliases__Codec(Aliases, AliasesRef, levels=2)
 
 _boxing__Point = pps.Lazy(lambda: _boxing.Point, 8)
 _messages__empty__Empty = pps.Lazy(lambda: _messages__empty.Empty, None)

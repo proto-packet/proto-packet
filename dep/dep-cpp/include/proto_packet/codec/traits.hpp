@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
+#include <type_traits>
 
 #include <proto_packet/detail/bytes.hpp>
 #include <proto_packet/detail/deprecated.hpp>
@@ -86,6 +87,16 @@ struct VariantTraits : Traits {
     static constexpr bool is_never_zero = true;
     static constexpr bool is_ordered_by_bytes = true;
 };
+
+/// Checks that the codec `C` of a dependency's type stores its values the expected way.
+template <typename C>
+constexpr bool is_stored_as(bool is_fixed, std::size_t size, bool takes_levels, int most_levels,
+                            bool is_never_zero, bool is_ordered_by_bytes, bool is_enum) noexcept {
+    return C::is_fixed == is_fixed && C::size == size && C::takes_levels == takes_levels &&
+           C::most_levels == most_levels && C::is_never_zero == is_never_zero &&
+           C::is_ordered_by_bytes == is_ordered_by_bytes &&
+           std::is_enum_v<typename C::Value> == is_enum;
+}
 
 /// Checks that a value of a struct, a message or a variant has a level left. Gets the rest.
 inline Error enter_level(int& levels) noexcept {

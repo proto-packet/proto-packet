@@ -8,7 +8,7 @@ impl PythonGenerator {
     ///
     /// # Note
     /// - A soft keyword is a valid name, so it isn't here. (ex: `match` or `type`)
-    const KEYWORDS: &[&str] = &[
+    pub(crate) const KEYWORDS: &[&str] = &[
         "False", "None", "True", "and", "as", "assert", "async", "await", "break", "class",
         "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global",
         "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return",

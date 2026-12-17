@@ -1,0 +1,6 @@
+packages:
+  c: test_core
+dependencies:
+  - mod: core
+    from:
+      path: ../../../test-dependencies/core/schema
