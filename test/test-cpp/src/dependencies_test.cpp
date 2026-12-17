@@ -60,7 +60,10 @@ Amount dollars(std::uint32_t units) {
 }
 
 Bill bill_of(std::uint32_t units) {
-    return Bill{.amount = dollars(units), .note = "bill " + std::to_string(units)};
+    Bill bill;
+    bill.amount = dollars(units);
+    bill.note = "bill " + std::to_string(units);
+    return bill;
 }
 
 Seat make_seat() {
