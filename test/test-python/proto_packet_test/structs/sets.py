@@ -349,7 +349,7 @@ class _SetFields__Codec(pps.StructCodec[SetFields]):
         pps.check_len(out, start)
 
 
-_SetFields = _SetFields__Codec(SetFields, SetFieldsRef, None, 1)
+_SetFields = _SetFields__Codec(SetFields, SetFieldsRef, None, 1, levels=2)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)

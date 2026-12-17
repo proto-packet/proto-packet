@@ -392,6 +392,11 @@ func (r VersionOneRef) View() VersionOneView {
 	return r
 }
 
+// ProtoPacketLayoutVersionOne is how [VersionOne] is stored, for projects that depend on it.
+func ProtoPacketLayoutVersionOne() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A later version of the message, with fields before, between & after the first ones.
 //
 //	message VersionTwo {
@@ -1227,4 +1232,9 @@ func VersionTwoBuilderOf(v *VersionTwo) VersionTwoBuilder {
 	})
 	b.UnknownFields = v.UnknownFields
 	return b
+}
+
+// ProtoPacketLayoutVersionTwo is how [VersionTwo] is stored, for projects that depend on it.
+func ProtoPacketLayoutVersionTwo() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

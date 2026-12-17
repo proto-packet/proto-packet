@@ -29,8 +29,15 @@ impl PythonGenerator {
         PyExpr::atom(if is_nested { "levels - 1" } else { "levels" })
     }
 
-    /// Gets the `counted` argument of the codec of a type with the `levels`, if it counts them.
-    pub(crate) fn counted_arg(&self, levels: TypeLevels) -> Option<PyExpr> {
-        levels.is_counted().then(|| PyExpr::atom("counted=True"))
+    /// Gets the `levels` and `counted` arguments of the codec of a type with the `levels`.
+    pub(crate) fn codec_level_args(&self, levels: TypeLevels) -> Vec<PyExpr> {
+        let mut args: Vec<PyExpr> = Vec::default();
+        if let Some(most) = levels.most() {
+            args.push(PyExpr::atom(format!("levels={most}")));
+        }
+        if levels.is_counted() {
+            args.push(PyExpr::atom("counted=True"));
+        }
+        args
     }
 }

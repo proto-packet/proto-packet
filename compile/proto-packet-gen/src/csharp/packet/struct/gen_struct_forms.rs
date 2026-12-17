@@ -3,10 +3,10 @@ use crate::csharp::{CSharpContext, CSharpField, CSharpGenerator, ValueForm, View
 use crate::{FieldLayout, FieldPresence, StructLayout};
 use code_gen::csharp::{
     Access, Class, Function, IfStatement, Modifier, Signature, Struct, WithAccess, WithBaseTypes,
-    WithComments, WithFunctions, WithModifiers, WithProperties, WithVarParams,
+    WithComments, WithConstructors, WithFunctions, WithModifiers, WithProperties, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
-use proto_packet_tree::TypeTag;
+use proto_packet_tree::{QualifiedNameRef, TypeTag};
 
 /// The form whose fields a setter sets.
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
@@ -111,6 +111,7 @@ impl CSharpGenerator {
     pub(super) fn gen_struct_builder(
         &self,
         context: &CSharpContext,
+        name: QualifiedNameRef<'_>,
         names: &FormNames,
         fields: &[CSharpField],
         layout: &StructLayout,
@@ -124,6 +125,9 @@ impl CSharpGenerator {
             .with_access(Access::Public)
             .with_modifier(Modifier::Readonly)
             .with_base_type(self.encoder_interface(names));
+        if let Some(ctor) = self.gen_layout_constructor(context, name, names.builder_ident()) {
+            result.add_constructor(ctor);
+        }
         for field in fields {
             result.add_property(self.builder_property(context, field));
         }

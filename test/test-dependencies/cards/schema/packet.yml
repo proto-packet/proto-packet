@@ -1,5 +1,13 @@
 packages:
+  c: test_cards
+  cpp: test::cards
+  csharp: ProtoPacket.Test.Cards
+  go: github.com/proto-packet/proto-packet/test/test-go/dependencies/cards
   java: io.github.protopacket.test.cards
+  javascript: proto-packet-test-cards
+  kotlin: io.github.protopacket.test.cards
+  python: proto_packet_test_cards
+  typescript: proto-packet-test-cards
 dependencies:
   - mod: money
     from:

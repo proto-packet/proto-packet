@@ -249,6 +249,18 @@ export function checkValue(value: object, levels: number): void {
   }
 }
 
+/**
+ * Checks that the `codec` of the imported type with the `name` has the `size` & the `kind` that the generated code was
+ * compiled with.
+ *
+ * - Throws when the dependency is from another version of its schema.
+ */
+export function checkDependency(name: string, codec: Codec<unknown>, size: number, kind?: 'enum' | 'variant'): void {
+  if (codec.size !== size || codec.kind !== kind) {
+    throw new Error(`\`${name}\` is from another version of its schema`);
+  }
+}
+
 /** Encodes the `value` with the `codec`. */
 export function encode<T>(codec: Codec<T>, value: T): Uint8Array {
   const w: Writer = new Writer();

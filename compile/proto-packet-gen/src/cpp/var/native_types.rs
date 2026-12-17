@@ -66,7 +66,7 @@ impl CppGenerator {
     pub(crate) fn qualified_name(&self, cx: &ProjectContext, name: QualifiedNameRef<'_>) -> String {
         let type_name: &str = cx.type_cpp_name(name);
         match name.mod_path() {
-            Some(mod_path) => format!("::{}::{type_name}", self.namespace(mod_path)),
+            Some(mod_path) => format!("::{}::{type_name}", self.namespace_of(cx, mod_path)),
             None => format!("::{type_name}"),
         }
     }

@@ -56,6 +56,6 @@ class _Empty__Codec(pps.StructCodec[Empty]):
         pass
 
 
-_Empty = _Empty__Codec(Empty, EmptyRef, 0)
+_Empty = _Empty__Codec(Empty, EmptyRef, 0, levels=1)
 
 _Empty.define()

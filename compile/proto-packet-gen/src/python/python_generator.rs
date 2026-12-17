@@ -11,14 +11,46 @@ use std::path::PathBuf;
 /// - The target folder is a package, with a module for each schema file.
 /// - The generated code uses the `proto_packet` package. (see `dep/dep-python`)
 #[must_use]
-#[derive(Copy, Clone, Debug, Default)]
-pub struct PythonGenerator;
+#[derive(Clone, Debug, Default)]
+pub struct PythonGenerator {
+    package: Option<String>,
+}
 
 impl PythonGenerator {
     //! Constants
 
     /// The language of the generator.
     pub(crate) const LANGUAGE: Language = Language::Python;
+}
+
+impl PythonGenerator {
+    //! Package
+
+    /// Gets the dotted package name of the target folder. (ex: `example.model`)
+    pub fn package(&self) -> Option<&str> {
+        self.package.as_deref()
+    }
+
+    /// Sets the `package`. Returns the generator itself. (see [Self::package])
+    pub fn with_package(mut self, package: Option<String>) -> Self {
+        self.package = package;
+        self
+    }
+
+    /// Checks if the `package` is a dotted Python package name of non-keyword identifiers.
+    #[must_use]
+    pub fn is_package(package: &str) -> bool {
+        !package.is_empty()
+            && package.split('.').all(|segment: &str| {
+                let mut chars = segment.chars();
+                let starts_valid: bool = chars
+                    .next()
+                    .is_some_and(|c: char| c.is_ascii_alphabetic() || c == '_');
+                starts_valid
+                    && chars.all(|c: char| c.is_ascii_alphanumeric() || c == '_')
+                    && !Self::KEYWORDS.contains(&segment)
+            })
+    }
 }
 
 impl Generator for PythonGenerator {

@@ -19,8 +19,8 @@ This folder holds the ProtoPacket end-to-end tests.
   reader rejects, with the schema name of its type, the hex of its bytes & the Rust error.
 - `test-lsp/`: the tests of the language server, which open & edit the schema project in its
   `project/` folder.
-- `test-dependencies/`: the crates of three projects that depend on each other, whose Java code is
-  in `test-java/dependencies/`. (see its `README.md`)
+- `test-dependencies/`: the schemas & Rust crates of three projects that depend on each other, which
+  every language tests too. (see its `README.md`)
 - `bench-rust/`: the benchmarks, which compare the speed & the size of ProtoPacket with other
   binary formats. The build runs them once in their quick form, which checks what every format
   reads. (see its `README.md`)

@@ -319,6 +319,11 @@ func (n nativeLeaf) SetValue(v uint32) error {
 	return nil
 }
 
+// ProtoPacketLayoutLeaf is how [Leaf] is stored, for projects that depend on it.
+func ProtoPacketLayoutLeaf() protopacket.Layout {
+	return protopacket.Layout{Size: 4, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct whose values all have two levels.
 //
 //	struct Twig {
@@ -650,6 +655,11 @@ func (n nativeTwig) View() TwigView {
 func (n nativeTwig) SetLeaf(v Leaf) error {
 	n.v.Leaf = v
 	return nil
+}
+
+// ProtoPacketLayoutTwig is how [Twig] is stored, for projects that depend on it.
+func ProtoPacketLayoutTwig() protopacket.Layout {
+	return protopacket.Layout{Size: 4, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct whose values have one or two levels.
@@ -1029,6 +1039,11 @@ func (n nativeBud) View() BudView {
 func (n nativeBud) SetLeaf(v protopacket.Option[Leaf]) error {
 	n.v.Leaf = v
 	return nil
+}
+
+// ProtoPacketLayoutBud is how [Bud] is stored, for projects that depend on it.
+func ProtoPacketLayoutBud() protopacket.Layout {
+	return protopacket.Layout{Size: 5, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct that doesn't hold itself, with structs of one or two levels.
@@ -1530,6 +1545,11 @@ func PotBuilderOf(v *Pot) PotBuilder {
 	b.Bud = v.Bud
 	b.Buds = protopacket.Slice[Bud](v.Buds)
 	return b
+}
+
+// ProtoPacketLayoutPot is how [Pot] is stored, for projects that depend on it.
+func ProtoPacketLayoutPot() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct that holds itself, with a field of each kind that is a level below it.
@@ -2875,4 +2895,9 @@ func BranchBuilderOf(v *Branch) BranchBuilder {
 	b.Labels = protopacket.EntriesOf(v.Labels)
 	b.Next = protopacket.MapPointer(v.Next, BranchBuilderOf)
 	return b
+}
+
+// ProtoPacketLayoutBranch is how [Branch] is stored, for projects that depend on it.
+func ProtoPacketLayoutBranch() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

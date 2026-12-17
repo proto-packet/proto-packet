@@ -238,3 +238,8 @@ func (n nativeEmptyView) Decode() Empty {
 func (r EmptyRef) View() EmptyView {
 	return r
 }
+
+// ProtoPacketLayoutEmpty is how [Empty] is stored, for projects that depend on it.
+func ProtoPacketLayoutEmpty() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}

@@ -8,7 +8,10 @@
     "test": "node --test"
   },
   "dependencies": {
-    "proto-packet": "file:../../dep/dep-typescript"
+    "proto-packet": "file:../../dep/dep-typescript",
+    "proto-packet-test-cards": "file:./dependencies/cards",
+    "proto-packet-test-core": "file:./dependencies/core",
+    "proto-packet-test-game": "file:./dependencies/game"
   },
   "devDependencies": {
     "@types/node": "25.9.12",

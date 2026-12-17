@@ -1,7 +1,8 @@
 use crate::typescript::ScriptGenerator;
-use crate::{ProjectLayout, pascal_case, value_type_decs};
+use crate::{ProjectLayout, StructDependencies, pascal_case, value_type_decs};
 use proto_packet_tree::{
-    LinkedProject, ModPathRef, QualifiedNameRef, SchemaFile, TypeDec, TypeTag, WithTypeName,
+    LinkedProject, ModPathRef, QualifiedName, QualifiedNameRef, SchemaFile, TypeDec, TypeTag,
+    WithTypeName,
 };
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -14,15 +15,17 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 #[must_use]
 #[derive(Debug)]
 pub(crate) struct FileContext<'a> {
-    pub(super) generator: ScriptGenerator,
+    pub(super) generator: &'a ScriptGenerator,
     pub(super) project: &'a LinkedProject,
     pub(super) layout: &'a ProjectLayout,
+    pub(super) dependencies: &'a StructDependencies,
     pub(super) mod_path: ModPathRef<'a>,
     pub(super) schema_file: &'a SchemaFile,
     pub(super) local_names: BTreeMap<&'a str, String>,
     pub(super) names: BTreeSet<String>,
     pub(super) imports: BTreeMap<String, BTreeMap<String, Import>>,
     pub(super) import_names: BTreeMap<String, String>,
+    pub(super) dependency_checks: BTreeSet<QualifiedName>,
     pub(super) codecs: Vec<(String, &'static str, Vec<String>)>,
     pub(super) codec_names: HashMap<TypeTag, String>,
 }
@@ -33,7 +36,10 @@ pub(crate) struct Import {
     /// The name in this module.
     pub(super) alias: String,
 
-    /// Whether only its type is used. (ex: a view interface)
+    /// Whether its value is used in the code file.
+    pub(super) is_value: bool,
+
+    /// Whether its type is used in a typed code or declaration file.
     pub(super) is_type: bool,
 }
 
@@ -42,9 +48,10 @@ impl<'a> FileContext<'a> {
 
     /// Creates a new context of the `schema_file` with the `mod_path` in the `project`.
     pub(crate) fn new(
-        generator: ScriptGenerator,
+        generator: &'a ScriptGenerator,
         project: &'a LinkedProject,
         layout: &'a ProjectLayout,
+        dependencies: &'a StructDependencies,
         mod_path: ModPathRef<'a>,
         schema_file: &'a SchemaFile,
     ) -> Self {
@@ -60,12 +67,14 @@ impl<'a> FileContext<'a> {
             generator,
             project,
             layout,
+            dependencies,
             mod_path,
             schema_file,
             local_names,
             names,
             imports: BTreeMap::default(),
             import_names: BTreeMap::default(),
+            dependency_checks: BTreeSet::default(),
             codecs: Vec::default(),
             codec_names: HashMap::default(),
         }
@@ -76,7 +85,7 @@ impl<'a> FileContext<'a> {
     //! Properties
 
     /// Gets the generator.
-    pub(crate) const fn generator(&self) -> ScriptGenerator {
+    pub(crate) const fn generator(&self) -> &'a ScriptGenerator {
         self.generator
     }
 
@@ -99,6 +108,24 @@ impl FileContext<'_> {
     /// # Note
     /// - A linked name has a mod path & a type, so a name without either is taken as it is.
     pub(crate) fn named(&mut self, name: QualifiedNameRef<'_>) -> String {
+        self.named_with_usage(name, true, true)
+    }
+
+    /// Gets the name in this module of the type with the `name` for a value-only check.
+    ///
+    /// # Note
+    /// - Used for dependency layout checks, which don't appear in declaration files.
+    pub(crate) fn named_value(&mut self, name: QualifiedNameRef<'_>) -> String {
+        self.named_with_usage(name, true, false)
+    }
+
+    /// Gets the name in this module of the type with the `name`, marking value & type usage.
+    fn named_with_usage(
+        &mut self,
+        name: QualifiedNameRef<'_>,
+        is_value: bool,
+        is_type: bool,
+    ) -> String {
         let type_name: &str = name.type_name().value();
         let Some(mod_path) = name.mod_path() else {
             return type_name.to_string();
@@ -110,26 +137,17 @@ impl FileContext<'_> {
                 .cloned()
                 .unwrap_or_else(|| type_name.to_string());
         }
-        if let Some(imported) = self.import_names.get(name.value()) {
-            return imported.clone();
+        if self.project.type_mount(name).is_some() {
+            self.dependency_checks.insert(name.into());
         }
         let type_name: String = match self.project.type_dec_with_name(name) {
             Some(type_dec) => self.generator.type_name(type_dec),
             None => type_name.to_string(),
         };
-        let alias: String = self.import_alias(mod_path, type_name.as_str());
-        let path: String = self.generator.import_path(self.mod_path, mod_path);
-        let import: Import = Import {
-            alias: alias.clone(),
-            is_type: false,
-        };
-        self.imports
-            .entry(path)
-            .or_default()
-            .insert(type_name, import);
-        self.import_names
-            .insert(name.value().to_string(), alias.clone());
-        alias
+        let path: String = self
+            .generator
+            .module_import_path(self.project, self.mod_path, mod_path);
+        self.import_symbol(name.value(), path, mod_path, type_name, is_value, is_type)
     }
 
     /// Gets the name in this module of the form with the `suffix` of the type with the `name`.
@@ -148,20 +166,44 @@ impl FileContext<'_> {
             return form_name;
         }
         let key: String = format!("{}#{suffix}", name.value());
-        if let Some(imported) = self.import_names.get(key.as_str()) {
+        let path: String = self
+            .generator
+            .module_import_path(self.project, self.mod_path, mod_path);
+        self.import_symbol(key.as_str(), path, mod_path, form_name, false, true)
+    }
+
+    /// Imports the `exported` name from `path`, recording whether its value & type are used.
+    fn import_symbol(
+        &mut self,
+        key: &str,
+        path: String,
+        mod_path: ModPathRef<'_>,
+        exported: String,
+        is_value: bool,
+        is_type: bool,
+    ) -> String {
+        if let Some(imported) = self.import_names.get(key) {
+            if let Some(import) = self
+                .imports
+                .get_mut(path.as_str())
+                .and_then(|names| names.get_mut(exported.as_str()))
+            {
+                import.is_value |= is_value;
+                import.is_type |= is_type;
+            }
             return imported.clone();
         }
-        let alias: String = self.import_alias(mod_path, form_name.as_str());
-        let path: String = self.generator.import_path(self.mod_path, mod_path);
+        let alias: String = self.import_alias(mod_path, exported.as_str());
         let import: Import = Import {
             alias: alias.clone(),
-            is_type: true,
+            is_value,
+            is_type,
         };
         self.imports
             .entry(path)
             .or_default()
-            .insert(form_name, import);
-        self.import_names.insert(key, alias.clone());
+            .insert(exported, import);
+        self.import_names.insert(key.to_string(), alias.clone());
         alias
     }
 

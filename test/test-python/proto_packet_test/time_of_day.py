@@ -478,18 +478,24 @@ class _TimeOfDayMessage__Codec(pps.MessageCodec[TimeOfDayMessage]):
         w.finish()
 
 
-_Hours = _Hours__Codec(Hours, HoursRef, 16)
+_Hours = _Hours__Codec(Hours, HoursRef, 16, levels=1)
 _TimeOfDayFields = _TimeOfDayFields__Codec(
     TimeOfDayFields,
     TimeOfDayFieldsRef,
     None,
     33,
+    levels=2,
 )
-_TimeOfDayMessage = _TimeOfDayMessage__Codec(TimeOfDayMessage, TimeOfDayMessageRef)
+_TimeOfDayMessage = _TimeOfDayMessage__Codec(
+    TimeOfDayMessage,
+    TimeOfDayMessageRef,
+    levels=1,
+)
 _TimeOfDayCase = pps.VariantCodec(
     TimeOfDayCase,
     TimeOfDayCaseUnrecognized,
     TimeOfDayCaseRef,
+    levels=1,
 )
 
 _Hours__S0 = struct.Struct("<QQ")

@@ -683,16 +683,28 @@ _GeneralCases = pps.VariantCodec(
     GeneralCases,
     GeneralCasesUnrecognized,
     GeneralCasesRef,
+    levels=1,
 )
 _IntegerCases = pps.VariantCodec(
     IntegerCases,
     IntegerCasesUnrecognized,
     IntegerCasesRef,
+    levels=1,
 )
-_FloatCases = pps.VariantCodec(FloatCases, FloatCasesUnrecognized, FloatCasesRef)
-_TimeCases = pps.VariantCodec(TimeCases, TimeCasesUnrecognized, TimeCasesRef)
-_ListCases = pps.VariantCodec(ListCases, ListCasesUnrecognized, ListCasesRef)
-_NamedCases = pps.VariantCodec(NamedCases, NamedCasesUnrecognized, NamedCasesRef)
+_FloatCases = pps.VariantCodec(
+    FloatCases,
+    FloatCasesUnrecognized,
+    FloatCasesRef,
+    levels=1,
+)
+_TimeCases = pps.VariantCodec(TimeCases, TimeCasesUnrecognized, TimeCasesRef, levels=1)
+_ListCases = pps.VariantCodec(ListCases, ListCasesUnrecognized, ListCasesRef, levels=1)
+_NamedCases = pps.VariantCodec(
+    NamedCases,
+    NamedCasesUnrecognized,
+    NamedCasesRef,
+    levels=2,
+)
 
 _GeneralCases.define(
     pps.Case("One", 1, GeneralCasesOne, pps.BOOL),

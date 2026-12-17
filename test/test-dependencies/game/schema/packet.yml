@@ -1,5 +1,13 @@
 packages:
+  c: test_game
+  cpp: test::game
+  csharp: ProtoPacket.Test.Game
+  go: github.com/proto-packet/proto-packet/test/test-go/dependencies/game
   java: io.github.protopacket.test.game
+  javascript: proto-packet-test-game
+  kotlin: io.github.protopacket.test.game
+  python: proto_packet_test_game
+  typescript: proto-packet-test-game
 dependencies:
   - mod: core
     from:

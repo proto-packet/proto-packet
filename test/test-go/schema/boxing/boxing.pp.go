@@ -71,6 +71,11 @@ func (c *Color) DecodeJSON(r *protopacket.JSONReader) {
 	*c = Color(tag)
 }
 
+// ProtoPacketLayoutColor is how [Color] is stored, for projects that depend on it.
+func ProtoPacketLayoutColor() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsenceZeroTag}
+}
+
 // A fixed-size struct to box.
 //
 //	struct Point {
@@ -449,6 +454,11 @@ func (n nativePoint) SetX(v int32) error {
 func (n nativePoint) SetY(v int32) error {
 	n.v.Y = v
 	return nil
+}
+
+// ProtoPacketLayoutPoint is how [Point] is stored, for projects that depend on it.
+func ProtoPacketLayoutPoint() protopacket.Layout {
+	return protopacket.Layout{Size: 8, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct with boxed fields.
@@ -1287,6 +1297,11 @@ func (n nativeBoxedFields) SetFive(v Color) error {
 	return nil
 }
 
+// ProtoPacketLayoutBoxedFields is how [BoxedFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutBoxedFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct of a fixed size that isn't `Copy`, since its field is boxed.
 //
 //	struct BoxedPoint {
@@ -1623,6 +1638,11 @@ func (n nativeBoxedPoint) View() BoxedPointView {
 func (n nativeBoxedPoint) SetPoint(v *Point) error {
 	n.v.Point = v
 	return nil
+}
+
+// ProtoPacketLayoutBoxedPoint is how [BoxedPoint] is stored, for projects that depend on it.
+func ProtoPacketLayoutBoxedPoint() protopacket.Layout {
+	return protopacket.Layout{Size: 8, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct with a list of fixed-size structs that aren't `Copy`.
@@ -2042,6 +2062,11 @@ func BoxedPointsBuilderOf(v *BoxedPoints) BoxedPointsBuilder {
 	var b BoxedPointsBuilder
 	b.Points = protopacket.Slice[BoxedPoint](v.Points)
 	return b
+}
+
+// ProtoPacketLayoutBoxedPoints is how [BoxedPoints] is stored, for projects that depend on it.
+func ProtoPacketLayoutBoxedPoints() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct that holds itself.
@@ -2469,6 +2494,11 @@ func (n nativeNode) View() NodeView {
 func (n nativeNode) SetValue(v uint32) error {
 	n.v.Value = v
 	return nil
+}
+
+// ProtoPacketLayoutNode is how [Node] is stored, for projects that depend on it.
+func ProtoPacketLayoutNode() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct that holds an array of itself.
@@ -2970,6 +3000,11 @@ func (n nativeFork) View() ForkView {
 func (n nativeFork) SetValue(v uint32) error {
 	n.v.Value = v
 	return nil
+}
+
+// ProtoPacketLayoutFork is how [Fork] is stored, for projects that depend on it.
+func ProtoPacketLayoutFork() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A message with boxed fields.
@@ -3529,6 +3564,11 @@ func (r refBoxedMessageView) Decode() BoxedMessage {
 	return r.r.Decode()
 }
 
+// ProtoPacketLayoutBoxedMessage is how [BoxedMessage] is stored, for projects that depend on it.
+func ProtoPacketLayoutBoxedMessage() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message that holds itself.
 //
 //	message Tree {
@@ -4022,6 +4062,11 @@ func (r refTreeView) UnknownFields() protopacket.UnknownFields {
 // Decode decodes the message.
 func (r refTreeView) Decode() Tree {
 	return r.r.Decode()
+}
+
+// ProtoPacketLayoutTree is how [Tree] is stored, for projects that depend on it.
+func ProtoPacketLayoutTree() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A variant with boxed cases.
@@ -4613,6 +4658,11 @@ func (r refBoxedVariantView) Three() (value protopacket.Option[PointView], ok bo
 // Decode decodes the variant.
 func (r refBoxedVariantView) Decode() BoxedVariant {
 	return r.r.Decode()
+}
+
+// ProtoPacketLayoutBoxedVariant is how [BoxedVariant] is stored, for projects that depend on it.
+func ProtoPacketLayoutBoxedVariant() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }
 
 // A variant that holds itself.
@@ -5473,6 +5523,11 @@ func ExpressionBuilderOf(v Expression) ExpressionBuilder {
 	return v
 }
 
+// ProtoPacketLayoutExpression is how [Expression] is stored, for projects that depend on it.
+func ProtoPacketLayoutExpression() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
+}
+
 // A struct with a boxed array larger than the stack of a test thread.
 //
 //	struct LargeStruct {
@@ -5826,6 +5881,11 @@ func (n nativeLargeStruct) SetLargeAt(i int, v byte) error {
 	return nil
 }
 
+// ProtoPacketLayoutLargeStruct is how [LargeStruct] is stored, for projects that depend on it.
+func ProtoPacketLayoutLargeStruct() protopacket.Layout {
+	return protopacket.Layout{Size: 4194304, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with a boxed array larger than the stack of a test thread.
 //
 //	message LargeMessage {
@@ -6167,6 +6227,11 @@ func (r LargeMessageRef) View() LargeMessageView {
 	return r
 }
 
+// ProtoPacketLayoutLargeMessage is how [LargeMessage] is stored, for projects that depend on it.
+func ProtoPacketLayoutLargeMessage() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A variant with a boxed array larger than the stack of a test thread.
 //
 //	variant LargeVariant {
@@ -6499,6 +6564,11 @@ func (n nativeLargeVariantView) Decode() LargeVariant {
 // View gets a shared view of the variant.
 func (r LargeVariantRef) View() LargeVariantView {
 	return r
+}
+
+// ProtoPacketLayoutLargeVariant is how [LargeVariant] is stored, for projects that depend on it.
+func ProtoPacketLayoutLargeVariant() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }
 
 // A chain of links, which ends at a case without a value.
@@ -6941,6 +7011,11 @@ func (r refChainView) Decode() Chain {
 	return r.r.Decode()
 }
 
+// ProtoPacketLayoutChain is how [Chain] is stored, for projects that depend on it.
+func ProtoPacketLayoutChain() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
+}
+
 // A link of a chain, which holds the rest of the chain.
 //
 //	struct Link {
@@ -7329,4 +7404,9 @@ func (n nativeLink) View() LinkView {
 func (n nativeLink) SetValue(v uint32) error {
 	n.v.Value = v
 	return nil
+}
+
+// ProtoPacketLayoutLink is how [Link] is stored, for projects that depend on it.
+func ProtoPacketLayoutLink() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

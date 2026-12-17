@@ -410,10 +410,10 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
         w.finish()
 
 
-_Point = _Point__Codec(Point, PointRef, 8)
-_Labeled = _Labeled__Codec(Labeled, LabeledRef)
+_Point = _Point__Codec(Point, PointRef, 8, levels=1)
+_Labeled = _Labeled__Codec(Labeled, LabeledRef, levels=2)
 _Tone = pps.EnumCodec(Tone)
-_Amount = pps.VariantCodec(Amount, AmountUnrecognized, AmountRef)
+_Amount = pps.VariantCodec(Amount, AmountUnrecognized, AmountRef, levels=1)
 
 _Point__S0 = struct.Struct("<II")
 

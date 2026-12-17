@@ -18,6 +18,12 @@ fi
 "$PACKET" compile --lang go --package github.com/proto-packet/proto-packet/test/test-go/schema \
     "$TEST_DIR/schema" "$GO_DIR/schema"
 
+# Compile Dependencies: each project in its own folder under `dependencies/`
+LINKED_DIR="$TEST_DIR/test-dependencies"
+for project in core cards game; do
+    "$PACKET" compile --lang go "$LINKED_DIR/$project/schema" "$GO_DIR/dependencies/$project"
+done
+
 # Format: the runtime, the generated code & the tests are formatted
 unformatted="$(gofmt -l "$DEP_DIR" "$GO_DIR")"
 if [[ -n "$unformatted" ]]; then
@@ -144,6 +150,36 @@ fi
 (cd "$work" && go test ./...)
 rm -r "$work"
 
+# Changed Dependency: code doesn't load when a dependency is from another version of its schema
+work="$(mktemp -d)"
+cp -R "$LINKED_DIR/core/schema" "$work/schema"
+sed -i.bak "s|    units: u32;|    units: u64;|" "$work/schema/money.pps"
+"$PACKET" compile --lang go "$work/schema" "$work/core"
+cp -R "$GO_DIR/dependencies/cards" "$GO_DIR/dependencies/game" "$work"
+cat >"$work/go.mod" <<EOF
+module github.com/proto-packet/proto-packet/test/test-go/dependencies
+
+go 1.24
+
+require github.com/proto-packet/proto-packet/dep/dep-go v0.0.0
+
+replace github.com/proto-packet/proto-packet/dep/dep-go => $DEP_DIR
+EOF
+cat >"$work/main.go" <<'EOF'
+package main
+
+import _ "github.com/proto-packet/proto-packet/test/test-go/dependencies/game/table"
+
+func main() {}
+EOF
+if output="$(cd "$work" && go run . 2>&1)" ||
+    [[ "$output" != *'money.Amount` is from another version of its schema'* ]]; then
+    echo "expected changed dependency check to panic: $work" >&2
+    echo "$output" >&2
+    exit 1
+fi
+rm -r "$work"
+
 # Errors: each schema file or project fails with the error code on the first line of its first file
 # - The first argument is the file with the code.
 # - The rest are the arguments of the command.
@@ -169,6 +205,10 @@ for folder in "$GO_DIR/errors/"*/; do
     folder="${folder%/}"
     first="$(find "$folder" -name '*.pps' | LC_ALL=C sort | head -n 1)"
     target="$(mktemp -d)"
-    check_error "$first" compile --lang go --package example.com/errors "$folder" "$target/gen"
+    args=(--lang go)
+    if [[ ! -f "$folder/packet.yml" ]] || ! grep -q '^  go:' "$folder/packet.yml"; then
+        args+=(--package example.com/errors)
+    fi
+    check_error "$first" compile "${args[@]}" "$folder" "$target/gen"
     rm -r "$target"
 done

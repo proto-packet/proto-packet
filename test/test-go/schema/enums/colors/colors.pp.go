@@ -104,6 +104,11 @@ func (c *Color) DecodeJSON(r *protopacket.JSONReader) {
 	*c = Color(tag)
 }
 
+// ProtoPacketLayoutColor is how [Color] is stored, for projects that depend on it.
+func ProtoPacketLayoutColor() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsenceZeroTag}
+}
+
 // A later version of the color, with one more case.
 //
 //	enum ColorTwo {
@@ -214,6 +219,11 @@ func (c *ColorTwo) DecodeJSON(r *protopacket.JSONReader) {
 	*c = ColorTwo(tag)
 }
 
+// ProtoPacketLayoutColorTwo is how [ColorTwo] is stored, for projects that depend on it.
+func ProtoPacketLayoutColorTwo() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsenceZeroTag}
+}
+
 // An enum whose cases aren't declared in the order of their tag numbers.
 //
 //	enum Level {
@@ -307,4 +317,9 @@ func (c *Level) DecodeJSON(r *protopacket.JSONReader) {
 		tag = r.EnumTag(name, tag)
 	}
 	*c = Level(tag)
+}
+
+// ProtoPacketLayoutLevel is how [Level] is stored, for projects that depend on it.
+func ProtoPacketLayoutLevel() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsenceZeroTag}
 }

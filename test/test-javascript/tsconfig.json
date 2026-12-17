@@ -20,5 +20,5 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true
   },
-  "include": ["src/**/*.d.ts", "renames/**/*.d.ts", "tests"]
+  "include": ["src/**/*.d.ts", "renames/**/*.d.ts", "dependencies/*/src/**/*.d.ts", "tests"]
 }

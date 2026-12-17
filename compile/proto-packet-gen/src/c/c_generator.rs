@@ -98,7 +98,7 @@ impl CGenerator {
     /// # Errors
     /// Returns an error if two names of the generated code are the same.
     fn context<'a>(&self, project: &'a LinkedProject) -> Result<CContext<'a>, GenError> {
-        let context: CContext<'a> = CContext::new(self.prefix(), project);
+        let context: CContext<'a> = CContext::new(self.prefix(), project)?;
         context.check_names()?;
         Ok(context)
     }

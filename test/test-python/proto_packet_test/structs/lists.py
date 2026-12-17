@@ -426,7 +426,7 @@ class _Tree__Codec(pps.StructCodec[Tree]):
         pps.check_len(out, start)
 
 
-_ListFields = _ListFields__Codec(ListFields, ListFieldsRef, None, 1)
+_ListFields = _ListFields__Codec(ListFields, ListFieldsRef, None, 1, levels=2)
 _Tree = _Tree__Codec(Tree, TreeRef, None, 4, counted=True)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)

@@ -231,6 +231,11 @@ func (r EmptyRef) View() EmptyView {
 	return r
 }
 
+// ProtoPacketLayoutEmpty is how [Empty] is stored, for projects that depend on it.
+func ProtoPacketLayoutEmpty() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
+}
+
 // A shape, with the tag number & the name of a removed case reserved.
 //
 //	variant Shape {
@@ -890,6 +895,11 @@ func (r refShapeView) Flag() (value bool, ok bool) {
 // Decode decodes the variant.
 func (r refShapeView) Decode() Shape {
 	return r.r.Decode()
+}
+
+// ProtoPacketLayoutShape is how [Shape] is stored, for projects that depend on it.
+func ProtoPacketLayoutShape() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }
 
 // A later version of the shape, with one more case.
@@ -1713,4 +1723,9 @@ func ShapeTwoBuilderOf(v ShapeTwo) ShapeTwoBuilder {
 		return &ShapeTwoPolygonBuilder{Value: protopacket.Slice[uint32](c.Value)}
 	}
 	return v
+}
+
+// ProtoPacketLayoutShapeTwo is how [ShapeTwo] is stored, for projects that depend on it.
+func ProtoPacketLayoutShapeTwo() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }

@@ -20,9 +20,13 @@ endif()
 # Tests
 add_executable(
     test_c
+    gen/dependencies/cards/test_cards.c
+    gen/dependencies/core/test_core.c
+    gen/dependencies/game/test_game.c
     gen/names/packet.c
     gen/test/test.c
     tests/builders.c
+    tests/dependencies.c
     tests/elements.c
     tests/enums.c
     tests/forms.c
@@ -39,7 +43,16 @@ add_executable(
     tests/variants.c
     tests/vectors.c
 )
-target_include_directories(test_c PRIVATE gen/names gen/test tests)
+target_include_directories(
+    test_c
+    PRIVATE
+    gen/dependencies/cards
+    gen/dependencies/core
+    gen/dependencies/game
+    gen/names
+    gen/test
+    tests
+)
 target_link_libraries(test_c PRIVATE proto_packet_curl proto_packet_microhttpd)
 target_compile_definitions(
     test_c

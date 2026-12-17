@@ -84,15 +84,6 @@ pub enum GenError {
         mount: ModPath,
     },
 
-    /// The project has a dependency, and the generator can't use the code of another project.
-    UnsupportedDependency {
-        /// The language.
-        language: Language,
-
-        /// The mod path the first dependency is mounted on.
-        mount: ModPath,
-    },
-
     /// A dependency has no package in the language, so its types can't be named.
     MissingPackage {
         /// The language.
@@ -311,7 +302,6 @@ impl GenError {
             Self::ModPathConflict { .. } => "G_MOD_PATH_CONFLICT",
             Self::ReservedModName { .. } => "G_RESERVED_MOD_NAME",
             Self::ReservedMount { .. } => "G_RESERVED_MOUNT",
-            Self::UnsupportedDependency { .. } => "G_UNSUPPORTED_DEPENDENCY",
             Self::MissingPackage { .. } => "G_MISSING_PACKAGE",
             Self::DependencyTypeConflict { .. } => "G_DEPENDENCY_TYPE_CONFLICT",
             Self::ReservedTypeName { .. } => "G_RESERVED_TYPE_NAME",
@@ -335,7 +325,6 @@ impl GenError {
             | Self::ModPathConflict { language, .. }
             | Self::ReservedModName { language, .. }
             | Self::ReservedMount { language, .. }
-            | Self::UnsupportedDependency { language, .. }
             | Self::MissingPackage { language, .. }
             | Self::DependencyTypeConflict { language, .. }
             | Self::ReservedTypeName { language, .. }
@@ -372,9 +361,7 @@ impl GenError {
             | Self::InvalidConfig { mod_path, .. }
             | Self::StructTooLarge { mod_path, .. }
             | Self::StructTooDeep { mod_path, .. } => mod_path,
-            Self::ReservedMount { mount, .. }
-            | Self::UnsupportedDependency { mount, .. }
-            | Self::MissingPackage { mount, .. } => mount,
+            Self::ReservedMount { mount, .. } | Self::MissingPackage { mount, .. } => mount,
         }
     }
 }
@@ -416,11 +403,6 @@ impl Display for GenError {
             Self::ReservedMount { mount, .. } => write!(
                 f,
                 "a dependency can't have the mod `{mount}`, which is reserved in {language}"
-            ),
-            Self::UnsupportedDependency { mount, .. } => write!(
-                f,
-                "a project with a dependency can't be compiled to {language} yet, \
-                 & this one has `{mount}`"
             ),
             Self::MissingPackage { mount, .. } => write!(
                 f,

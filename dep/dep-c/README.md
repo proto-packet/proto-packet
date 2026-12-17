@@ -32,6 +32,16 @@ This writes `gen/app.h` & `gen/app.c`, for the whole project. The package is the
 name, so the type `User` of `users.pps` is `app_users_User`. Without a package, the files are
 `packet.h` & `packet.c`, & the names start with the mod path.
 
+## Dependencies
+
+The code of a project uses the code of the projects it depends on, whose headers you add to your
+include paths & whose sources or libraries you link.
+
+- Each dependency needs a `c` package in its own `packet.yml`, which is the prefix of its names &
+  the name of its header. (ex: `#include "cards.h"`)
+- Generated sources check the layouts of imported types with `_Static_assert`, so a header from
+  another version of a dependency fails to compile.
+
 ## Example
 
 ```pps

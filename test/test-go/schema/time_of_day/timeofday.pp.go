@@ -396,6 +396,11 @@ func (n nativeHours) SetCloses(v protopacket.TimeOfDay) error {
 	return nil
 }
 
+// ProtoPacketLayoutHours is how [Hours] is stored, for projects that depend on it.
+func ProtoPacketLayoutHours() protopacket.Layout {
+	return protopacket.Layout{Size: 16, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct with `timeofday` fields of each kind.
 //
 //	struct TimeOfDayFields {
@@ -1298,6 +1303,11 @@ func TimeOfDayFieldsBuilderOf(v *TimeOfDayFields) TimeOfDayFieldsBuilder {
 	return b
 }
 
+// ProtoPacketLayoutTimeOfDayFields is how [TimeOfDayFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutTimeOfDayFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with a `timeofday` field.
 //
 //	message TimeOfDayMessage {
@@ -1616,6 +1626,11 @@ func (n nativeTimeOfDayMessageView) Decode() TimeOfDayMessage {
 // View gets a shared view of the message.
 func (r TimeOfDayMessageRef) View() TimeOfDayMessageView {
 	return r
+}
+
+// ProtoPacketLayoutTimeOfDayMessage is how [TimeOfDayMessage] is stored, for projects that depend on it.
+func ProtoPacketLayoutTimeOfDayMessage() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A variant with a `timeofday` case.
@@ -1953,4 +1968,9 @@ func (n nativeTimeOfDayCaseView) Decode() TimeOfDayCase {
 // View gets a shared view of the variant.
 func (r TimeOfDayCaseRef) View() TimeOfDayCaseView {
 	return r
+}
+
+// ProtoPacketLayoutTimeOfDayCase is how [TimeOfDayCase] is stored, for projects that depend on it.
+func ProtoPacketLayoutTimeOfDayCase() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }

@@ -509,6 +509,11 @@ func (n nativeGeneralFields) SetThree(v rune) error {
 	return nil
 }
 
+// ProtoPacketLayoutGeneralFields is how [GeneralFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutGeneralFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct with integer fields.
 //
 //	struct IntegerFields {
@@ -1425,6 +1430,11 @@ func (n nativeIntegerFields) SetTen(v protopacket.Int128) error {
 	return nil
 }
 
+// ProtoPacketLayoutIntegerFields is how [IntegerFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutIntegerFields() protopacket.Layout {
+	return protopacket.Layout{Size: 62, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct with float fields.
 //
 //	struct FloatFields {
@@ -1813,6 +1823,11 @@ func (n nativeFloatFields) SetOne(v float32) error {
 func (n nativeFloatFields) SetTwo(v float64) error {
 	n.v.Two = v
 	return nil
+}
+
+// ProtoPacketLayoutFloatFields is how [FloatFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutFloatFields() protopacket.Layout {
+	return protopacket.Layout{Size: 12, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct with time fields.
@@ -2394,6 +2409,11 @@ func (n nativeTimeFields) SetFour(v protopacket.Date) error {
 func (n nativeTimeFields) SetFive(v protopacket.Duration) error {
 	n.v.Five = v
 	return nil
+}
+
+// ProtoPacketLayoutTimeFields is how [TimeFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutTimeFields() protopacket.Layout {
+	return protopacket.Layout{Size: 36, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct with list fields.
@@ -3147,6 +3167,11 @@ func ListFieldsBuilderOf(v *ListFields) ListFieldsBuilder {
 	return b
 }
 
+// ProtoPacketLayoutListFields is how [ListFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutListFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct with named fields.
 //
 //	struct NamedFields {
@@ -3463,4 +3488,9 @@ type nativeNamedFields struct {
 // View gets a shared read-only view.
 func (n nativeNamedFields) View() NamedFieldsView {
 	return NamedFieldsViewOf(n.v)
+}
+
+// ProtoPacketLayoutNamedFields is how [NamedFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutNamedFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

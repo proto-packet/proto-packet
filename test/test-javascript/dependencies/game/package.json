@@ -1,0 +1,12 @@
+{
+  "name": "proto-packet-test-game",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": {
+      "types": "./src/*.d.ts",
+      "default": "./src/*.js"
+    }
+  }
+}

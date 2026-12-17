@@ -1,5 +1,7 @@
 use crate::typescript::{Dialect, FileContext};
-use crate::{ConfigChecker, GenError, GeneratedFileQueue, Language, ProjectLayout};
+use crate::{
+    ConfigChecker, GenError, GeneratedFileQueue, Language, ProjectLayout, StructDependencies,
+};
 use proto_packet_tree::{LinkedProject, ModPathRef, SchemaFile};
 use std::path::PathBuf;
 
@@ -11,9 +13,10 @@ use std::path::PathBuf;
 /// - A service is an interface, & a class that dispatches its calls to an implementation.
 /// - A service with calls has a client, which makes its calls through a transport.
 #[must_use]
-#[derive(Copy, Clone, Debug)]
+#[derive(Clone, Debug)]
 pub(crate) struct ScriptGenerator {
     dialect: Dialect,
+    package: Option<String>,
 }
 
 impl ScriptGenerator {
@@ -21,7 +24,65 @@ impl ScriptGenerator {
 
     /// Creates a new generator of the code of the `dialect`.
     pub(crate) const fn new(dialect: Dialect) -> Self {
-        Self { dialect }
+        Self {
+            dialect,
+            package: None,
+        }
+    }
+}
+
+impl ScriptGenerator {
+    //! Package
+
+    /// Gets the npm package name of the target folder. (ex: `@example/model`)
+    pub(crate) fn package(&self) -> Option<&str> {
+        self.package.as_deref()
+    }
+
+    /// Sets the `package`. Returns the generator itself. (see [Self::package])
+    pub(crate) fn with_package(mut self, package: Option<String>) -> Self {
+        self.package = package;
+        self
+    }
+
+    /// Checks if the `package` is a valid npm package name or subpath. (ex: `@example/cards`)
+    #[must_use]
+    pub(crate) fn is_package(package: &str) -> bool {
+        if package.is_empty() {
+            return false;
+        }
+        let mut segments = package.split('/');
+        let first: &str = segments.next().unwrap_or_default();
+        let is_pkg_part = |part: &str| -> bool {
+            !part.is_empty()
+                && !part.starts_with('.')
+                && !part.starts_with('_')
+                && part
+                    .bytes()
+                    .all(|b: u8| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'.' | b'_' | b'~' | b'-'))
+        };
+        let is_subpath_part = |part: &str| -> bool {
+            !part.is_empty()
+                && part != "."
+                && part != ".."
+                && part.bytes().all(|b: u8| {
+                    matches!(
+                        b,
+                        b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'.' | b'_' | b'~' | b'-'
+                    )
+                })
+        };
+        if let Some(scope) = first.strip_prefix('@') {
+            let Some(name) = segments.next() else {
+                return false;
+            };
+            if !is_pkg_part(scope) || !is_pkg_part(name) {
+                return false;
+            }
+        } else if !is_pkg_part(first) {
+            return false;
+        }
+        segments.all(is_subpath_part)
     }
 }
 
@@ -59,10 +120,17 @@ impl ScriptGenerator {
     ) -> Result<(), GenError> {
         self.check(project)?;
         let layout: ProjectLayout = ProjectLayout::new(project);
+        let dependencies: StructDependencies = StructDependencies::new(project);
         for (mod_path, schema_file) in project.schema_files() {
             if Self::has_types(schema_file) {
-                let context: FileContext<'_> =
-                    FileContext::new(*self, project, &layout, mod_path.to_ref(), schema_file);
+                let context: FileContext<'_> = FileContext::new(
+                    self,
+                    project,
+                    &layout,
+                    &dependencies,
+                    mod_path.to_ref(),
+                    schema_file,
+                );
                 for file in context.gen_files() {
                     queue.push(file);
                 }

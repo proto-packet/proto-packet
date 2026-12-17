@@ -392,6 +392,11 @@ func (r EntryRef) View() EntryView {
 	return r
 }
 
+// ProtoPacketLayoutEntry is how [Entry] is stored, for projects that depend on it.
+func ProtoPacketLayoutEntry() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with list, array, map & set fields.
 //
 //	message Collections {
@@ -2661,4 +2666,9 @@ func CollectionsBuilderOf(v *Collections) CollectionsBuilder {
 	})
 	b.UnknownFields = v.UnknownFields
 	return b
+}
+
+// ProtoPacketLayoutCollections is how [Collections] is stored, for projects that depend on it.
+func ProtoPacketLayoutCollections() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

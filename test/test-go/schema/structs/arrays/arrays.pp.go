@@ -1513,3 +1513,8 @@ func ArrayFieldsBuilderOf(v *ArrayFields) ArrayFieldsBuilder {
 	b.Eight = v.Eight
 	return b
 }
+
+// ProtoPacketLayoutArrayFields is how [ArrayFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutArrayFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}

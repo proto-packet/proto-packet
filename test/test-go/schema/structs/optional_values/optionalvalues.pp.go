@@ -86,6 +86,11 @@ func (c *Color) DecodeJSON(r *protopacket.JSONReader) {
 	*c = Color(tag)
 }
 
+// ProtoPacketLayoutColor is how [Color] is stored, for projects that depend on it.
+func ProtoPacketLayoutColor() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsenceZeroTag}
+}
+
 // A variant for the optional values.
 //
 //	variant Shape {
@@ -510,6 +515,11 @@ func (n nativeShapeView) Decode() Shape {
 // View gets a shared view of the variant.
 func (r ShapeRef) View() ShapeView {
 	return r
+}
+
+// ProtoPacketLayoutShape is how [Shape] is stored, for projects that depend on it.
+func ProtoPacketLayoutShape() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }
 
 // A struct with optional values that aren't its own fields.
@@ -2391,4 +2401,9 @@ func OptionalValuesBuilderOf(v *OptionalValues) OptionalValuesBuilder {
 	b.Seven = protopacket.Slice[protopacket.Option[Shape]](v.Seven)
 	b.Eight = v.Eight
 	return b
+}
+
+// ProtoPacketLayoutOptionalValues is how [OptionalValues] is stored, for projects that depend on it.
+func ProtoPacketLayoutOptionalValues() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

@@ -185,11 +185,13 @@ _FunctionNames = pps.VariantCodec(
     FunctionNames,
     FunctionNamesUnrecognized,
     FunctionNamesRef,
+    levels=1,
 )
 _EmptyFormNames = pps.VariantCodec(
     EmptyFormNames,
     EmptyFormNamesUnrecognized,
     EmptyFormNamesRef,
+    levels=1,
 )
 
 _FunctionNames.define(

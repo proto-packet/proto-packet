@@ -322,6 +322,11 @@ func (n nativeOldPoint) SetX(v uint8) error {
 	return nil
 }
 
+// ProtoPacketLayoutOldPoint is how [OldPoint] is stored, for projects that depend on it.
+func ProtoPacketLayoutOldPoint() protopacket.Layout {
+	return protopacket.Layout{Size: 1, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct that holds a deprecated struct, which the generated code uses without a warning.
 //
 //	struct Holder {
@@ -653,6 +658,11 @@ func (n nativeHolder) View() HolderView {
 func (n nativeHolder) SetPoint(v OldPoint) error {
 	n.v.Point = v
 	return nil
+}
+
+// ProtoPacketLayoutHolder is how [Holder] is stored, for projects that depend on it.
+func ProtoPacketLayoutHolder() protopacket.Layout {
+	return protopacket.Layout{Size: 1, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct with deprecated fields.
@@ -1257,6 +1267,11 @@ func SizesBuilderOf(v *Sizes) SizesBuilder {
 	return b
 }
 
+// ProtoPacketLayoutSizes is how [Sizes] is stored, for projects that depend on it.
+func ProtoPacketLayoutSizes() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A deprecated message.
 //
 // Deprecated: the schema deprecates it.
@@ -1571,6 +1586,11 @@ func (n nativeOldLabelView) Decode() OldLabel {
 // View gets a shared view of the message.
 func (r OldLabelRef) View() OldLabelView {
 	return r
+}
+
+// ProtoPacketLayoutOldLabel is how [OldLabel] is stored, for projects that depend on it.
+func ProtoPacketLayoutOldLabel() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A message with a deprecated field.
@@ -1960,6 +1980,11 @@ func (r LabelRef) View() LabelView {
 	return r
 }
 
+// ProtoPacketLayoutLabel is how [Label] is stored, for projects that depend on it.
+func ProtoPacketLayoutLabel() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // An enum with a deprecated case.
 //
 //	enum Level {
@@ -2040,6 +2065,11 @@ func (c *Level) DecodeJSON(r *protopacket.JSONReader) {
 		tag = r.EnumTag(name, tag)
 	}
 	*c = Level(tag)
+}
+
+// ProtoPacketLayoutLevel is how [Level] is stored, for projects that depend on it.
+func ProtoPacketLayoutLevel() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsenceZeroTag}
 }
 
 // A variant with deprecated cases, with a value & without one.
@@ -2550,6 +2580,11 @@ func (n nativeAmountView) Decode() Amount {
 // View gets a shared view of the variant.
 func (r AmountRef) View() AmountView {
 	return r
+}
+
+// ProtoPacketLayoutAmount is how [Amount] is stored, for projects that depend on it.
+func ProtoPacketLayoutAmount() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }
 
 // A deprecated service. Use a greeter instead.
@@ -3136,4 +3171,9 @@ func (n nativeKeyword) View() KeywordView {
 func (n nativeKeyword) SetDeprecated(v bool) error {
 	n.v.Deprecated = v
 	return nil
+}
+
+// ProtoPacketLayoutKeyword is how [Keyword] is stored, for projects that depend on it.
+func ProtoPacketLayoutKeyword() protopacket.Layout {
+	return protopacket.Layout{Size: 1, Absence: protopacket.AbsencePresenceByte}
 }

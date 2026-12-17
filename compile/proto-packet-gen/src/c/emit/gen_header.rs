@@ -16,6 +16,12 @@ impl CGenerator {
     pub(crate) fn gen_header(&self, context: &CContext<'_>) -> GeneratedFile {
         let guard: String = self.include_guard();
         let mut code: String = format!("#ifndef {guard}\n#define {guard}\n\n");
+        if !context.dependency_headers().is_empty() {
+            for header in context.dependency_headers() {
+                code.push_str(&format!("#include \"{header}\"\n"));
+            }
+            code.push('\n');
+        }
         code.push_str("#include <proto_packet.h>\n\n");
         code.push_str("#ifdef __cplusplus\nextern \"C\" {\n#endif\n");
         self.write_definitions(context, &mut code);

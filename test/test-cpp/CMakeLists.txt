@@ -30,6 +30,9 @@ target_link_libraries(tests PRIVATE proto_packet::curl proto_packet::httplib Thr
 target_include_directories(tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/generated/schema
     ${CMAKE_CURRENT_SOURCE_DIR}/generated/cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/generated/dependencies/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/generated/dependencies/cards
+    ${CMAKE_CURRENT_SOURCE_DIR}/generated/dependencies/game
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 target_compile_definitions(tests PRIVATE

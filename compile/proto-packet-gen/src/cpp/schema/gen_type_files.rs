@@ -1,13 +1,14 @@
 use crate::cpp::{CppGenerator, Header, ProjectContext, Specialization, TypeCode, VariantIncludes};
 use crate::{
-    GeneratedFile, GeneratedFileQueue, member_types, named_type_by_value, named_types, snake_case,
+    GenError, GeneratedFile, GeneratedFileQueue, TypeLevels, member_types, named_type_by_value,
+    named_types, snake_case,
 };
 use code_gen::{Block, EmptyLine, WithStatements};
 use proto_packet_tree::{
     LinkedProject, ModPathRef, QualifiedName, QualifiedNameRef, SchemaFile, Service, ServiceCall,
-    TypeDec, WithTypeName,
+    TypeDec, TypeTag, WithTypeName,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 impl CppGenerator {
@@ -35,8 +36,12 @@ impl CppGenerator {
     /// - Each type is in the folder of the module of its schema file.
     /// - An enum or a service is one header.
     /// - Any other type is a declaration header & a public header.
-    pub(crate) fn gen_type_files(&self, project: &LinkedProject, queue: &GeneratedFileQueue) {
-        let cx: ProjectContext = self.project_context(project);
+    pub(crate) fn gen_type_files(
+        &self,
+        project: &LinkedProject,
+        queue: &GeneratedFileQueue,
+    ) -> Result<(), GenError> {
+        let cx: ProjectContext = self.project_context(project)?;
         for (mod_path, schema_file) in project.schema_files() {
             for type_dec in schema_file.type_decs() {
                 let name: QualifiedName =
@@ -46,6 +51,7 @@ impl CppGenerator {
                 }
             }
         }
+        Ok(())
     }
 
     /// Gets the paths of the headers of the types of the `schema_file` with the `mod_path`.
@@ -112,7 +118,7 @@ impl CppGenerator {
             .with_includes(vec![Self::RUNTIME_HEADER.to_string()], false)
             .with_deprecated_uses(cx.uses_deprecated(name))
             .with_namespace(
-                self.type_namespace(name).as_str(),
+                self.type_namespace(cx, name).as_str(),
                 Block::default().with_statement(self.gen_enum(type_dec, enumeration)),
             )
             .with_namespace(
@@ -133,28 +139,42 @@ impl CppGenerator {
         type_dec: &TypeDec,
         service: &Service,
     ) -> GeneratedFile {
-        let includes: Vec<String> = service
+        let mut angle_includes: Vec<String> = vec![Self::SERVICE_HEADER.to_string()];
+        let mut quoted_includes: Vec<String> = Vec::default();
+        let mut dep_checks: BTreeSet<QualifiedName> = BTreeSet::default();
+        for dep in service
             .calls()
             .iter()
             .flat_map(|call: &ServiceCall| [call.request(), call.response()])
             .flat_map(named_types)
-            .map(|dep: &QualifiedName| self.include(cx, name, dep.to_ref(), Self::EXTENSION))
-            .collect();
-        Header::default()
-            .with_includes(vec![Self::SERVICE_HEADER.to_string()], false)
-            .with_includes(includes, true)
+        {
+            if cx.is_dependency(dep.to_ref()) {
+                angle_includes.push(self.dependency_include(cx, dep.to_ref(), Self::EXTENSION));
+                dep_checks.insert(dep.clone());
+            } else {
+                quoted_includes.push(self.include(cx, name, dep.to_ref(), Self::EXTENSION));
+            }
+        }
+        let mut header: Header = Header::default()
+            .with_includes(angle_includes, false)
+            .with_includes(quoted_includes, true)
             .with_deprecated_uses(cx.uses_deprecated(name))
             .with_namespace(
-                self.type_namespace(name).as_str(),
+                self.type_namespace(cx, name).as_str(),
                 self.gen_service(cx, name, type_dec, service),
-            )
-            .file(self.type_path(cx, name, Self::EXTENSION))
+            );
+        if let Some(checks) = self.gen_dependency_checks(cx, dep_checks.iter()) {
+            header = header.with_namespace("proto_packet::codec", checks);
+        }
+        header.file(self.type_path(cx, name, Self::EXTENSION))
     }
 
     /// Generates the declaration header of the type with the linked `name`.
     ///
     /// # Note
     /// - It includes the declaration headers of the types its type holds by value.
+    /// - For a dependency type held by value, it includes the dependency's public header so all
+    ///   nested transitive dependency types are complete.
     /// - It declares the other types it holds, as a collection or a box can hold a declared type.
     /// - It declares the ref & the builder of each declared type, which its forms can hold.
     /// - It declares the buf of its type, which its ref makes.
@@ -167,18 +187,32 @@ impl CppGenerator {
         forms: Block,
         codec: crate::cpp::Specialization,
     ) -> GeneratedFile {
-        let namespace: String = self.type_namespace(name);
-        let mut includes: Vec<String> = Vec::default();
+        let namespace: String = self.type_namespace(cx, name);
+        let mut angle_includes: Vec<String> = vec![Self::RUNTIME_HEADER.to_string()];
+        let mut quoted_includes: Vec<String> = Vec::default();
         let mut declared: BTreeMap<String, Vec<String>> = BTreeMap::default();
         for (dep, is_complete) in deps {
             if cx.layout().enums().contains(dep) {
-                includes.push(self.include(cx, name, dep.to_ref(), Self::EXTENSION));
+                if cx.is_dependency(dep.to_ref()) {
+                    angle_includes.push(self.dependency_include(cx, dep.to_ref(), Self::EXTENSION));
+                } else {
+                    quoted_includes.push(self.include(cx, name, dep.to_ref(), Self::EXTENSION));
+                }
             } else if *is_complete {
-                includes.push(self.include(cx, name, dep.to_ref(), Self::DECL_EXTENSION));
+                if cx.is_dependency(dep.to_ref()) {
+                    angle_includes.push(self.dependency_include(cx, dep.to_ref(), Self::EXTENSION));
+                } else {
+                    quoted_includes.push(self.include(
+                        cx,
+                        name,
+                        dep.to_ref(),
+                        Self::DECL_EXTENSION,
+                    ));
+                }
             } else {
                 let dep_name: &str = cx.type_cpp_name(dep.to_ref());
                 let declarations: &mut Vec<String> = declared
-                    .entry(self.type_namespace(dep.to_ref()))
+                    .entry(self.type_namespace(cx, dep.to_ref()))
                     .or_default();
                 declarations.push(format!("struct {dep_name};"));
                 declarations.push(format!("class {dep_name}Ref;"));
@@ -189,8 +223,8 @@ impl CppGenerator {
             }
         }
         let mut header: Header = Header::default()
-            .with_includes(vec![Self::RUNTIME_HEADER.to_string()], false)
-            .with_includes(includes, true)
+            .with_includes(angle_includes, false)
+            .with_includes(quoted_includes, true)
             .with_deprecated_uses(cx.uses_deprecated(name));
         let mut own: Vec<String> = declared.remove(&namespace).unwrap_or_default();
         own.push(format!("class {}Buf;", cx.type_cpp_name(name)));
@@ -235,17 +269,75 @@ impl CppGenerator {
             snake_case(cx.type_cpp_name(name)),
             Self::DECL_EXTENSION
         );
-        let includes: Vec<String> = deps
-            .keys()
-            .map(|dep: &QualifiedName| self.include(cx, name, dep.to_ref(), Self::EXTENSION))
-            .collect();
+        let mut angle_includes: Vec<String> = Vec::default();
+        let mut quoted_includes: Vec<String> = Vec::default();
+        let mut dep_checks: Vec<&QualifiedName> = Vec::default();
+        for dep in deps.keys() {
+            if cx.is_dependency(dep.to_ref()) {
+                angle_includes.push(self.dependency_include(cx, dep.to_ref(), Self::EXTENSION));
+                dep_checks.push(dep);
+            } else {
+                quoted_includes.push(self.include(cx, name, dep.to_ref(), Self::EXTENSION));
+            }
+        }
+        let codec_block: Block = match self.gen_dependency_checks(cx, dep_checks.into_iter()) {
+            Some(checks) => Block::default()
+                .with_statement(checks)
+                .with_statement(EmptyLine::default())
+                .with_statement(functions),
+            None => functions,
+        };
         Header::default()
             .with_includes(vec![decl], true)
-            .with_includes(includes, true)
+            .with_includes(angle_includes, false)
+            .with_includes(quoted_includes, true)
             .with_deprecated_uses(cx.uses_deprecated(name))
-            .with_namespace(self.type_namespace(name).as_str(), operators)
-            .with_namespace("proto_packet::codec", functions)
+            .with_namespace(self.type_namespace(cx, name).as_str(), operators)
+            .with_namespace("proto_packet::codec", codec_block)
             .file(self.type_path(cx, name, Self::EXTENSION))
+    }
+
+    /// Generates `static_assert` checks for the direct dependency types in `deps`.
+    fn gen_dependency_checks<'a, I>(&self, cx: &ProjectContext, deps: I) -> Option<Block>
+    where
+        I: Iterator<Item = &'a QualifiedName>,
+    {
+        let mut deps = deps.peekable();
+        deps.peek()?;
+        let mut block: Block = Block::default();
+        block.add_literal("// The dependencies must be of the same schemas as this code.");
+        for dep in deps {
+            let type_tag: TypeTag = TypeTag::Named(dep.clone());
+            let cpp_name: String = self.qualified_name(cx, dep.to_ref());
+            let is_enum: bool = cx.layout().is_enum(&type_tag);
+            let codec: String = if is_enum {
+                format!("Enum<{cpp_name}>")
+            } else {
+                format!("Type<{cpp_name}>")
+            };
+            let (is_fixed, size): (bool, usize) = match cx.layout().fixed_size(dep.to_ref()) {
+                Some(size) => (true, size),
+                None => (false, 0),
+            };
+            let levels: TypeLevels = cx.levels().named_levels(dep.to_ref());
+            let (takes_levels, most_levels): (bool, usize) = if is_enum {
+                (true, 0)
+            } else {
+                match (levels.is_counted(), levels.most()) {
+                    (false, Some(most)) => (false, most),
+                    _ => (true, 0),
+                }
+            };
+            let is_never_zero: bool = cx.layout().is_never_zero(&type_tag);
+            let is_ordered_by_bytes: bool = cx.layout().is_ordered_by_bytes(&type_tag);
+            block.add_semi(format!(
+                "static_assert(is_stored_as<{codec}>({is_fixed}, {size}, {takes_levels}, \
+                 {most_levels}, {is_never_zero}, {is_ordered_by_bytes}, {is_enum}), \
+                 \"`{}` is from another version of its schema\")",
+                dep.value()
+            ));
+        }
+        Some(block)
     }
 
     /// Gets the block of the declarations of `structs`. (ex: `struct Point;`)
@@ -262,10 +354,31 @@ impl CppGenerator {
     //! Paths
 
     /// Gets the namespace of the type with the linked `name`.
-    fn type_namespace(&self, name: QualifiedNameRef<'_>) -> String {
+    fn type_namespace(&self, cx: &ProjectContext, name: QualifiedNameRef<'_>) -> String {
         name.mod_path()
-            .map(|mod_path: ModPathRef<'_>| self.namespace(mod_path))
+            .map(|mod_path: ModPathRef<'_>| self.namespace_of(cx, mod_path))
             .unwrap_or_default()
+    }
+
+    /// Gets the angle-bracket include path of a direct dependency type `to`.
+    fn dependency_include(
+        &self,
+        cx: &ProjectContext,
+        to: QualifiedNameRef<'_>,
+        extension: &str,
+    ) -> String {
+        let mod_path: ModPathRef<'_> = to
+            .mod_path()
+            .expect("the type of a dependency has a mod path");
+        let root: &str = cx
+            .dependency_package(mod_path)
+            .expect("the dependency has a package");
+        let mut mod_names = mod_path.mod_names();
+        let _mount = mod_names.next();
+        let folder: PathBuf = self.folder_of_mods(Some(root), mod_names);
+        let stem: String = snake_case(cx.type_cpp_name(to));
+        let path: PathBuf = folder.join(format!("{stem}.{extension}"));
+        self.path_parts(path.as_path()).join("/")
     }
 
     /// Gets the folder of the type with the linked `name`.

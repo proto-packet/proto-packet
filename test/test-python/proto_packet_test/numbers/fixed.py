@@ -726,10 +726,10 @@ class _FixedMessage__Codec(pps.MessageCodec[FixedMessage]):
         w.finish()
 
 
-_Prices = _Prices__Codec(Prices, PricesRef, 16)
-_FixedFields = _FixedFields__Codec(FixedFields, FixedFieldsRef, None, 89)
-_FixedMessage = _FixedMessage__Codec(FixedMessage, FixedMessageRef)
-_FixedCase = pps.VariantCodec(FixedCase, FixedCaseUnrecognized, FixedCaseRef)
+_Prices = _Prices__Codec(Prices, PricesRef, 16, levels=1)
+_FixedFields = _FixedFields__Codec(FixedFields, FixedFieldsRef, None, 89, levels=2)
+_FixedMessage = _FixedMessage__Codec(FixedMessage, FixedMessageRef, levels=1)
+_FixedCase = pps.VariantCodec(FixedCase, FixedCaseUnrecognized, FixedCaseRef, levels=1)
 
 _Prices__low = pps.FixedCodec(10, 2)
 _Prices__high = pps.FixedCodec(10, 2)

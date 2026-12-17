@@ -375,3 +375,8 @@ func (n nativeSpecialTypes) SetOne(v protopacket.UUID) error {
 	n.v.One = v
 	return nil
 }
+
+// ProtoPacketLayoutSpecialTypes is how [SpecialTypes] is stored, for projects that depend on it.
+func ProtoPacketLayoutSpecialTypes() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}

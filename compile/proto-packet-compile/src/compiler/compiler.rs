@@ -139,7 +139,6 @@ impl Compiler {
     ) -> Result<(GeneratedFileQueue, Vec<FileWarnings>), CompileError> {
         let ((file_paths, project, warnings), sources): (Linked, BTreeMap<PathBuf, String>) =
             self.link_with_text(source)?;
-        self.check_language(&file_paths, &sources, &project)?;
         let queue: GeneratedFileQueue = GeneratedFileQueue::default();
         self.generator
             .generate(&project, &queue)
@@ -164,29 +163,10 @@ impl Compiler {
     pub fn check_project(&self, source: ProjectSource) -> Result<Vec<FileWarnings>, CompileError> {
         let ((file_paths, project, warnings), sources): (Linked, BTreeMap<PathBuf, String>) =
             self.link_with_text(source)?;
-        self.check_language(&file_paths, &sources, &project)?;
         self.generator
             .check(&project)
             .map_err(|error: GenError| self.gen_error(&file_paths, &sources, error))?;
         self.file_warnings(&file_paths, &sources, warnings)
-    }
-
-    /// Checks that the generator can use the code of the dependencies of the `project`.
-    fn check_language(
-        &self,
-        file_paths: &BTreeMap<ModPath, PathBuf>,
-        sources: &BTreeMap<PathBuf, String>,
-        project: &LinkedProject,
-    ) -> Result<(), CompileError> {
-        let language: Language = self.generator.language();
-        match project.mounts().next() {
-            Some(mount) if !language.has_dependencies() => {
-                let mount: ModPath = ModPath::from(mount.to_ref());
-                let error: GenError = GenError::UnsupportedDependency { language, mount };
-                Err(self.gen_error(file_paths, sources, error))
-            }
-            _ => Ok(()),
-        }
     }
 }
 

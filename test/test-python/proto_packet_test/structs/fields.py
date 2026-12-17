@@ -1091,12 +1091,18 @@ class _NamedFields__Codec(pps.StructCodec[NamedFields]):
         pps.check_len(out, start)
 
 
-_GeneralFields = _GeneralFields__Codec(GeneralFields, GeneralFieldsRef, None, 21)
-_IntegerFields = _IntegerFields__Codec(IntegerFields, IntegerFieldsRef, 62)
-_FloatFields = _FloatFields__Codec(FloatFields, FloatFieldsRef, 12)
-_TimeFields = _TimeFields__Codec(TimeFields, TimeFieldsRef, 36)
-_ListFields = _ListFields__Codec(ListFields, ListFieldsRef, None, 3)
-_NamedFields = _NamedFields__Codec(NamedFields, NamedFieldsRef, None, 0)
+_GeneralFields = _GeneralFields__Codec(
+    GeneralFields,
+    GeneralFieldsRef,
+    None,
+    21,
+    levels=1,
+)
+_IntegerFields = _IntegerFields__Codec(IntegerFields, IntegerFieldsRef, 62, levels=1)
+_FloatFields = _FloatFields__Codec(FloatFields, FloatFieldsRef, 12, levels=1)
+_TimeFields = _TimeFields__Codec(TimeFields, TimeFieldsRef, 36, levels=1)
+_ListFields = _ListFields__Codec(ListFields, ListFieldsRef, None, 3, levels=1)
+_NamedFields = _NamedFields__Codec(NamedFields, NamedFieldsRef, None, 0, levels=2)
 
 _GeneralFields__S0 = struct.Struct("<16sIB")
 _IntegerFields__S0 = struct.Struct("<BHIQ16sbhiq16s")

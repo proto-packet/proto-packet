@@ -835,11 +835,11 @@ class _FloatMessage__Codec(pps.MessageCodec[FloatMessage]):
         w.finish()
 
 
-_Halves = _Halves__Codec(Halves, HalvesRef, 4)
-_Quads = _Quads__Codec(Quads, QuadsRef, 32)
-_FloatFields = _FloatFields__Codec(FloatFields, FloatFieldsRef, None, 69)
-_FloatMessage = _FloatMessage__Codec(FloatMessage, FloatMessageRef)
-_FloatCase = pps.VariantCodec(FloatCase, FloatCaseUnrecognized, FloatCaseRef)
+_Halves = _Halves__Codec(Halves, HalvesRef, 4, levels=1)
+_Quads = _Quads__Codec(Quads, QuadsRef, 32, levels=1)
+_FloatFields = _FloatFields__Codec(FloatFields, FloatFieldsRef, None, 69, levels=2)
+_FloatMessage = _FloatMessage__Codec(FloatMessage, FloatMessageRef, levels=1)
+_FloatCase = pps.VariantCodec(FloatCase, FloatCaseUnrecognized, FloatCaseRef, levels=1)
 
 _Halves__S0 = struct.Struct("<ee")
 _Quads__S0 = struct.Struct("<16s16s")

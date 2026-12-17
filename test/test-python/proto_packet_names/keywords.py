@@ -747,11 +747,11 @@ class _C__Codec(pps.StructCodec[C]):
         out += _C__S0.pack(v.value)
 
 
-_Keywords = _Keywords__Codec(Keywords, KeywordsRef, 8)
-_KeywordMessage = _KeywordMessage__Codec(KeywordMessage, KeywordMessageRef)
+_Keywords = _Keywords__Codec(Keywords, KeywordsRef, 8, levels=1)
+_KeywordMessage = _KeywordMessage__Codec(KeywordMessage, KeywordMessageRef, levels=2)
 _Weekday = pps.EnumCodec(Weekday)
-_Signal = pps.VariantCodec(Signal, SignalUnrecognized, SignalRef)
-_C = _C__Codec(C, CRef, 1)
+_Signal = pps.VariantCodec(Signal, SignalUnrecognized, SignalRef, levels=1)
+_C = _C__Codec(C, CRef, 1, levels=1)
 
 _Keywords__S0 = struct.Struct("<BBiBB")
 _C__S0 = struct.Struct("<B")

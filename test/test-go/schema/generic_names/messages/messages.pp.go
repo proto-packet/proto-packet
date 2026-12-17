@@ -320,3 +320,8 @@ func (n nativeAView) Decode() A {
 func (r ARef) View() AView {
 	return r
 }
+
+// ProtoPacketLayoutA is how [A] is stored, for projects that depend on it.
+func ProtoPacketLayoutA() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}

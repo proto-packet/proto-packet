@@ -87,7 +87,7 @@ class _A__Codec(pps.StructCodec[A]):
         out += _A__S0.pack(v.one)
 
 
-_A = _A__Codec(A, ARef, 1)
+_A = _A__Codec(A, ARef, 1, levels=1)
 
 _A__S0 = struct.Struct("<B")
 

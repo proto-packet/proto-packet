@@ -122,6 +122,9 @@ check_file_error CLI_INVALID_OPTION gen --lang java --package foo/../../../evil 
 check_file_error CLI_INVALID_OPTION gen --lang kotlin --package ../evil "$work/source/a.pps"
 check_file_error CLI_INVALID_OPTION gen --lang csharp --package Bad..Name "$work/source/a.pps"
 check_file_error CLI_INVALID_OPTION gen --lang go --package ../evil "$work/source/a.pps"
+check_file_error CLI_INVALID_OPTION gen --lang python --package ../evil "$work/source/a.pps"
+check_file_error CLI_INVALID_OPTION gen --lang typescript --package ../evil "$work/source/a.pps"
+check_file_error CLI_INVALID_OPTION gen --lang javascript --package ../evil "$work/source/a.pps"
 check_file_error CLI_INVALID_OPTION gen --lang rust --serde-feature 'bad"quote' "$work/source/a.pps"
 check_file_error CLI_UNUSED_OPTION gen --lang go --package example.com/p --serde-feature serde "$work/source/a.pps"
 
@@ -341,12 +344,10 @@ if output="$(CARGO_TARGET_DIR="$LINKED_DIR/target" cargo check --offline \
 fi
 rm -r "$work"
 
-# Dependencies: only the code of some languages can use the code of another project
-for language in c cpp csharp javascript kotlin python typescript; do
-    check_file_error G_UNSUPPORTED_DEPENDENCY check --lang "$language" "$LINKED_DIR/game/schema"
+# Dependencies: every language checks the project with dependencies
+for language in c cpp csharp go java javascript kotlin python rust typescript; do
+    "$PACKET" check --lang "$language" "$LINKED_DIR/game/schema"
 done
-check_file_error G_UNSUPPORTED_DEPENDENCY check --lang go --package example.com/p \
-    "$LINKED_DIR/game/schema"
 
 # Git Dependencies: each tag & the hash of a commit has its own type, which the project uses. The
 # arguments of `write_config` are the lines of where the dependency is from.

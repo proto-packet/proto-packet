@@ -304,8 +304,8 @@ class _StructFields__Codec(pps.StructCodec[StructFields]):
         pps.check_len(out, start)
 
 
-_Point = _Point__Codec(Point, PointRef, 8)
-_StructFields = _StructFields__Codec(StructFields, StructFieldsRef, None, 17)
+_Point = _Point__Codec(Point, PointRef, 8, levels=1)
+_StructFields = _StructFields__Codec(StructFields, StructFieldsRef, None, 17, levels=2)
 
 _types__SpecialTypes = pps.Lazy(lambda: _types.SpecialTypes, None)
 

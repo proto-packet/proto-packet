@@ -428,6 +428,11 @@ func (n nativePair) SetSecond(v uint16) error {
 	return nil
 }
 
+// ProtoPacketLayoutPair is how [Pair] is stored, for projects that depend on it.
+func ProtoPacketLayoutPair() protopacket.Layout {
+	return protopacket.Layout{Size: 4, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A key with a message field, which is ordered by its fields & not by its bytes.
 //
 //	struct Labeled {
@@ -816,6 +821,11 @@ func (n nativeLabeled) View() LabeledView {
 func (n nativeLabeled) SetNumber(v uint8) error {
 	n.v.Number = v
 	return nil
+}
+
+// ProtoPacketLayoutLabeled is how [Labeled] is stored, for projects that depend on it.
+func ProtoPacketLayoutLabeled() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A struct with maps of the keys whose order isn't the order of their bytes.
@@ -4013,4 +4023,9 @@ func KeyOrderBuilderOf(v *KeyOrder) KeyOrderBuilder {
 	b.Pairs = protopacket.EntriesOf(v.Pairs)
 	b.Labeled = protopacket.EntrySlice[Labeled, uint8](v.Labeled)
 	return b
+}
+
+// ProtoPacketLayoutKeyOrder is how [KeyOrder] is stored, for projects that depend on it.
+func ProtoPacketLayoutKeyOrder() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

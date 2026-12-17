@@ -684,13 +684,13 @@ class _Camel__Codec(pps.StructCodec[Camel]):
         out += _Camel__S0.pack(v.foo_bar)
 
 
-_Node = _Node__Codec(Node, NodeRef, 1)
-_NodeLink = _NodeLink__Codec(NodeLink, NodeLinkRef, 1)
-_Coords = _Coords__Codec(Coords, CoordsRef, 12)
-_Labeled = _Labeled__Codec(Labeled, LabeledRef)
+_Node = _Node__Codec(Node, NodeRef, 1, levels=1)
+_NodeLink = _NodeLink__Codec(NodeLink, NodeLinkRef, 1, levels=2)
+_Coords = _Coords__Codec(Coords, CoordsRef, 12, levels=1)
+_Labeled = _Labeled__Codec(Labeled, LabeledRef, levels=3)
 _Shade = pps.EnumCodec(Shade)
-_Value = pps.VariantCodec(Value, ValueUnrecognized, ValueRef)
-_Camel = _Camel__Codec(Camel, CamelRef, 1)
+_Value = pps.VariantCodec(Value, ValueUnrecognized, ValueRef, levels=1)
+_Camel = _Camel__Codec(Camel, CamelRef, 1, levels=1)
 
 _Node__S0 = struct.Struct("<B")
 _Coords__S0 = struct.Struct("<III")

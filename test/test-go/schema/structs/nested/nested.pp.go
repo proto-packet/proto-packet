@@ -387,6 +387,11 @@ func (n nativePoint) SetY(v uint32) error {
 	return nil
 }
 
+// ProtoPacketLayoutPoint is how [Point] is stored, for projects that depend on it.
+func ProtoPacketLayoutPoint() protopacket.Layout {
+	return protopacket.Layout{Size: 8, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct with struct fields of each kind.
 //
 //	struct StructFields {
@@ -995,4 +1000,9 @@ func (n nativeStructFields) SetOne(v Point) error {
 func (n nativeStructFields) SetTwo(v protopacket.Option[Point]) error {
 	n.v.Two = v
 	return nil
+}
+
+// ProtoPacketLayoutStructFields is how [StructFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutStructFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

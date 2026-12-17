@@ -44,6 +44,11 @@ func (c *NoCases) DecodeJSON(r *protopacket.JSONReader) {
 	*c = NoCases(tag)
 }
 
+// ProtoPacketLayoutNoCases is how [NoCases] is stored, for projects that depend on it.
+func ProtoPacketLayoutNoCases() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsenceZeroTag}
+}
+
 // An enum with a single case.
 //
 //	enum OneCase {
@@ -107,6 +112,11 @@ func (c *OneCase) DecodeJSON(r *protopacket.JSONReader) {
 		tag = r.EnumTag(name, tag)
 	}
 	*c = OneCase(tag)
+}
+
+// ProtoPacketLayoutOneCase is how [OneCase] is stored, for projects that depend on it.
+func ProtoPacketLayoutOneCase() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsenceZeroTag}
 }
 
 // An enum with multiple cases.
@@ -204,6 +214,11 @@ func (c *ManyCases) DecodeJSON(r *protopacket.JSONReader) {
 	*c = ManyCases(tag)
 }
 
+// ProtoPacketLayoutManyCases is how [ManyCases] is stored, for projects that depend on it.
+func ProtoPacketLayoutManyCases() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsenceZeroTag}
+}
+
 // An enum with cases named like the forms of a type.
 //
 //	enum FormNames {
@@ -282,4 +297,9 @@ func (c *FormNames) DecodeJSON(r *protopacket.JSONReader) {
 		tag = r.EnumTag(name, tag)
 	}
 	*c = FormNames(tag)
+}
+
+// ProtoPacketLayoutFormNames is how [FormNames] is stored, for projects that depend on it.
+func ProtoPacketLayoutFormNames() protopacket.Layout {
+	return protopacket.Layout{Size: 2, Absence: protopacket.AbsenceZeroTag}
 }

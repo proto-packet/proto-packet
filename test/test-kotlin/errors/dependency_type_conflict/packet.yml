@@ -1,0 +1,6 @@
+packages:
+  kotlin: io.github.protopacket.test.core
+dependencies:
+  - mod: core
+    from:
+      path: ../../../test-dependencies/core/schema

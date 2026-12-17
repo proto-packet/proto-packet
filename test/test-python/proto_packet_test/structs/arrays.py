@@ -359,7 +359,7 @@ class _ArrayFields__Codec(pps.StructCodec[ArrayFields]):
         pps.check_len(out, start)
 
 
-_ArrayFields = _ArrayFields__Codec(ArrayFields, ArrayFieldsRef, None, 44)
+_ArrayFields = _ArrayFields__Codec(ArrayFields, ArrayFieldsRef, None, 44, levels=2)
 
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
 

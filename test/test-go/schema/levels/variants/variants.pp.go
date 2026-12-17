@@ -868,3 +868,8 @@ func FruitBuilderOf(v Fruit) FruitBuilder {
 	}
 	return v
 }
+
+// ProtoPacketLayoutFruit is how [Fruit] is stored, for projects that depend on it.
+func ProtoPacketLayoutFruit() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
+}

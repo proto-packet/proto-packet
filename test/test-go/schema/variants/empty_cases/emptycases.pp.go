@@ -496,6 +496,11 @@ func (r ValueRef) View() ValueView {
 	return r
 }
 
+// ProtoPacketLayoutValue is how [Value] is stored, for projects that depend on it.
+func ProtoPacketLayoutValue() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
+}
+
 // A signal, with only cases without values.
 //
 //	variant Signal {
@@ -889,4 +894,9 @@ func (n nativeSignalView) Decode() Signal {
 // View gets a shared view of the variant.
 func (r SignalRef) View() SignalView {
 	return r
+}
+
+// ProtoPacketLayoutSignal is how [Signal] is stored, for projects that depend on it.
+func ProtoPacketLayoutSignal() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }

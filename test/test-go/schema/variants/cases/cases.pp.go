@@ -632,6 +632,11 @@ func (r GeneralCasesRef) View() GeneralCasesView {
 	return r
 }
 
+// ProtoPacketLayoutGeneralCases is how [GeneralCases] is stored, for projects that depend on it.
+func ProtoPacketLayoutGeneralCases() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
+}
+
 // A variant with integer cases.
 //
 //	variant IntegerCases {
@@ -1819,6 +1824,11 @@ func (r IntegerCasesRef) View() IntegerCasesView {
 	return r
 }
 
+// ProtoPacketLayoutIntegerCases is how [IntegerCases] is stored, for projects that depend on it.
+func ProtoPacketLayoutIntegerCases() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
+}
+
 // A variant with float cases.
 //
 //	variant FloatCases {
@@ -2254,6 +2264,11 @@ func (n nativeFloatCasesView) Decode() FloatCases {
 // View gets a shared view of the variant.
 func (r FloatCasesRef) View() FloatCasesView {
 	return r
+}
+
+// ProtoPacketLayoutFloatCases is how [FloatCases] is stored, for projects that depend on it.
+func ProtoPacketLayoutFloatCases() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }
 
 // A variant with time cases.
@@ -2966,6 +2981,11 @@ func (n nativeTimeCasesView) Decode() TimeCases {
 // View gets a shared view of the variant.
 func (r TimeCasesRef) View() TimeCasesView {
 	return r
+}
+
+// ProtoPacketLayoutTimeCases is how [TimeCases] is stored, for projects that depend on it.
+func ProtoPacketLayoutTimeCases() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }
 
 // A variant with list cases.
@@ -3883,6 +3903,11 @@ func ListCasesBuilderOf(v ListCases) ListCasesBuilder {
 	return v
 }
 
+// ProtoPacketLayoutListCases is how [ListCases] is stored, for projects that depend on it.
+func ProtoPacketLayoutListCases() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
+}
+
 // A variant with named cases.
 //
 //	variant NamedCases {
@@ -4235,4 +4260,9 @@ func (r refNamedCasesView) One() (value GeneralCasesView, ok bool) {
 // Decode decodes the variant.
 func (r refNamedCasesView) Decode() NamedCases {
 	return r.r.Decode()
+}
+
+// ProtoPacketLayoutNamedCases is how [NamedCases] is stored, for projects that depend on it.
+func ProtoPacketLayoutNamedCases() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }

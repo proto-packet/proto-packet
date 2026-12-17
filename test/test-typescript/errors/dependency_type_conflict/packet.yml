@@ -1,0 +1,6 @@
+packages:
+  typescript: proto-packet-test-core
+dependencies:
+  - mod: core
+    from:
+      path: ../../../test-dependencies/core/schema

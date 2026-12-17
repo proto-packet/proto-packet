@@ -47,8 +47,9 @@ pub enum Command {
         /// The package of the generated code, for the languages that have one.
         ///
         /// It is the root package in Java & Kotlin, the root namespace in C# & C++, the prefix of
-        /// the names in C, & the import path of the target folder in Go, which needs it.
-        /// Without it, the package is the one in the `packages` of the project's config file.
+        /// the names in C, the import path of the target folder in Go (which needs it) & Python, &
+        /// the npm package of the target folder in JavaScript & TypeScript. Without it, the package
+        /// is the one in the `packages` of the project's config file.
         #[arg(long)]
         package: Option<String>,
         /// Also implements serde for the generated Rust types. (see the runtime's `serde` feature)
@@ -128,8 +129,9 @@ pub enum Command {
         /// The package of the generated code, for the languages that have one.
         ///
         /// It is the root package in Java & Kotlin, the root namespace in C# & C++, the prefix of
-        /// the names in C, & the import path of the target folder in Go, which needs it.
-        /// Without it, the package is the one in the `packages` of the project's config file.
+        /// the names in C, the import path of the target folder in Go (which needs it) & Python, &
+        /// the npm package of the target folder in JavaScript & TypeScript. Without it, the package
+        /// is the one in the `packages` of the project's config file.
         #[arg(long)]
         package: Option<String>,
         /// Also implements serde for the generated Rust types. (see the runtime's `serde` feature)
@@ -275,15 +277,15 @@ impl Command {
             Language::CSharp => Box::new(CSharpGenerator::default().with_package(package)),
             Language::Go => Box::new(GoGenerator::default().with_package(package)),
             Language::Java => Box::new(JavaGenerator::default().with_package(package)),
-            Language::JavaScript => Box::new(JavaScriptGenerator),
+            Language::JavaScript => Box::new(JavaScriptGenerator::default().with_package(package)),
             Language::Kotlin => Box::new(KotlinGenerator::default().with_package(package)),
-            Language::Python => Box::new(PythonGenerator),
+            Language::Python => Box::new(PythonGenerator::default().with_package(package)),
             Language::Rust => Box::new(
                 RustGenerator::default()
                     .with_serde(serde)
                     .with_serde_feature(serde_feature),
             ),
-            Language::TypeScript => Box::new(TypeScriptGenerator),
+            Language::TypeScript => Box::new(TypeScriptGenerator::default().with_package(package)),
         })
     }
 

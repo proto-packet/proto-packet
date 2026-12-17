@@ -17,6 +17,15 @@ packet compile --lang csharp --package My.Schema <source> <target>
 The code of a version of the compiler needs the same version of this library.
 The library targets .NET 10.
 
+## Dependencies
+
+The code of a project uses the code of the projects it depends on, whose assemblies or projects you
+reference in your build.
+
+- The types of a dependency are under the `csharp` namespace of its own `packet.yml` file.
+- Struct codecs & builders check the layouts of imported types in their static constructors, throwing
+  a `TypeLoadException` when a dependency assembly is from another version of its schema.
+
 ## Types
 
 | Schema                            | C#                                           |

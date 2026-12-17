@@ -623,21 +623,24 @@ class _ProbabilityMessage__Codec(pps.MessageCodec[ProbabilityMessage]):
         w.finish()
 
 
-_Odds = _Odds__Codec(Odds, OddsRef, 4)
+_Odds = _Odds__Codec(Odds, OddsRef, 4, levels=1)
 _ProbabilityFields = _ProbabilityFields__Codec(
     ProbabilityFields,
     ProbabilityFieldsRef,
     None,
     15,
+    levels=2,
 )
 _ProbabilityMessage = _ProbabilityMessage__Codec(
     ProbabilityMessage,
     ProbabilityMessageRef,
+    levels=1,
 )
 _ProbabilityCase = pps.VariantCodec(
     ProbabilityCase,
     ProbabilityCaseUnrecognized,
     ProbabilityCaseRef,
+    levels=1,
 )
 
 _Odds__S0 = struct.Struct("<HH")

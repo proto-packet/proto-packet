@@ -1,2 +1,10 @@
 packages:
+  c: test_core
+  cpp: test::core
+  csharp: ProtoPacket.Test.Core
+  go: github.com/proto-packet/proto-packet/test/test-go/dependencies/core
   java: io.github.protopacket.test.core
+  javascript: proto-packet-test-core
+  kotlin: io.github.protopacket.test.core
+  python: proto_packet_test_core
+  typescript: proto-packet-test-core

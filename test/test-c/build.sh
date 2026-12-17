@@ -23,6 +23,12 @@ FUZZ_BUILD_DIR="${FUZZ_BUILD_DIR:-$FUZZ_DIR/build/$(basename "$CC")}"
 "$PACKET" compile --lang c --package test "$TEST_DIR/schema" "$C_DIR/gen/test"
 "$PACKET" compile --lang c "$C_DIR/schema" "$C_DIR/gen/names"
 
+# Generate: the projects that depend on each other, each in its own folder
+LINKED_DIR="$TEST_DIR/test-dependencies"
+for project in core cards game; do
+    "$PACKET" compile --lang c "$LINKED_DIR/$project/schema" "$C_DIR/gen/dependencies/$project"
+done
+
 # Name Errors: each folder is a project whose first schema file has the error code on its first
 # line, & fails it when it is compiled to C
 for folder in "$C_DIR/errors/"*/; do
@@ -43,7 +49,8 @@ done
 style="file:$DEP_C_DIR/.clang-format"
 "$CLANG_FORMAT" --style="$style" -i "$DEP_C_DIR/include/"*.h "$DEP_C_DIR/src/"*.[ch] \
     "$C_DIR/tests/"*.[ch] "$FUZZ_DIR/fuzz_targets/"*.c "$FUZZ_DIR/fuzz_targets/support/"*.[ch]
-"$CLANG_FORMAT" --style="$style" --dry-run --Werror "$C_DIR/gen/"*/*.[ch]
+"$CLANG_FORMAT" --style="$style" --dry-run --Werror "$C_DIR/gen/"*/*.[ch] \
+    "$C_DIR/gen/dependencies/"*/*.[ch]
 
 # Build: the runtime & the tests, with every warning an error, & with the sanitizers
 "$CMAKE" -S "$C_DIR" -B "$BUILD_DIR" -DCMAKE_C_COMPILER="$CC" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
@@ -61,15 +68,31 @@ if command -v xcrun > /dev/null; then
     tidy_args+=("--extra-arg=-isysroot$(xcrun --show-sdk-path)")
 fi
 "$CLANG_TIDY" --quiet -p "$BUILD_DIR" --config-file="$DEP_C_DIR/.clang-tidy" \
-    ${tidy_args[@]+"${tidy_args[@]}"} "$DEP_C_DIR/src/"*.c "$C_DIR/gen/"*/*.c "$C_DIR/tests/"*.c
+    ${tidy_args[@]+"${tidy_args[@]}"} "$DEP_C_DIR/src/"*.c "$C_DIR/gen/"*/*.c \
+    "$C_DIR/gen/dependencies/"*/*.c "$C_DIR/tests/"*.c
 "$CLANG_TIDY" --quiet -p "$FUZZ_BUILD_DIR" --config-file="$DEP_C_DIR/.clang-tidy" \
     ${tidy_args[@]+"${tidy_args[@]}"} "$FUZZ_DIR/fuzz_targets/"*.c \
     "$FUZZ_DIR/fuzz_targets/support/"*.c
 
 # C++: the generated headers compile as C++ too
-printf '#include "test.h"\n#include "packet.h"\n' | "$CXX" -std=c++11 -Wall -Wextra -Wpedantic \
-    -Werror -fsyntax-only -I "$DEP_C_DIR/include" -I "$C_DIR/gen/test" -I "$C_DIR/gen/names" \
-    -x c++ -
+printf '#include "test.h"\n#include "packet.h"\n#include "test_game.h"\n' | "$CXX" -std=c++11 \
+    -Wall -Wextra -Wpedantic -Werror -fsyntax-only -I "$DEP_C_DIR/include" -I "$C_DIR/gen/test" \
+    -I "$C_DIR/gen/names" -I "$C_DIR/gen/dependencies/core" -I "$C_DIR/gen/dependencies/cards" \
+    -I "$C_DIR/gen/dependencies/game" -x c++ -
+
+# Changed Dependency: compiling fails when a dependency is from another version of its schema
+work="$(mktemp -d)"
+cp -R "$LINKED_DIR/core/schema" "$work/schema"
+sed -i.bak "s|    units: u32;|    units: u64;|" "$work/schema/money.pps"
+"$PACKET" compile --lang c "$work/schema" "$work/core"
+if output="$("$CC" -std=c11 -fsyntax-only -I "$DEP_C_DIR/include" -I "$work/core" \
+    -I "$C_DIR/gen/dependencies/cards" "$C_DIR/gen/dependencies/cards/test_cards.c" 2>&1)" ||
+    [[ "$output" != *'money.Amount` is from another version of its schema'* ]]; then
+    echo "expected changed dependency compile to fail: $work" >&2
+    echo "$output" >&2
+    exit 1
+fi
+rm -r "$work"
 
 # Test
 "$BUILD_DIR/test_c"

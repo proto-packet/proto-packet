@@ -396,6 +396,11 @@ func (n nativePrices) SetHigh(v protopacket.Fixed64[protopacket.D10, protopacket
 	return nil
 }
 
+// ProtoPacketLayoutPrices is how [Prices] is stored, for projects that depend on it.
+func ProtoPacketLayoutPrices() protopacket.Layout {
+	return protopacket.Layout{Size: 16, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct with `fixed<P, S>` fields of each kind.
 //
 //	struct FixedFields {
@@ -1979,6 +1984,11 @@ func FixedFieldsBuilderOf(v *FixedFields) FixedFieldsBuilder {
 	return b
 }
 
+// ProtoPacketLayoutFixedFields is how [FixedFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutFixedFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with `fixed<P, S>` fields.
 //
 //	message FixedMessage {
@@ -2740,6 +2750,11 @@ func FixedMessageBuilderOf(v *FixedMessage) FixedMessageBuilder {
 	return b
 }
 
+// ProtoPacketLayoutFixedMessage is how [FixedMessage] is stored, for projects that depend on it.
+func ProtoPacketLayoutFixedMessage() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A variant with `fixed<P, S>` cases.
 //
 //	variant FixedCase {
@@ -3175,4 +3190,9 @@ func (n nativeFixedCaseView) Decode() FixedCase {
 // View gets a shared view of the variant.
 func (r FixedCaseRef) View() FixedCaseView {
 	return r
+}
+
+// ProtoPacketLayoutFixedCase is how [FixedCase] is stored, for projects that depend on it.
+func ProtoPacketLayoutFixedCase() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }

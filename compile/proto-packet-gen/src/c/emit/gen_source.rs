@@ -16,6 +16,7 @@ impl CGenerator {
             "#include \"{}\"\n\n#include <stddef.h>\n",
             self.header_file_name()
         );
+        self.write_dependency_checks(context, &mut code);
         self.write_codec_decs(context, &mut code);
         for type_dec in context.type_decs() {
             self.write_codec(context, type_dec, &mut code);
@@ -35,6 +36,58 @@ impl CGenerator {
         }
         self.write_type_list(context, &mut code);
         self.generated_file(self.source_path(), code)
+    }
+
+    /// Gets the `PP_KIND_*` constant name for a value `type_dec`.
+    pub(crate) const fn c_kind(type_dec: &TypeDec) -> &'static str {
+        match type_dec {
+            TypeDec::Struct(_) => "PP_KIND_STRUCT",
+            TypeDec::Message(_) => "PP_KIND_MESSAGE",
+            TypeDec::Enum(_) => "PP_KIND_ENUM",
+            TypeDec::Variant(_) => "PP_KIND_VARIANT",
+            TypeDec::Service(_) => "",
+        }
+    }
+
+    /// Writes compile-time `_Static_assert` checks for every used direct dependency type.
+    fn write_dependency_checks(&self, context: &CContext<'_>, code: &mut String) {
+        if context.used_dependencies().is_empty() {
+            return;
+        }
+        code.push_str("\n// The dependencies must be of the same schemas as this code.\n");
+        for (name, type_dec) in context.used_dependencies() {
+            let c_name: &str = context.type_name(name.value());
+            let kind: &str = Self::c_kind(type_dec);
+            let fixed_size: Option<usize> = match type_dec {
+                TypeDec::Struct(_) | TypeDec::Enum(_) => context.layout().fixed_size(name.to_ref()),
+                _ => None,
+            };
+            let message: String = self.string_literal(
+                format!("`{}` is from another version of its schema", name.value()).as_str(),
+            );
+            self.write_list(
+                code,
+                0,
+                "_Static_assert(",
+                &[format!("{c_name}_kind == {kind}"), message.clone()],
+                ");",
+                false,
+            );
+            self.write_list(
+                code,
+                0,
+                "_Static_assert(",
+                &[
+                    format!(
+                        "{c_name}_fixed_size == {}",
+                        self.fixed_size_text(fixed_size)
+                    ),
+                    message,
+                ],
+                ");",
+                false,
+            );
+        }
     }
 
     /// Writes the list of every type of the `context`.

@@ -1,10 +1,11 @@
 use crate::typescript::ScriptGenerator;
 use crate::{GenError, NameErrors};
 use proto_packet_tree::{
-    CaseNameRef, FieldNameRef, LinkedProject, MessageField, SchemaFile, ServiceCall, StructField,
-    TypeDec, TypeNameRef, TypeTag, WithCallName, WithCaseName, WithConfig, WithFieldName,
-    WithTypeName, WithTypeTag,
+    CaseNameRef, DependencyFile, FieldNameRef, LinkedProject, MessageField, ModNameRef, ModPath,
+    QualifiedName, SchemaFile, ServiceCall, StructField, TypeDec, TypeNameRef, TypeTag,
+    WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
 };
+use std::collections::BTreeMap;
 
 impl ScriptGenerator {
     //! Check Names
@@ -18,6 +19,7 @@ impl ScriptGenerator {
     /// - The cases of an enum or a variant are strings of one type, so their names differ.
     /// - The calls of a service are methods of one interface, so their names differ.
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
+        self.check_dependencies(project)?;
         for (mod_path, schema_file) in project.schema_files() {
             let errors: NameErrors<'_> = NameErrors::new(self.language(), mod_path);
             self.check_type_names(errors, schema_file)?;
@@ -26,6 +28,70 @@ impl ScriptGenerator {
             }
         }
         Ok(())
+    }
+
+    /// Checks that each direct dependency has a package and no type conflicts with it.
+    fn check_dependencies(&self, project: &LinkedProject) -> Result<(), GenError> {
+        for mount in project.mounts() {
+            let _package: &str = self.dependency_package(project, mount.to_ref())?;
+        }
+        let Some(root) = self.package() else {
+            return Ok(());
+        };
+        let mut dependency_types: BTreeMap<String, QualifiedName> = BTreeMap::default();
+        for (mod_path, file) in project.dependency_files() {
+            let file: &DependencyFile = file;
+            if !file.is_direct() {
+                continue;
+            }
+            let module: String = self
+                .dependency_import_path(project, mod_path.to_ref())
+                .expect("checked above");
+            for type_dec in file.schema_file().type_decs() {
+                let qualified: QualifiedName =
+                    QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+                for name in self.type_dec_names(type_dec) {
+                    dependency_types.insert(format!("{module}.{name}"), qualified.clone());
+                }
+            }
+        }
+        for (mod_path, schema_file) in project.schema_files() {
+            let path: String = mod_path
+                .mod_names()
+                .map(|name: ModNameRef<'_>| name.value())
+                .collect::<Vec<&str>>()
+                .join("/");
+            let module: String = format!("{root}/{path}");
+            for type_dec in schema_file.type_decs() {
+                for name in self.type_dec_names(type_dec) {
+                    let full_name: String = format!("{module}.{name}");
+                    if let Some(dependency_type) = dependency_types.remove(full_name.as_str()) {
+                        return Err(GenError::DependencyTypeConflict {
+                            language: self.language(),
+                            mod_path: mod_path.clone(),
+                            type_name: type_dec.type_name().into(),
+                            dependency_type,
+                            name: full_name,
+                        });
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Gets the package of the dependency mounted on `mount`.
+    fn dependency_package<'a>(
+        &self,
+        project: &'a LinkedProject,
+        mount: ModNameRef<'_>,
+    ) -> Result<&'a str, GenError> {
+        project
+            .mount_package(mount, self.language().config_mod())
+            .ok_or_else(|| GenError::MissingPackage {
+                language: self.language(),
+                mount: ModPath::from(mount),
+            })
     }
 
     /// Checks that the types of the `schema_file` don't make the same name.

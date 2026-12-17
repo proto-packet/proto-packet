@@ -504,8 +504,8 @@ class _GreetResponse__Codec(pps.MessageCodec[GreetResponse]):
         w.finish()
 
 
-_GreetRequest = _GreetRequest__Codec(GreetRequest, GreetRequestRef)
-_GreetResponse = _GreetResponse__Codec(GreetResponse, GreetResponseRef)
+_GreetRequest = _GreetRequest__Codec(GreetRequest, GreetRequestRef, levels=1)
+_GreetResponse = _GreetResponse__Codec(GreetResponse, GreetResponseRef, levels=1)
 
 _colors__Color = pps.LazyEnum(lambda: _colors.Color)
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)

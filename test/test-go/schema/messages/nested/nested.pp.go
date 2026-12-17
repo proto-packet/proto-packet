@@ -323,6 +323,11 @@ func (r LabelRef) View() LabelView {
 	return r
 }
 
+// ProtoPacketLayoutLabel is how [Label] is stored, for projects that depend on it.
+func ProtoPacketLayoutLabel() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with fields of named types.
 //
 //	message NamedFields {
@@ -981,6 +986,11 @@ func (r refNamedFieldsView) Decode() NamedFields {
 	return r.r.Decode()
 }
 
+// ProtoPacketLayoutNamedFields is how [NamedFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutNamedFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A struct with message fields.
 //
 //	struct MessageFields {
@@ -1468,4 +1478,9 @@ func (n nativeMessageFields) View() MessageFieldsView {
 func (n nativeMessageFields) SetThree(v uint32) error {
 	n.v.Three = v
 	return nil
+}
+
+// ProtoPacketLayoutMessageFields is how [MessageFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutMessageFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }

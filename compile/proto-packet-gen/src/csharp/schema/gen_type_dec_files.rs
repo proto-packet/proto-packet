@@ -24,7 +24,7 @@ impl CSharpGenerator {
     ) -> Result<(), GenError> {
         let context: CSharpContext = self.create_context(project)?;
         let deprecated: BTreeSet<QualifiedName> = project
-            .type_decs()
+            .all_type_decs()
             .filter(|(_, type_dec): &(QualifiedName, &TypeDec)| type_dec.is_deprecated())
             .map(|(name, _): (QualifiedName, &TypeDec)| name)
             .collect();
@@ -38,7 +38,7 @@ impl CSharpGenerator {
                 let content: String = format!(
                     "{}{}\nnamespace {namespace};\n\n{}",
                     self.file_header(),
-                    self.file_pragmas(&deprecated, type_dec),
+                    self.file_pragmas(&context, &deprecated, &name, type_dec),
                     blocks.join("\n")
                 );
                 let path: PathBuf = folder.join(self.type_dec_file_name(type_dec));
@@ -66,10 +66,17 @@ impl CSharpGenerator {
     /// - The code of a type uses its deprecated members & the deprecated types it names, so the
     ///   file has no warnings of them. (`CS0618`)
     /// - A deprecated type uses itself in its own forms, which are deprecated, so with no warning.
-    fn file_pragmas(&self, deprecated: &BTreeSet<QualifiedName>, type_dec: &TypeDec) -> String {
+    fn file_pragmas(
+        &self,
+        context: &CSharpContext,
+        deprecated: &BTreeSet<QualifiedName>,
+        name: &QualifiedName,
+        type_dec: &TypeDec,
+    ) -> String {
         let names_deprecated: bool = used_types(type_dec)
             .into_iter()
             .flat_map(|type_tag: &TypeTag| named_types(type_tag))
+            .chain(context.struct_dependencies().types(name))
             .any(|name: &QualifiedName| deprecated.contains(name));
         if names_deprecated || has_deprecated_member(type_dec) {
             "#pragma warning disable CS0618\n".to_string()

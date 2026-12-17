@@ -913,6 +913,11 @@ func BitsetFieldsBuilderOf(v *BitsetFields) BitsetFieldsBuilder {
 	return b
 }
 
+// ProtoPacketLayoutBitsetFields is how [BitsetFields] is stored, for projects that depend on it.
+func ProtoPacketLayoutBitsetFields() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A message with a bitset field.
 //
 //	message BitsetMessage {
@@ -1225,6 +1230,11 @@ func (n nativeBitsetMessageView) Decode() BitsetMessage {
 // View gets a shared view of the message.
 func (r BitsetMessageRef) View() BitsetMessageView {
 	return r
+}
+
+// ProtoPacketLayoutBitsetMessage is how [BitsetMessage] is stored, for projects that depend on it.
+func ProtoPacketLayoutBitsetMessage() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
 // A variant with a bitset case.
@@ -1556,4 +1566,9 @@ func (n nativeBitsetVariantView) Decode() BitsetVariant {
 // View gets a shared view of the variant.
 func (r BitsetVariantRef) View() BitsetVariantView {
 	return r
+}
+
+// ProtoPacketLayoutBitsetVariant is how [BitsetVariant] is stored, for projects that depend on it.
+func ProtoPacketLayoutBitsetVariant() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }

@@ -67,8 +67,7 @@ impl Generator for CppGenerator {
         queue: &GeneratedFileQueue,
     ) -> Result<(), GenError> {
         self.check(project)?;
-        self.gen_type_files(project, queue);
-        Ok(())
+        self.gen_type_files(project, queue)
     }
 
     fn type_paths(&self, mod_path: ModPathRef<'_>, schema_file: &SchemaFile) -> Vec<PathBuf> {

@@ -269,8 +269,8 @@ class _UnorderedTags__Codec(pps.MessageCodec[UnorderedTags]):
         w.finish()
 
 
-_EdgeTags = _EdgeTags__Codec(EdgeTags, EdgeTagsRef)
-_UnorderedTags = _UnorderedTags__Codec(UnorderedTags, UnorderedTagsRef)
+_EdgeTags = _EdgeTags__Codec(EdgeTags, EdgeTagsRef, levels=1)
+_UnorderedTags = _UnorderedTags__Codec(UnorderedTags, UnorderedTagsRef, levels=1)
 
 _EdgeTags.define(
     pps.Field("min", "min", pps.U32, tag=1),

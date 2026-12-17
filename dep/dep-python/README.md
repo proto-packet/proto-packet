@@ -15,6 +15,15 @@ packet compile --lang python schema my_project/schema
 
 It needs Python 3.12 or later, & has no dependencies.
 
+## Dependencies
+
+The code of a project imports the generated packages of the projects it depends on.
+
+- Each dependency needs a `python` package in its own `packet.yml`, which is the root package of its
+  generated modules. (ex: `from example_cards import deck`)
+- Generated modules check imported types at import time, raising a `RuntimeError` when a dependency
+  package is from another version of its schema.
+
 ## Generated Code
 
 ```python

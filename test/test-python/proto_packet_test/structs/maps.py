@@ -318,7 +318,7 @@ class _MapFields__Codec(pps.StructCodec[MapFields]):
         pps.check_len(out, start)
 
 
-_MapFields = _MapFields__Codec(MapFields, MapFieldsRef, None, 1)
+_MapFields = _MapFields__Codec(MapFields, MapFieldsRef, None, 1, levels=2)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)

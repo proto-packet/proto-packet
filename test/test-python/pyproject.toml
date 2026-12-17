@@ -7,4 +7,9 @@ ignore = ["E501"]
 [tool.mypy]
 strict = true
 python_version = "3.12"
-mypy_path = "$MYPY_CONFIG_FILE_DIR/../../dep/dep-python/src"
+mypy_path = [
+    "$MYPY_CONFIG_FILE_DIR/../../dep/dep-python/src",
+    "$MYPY_CONFIG_FILE_DIR/dependencies/core",
+    "$MYPY_CONFIG_FILE_DIR/dependencies/cards",
+    "$MYPY_CONFIG_FILE_DIR/dependencies/game",
+]

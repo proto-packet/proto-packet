@@ -1,0 +1,6 @@
+packages:
+  go: github.com/proto-packet/proto-packet/test/test-go/dependencies/core
+dependencies:
+  - mod: core
+    from:
+      path: ../../../test-dependencies/core/schema

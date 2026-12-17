@@ -1,8 +1,8 @@
 use crate::go::GoNames;
-use crate::{ProjectLayout, is_byte};
+use crate::{Language, ProjectLayout, is_byte};
 use proto_packet_tree::{
-    GeneralType, LinkedProject, ModPath, ModPathRef, QualifiedName, QualifiedNameRef, TypeDec,
-    TypeTag, WithTypeName, WithTypeTag,
+    DependencyFile, GeneralType, LinkedProject, ModNameRef, ModPath, ModPathRef, QualifiedName,
+    QualifiedNameRef, TypeDec, TypeTag, WithTypeName, WithTypeTag,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -56,7 +56,11 @@ impl<'a> GoContext<'a> {
     /// Creates the context of the linked `project`, whose target folder has the import `package`.
     pub(crate) fn new(project: &'a LinkedProject, package: &str) -> Self {
         let mut named: BTreeMap<QualifiedName, GoNamed> = BTreeMap::default();
-        for (mod_path, schema_file) in project.schema_files() {
+        let direct_deps = project
+            .dependency_files()
+            .filter(|(_, file): &(&ModPath, &DependencyFile)| file.is_direct())
+            .map(|(mod_path, file): (&ModPath, &DependencyFile)| (mod_path, file.schema_file()));
+        for (mod_path, schema_file) in project.schema_files().chain(direct_deps) {
             for type_dec in schema_file.type_decs() {
                 let kind: GoKind = match type_dec {
                     TypeDec::Struct(_) => GoKind::Struct,
@@ -84,44 +88,41 @@ impl<'a> GoContext<'a> {
         }
     }
 
-    /// Gets the names of the types of the `project` that have builders of their own.
+    /// Gets the names of the types of the `project` and its dependencies that have builders.
     ///
     /// # Note
     /// - A type has one when a member's builder isn't its Go type, until no more types do.
     fn builders(project: &LinkedProject) -> BTreeSet<QualifiedName> {
         let mut builders: BTreeSet<QualifiedName> = BTreeSet::default();
+        let all_types: Vec<(QualifiedName, &TypeDec)> = project.all_type_decs().collect();
         loop {
             let mut changed: bool = false;
-            for (mod_path, schema_file) in project.schema_files() {
-                for type_dec in schema_file.type_decs() {
-                    let name: QualifiedName =
-                        QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
-                    let members: Vec<&TypeTag> = match type_dec {
-                        TypeDec::Struct(structure) => structure
-                            .fields()
-                            .iter()
-                            .map(|field| field.type_tag())
-                            .collect(),
-                        TypeDec::Message(message) => message
-                            .fields()
-                            .iter()
-                            .map(|field| field.type_tag())
-                            .collect(),
-                        TypeDec::Variant(variant) => variant
-                            .cases()
-                            .iter()
-                            .filter_map(|case| case.type_tag())
-                            .collect(),
-                        TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
-                    };
-                    if !builders.contains(&name)
-                        && members
-                            .into_iter()
-                            .any(|type_tag: &TypeTag| Self::is_built_in(&builders, type_tag))
-                    {
-                        builders.insert(name);
-                        changed = true;
-                    }
+            for (name, type_dec) in &all_types {
+                let members: Vec<&TypeTag> = match type_dec {
+                    TypeDec::Struct(structure) => structure
+                        .fields()
+                        .iter()
+                        .map(|field| field.type_tag())
+                        .collect(),
+                    TypeDec::Message(message) => message
+                        .fields()
+                        .iter()
+                        .map(|field| field.type_tag())
+                        .collect(),
+                    TypeDec::Variant(variant) => variant
+                        .cases()
+                        .iter()
+                        .filter_map(|case| case.type_tag())
+                        .collect(),
+                    TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
+                };
+                if !builders.contains(name)
+                    && members
+                        .into_iter()
+                        .any(|type_tag: &TypeTag| Self::is_built_in(&builders, type_tag))
+                {
+                    builders.insert(name.clone());
+                    changed = true;
                 }
             }
             if !changed {
@@ -163,8 +164,33 @@ impl GoContext<'_> {
             .expect("the project must be linked")
     }
 
+    /// Checks if the type with the `name` is declared by a dependency.
+    pub(crate) fn is_dependency(&self, name: QualifiedNameRef<'_>) -> bool {
+        self.project.type_mount(name).is_some()
+    }
+
     /// Gets the import path of the package of the `mod_path`.
     pub(crate) fn import_path(&self, mod_path: ModPathRef<'_>) -> String {
+        if self
+            .project
+            .dependency_file_with_mod_path(mod_path.value())
+            .is_some()
+        {
+            let mut mod_names = mod_path.mod_names();
+            let mount: ModNameRef<'_> = mod_names
+                .next()
+                .expect("the schema file of a dependency is in the mod it is mounted on");
+            let root: &str = self
+                .project
+                .mount_package(mount, Language::Go.config_mod())
+                .expect("checked in check_names")
+                .trim_end_matches('/');
+            let folders: String = mod_names
+                .map(|name: ModNameRef<'_>| GoNames.package_name(name))
+                .collect::<Vec<String>>()
+                .join("/");
+            return format!("{root}/{folders}");
+        }
         let folders: String = GoNames.package_folders(mod_path).join("/");
         if self.package.is_empty() {
             folders

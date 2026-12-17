@@ -1068,12 +1068,12 @@ class _OddArrays__Codec(pps.StructCodec[OddArrays]):
         _OddArrays__empties.encode(v.empties, out, levels)
 
 
-_ManyBits = _ManyBits__Codec(ManyBits, ManyBitsRef, 2)
-_Flags = _Flags__Codec(Flags, FlagsRef, 2)
-_FlagHolder = _FlagHolder__Codec(FlagHolder, FlagHolderRef, 4)
-_Texts = _Texts__Codec(Texts, TextsRef, None, 0)
-_TextHolder = _TextHolder__Codec(TextHolder, TextHolderRef, None, 1)
-_OddArrays = _OddArrays__Codec(OddArrays, OddArraysRef, 3)
+_ManyBits = _ManyBits__Codec(ManyBits, ManyBitsRef, 2, levels=1)
+_Flags = _Flags__Codec(Flags, FlagsRef, 2, levels=1)
+_FlagHolder = _FlagHolder__Codec(FlagHolder, FlagHolderRef, 4, levels=2)
+_Texts = _Texts__Codec(Texts, TextsRef, None, 0, levels=1)
+_TextHolder = _TextHolder__Codec(TextHolder, TextHolderRef, None, 1, levels=2)
+_OddArrays = _OddArrays__Codec(OddArrays, OddArraysRef, 3, levels=2)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)
 

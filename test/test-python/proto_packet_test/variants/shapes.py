@@ -280,9 +280,9 @@ class ShapeTwoBuf(pp.VariantBuf[ShapeTwo, ShapeTwoView], ShapeTwoRef):
         self._set_case(5, value)
 
 
-_Empty = pps.VariantCodec(Empty, EmptyUnrecognized, EmptyRef)
-_Shape = pps.VariantCodec(Shape, ShapeUnrecognized, ShapeRef)
-_ShapeTwo = pps.VariantCodec(ShapeTwo, ShapeTwoUnrecognized, ShapeTwoRef)
+_Empty = pps.VariantCodec(Empty, EmptyUnrecognized, EmptyRef, levels=1)
+_Shape = pps.VariantCodec(Shape, ShapeUnrecognized, ShapeRef, levels=2)
+_ShapeTwo = pps.VariantCodec(ShapeTwo, ShapeTwoUnrecognized, ShapeTwoRef, levels=2)
 
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
 

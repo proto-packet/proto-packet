@@ -44,6 +44,6 @@ class _Empty__Codec(pps.MessageCodec[Empty]):
         return Empty(unknown_fields=pps.all_unknown(b, s, e))
 
 
-_Empty = _Empty__Codec(Empty, EmptyRef)
+_Empty = _Empty__Codec(Empty, EmptyRef, levels=1)
 
 _Empty.define()

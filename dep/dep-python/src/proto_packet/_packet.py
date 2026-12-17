@@ -56,6 +56,36 @@ def codec_of(cls: type[object]) -> Codec[Any]:
         ) from None
 
 
+def check_dependency(
+    name: str,
+    cls: type[object],
+    size: int | None,
+    *,
+    is_enum: bool = False,
+    is_variant: bool = False,
+    levels: int | None = None,
+    counted: bool = False,
+) -> None:
+    """Checks that a type of another project is stored the way this code expects."""
+    codec: Codec[Any] = codec_of(cls)
+    actual_enum: bool = isinstance(codec, EnumCodec)
+    actual_variant: bool = isinstance(codec, VariantCodec)
+    actual_levels: int | None = (
+        0
+        if actual_enum
+        else (codec._levels if isinstance(codec, PacketCodec) else None)
+    )
+    actual_counted: bool = isinstance(codec, PacketCodec) and codec._counted
+    if (
+        codec.size != size
+        or actual_enum != is_enum
+        or actual_variant != is_variant
+        or actual_levels != levels
+        or actual_counted != counted
+    ):
+        raise RuntimeError(f"`{name}` is from another version of its schema")
+
+
 def encode(cls: type[object], value: Any) -> bytes:
     """Encodes the `value` of the type of the class of generated code.
 
@@ -550,7 +580,7 @@ class PacketCodec[T](Codec[T]):
     - Only a type that can run out of levels counts them. (see `Uncounted`)
     """
 
-    __slots__ = ("_cls", "_counted", "_ref")
+    __slots__ = ("_cls", "_counted", "_levels", "_ref")
 
     def __init__(
         self,
@@ -559,11 +589,13 @@ class PacketCodec[T](Codec[T]):
         size: int | None,
         *,
         is_variant: bool = False,
+        levels: int | None = None,
         counted: bool = False,
     ) -> None:
         super().__init__(size, is_never_zero=is_variant)
         self._cls: type[T] = cls
         self._ref: type[Any] = ref
+        self._levels: int | None = levels
         self._counted: bool = counted
         ref._codec = self
         register(self, cls)
@@ -588,9 +620,10 @@ class StructCodec[T](PacketCodec[T]):
         size: int | None,
         ends: int = 0,
         *,
+        levels: int | None = None,
         counted: bool = False,
     ) -> None:
-        super().__init__(cls, ref, size, counted=counted)
+        super().__init__(cls, ref, size, levels=levels, counted=counted)
         self._fields: tuple[Field, ...] = ()
         self._by_name: dict[str, int] = {}
         self._ends: int = ends
@@ -654,8 +687,15 @@ class MessageCodec[M: Message](PacketCodec[M]):
 
     __slots__ = ("_by_name", "_by_tag", "_fields", "_tags")
 
-    def __init__(self, cls: type[M], ref: type[Any], *, counted: bool = False) -> None:
-        super().__init__(cls, ref, None, counted=counted)
+    def __init__(
+        self,
+        cls: type[M],
+        ref: type[Any],
+        *,
+        levels: int | None = None,
+        counted: bool = False,
+    ) -> None:
+        super().__init__(cls, ref, None, levels=levels, counted=counted)
         self._fields: tuple[Field, ...] = ()
         self._by_name: dict[str, int] = {}
         self._by_tag: dict[str, int] = {}
@@ -799,9 +839,12 @@ class VariantCodec[V](PacketCodec[V]):
         unrecognized: Callable[[int, bytes], V],
         ref: type[Any],
         *,
+        levels: int | None = None,
         counted: bool = False,
     ) -> None:
-        super().__init__(cls, ref, None, is_variant=True, counted=counted)
+        super().__init__(
+            cls, ref, None, is_variant=True, levels=levels, counted=counted
+        )
         self._unrecognized: Callable[[int, bytes], V] = unrecognized
         self._by_tag: dict[int, Case] = {}
         self._by_name: dict[str, Case] = {}

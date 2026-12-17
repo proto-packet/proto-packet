@@ -84,6 +84,11 @@ impl GoNames {
 impl GoNames {
     //! Forms
 
+    /// Gets the name of the fn that returns how the type with the Go `type_name` is stored.
+    pub(crate) fn layout_name(&self, type_name: &str) -> String {
+        format!("ProtoPacketLayout{type_name}")
+    }
+
     /// Gets the names a struct, a message or a variant with the Go `type_name` makes for its
     /// forms, in its package. (ex: `PointRef` & `NewPointRef`)
     ///
