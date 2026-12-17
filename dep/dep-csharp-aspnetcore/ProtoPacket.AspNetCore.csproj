@@ -11,7 +11,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>ProtoPacket.AspNetCore</RootNamespace>
     <PackageId>ProtoPacket.AspNetCore</PackageId>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <Description>The ASP.NET Core endpoints of ProtoPacket services.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://protopacket.com</PackageProjectUrl>

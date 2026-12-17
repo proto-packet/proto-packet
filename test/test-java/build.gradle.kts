@@ -10,7 +10,7 @@ allprojects {
     }
 
     dependencies {
-        "api"("io.github.protopacket:proto-packet:0.3.0")
+        "api"("io.github.protopacket:proto-packet:0.4.0")
         "testImplementation"(platform("org.junit:junit-bom:6.1.3"))
         "testImplementation"("org.junit.jupiter:junit-jupiter")
         "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
@@ -39,7 +39,7 @@ allprojects {
 val googleJavaFormat: Configuration = configurations.create("googleJavaFormat")
 
 dependencies {
-    testImplementation("io.github.protopacket:proto-packet-jetty:0.3.0")
+    testImplementation("io.github.protopacket:proto-packet-jetty:0.4.0")
     googleJavaFormat("com.google.googlejavaformat:google-java-format:1.28.0")
 }
 

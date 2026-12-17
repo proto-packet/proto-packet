@@ -23,7 +23,7 @@ extern "C" {
 #endif
 
 /** The version of the runtime, which the generated code of the same version needs. */
-#define PP_VERSION "0.3.0"
+#define PP_VERSION "0.4.0"
 
 /** The most levels of structs, messages & variants a value can nest. */
 #define PP_MAX_NESTED_LEVELS 64
