@@ -4,8 +4,11 @@
 
 This library serves the services of generated ProtoPacket code in C# with ASP.NET Core.
 
+It isn't on NuGet yet. Reference its project in a checkout of the [repository][repository] at the tag
+`v0.4.0`.
+
 ```xml
-<PackageReference Include="ProtoPacket.AspNetCore" Version="0.4.0" />
+<ProjectReference Include="path/to/proto-packet/dep/dep-csharp-aspnetcore/ProtoPacket.AspNetCore.csproj" />
 ```
 
 It maps a `ServiceRouter` of the [ProtoPacket][runtime] runtime to an endpoint.
@@ -28,4 +31,5 @@ The guide to the runtime is at [protopacket.com](https://protopacket.com/csharp/
 
 [license-badge]: https://img.shields.io/badge/License-MIT-blue.svg
 [license]: https://opensource.org/licenses/MIT
-[runtime]: https://www.nuget.org/packages/ProtoPacket
+[repository]: https://github.com/proto-packet/proto-packet
+[runtime]: https://github.com/proto-packet/proto-packet/tree/master/dep/dep-csharp
