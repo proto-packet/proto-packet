@@ -2,8 +2,10 @@
 
 pub use point::*;
 pub use stride::*;
+pub use trail::*;
 pub use tree::*;
 
 mod point;
 mod stride;
+mod trail;
 mod tree;

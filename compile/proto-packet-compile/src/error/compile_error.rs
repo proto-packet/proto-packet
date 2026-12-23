@@ -90,6 +90,9 @@ pub enum CompileError {
 
         /// The mod the dependency is mounted on.
         mount: ModName,
+
+        /// The folder the dependency will be fetched to, if the cache has one.
+        folder: Option<PathBuf>,
     },
 
     /// The folder of a dependency is outside of the git repository it is from.

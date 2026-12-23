@@ -414,19 +414,16 @@ struct Type<::messages::collections::Collections> : MessageTraits {
     using View = ::messages::collections::CollectionsView;
     using Builder = ::messages::collections::CollectionsBuilder;
 
-    static constexpr bool takes_levels = false;
-    static constexpr int most_levels = 2;
-
     static constexpr std::array<std::uint16_t, 10> tags = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
 
-    static Error measure(const Value& value, std::size_t& len);
+    static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
-    static Error read(Bytes bytes, Value& value);
+    static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
-    static Error read_json(JsonReader& in, Value& value);
+    static Error read_json(JsonReader& in, Value& value, int levels);
     static std::strong_ordering compare(const Value& a, const Value& b);
-    static Error validate(Bytes bytes);
-    static Error measure(const Builder& value, std::size_t& len);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 

@@ -29,18 +29,7 @@ impl CustomerBuilder<'_> {
     /// Returns an error if the builder can't be encoded.
     #[inline]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        let count: usize = usize::from(self.id.is_some())
-            + usize::from(self.name.is_some())
-            + usize::from(self.email.is_some())
-            + usize::from(self.address.is_some());
-        let high: usize = 0;
-        let mut len: proto_packet::support::MessageLen =
-            proto_packet::support::MessageLen::with_counts(count, high);
-        len.add_value(self.id.as_ref())?;
-        len.add_value(self.name.as_ref())?;
-        len.add_value(self.email.as_ref())?;
-        len.add_value(self.address.as_ref())?;
-        len.encoded_len()
+        proto_packet::io::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
     /// Encodes the builder to the `target` slice.
@@ -109,6 +98,23 @@ unsafe impl proto_packet::io::Source for CustomerBuilder<'_> {
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
         Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        let count: usize = usize::from(self.id.is_some())
+            + usize::from(self.name.is_some())
+            + usize::from(self.email.is_some())
+            + usize::from(self.address.is_some());
+        let high: usize = 0;
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::with_counts(count, high);
+        len.add_value(self.id.as_ref())?;
+        len.add_value(self.name.as_ref())?;
+        len.add_value(self.email.as_ref())?;
+        len.add_value_nested(self.address.as_ref(), levels - 1)?;
+        len.encoded_len()
     }
 
     #[inline]

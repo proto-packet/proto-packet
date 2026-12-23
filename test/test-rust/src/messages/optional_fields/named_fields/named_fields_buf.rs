@@ -81,7 +81,7 @@ impl NamedFieldsBuf {
     /// Sets the `one` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_one(
         &mut self,
         value: Option<&Option<crate::messages::optional_fields::GeneralFields>>,
@@ -163,6 +163,12 @@ unsafe impl proto_packet::io::Source for NamedFieldsBuf {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::NamedFieldsRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

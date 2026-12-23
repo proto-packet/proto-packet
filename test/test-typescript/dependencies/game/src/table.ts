@@ -21,6 +21,9 @@ import {
   Stride,
   type StrideRef,
   type StrideView,
+  Trail,
+  type TrailRef,
+  type TrailView,
   Tree,
   type TreeRef,
   type TreeView,
@@ -34,6 +37,7 @@ pp.checkDependency('core.money.Currency', Currency, 2, 'enum');
 pp.checkDependency('core.money.Payment', Payment, -1, 'variant');
 pp.checkDependency('core.shapes.Point', Point, 8);
 pp.checkDependency('core.shapes.Step', Stride, 1);
+pp.checkDependency('core.shapes.Trail', Trail, -1);
 pp.checkDependency('core.shapes.Tree', Tree, -1);
 
 const listPoint = pp.list(() => Point);
@@ -387,6 +391,275 @@ export class StakeBuf extends StakeMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
     super(pp.copy(bytes));
+  }
+}
+
+/**
+ * A plain struct of the project that holds a plain struct of a dependency.
+ *
+ * ```pps
+ * struct Segment {
+ *     // The start.
+ *     start: core.shapes.Point;
+ *
+ *     // The end.
+ *     end: core.shapes.Point;
+ * }
+ * ```
+ */
+export interface Segment {
+  /** The start. */
+  start: Point;
+
+  /** The end. */
+  end: Point;
+}
+
+/** The codec of {@link Segment}, with its binary & JSON functions. */
+export const Segment: pp.Struct<Segment, SegmentRef> = pp.struct({
+  size: 16,
+  fields: ['start', 'end'],
+  ref: () => SegmentRef,
+  write(w, value, levels) {
+    pp.checkValue(value, levels);
+    Point.write(w, value.start, levels - 1);
+    Point.write(w, value.end, levels - 1);
+  },
+  read(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    return {
+      start: Point.read(r, start, start + 8, levels - 1),
+      end: Point.read(r, start + 8, start + 16, levels - 1),
+    };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    Point.check(r, start, start + 8, levels - 1);
+    Point.check(r, start + 8, start + 16, levels - 1);
+  },
+  compare(a, b) {
+    let c = Point.compare(a.start, b.start);
+    if (c !== 0) return c;
+    return Point.compare(a.end, b.end);
+  },
+  toJson(value) {
+    let json = '';
+    json += ',"start":' + Point.toJson(value.start);
+    json += ',"end":' + Point.toJson(value.end);
+    return '{' + json.slice(1) + '}';
+  },
+  readFields(f, levels) {
+    return { start: pp.required(Point, f[0], levels), end: pp.required(Point, f[1], levels) };
+  },
+});
+
+/** The read-only fields of {@link Segment}, which its native value & its forms have. */
+export interface SegmentView {
+  /** The start. */
+  readonly start: PointView;
+
+  /** The end. */
+  readonly end: PointView;
+}
+
+/** The fields of {@link Segment}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface SegmentViewMut extends SegmentView {
+  /** The start. */
+  get start(): PointView;
+  set start(value: Point);
+
+  /** The end. */
+  get end(): PointView;
+  set end(value: Point);
+}
+
+/** A ref of an encoded {@link Segment}, which reads each field when it is got. */
+export class SegmentRef extends pp.PacketRef<Segment> implements SegmentView {
+  protected override get $type(): pp.Struct<Segment, SegmentRef> {
+    return Segment;
+  }
+
+  /** The start. */
+  get start(): PointRef {
+    return Point.view(this.$r, this.$start, this.$start + 8);
+  }
+
+  /** The end. */
+  get end(): PointRef {
+    return Point.view(this.$r, this.$start + 8, this.$start + 16);
+  }
+}
+
+/** A ref of an encoded {@link Segment} in the program's bytes, whose fixed-size fields are set in place. */
+export class SegmentMut extends SegmentRef {
+  override get start(): PointRef {
+    return super.start;
+  }
+
+  override set start(value: pp.Build<Point>) {
+    this.$setBytes(0, Point, value);
+  }
+
+  override get end(): PointRef {
+    return super.end;
+  }
+
+  override set end(value: pp.Build<Point>) {
+    this.$setBytes(8, Point, value);
+  }
+}
+
+/** A buf of an encoded {@link Segment}, which owns its bytes & sets each field. */
+export class SegmentBuf extends SegmentMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}
+
+/**
+ * A recursive struct that holds a non-exact struct of a dependency.
+ *
+ * ```pps
+ * struct Chain {
+ *     // The next link.
+ *     next: box option<table.Chain>;
+ *
+ *     // A trail of the dependency.
+ *     trail: option<core.shapes.Trail>;
+ * }
+ * ```
+ */
+export interface Chain {
+  /** The next link. */
+  next?: Chain | undefined;
+
+  /** A trail of the dependency. */
+  trail?: Trail | undefined;
+}
+
+/** The codec of {@link Chain}, with its binary & JSON functions. */
+export const Chain: pp.Struct<Chain, ChainRef> = pp.struct({
+  size: -1,
+  fields: ['next?', 'trail?'],
+  ref: () => ChainRef,
+  write(w, value, levels) {
+    pp.checkValue(value, levels);
+    const start = w.length;
+    let bits = pp.bit(value.next !== undefined);
+    bits |= pp.bit(value.trail !== undefined) << 1;
+    w.byte(bits);
+    const ends = w.reserve(4);
+    if (value.next !== undefined) {
+      Chain.write(w, value.next, levels - 1);
+    }
+    w.setEnd(ends, ends);
+    if (value.trail !== undefined) {
+      Trail.write(w, value.trail, levels - 1);
+    }
+    w.checkLen(start);
+  },
+  read(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 1, 1);
+    const t1 = r.end(ends, 0);
+    r.unused(start, 2);
+    return {
+      next: r.bit(start, 0) ? Chain.read(r, start + 5, t1, levels - 1) : r.empty(start + 5, t1),
+      trail: r.bit(start, 1) ? Trail.read(r, t1, end, levels - 1) : r.empty(t1, end),
+    };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 1, 1);
+    const t1 = r.end(ends, 0);
+    r.unused(start, 2);
+    if (r.bit(start, 0)) {
+      Chain.check(r, start + 5, t1, levels - 1);
+    } else {
+      r.empty(start + 5, t1);
+    }
+    if (r.bit(start, 1)) {
+      Trail.check(r, t1, end, levels - 1);
+    } else {
+      r.empty(t1, end);
+    }
+  },
+  compare(a, b) {
+    let c = pp.compareOptional(Chain, a.next, b.next);
+    if (c !== 0) return c;
+    return pp.compareOptional(Trail, a.trail, b.trail);
+  },
+  toJson(value) {
+    let json = '';
+    if (value.next !== undefined) {
+      json += ',"next":' + Chain.toJson(value.next);
+    }
+    if (value.trail !== undefined) {
+      json += ',"trail":' + Trail.toJson(value.trail);
+    }
+    return '{' + json.slice(1) + '}';
+  },
+  readFields(f, levels) {
+    return { next: pp.field(Chain, f[0], levels), trail: pp.field(Trail, f[1], levels) };
+  },
+});
+
+/** The read-only fields of {@link Chain}, which its native value & its forms have. */
+export interface ChainView {
+  /** The next link. */
+  readonly next?: ChainView | undefined;
+
+  /** A trail of the dependency. */
+  readonly trail?: TrailView | undefined;
+}
+
+/** The fields of {@link Chain}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface ChainViewMut extends ChainView {}
+
+/** A ref of an encoded {@link Chain}, which reads each field when it is got. */
+export class ChainRef extends pp.PacketRef<Chain> implements ChainView {
+  protected override get $type(): pp.Struct<Chain, ChainRef> {
+    return Chain;
+  }
+
+  /** The next link. */
+  get next(): ChainRef | undefined {
+    return this.$r.bit(this.$start, 0)
+      ? Chain.view(this.$r, this.$start + 5, this.$r.end(this.$start + 1, 0))
+      : undefined;
+  }
+
+  /** A trail of the dependency. */
+  get trail(): TrailRef | undefined {
+    return this.$r.bit(this.$start, 1) ? Trail.view(this.$r, this.$r.end(this.$start + 1, 0), this.$end) : undefined;
+  }
+}
+
+/** A ref of an encoded {@link Chain} in the program's bytes, whose fixed-size fields are set in place. */
+export class ChainMut extends ChainRef {}
+
+/** A buf of an encoded {@link Chain}, which owns its bytes & sets each field. */
+export class ChainBuf extends ChainMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get next(): ChainRef | undefined {
+    return super.next;
+  }
+
+  override set next(value: pp.Build<Chain> | undefined) {
+    this.$setTail(1, 1, 0, Chain, value, 0, 0);
+  }
+
+  override get trail(): TrailRef | undefined {
+    return super.trail;
+  }
+
+  override set trail(value: pp.Build<Trail> | undefined) {
+    this.$setTail(1, 1, 1, Trail, value, 0, 1);
   }
 }
 

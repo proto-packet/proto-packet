@@ -122,6 +122,7 @@ const VALUES: readonly (readonly [string, string, readonly string[]])[] = [
   ['dependencies/core/money', 'Payment', ['{"Cash":{"units":1,"currency":"Euro"}}', '"Later"', '{"7":"AQI="}']],
   ['dependencies/core/shapes', 'Point', ['{"x":1,"y":2}']],
   ['dependencies/core/shapes', 'Tree', ['{"point":{"x":1,"y":2},"branches":[{"point":{"x":3,"y":4},"branches":[]}]}']],
+  ['dependencies/core/shapes', 'Trail', ['{"points":[{"x":1,"y":2}]}']],
   ['dependencies/core/shapes', 'Stride', ['{"distance":1}']],
   ['dependencies/cards/deck', 'Card', ['{"rank":1,"price":{"units":1,"currency":"Dollar"}}']],
   [
@@ -142,6 +143,8 @@ const VALUES: readonly (readonly [string, string, readonly string[]])[] = [
     ],
   ],
   ['dependencies/game/table', 'Stake', ['{"amount":{"units":1,"currency":"Dollar"}}']],
+  ['dependencies/game/table', 'Segment', ['{"start":{"x":1,"y":2},"end":{"x":3,"y":4}}']],
+  ['dependencies/game/table', 'Chain', ['{"next":{"trail":{"points":[]}},"trail":{"points":[{"x":1,"y":2}]}}', '{}']],
   [
     'dependencies/game/table',
     'Round',

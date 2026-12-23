@@ -6,10 +6,22 @@ pub mod deck;
 
 // The crate of each dependency must be generated from the same schema as this code.
 const _: () = assert!(
-    proto_packet::support::is_stored_as::<::money::money::Amount>(Some(6), Some(1), false, false),
+    proto_packet::support::is_stored_as::<::money::money::Amount>(
+        Some(6),
+        Some(1),
+        false,
+        false,
+        false
+    ),
     "`money.money.Amount` is from another version of its schema"
 );
 const _: () = assert!(
-    proto_packet::support::is_stored_as::<::money::money::Currency>(Some(2), Some(0), true, false),
+    proto_packet::support::is_stored_as::<::money::money::Currency>(
+        Some(2),
+        Some(0),
+        true,
+        false,
+        false
+    ),
     "`money.money.Currency` is from another version of its schema"
 );

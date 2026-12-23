@@ -11,7 +11,7 @@ use lsp_types::{
 use proto_packet_link::LinkWarning;
 use proto_packet_tree::LinkedProject;
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
@@ -38,6 +38,7 @@ pub struct LanguageServer {
     pub(super) warnings: HashMap<PathBuf, Vec<LinkWarning>>,
     pub(super) indexes: RefCell<HashMap<PathBuf, Rc<ProjectIndex>>>,
     pub(super) linked: RefCell<HashMap<PathBuf, Option<Rc<LinkedProject>>>>,
+    pub(super) pending_dependencies: BTreeSet<PathBuf>,
     pub(super) is_stale: bool,
 }
 
@@ -60,6 +61,9 @@ impl LanguageServer {
 
     /// How long the client sends nothing before the changed files are checked.
     const IDLE: Duration = Duration::from_millis(100);
+
+    /// How often the server checks if an unfetched git dependency has been fetched.
+    const DEPENDENCY_POLL: Duration = Duration::from_millis(250);
 }
 
 impl LanguageServer {
@@ -76,6 +80,7 @@ impl LanguageServer {
             warnings: HashMap::default(),
             indexes: RefCell::default(),
             linked: RefCell::default(),
+            pending_dependencies: BTreeSet::default(),
             is_stale: false,
         }
     }
@@ -85,6 +90,14 @@ impl LanguageServer {
         self.is_stale = true;
         self.indexes.borrow_mut().clear();
         self.linked.borrow_mut().clear();
+    }
+
+    /// Checks if any unfetched git dependency has been fetched to its cache folder.
+    #[must_use]
+    pub(super) fn has_fetched_dependencies(&self) -> bool {
+        self.pending_dependencies
+            .iter()
+            .any(|folder: &PathBuf| folder.is_dir())
     }
 }
 
@@ -128,17 +141,32 @@ impl LanguageServer {
         Ok(())
     }
 
-    /// Waits for the next message of the client, & checks the changed files once it is idle.
+    /// Waits for the next message of the client, checks changed files once idle, & rechecks when
+    /// an unfetched git dependency appears in the cache.
     ///
     /// Returns `None` when the client is gone.
     fn next_message(&mut self) -> Result<Option<Message>, LspError> {
         loop {
-            if !self.is_stale {
+            let timeout: Option<Duration> = if self.is_stale {
+                Some(Self::IDLE)
+            } else if !self.pending_dependencies.is_empty() {
+                Some(Self::DEPENDENCY_POLL)
+            } else {
+                None
+            };
+            let Some(timeout) = timeout else {
                 return Ok(self.connection.receiver.recv().ok());
-            }
-            match self.connection.receiver.recv_timeout(Self::IDLE) {
+            };
+            match self.connection.receiver.recv_timeout(timeout) {
                 Ok(message) => return Ok(Some(message)),
-                Err(error) if error.is_timeout() => self.check()?,
+                Err(error) if error.is_timeout() => {
+                    if self.is_stale {
+                        self.check()?;
+                    } else if self.has_fetched_dependencies() {
+                        self.mark_stale();
+                        self.check()?;
+                    }
+                }
                 Err(_) => return Ok(None),
             }
         }

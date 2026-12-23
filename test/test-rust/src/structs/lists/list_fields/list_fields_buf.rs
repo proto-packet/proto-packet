@@ -126,7 +126,7 @@ impl ListFieldsBuf {
     /// Sets the `four` field.
     ///
     /// # Errors
-    /// Returns an error if the struct would be too large.
+    /// Returns an error if the struct would be too large or have too many levels.
     pub fn set_four<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::structs::nested::Point>> + ?Sized,
@@ -139,7 +139,7 @@ impl ListFieldsBuf {
     /// Sets the `five` field.
     ///
     /// # Errors
-    /// Returns an error if the struct would be too large.
+    /// Returns an error if the struct would be too large or have too many levels.
     pub fn set_five<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::structs::types::SpecialTypes>> + ?Sized,
@@ -193,7 +193,7 @@ impl ListFieldsBuf {
     /// Sets the `eight` field.
     ///
     /// # Errors
-    /// Returns an error if the struct would be too large.
+    /// Returns an error if the struct would be too large or have too many levels.
     pub fn set_eight<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::structs::empty::Empty>> + ?Sized,
@@ -430,6 +430,12 @@ unsafe impl proto_packet::io::Source for ListFieldsBuf {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::ListFieldsRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

@@ -43,9 +43,11 @@ impl LanguageServer {
     /// - A file checked alone has no reserved mod name, since its mod path isn't known.
     pub(super) fn check(&mut self) -> Result<(), LspError> {
         let (mut diagnostics, projects): (Diagnostics, Projects) = self.check_files();
-        let warnings: Warnings = self.check_projects(&projects, &mut diagnostics);
+        let (warnings, pending): (Warnings, BTreeSet<PathBuf>) =
+            self.check_projects(&projects, &mut diagnostics);
         self.add_warnings(&mut diagnostics, &warnings);
         self.warnings = warnings;
+        self.pending_dependencies = pending;
         self.is_stale = false;
         self.publish_all(diagnostics)
     }
@@ -87,15 +89,31 @@ impl LanguageServer {
         (diagnostics, projects)
     }
 
-    /// Checks the `projects`, & adds their errors to the `diagnostics`. Gets their warnings.
-    fn check_projects(&self, projects: &Projects, diagnostics: &mut Diagnostics) -> Warnings {
+    /// Checks the `projects`, & adds their errors to the `diagnostics`.
+    ///
+    /// Gets their warnings & the cache folders of any unfetched git dependencies.
+    fn check_projects(
+        &self,
+        projects: &Projects,
+        diagnostics: &mut Diagnostics,
+    ) -> (Warnings, BTreeSet<PathBuf>) {
         let sources: HashMap<PathBuf, &str> = self.sources();
         let checker: ProjectChecker = ProjectChecker::new(&sources);
         let mut warnings: Warnings = Warnings::default();
+        let mut pending: BTreeSet<PathBuf> = BTreeSet::default();
         for (root, members) in &projects.roots {
             match checker.check_root(root.as_path()) {
                 Ok(found) => add_file_warnings(&mut warnings, found),
-                Err(error) => self.add_project_error(diagnostics, members, &error),
+                Err(error) => {
+                    if let CompileError::DependencyNotFetched {
+                        folder: Some(folder),
+                        ..
+                    } = &error
+                    {
+                        pending.insert(folder.clone());
+                    }
+                    self.add_project_error(diagnostics, members, &error);
+                }
             }
         }
         for path in &projects.alone {
@@ -103,12 +121,19 @@ impl LanguageServer {
                 Ok(found) => add_file_warnings(&mut warnings, found),
                 Err(error) if is_reserved_mod_name(&error) => {}
                 Err(error) => {
+                    if let CompileError::DependencyNotFetched {
+                        folder: Some(folder),
+                        ..
+                    } = &error
+                    {
+                        pending.insert(folder.clone());
+                    }
                     let members: BTreeSet<PathBuf> = BTreeSet::from([path.clone()]);
                     self.add_project_error(diagnostics, &members, &error);
                 }
             }
         }
-        warnings
+        (warnings, pending)
     }
 
     /// Adds the diagnostics of the `error` of a project to the `diagnostics`.

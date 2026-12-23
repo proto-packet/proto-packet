@@ -377,6 +377,7 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Labeled:
+        pps.check_level(levels)
         title_ = None
         point_ = None
         unknown: list[pp.UnknownField] = []
@@ -385,7 +386,7 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
                 case 1:
                     title_ = pps.to_str(b, fs, fe)
                 case 2:
-                    point_ = _Point.decode(b, fs, fe, levels)
+                    point_ = _Labeled__point.decode(b, fs, fe, levels - 1)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return Labeled(
@@ -405,17 +406,18 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
             out += pps.str_bytes(v.title)
             w.end()
         if v.point is not None:
-            _Point.encode(v.point, out, levels)
+            _Labeled__point.encode(v.point, out, levels - 1)
             w.end()
         w.finish()
 
 
 _Point = _Point__Codec(Point, PointRef, 8, levels=1)
-_Labeled = _Labeled__Codec(Labeled, LabeledRef, levels=2)
+_Labeled = _Labeled__Codec(Labeled, LabeledRef, levels=2, counted=True)
 _Tone = pps.EnumCodec(Tone)
 _Amount = pps.VariantCodec(Amount, AmountUnrecognized, AmountRef, levels=1)
 
 _Point__S0 = struct.Struct("<II")
+_Labeled__point = pps.Uncounted(_Point, 1)
 
 _Point.define(
     pps.Field("x", "first", pps.U32, at=0),
@@ -423,7 +425,7 @@ _Point.define(
 )
 _Labeled.define(
     pps.Field("name", "title", pps.STRING, tag=1),
-    pps.Field("point", "point", _Point, tag=2),
+    pps.Field("point", "point", _Labeled__point, tag=2),
 )
 _Tone.define(
     (Tone.LIGHT_GRAY, "LightGray"),

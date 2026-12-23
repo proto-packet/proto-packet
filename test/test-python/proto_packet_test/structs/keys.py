@@ -579,6 +579,7 @@ class _KeyOrder__Codec(pps.StructCodec[KeyOrder]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> KeyOrder:
+        pps.check_level(levels)
         pps.check_header(s, e, 36)
         e0, e1, e2, e3, e4, e5, e6, e7, e8 = _KeyOrder__S0.unpack_from(b, s)
         p = pps.tail(s, e, (e0, e1, e2, e3, e4, e5, e6, e7, e8))
@@ -591,11 +592,12 @@ class _KeyOrder__Codec(pps.StructCodec[KeyOrder]):
             _KeyOrder__lists.decode(b, p[5], p[6], levels),
             _KeyOrder__arrays.decode(b, p[6], p[7], levels),
             _KeyOrder__maps.decode(b, p[7], p[8], levels),
-            _KeyOrder__pairs.decode(b, p[8], p[9], levels),
-            _KeyOrder__labeled.decode(b, p[9], p[10], levels),
+            _KeyOrder__pairs.decode(b, p[8], p[9], levels - 1),
+            _KeyOrder__labeled.decode(b, p[9], p[10], levels - 1),
         )
 
     def encode(self, v: KeyOrder, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
         start = len(out)
         out += _KeyOrder__S0.pack(0, 0, 0, 0, 0, 0, 0, 0, 0)
         t = start
@@ -615,16 +617,16 @@ class _KeyOrder__Codec(pps.StructCodec[KeyOrder]):
         e6 = len(out) - t
         _KeyOrder__maps.encode(v.maps, out, levels)
         e7 = len(out) - t
-        _KeyOrder__pairs.encode(v.pairs, out, levels)
+        _KeyOrder__pairs.encode(v.pairs, out, levels - 1)
         e8 = len(out) - t
-        _KeyOrder__labeled.encode(v.labeled, out, levels)
+        _KeyOrder__labeled.encode(v.labeled, out, levels - 1)
         _KeyOrder__E.pack_into(out, t, e0, e1, e2, e3, e4, e5, e6, e7, e8)
         pps.check_len(out, start)
 
 
 _Pair = _Pair__Codec(Pair, PairRef, 4, levels=1)
 _Labeled = _Labeled__Codec(Labeled, LabeledRef, None, 1, levels=2)
-_KeyOrder = _KeyOrder__Codec(KeyOrder, KeyOrderRef, None, 0, levels=3)
+_KeyOrder = _KeyOrder__Codec(KeyOrder, KeyOrderRef, None, 0, levels=3, counted=True)
 
 _nested__Label = pps.Lazy(lambda: _nested.Label, None)
 
@@ -638,8 +640,8 @@ _KeyOrder__ids = pps.MapCodec(pps.UUID, pps.U8)
 _KeyOrder__lists = pps.MapCodec(pps.BYTES, pps.U8)
 _KeyOrder__arrays = pps.MapCodec(pps.ArrayCodec(pps.U16, 2), pps.U8)
 _KeyOrder__maps = pps.MapCodec(pps.MapCodec(pps.U8, pps.U8), pps.U8)
-_KeyOrder__pairs = pps.MapCodec(_Pair, pps.U8)
-_KeyOrder__labeled = pps.MapCodec(_Labeled, pps.U8)
+_KeyOrder__pairs = pps.MapCodec(pps.Uncounted(_Pair, 1), pps.U8)
+_KeyOrder__labeled = pps.MapCodec(pps.Uncounted(_Labeled, 2), pps.U8)
 _KeyOrder__S0 = struct.Struct("<IIIIIIIII")
 _KeyOrder__E = struct.Struct("<9I")
 

@@ -44,19 +44,7 @@ impl KeyOrderBuilder<'_> {
     /// Returns an error if the builder can't be encoded.
     #[inline]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::support::check_struct_lens([
-            36,
-            proto_packet::support::Source::source_len(&self.signed)?,
-            proto_packet::support::Source::source_len(&self.chars)?,
-            proto_packet::support::Source::source_len(&self.floats)?,
-            proto_packet::support::Source::source_len(&self.dates)?,
-            proto_packet::support::Source::source_len(&self.ids)?,
-            proto_packet::support::Source::source_len(&self.lists)?,
-            proto_packet::support::Source::source_len(&self.arrays)?,
-            proto_packet::support::Source::source_len(&self.maps)?,
-            proto_packet::support::Source::source_len(&self.pairs)?,
-            proto_packet::support::Source::source_len(&self.labeled)?,
-        ])
+        proto_packet::io::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
     /// Encodes the builder to the `target` slice.
@@ -122,6 +110,24 @@ unsafe impl proto_packet::io::Source for KeyOrderBuilder<'_> {
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
         Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        proto_packet::support::check_struct_lens([
+            36,
+            proto_packet::support::Source::source_len(&self.signed)?,
+            proto_packet::support::Source::source_len(&self.chars)?,
+            proto_packet::support::Source::source_len(&self.floats)?,
+            proto_packet::support::Source::source_len(&self.dates)?,
+            proto_packet::support::Source::source_len(&self.ids)?,
+            proto_packet::support::Source::source_len(&self.lists)?,
+            proto_packet::support::Source::source_len(&self.arrays)?,
+            proto_packet::support::Source::source_len(&self.maps)?,
+            proto_packet::support::Source::source_len_nested(&self.pairs, levels - 1)?,
+            proto_packet::support::Source::source_len_nested(&self.labeled, levels - 1)?,
+        ])
     }
 
     #[inline]

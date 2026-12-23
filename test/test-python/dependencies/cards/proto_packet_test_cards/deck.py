@@ -212,15 +212,16 @@ class _Deck__Codec(pps.MessageCodec[Deck]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Deck:
+        pps.check_level(levels)
         cards_ = None
         prices_ = None
         unknown: list[pp.UnknownField] = []
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    cards_ = _Deck__cards.decode(b, fs, fe, levels)
+                    cards_ = _Deck__cards.decode(b, fs, fe, levels - 1)
                 case 2:
-                    prices_ = _Deck__prices.decode(b, fs, fe, levels)
+                    prices_ = _Deck__prices.decode(b, fs, fe, levels - 1)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return Deck(
@@ -237,23 +238,23 @@ class _Deck__Codec(pps.MessageCodec[Deck]):
             tags.append(2)
         w = pps.MessageWriter(out, tags)
         if v.cards is not None:
-            _Deck__cards.encode(v.cards, out, levels)
+            _Deck__cards.encode(v.cards, out, levels - 1)
             w.end()
         if v.prices is not None:
-            _Deck__prices.encode(v.prices, out, levels)
+            _Deck__prices.encode(v.prices, out, levels - 1)
             w.end()
         w.finish()
 
 
 _Card = _Card__Codec(Card, CardRef, 7, levels=2)
-_Deck = _Deck__Codec(Deck, DeckRef, levels=3)
+_Deck = _Deck__Codec(Deck, DeckRef, levels=3, counted=True)
 
 _money__Amount = pps.Lazy(lambda: _money.Amount, 6)
 _money__Currency = pps.LazyEnum(lambda: _money.Currency)
 
 _Card__S0 = struct.Struct("<B")
-_Deck__cards = pps.ListCodec(_Card)
-_Deck__prices = pps.MapCodec(_money__Currency, _money__Amount)
+_Deck__cards = pps.ListCodec(pps.Uncounted(_Card, 2))
+_Deck__prices = pps.MapCodec(_money__Currency, pps.Uncounted(_money__Amount, 1))
 
 _Card.define(
     pps.Field("rank", "rank", pps.U8, at=0),

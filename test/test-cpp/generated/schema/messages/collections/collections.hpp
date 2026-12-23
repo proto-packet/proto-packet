@@ -331,11 +331,14 @@ inline proto_packet::UnknownFieldsView CollectionsView::unknown_fields() const n
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::collections::Collections>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::messages::collections::Collections>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     MessageSize size;
     if (value.one) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<List<U32>>(*value.one, field_len); error != Error::None) {
+        if (const Error error = measure_value<List<U32>>(*value.one, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(1, field_len); error != Error::None) {
@@ -344,7 +347,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
     }
     if (value.two) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<List<String>>(*value.two, field_len); error != Error::None) {
+        if (const Error error = measure_value<List<String>>(*value.two, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(2, field_len); error != Error::None) {
@@ -353,7 +356,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
     }
     if (value.three) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<List<Type<::messages::collections::Entry>>>(*value.three, field_len); error != Error::None) {
+        if (const Error error = measure_value<List<Type<::messages::collections::Entry>>>(*value.three, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(3, field_len); error != Error::None) {
@@ -362,7 +365,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
     }
     if (value.four) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<Array<U16, 3>>(*value.four, field_len); error != Error::None) {
+        if (const Error error = measure_value<Array<U16, 3>>(*value.four, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(4, field_len); error != Error::None) {
@@ -371,7 +374,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
     }
     if (value.five) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<Array<Bool, 10>>(*value.five, field_len); error != Error::None) {
+        if (const Error error = measure_value<Array<Bool, 10>>(*value.five, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(5, field_len); error != Error::None) {
@@ -380,7 +383,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
     }
     if (value.six) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<Array<String, 2>>(*value.six, field_len); error != Error::None) {
+        if (const Error error = measure_value<Array<String, 2>>(*value.six, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(6, field_len); error != Error::None) {
@@ -389,7 +392,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
     }
     if (value.seven) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<MapCodec<String, U32>>(*value.seven, field_len); error != Error::None) {
+        if (const Error error = measure_value<MapCodec<String, U32>>(*value.seven, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(7, field_len); error != Error::None) {
@@ -398,7 +401,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
     }
     if (value.eight) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(*value.eight, field_len); error != Error::None) {
+        if (const Error error = measure_value<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(*value.eight, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(8, field_len); error != Error::None) {
@@ -407,7 +410,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
     }
     if (value.nine) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(*value.nine, field_len); error != Error::None) {
+        if (const Error error = measure_value<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(*value.nine, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(9, field_len); error != Error::None) {
@@ -416,7 +419,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
     }
     if (value.ten) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<SetCodec<Type<::messages::collections::Entry>>>(*value.ten, field_len); error != Error::None) {
+        if (const Error error = measure_value<SetCodec<Type<::messages::collections::Entry>>>(*value.ten, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(10, field_len); error != Error::None) {
@@ -475,7 +478,10 @@ inline std::uint8_t* Type<::messages::collections::Collections>::write(const Val
     return writer.finish();
 }
 
-inline Error Type<::messages::collections::Collections>::read(Bytes bytes, Value& value) {
+inline Error Type<::messages::collections::Collections>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -490,34 +496,34 @@ inline Error Type<::messages::collections::Collections>::read(Bytes bytes, Value
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return read_value<List<U32>>(field, value.one.emplace());
+                return read_value<List<U32>>(field, value.one.emplace(), levels);
             }
             case 2: {
-                return read_value<List<String>>(field, value.two.emplace());
+                return read_value<List<String>>(field, value.two.emplace(), levels);
             }
             case 3: {
-                return read_value<List<Type<::messages::collections::Entry>>>(field, value.three.emplace());
+                return read_value<List<Type<::messages::collections::Entry>>>(field, value.three.emplace(), levels);
             }
             case 4: {
-                return read_value<Array<U16, 3>>(field, value.four.emplace());
+                return read_value<Array<U16, 3>>(field, value.four.emplace(), levels);
             }
             case 5: {
-                return read_value<Array<Bool, 10>>(field, value.five.emplace());
+                return read_value<Array<Bool, 10>>(field, value.five.emplace(), levels);
             }
             case 6: {
-                return read_value<Array<String, 2>>(field, value.six.emplace());
+                return read_value<Array<String, 2>>(field, value.six.emplace(), levels);
             }
             case 7: {
-                return read_value<MapCodec<String, U32>>(field, value.seven.emplace());
+                return read_value<MapCodec<String, U32>>(field, value.seven.emplace(), levels);
             }
             case 8: {
-                return read_value<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(field, value.eight.emplace());
+                return read_value<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(field, value.eight.emplace(), levels);
             }
             case 9: {
-                return read_value<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(field, value.nine.emplace());
+                return read_value<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(field, value.nine.emplace(), levels);
             }
             case 10: {
-                return read_value<SetCodec<Type<::messages::collections::Entry>>>(field, value.ten.emplace());
+                return read_value<SetCodec<Type<::messages::collections::Entry>>>(field, value.ten.emplace(), levels);
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -604,7 +610,10 @@ inline Error Type<::messages::collections::Collections>::write_json(JsonWriter& 
     return Error::None;
 }
 
-inline Error Type<::messages::collections::Collections>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::messages::collections::Collections>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -620,64 +629,64 @@ inline Error Type<::messages::collections::Collections>::read_json(JsonReader& i
     std::vector<UnknownField> unknown;
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<List<U32>>(in, value.one, seen[0]);
+            return read_json_slot<List<U32>>(in, value.one, seen[0], levels);
         }
         if (key == "1") {
-            return read_json_encoded_slot<List<U32>>(in, value.one, seen[0]);
+            return read_json_encoded_slot<List<U32>>(in, value.one, seen[0], levels);
         }
         if (key == "two") {
-            return read_json_slot<List<String>>(in, value.two, seen[1]);
+            return read_json_slot<List<String>>(in, value.two, seen[1], levels);
         }
         if (key == "2") {
-            return read_json_encoded_slot<List<String>>(in, value.two, seen[1]);
+            return read_json_encoded_slot<List<String>>(in, value.two, seen[1], levels);
         }
         if (key == "three") {
-            return read_json_slot<List<Type<::messages::collections::Entry>>>(in, value.three, seen[2]);
+            return read_json_slot<List<Type<::messages::collections::Entry>>>(in, value.three, seen[2], levels);
         }
         if (key == "3") {
-            return read_json_encoded_slot<List<Type<::messages::collections::Entry>>>(in, value.three, seen[2]);
+            return read_json_encoded_slot<List<Type<::messages::collections::Entry>>>(in, value.three, seen[2], levels);
         }
         if (key == "four") {
-            return read_json_slot<Array<U16, 3>>(in, value.four, seen[3]);
+            return read_json_slot<Array<U16, 3>>(in, value.four, seen[3], levels);
         }
         if (key == "4") {
-            return read_json_encoded_slot<Array<U16, 3>>(in, value.four, seen[3]);
+            return read_json_encoded_slot<Array<U16, 3>>(in, value.four, seen[3], levels);
         }
         if (key == "five") {
-            return read_json_slot<Array<Bool, 10>>(in, value.five, seen[4]);
+            return read_json_slot<Array<Bool, 10>>(in, value.five, seen[4], levels);
         }
         if (key == "5") {
-            return read_json_encoded_slot<Array<Bool, 10>>(in, value.five, seen[4]);
+            return read_json_encoded_slot<Array<Bool, 10>>(in, value.five, seen[4], levels);
         }
         if (key == "six") {
-            return read_json_slot<Array<String, 2>>(in, value.six, seen[5]);
+            return read_json_slot<Array<String, 2>>(in, value.six, seen[5], levels);
         }
         if (key == "6") {
-            return read_json_encoded_slot<Array<String, 2>>(in, value.six, seen[5]);
+            return read_json_encoded_slot<Array<String, 2>>(in, value.six, seen[5], levels);
         }
         if (key == "seven") {
-            return read_json_slot<MapCodec<String, U32>>(in, value.seven, seen[6]);
+            return read_json_slot<MapCodec<String, U32>>(in, value.seven, seen[6], levels);
         }
         if (key == "7") {
-            return read_json_encoded_slot<MapCodec<String, U32>>(in, value.seven, seen[6]);
+            return read_json_encoded_slot<MapCodec<String, U32>>(in, value.seven, seen[6], levels);
         }
         if (key == "eight") {
-            return read_json_slot<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(in, value.eight, seen[7]);
+            return read_json_slot<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(in, value.eight, seen[7], levels);
         }
         if (key == "8") {
-            return read_json_encoded_slot<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(in, value.eight, seen[7]);
+            return read_json_encoded_slot<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(in, value.eight, seen[7], levels);
         }
         if (key == "nine") {
-            return read_json_slot<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(in, value.nine, seen[8]);
+            return read_json_slot<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(in, value.nine, seen[8], levels);
         }
         if (key == "9") {
-            return read_json_encoded_slot<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(in, value.nine, seen[8]);
+            return read_json_encoded_slot<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(in, value.nine, seen[8], levels);
         }
         if (key == "ten") {
-            return read_json_slot<SetCodec<Type<::messages::collections::Entry>>>(in, value.ten, seen[9]);
+            return read_json_slot<SetCodec<Type<::messages::collections::Entry>>>(in, value.ten, seen[9], levels);
         }
         if (key == "10") {
-            return read_json_encoded_slot<SetCodec<Type<::messages::collections::Entry>>>(in, value.ten, seen[9]);
+            return read_json_encoded_slot<SetCodec<Type<::messages::collections::Entry>>>(in, value.ten, seen[9], levels);
         }
         return read_json_unknown_field(in, key, unknown);
     });
@@ -690,38 +699,41 @@ inline Error Type<::messages::collections::Collections>::read_json(JsonReader& i
     return Error::None;
 }
 
-inline Error Type<::messages::collections::Collections>::validate(Bytes bytes) {
+inline Error Type<::messages::collections::Collections>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<List<U32>>(field);
+                return check_value<List<U32>>(field, levels);
             }
             case 2: {
-                return check_value<List<String>>(field);
+                return check_value<List<String>>(field, levels);
             }
             case 3: {
-                return check_value<List<Type<::messages::collections::Entry>>>(field);
+                return check_value<List<Type<::messages::collections::Entry>>>(field, levels);
             }
             case 4: {
-                return check_value<Array<U16, 3>>(field);
+                return check_value<Array<U16, 3>>(field, levels);
             }
             case 5: {
-                return check_value<Array<Bool, 10>>(field);
+                return check_value<Array<Bool, 10>>(field, levels);
             }
             case 6: {
-                return check_value<Array<String, 2>>(field);
+                return check_value<Array<String, 2>>(field, levels);
             }
             case 7: {
-                return check_value<MapCodec<String, U32>>(field);
+                return check_value<MapCodec<String, U32>>(field, levels);
             }
             case 8: {
-                return check_value<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(field);
+                return check_value<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(field, levels);
             }
             case 9: {
-                return check_value<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(field);
+                return check_value<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(field, levels);
             }
             case 10: {
-                return check_value<SetCodec<Type<::messages::collections::Entry>>>(field);
+                return check_value<SetCodec<Type<::messages::collections::Entry>>>(field, levels);
             }
             default: {
                 return Error::None;
@@ -779,11 +791,14 @@ inline std::strong_ordering Type<::messages::collections::Collections>::compare(
     return compare_each(std::tie(a.one, a.two, a.three, a.four, a.five, a.six, a.seven, a.eight, a.nine, a.ten, a.unknown_fields), std::tie(b.one, b.two, b.three, b.four, b.five, b.six, b.seven, b.eight, b.nine, b.ten, b.unknown_fields));
 }
 
-inline Error Type<::messages::collections::Collections>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::messages::collections::Collections>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     MessageSize size;
     if (value.one) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<List<U32>>(*value.one, field_len); error != Error::None) {
+        if (const Error error = measure_source<List<U32>>(*value.one, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(1, field_len); error != Error::None) {
@@ -792,7 +807,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
     }
     if (value.two) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<List<String>>(*value.two, field_len); error != Error::None) {
+        if (const Error error = measure_source<List<String>>(*value.two, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(2, field_len); error != Error::None) {
@@ -801,7 +816,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
     }
     if (value.three) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<List<Type<::messages::collections::Entry>>>(*value.three, field_len); error != Error::None) {
+        if (const Error error = measure_source<List<Type<::messages::collections::Entry>>>(*value.three, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(3, field_len); error != Error::None) {
@@ -810,7 +825,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
     }
     if (value.four) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<Array<U16, 3>>(*value.four, field_len); error != Error::None) {
+        if (const Error error = measure_source<Array<U16, 3>>(*value.four, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(4, field_len); error != Error::None) {
@@ -819,7 +834,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
     }
     if (value.five) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<Array<Bool, 10>>(*value.five, field_len); error != Error::None) {
+        if (const Error error = measure_source<Array<Bool, 10>>(*value.five, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(5, field_len); error != Error::None) {
@@ -828,7 +843,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
     }
     if (value.six) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<Array<String, 2>>(*value.six, field_len); error != Error::None) {
+        if (const Error error = measure_source<Array<String, 2>>(*value.six, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(6, field_len); error != Error::None) {
@@ -837,7 +852,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
     }
     if (value.seven) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<MapCodec<String, U32>>(*value.seven, field_len); error != Error::None) {
+        if (const Error error = measure_source<MapCodec<String, U32>>(*value.seven, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(7, field_len); error != Error::None) {
@@ -846,7 +861,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
     }
     if (value.eight) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(*value.eight, field_len); error != Error::None) {
+        if (const Error error = measure_source<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(*value.eight, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(8, field_len); error != Error::None) {
@@ -855,7 +870,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
     }
     if (value.nine) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(*value.nine, field_len); error != Error::None) {
+        if (const Error error = measure_source<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(*value.nine, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(9, field_len); error != Error::None) {
@@ -864,7 +879,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
     }
     if (value.ten) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<SetCodec<Type<::messages::collections::Entry>>>(*value.ten, field_len); error != Error::None) {
+        if (const Error error = measure_source<SetCodec<Type<::messages::collections::Entry>>>(*value.ten, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(10, field_len); error != Error::None) {

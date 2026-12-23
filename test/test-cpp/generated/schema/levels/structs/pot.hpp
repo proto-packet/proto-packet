@@ -114,12 +114,15 @@ proto_packet::Error PotViewMut::set_bud(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::levels::structs::Pot>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<Type<::levels::structs::Bud>>(value.bud, size); error != Error::None) {
+inline Error Type<::levels::structs::Pot>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::levels::structs::Bud>>>(value.buds, size); error != Error::None) {
+    std::size_t size = 0;
+    if (const Error error = measure_value<Type<::levels::structs::Bud>>(value.bud, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_value<List<Type<::levels::structs::Bud>>>(value.buds, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -136,16 +139,19 @@ inline std::uint8_t* Type<::levels::structs::Pot>::write(const Value& value, std
     return entries.out();
 }
 
-inline Error Type<::levels::structs::Pot>::read(Bytes bytes, Value& value) {
+inline Error Type<::levels::structs::Pot>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 5); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = read_fixed_value<Type<::levels::structs::Bud>>(p, value.bud); error != Error::None) {
+    if (const Error error = read_fixed_value<Type<::levels::structs::Bud>>(p, value.bud, levels); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(5), 1);
-    if (const Error error = entries.read<List<Type<::levels::structs::Bud>>>(value.buds); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::levels::structs::Bud>>>(value.buds, levels); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -166,14 +172,17 @@ inline Error Type<::levels::structs::Pot>::write_json(JsonWriter& out, const Val
     return Error::None;
 }
 
-inline Error Type<::levels::structs::Pot>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::levels::structs::Pot>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "bud") {
-            return read_json_field<Type<::levels::structs::Bud>>(in, value.bud, seen[0]);
+            return read_json_field<Type<::levels::structs::Bud>>(in, value.bud, seen[0], levels);
         }
         if (key == "buds") {
-            return read_json_field<List<Type<::levels::structs::Bud>>>(in, value.buds, seen[1]);
+            return read_json_field<List<Type<::levels::structs::Bud>>>(in, value.buds, seen[1], levels);
         }
         return in.skip();
     });
@@ -183,27 +192,33 @@ inline Error Type<::levels::structs::Pot>::read_json(JsonReader& in, Value& valu
     return check_seen<2>(seen);
 }
 
-inline Error Type<::levels::structs::Pot>::validate(Bytes bytes) {
+inline Error Type<::levels::structs::Pot>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 5); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<Type<::levels::structs::Bud>>(p); error != Error::None) {
+    if (const Error error = check_fixed<Type<::levels::structs::Bud>>(p, levels); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(5), 1);
-    if (const Error error = check_entry<List<Type<::levels::structs::Bud>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::levels::structs::Bud>>>(entries, levels); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::levels::structs::Pot>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_source<Type<::levels::structs::Bud>>(value.bud, size); error != Error::None) {
+inline Error Type<::levels::structs::Pot>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::levels::structs::Bud>>>(value.buds, size); error != Error::None) {
+    std::size_t size = 0;
+    if (const Error error = measure_source<Type<::levels::structs::Bud>>(value.bud, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Type<::levels::structs::Bud>>>(value.buds, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

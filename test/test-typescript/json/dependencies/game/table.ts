@@ -2,7 +2,7 @@
 
 import type { Card, Deck } from 'proto-packet-test-cards/deck';
 import type { Amount, Bill, Currency, Payment } from 'proto-packet-test-core/money';
-import type { Point, Stride, Tree } from 'proto-packet-test-core/shapes';
+import type { Point, Stride, Trail, Tree } from 'proto-packet-test-core/shapes';
 
 /** A struct with the types of the dependencies. */
 export interface Seat {
@@ -26,6 +26,24 @@ export interface Seat {
 export interface Stake {
   /** The amount. */
   amount: Amount;
+}
+
+/** A plain struct of the project that holds a plain struct of a dependency. */
+export interface Segment {
+  /** The start. */
+  start: Point;
+
+  /** The end. */
+  end: Point;
+}
+
+/** A recursive struct that holds a non-exact struct of a dependency. */
+export interface Chain {
+  /** The next link. */
+  next?: Chain;
+
+  /** A trail of the dependency. */
+  trail?: Trail;
 }
 
 /** A struct whose layout depends on the types of the dependencies. */

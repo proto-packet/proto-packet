@@ -203,6 +203,20 @@ unsafe impl proto_packet::io::Source for KeyOrderView<'_> {
     }
 
     #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        match self {
+            Self::Native(native) => {
+                <super::KeyOrder as proto_packet::io::Source>::source_len_nested(native, levels)
+            }
+            Self::Encoded(encoded) => {
+                <super::KeyOrderRef<'_> as proto_packet::io::Source>::source_len_nested(
+                    encoded, levels,
+                )
+            }
+        }
+    }
+
+    #[inline]
     fn source_bytes(&self) -> Option<&[u8]> {
         match self {
             Self::Native(_) => None,

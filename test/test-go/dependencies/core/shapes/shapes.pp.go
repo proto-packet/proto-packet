@@ -926,6 +926,430 @@ func ProtoPacketLayoutTree() protopacket.Layout {
 	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
+// A trail of points.
+//
+//	struct Trail {
+//	    // The points.
+//	    points: []shapes.Point;
+//	}
+type Trail struct {
+	// The points.
+	Points []Point
+}
+
+// MarshalBinary encodes the struct.
+func (v *Trail) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *Trail) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// UnmarshalBinary decodes the struct from its exact bytes.
+func (v *Trail) UnmarshalBinary(data []byte) error {
+	return protopacket.Unmarshal(data, v)
+}
+
+// MarshalJSON writes the struct as JSON.
+func (v *Trail) MarshalJSON() ([]byte, error) {
+	return protopacket.MarshalJSON(v)
+}
+
+// UnmarshalJSON reads the struct from JSON.
+func (v *Trail) UnmarshalJSON(data []byte) error {
+	return protopacket.UnmarshalJSON(data, v)
+}
+
+// Compare compares the struct with another, field by field.
+func (v *Trail) Compare(o *Trail) int {
+	return protopacket.CompareSlices(v.Points, o.Points, func(a0, b0 Point) int {
+		return a0.Compare(&b0)
+	})
+}
+
+// EncodePacket writes the struct.
+func (v *Trail) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	for i0 := range v.Points {
+		v.Points[i0].EncodePacket(e)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// DecodePacket reads the struct from its exact bytes, with the levels left for it.
+func (v *Trail) DecodePacket(b []byte, levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(b, 0, 0); err != nil {
+		return err
+	}
+	*v = Trail{}
+	if s0 := b[0:]; len(s0) > 0 {
+		count0, err := protopacket.PackedCount(s0, 8)
+		if err != nil {
+			return err
+		}
+		v.Points = make([]Point, count0)
+		for i0 := range v.Points {
+			if err := v.Points[i0].DecodePacket(protopacket.Slot(s0, 8, i0), levels-1); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// EncodeJSON writes the struct as JSON, without its absent fields.
+func (v *Trail) EncodeJSON(w *protopacket.JSONWriter) {
+	if !w.Enter() {
+		return
+	}
+	w.ObjectStart()
+	w.Key("points")
+	w.ArrayStart()
+	for i0 := range v.Points {
+		v.Points[i0].EncodeJSON(w)
+	}
+	w.ArrayEnd()
+	w.ObjectEnd()
+	w.Exit()
+}
+
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
+func (v *Trail) DecodeJSON(r *protopacket.JSONReader) {
+	if !r.Enter() {
+		return
+	}
+	*v = Trail{}
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.Points)
+					x0.DecodeJSON(r)
+				}
+			}
+		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "points":
+					if r.Once(&seen[0]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x1 := protopacket.Grow(&v.Points)
+								x1.DecodeJSON(r)
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "points")
+	}
+	r.Exit()
+}
+
+// TrailRef is a view of the encoded bytes of a [Trail], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type TrailRef []byte
+
+// NewTrailRef checks the bytes of a struct like its decoding, & views them.
+func NewTrailRef(b []byte) (TrailRef, error) {
+	if err := TrailRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return TrailRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r TrailRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 0, 0); err != nil {
+		return err
+	}
+	if s0 := r[0:]; len(s0) > 0 {
+		count0, err := protopacket.PackedCount(s0, 8)
+		if err != nil {
+			return err
+		}
+		for i0 := range count0 {
+			if err := PointRef(protopacket.Slot(s0, 8, i0)).Validate(levels - 1); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// Points gets the field `points`.
+func (r TrailRef) Points() protopacket.ListRef[PointRef] {
+	return protopacket.NewListRef(r[0:], 8, protopacket.ReadRef[PointRef])
+}
+
+// Decode decodes the struct.
+func (r TrailRef) Decode() Trail {
+	var v Trail
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r TrailRef) Buf() TrailBuf {
+	return TrailBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r TrailRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r TrailRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// TrailBuf owns the encoded bytes of a [Trail], which its setters change.
+type TrailBuf struct {
+	b []byte
+}
+
+// NewTrailBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewTrailBuf(b []byte) (TrailBuf, error) {
+	r, err := NewTrailRef(b)
+	if err != nil {
+		return TrailBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// TrailBufOf encodes the struct into a buf.
+func TrailBufOf(v *Trail) (TrailBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return TrailBuf{}, err
+	}
+	return TrailBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *TrailBuf) Ref() TrailRef {
+	return TrailRef(b.b)
+}
+
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *TrailBuf) View() TrailView {
+	return b.Ref().View()
+}
+
+// Decode decodes the struct.
+func (b *TrailBuf) Decode() Trail {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *TrailBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *TrailBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetPoints sets the field `points`.
+func (b *TrailBuf) SetPoints(v []Point) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		v[i0].EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 0, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetPointsAt sets the element at the index of the field `points`.
+func (b *TrailBuf) SetPointsAt(i int, v Point) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := b.b[0:]
+	edited, err := protopacket.ListWithElement(field, 8, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 0, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// TrailMut is a view of the encoded bytes of a [Trail], which sets its fixed-size fields in place.
+type TrailMut []byte
+
+// NewTrailMut checks the bytes of a struct, & views them to set fields.
+func NewTrailMut(b []byte) (TrailMut, error) {
+	if err := TrailRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return TrailMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m TrailMut) Ref() TrailRef {
+	return TrailRef(m)
+}
+
+// View gets a shared read-only view of the bytes.
+func (m TrailMut) View() TrailView {
+	return m.Ref().View()
+}
+
+// TrailView is a shared read-only view of a [Trail], its ref, its buf or its mut.
+type TrailView interface {
+	// Points gets the field `points`.
+	Points() protopacket.ListView[PointView]
+
+	// Decode decodes or copies the struct.
+	Decode() Trail
+}
+
+// TrailViewOf gets a shared view of the struct.
+func TrailViewOf(v *Trail) TrailView {
+	return nativeTrailView{v: protopacket.OrZero(v)}
+}
+
+// nativeTrailView views a native [Trail] as a [TrailView].
+type nativeTrailView struct {
+	v *Trail
+}
+
+// Points gets the field `points`.
+func (n nativeTrailView) Points() protopacket.ListView[PointView] {
+	return protopacket.MappedSliceView(n.v.Points, func(v1 Point) PointView {
+		return PointViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeTrailView) Decode() Trail {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r TrailRef) View() TrailView {
+	return refTrailView{r: r}
+}
+
+// refTrailView adapts [TrailRef] to [TrailView].
+type refTrailView struct {
+	r TrailRef
+}
+
+// Points gets the field `points`.
+func (r refTrailView) Points() protopacket.ListView[PointView] {
+	return protopacket.MappedListView(r.r.Points(), func(v1 PointRef) PointView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refTrailView) Decode() Trail {
+	return r.r.Decode()
+}
+
+// TrailViewMut sets the fixed-size fields of a [Trail], of its buf or of its mut.
+type TrailViewMut interface {
+	// View gets a shared read-only view.
+	View() TrailView
+}
+
+// TrailViewMutOf gets the view mut of the struct, which sets its fields.
+func TrailViewMutOf(v *Trail) TrailViewMut {
+	return nativeTrail{v: v}
+}
+
+// nativeTrail sets the fields of a [Trail], as a [TrailViewMut].
+type nativeTrail struct {
+	v *Trail
+}
+
+// View gets a shared read-only view.
+func (n nativeTrail) View() TrailView {
+	return TrailViewOf(n.v)
+}
+
+// TrailBuilder has the fields of a [Trail], to encode the struct without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type TrailBuilder struct {
+	// The points.
+	Points protopacket.Elements[Point]
+}
+
+// MarshalBinary encodes the struct.
+func (v *TrailBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *TrailBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the struct.
+func (v *TrailBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	for i0 := range protopacket.Len(v.Points) {
+		el0 := v.Points.At(i0)
+		el0.EncodePacket(e)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// TrailBuilderOf gets the builder of the struct, which reads its fields.
+func TrailBuilderOf(v *Trail) TrailBuilder {
+	var b TrailBuilder
+	b.Points = protopacket.Slice[Point](v.Points)
+	return b
+}
+
+// ProtoPacketLayoutTrail is how [Trail] is stored, for projects that depend on it.
+func ProtoPacketLayoutTrail() protopacket.Layout {
+	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
 // A step, which has another name in the generated code.
 //
 //	struct Step {

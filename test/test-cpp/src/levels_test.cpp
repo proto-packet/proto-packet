@@ -196,9 +196,9 @@ TEST(nested_levels) {
 TEST(types_that_do_not_count) {
     static_assert(!Type<Leaf>::takes_levels && Type<Leaf>::most_levels == 1);
     static_assert(!Type<Twig>::takes_levels && Type<Twig>::most_levels == 2);
-    static_assert(!Type<Pot>::takes_levels && Type<Pot>::most_levels == 3);
 
-    // a type that holds itself counts, & so does a type it holds whose values differ in levels
+    // a type whose values can have different levels counts them, even when not held in a loop
+    static_assert(Type<Pot>::takes_levels);
     static_assert(Type<Branch>::takes_levels);
     static_assert(Type<Vine>::takes_levels);
     static_assert(Type<Fruit>::takes_levels);
@@ -218,13 +218,13 @@ TEST(types_that_do_not_count) {
     CHECK_EQ(proto_packet::codec::check_value<Twigs>(bytes, 1), Error::NestedTooDeep);
     CHECK_EQ(proto_packet::codec::check_value<Twigs>({}, 0), Error::None);
 
-    // a value with fewer levels than the most of its type is checked the same
+    // a value with fewer levels than the most of its type fits in those levels
     const Pot pot{};
-    CHECK_EQ(proto_packet::codec::measure_value<Type<Pot>>(pot, len, 3), Error::None);
-    CHECK_EQ(proto_packet::codec::measure_value<Type<Pot>>(pot, len, 2), Error::NestedTooDeep);
+    CHECK_EQ(proto_packet::codec::measure_value<Type<Pot>>(pot, len, 2), Error::None);
+    CHECK_EQ(proto_packet::codec::measure_value<Type<Pot>>(pot, len, 1), Error::NestedTooDeep);
     const std::vector<std::uint8_t> pot_bytes = test::encoded(pot);
-    CHECK_EQ(proto_packet::codec::check_value<Type<Pot>>(pot_bytes, 3), Error::None);
-    CHECK_EQ(proto_packet::codec::check_value<Type<Pot>>(pot_bytes, 2), Error::NestedTooDeep);
+    CHECK_EQ(proto_packet::codec::check_value<Type<Pot>>(pot_bytes, 2), Error::None);
+    CHECK_EQ(proto_packet::codec::check_value<Type<Pot>>(pot_bytes, 1), Error::NestedTooDeep);
 }
 
 /// A struct that holds itself checks the levels of each kind of field, a level below it.

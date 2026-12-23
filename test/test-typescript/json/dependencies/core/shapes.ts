@@ -18,6 +18,12 @@ export interface Tree {
   branches: Tree[];
 }
 
+/** A trail of points. */
+export interface Trail {
+  /** The points. */
+  points: Point[];
+}
+
 /** A step, which has another name in the generated code. */
 export interface Stride {
   /** The distance. */

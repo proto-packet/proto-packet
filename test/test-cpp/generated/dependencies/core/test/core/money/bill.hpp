@@ -104,11 +104,14 @@ inline proto_packet::UnknownFieldsView BillView::unknown_fields() const noexcept
 
 namespace proto_packet::codec {
 
-inline Error Type<::test::core::money::Bill>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::test::core::money::Bill>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     MessageSize size;
     if (value.amount) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<Type<::test::core::money::Amount>>(*value.amount, field_len); error != Error::None) {
+        if (const Error error = measure_value<Type<::test::core::money::Amount>>(*value.amount, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(1, field_len); error != Error::None) {
@@ -117,7 +120,7 @@ inline Error Type<::test::core::money::Bill>::measure(const Value& value, std::s
     }
     if (value.note) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<String>(*value.note, field_len); error != Error::None) {
+        if (const Error error = measure_value<String>(*value.note, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(2, field_len); error != Error::None) {
@@ -144,17 +147,20 @@ inline std::uint8_t* Type<::test::core::money::Bill>::write(const Value& value, 
     return writer.finish();
 }
 
-inline Error Type<::test::core::money::Bill>::read(Bytes bytes, Value& value) {
+inline Error Type<::test::core::money::Bill>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.amount.reset();
     value.note.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return read_value<Type<::test::core::money::Amount>>(field, value.amount.emplace());
+                return read_value<Type<::test::core::money::Amount>>(field, value.amount.emplace(), levels);
             }
             case 2: {
-                return read_value<String>(field, value.note.emplace());
+                return read_value<String>(field, value.note.emplace(), levels);
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -185,7 +191,10 @@ inline Error Type<::test::core::money::Bill>::write_json(JsonWriter& out, const 
     return Error::None;
 }
 
-inline Error Type<::test::core::money::Bill>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::test::core::money::Bill>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.amount.reset();
     value.note.reset();
     value.unknown_fields.clear();
@@ -193,16 +202,16 @@ inline Error Type<::test::core::money::Bill>::read_json(JsonReader& in, Value& v
     std::vector<UnknownField> unknown;
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "amount") {
-            return read_json_slot<Type<::test::core::money::Amount>>(in, value.amount, seen[0]);
+            return read_json_slot<Type<::test::core::money::Amount>>(in, value.amount, seen[0], levels);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Type<::test::core::money::Amount>>(in, value.amount, seen[0]);
+            return read_json_encoded_slot<Type<::test::core::money::Amount>>(in, value.amount, seen[0], levels);
         }
         if (key == "note") {
-            return read_json_slot<String>(in, value.note, seen[1]);
+            return read_json_slot<String>(in, value.note, seen[1], levels);
         }
         if (key == "2") {
-            return read_json_encoded_slot<String>(in, value.note, seen[1]);
+            return read_json_encoded_slot<String>(in, value.note, seen[1], levels);
         }
         return read_json_unknown_field(in, key, unknown);
     });
@@ -215,14 +224,17 @@ inline Error Type<::test::core::money::Bill>::read_json(JsonReader& in, Value& v
     return Error::None;
 }
 
-inline Error Type<::test::core::money::Bill>::validate(Bytes bytes) {
+inline Error Type<::test::core::money::Bill>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Type<::test::core::money::Amount>>(field);
+                return check_value<Type<::test::core::money::Amount>>(field, levels);
             }
             case 2: {
-                return check_value<String>(field);
+                return check_value<String>(field, levels);
             }
             default: {
                 return Error::None;
@@ -256,11 +268,14 @@ inline std::strong_ordering Type<::test::core::money::Bill>::compare(const Value
     return compare_each(std::tie(a.amount, a.note, a.unknown_fields), std::tie(b.amount, b.note, b.unknown_fields));
 }
 
-inline Error Type<::test::core::money::Bill>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::test::core::money::Bill>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     MessageSize size;
     if (value.amount) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<Type<::test::core::money::Amount>>(*value.amount, field_len); error != Error::None) {
+        if (const Error error = measure_source<Type<::test::core::money::Amount>>(*value.amount, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(1, field_len); error != Error::None) {
@@ -269,7 +284,7 @@ inline Error Type<::test::core::money::Bill>::measure(const Builder& value, std:
     }
     if (value.note) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<String>(*value.note, field_len); error != Error::None) {
+        if (const Error error = measure_source<String>(*value.note, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(2, field_len); error != Error::None) {

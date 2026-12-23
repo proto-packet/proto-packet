@@ -69,6 +69,7 @@ impl ProjectReader {
                 CompileError::DependencyNotFetched {
                     path: config_path.to_path_buf(),
                     mount: dependency.mount().clone(),
+                    folder: self.git_cache().version_folder(git).ok(),
                 }
             })?
         };

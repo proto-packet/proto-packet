@@ -12,6 +12,7 @@ pub const fn is_stored_as<T>(
     levels: Option<usize>,
     is_never_zero: bool,
     is_ordered_by_bytes: bool,
+    is_plain: bool,
 ) -> bool
 where
     T: Element,
@@ -20,6 +21,7 @@ where
         && is_same(T::LEVELS, levels)
         && T::IS_NEVER_ZERO == is_never_zero
         && T::IS_ORDERED_BY_BYTES == is_ordered_by_bytes
+        && T::IS_PLAIN == is_plain
 }
 
 /// Checks if `a` and `b` are the same, since `==` of an [Option] isn't const.

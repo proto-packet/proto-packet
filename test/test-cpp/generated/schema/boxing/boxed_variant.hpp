@@ -153,23 +153,26 @@ inline std::optional<std::optional<::boxing::PointView>> BoxedVariantView::as_th
 
 namespace proto_packet::codec {
 
-inline Error Type<::boxing::BoxedVariant>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::boxing::BoxedVariant>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_value<Boxed<Type<::boxing::Point>>>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Boxed<Type<::boxing::Point>>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_value<Boxed<Array<U8, 2>>>(std::get<1>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Boxed<Array<U8, 2>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_value<Option<Boxed<Type<::boxing::Point>>>>(std::get<2>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Option<Boxed<Type<::boxing::Point>>>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
@@ -205,7 +208,10 @@ inline std::uint8_t* Type<::boxing::BoxedVariant>::write(const Value& value, std
     }
 }
 
-inline Error Type<::boxing::BoxedVariant>::read(Bytes bytes, Value& value) {
+inline Error Type<::boxing::BoxedVariant>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -213,13 +219,13 @@ inline Error Type<::boxing::BoxedVariant>::read(Bytes bytes, Value& value) {
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return read_value<Boxed<Type<::boxing::Point>>>(rest, value.value.emplace<0>().value);
+            return read_value<Boxed<Type<::boxing::Point>>>(rest, value.value.emplace<0>().value, levels);
         }
         case 2: {
-            return read_value<Boxed<Array<U8, 2>>>(rest, value.value.emplace<1>().value);
+            return read_value<Boxed<Array<U8, 2>>>(rest, value.value.emplace<1>().value, levels);
         }
         case 3: {
-            return read_value<Option<Boxed<Type<::boxing::Point>>>>(rest, value.value.emplace<2>().value);
+            return read_value<Option<Boxed<Type<::boxing::Point>>>>(rest, value.value.emplace<2>().value, levels);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<3>());
@@ -260,7 +266,10 @@ inline Error Type<::boxing::BoxedVariant>::write_json(JsonWriter& out, const Val
     }
 }
 
-inline Error Type<::boxing::BoxedVariant>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::boxing::BoxedVariant>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -271,17 +280,17 @@ inline Error Type<::boxing::BoxedVariant>::read_json(JsonReader& in, Value& valu
     }
     Error error = Error::None;
     if (key == "One") {
-        error = read_json_value<Boxed<Type<::boxing::Point>>>(in, value.value.emplace<0>().value);
+        error = read_json_value<Boxed<Type<::boxing::Point>>>(in, value.value.emplace<0>().value, levels);
     } else if (key == "1") {
-        error = reader.read_encoded<Boxed<Type<::boxing::Point>>>(value.value.emplace<0>().value);
+        error = reader.read_encoded<Boxed<Type<::boxing::Point>>>(value.value.emplace<0>().value, levels);
     } else if (key == "Two") {
-        error = read_json_value<Boxed<Array<U8, 2>>>(in, value.value.emplace<1>().value);
+        error = read_json_value<Boxed<Array<U8, 2>>>(in, value.value.emplace<1>().value, levels);
     } else if (key == "2") {
-        error = reader.read_encoded<Boxed<Array<U8, 2>>>(value.value.emplace<1>().value);
+        error = reader.read_encoded<Boxed<Array<U8, 2>>>(value.value.emplace<1>().value, levels);
     } else if (key == "Three") {
-        error = read_json_value<Option<Boxed<Type<::boxing::Point>>>>(in, value.value.emplace<2>().value);
+        error = read_json_value<Option<Boxed<Type<::boxing::Point>>>>(in, value.value.emplace<2>().value, levels);
     } else if (key == "3") {
-        error = reader.read_encoded<Option<Boxed<Type<::boxing::Point>>>>(value.value.emplace<2>().value);
+        error = reader.read_encoded<Option<Boxed<Type<::boxing::Point>>>>(value.value.emplace<2>().value, levels);
     } else {
         error = reader.read_unknown(value.value.emplace<3>());
     }
@@ -291,7 +300,10 @@ inline Error Type<::boxing::BoxedVariant>::read_json(JsonReader& in, Value& valu
     return reader.close();
 }
 
-inline Error Type<::boxing::BoxedVariant>::validate(Bytes bytes) {
+inline Error Type<::boxing::BoxedVariant>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -299,13 +311,13 @@ inline Error Type<::boxing::BoxedVariant>::validate(Bytes bytes) {
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return check_value<Boxed<Type<::boxing::Point>>>(rest);
+            return check_value<Boxed<Type<::boxing::Point>>>(rest, levels);
         }
         case 2: {
-            return check_value<Boxed<Array<U8, 2>>>(rest);
+            return check_value<Boxed<Array<U8, 2>>>(rest, levels);
         }
         case 3: {
-            return check_value<Option<Boxed<Type<::boxing::Point>>>>(rest);
+            return check_value<Option<Boxed<Type<::boxing::Point>>>>(rest, levels);
         }
         default: {
             return check_unknown_case(tag);
@@ -332,23 +344,26 @@ inline std::strong_ordering Type<::boxing::BoxedVariant>::compare(const Value& a
     });
 }
 
-inline Error Type<::boxing::BoxedVariant>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::boxing::BoxedVariant>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<Boxed<Type<::boxing::Point>>>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Boxed<Type<::boxing::Point>>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_source<Boxed<Array<U8, 2>>>(std::get<1>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Boxed<Array<U8, 2>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_source<Option<Boxed<Type<::boxing::Point>>>>(std::get<2>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Option<Boxed<Type<::boxing::Point>>>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
