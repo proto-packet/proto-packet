@@ -1,5 +1,5 @@
-use crate::java::{CodecConstants, JavaFile, JavaGenerator, Locals};
-use crate::jvm::{Form, JvmContext, JvmGenerator};
+use crate::java::{JavaGenerator, Locals};
+use crate::jvm::{CodecConstants, Form, JvmCodecs, JvmContext, JvmFile, JvmGenerator, JvmNames};
 use crate::{Docs, GenError};
 use code_gen::java::{
     Access, Class, Constructor, Field, Function, Interface, Modifier, Signature, SignatureDec, Var,
@@ -82,13 +82,13 @@ impl JavaGenerator {
         context: &'a JvmContext,
         mod_path: &ModPath,
         type_dec: &TypeDec,
-    ) -> Result<Vec<(JavaFile<'a>, String)>, GenError> {
+    ) -> Result<Vec<(JvmFile<'a>, String)>, GenError> {
         let package: String = self.package_name(mod_path.to_ref());
         let type_name: String = self.type_name(type_dec);
-        let mut files: Vec<(JavaFile<'a>, String)> = Vec::default();
+        let mut files: Vec<(JvmFile<'a>, String)> = Vec::default();
         for form in Form::of(type_dec) {
-            let file: JavaFile<'a> =
-                JavaFile::new(context, package.clone(), form.name(type_name.as_str()));
+            let file: JvmFile<'a> =
+                JvmFile::new::<Self>(context, package.clone(), form.name(type_name.as_str()));
             let code: String = match type_dec {
                 TypeDec::Struct(structure) => {
                     let checks: Vec<String> = match form {
@@ -115,12 +115,12 @@ impl JavaGenerator {
     }
 
     /// Gets the name of the native type of a form in the `file`.
-    pub(crate) fn native_name(&self, file: &JavaFile, type_dec: &TypeDec) -> String {
+    pub(crate) fn native_name(&self, file: &JvmFile<'_>, type_dec: &TypeDec) -> String {
         file.name(format!("{}.{}", file.package(), self.type_name(type_dec)).as_str())
     }
 
     /// Gets the name of the `form` of the type of a form in the `file`.
-    pub(crate) fn form_name(&self, file: &JavaFile, type_dec: &TypeDec, form: Form) -> String {
+    pub(crate) fn form_name(&self, file: &JvmFile<'_>, type_dec: &TypeDec, form: Form) -> String {
         let name: String = form.name(self.type_name(type_dec).as_str());
         file.name(format!("{}.{name}", file.package()).as_str())
     }
@@ -132,7 +132,7 @@ impl JavaGenerator {
     /// - Any other form that uses a deprecated type has the warnings suppressed.
     pub(crate) fn add_form_docs<I>(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         item: &mut I,
         type_dec: &TypeDec,
         summary: &[String],
@@ -152,7 +152,7 @@ impl JavaGenerator {
     /// Gets the code of the `class` with its docs, which are added after its code names the types.
     pub(crate) fn form_code<I>(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         mut item: I,
         type_dec: &TypeDec,
         summary: &[String],
@@ -171,7 +171,7 @@ impl JavaGenerator {
     /// Generates the view interface of the type with the `native` name, with the `getters`.
     pub(crate) fn gen_view_interface(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         native: &str,
         getters: &[Getter],
     ) -> Interface {
@@ -213,7 +213,7 @@ impl JavaGenerator {
     /// - The `constants` are the codecs the validate function uses, and the `viewers` the getters.
     pub(crate) fn gen_ref_class(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         constants: &CodecConstants,
         viewers: &CodecConstants,
@@ -297,7 +297,7 @@ impl JavaGenerator {
     }
 
     /// Generates the private constructor of a view of a range of bytes.
-    fn gen_view_constructor(&self, file: &JavaFile) -> Constructor {
+    fn gen_view_constructor(&self, file: &JvmFile<'_>) -> Constructor {
         let locals: Locals = Locals::new(file);
         let mut constructor: Constructor = Constructor::from(file.type_name())
             .with_access(Access::Private)
@@ -313,7 +313,7 @@ impl JavaGenerator {
     /// Creates the static `of` function of a form of a whole byte array.
     pub(crate) fn gen_of_all(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         name: &str,
         noun: &str,
@@ -341,7 +341,7 @@ impl JavaGenerator {
     /// Creates the static `of` function of a form of a range of bytes, without its statements.
     pub(crate) fn gen_of_range(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         name: &str,
         noun: &str,
@@ -382,7 +382,7 @@ impl JavaGenerator {
     /// - A ref copies itself to a buf.
     pub(crate) fn gen_view_functions(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         native: &str,
         bytes: &str,
@@ -473,7 +473,12 @@ impl JavaGenerator {
     }
 
     /// Generates the `asRef` function of a buf or a mut of the bytes in the `range`.
-    pub(crate) fn gen_as_ref(&self, file: &JavaFile, type_dec: &TypeDec, range: &str) -> Function {
+    pub(crate) fn gen_as_ref(
+        &self,
+        file: &JvmFile<'_>,
+        type_dec: &TypeDec,
+        range: &str,
+    ) -> Function {
         let ref_name: String = self.form_name(file, type_dec, Form::Ref);
         self.gen_public_function("asRef", ref_name.as_str())
             .with_comment(
@@ -487,7 +492,7 @@ impl JavaGenerator {
     /// Generates the class of a buf, without its setters.
     pub(crate) fn gen_buf_class(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         getters: &[Getter],
     ) -> Class {
@@ -558,7 +563,12 @@ impl JavaGenerator {
 
     /// Adds the `decode`, `encode`, `encodedLength` and `encodeTo` functions of a buf to its
     /// `class`.
-    pub(crate) fn add_buf_functions(&self, file: &JavaFile, type_dec: &TypeDec, class: &mut Class) {
+    pub(crate) fn add_buf_functions(
+        &self,
+        file: &JvmFile<'_>,
+        type_dec: &TypeDec,
+        class: &mut Class,
+    ) {
         let native: String = self.native_name(file, type_dec);
         for function in self.gen_view_functions(file, type_dec, &native, "this.bytes", false) {
             class.add_function(function);
@@ -566,7 +576,7 @@ impl JavaGenerator {
     }
 
     /// Gets the statements that encode the `value` of a parameter to a new writer.
-    pub(crate) fn new_writer(&self, file: &JavaFile, writer: &str) -> String {
+    pub(crate) fn new_writer(&self, file: &JvmFile<'_>, writer: &str) -> String {
         let java_writer: String = file.rt("Writer");
         format!("{java_writer} {writer} = new {java_writer}()")
     }

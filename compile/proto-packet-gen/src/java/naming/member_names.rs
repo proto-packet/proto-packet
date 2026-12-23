@@ -1,35 +1,12 @@
 use crate::java::{JavaGenerator, Primitive};
-use crate::jvm::{JvmContext, JvmGenerator};
-use crate::{ESCAPE, GenError, NameErrors, camel_case, escape, pascal_case, upper_snake_case};
+use crate::jvm::{JvmContext, JvmField, JvmNames};
+use crate::{ESCAPE, GenError, NameErrors, escape, is_listed};
 use proto_packet_tree::{
-    CallNameRef, CaseNameRef, EnumCase, FieldNameRef, Message, MessageField, ModPath, Service,
-    ServiceCall, Struct, StructField, TypeDec, TypeNameRef, TypeTag, VariantCase, WithCallName,
-    WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
+    CaseNameRef, FieldNameRef, ModPath, TypeDec, TypeNameRef, TypeTag, VariantCase, WithCaseName,
+    WithConfig, WithTypeName,
 };
 
-/// A field of a struct or a message, with its names in Java.
-#[derive(Clone, Debug)]
-pub(crate) struct JavaField<'a> {
-    /// The name in the schema, which JSON uses.
-    pub(crate) schema_name: FieldNameRef<'a>,
-
-    /// The name of the getter and of the stored field.
-    pub(crate) name: String,
-
-    /// The name with its first letter uppercase, for the names of its other functions.
-    pub(crate) upper: String,
-
-    /// The type of a value, which is the base type of an optional struct field.
-    pub(crate) type_tag: &'a TypeTag,
-
-    /// Whether the field can be absent, like an optional struct field or a message field.
-    pub(crate) is_optional: bool,
-
-    /// The tag number of a message field.
-    pub(crate) tag_number: Option<u16>,
-}
-
-impl JavaField<'_> {
+impl JvmField<'_> {
     //! Properties
 
     /// Gets the primitive the value is stored as.
@@ -83,7 +60,7 @@ impl JavaField<'_> {
     }
 }
 
-impl JavaField<'_> {
+impl JvmField<'_> {
     //! Element Functions
 
     /// Gets the name of the setter of an element of a list or an array. (ex: `setNamesAt`)
@@ -150,21 +127,6 @@ impl JavaGenerator {
         "writeJson",
     ];
 
-    /// The name of the getter of the unknown fields of a message.
-    pub(crate) const UNKNOWN_FIELDS: &str = "unknownFields";
-
-    /// The name of the function that drops the unknown fields of a message.
-    pub(crate) const DROP_UNKNOWN_FIELDS: &str = "dropUnknownFields";
-
-    /// The name of the case of an enum or a variant that isn't known.
-    pub(crate) const UNRECOGNIZED: &str = "Unrecognized";
-
-    /// The name of the enum of the known cases of an enum.
-    pub(crate) const KNOWN: &str = "Known";
-
-    /// The name of the codec of a generated type, and of its nested class.
-    pub(crate) const CODEC_FIELD: &str = "CODEC";
-
     /// The name of the nested class of the codec of a generated type.
     pub(crate) const CODEC_CLASS: &str = "Codec";
 }
@@ -185,64 +147,9 @@ impl JavaGenerator {
     }
 }
 
-impl JavaGenerator {
-    //! Field Names
-
-    /// Gets the fields of the `structure`, with their Java names.
-    pub(crate) fn struct_fields<'a>(
-        &self,
-        context: &JvmContext,
-        mod_path: &ModPath,
-        structure: &'a Struct,
-    ) -> Result<Vec<JavaField<'a>>, GenError> {
-        let fields: Vec<JavaField<'a>> = structure
-            .fields()
-            .iter()
-            .map(|field: &'a StructField| {
-                self.java_field(field, field.base_type_tag(), field.is_optional(), None)
-            })
-            .collect();
-        self.resolve_field_names(context, mod_path, structure.type_name(), fields, false)
-    }
-
-    /// Gets the fields of the `message`, with their Java names.
-    pub(crate) fn message_fields<'a>(
-        &self,
-        context: &JvmContext,
-        mod_path: &ModPath,
-        message: &'a Message,
-    ) -> Result<Vec<JavaField<'a>>, GenError> {
-        let fields: Vec<JavaField<'a>> = message
-            .fields()
-            .iter()
-            .map(|field: &'a MessageField| {
-                let tag_number: u16 = field.tag_number().get();
-                self.java_field(field, field.type_tag(), true, Some(tag_number))
-            })
-            .collect();
-        self.resolve_field_names(context, mod_path, message.type_name(), fields, true)
-    }
-
-    /// Creates the Java field of the `field`, with its camel case name.
-    fn java_field<'a, F>(
-        &self,
-        field: &'a F,
-        type_tag: &'a TypeTag,
-        is_optional: bool,
-        tag_number: Option<u16>,
-    ) -> JavaField<'a>
-    where
-        F: WithConfig + WithFieldName,
-    {
-        let name: &str = Self::LANGUAGE.field_name(field);
-        JavaField {
-            schema_name: field.field_name(),
-            name: camel_case(name),
-            upper: pascal_case(name),
-            type_tag,
-            is_optional,
-            tag_number,
-        }
+impl JvmNames for JavaGenerator {
+    fn is_keyword(&self, name: &str) -> bool {
+        is_listed(Self::KEYWORDS, name)
     }
 
     /// Escapes the getters of the `fields` that would conflict, and checks the rest don't.
@@ -256,13 +163,13 @@ impl JavaGenerator {
         context: &JvmContext,
         mod_path: &ModPath,
         type_name: TypeNameRef<'_>,
-        mut fields: Vec<JavaField<'a>>,
+        mut fields: Vec<JvmField<'a>>,
         is_message: bool,
-    ) -> Result<Vec<JavaField<'a>>, GenError> {
+    ) -> Result<Vec<JvmField<'a>>, GenError> {
         let errors: NameErrors<'_> = NameErrors::new(Self::LANGUAGE, mod_path);
         let functions: Vec<(FieldNameRef<'a>, String)> = fields
             .iter()
-            .flat_map(|field: &JavaField<'a>| {
+            .flat_map(|field: &JvmField<'a>| {
                 (field.functions().into_iter())
                     .map(|function: String| (field.schema_name, function))
             })
@@ -282,37 +189,10 @@ impl JavaGenerator {
         }
         let getters: Vec<(FieldNameRef<'a>, String)> = fields
             .iter()
-            .map(|field: &JavaField<'a>| (field.schema_name, field.name.clone()))
+            .map(|field: &JvmField<'a>| (field.schema_name, field.name.clone()))
             .collect();
         errors.check_fields(type_name, functions.into_iter().chain(getters))?;
         Ok(fields)
-    }
-}
-
-impl JavaGenerator {
-    //! Case Names
-
-    /// Gets the names of the constants of the cases of an enum. (ex: `RED`)
-    ///
-    /// # Note
-    /// - A constant named like the codec of the enum gets a trailing `_`.
-    pub(crate) fn enum_case_names(
-        &self,
-        mod_path: &ModPath,
-        type_dec: &TypeDec,
-        cases: &[EnumCase],
-    ) -> Result<Vec<String>, GenError> {
-        let names: Vec<(CaseNameRef<'_>, String)> = cases
-            .iter()
-            .map(|case: &EnumCase| {
-                let name: String = upper_snake_case(Self::LANGUAGE.case_name(case));
-                (
-                    case.case_name(),
-                    escape(name.as_str(), name == Self::CODEC_FIELD),
-                )
-            })
-            .collect();
-        self.check_case_names(mod_path, type_dec, names)
     }
 
     /// Gets the names of the records of the cases of a variant. (ex: `Circle`)
@@ -320,7 +200,7 @@ impl JavaGenerator {
     /// # Note
     /// - A record named like the variant or a nested type of it gets a trailing `_`.
     /// - So does a record named like a `java.lang` type the generated code uses.
-    pub(crate) fn variant_case_names(
+    fn variant_case_names(
         &self,
         mod_path: &ModPath,
         type_dec: &TypeDec,
@@ -339,51 +219,5 @@ impl JavaGenerator {
             })
             .collect();
         self.check_case_names(mod_path, type_dec, names)
-    }
-
-    /// Checks that no two cases have the same `names`. Gets the names.
-    fn check_case_names(
-        &self,
-        mod_path: &ModPath,
-        type_dec: &TypeDec,
-        names: Vec<(CaseNameRef<'_>, String)>,
-    ) -> Result<Vec<String>, GenError> {
-        NameErrors::new(Self::LANGUAGE, mod_path)
-            .check_cases(type_dec.type_name(), names.iter().cloned())?;
-        Ok(names
-            .into_iter()
-            .map(|(_, name): (CaseNameRef<'_>, String)| name)
-            .collect())
-    }
-}
-
-impl JavaGenerator {
-    //! Call Names
-
-    /// Gets the names of the functions of the calls of the `service`. (ex: `oldPing`)
-    ///
-    /// # Note
-    /// - A function named like a keyword or a function of every object gets a trailing `_`.
-    pub(crate) fn call_names(
-        &self,
-        mod_path: &ModPath,
-        service: &Service,
-    ) -> Result<Vec<String>, GenError> {
-        let names: Vec<(CallNameRef<'_>, String)> = service
-            .calls()
-            .iter()
-            .map(|call: &ServiceCall| {
-                let name: String = camel_case(Self::LANGUAGE.call_name(call));
-                let is_reserved: bool = self.is_keyword(name.as_str())
-                    || Self::OBJECT_FUNCTION_NAMES.contains(&name.as_str());
-                (call.call_name(), escape(name.as_str(), is_reserved))
-            })
-            .collect();
-        NameErrors::new(Self::LANGUAGE, mod_path)
-            .check_calls(service.type_name(), names.iter().cloned())?;
-        Ok(names
-            .into_iter()
-            .map(|(_, name): (CallNameRef<'_>, String)| name)
-            .collect())
     }
 }

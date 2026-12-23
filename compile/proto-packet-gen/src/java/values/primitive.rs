@@ -1,4 +1,4 @@
-use crate::java::JavaFile;
+use crate::jvm::JvmFile;
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
 
 /// A scalar type that is stored as a Java primitive.
@@ -100,7 +100,7 @@ impl Primitive {
     }
 
     /// Gets the type of a value, which is the runtime type of a time, or the stored type.
-    pub(crate) fn value_type(self, file: &JavaFile) -> String {
+    pub(crate) fn value_type(self, file: &JvmFile<'_>) -> String {
         match self.time_type() {
             Some(name) => file.rt(format!("types.{name}").as_str()),
             None => self.stored().to_string(),
@@ -108,7 +108,7 @@ impl Primitive {
     }
 
     /// Gets the boxed type of a value.
-    pub(crate) fn boxed(self, file: &JavaFile) -> String {
+    pub(crate) fn boxed(self, file: &JvmFile<'_>) -> String {
         match self {
             Self::Bool => "Boolean".to_string(),
             Self::U8 | Self::I8 => "Byte".to_string(),
@@ -166,35 +166,6 @@ impl Primitive {
             _ => 8,
         }
     }
-
-    /// Gets the name of the codec of the boxed values in `Scalars`.
-    pub(crate) const fn codec_name(self) -> &'static str {
-        match self {
-            Self::Bool => "BOOL",
-            Self::U8 => "U8",
-            Self::U16 => "U16",
-            Self::U32 => "U32",
-            Self::U64 => "U64",
-            Self::I8 => "I8",
-            Self::I16 => "I16",
-            Self::I32 => "I32",
-            Self::I64 => "I64",
-            Self::F32 => "F32",
-            Self::F64 => "F64",
-            Self::Char => "CHAR",
-            Self::Date => "DATE",
-            Self::Nanotime => "NANOTIME",
-            Self::Microtime => "MICROTIME",
-            Self::Millitime => "MILLITIME",
-            Self::Duration => "DURATION",
-            Self::TimeOfDay => "TIME_OF_DAY",
-        }
-    }
-
-    /// Gets the codec of the boxed values.
-    pub(crate) fn codec(self, file: &JavaFile) -> String {
-        format!("{}.{}", file.rt("codec.Scalars"), self.codec_name())
-    }
 }
 
 impl Primitive {
@@ -204,7 +175,7 @@ impl Primitive {
     ///
     /// # Note
     /// - A float is normalized, so `-0.0` is `0.0` and each `NaN` is the same.
-    pub(crate) fn to_stored(self, file: &JavaFile, value: &str) -> String {
+    pub(crate) fn to_stored(self, file: &JvmFile<'_>, value: &str) -> String {
         match self {
             Self::F32 | Self::F64 => format!("{}.normalize({value})", file.rt("codec.Floats")),
             _ if self.is_time() => format!("{value}.{}()", self.time_accessor()),
@@ -213,7 +184,7 @@ impl Primitive {
     }
 
     /// Gets the value of the value type of the `stored` number.
-    pub(crate) fn to_value(self, file: &JavaFile, stored: &str) -> String {
+    pub(crate) fn to_value(self, file: &JvmFile<'_>, stored: &str) -> String {
         match self.time_type() {
             Some(name) => format!(
                 "new {}({stored})",
@@ -242,7 +213,7 @@ impl Primitive {
     }
 
     /// Gets the expression that reads the stored number at the `offset` of the `bytes`.
-    pub(crate) fn read(self, file: &JavaFile, bytes: &str, offset: &str) -> String {
+    pub(crate) fn read(self, file: &JvmFile<'_>, bytes: &str, offset: &str) -> String {
         let read: &str = match self {
             Self::Bool => "bool",
             Self::U8 | Self::I8 => "u8",
@@ -315,7 +286,7 @@ impl Primitive {
     }
 
     /// Gets the expression of the text of the stored number, for a `toString`.
-    pub(crate) fn text(self, file: &JavaFile, stored: &str) -> String {
+    pub(crate) fn text(self, file: &JvmFile<'_>, stored: &str) -> String {
         match self {
             Self::U8 => format!("Byte.toUnsignedInt({stored})"),
             Self::U16 => format!("Short.toUnsignedInt({stored})"),
@@ -332,7 +303,7 @@ impl Primitive {
     //! JSON
 
     /// Gets the statement that writes the stored number as JSON to the `writer`.
-    pub(crate) fn write_json(self, file: &JavaFile, writer: &str, stored: &str) -> String {
+    pub(crate) fn write_json(self, file: &JvmFile<'_>, writer: &str, stored: &str) -> String {
         let value: String = match self {
             Self::U8 => format!("Byte.toUnsignedInt({stored})"),
             Self::U16 => format!("Short.toUnsignedInt({stored})"),
@@ -349,7 +320,7 @@ impl Primitive {
     }
 
     /// Gets the expression that reads the stored number from the JSON of the `reader`.
-    pub(crate) fn read_json(self, file: &JavaFile, reader: &str) -> String {
+    pub(crate) fn read_json(self, file: &JvmFile<'_>, reader: &str) -> String {
         let json: String = file.rt("codec.Json");
         match self {
             Self::Bool => format!("{reader}.nextBoolean()"),

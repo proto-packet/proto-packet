@@ -1,7 +1,6 @@
-use crate::java::{JavaFile, JavaGenerator, Primitive};
-use crate::jvm::NamedKind;
+use crate::java::{JavaGenerator, Primitive};
+use crate::jvm::{CodecConstants, JvmCodecs, JvmFile, NamedKind};
 use proto_packet_tree::{GeneralType, IntegerType, TypeTag};
-use std::cell::RefCell;
 
 /// How the generated code reads, writes, compares and shows a value of a type.
 #[derive(Clone, Debug)]
@@ -28,79 +27,6 @@ pub(crate) enum ValueKind {
     Codec(String),
 }
 
-/// A codec that is created once, in a constant of a generated type.
-#[derive(Clone, Debug)]
-pub(crate) struct CodecConstant {
-    /// The name of the constant.
-    pub(crate) name: String,
-
-    /// The Java type of the constant.
-    pub(crate) java_type: String,
-
-    /// The expression that creates the codec.
-    pub(crate) init: String,
-}
-
-/// The codec constants of a generated type.
-#[derive(Debug, Default)]
-pub(crate) struct CodecConstants {
-    constants: RefCell<Vec<CodecConstant>>,
-
-    /// The suffix of the names, if it isn't `CODEC`. (ex: `VIEWER`)
-    suffix: Option<&'static str>,
-}
-
-impl CodecConstants {
-    //! Construction
-
-    /// Creates the constants of another kind than codecs, whose names have the `suffix`.
-    pub(crate) fn with_suffix(suffix: &'static str) -> Self {
-        Self {
-            constants: RefCell::default(),
-            suffix: Some(suffix),
-        }
-    }
-}
-
-impl CodecConstants {
-    //! Constants
-
-    /// Gets the name of the constant that holds the codec created by the `init`.
-    ///
-    /// # Note
-    /// - A new constant is named after the `hint`. (ex: `POINTS_CODEC`)
-    pub(crate) fn add(&self, hint: &str, java_type: String, init: String) -> String {
-        let suffix: &str = self.suffix.unwrap_or("CODEC");
-        let mut constants: std::cell::RefMut<'_, Vec<CodecConstant>> = self.constants.borrow_mut();
-        if let Some(constant) = constants.iter().find(|c: &&CodecConstant| c.init == init) {
-            return constant.name.clone();
-        }
-        let mut name: String = format!("{hint}_{suffix}");
-        if constants.iter().any(|c: &CodecConstant| c.name == name) {
-            name = format!("{hint}_{suffix}_{}", constants.len());
-        }
-        constants.push(CodecConstant {
-            name: name.clone(),
-            java_type,
-            init,
-        });
-        name
-    }
-
-    /// Checks if a constant has the `name`.
-    pub(crate) fn contains(&self, name: &str) -> bool {
-        self.constants
-            .borrow()
-            .iter()
-            .any(|constant: &CodecConstant| constant.name == name)
-    }
-
-    /// Gets the constants.
-    pub(crate) fn constants(&self) -> Vec<CodecConstant> {
-        self.constants.borrow().clone()
-    }
-}
-
 impl JavaGenerator {
     //! Value Kinds
 
@@ -110,7 +36,7 @@ impl JavaGenerator {
     /// - A codec that isn't a constant is added to the `constants`, named after the `hint`.
     pub(crate) fn value_kind(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         constants: &CodecConstants,
         hint: &str,
         type_tag: &TypeTag,
@@ -132,16 +58,7 @@ impl JavaGenerator {
                     ValueKind::Packet(java_name)
                 }
             }
-            _ if self.is_constant_codec(type_tag) => ValueKind::Codec(self.codec(file, type_tag)),
-            _ => {
-                let java_type: String = format!(
-                    "{}<{}>",
-                    file.rt("codec.Codec"),
-                    self.ref_type(file, type_tag)
-                );
-                let init: String = self.codec(file, type_tag);
-                ValueKind::Codec(constants.add(hint, java_type, init))
-            }
+            _ => ValueKind::Codec(self.value_codec(file, constants, hint, type_tag)),
         }
     }
 }
@@ -182,7 +99,7 @@ impl JavaGenerator {
     /// - The `levels` are the levels left for the value.
     pub(crate) fn decode_value(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         bytes: &str,
         start: &str,
@@ -212,7 +129,7 @@ impl JavaGenerator {
     /// Gets the statement that writes the JSON of the stored `value` to the `writer`.
     pub(crate) fn write_json_value(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         type_tag: &TypeTag,
         value: &str,
@@ -235,7 +152,7 @@ impl JavaGenerator {
     /// Gets the expression that reads the stored value from the JSON of the `reader`.
     pub(crate) fn read_json_value(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         type_tag: &TypeTag,
         reader: &str,
@@ -260,7 +177,7 @@ impl JavaGenerator {
     /// Gets the expression that compares the stored values `a` and `b`.
     pub(crate) fn compare_values(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         type_tag: &TypeTag,
         a: &str,
@@ -281,7 +198,7 @@ impl JavaGenerator {
     /// Gets the expression of the length of the encoding of the stored `value`.
     pub(crate) fn encoded_length(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         type_tag: &TypeTag,
         value: &str,
@@ -303,7 +220,7 @@ impl JavaGenerator {
     /// - The encodings are compared by their unsigned bytes, as a message orders its fields.
     pub(crate) fn compare_encoded(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         type_tag: &TypeTag,
         a: &str,
@@ -350,7 +267,7 @@ impl JavaGenerator {
     /// Gets the statement that appends the text of the stored `value` to the `text`.
     pub(crate) fn format_value(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         value: &str,
         text: &str,

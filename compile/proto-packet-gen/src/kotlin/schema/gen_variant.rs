@@ -1,5 +1,5 @@
-use crate::jvm::Form;
-use crate::kotlin::{CodecConstants, KotlinFile, KotlinGenerator, Locals, ValueKind};
+use crate::jvm::{CodecConstants, Form, JvmCodecs, JvmFile, JvmNames, JvmTypes};
+use crate::kotlin::{KotlinGenerator, Locals, ValueKind};
 use crate::{Docs, GenError, upper_snake_case};
 use code_gen::kotlin::{
     Access, Class, Constructor, Function, IfStatement, Interface, Modifier, Object, Property,
@@ -66,7 +66,7 @@ impl KotlinGenerator {
     /// Generates the sealed interface of the `variant`, with a class for each case.
     pub(crate) fn gen_variant(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         variant: &Variant,
@@ -165,7 +165,7 @@ impl KotlinGenerator {
     ///
     /// # Note
     /// - An optional value is nullable, and its codec takes an `Optional`.
-    fn codec_case_value(&self, file: &KotlinFile, value: &CaseValue, expression: &str) -> String {
+    fn codec_case_value(&self, file: &JvmFile<'_>, value: &CaseValue, expression: &str) -> String {
         if value.is_optional {
             format!("{}.ofNullable({expression})", file.util("Optional"))
         } else {
@@ -189,7 +189,7 @@ impl KotlinGenerator {
     /// Generates the class of the `case`, or the object of a case without a value.
     fn gen_case_class(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         constants: &CodecConstants,
         case: &KotlinCase,
@@ -271,7 +271,7 @@ impl KotlinGenerator {
     }
 
     /// Gets the type of the property of the `value`, or of the parameter it is created from.
-    fn case_type(&self, file: &KotlinFile, value: &CaseValue, is_param: bool) -> String {
+    fn case_type(&self, file: &JvmFile<'_>, value: &CaseValue, is_param: bool) -> String {
         let kotlin_type: String = if is_param {
             self.param_type(file, value.type_tag)
         } else {
@@ -287,7 +287,7 @@ impl KotlinGenerator {
     /// Generates the `equals`, `hashCode` and `toString` functions of the class of the `case`.
     fn gen_case_object_functions(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         case: &KotlinCase,
         value: &CaseValue,
@@ -329,7 +329,7 @@ impl KotlinGenerator {
     /// Generates the class of the cases the variant doesn't know.
     fn gen_unrecognized_case(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         cases: &[KotlinCase],
     ) -> Class {
@@ -417,7 +417,7 @@ impl KotlinGenerator {
     //! Variant: Decoding
 
     /// Gets the expression that creates the case with a stored value of the `expression`.
-    fn new_case(&self, file: &KotlinFile, case: &KotlinCase, expression: String) -> String {
+    fn new_case(&self, file: &JvmFile<'_>, case: &KotlinCase, expression: String) -> String {
         if case.has_marker(self) {
             format!("{}({expression}, {})", case.name, file.kt("Unit"))
         } else {
@@ -428,7 +428,7 @@ impl KotlinGenerator {
     /// Generates the static `decode` function of a variant.
     fn gen_variant_decode(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         cases: &[KotlinCase],
     ) -> Function {
@@ -491,7 +491,7 @@ impl KotlinGenerator {
     /// - A case is also read by its tag number and the base-64 of its bytes.
     fn gen_variant_read_json(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         cases: &[KotlinCase],
     ) -> Function {

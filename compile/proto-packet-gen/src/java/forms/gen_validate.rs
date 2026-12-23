@@ -1,8 +1,5 @@
-use crate::java::{
-    CodecConstants, JavaCase, JavaFile, JavaGenerator, LaidField, Locals, Primitive, StoredField,
-    ValueKind,
-};
-use crate::jvm::Form;
+use crate::java::{JavaCase, JavaGenerator, LaidField, Locals, Primitive, StoredField, ValueKind};
+use crate::jvm::{CodecConstants, Form, JvmFile, JvmTypes};
 use crate::{FieldLayout, FieldPresence, StructLayout};
 use code_gen::java::{
     Access, Function, IfStatement, Modifier, Signature, SwitchCase, SwitchStatement, Var,
@@ -21,7 +18,7 @@ impl JavaGenerator {
     /// - A codec that isn't a constant is added to the `constants`, named after the `hint`.
     pub(crate) fn validate_value(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         constants: &CodecConstants,
         hint: &str,
         type_tag: &TypeTag,
@@ -61,7 +58,7 @@ impl JavaGenerator {
     }
 
     /// Creates the static `validate` function of a ref.
-    fn gen_validate_signature(&self, file: &JavaFile, locals: &Locals) -> Function {
+    fn gen_validate_signature(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         let mut function: Function = Function::from(
             Signature::from("validate")
                 .with_param(Var::from((locals.bytes.as_str(), "byte[]")))
@@ -101,7 +98,7 @@ impl JavaGenerator {
     /// - It accepts the bytes the `decode` function of the struct accepts.
     pub(crate) fn gen_struct_validate(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         constants: &CodecConstants,
         layout: &StructLayout,
@@ -189,7 +186,7 @@ impl JavaGenerator {
     /// Adds the statements that check the tail fields of a struct to the `function`.
     fn add_struct_tail_validate(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         constants: &CodecConstants,
         layout: &StructLayout,
@@ -285,7 +282,7 @@ impl JavaGenerator {
     /// - A value of a known size has its size checked first, like the decoder does.
     fn checked_value_statements(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         constants: &CodecConstants,
         hint: &str,
         type_tag: &TypeTag,
@@ -312,7 +309,7 @@ impl JavaGenerator {
     /// - It accepts the bytes the `decode` function of the message accepts.
     pub(crate) fn gen_message_validate(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         constants: &CodecConstants,
         fields: &[StoredField],
@@ -373,7 +370,7 @@ impl JavaGenerator {
     /// - It accepts the bytes the `decode` function of the variant accepts.
     pub(crate) fn gen_variant_validate(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         constants: &CodecConstants,
         cases: &[JavaCase],

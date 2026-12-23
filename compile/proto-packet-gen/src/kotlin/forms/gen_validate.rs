@@ -1,7 +1,6 @@
-use crate::jvm::Form;
+use crate::jvm::{CodecConstants, Form, JvmFile, JvmTypes};
 use crate::kotlin::{
-    CodecConstants, KotlinFile, KotlinGenerator, KotlinTime, LaidField, Locals, Primitive,
-    StoredField, ValueKind,
+    KotlinGenerator, KotlinTime, LaidField, Locals, Primitive, StoredField, ValueKind,
 };
 use crate::{FieldLayout, FieldPresence, StructLayout};
 use code_gen::kotlin::{
@@ -21,7 +20,7 @@ impl KotlinGenerator {
     /// - A codec that isn't a constant is added to the `constants`, named after the `hint`.
     pub(crate) fn validate_value(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         constants: &CodecConstants,
         hint: &str,
         type_tag: &TypeTag,
@@ -63,7 +62,7 @@ impl KotlinGenerator {
     }
 
     /// Creates the static `validate` function of a ref.
-    fn gen_validate_signature(&self, file: &KotlinFile, locals: &Locals) -> Function {
+    fn gen_validate_signature(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         let int: String = file.kt("Int");
         self.gen_static(
             file,
@@ -98,7 +97,7 @@ impl KotlinGenerator {
     /// - It accepts the bytes the `decode` function of the struct accepts.
     pub(crate) fn gen_struct_validate(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         constants: &CodecConstants,
         layout: &StructLayout,
@@ -187,7 +186,7 @@ impl KotlinGenerator {
     /// Adds the statements that check the tail fields of a struct to the `function`.
     fn add_struct_tail_validate(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         constants: &CodecConstants,
         layout: &StructLayout,
@@ -276,7 +275,7 @@ impl KotlinGenerator {
     /// - A value of a known size has its size checked first, like the decoder does.
     fn checked_value_statements(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         constants: &CodecConstants,
         hint: &str,
         type_tag: &TypeTag,
@@ -303,7 +302,7 @@ impl KotlinGenerator {
     /// - It accepts the bytes the `decode` function of the message accepts.
     pub(crate) fn gen_message_validate(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         constants: &CodecConstants,
         fields: &[StoredField],
@@ -363,7 +362,7 @@ impl KotlinGenerator {
     /// - It accepts the bytes the `decode` function of the variant accepts.
     pub(crate) fn gen_variant_validate(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         constants: &CodecConstants,
         cases: &[(u16, Option<&TypeTag>)],

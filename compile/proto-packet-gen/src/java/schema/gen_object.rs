@@ -1,4 +1,5 @@
-use crate::java::{CodecConstants, JavaFile, JavaGenerator, StoredField, ValueKind};
+use crate::java::{JavaGenerator, StoredField, ValueKind};
+use crate::jvm::{CodecConstants, JvmFile, JvmNames};
 use code_gen::WithStatements;
 use code_gen::java::{
     Access, Field, Function, IfStatement, Modifier, Signature, Var, WithAccess, WithAnnotations,
@@ -27,7 +28,7 @@ impl Locals {
     //! Construction
 
     /// Creates the names of the locals of the `file`.
-    pub(crate) fn new(file: &JavaFile) -> Self {
+    pub(crate) fn new(file: &JvmFile<'_>) -> Self {
         Self {
             bytes: file.local("bytes"),
             start: file.local("start"),
@@ -56,7 +57,7 @@ impl JavaGenerator {
     //! Constants
 
     /// Generates the `CODEC` constant of the type of the `file`, created by the `init`.
-    pub(crate) fn gen_codec_field(&self, file: &JavaFile, init: String) -> Field {
+    pub(crate) fn gen_codec_field(&self, file: &JvmFile<'_>, init: String) -> Field {
         let java_type: String = format!("{}<{}>", file.rt("codec.Codec"), file.type_name());
         Field::from((Self::CODEC_FIELD, java_type))
             .with_comment(" The codec of the values, for the collections and the options of them.")
@@ -72,7 +73,7 @@ impl JavaGenerator {
     /// - A field of an interface is a public constant without its modifiers.
     pub(crate) fn gen_interface_codec_field(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         codec: &str,
         init: String,
     ) -> Field {
@@ -87,7 +88,7 @@ impl JavaGenerator {
             .constants()
             .into_iter()
             .map(|constant| {
-                Field::from((constant.name.as_str(), constant.java_type.as_str()))
+                Field::from((constant.name.as_str(), constant.type_name.as_str()))
                     .with_access(Access::Private)
                     .with_modifier(Modifier::Static)
                     .with_modifier(Modifier::Final)
@@ -101,7 +102,7 @@ impl JavaGenerator {
     //! Decoding
 
     /// Generates the static `decode` function that decodes a whole byte array.
-    pub(crate) fn gen_decode_all(&self, file: &JavaFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_decode_all(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         let bytes: &str = locals.bytes.as_str();
         let mut function: Function = Function::from(
             Signature::from("decode")
@@ -124,7 +125,7 @@ impl JavaGenerator {
     }
 
     /// Creates the static `decode` function that decodes a value in a byte array.
-    pub(crate) fn gen_decode_signature(&self, file: &JavaFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_decode_signature(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         let mut function: Function = Function::from(
             Signature::from("decode")
                 .with_result(file.type_name())
@@ -152,7 +153,7 @@ impl JavaGenerator {
     }
 
     /// Creates the `encodeTo` function.
-    pub(crate) fn gen_encode_signature(&self, file: &JavaFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_encode_signature(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         Function::from(Signature::from("encodeTo").with_param(Var::from((
             locals.writer.as_str(),
             file.rt("Writer").as_str(),
@@ -166,7 +167,7 @@ impl JavaGenerator {
     //! JSON
 
     /// Creates the `writeJson` function.
-    pub(crate) fn gen_write_json_signature(&self, file: &JavaFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_write_json_signature(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         Function::from(Signature::from("writeJson").with_param(Var::from((
             locals.writer.as_str(),
             file.rt("json.JsonWriter").as_str(),
@@ -176,7 +177,7 @@ impl JavaGenerator {
     }
 
     /// Generates the static `fromJson` function.
-    pub(crate) fn gen_from_json(&self, file: &JavaFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_from_json(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         let json: &str = locals.json.as_str();
         let reader: &str = locals.reader.as_str();
         let value: &str = locals.value.as_str();
@@ -204,7 +205,7 @@ impl JavaGenerator {
     }
 
     /// Creates the static `readJson` function.
-    pub(crate) fn gen_read_json_signature(&self, file: &JavaFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_read_json_signature(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         let reader: &str = locals.reader.as_str();
         let mut function: Function = Function::from(
             Signature::from("readJson")
@@ -229,7 +230,7 @@ impl JavaGenerator {
     /// Generates the `equals` function of the `fields` and of the `extra` checks.
     pub(crate) fn gen_equals(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[(StoredField, ValueKind)],
         extra: &[String],
@@ -305,7 +306,7 @@ impl JavaGenerator {
     /// - The text is like the text of a record, with only the values that are present.
     pub(crate) fn gen_to_string(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[(StoredField, ValueKind)],
         extra: &[(String, String)],

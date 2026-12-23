@@ -1,8 +1,5 @@
-use crate::java::{
-    CodecConstants, Getter, JavaField, JavaFile, JavaGenerator, Locals, Primitive, StoredField,
-    ValueKind,
-};
-use crate::jvm::NamedKind;
+use crate::java::{Getter, JavaGenerator, Locals, Primitive, StoredField, ValueKind};
+use crate::jvm::{CodecConstants, JvmCodecs, JvmField, JvmFile, JvmTypes, NamedKind};
 use code_gen::WithStatements;
 use code_gen::java::{
     Access, Field, Function, Signature, Var, WithAccess, WithComments, WithResult, WithVarParams,
@@ -18,7 +15,7 @@ impl JavaGenerator {
     /// - An encoder that isn't a constant is added to the `encoders`, named after the `hint`.
     pub(crate) fn builder_kind(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         encoders: &CodecConstants,
         hint: &str,
         type_tag: &TypeTag,
@@ -58,7 +55,7 @@ impl JavaGenerator {
     /// Gets the statement that writes the stored `primitive` to the `bytes` at the `offset`.
     pub(crate) fn put_primitive(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         primitive: Primitive,
         offset: &str,
         stored: &str,
@@ -84,7 +81,7 @@ impl JavaGenerator {
     /// Gets the Java fields of a builder that store the `field`.
     pub(crate) fn gen_builder_stored_fields(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
     ) -> Vec<Field> {
         let java_type: String = match field.primitive() {
@@ -104,7 +101,7 @@ impl JavaGenerator {
     /// Gets the statements that set the `field` of a builder to the `value`, without copying it.
     pub(crate) fn builder_set_statements(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         value: &str,
     ) -> Vec<String> {
@@ -128,7 +125,7 @@ impl JavaGenerator {
     /// Generates the setter, the wither, and the clear functions of the `field` of a builder.
     pub(crate) fn gen_builder_field_functions(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
     ) -> Vec<Function> {
         let name: &str = field.field.name.as_str();
@@ -166,7 +163,7 @@ impl JavaGenerator {
     }
 
     /// Generates the `encode` function of a builder, which encodes it to a new byte array.
-    pub(crate) fn gen_builder_encode(&self, file: &JavaFile) -> Function {
+    pub(crate) fn gen_builder_encode(&self, file: &JvmFile<'_>) -> Function {
         let locals: Locals = Locals::new(file);
         let writer: &str = locals.writer.as_str();
         self.gen_public_function("encode", "byte[]")
@@ -188,11 +185,11 @@ impl JavaGenerator {
     /// - The bodies of the getters are added by each form.
     pub(crate) fn field_getters(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         is_view: bool,
     ) -> FieldGetters {
-        let java_field: &JavaField = &field.field;
+        let java_field: &JvmField<'_> = &field.field;
         let type_tag: &TypeTag = java_field.type_tag;
         let primitive: Option<Primitive> = field.primitive();
         let doc_name: String = self.doc_name(field);

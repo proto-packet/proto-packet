@@ -1,5 +1,5 @@
-use crate::jvm::JvmGenerator;
-use crate::kotlin::{CodecConstants, KotlinFile, KotlinGenerator};
+use crate::jvm::{CodecConstants, JvmCodecs, JvmFile, JvmGenerator, JvmNames, JvmTypes};
+use crate::kotlin::KotlinGenerator;
 use crate::{Docs, GenError, upper_snake_case};
 use code_gen::WithStatements;
 use code_gen::kotlin::{
@@ -9,7 +9,7 @@ use code_gen::kotlin::{
     WithResult, WithSupertypes, WithVarParams,
 };
 use proto_packet_tree::{
-    ModPath, QualifiedName, Service, ServiceCall, TypeDec, TypeTag, WithCallName, WithDeprecated,
+    ModPath, QualifiedName, Service, ServiceCall, TypeDec, WithCallName, WithDeprecated,
     WithTypeName,
 };
 
@@ -24,7 +24,7 @@ impl KotlinGenerator {
     /// - The type of the context is the type parameter of the interface.
     pub(crate) fn gen_service(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         service: &Service,
@@ -77,7 +77,7 @@ impl KotlinGenerator {
     /// - The type of the context is its type parameter, like the interface's.
     pub(crate) fn gen_service_class(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         service: &Service,
@@ -91,7 +91,7 @@ impl KotlinGenerator {
         let handle: Function =
             self.gen_service_handle(file, &constants, mod_path, service, &implementation)?;
 
-        let list: String = format!("{}<{}>", self.kt_list(file), file.kt("String"));
+        let list: String = format!("{}<{}>", self.collection(file, "List"), file.kt("String"));
         let string: String = file.kt("String");
         let mut companion: Object = Object::default();
         companion.add_property(
@@ -163,7 +163,7 @@ impl KotlinGenerator {
     /// - A request that isn't valid is `BAD_REQUEST`, which the runtime throws.
     fn gen_service_handle(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         constants: &CodecConstants,
         mod_path: &ModPath,
         service: &Service,
@@ -200,13 +200,13 @@ impl KotlinGenerator {
         let mut calls: WhenStatement = WhenStatement::from(call.as_str()).with_return();
         for (schema_call, name) in service.calls().iter().zip(&names) {
             let hint: String = upper_snake_case(schema_call.call_name().value());
-            let request_codec: String = self.payload_codec(
+            let request_codec: String = self.value_codec(
                 file,
                 constants,
                 format!("{hint}_REQUEST").as_str(),
                 schema_call.request(),
             );
-            let response_codec: String = self.payload_codec(
+            let response_codec: String = self.value_codec(
                 file,
                 constants,
                 format!("{hint}_RESPONSE").as_str(),
@@ -243,7 +243,7 @@ impl KotlinGenerator {
     /// - A function can be named like its transport, which is a property.
     pub(crate) fn gen_service_client(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         service: &Service,
@@ -304,7 +304,7 @@ impl KotlinGenerator {
     /// - A response that can't be decoded is an `INVALID_RESPONSE` error.
     fn gen_client_call(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         constants: &CodecConstants,
         name: &QualifiedName,
         call: &ServiceCall,
@@ -316,13 +316,13 @@ impl KotlinGenerator {
         let response: String = file.local("response");
         let payloads: String = file.rt("codec.Payloads");
         let hint: String = upper_snake_case(call.call_name().value());
-        let request_codec: String = self.payload_codec(
+        let request_codec: String = self.value_codec(
             file,
             constants,
             format!("{hint}_REQUEST").as_str(),
             call.request(),
         );
-        let response_codec: String = self.payload_codec(
+        let response_codec: String = self.value_codec(
             file,
             constants,
             format!("{hint}_RESPONSE").as_str(),
@@ -362,32 +362,5 @@ impl KotlinGenerator {
             self.add_deprecated(file, &mut function);
         }
         function
-    }
-}
-
-impl KotlinGenerator {
-    //! Payloads
-
-    /// Gets the expression of the codec of a request or a response of the `type_tag`.
-    ///
-    /// # Note
-    /// - A codec that isn't a constant is added to the `constants`, named after the `hint`.
-    fn payload_codec(
-        &self,
-        file: &KotlinFile,
-        constants: &CodecConstants,
-        hint: &str,
-        type_tag: &TypeTag,
-    ) -> String {
-        let codec: String = self.codec(file, type_tag);
-        if self.is_constant_codec(type_tag) {
-            return codec;
-        }
-        let kotlin_type: String = format!(
-            "{}<{}>",
-            file.rt("codec.Codec"),
-            self.ref_type(file, type_tag)
-        );
-        constants.add(hint, kotlin_type, codec)
     }
 }

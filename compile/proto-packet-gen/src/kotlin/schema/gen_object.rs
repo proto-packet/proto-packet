@@ -1,4 +1,5 @@
-use crate::kotlin::{CodecConstants, KotlinFile, KotlinGenerator};
+use crate::jvm::{CodecConstants, JvmFile, JvmNames};
+use crate::kotlin::KotlinGenerator;
 use code_gen::kotlin::{
     Access, Function, Modifier, Property, Signature, Var, VarInit, WithAccess, WithAnnotations,
     WithComments, WithExpression, WithModifiers, WithResult, WithVarParams,
@@ -33,7 +34,7 @@ impl Locals {
     //! Construction
 
     /// Creates the names of the locals of the `file`.
-    pub(crate) fn new(file: &KotlinFile) -> Self {
+    pub(crate) fn new(file: &JvmFile<'_>) -> Self {
         Self {
             bytes: file.local("bytes"),
             start: file.local("start"),
@@ -118,7 +119,7 @@ impl KotlinGenerator {
     /// `init`.
     pub(crate) fn gen_codec_property(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         codec: &str,
         init: String,
     ) -> Property {
@@ -139,7 +140,7 @@ impl KotlinGenerator {
             .map(|constant| {
                 Property::from(Var::from((
                     constant.name.as_str(),
-                    constant.kotlin_type.as_str(),
+                    constant.type_name.as_str(),
                 )))
                 .with_access(Access::Private)
                 .with_initializer(constant.init)
@@ -152,12 +153,12 @@ impl KotlinGenerator {
     //! Statics
 
     /// Creates a static function of a companion object with the `signature`.
-    pub(crate) fn gen_static(&self, file: &KotlinFile, signature: Signature) -> Function {
+    pub(crate) fn gen_static(&self, file: &JvmFile<'_>, signature: Signature) -> Function {
         Function::from(signature).with_annotation(file.name("kotlin.jvm.JvmStatic"))
     }
 
     /// Gets the annotation that declares the runtime exception with the `path` to Java.
-    pub(crate) fn throws(&self, file: &KotlinFile, path: &str) -> String {
+    pub(crate) fn throws(&self, file: &JvmFile<'_>, path: &str) -> String {
         format!(
             "{}({}::class)",
             file.name("kotlin.jvm.Throws"),
@@ -166,7 +167,7 @@ impl KotlinGenerator {
     }
 
     /// Generates the static `decode` function that decodes a whole byte array.
-    pub(crate) fn gen_decode_all(&self, file: &KotlinFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_decode_all(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         let bytes: &str = locals.bytes.as_str();
         let function: Function = self.gen_static(
             file,
@@ -186,7 +187,7 @@ impl KotlinGenerator {
     }
 
     /// Creates the static `decode` function that decodes a value in a byte array.
-    pub(crate) fn gen_decode_signature(&self, file: &KotlinFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_decode_signature(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         let int: String = file.kt("Int");
         let function: Function = self.gen_static(
             file,
@@ -213,7 +214,7 @@ impl KotlinGenerator {
     }
 
     /// Creates the `encodeTo` function.
-    pub(crate) fn gen_encode_signature(&self, file: &KotlinFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_encode_signature(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         Function::from(Signature::from("encodeTo").with_param(Var::from((
             locals.writer.as_str(),
             file.rt("Writer").as_str(),
@@ -226,7 +227,7 @@ impl KotlinGenerator {
     //! JSON
 
     /// Creates the `writeJson` function.
-    pub(crate) fn gen_write_json_signature(&self, file: &KotlinFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_write_json_signature(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         Function::from(Signature::from("writeJson").with_param(Var::from((
             locals.writer.as_str(),
             file.rt("json.JsonWriter").as_str(),
@@ -235,7 +236,7 @@ impl KotlinGenerator {
     }
 
     /// Generates the static `fromJson` function.
-    pub(crate) fn gen_from_json(&self, file: &KotlinFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_from_json(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         let json: &str = locals.json.as_str();
         let reader: &str = locals.reader.as_str();
         let value: &str = locals.value.as_str();
@@ -263,7 +264,7 @@ impl KotlinGenerator {
     }
 
     /// Creates the static `readJson` function.
-    pub(crate) fn gen_read_json_signature(&self, file: &KotlinFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_read_json_signature(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         self.gen_static(
             file,
             Signature::from("readJson")
@@ -293,7 +294,7 @@ impl KotlinGenerator {
     }
 
     /// Generates the `compareTo` function of a message or a variant, which compares the bytes.
-    pub(crate) fn gen_compare_encoded(&self, file: &KotlinFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_compare_encoded(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         let other: &str = locals.other.as_str();
         self.gen_override(
             "compareTo",
@@ -309,7 +310,7 @@ impl KotlinGenerator {
     /// Generates the `equals` function of the type with the `name` and the `checks`.
     pub(crate) fn gen_equals(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         name: &str,
         checks: Vec<String>,
@@ -328,7 +329,7 @@ impl KotlinGenerator {
     /// Generates the `hashCode` function of the `hashes`.
     pub(crate) fn gen_hash_code(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         hashes: Vec<String>,
     ) -> Function {
@@ -353,7 +354,7 @@ impl KotlinGenerator {
     /// - The text is like the text of a data class. (ex: `Point(x=1, y=2)`)
     pub(crate) fn gen_to_string(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         name: &str,
         parts: Vec<(String, Block)>,

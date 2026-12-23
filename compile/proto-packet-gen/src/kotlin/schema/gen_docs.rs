@@ -1,5 +1,6 @@
 use crate::Docs;
-use crate::kotlin::{KotlinFile, KotlinGenerator};
+use crate::jvm::JvmFile;
+use crate::kotlin::KotlinGenerator;
 use code_gen::kotlin::{WithAnnotations, WithComments};
 use proto_packet_tree::TypeDec;
 
@@ -13,7 +14,7 @@ impl KotlinGenerator {
     /// - The `fallback` is the doc comment of a member without comments.
     pub(crate) fn add_member_docs<I>(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         item: &mut I,
         docs: &Docs,
         fallback: &str,
@@ -93,7 +94,7 @@ impl KotlinGenerator {
     //! Annotations
 
     /// Adds the `Deprecated` annotation to the `item`.
-    pub(crate) fn add_deprecated<I>(&self, file: &KotlinFile, item: &mut I)
+    pub(crate) fn add_deprecated<I>(&self, file: &JvmFile<'_>, item: &mut I)
     where
         I: WithAnnotations,
     {
@@ -111,7 +112,7 @@ impl KotlinGenerator {
     /// - So a type whose code names a deprecated element has the warnings suppressed.
     pub(crate) fn add_type_docs<I>(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         item: &mut I,
         type_dec: &TypeDec,
         has_deprecated: bool,

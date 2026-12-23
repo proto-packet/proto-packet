@@ -1,4 +1,4 @@
-use crate::jvm::JvmGenerator;
+use crate::jvm::{JvmFileGenerator, JvmGenerator, JvmNames, is_jvm_package};
 use crate::{ConfigChecker, GenError, GeneratedFileQueue, Generator, Language};
 use proto_packet_tree::{LinkedProject, ModPathRef, SchemaFile, Service, TypeDec};
 use std::path::PathBuf;
@@ -34,18 +34,26 @@ impl JavaGenerator {
     /// Checks if the `package` is a dotted package of Java identifiers.
     #[must_use]
     pub fn is_package(package: &str) -> bool {
-        !package.is_empty()
-            && package.split('.').all(|name: &str| {
-                name.starts_with(|c: char| c.is_ascii_alphabetic())
-                    && name
-                        .chars()
-                        .all(|c: char| c.is_ascii_alphanumeric() || c == '_')
-            })
+        is_jvm_package(package)
     }
 }
 
 impl JvmGenerator for JavaGenerator {
     const PACKAGE_ROOTS: &'static [&'static str] = &["io", "java"];
+
+    const DEFAULT_PACKAGES: &'static [&'static str] = &["java.lang"];
+
+    const DEFAULT_TYPES: &'static str = Self::JAVA_LANG_TYPES;
+
+    const DOC_REFERENCES: &'static [&'static str] = &[
+        "{@link ",
+        "{@linkplain ",
+        "@see ",
+        "@throws ",
+        "@exception ",
+    ];
+
+    const ESCAPED_CHARS: &'static [char] = &['"', '\\'];
 
     const EXTENSION: &'static str = "java";
 

@@ -1,4 +1,4 @@
-use crate::kotlin::KotlinFile;
+use crate::jvm::JvmFile;
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, TypeTag};
 
 /// A scalar type that is stored as a Kotlin primitive.
@@ -65,7 +65,7 @@ impl Primitive {
     }
 
     /// Gets the Kotlin type.
-    pub(crate) fn kotlin_type(self, file: &KotlinFile) -> String {
+    pub(crate) fn kotlin_type(self, file: &JvmFile<'_>) -> String {
         file.kt(self.type_name())
     }
 
@@ -81,24 +81,6 @@ impl Primitive {
             Self::U16 | Self::I16 => 2,
             Self::U32 | Self::I32 | Self::F32 | Self::Char => 4,
             Self::U64 | Self::I64 | Self::F64 => 8,
-        }
-    }
-
-    /// Gets the name of the codec of the boxed values in `Scalars`.
-    pub(crate) const fn codec_name(self) -> &'static str {
-        match self {
-            Self::Bool => "BOOL",
-            Self::U8 => "U8",
-            Self::U16 => "U16",
-            Self::U32 => "U32",
-            Self::U64 => "U64",
-            Self::I8 => "I8",
-            Self::I16 => "I16",
-            Self::I32 => "I32",
-            Self::I64 => "I64",
-            Self::F32 => "F32",
-            Self::F64 => "F64",
-            Self::Char => "CHAR",
         }
     }
 }
@@ -121,7 +103,7 @@ impl Primitive {
     }
 
     /// Gets the expression that reads a value at the `offset` of the `bytes`.
-    pub(crate) fn read(self, file: &KotlinFile, bytes: &str, offset: &str) -> String {
+    pub(crate) fn read(self, file: &JvmFile<'_>, bytes: &str, offset: &str) -> String {
         let read: &str = match self {
             Self::Bool => "bool",
             Self::U8 | Self::I8 => "u8",
@@ -140,7 +122,7 @@ impl Primitive {
     //! Order
 
     /// Gets the expression that compares the values `a` and `b`.
-    pub(crate) fn compare(self, file: &KotlinFile, a: &str, b: &str) -> String {
+    pub(crate) fn compare(self, file: &JvmFile<'_>, a: &str, b: &str) -> String {
         match self {
             Self::U8 => format!("{a}.toUByte().compareTo({b}.toUByte())"),
             Self::U16 => format!("{a}.toUShort().compareTo({b}.toUShort())"),
@@ -155,7 +137,7 @@ impl Primitive {
     ///
     /// # Note
     /// - Floats are equal by their order, so the NaN is equal to itself.
-    pub(crate) fn equal(self, file: &KotlinFile, a: &str, b: &str) -> String {
+    pub(crate) fn equal(self, file: &JvmFile<'_>, a: &str, b: &str) -> String {
         if self.is_float() {
             format!("{} == 0", self.compare(file, a, b))
         } else {
@@ -164,7 +146,7 @@ impl Primitive {
     }
 
     /// Gets the expression of the text of the `value`, for a `toString`.
-    pub(crate) fn text(self, file: &KotlinFile, value: &str) -> String {
+    pub(crate) fn text(self, file: &JvmFile<'_>, value: &str) -> String {
         match self {
             Self::U8 => format!("{value}.toUByte()"),
             Self::U16 => format!("{value}.toUShort()"),
@@ -183,7 +165,7 @@ impl Primitive {
     ///
     /// # Note
     /// - A 64-bit integer is text, so no JSON reader loses its precision.
-    pub(crate) fn write_json(self, file: &KotlinFile, writer: &str, value: &str) -> String {
+    pub(crate) fn write_json(self, file: &JvmFile<'_>, writer: &str, value: &str) -> String {
         let json: String = match self {
             Self::U8 => format!("{value}.toUByte().toLong()"),
             Self::U16 => format!("{value}.toUShort().toLong()"),
@@ -198,7 +180,7 @@ impl Primitive {
     }
 
     /// Gets the expression that reads a value from the JSON of the `reader`.
-    pub(crate) fn read_json(self, file: &KotlinFile, reader: &str) -> String {
+    pub(crate) fn read_json(self, file: &JvmFile<'_>, reader: &str) -> String {
         let json: String = file.rt("codec.Json");
         match self {
             Self::Bool => format!("{reader}.nextBoolean()"),

@@ -1,7 +1,5 @@
-use crate::java::{
-    CodecConstants, JavaField, JavaFile, JavaGenerator, Locals, StoredField, ValueKind,
-};
-use crate::jvm::Form;
+use crate::java::{JavaGenerator, Locals, StoredField, ValueKind};
+use crate::jvm::{CodecConstants, Form, JvmCodecs, JvmField, JvmFile, JvmNames};
 use crate::{Docs, GenError, upper_snake_case};
 use code_gen::java::{
     Access, Class, Constructor, Field, Function, IfStatement, Modifier, Signature, SwitchCase,
@@ -20,19 +18,19 @@ impl JavaGenerator {
     /// Generates the class of the `message`.
     pub(crate) fn gen_message(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         message: &Message,
     ) -> Result<Class, GenError> {
         let locals: Locals = Locals::new(file);
         let constants: CodecConstants = CodecConstants::default();
-        let java_fields: Vec<JavaField<'_>> =
+        let java_fields: Vec<JvmField<'_>> =
             self.message_fields(file.context(), mod_path, message)?;
         let fields: Vec<(StoredField<'_>, ValueKind)> = java_fields
             .into_iter()
             .zip(message.fields())
-            .map(|(field, schema_field): (JavaField<'_>, &MessageField)| {
+            .map(|(field, schema_field): (JvmField<'_>, &MessageField)| {
                 let hint: String = upper_snake_case(field.camel());
                 let kind: ValueKind =
                     self.value_kind(file, &constants, hint.as_str(), field.type_tag);
@@ -143,12 +141,12 @@ impl JavaGenerator {
     }
 
     /// Gets the type of the unknown fields.
-    pub(crate) fn unknown_fields_type(&self, file: &JavaFile) -> String {
+    pub(crate) fn unknown_fields_type(&self, file: &JvmFile<'_>) -> String {
         format!("{}<{}>", file.util("List"), file.rt("types.UnknownField"))
     }
 
     /// Generates the getter of the unknown fields.
-    fn gen_unknown_fields(&self, file: &JavaFile) -> Function {
+    fn gen_unknown_fields(&self, file: &JvmFile<'_>) -> Function {
         let mut function: Function =
             self.gen_public_function(Self::UNKNOWN_FIELDS, self.unknown_fields_type(file));
         function.add_comment(" Gets the fields the message doesn't know, which it writes back.");
@@ -158,7 +156,7 @@ impl JavaGenerator {
     }
 
     /// Generates the function that drops the unknown fields.
-    fn gen_drop_unknown_fields(&self, file: &JavaFile) -> Function {
+    fn gen_drop_unknown_fields(&self, file: &JvmFile<'_>) -> Function {
         Function::from(Signature::from(Self::DROP_UNKNOWN_FIELDS))
             .with_access(Access::Public)
             .with_comment(" Drops the fields the message doesn't know.")
@@ -170,7 +168,7 @@ impl JavaGenerator {
     }
 
     /// Gets the signature of the `compareTo` function of a message or a variant.
-    pub(crate) fn gen_compare_signature(&self, file: &JavaFile, locals: &Locals) -> Function {
+    pub(crate) fn gen_compare_signature(&self, file: &JvmFile<'_>, locals: &Locals) -> Function {
         Function::from(
             Signature::from("compareTo")
                 .with_result("int")
@@ -188,7 +186,7 @@ impl JavaGenerator {
     /// - With the same header, the values are compared in the order of their tag numbers.
     fn gen_message_compare(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[(StoredField, ValueKind)],
     ) -> Function {
@@ -266,7 +264,7 @@ impl JavaGenerator {
     /// - The known fields and the unknown fields are written in the order of their tag numbers.
     pub(crate) fn gen_message_encode(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[(StoredField, ValueKind)],
     ) -> Function {
@@ -365,7 +363,7 @@ impl JavaGenerator {
     /// Gets the statements that set the `field` of the `owner` to the bytes of the `slice`.
     fn decode_field_statements(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         kind: &ValueKind,
         owner: &str,
@@ -390,7 +388,7 @@ impl JavaGenerator {
     /// Generates the static `decode` function of a message.
     fn gen_message_decode(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[(StoredField, ValueKind)],
     ) -> Function {
@@ -462,7 +460,7 @@ impl JavaGenerator {
     /// Gets the codec of a value of the `kind`.
     pub(crate) fn kind_codec(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         type_tag: &proto_packet_tree::TypeTag,
     ) -> String {
@@ -478,7 +476,7 @@ impl JavaGenerator {
     /// - A field is read by its name, or by its tag number and the base-64 of its bytes.
     fn gen_message_read_json(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[(StoredField, ValueKind)],
     ) -> Function {

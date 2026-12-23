@@ -1,4 +1,4 @@
-use crate::kotlin::KotlinFile;
+use crate::jvm::JvmFile;
 use proto_packet_tree::{TimeType, TypeTag};
 
 /// A time type, which is a runtime type that holds its stored number.
@@ -47,7 +47,7 @@ impl KotlinTime {
     }
 
     /// Gets the runtime type.
-    pub(crate) fn kotlin_type(self, file: &KotlinFile) -> String {
+    pub(crate) fn kotlin_type(self, file: &JvmFile<'_>) -> String {
         file.rt(format!("types.{}", self.class()).as_str())
     }
 
@@ -68,18 +68,6 @@ impl KotlinTime {
             _ => 8,
         }
     }
-
-    /// Gets the name of the codec in `Scalars`.
-    pub(crate) const fn codec_name(self) -> &'static str {
-        match self {
-            Self::Date => "DATE",
-            Self::Nanotime => "NANOTIME",
-            Self::Microtime => "MICROTIME",
-            Self::Millitime => "MILLITIME",
-            Self::Duration => "DURATION",
-            Self::TimeOfDay => "TIME_OF_DAY",
-        }
-    }
 }
 
 impl KotlinTime {
@@ -94,7 +82,7 @@ impl KotlinTime {
     }
 
     /// Gets the expression that reads a value at the `offset` of the `bytes`.
-    pub(crate) fn read(self, file: &KotlinFile, bytes: &str, offset: &str) -> String {
+    pub(crate) fn read(self, file: &JvmFile<'_>, bytes: &str, offset: &str) -> String {
         let read: &str = match self {
             Self::Date => "u32",
             Self::TimeOfDay => "timeOfDay",
@@ -123,7 +111,7 @@ impl KotlinTime {
     }
 
     /// Gets the expression that reads a value from the JSON of the `reader`.
-    pub(crate) fn read_json(self, file: &KotlinFile, reader: &str) -> String {
+    pub(crate) fn read_json(self, file: &JvmFile<'_>, reader: &str) -> String {
         let read: &str = match self {
             Self::Date => "readDate",
             Self::TimeOfDay => "readTimeOfDay",

@@ -1,4 +1,5 @@
-use crate::java::{JavaFile, JavaGenerator, Locals, StoredField};
+use crate::java::{JavaGenerator, Locals, StoredField};
+use crate::jvm::{JvmCodecs, JvmFile, JvmTypes};
 use code_gen::java::{
     Access, Function, IfStatement, Signature, Var, WithAccess, WithComments, WithResult,
     WithVarParams,
@@ -25,7 +26,7 @@ impl JavaGenerator {
     /// - A buf writes the field again, as the `rewrite` says.
     pub(crate) fn gen_element_setters(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         rewrite: Option<&Rewrite>,
     ) -> Vec<Function> {
@@ -52,7 +53,7 @@ impl JavaGenerator {
     /// Generates the setter of an element of the list or the array `field`.
     fn gen_list_element_setter(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         base: &TypeTag,
         rewrite: Option<&Rewrite>,
@@ -90,7 +91,7 @@ impl JavaGenerator {
     /// - The elements have the `base` type.
     pub(crate) fn gen_at_setter_start(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         base: &TypeTag,
     ) -> Function {
@@ -109,7 +110,7 @@ impl JavaGenerator {
     /// - The elements have the `base` type.
     pub(crate) fn at_setter_signature(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         base: &TypeTag,
     ) -> (Signature, Vec<String>) {
@@ -144,7 +145,7 @@ impl JavaGenerator {
     /// Generates the adder or the remover of an element of the set `field`.
     fn gen_set_editor(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         base: &TypeTag,
         is_adder: bool,
@@ -207,7 +208,7 @@ impl JavaGenerator {
     /// Generates the setter of an entry of the map `field`.
     fn gen_map_entry_setter(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         key: &TypeTag,
         value_tag: &TypeTag,
@@ -253,7 +254,7 @@ impl JavaGenerator {
     /// Generates the remover of an entry of the map `field`.
     fn gen_map_entry_remover(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         key: &TypeTag,
         rewrite: Option<&Rewrite>,
@@ -319,7 +320,7 @@ impl JavaGenerator {
     /// - The function returns if the value changed.
     fn add_native_edit(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         function: &mut Function,
         field: &StoredField,
         java_type: &str,
@@ -338,7 +339,13 @@ impl JavaGenerator {
     }
 
     /// Adds the statements that set the field to the encoded value the `call` gets.
-    fn add_rewrite(&self, file: &JavaFile, function: &mut Function, rewrite: &Rewrite, call: &str) {
+    fn add_rewrite(
+        &self,
+        file: &JvmFile<'_>,
+        function: &mut Function,
+        rewrite: &Rewrite,
+        call: &str,
+    ) {
         let java_writer: String = file.rt("Writer");
         let writer: String = Locals::new(file).writer;
         function.add_semi(format!("{java_writer} {writer} = {call}"));
@@ -354,7 +361,7 @@ impl JavaGenerator {
     /// - The function returns if the field changed.
     fn add_rewrite_if_changed(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         function: &mut Function,
         rewrite: &Rewrite,
         call: &str,

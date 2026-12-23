@@ -1,3 +1,4 @@
+use crate::jvm::Form;
 use crate::{GenError, Generator};
 use proto_packet_tree::{
     DependencyFile, LinkedProject, ModNameRef, ModPath, ModPathRef, QualifiedName, SchemaFile,
@@ -6,67 +7,25 @@ use proto_packet_tree::{
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-/// A form of a struct, a message or a variant, which is a type of its own.
-#[derive(Copy, Clone, Eq, PartialEq, Debug)]
-pub(crate) enum Form {
-    /// The read-only view of the checked bytes of a value.
-    Ref,
-
-    /// The owned bytes of a value, with setters that rewrite them.
-    Buf,
-
-    /// The view of the bytes of a struct, with setters of its fixed-size fields.
-    Mut,
-
-    /// The fields of a value, which it encodes without creating the value.
-    Builder,
-
-    /// The interface of the getters, which the value, its ref and its buf share.
-    View,
-
-    /// The interface of the setters of the fixed-size fields of a struct, which its forms share.
-    ViewMut,
-}
-
-impl Form {
-    //! Forms
-
-    /// Gets the forms of the `type_dec`.
-    pub(crate) fn of(type_dec: &TypeDec) -> &'static [Self] {
-        match type_dec {
-            TypeDec::Struct(_) => &[
-                Self::Ref,
-                Self::Buf,
-                Self::Mut,
-                Self::Builder,
-                Self::View,
-                Self::ViewMut,
-            ],
-            TypeDec::Message(_) | TypeDec::Variant(_) => {
-                &[Self::Ref, Self::Buf, Self::Builder, Self::View]
-            }
-            TypeDec::Enum(_) | TypeDec::Service(_) => &[],
-        }
-    }
-
-    /// Gets the name of the form of the type with the `type_name`. (ex: `PointRef`)
-    pub(crate) fn name(self, type_name: &str) -> String {
-        let suffix: &str = match self {
-            Self::Ref => "Ref",
-            Self::Buf => "Buf",
-            Self::Mut => "Mut",
-            Self::Builder => "Builder",
-            Self::View => "View",
-            Self::ViewMut => "ViewMut",
-        };
-        format!("{type_name}{suffix}")
-    }
-}
-
 /// A generator of a JVM language, which names packages and types the same way as the others.
-pub(crate) trait JvmGenerator: Generator {
+pub(crate) trait JvmGenerator: Generator + Sized {
     /// The first names of the packages the generated code names in full. (ex: `java`)
     const PACKAGE_ROOTS: &'static [&'static str];
+
+    /// The packages whose types the generated code names without an import. (ex: `java.lang`)
+    const DEFAULT_PACKAGES: &'static [&'static str];
+
+    /// The types of the default packages the generated code names in every file, one on each line.
+    ///
+    /// # Note
+    /// - A type of another package with one of these names is named by its full name.
+    const DEFAULT_TYPES: &'static str;
+
+    /// The starts of a reference in a doc comment, which can use an import. (ex: `{@link `)
+    const DOC_REFERENCES: &'static [&'static str];
+
+    /// The characters a string literal has a `\` before.
+    const ESCAPED_CHARS: &'static [char];
 
     /// The extension of the generated files. (ex: `java`)
     const EXTENSION: &'static str;
@@ -252,5 +211,25 @@ pub(crate) trait JvmGenerator: Generator {
                     .map(move |name: String| (format!("{package}.{name}"), type_dec))
             })
             .collect()
+    }
+
+    /// Gets the string literal of the `text`.
+    fn string_literal(&self, text: &str) -> String {
+        let mut literal: String = String::with_capacity(text.len() + 2);
+        literal.push('"');
+        for c in text.chars() {
+            match c {
+                c if Self::ESCAPED_CHARS.contains(&c) => literal.extend(['\\', c]),
+                c if c.is_ascii_graphic() || c == ' ' => literal.push(c),
+                c => {
+                    let mut units: [u16; 2] = [0; 2];
+                    for unit in c.encode_utf16(&mut units) {
+                        literal.push_str(format!("\\u{unit:04x}").as_str());
+                    }
+                }
+            }
+        }
+        literal.push('"');
+        literal
     }
 }
