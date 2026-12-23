@@ -378,36 +378,39 @@ inline proto_packet::Error FixedFieldsViewMut::set_seven_at(std::size_t index, p
 
 namespace proto_packet::codec {
 
-inline Error Type<::numbers::fixed::FixedFields>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::numbers::fixed::FixedFields>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 13;
-    if (const Error error = measure_value<FixedCodec<18, 2>>(value.one, size); error != Error::None) {
+    if (const Error error = measure_value<FixedCodec<18, 2>>(value.one, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<FixedCodec<19, 2>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_value<FixedCodec<19, 2>>(value.two, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<FixedCodec<38, 38>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_value<FixedCodec<38, 38>>(value.three, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<FixedCodec<1, 0>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_value<FixedCodec<1, 0>>(value.four, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<FixedCodec<10, 2>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_slot<FixedCodec<10, 2>>(value.five, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<FixedCodec<10, 2>>>(value.six, size); error != Error::None) {
+    if (const Error error = measure_value<List<FixedCodec<10, 2>>>(value.six, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<FixedCodec<30, 10>, 2>>(value.seven, size); error != Error::None) {
+    if (const Error error = measure_value<Array<FixedCodec<30, 10>, 2>>(value.seven, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<FixedCodec<5, 0>>>(value.eight, size); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<FixedCodec<5, 0>>>(value.eight, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(value.nine, size); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(value.nine, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::numbers::fixed::Prices>>>(value.ten, size); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::numbers::fixed::Prices>>>(value.ten, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -433,43 +436,46 @@ inline std::uint8_t* Type<::numbers::fixed::FixedFields>::write(const Value& val
     return entries.out();
 }
 
-inline Error Type<::numbers::fixed::FixedFields>::read(Bytes bytes, Value& value) {
+inline Error Type<::numbers::fixed::FixedFields>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 101); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = read_fixed_value<FixedCodec<18, 2>>(p, value.one); error != Error::None) {
+    if (const Error error = read_fixed_value<FixedCodec<18, 2>>(p, value.one, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_value<FixedCodec<19, 2>>(p + 8, value.two); error != Error::None) {
+    if (const Error error = read_fixed_value<FixedCodec<19, 2>>(p + 8, value.two, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_value<FixedCodec<38, 38>>(p + 24, value.three); error != Error::None) {
+    if (const Error error = read_fixed_value<FixedCodec<38, 38>>(p + 24, value.three, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_value<FixedCodec<1, 0>>(p + 40, value.four); error != Error::None) {
+    if (const Error error = read_fixed_value<FixedCodec<1, 0>>(p + 40, value.four, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<FixedCodec<10, 2>>(p + 48, value.five, (p[88] & 1) != 0); error != Error::None) {
+    if (const Error error = read_fixed_slot<FixedCodec<10, 2>>(p + 48, value.five, (p[88] & 1) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_value<Array<FixedCodec<30, 10>, 2>>(p + 56, value.seven); error != Error::None) {
+    if (const Error error = read_fixed_value<Array<FixedCodec<30, 10>, 2>>(p + 56, value.seven, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[88], 1); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(89), 4);
-    if (const Error error = entries.read<List<FixedCodec<10, 2>>>(value.six); error != Error::None) {
+    if (const Error error = entries.read<List<FixedCodec<10, 2>>>(value.six, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<SetCodec<FixedCodec<5, 0>>>(value.eight); error != Error::None) {
+    if (const Error error = entries.read<SetCodec<FixedCodec<5, 0>>>(value.eight, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(value.nine); error != Error::None) {
+    if (const Error error = entries.read<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(value.nine, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Type<::numbers::fixed::Prices>>>(value.ten); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::numbers::fixed::Prices>>>(value.ten, levels); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -532,39 +538,42 @@ inline Error Type<::numbers::fixed::FixedFields>::write_json(JsonWriter& out, co
     return Error::None;
 }
 
-inline Error Type<::numbers::fixed::FixedFields>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::numbers::fixed::FixedFields>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.five.reset();
     std::array<bool, 10> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<FixedCodec<18, 2>>(in, value.one, seen[0]);
+            return read_json_field<FixedCodec<18, 2>>(in, value.one, seen[0], levels);
         }
         if (key == "two") {
-            return read_json_field<FixedCodec<19, 2>>(in, value.two, seen[1]);
+            return read_json_field<FixedCodec<19, 2>>(in, value.two, seen[1], levels);
         }
         if (key == "three") {
-            return read_json_field<FixedCodec<38, 38>>(in, value.three, seen[2]);
+            return read_json_field<FixedCodec<38, 38>>(in, value.three, seen[2], levels);
         }
         if (key == "four") {
-            return read_json_field<FixedCodec<1, 0>>(in, value.four, seen[3]);
+            return read_json_field<FixedCodec<1, 0>>(in, value.four, seen[3], levels);
         }
         if (key == "five") {
-            return read_json_slot<FixedCodec<10, 2>>(in, value.five, seen[9]);
+            return read_json_slot<FixedCodec<10, 2>>(in, value.five, seen[9], levels);
         }
         if (key == "six") {
-            return read_json_field<List<FixedCodec<10, 2>>>(in, value.six, seen[4]);
+            return read_json_field<List<FixedCodec<10, 2>>>(in, value.six, seen[4], levels);
         }
         if (key == "seven") {
-            return read_json_field<Array<FixedCodec<30, 10>, 2>>(in, value.seven, seen[5]);
+            return read_json_field<Array<FixedCodec<30, 10>, 2>>(in, value.seven, seen[5], levels);
         }
         if (key == "eight") {
-            return read_json_field<SetCodec<FixedCodec<5, 0>>>(in, value.eight, seen[6]);
+            return read_json_field<SetCodec<FixedCodec<5, 0>>>(in, value.eight, seen[6], levels);
         }
         if (key == "nine") {
-            return read_json_field<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(in, value.nine, seen[7]);
+            return read_json_field<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(in, value.nine, seen[7], levels);
         }
         if (key == "ten") {
-            return read_json_field<List<Type<::numbers::fixed::Prices>>>(in, value.ten, seen[8]);
+            return read_json_field<List<Type<::numbers::fixed::Prices>>>(in, value.ten, seen[8], levels);
         }
         return in.skip();
     });
@@ -574,78 +583,84 @@ inline Error Type<::numbers::fixed::FixedFields>::read_json(JsonReader& in, Valu
     return check_seen<9>(seen);
 }
 
-inline Error Type<::numbers::fixed::FixedFields>::validate(Bytes bytes) {
+inline Error Type<::numbers::fixed::FixedFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     if (const Error error = check_header(bytes, 101); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<FixedCodec<18, 2>>(p); error != Error::None) {
+    if (const Error error = check_fixed<FixedCodec<18, 2>>(p, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<FixedCodec<19, 2>>(p + 8); error != Error::None) {
+    if (const Error error = check_fixed<FixedCodec<19, 2>>(p + 8, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<FixedCodec<38, 38>>(p + 24); error != Error::None) {
+    if (const Error error = check_fixed<FixedCodec<38, 38>>(p + 24, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<FixedCodec<1, 0>>(p + 40); error != Error::None) {
+    if (const Error error = check_fixed<FixedCodec<1, 0>>(p + 40, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<FixedCodec<10, 2>>(p + 48, (p[88] & 1) != 0); error != Error::None) {
+    if (const Error error = check_fixed_slot<FixedCodec<10, 2>>(p + 48, (p[88] & 1) != 0, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Array<FixedCodec<30, 10>, 2>>(p + 56); error != Error::None) {
+    if (const Error error = check_fixed<Array<FixedCodec<30, 10>, 2>>(p + 56, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[88], 1); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(89), 4);
-    if (const Error error = check_entry<List<FixedCodec<10, 2>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<List<FixedCodec<10, 2>>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<SetCodec<FixedCodec<5, 0>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<SetCodec<FixedCodec<5, 0>>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(entries, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Type<::numbers::fixed::Prices>>>(entries); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::numbers::fixed::Prices>>>(entries, levels); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::numbers::fixed::FixedFields>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::numbers::fixed::FixedFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 13;
-    if (const Error error = measure_source<FixedCodec<18, 2>>(value.one, size); error != Error::None) {
+    if (const Error error = measure_source<FixedCodec<18, 2>>(value.one, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<FixedCodec<19, 2>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_source<FixedCodec<19, 2>>(value.two, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<FixedCodec<38, 38>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_source<FixedCodec<38, 38>>(value.three, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<FixedCodec<1, 0>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_source<FixedCodec<1, 0>>(value.four, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<FixedCodec<10, 2>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_slot_source<FixedCodec<10, 2>>(value.five, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<FixedCodec<10, 2>>>(value.six, size); error != Error::None) {
+    if (const Error error = measure_source<List<FixedCodec<10, 2>>>(value.six, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<FixedCodec<30, 10>, 2>>(value.seven, size); error != Error::None) {
+    if (const Error error = measure_source<Array<FixedCodec<30, 10>, 2>>(value.seven, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<FixedCodec<5, 0>>>(value.eight, size); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<FixedCodec<5, 0>>>(value.eight, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(value.nine, size); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(value.nine, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::numbers::fixed::Prices>>>(value.ten, size); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::numbers::fixed::Prices>>>(value.ten, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

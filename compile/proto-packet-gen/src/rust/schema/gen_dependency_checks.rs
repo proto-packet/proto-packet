@@ -55,9 +55,10 @@ impl RustGenerator {
         let levels: Option<usize> = project_context.levels().named_levels(name.to_ref()).most();
         let is_never_zero: bool = project_context.layout().is_never_zero(&type_tag);
         let is_ordered_by_bytes: bool = project_context.layout().is_ordered_by_bytes(&type_tag);
+        let is_plain: bool = project_context.plain_struct(name.to_ref()).is_some();
         format!(
             "const _: () = assert!({}::is_stored_as::<{}>({size:?}, {levels:?}, {is_never_zero}, \
-             {is_ordered_by_bytes}), \"`{name}` is from another version of its schema\");",
+             {is_ordered_by_bytes}, {is_plain}), \"`{name}` is from another version of its schema\");",
             Self::SUPPORT,
             self.rust_named_path(project_context, name.to_ref()),
         )

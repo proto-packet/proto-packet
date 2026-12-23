@@ -84,11 +84,14 @@ inline proto_packet::UnknownFieldsView NamedFieldsView::unknown_fields() const n
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::optional_fields::NamedFields>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::messages::optional_fields::NamedFields>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     MessageSize size;
     if (value.one) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<Option<Type<::messages::optional_fields::GeneralFields>>>(*value.one, field_len); error != Error::None) {
+        if (const Error error = measure_value<Option<Type<::messages::optional_fields::GeneralFields>>>(*value.one, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(1, field_len); error != Error::None) {
@@ -111,13 +114,16 @@ inline std::uint8_t* Type<::messages::optional_fields::NamedFields>::write(const
     return writer.finish();
 }
 
-inline Error Type<::messages::optional_fields::NamedFields>::read(Bytes bytes, Value& value) {
+inline Error Type<::messages::optional_fields::NamedFields>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.one.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return read_value<Option<Type<::messages::optional_fields::GeneralFields>>>(field, value.one.emplace());
+                return read_value<Option<Type<::messages::optional_fields::GeneralFields>>>(field, value.one.emplace(), levels);
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -141,17 +147,20 @@ inline Error Type<::messages::optional_fields::NamedFields>::write_json(JsonWrit
     return Error::None;
 }
 
-inline Error Type<::messages::optional_fields::NamedFields>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::messages::optional_fields::NamedFields>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.one.reset();
     value.unknown_fields.clear();
     std::array<bool, 1> seen = {};
     std::vector<UnknownField> unknown;
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Option<Type<::messages::optional_fields::GeneralFields>>>(in, value.one, seen[0]);
+            return read_json_slot<Option<Type<::messages::optional_fields::GeneralFields>>>(in, value.one, seen[0], levels);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Option<Type<::messages::optional_fields::GeneralFields>>>(in, value.one, seen[0]);
+            return read_json_encoded_slot<Option<Type<::messages::optional_fields::GeneralFields>>>(in, value.one, seen[0], levels);
         }
         return read_json_unknown_field(in, key, unknown);
     });
@@ -164,11 +173,14 @@ inline Error Type<::messages::optional_fields::NamedFields>::read_json(JsonReade
     return Error::None;
 }
 
-inline Error Type<::messages::optional_fields::NamedFields>::validate(Bytes bytes) {
+inline Error Type<::messages::optional_fields::NamedFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Option<Type<::messages::optional_fields::GeneralFields>>>(field);
+                return check_value<Option<Type<::messages::optional_fields::GeneralFields>>>(field, levels);
             }
             default: {
                 return Error::None;
@@ -199,11 +211,14 @@ inline std::strong_ordering Type<::messages::optional_fields::NamedFields>::comp
     return compare_each(std::tie(a.one, a.unknown_fields), std::tie(b.one, b.unknown_fields));
 }
 
-inline Error Type<::messages::optional_fields::NamedFields>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::messages::optional_fields::NamedFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     MessageSize size;
     if (value.one) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<Option<Type<::messages::optional_fields::GeneralFields>>>(*value.one, field_len); error != Error::None) {
+        if (const Error error = measure_source<Option<Type<::messages::optional_fields::GeneralFields>>>(*value.one, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(1, field_len); error != Error::None) {

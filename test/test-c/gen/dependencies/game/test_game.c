@@ -71,6 +71,14 @@ _Static_assert(
     "`core.shapes.Step` is from another version of its schema"
 );
 _Static_assert(
+    test_core_shapes_Trail_kind == PP_KIND_STRUCT,
+    "`core.shapes.Trail` is from another version of its schema"
+);
+_Static_assert(
+    test_core_shapes_Trail_fixed_size == PP_VARIABLE_SIZE,
+    "`core.shapes.Trail` is from another version of its schema"
+);
+_Static_assert(
     test_core_shapes_Tree_kind == PP_KIND_STRUCT,
     "`core.shapes.Tree` is from another version of its schema"
 );
@@ -92,6 +100,26 @@ static pp_error test_game_table_Seat_read(
 static pp_error test_game_table_Stake_measure(const void *data, int levels, size_t *len);
 static uint8_t *test_game_table_Stake_write(const void *data, uint8_t *p);
 static pp_error test_game_table_Stake_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_game_table_Segment_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_game_table_Segment_write(const void *data, uint8_t *p);
+static pp_error test_game_table_Segment_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_game_table_Chain_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_game_table_Chain_write(const void *data, uint8_t *p);
+static pp_error test_game_table_Chain_read(
     const uint8_t *p,
     size_t n,
     pp_arena *arena,
@@ -389,6 +417,233 @@ const pp_type test_game_table_Stake_type = {
     "table.Stake",
     &test_game_table_Stake_info,
     &test_game_table_Stake_codec,
+};
+
+static pp_error test_game_table_Segment_measure(const void *data, int levels, size_t *len) {
+    const test_game_table_Segment *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    PP_TRY(pp_measure_value(&test_core_shapes_Point_type, &value->start, levels - 1, &checked));
+    PP_TRY(pp_measure_value(&test_core_shapes_Point_type, &value->end, levels - 1, &checked));
+    *len += 16;
+    return PP_OK;
+}
+
+static uint8_t *test_game_table_Segment_write(const void *data, uint8_t *p) {
+    const test_game_table_Segment *value = data;
+    memset(p, 0, 16);
+    pp_put_value(&test_core_shapes_Point_type, &value->start, p);
+    pp_put_value(&test_core_shapes_Point_type, &value->end, p + 8);
+    return p + 16;
+}
+
+static pp_error test_game_table_Segment_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_game_table_Segment scratch;
+    test_game_table_Segment *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 16) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_value(&test_core_shapes_Point_type, p, 8, arena, levels - 1, &value->start));
+    PP_TRY(pp_load_value(&test_core_shapes_Point_type, p + 8, 8, arena, levels - 1, &value->end));
+    return PP_OK;
+}
+
+static const pp_codec test_game_table_Segment_codec = {
+    test_game_table_Segment_measure,
+    test_game_table_Segment_write,
+    test_game_table_Segment_read,
+};
+
+static const pp_struct_field test_game_table_Segment_fields[] = {
+    {
+        "start",
+        &test_core_shapes_Point_type,
+        offsetof(test_game_table_Segment, start),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+    {
+        "end",
+        &test_core_shapes_Point_type,
+        offsetof(test_game_table_Segment, end),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        8,
+        0,
+    },
+};
+
+static const pp_struct_info test_game_table_Segment_info = {
+    2,
+    test_game_table_Segment_fields,
+    16,
+    16,
+    0,
+    0,
+    16,
+};
+
+const pp_type test_game_table_Segment_type = {
+    PP_KIND_STRUCT,
+    sizeof(test_game_table_Segment),
+    _Alignof(test_game_table_Segment),
+    16,
+    "table.Segment",
+    &test_game_table_Segment_info,
+    &test_game_table_Segment_codec,
+};
+
+static pp_error test_game_table_Chain_measure(const void *data, int levels, size_t *len) {
+    const test_game_table_Chain *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 5;
+    if (value->next != NULL) {
+        PP_TRY(test_game_table_Chain_measure(value->next, levels - 1, &size));
+    }
+    if (value->trail.present) {
+        PP_TRY(
+            pp_measure_value(&test_core_shapes_Trail_type, &value->trail.value, levels - 1, &size)
+        );
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_game_table_Chain_write(const void *data, uint8_t *p) {
+    const test_game_table_Chain *value = data;
+    memset(p, 0, 5);
+    uint8_t *ends = p + 1;
+    uint8_t *q = p + 5;
+    if (value->next != NULL) {
+        pp_put_bit(p, 0, 0, true);
+        q = test_game_table_Chain_write(value->next, q);
+    }
+    pp_put_end(ends, 0, 2, q);
+    if (value->trail.present) {
+        pp_put_bit(p, 0, 1, true);
+        q = pp_put_value(&test_core_shapes_Trail_type, &value->trail.value, q);
+    }
+    return q;
+}
+
+static pp_error test_game_table_Chain_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_game_table_Chain scratch;
+    test_game_table_Chain *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 5) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[0] >> 2) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 1;
+    size_t ends_len = n - 1;
+    PP_TRY(pp_check_ends(ends, ends_len, 1, 4));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 2, 4, 0);
+    if (pp_read_bit(p, 0, 0)) {
+        PP_TRY(pp_load_box(
+            arena,
+            sizeof(test_game_table_Chain),
+            _Alignof(test_game_table_Chain),
+            (void *)&value->next
+        ));
+        PP_TRY(test_game_table_Chain_read(entry.data, entry.len, arena, levels - 1, value->next));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    entry = pp_entry_at(ends, ends_len, 2, 4, 1);
+    if (pp_read_bit(p, 0, 1)) {
+        value->trail.present = true;
+        PP_TRY(pp_load_value(
+            &test_core_shapes_Trail_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->trail.value
+        ));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_game_table_Chain_codec = {
+    test_game_table_Chain_measure,
+    test_game_table_Chain_write,
+    test_game_table_Chain_read,
+};
+
+static const pp_struct_field test_game_table_Chain_fields[] = {
+    {
+        "next",
+        &test_game_OptionBox_table_Chain_type,
+        offsetof(test_game_table_Chain, next),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_BIT,
+        0,
+        0,
+        0,
+    },
+    {
+        "trail",
+        &test_game_Option_test_core_shapes_Trail_type,
+        offsetof(test_game_table_Chain, trail),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_BIT,
+        1,
+        1,
+        0,
+    },
+};
+
+static const pp_struct_info test_game_table_Chain_info = {
+    2,
+    test_game_table_Chain_fields,
+    5,
+    1,
+    2,
+    2,
+    0,
+};
+
+const pp_type test_game_table_Chain_type = {
+    PP_KIND_STRUCT,
+    sizeof(test_game_table_Chain),
+    _Alignof(test_game_table_Chain),
+    PP_VARIABLE_SIZE,
+    "table.Chain",
+    &test_game_table_Chain_info,
+    &test_game_table_Chain_codec,
 };
 
 static pp_error test_game_table_Round_measure(const void *data, int levels, size_t *len) {
@@ -1081,6 +1336,22 @@ const pp_type test_game_Map_test_core_money_Currency_test_core_money_Payment_typ
     NULL,
 };
 
+static const pp_option_info test_game_OptionBox_table_Chain_info = {
+    &test_game_table_Chain_type,
+    0,
+    offsetof(test_game_Option_table_ChainRef, value),
+};
+
+const pp_type test_game_OptionBox_table_Chain_type = {
+    PP_KIND_OPTION_BOX,
+    sizeof(test_game_table_Chain *),
+    _Alignof(test_game_table_Chain *),
+    PP_VARIABLE_SIZE,
+    "option<table.Chain>",
+    &test_game_OptionBox_table_Chain_info,
+    NULL,
+};
+
 static const pp_option_info test_game_OptionBox_test_cards_deck_Card_info = {
     &test_cards_deck_Card_type,
     0,
@@ -1242,6 +1513,22 @@ const pp_type test_game_Option_test_core_money_Payment_type = {
     NULL,
 };
 
+static const pp_option_info test_game_Option_test_core_shapes_Trail_info = {
+    &test_core_shapes_Trail_type,
+    offsetof(test_game_Option_test_core_shapes_Trail, value),
+    offsetof(test_game_Option_test_core_shapes_TrailRef, value),
+};
+
+const pp_type test_game_Option_test_core_shapes_Trail_type = {
+    PP_KIND_OPTION,
+    sizeof(test_game_Option_test_core_shapes_Trail),
+    _Alignof(test_game_Option_test_core_shapes_Trail),
+    PP_VARIABLE_SIZE,
+    "option<core.shapes.Trail>",
+    &test_game_Option_test_core_shapes_Trail_info,
+    NULL,
+};
+
 static const pp_option_info test_game_Option_test_core_shapes_Tree_info = {
     &test_core_shapes_Tree_type,
     offsetof(test_game_Option_test_core_shapes_Tree, value),
@@ -1312,10 +1599,12 @@ const pp_service_info test_game_table_Dealer_info = {
 const pp_type *const test_game_packet_types[] = {
     &test_game_table_Seat_type,
     &test_game_table_Stake_type,
+    &test_game_table_Segment_type,
+    &test_game_table_Chain_type,
     &test_game_table_Round_type,
     &test_game_table_Table_type,
     &test_game_table_Move_type,
     &test_game_table_Phase_type,
 };
 
-const size_t test_game_packet_type_count = 6;
+const size_t test_game_packet_type_count = 8;

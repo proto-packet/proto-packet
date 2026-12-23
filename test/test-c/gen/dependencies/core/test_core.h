@@ -41,6 +41,8 @@ typedef struct test_core_money_Payment test_core_money_Payment;
 typedef struct test_core_shapes_Point test_core_shapes_Point;
 typedef struct test_core_List_shapes_Tree test_core_List_shapes_Tree;
 typedef struct test_core_shapes_Tree test_core_shapes_Tree;
+typedef struct test_core_List_shapes_Point test_core_List_shapes_Point;
+typedef struct test_core_shapes_Trail test_core_shapes_Trail;
 typedef struct test_core_shapes_Stride test_core_shapes_Stride;
 
 /**
@@ -182,6 +184,27 @@ struct test_core_shapes_Tree {
     test_core_List_shapes_Tree branches;
 };
 
+/** The C type of `[]shapes.Point`. */
+struct test_core_List_shapes_Point {
+    test_core_shapes_Point *data;
+    size_t len;
+};
+
+/**
+ * A trail of points.
+ *
+ * ```pps
+ * struct Trail {
+ *     // The points.
+ *     points: []shapes.Point;
+ * }
+ * ```
+ */
+struct test_core_shapes_Trail {
+    /** The points. */
+    test_core_List_shapes_Point points;
+};
+
 /**
  * A step, which has another name in the generated code.
  *
@@ -318,6 +341,34 @@ typedef struct test_core_shapes_TreeViewMut {
     test_core_shapes_TreeMut mut;
 } test_core_shapes_TreeViewMut;
 
+/** The valid encoded bytes of a `shapes.Trail`, read in place. */
+typedef struct test_core_shapes_TrailRef {
+    const uint8_t *data;
+    size_t len;
+} test_core_shapes_TrailRef;
+
+/** The valid encoded bytes of a `shapes.Trail` from `malloc`, which it owns. */
+typedef struct test_core_shapes_TrailBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_core_shapes_TrailBuf;
+
+/** The valid encoded bytes of a `shapes.Trail`, whose fixed-size fields are set in place. */
+typedef struct test_core_shapes_TrailMut {
+    uint8_t *data;
+    size_t len;
+} test_core_shapes_TrailMut;
+
+/** The fixed-size fields of a `shapes.Trail`, in its C value or in its mut alike. */
+typedef struct test_core_shapes_TrailViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_core_shapes_Trail *value;
+
+    /** The mut, when there is no C value. */
+    test_core_shapes_TrailMut mut;
+} test_core_shapes_TrailViewMut;
+
 /** The valid encoded bytes of a `shapes.Step`, read in place. */
 typedef struct test_core_shapes_StrideRef {
     const uint8_t *data;
@@ -346,6 +397,12 @@ typedef struct test_core_shapes_StrideViewMut {
     test_core_shapes_StrideMut mut;
 } test_core_shapes_StrideViewMut;
 
+/** The valid encoded bytes of a `[]shapes.Point`, read in place. */
+typedef struct test_core_List_shapes_PointRef {
+    const uint8_t *data;
+    size_t len;
+} test_core_List_shapes_PointRef;
+
 /** The valid encoded bytes of a `[]shapes.Tree`, read in place. */
 typedef struct test_core_List_shapes_TreeRef {
     const uint8_t *data;
@@ -364,6 +421,9 @@ extern const pp_type *const test_core_packet_types[];
 /** The number of types in `test_core_packet_types`. */
 extern const size_t test_core_packet_type_count;
 
+/** The type of `[]shapes.Point`. */
+extern const pp_type test_core_List_shapes_Point_type;
+
 /** The type of `[]shapes.Tree`. */
 extern const pp_type test_core_List_shapes_Tree_type;
 
@@ -372,6 +432,26 @@ extern const pp_type test_core_Option_money_Amount_type;
 
 /** The type of `option<string>`. */
 extern const pp_type test_core_Option_string_type;
+
+static inline size_t test_core_List_shapes_PointRef_len(test_core_List_shapes_PointRef ref) {
+    return pp_ref_len(&test_core_List_shapes_Point_type, ref.data, ref.len);
+}
+
+static inline test_core_shapes_PointRef test_core_List_shapes_PointRef_get(
+    test_core_List_shapes_PointRef ref,
+    size_t index
+) {
+    test_core_shapes_PointRef value;
+    pp_ref_element(
+        &test_core_List_shapes_Point_type,
+        ref.data,
+        ref.len,
+        index,
+        &value,
+        sizeof value
+    );
+    return value;
+}
 
 static inline size_t test_core_List_shapes_TreeRef_len(test_core_List_shapes_TreeRef ref) {
     return pp_ref_len(&test_core_List_shapes_Tree_type, ref.data, ref.len);
@@ -1721,6 +1801,249 @@ static inline pp_error test_core_shapes_TreeViewMut_set_point(
         0,
         value
     );
+}
+
+#define test_core_shapes_Trail_kind PP_KIND_STRUCT
+#define test_core_shapes_Trail_fixed_size PP_VARIABLE_SIZE
+
+extern const pp_type test_core_shapes_Trail_type;
+
+static inline pp_error test_core_shapes_Trail_encoded_len(
+    const test_core_shapes_Trail *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_core_shapes_Trail_type, value, len);
+}
+
+static inline pp_error test_core_shapes_Trail_encode(
+    const test_core_shapes_Trail *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_core_shapes_Trail_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_core_shapes_Trail_encode_arena(
+    const test_core_shapes_Trail *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_core_shapes_Trail_type, value, arena, bytes);
+}
+
+static inline pp_error test_core_shapes_Trail_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_core_shapes_Trail *value
+) {
+    return pp_decode(&test_core_shapes_Trail_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_core_shapes_Trail_compare(
+    const test_core_shapes_Trail *a,
+    const test_core_shapes_Trail *b,
+    int *order
+) {
+    return pp_compare(&test_core_shapes_Trail_type, a, b, order);
+}
+
+static inline pp_error test_core_shapes_Trail_write_json(
+    const test_core_shapes_Trail *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_core_shapes_Trail_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_core_shapes_Trail_write_json_arena(
+    const test_core_shapes_Trail *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_core_shapes_Trail_type, value, arena, json);
+}
+
+static inline pp_error test_core_shapes_Trail_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_core_shapes_Trail *value
+) {
+    return pp_read_json(&test_core_shapes_Trail_type, json, len, arena, value);
+}
+
+static inline pp_error test_core_shapes_TrailRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_core_shapes_TrailRef *ref
+) {
+    return pp_ref_new(&test_core_shapes_Trail_type, bytes, len, ref);
+}
+
+static inline pp_error test_core_shapes_TrailRef_decode(
+    test_core_shapes_TrailRef ref,
+    pp_arena *arena,
+    test_core_shapes_Trail *value
+) {
+    return pp_decode(&test_core_shapes_Trail_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_core_shapes_TrailRef_encode(
+    test_core_shapes_TrailRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline test_core_List_shapes_PointRef test_core_shapes_TrailRef_get_points(
+    test_core_shapes_TrailRef ref
+) {
+    test_core_List_shapes_PointRef value;
+    pp_ref_struct_field(&test_core_shapes_Trail_type, ref.data, ref.len, 0, &value, sizeof value);
+    return value;
+}
+
+static inline pp_error test_core_shapes_TrailBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_core_shapes_TrailBuf *buf
+) {
+    return pp_buf_new(&test_core_shapes_Trail_type, bytes, len, buf);
+}
+
+static inline pp_error test_core_shapes_TrailBuf_from_value(
+    const test_core_shapes_Trail *value,
+    test_core_shapes_TrailBuf *buf
+) {
+    return pp_buf_from_value(&test_core_shapes_Trail_type, value, buf);
+}
+
+static inline pp_error test_core_shapes_TrailBuf_from_ref(
+    test_core_shapes_TrailRef ref,
+    test_core_shapes_TrailBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_core_shapes_TrailRef test_core_shapes_TrailBuf_ref(
+    const test_core_shapes_TrailBuf *buf
+) {
+    test_core_shapes_TrailRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline test_core_shapes_TrailMut test_core_shapes_TrailBuf_mut(
+    test_core_shapes_TrailBuf *buf
+) {
+    test_core_shapes_TrailMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_core_shapes_TrailBuf_free(test_core_shapes_TrailBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_core_shapes_TrailBuf_decode(
+    const test_core_shapes_TrailBuf *buf,
+    pp_arena *arena,
+    test_core_shapes_Trail *value
+) {
+    return pp_decode(&test_core_shapes_Trail_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_core_shapes_TrailBuf_encode(
+    const test_core_shapes_TrailBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_core_shapes_TrailBuf_set_points(
+    test_core_shapes_TrailBuf *buf,
+    const test_core_List_shapes_Point *value
+) {
+    return pp_buf_set_struct_field(&test_core_shapes_Trail_type, buf, 0, value);
+}
+
+static inline pp_error test_core_shapes_TrailBuf_set_points_at(
+    test_core_shapes_TrailBuf *buf,
+    size_t index,
+    const test_core_shapes_Point *value
+) {
+    return pp_buf_set_element(&test_core_shapes_Trail_type, buf, 0, index, value);
+}
+
+static inline pp_error test_core_shapes_TrailMut_new(
+    uint8_t *bytes,
+    size_t len,
+    test_core_shapes_TrailMut *mut
+) {
+    return pp_mut_new(&test_core_shapes_Trail_type, bytes, len, mut);
+}
+
+static inline test_core_shapes_TrailRef test_core_shapes_TrailMut_ref(
+    test_core_shapes_TrailMut mut
+) {
+    test_core_shapes_TrailRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error test_core_shapes_TrailMut_decode(
+    test_core_shapes_TrailMut mut,
+    pp_arena *arena,
+    test_core_shapes_Trail *value
+) {
+    return pp_decode(&test_core_shapes_Trail_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error test_core_shapes_TrailMut_encode(
+    test_core_shapes_TrailMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline test_core_shapes_TrailViewMut test_core_shapes_Trail_view_mut(
+    test_core_shapes_Trail *value
+) {
+    test_core_shapes_TrailViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_core_shapes_TrailViewMut test_core_shapes_TrailBuf_view_mut(
+    test_core_shapes_TrailBuf *buf
+) {
+    test_core_shapes_TrailViewMut view;
+    view.value = NULL;
+    view.mut = test_core_shapes_TrailBuf_mut(buf);
+    return view;
+}
+
+static inline test_core_shapes_TrailViewMut test_core_shapes_TrailMut_view_mut(
+    test_core_shapes_TrailMut mut
+) {
+    test_core_shapes_TrailViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
 }
 
 #define test_core_shapes_Stride_kind PP_KIND_STRUCT

@@ -171,6 +171,8 @@ unsafe impl proto_packet::io::Element for NodeLink {
 
     const LEVELS: Option<usize> = Some(2);
 
+    const IS_PLAIN: bool = true;
+
     fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::NodeLinkRef::validate(bytes)
     }

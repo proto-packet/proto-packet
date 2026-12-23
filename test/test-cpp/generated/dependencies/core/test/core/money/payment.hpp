@@ -125,11 +125,14 @@ inline bool PaymentView::is_later() const noexcept {
 
 namespace proto_packet::codec {
 
-inline Error Type<::test::core::money::Payment>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::test::core::money::Payment>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_value<Type<::test::core::money::Amount>>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Type<::test::core::money::Amount>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
@@ -165,7 +168,10 @@ inline std::uint8_t* Type<::test::core::money::Payment>::write(const Value& valu
     }
 }
 
-inline Error Type<::test::core::money::Payment>::read(Bytes bytes, Value& value) {
+inline Error Type<::test::core::money::Payment>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -173,7 +179,7 @@ inline Error Type<::test::core::money::Payment>::read(Bytes bytes, Value& value)
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return read_value<Type<::test::core::money::Amount>>(rest, value.value.emplace<0>().value);
+            return read_value<Type<::test::core::money::Amount>>(rest, value.value.emplace<0>().value, levels);
         }
         case 2: {
             value.value.emplace<1>();
@@ -206,7 +212,10 @@ inline Error Type<::test::core::money::Payment>::write_json(JsonWriter& out, con
     }
 }
 
-inline Error Type<::test::core::money::Payment>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::test::core::money::Payment>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -221,9 +230,9 @@ inline Error Type<::test::core::money::Payment>::read_json(JsonReader& in, Value
     }
     Error error = Error::None;
     if (key == "Cash") {
-        error = read_json_value<Type<::test::core::money::Amount>>(in, value.value.emplace<0>().value);
+        error = read_json_value<Type<::test::core::money::Amount>>(in, value.value.emplace<0>().value, levels);
     } else if (key == "1") {
-        error = reader.read_encoded<Type<::test::core::money::Amount>>(value.value.emplace<0>().value);
+        error = reader.read_encoded<Type<::test::core::money::Amount>>(value.value.emplace<0>().value, levels);
     } else if (key == "Later") {
         value.value.emplace<1>();
         error = reader.read_empty();
@@ -239,7 +248,10 @@ inline Error Type<::test::core::money::Payment>::read_json(JsonReader& in, Value
     return reader.close();
 }
 
-inline Error Type<::test::core::money::Payment>::validate(Bytes bytes) {
+inline Error Type<::test::core::money::Payment>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -247,7 +259,7 @@ inline Error Type<::test::core::money::Payment>::validate(Bytes bytes) {
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return check_value<Type<::test::core::money::Amount>>(rest);
+            return check_value<Type<::test::core::money::Amount>>(rest, levels);
         }
         case 2: {
             return read_empty_case(rest);
@@ -271,11 +283,14 @@ inline std::strong_ordering Type<::test::core::money::Payment>::compare(const Va
     });
 }
 
-inline Error Type<::test::core::money::Payment>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::test::core::money::Payment>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<Type<::test::core::money::Amount>>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Type<::test::core::money::Amount>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;

@@ -118,14 +118,7 @@ impl Mesh {
     /// # Errors
     /// Returns an error if the message can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        let mut len: proto_packet::support::MessageLen =
-            proto_packet::support::MessageLen::default();
-        len.add_field(
-            const { std::num::NonZeroU16::new(1).unwrap() },
-            self.triangles.as_ref(),
-        )?;
-        len.add_unknown_fields(&self.unknown_fields_);
-        len.encoded_len()
+        proto_packet::io::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
     /// Encodes the message to the `target` slice.
@@ -277,6 +270,19 @@ unsafe impl proto_packet::io::Source for Mesh {
         Self::encoded_len(self)
     }
 
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::default();
+        len.add_field_nested(
+            const { std::num::NonZeroU16::new(1).unwrap() },
+            self.triangles.as_ref(),
+            levels - 1,
+        )?;
+        len.add_unknown_fields(&self.unknown_fields_);
+        len.encoded_len()
+    }
+
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
@@ -294,6 +300,10 @@ unsafe impl proto_packet::io::Element for Mesh {
 
     fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::MeshRef::validate(bytes)
+    }
+
+    fn validate_nested_element(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
+        super::MeshRef::validate_nested(bytes, levels)
     }
 
     unsafe fn read_element_unchecked(bytes: &[u8]) -> Self::Ref<'_> {

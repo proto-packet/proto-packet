@@ -16,8 +16,10 @@ from proto_packet_test_core.money import (
     PaymentCash,
     PaymentLater,
 )
-from proto_packet_test_core.shapes import Point, Stride, Tree
+from proto_packet_test_core.shapes import Point, Stride, Trail, Tree
 from proto_packet_test_game.table import (
+    Chain,
+    ChainRef,
     Dealer,
     DealerClient,
     DealerService,
@@ -220,6 +222,36 @@ class TestDependencies(unittest.TestCase):
             Seat.decode(bytes(hand))
         with self.assertRaises(pp.DecodeError):
             SeatRef(bytes(hand))
+
+    def test_empty_list_at_last_level(self) -> None:
+        def make_chain(count: int, last: Chain) -> Chain:
+            value: Chain = last
+            for _ in range(1, count):
+                value = Chain(next=value, trail=None)
+            return value
+
+        ok_chain: Chain = make_chain(
+            pp.MAX_NESTED_LEVELS - 1, Chain(next=None, trail=Trail(points=()))
+        )
+        data: bytes = ok_chain.encode()
+        self.assertEqual(Chain.decode(data), ok_chain)
+        self.assertEqual(ChainRef(data).decode(), ok_chain)
+        self.assertEqual(Chain.from_json(ok_chain.to_json()), ok_chain)
+
+        too_deep_element: Chain = make_chain(
+            pp.MAX_NESTED_LEVELS - 1,
+            Chain(next=None, trail=Trail(points=(Point(1, 2),))),
+        )
+        with self.assertRaises(pp.EncodeError) as err:
+            too_deep_element.encode()
+        self.assertEqual(err.exception.reason, pp.Reason.NESTED_TOO_DEEP)
+
+        too_deep_trail: Chain = make_chain(
+            pp.MAX_NESTED_LEVELS, Chain(next=None, trail=Trail(points=()))
+        )
+        with self.assertRaises(pp.EncodeError) as err:
+            too_deep_trail.encode()
+        self.assertEqual(err.exception.reason, pp.Reason.NESTED_TOO_DEEP)
 
     def test_services(self) -> None:
         service = DealerService(TestDealer())

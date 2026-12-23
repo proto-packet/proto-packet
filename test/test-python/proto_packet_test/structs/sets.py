@@ -302,6 +302,7 @@ class _SetFields__Codec(pps.StructCodec[SetFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> SetFields:
+        pps.check_level(levels)
         pps.check_header(s, e, 29)
         bits, e0, e1, e2, e3, e4, e5, e6 = _SetFields__S0.unpack_from(b, s)
         if bits >> 1:
@@ -314,15 +315,16 @@ class _SetFields__Codec(pps.StructCodec[SetFields]):
         return SetFields(
             _SetFields__one.decode(b, p[0], p[1], levels),
             _SetFields__two.decode(b, p[1], p[2], levels),
-            _SetFields__three.decode(b, p[2], p[3], levels),
+            _SetFields__three.decode(b, p[2], p[3], levels - 1),
             _SetFields__four.decode(b, p[3], p[4], levels),
             _SetFields__five.decode(b, p[4], p[5], levels),
             six_,
-            _SetFields__seven.decode(b, p[6], p[7], levels),
+            _SetFields__seven.decode(b, p[6], p[7], levels - 1),
             _SetFields__eight.decode(b, p[7], p[8], levels),
         )
 
     def encode(self, v: SetFields, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.six is not None:
@@ -333,7 +335,7 @@ class _SetFields__Codec(pps.StructCodec[SetFields]):
         e0 = len(out) - t
         _SetFields__two.encode(v.two, out, levels)
         e1 = len(out) - t
-        _SetFields__three.encode(v.three, out, levels)
+        _SetFields__three.encode(v.three, out, levels - 1)
         e2 = len(out) - t
         _SetFields__four.encode(v.four, out, levels)
         e3 = len(out) - t
@@ -342,25 +344,25 @@ class _SetFields__Codec(pps.StructCodec[SetFields]):
         if v.six is not None:
             _SetFields__six.encode(v.six, out, levels)
         e5 = len(out) - t
-        _SetFields__seven.encode(v.seven, out, levels)
+        _SetFields__seven.encode(v.seven, out, levels - 1)
         e6 = len(out) - t
         _SetFields__eight.encode(v.eight, out, levels)
         _SetFields__E.pack_into(out, t, e0, e1, e2, e3, e4, e5, e6)
         pps.check_len(out, start)
 
 
-_SetFields = _SetFields__Codec(SetFields, SetFieldsRef, None, 1, levels=2)
+_SetFields = _SetFields__Codec(SetFields, SetFieldsRef, None, 1, levels=2, counted=True)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
 
 _SetFields__one = pps.SetCodec(pps.U32)
 _SetFields__two = pps.SetCodec(pps.STRING)
-_SetFields__three = pps.SetCodec(_nested__Point)
+_SetFields__three = pps.SetCodec(pps.Uncounted(_nested__Point, 1))
 _SetFields__four = pps.SetCodec(pps.BYTES)
 _SetFields__five = pps.SetCodec(pps.SetCodec(pps.U8))
 _SetFields__six = pps.SetCodec(pps.UUID)
-_SetFields__seven = pps.SetCodec(_empty__Empty)
+_SetFields__seven = pps.SetCodec(pps.Uncounted(_empty__Empty, 1))
 _SetFields__eight = pps.SetCodec(pps.BOOL)
 _SetFields__S0 = struct.Struct("<BIIIIIII")
 _SetFields__E = struct.Struct("<7I")

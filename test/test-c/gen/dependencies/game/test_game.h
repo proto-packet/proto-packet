@@ -41,6 +41,9 @@ typedef struct test_game_Option_test_core_money_Amount test_game_Option_test_cor
 typedef struct test_game_List_test_cards_deck_Card test_game_List_test_cards_deck_Card;
 typedef struct test_game_table_Seat test_game_table_Seat;
 typedef struct test_game_table_Stake test_game_table_Stake;
+typedef struct test_game_table_Segment test_game_table_Segment;
+typedef struct test_game_Option_test_core_shapes_Trail test_game_Option_test_core_shapes_Trail;
+typedef struct test_game_table_Chain test_game_table_Chain;
 typedef struct test_game_Option_table_Stake test_game_Option_table_Stake;
 typedef struct test_game_Option_test_core_money_Currency test_game_Option_test_core_money_Currency;
 typedef struct test_game_Option_test_core_money_Payment test_game_Option_test_core_money_Payment;
@@ -133,6 +136,54 @@ struct test_game_table_Seat {
 struct test_game_table_Stake {
     /** The amount. */
     test_core_money_Amount amount;
+};
+
+/**
+ * A plain struct of the project that holds a plain struct of a dependency.
+ *
+ * ```pps
+ * struct Segment {
+ *     // The start.
+ *     start: core.shapes.Point;
+ *
+ *     // The end.
+ *     end: core.shapes.Point;
+ * }
+ * ```
+ */
+struct test_game_table_Segment {
+    /** The start. */
+    test_core_shapes_Point start;
+
+    /** The end. */
+    test_core_shapes_Point end;
+};
+
+/** The C type of `option<core.shapes.Trail>`. */
+struct test_game_Option_test_core_shapes_Trail {
+    bool present;
+    test_core_shapes_Trail value;
+};
+
+/**
+ * A recursive struct that holds a non-exact struct of a dependency.
+ *
+ * ```pps
+ * struct Chain {
+ *     // The next link.
+ *     next: box option<table.Chain>;
+ *
+ *     // A trail of the dependency.
+ *     trail: option<core.shapes.Trail>;
+ * }
+ * ```
+ */
+struct test_game_table_Chain {
+    /** The next link. */
+    test_game_table_Chain *next;
+
+    /** A trail of the dependency. */
+    test_game_Option_test_core_shapes_Trail trail;
 };
 
 /** The C type of `option<table.Stake>`. */
@@ -403,6 +454,62 @@ typedef struct test_game_table_StakeViewMut {
     test_game_table_StakeMut mut;
 } test_game_table_StakeViewMut;
 
+/** The valid encoded bytes of a `table.Segment`, read in place. */
+typedef struct test_game_table_SegmentRef {
+    const uint8_t *data;
+    size_t len;
+} test_game_table_SegmentRef;
+
+/** The valid encoded bytes of a `table.Segment` from `malloc`, which it owns. */
+typedef struct test_game_table_SegmentBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_game_table_SegmentBuf;
+
+/** The valid encoded bytes of a `table.Segment`, whose fixed-size fields are set in place. */
+typedef struct test_game_table_SegmentMut {
+    uint8_t *data;
+    size_t len;
+} test_game_table_SegmentMut;
+
+/** The fixed-size fields of a `table.Segment`, in its C value or in its mut alike. */
+typedef struct test_game_table_SegmentViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_game_table_Segment *value;
+
+    /** The mut, when there is no C value. */
+    test_game_table_SegmentMut mut;
+} test_game_table_SegmentViewMut;
+
+/** The valid encoded bytes of a `table.Chain`, read in place. */
+typedef struct test_game_table_ChainRef {
+    const uint8_t *data;
+    size_t len;
+} test_game_table_ChainRef;
+
+/** The valid encoded bytes of a `table.Chain` from `malloc`, which it owns. */
+typedef struct test_game_table_ChainBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_game_table_ChainBuf;
+
+/** The valid encoded bytes of a `table.Chain`, whose fixed-size fields are set in place. */
+typedef struct test_game_table_ChainMut {
+    uint8_t *data;
+    size_t len;
+} test_game_table_ChainMut;
+
+/** The fixed-size fields of a `table.Chain`, in its C value or in its mut alike. */
+typedef struct test_game_table_ChainViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_game_table_Chain *value;
+
+    /** The mut, when there is no C value. */
+    test_game_table_ChainMut mut;
+} test_game_table_ChainViewMut;
+
 /** The valid encoded bytes of a `table.Round`, read in place. */
 typedef struct test_game_table_RoundRef {
     const uint8_t *data;
@@ -523,6 +630,12 @@ typedef struct test_game_Option_Set_test_core_money_BillRef {
     test_game_Set_test_core_money_BillRef value;
 } test_game_Option_Set_test_core_money_BillRef;
 
+/** The view of a `option<table.Chain>`. */
+typedef struct test_game_Option_table_ChainRef {
+    bool present;
+    test_game_table_ChainRef value;
+} test_game_Option_table_ChainRef;
+
 /** The view of a `option<table.Stake>`. */
 typedef struct test_game_Option_table_StakeRef {
     bool present;
@@ -552,6 +665,12 @@ typedef struct test_game_Option_test_core_money_PaymentRef {
     bool present;
     test_core_money_PaymentRef value;
 } test_game_Option_test_core_money_PaymentRef;
+
+/** The view of a `option<core.shapes.Trail>`. */
+typedef struct test_game_Option_test_core_shapes_TrailRef {
+    bool present;
+    test_core_shapes_TrailRef value;
+} test_game_Option_test_core_shapes_TrailRef;
 
 /** The view of a `option<core.shapes.Tree>`. */
 typedef struct test_game_Option_test_core_shapes_TreeRef {
@@ -583,6 +702,9 @@ extern const pp_type test_game_List_test_core_shapes_Point_type;
 /** The type of `map<core.money.Currency, core.money.Payment>`. */
 extern const pp_type test_game_Map_test_core_money_Currency_test_core_money_Payment_type;
 
+/** The type of `option<table.Chain>`. */
+extern const pp_type test_game_OptionBox_table_Chain_type;
+
 /** The type of `option<cards.deck.Card>`. */
 extern const pp_type test_game_OptionBox_test_cards_deck_Card_type;
 
@@ -612,6 +734,9 @@ extern const pp_type test_game_Option_test_core_money_Currency_type;
 
 /** The type of `option<core.money.Payment>`. */
 extern const pp_type test_game_Option_test_core_money_Payment_type;
+
+/** The type of `option<core.shapes.Trail>`. */
+extern const pp_type test_game_Option_test_core_shapes_Trail_type;
 
 /** The type of `option<core.shapes.Tree>`. */
 extern const pp_type test_game_Option_test_core_shapes_Tree_type;
@@ -1448,6 +1573,552 @@ static inline pp_error test_game_table_StakeViewMut_set_amount(
         0,
         value
     );
+}
+
+#define test_game_table_Segment_kind PP_KIND_STRUCT
+#define test_game_table_Segment_fixed_size 16
+
+extern const pp_type test_game_table_Segment_type;
+
+static inline pp_error test_game_table_Segment_encoded_len(
+    const test_game_table_Segment *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_game_table_Segment_type, value, len);
+}
+
+static inline pp_error test_game_table_Segment_encode(
+    const test_game_table_Segment *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_game_table_Segment_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_game_table_Segment_encode_arena(
+    const test_game_table_Segment *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_game_table_Segment_type, value, arena, bytes);
+}
+
+static inline pp_error test_game_table_Segment_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_game_table_Segment *value
+) {
+    return pp_decode(&test_game_table_Segment_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_game_table_Segment_compare(
+    const test_game_table_Segment *a,
+    const test_game_table_Segment *b,
+    int *order
+) {
+    return pp_compare(&test_game_table_Segment_type, a, b, order);
+}
+
+static inline pp_error test_game_table_Segment_write_json(
+    const test_game_table_Segment *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_game_table_Segment_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_game_table_Segment_write_json_arena(
+    const test_game_table_Segment *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_game_table_Segment_type, value, arena, json);
+}
+
+static inline pp_error test_game_table_Segment_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_game_table_Segment *value
+) {
+    return pp_read_json(&test_game_table_Segment_type, json, len, arena, value);
+}
+
+static inline pp_error test_game_table_SegmentRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_game_table_SegmentRef *ref
+) {
+    return pp_ref_new(&test_game_table_Segment_type, bytes, len, ref);
+}
+
+static inline pp_error test_game_table_SegmentRef_decode(
+    test_game_table_SegmentRef ref,
+    pp_arena *arena,
+    test_game_table_Segment *value
+) {
+    return pp_decode(&test_game_table_Segment_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_game_table_SegmentRef_encode(
+    test_game_table_SegmentRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline test_core_shapes_PointRef test_game_table_SegmentRef_get_start(
+    test_game_table_SegmentRef ref
+) {
+    test_core_shapes_PointRef value;
+    pp_ref_struct_field(&test_game_table_Segment_type, ref.data, ref.len, 0, &value, sizeof value);
+    return value;
+}
+
+static inline test_core_shapes_PointRef test_game_table_SegmentRef_get_end(
+    test_game_table_SegmentRef ref
+) {
+    test_core_shapes_PointRef value;
+    pp_ref_struct_field(&test_game_table_Segment_type, ref.data, ref.len, 1, &value, sizeof value);
+    return value;
+}
+
+static inline pp_error test_game_table_SegmentBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_game_table_SegmentBuf *buf
+) {
+    return pp_buf_new(&test_game_table_Segment_type, bytes, len, buf);
+}
+
+static inline pp_error test_game_table_SegmentBuf_from_value(
+    const test_game_table_Segment *value,
+    test_game_table_SegmentBuf *buf
+) {
+    return pp_buf_from_value(&test_game_table_Segment_type, value, buf);
+}
+
+static inline pp_error test_game_table_SegmentBuf_from_ref(
+    test_game_table_SegmentRef ref,
+    test_game_table_SegmentBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_game_table_SegmentRef test_game_table_SegmentBuf_ref(
+    const test_game_table_SegmentBuf *buf
+) {
+    test_game_table_SegmentRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline test_game_table_SegmentMut test_game_table_SegmentBuf_mut(
+    test_game_table_SegmentBuf *buf
+) {
+    test_game_table_SegmentMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_game_table_SegmentBuf_free(test_game_table_SegmentBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_game_table_SegmentBuf_decode(
+    const test_game_table_SegmentBuf *buf,
+    pp_arena *arena,
+    test_game_table_Segment *value
+) {
+    return pp_decode(&test_game_table_Segment_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_game_table_SegmentBuf_encode(
+    const test_game_table_SegmentBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_game_table_SegmentBuf_set_start(
+    test_game_table_SegmentBuf *buf,
+    const test_core_shapes_Point *value
+) {
+    return pp_buf_set_struct_field(&test_game_table_Segment_type, buf, 0, value);
+}
+
+static inline pp_error test_game_table_SegmentBuf_set_end(
+    test_game_table_SegmentBuf *buf,
+    const test_core_shapes_Point *value
+) {
+    return pp_buf_set_struct_field(&test_game_table_Segment_type, buf, 1, value);
+}
+
+static inline pp_error test_game_table_SegmentMut_new(
+    uint8_t *bytes,
+    size_t len,
+    test_game_table_SegmentMut *mut
+) {
+    return pp_mut_new(&test_game_table_Segment_type, bytes, len, mut);
+}
+
+static inline test_game_table_SegmentRef test_game_table_SegmentMut_ref(
+    test_game_table_SegmentMut mut
+) {
+    test_game_table_SegmentRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error test_game_table_SegmentMut_decode(
+    test_game_table_SegmentMut mut,
+    pp_arena *arena,
+    test_game_table_Segment *value
+) {
+    return pp_decode(&test_game_table_Segment_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error test_game_table_SegmentMut_encode(
+    test_game_table_SegmentMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline pp_error test_game_table_SegmentMut_set_start(
+    test_game_table_SegmentMut mut,
+    const test_core_shapes_Point *value
+) {
+    return pp_mut_set_struct_field(&test_game_table_Segment_type, mut.data, mut.len, 0, value);
+}
+
+static inline pp_error test_game_table_SegmentMut_set_end(
+    test_game_table_SegmentMut mut,
+    const test_core_shapes_Point *value
+) {
+    return pp_mut_set_struct_field(&test_game_table_Segment_type, mut.data, mut.len, 1, value);
+}
+
+static inline test_game_table_SegmentViewMut test_game_table_Segment_view_mut(
+    test_game_table_Segment *value
+) {
+    test_game_table_SegmentViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_game_table_SegmentViewMut test_game_table_SegmentBuf_view_mut(
+    test_game_table_SegmentBuf *buf
+) {
+    test_game_table_SegmentViewMut view;
+    view.value = NULL;
+    view.mut = test_game_table_SegmentBuf_mut(buf);
+    return view;
+}
+
+static inline test_game_table_SegmentViewMut test_game_table_SegmentMut_view_mut(
+    test_game_table_SegmentMut mut
+) {
+    test_game_table_SegmentViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_game_table_SegmentViewMut_set_start(
+    test_game_table_SegmentViewMut view,
+    const test_core_shapes_Point *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_game_table_Segment_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
+}
+
+static inline pp_error test_game_table_SegmentViewMut_set_end(
+    test_game_table_SegmentViewMut view,
+    const test_core_shapes_Point *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_game_table_Segment_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        value
+    );
+}
+
+#define test_game_table_Chain_kind PP_KIND_STRUCT
+#define test_game_table_Chain_fixed_size PP_VARIABLE_SIZE
+
+extern const pp_type test_game_table_Chain_type;
+
+static inline pp_error test_game_table_Chain_encoded_len(
+    const test_game_table_Chain *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_game_table_Chain_type, value, len);
+}
+
+static inline pp_error test_game_table_Chain_encode(
+    const test_game_table_Chain *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_game_table_Chain_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_game_table_Chain_encode_arena(
+    const test_game_table_Chain *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_game_table_Chain_type, value, arena, bytes);
+}
+
+static inline pp_error test_game_table_Chain_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_game_table_Chain *value
+) {
+    return pp_decode(&test_game_table_Chain_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_game_table_Chain_compare(
+    const test_game_table_Chain *a,
+    const test_game_table_Chain *b,
+    int *order
+) {
+    return pp_compare(&test_game_table_Chain_type, a, b, order);
+}
+
+static inline pp_error test_game_table_Chain_write_json(
+    const test_game_table_Chain *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_game_table_Chain_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_game_table_Chain_write_json_arena(
+    const test_game_table_Chain *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_game_table_Chain_type, value, arena, json);
+}
+
+static inline pp_error test_game_table_Chain_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_game_table_Chain *value
+) {
+    return pp_read_json(&test_game_table_Chain_type, json, len, arena, value);
+}
+
+static inline pp_error test_game_table_ChainRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_game_table_ChainRef *ref
+) {
+    return pp_ref_new(&test_game_table_Chain_type, bytes, len, ref);
+}
+
+static inline pp_error test_game_table_ChainRef_decode(
+    test_game_table_ChainRef ref,
+    pp_arena *arena,
+    test_game_table_Chain *value
+) {
+    return pp_decode(&test_game_table_Chain_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_game_table_ChainRef_encode(
+    test_game_table_ChainRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline test_game_Option_table_ChainRef test_game_table_ChainRef_get_next(
+    test_game_table_ChainRef ref
+) {
+    test_game_Option_table_ChainRef value;
+    pp_ref_struct_field(&test_game_table_Chain_type, ref.data, ref.len, 0, &value, sizeof value);
+    return value;
+}
+
+static inline test_game_Option_test_core_shapes_TrailRef test_game_table_ChainRef_get_trail(
+    test_game_table_ChainRef ref
+) {
+    test_game_Option_test_core_shapes_TrailRef value;
+    pp_ref_struct_field(&test_game_table_Chain_type, ref.data, ref.len, 1, &value, sizeof value);
+    return value;
+}
+
+static inline pp_error test_game_table_ChainBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_game_table_ChainBuf *buf
+) {
+    return pp_buf_new(&test_game_table_Chain_type, bytes, len, buf);
+}
+
+static inline pp_error test_game_table_ChainBuf_from_value(
+    const test_game_table_Chain *value,
+    test_game_table_ChainBuf *buf
+) {
+    return pp_buf_from_value(&test_game_table_Chain_type, value, buf);
+}
+
+static inline pp_error test_game_table_ChainBuf_from_ref(
+    test_game_table_ChainRef ref,
+    test_game_table_ChainBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_game_table_ChainRef test_game_table_ChainBuf_ref(
+    const test_game_table_ChainBuf *buf
+) {
+    test_game_table_ChainRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline test_game_table_ChainMut test_game_table_ChainBuf_mut(test_game_table_ChainBuf *buf) {
+    test_game_table_ChainMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_game_table_ChainBuf_free(test_game_table_ChainBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_game_table_ChainBuf_decode(
+    const test_game_table_ChainBuf *buf,
+    pp_arena *arena,
+    test_game_table_Chain *value
+) {
+    return pp_decode(&test_game_table_Chain_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_game_table_ChainBuf_encode(
+    const test_game_table_ChainBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_game_table_ChainBuf_set_next(
+    test_game_table_ChainBuf *buf,
+    const test_game_table_Chain *value
+) {
+    return pp_buf_set_struct_field(&test_game_table_Chain_type, buf, 0, value);
+}
+
+static inline pp_error test_game_table_ChainBuf_clear_next(test_game_table_ChainBuf *buf) {
+    return pp_buf_set_struct_field(&test_game_table_Chain_type, buf, 0, NULL);
+}
+
+static inline pp_error test_game_table_ChainBuf_set_trail(
+    test_game_table_ChainBuf *buf,
+    const test_core_shapes_Trail *value
+) {
+    return pp_buf_set_struct_field(&test_game_table_Chain_type, buf, 1, value);
+}
+
+static inline pp_error test_game_table_ChainBuf_clear_trail(test_game_table_ChainBuf *buf) {
+    return pp_buf_set_struct_field(&test_game_table_Chain_type, buf, 1, NULL);
+}
+
+static inline pp_error test_game_table_ChainMut_new(
+    uint8_t *bytes,
+    size_t len,
+    test_game_table_ChainMut *mut
+) {
+    return pp_mut_new(&test_game_table_Chain_type, bytes, len, mut);
+}
+
+static inline test_game_table_ChainRef test_game_table_ChainMut_ref(test_game_table_ChainMut mut) {
+    test_game_table_ChainRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error test_game_table_ChainMut_decode(
+    test_game_table_ChainMut mut,
+    pp_arena *arena,
+    test_game_table_Chain *value
+) {
+    return pp_decode(&test_game_table_Chain_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error test_game_table_ChainMut_encode(
+    test_game_table_ChainMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline test_game_table_ChainViewMut test_game_table_Chain_view_mut(
+    test_game_table_Chain *value
+) {
+    test_game_table_ChainViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_game_table_ChainViewMut test_game_table_ChainBuf_view_mut(
+    test_game_table_ChainBuf *buf
+) {
+    test_game_table_ChainViewMut view;
+    view.value = NULL;
+    view.mut = test_game_table_ChainBuf_mut(buf);
+    return view;
+}
+
+static inline test_game_table_ChainViewMut test_game_table_ChainMut_view_mut(
+    test_game_table_ChainMut mut
+) {
+    test_game_table_ChainViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
 }
 
 #define test_game_table_Round_kind PP_KIND_STRUCT

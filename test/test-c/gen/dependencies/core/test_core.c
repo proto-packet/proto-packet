@@ -55,6 +55,16 @@ static pp_error test_core_shapes_Tree_read(
     void *data
 );
 
+static pp_error test_core_shapes_Trail_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_core_shapes_Trail_write(const void *data, uint8_t *p);
+static pp_error test_core_shapes_Trail_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
 static pp_error test_core_shapes_Stride_measure(const void *data, int levels, size_t *len);
 static uint8_t *test_core_shapes_Stride_write(const void *data, uint8_t *p);
 static pp_error test_core_shapes_Stride_read(
@@ -584,6 +594,90 @@ const pp_type test_core_shapes_Tree_type = {
     &test_core_shapes_Tree_codec,
 };
 
+static pp_error test_core_shapes_Trail_measure(const void *data, int levels, size_t *len) {
+    const test_core_shapes_Trail *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 0;
+    PP_TRY(pp_measure_value(&test_core_List_shapes_Point_type, &value->points, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_core_shapes_Trail_write(const void *data, uint8_t *p) {
+    const test_core_shapes_Trail *value = data;
+    uint8_t *q = p;
+    q = pp_put_value(&test_core_List_shapes_Point_type, &value->points, q);
+    return q;
+}
+
+static pp_error test_core_shapes_Trail_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_core_shapes_Trail scratch;
+    test_core_shapes_Trail *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    const uint8_t *ends = p;
+    size_t ends_len = n - 0;
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    PP_TRY(pp_load_value(
+        &test_core_List_shapes_Point_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->points
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_core_shapes_Trail_codec = {
+    test_core_shapes_Trail_measure,
+    test_core_shapes_Trail_write,
+    test_core_shapes_Trail_read,
+};
+
+static const pp_struct_field test_core_shapes_Trail_fields[] = {
+    {
+        "points",
+        &test_core_List_shapes_Point_type,
+        offsetof(test_core_shapes_Trail, points),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+};
+
+static const pp_struct_info test_core_shapes_Trail_info = {
+    1,
+    test_core_shapes_Trail_fields,
+    0,
+    0,
+    1,
+    0,
+    0,
+};
+
+const pp_type test_core_shapes_Trail_type = {
+    PP_KIND_STRUCT,
+    sizeof(test_core_shapes_Trail),
+    _Alignof(test_core_shapes_Trail),
+    PP_VARIABLE_SIZE,
+    "shapes.Trail",
+    &test_core_shapes_Trail_info,
+    &test_core_shapes_Trail_codec,
+};
+
 static pp_error test_core_shapes_Stride_measure(const void *data, int levels, size_t *len) {
     (void)data;
     if (levels <= 0) {
@@ -660,6 +754,18 @@ const pp_type test_core_shapes_Stride_type = {
     &test_core_shapes_Stride_codec,
 };
 
+static const pp_list_info test_core_List_shapes_Point_info = {&test_core_shapes_Point_type};
+
+const pp_type test_core_List_shapes_Point_type = {
+    PP_KIND_LIST,
+    sizeof(test_core_List_shapes_Point),
+    _Alignof(test_core_List_shapes_Point),
+    PP_VARIABLE_SIZE,
+    "[]shapes.Point",
+    &test_core_List_shapes_Point_info,
+    NULL,
+};
+
 static const pp_list_info test_core_List_shapes_Tree_info = {&test_core_shapes_Tree_type};
 
 const pp_type test_core_List_shapes_Tree_type = {
@@ -711,7 +817,8 @@ const pp_type *const test_core_packet_types[] = {
     &test_core_money_Payment_type,
     &test_core_shapes_Point_type,
     &test_core_shapes_Tree_type,
+    &test_core_shapes_Trail_type,
     &test_core_shapes_Stride_type,
 };
 
-const size_t test_core_packet_type_count = 7;
+const size_t test_core_packet_type_count = 8;

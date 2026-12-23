@@ -1178,24 +1178,26 @@ class _NamedFields__Codec(pps.StructCodec[NamedFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> NamedFields:
+        pps.check_level(levels)
         pps.check_header(s, e, 1)
         (bits,) = _NamedFields__S0.unpack_from(b, s)
         if bits >> 1:
             pps.invalid_bits()
         if bits & 1:
-            one_ = _GeneralFields.decode(b, s + 1, e, levels)
+            one_ = _NamedFields__one.decode(b, s + 1, e, levels - 1)
         else:
             one_ = pps.empty(s + 1, e)
         return NamedFields(one_)
 
     def encode(self, v: NamedFields, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.one is not None:
             bits |= 1
         out += _NamedFields__S0.pack(bits)
         if v.one is not None:
-            _GeneralFields.encode(v.one, out, levels)
+            _NamedFields__one.encode(v.one, out, levels - 1)
         pps.check_len(out, start)
 
 
@@ -1210,7 +1212,14 @@ _IntegerFields = _IntegerFields__Codec(IntegerFields, IntegerFieldsRef, 64, leve
 _FloatFields = _FloatFields__Codec(FloatFields, FloatFieldsRef, 13, levels=1)
 _TimeFields = _TimeFields__Codec(TimeFields, TimeFieldsRef, 37, levels=1)
 _ListFields = _ListFields__Codec(ListFields, ListFieldsRef, None, 4, levels=1)
-_NamedFields = _NamedFields__Codec(NamedFields, NamedFieldsRef, None, 1, levels=2)
+_NamedFields = _NamedFields__Codec(
+    NamedFields,
+    NamedFieldsRef,
+    None,
+    1,
+    levels=2,
+    counted=True,
+)
 
 _GeneralFields__S0 = struct.Struct("<16sIB")
 _IntegerFields__S0 = struct.Struct("<BHIQ16sbhiq16sH")
@@ -1220,6 +1229,7 @@ _ListFields__one = pps.FixedBytesCodec(3)
 _ListFields__three = pps.MapCodec(pps.STRING, pps.U8)
 _ListFields__S0 = struct.Struct("<3sBI")
 _ListFields__E = struct.Struct("<1I")
+_NamedFields__one = pps.Uncounted(_GeneralFields, 1)
 _NamedFields__S0 = struct.Struct("<B")
 
 _GeneralFields.define(
@@ -1257,5 +1267,5 @@ _ListFields.define(
     pps.Field("three", "three", _ListFields__three, optional=True, entry=1, flag=26),
 )
 _NamedFields.define(
-    pps.Field("one", "one", _GeneralFields, optional=True, entry=0, flag=0),
+    pps.Field("one", "one", _NamedFields__one, optional=True, entry=0, flag=0),
 )

@@ -41,26 +41,7 @@ impl OrderBuilder<'_> {
     /// Returns an error if the builder can't be encoded.
     #[inline]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        let count: usize = usize::from(self.id.is_some())
-            + usize::from(self.customer.is_some())
-            + usize::from(self.items.is_some())
-            + usize::from(self.attributes.is_some())
-            + usize::from(self.status.is_some())
-            + usize::from(self.payment.is_some())
-            + usize::from(self.created.is_some())
-            + usize::from(self.notes.is_some());
-        let high: usize = 0;
-        let mut len: proto_packet::support::MessageLen =
-            proto_packet::support::MessageLen::with_counts(count, high);
-        len.add_value(self.id.as_ref())?;
-        len.add_value(self.customer.as_ref())?;
-        len.add_value(self.items.as_ref())?;
-        len.add_value(self.attributes.as_ref())?;
-        len.add_value(self.status.as_ref())?;
-        len.add_value(self.payment.as_ref())?;
-        len.add_value(self.created.as_ref())?;
-        len.add_value(self.notes.as_ref())?;
-        len.encoded_len()
+        proto_packet::io::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
     /// Encodes the builder to the `target` slice.
@@ -149,6 +130,31 @@ unsafe impl proto_packet::io::Source for OrderBuilder<'_> {
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
         Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        let count: usize = usize::from(self.id.is_some())
+            + usize::from(self.customer.is_some())
+            + usize::from(self.items.is_some())
+            + usize::from(self.attributes.is_some())
+            + usize::from(self.status.is_some())
+            + usize::from(self.payment.is_some())
+            + usize::from(self.created.is_some())
+            + usize::from(self.notes.is_some());
+        let high: usize = 0;
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::with_counts(count, high);
+        len.add_value(self.id.as_ref())?;
+        len.add_value_nested(self.customer.as_ref(), levels - 1)?;
+        len.add_value_nested(self.items.as_ref(), levels - 1)?;
+        len.add_value(self.attributes.as_ref())?;
+        len.add_value(self.status.as_ref())?;
+        len.add_value_nested(self.payment.as_ref(), levels - 1)?;
+        len.add_value(self.created.as_ref())?;
+        len.add_value(self.notes.as_ref())?;
+        len.encoded_len()
     }
 
     #[inline]

@@ -266,7 +266,7 @@ fn git_dependency() {
     assert!(published.diagnostics[0].message.contains("packet check"));
     assert_eq!(home.read_dir().expect("the home").count(), 0);
 
-    // the check fetches it, and the declaration is in the fetched file
+    // the check fetches it, and the server rechecks automatically without any client message
     let status = Command::new(LspClient::packet_binary())
         .arg("check")
         .arg(root.join("app"))
@@ -274,7 +274,56 @@ fn git_dependency() {
         .status()
         .expect("the check runs");
     assert!(status.success());
-    config_changed(&mut client);
+    let published = client.wait_published("app/packet.yml");
+    assert_eq!(published.diagnostics, Vec::default());
+    let params: GotoDefinitionParams = GotoDefinitionParams {
+        text_document_position_params: client.at("app/a.pps", "B;\n}", 0),
+        work_done_progress_params: Default::default(),
+        partial_result_params: Default::default(),
+    };
+    let Some(GotoDefinitionResponse::Scalar(location)) = client.request::<GotoDefinition>(params)
+    else {
+        panic!("expected one location");
+    };
+    assert!(location.uri.as_str().ends_with("/tag-v1/b.pps"));
+}
+
+#[test]
+fn git_dependency_checked_on_request() {
+    let home: PathBuf = new_folder(LspClient::packet_home());
+    let root: PathBuf = new_folder(PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("git_req"));
+    for folder in ["app", "core"] {
+        std::fs::create_dir(root.join(folder)).expect("a folder");
+    }
+    let mut client: LspClient = LspClient::start_with(root.clone(), ClientCapabilities::default());
+    client.write("core/b.pps", "struct B {}\n");
+    git(&root.join("core"), &["init", "--quiet"]);
+    git(&root.join("core"), &["add", "--all"]);
+    git(&root.join("core"), &["commit", "--quiet", "--message", "b"]);
+    git(&root.join("core"), &["tag", "v1"]);
+    let url: String = client.uri("core").to_string();
+    client.write(
+        "app/packet.yml",
+        format!("dependencies:\n  - mod: core\n    from:\n      git: {url}\n      tag: v1\n")
+            .as_str(),
+    );
+    client.write(
+        "app/a.pps",
+        "import core.b.B;\n\nstruct A {\n    b: B;\n}\n",
+    );
+
+    client.open("app/a.pps");
+    let published = client.published("app/packet.yml").expect("diagnostics");
+    assert_eq!(published.diagnostics.len(), 1, "{published:?}");
+
+    // sending a request right after `packet check` rechecks before answering
+    let status = Command::new(LspClient::packet_binary())
+        .arg("check")
+        .arg(root.join("app"))
+        .env("PACKET_HOME", home.as_path())
+        .status()
+        .expect("the check runs");
+    assert!(status.success());
     let params: GotoDefinitionParams = GotoDefinitionParams {
         text_document_position_params: client.at("app/a.pps", "B;\n}", 0),
         work_done_progress_params: Default::default(),

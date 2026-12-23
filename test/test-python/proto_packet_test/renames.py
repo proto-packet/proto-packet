@@ -639,6 +639,7 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Labeled:
+        pps.check_level(levels)
         name_ = None
         link_ = None
         unknown: list[pp.UnknownField] = []
@@ -647,7 +648,7 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
                 case 1:
                     name_ = pps.to_str(b, fs, fe)
                 case 2:
-                    link_ = _NodeLink.decode(b, fs, fe, levels)
+                    link_ = _Labeled__link.decode(b, fs, fe, levels - 1)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return Labeled(
@@ -667,7 +668,7 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
             out += pps.str_bytes(v.name)
             w.end()
         if v.link is not None:
-            _NodeLink.encode(v.link, out, levels)
+            _Labeled__link.encode(v.link, out, levels - 1)
             w.end()
         w.finish()
 
@@ -687,13 +688,14 @@ class _Camel__Codec(pps.StructCodec[Camel]):
 _Node = _Node__Codec(Node, NodeRef, 1, levels=1)
 _NodeLink = _NodeLink__Codec(NodeLink, NodeLinkRef, 1, levels=2)
 _Coords = _Coords__Codec(Coords, CoordsRef, 12, levels=1)
-_Labeled = _Labeled__Codec(Labeled, LabeledRef, levels=3)
+_Labeled = _Labeled__Codec(Labeled, LabeledRef, levels=3, counted=True)
 _Shade = pps.EnumCodec(Shade)
 _Value = pps.VariantCodec(Value, ValueUnrecognized, ValueRef, levels=1)
 _Camel = _Camel__Codec(Camel, CamelRef, 1, levels=1)
 
 _Node__S0 = struct.Struct("<B")
 _Coords__S0 = struct.Struct("<III")
+_Labeled__link = pps.Uncounted(_NodeLink, 2)
 _Camel__S0 = struct.Struct("<B")
 
 _Node.define(
@@ -709,7 +711,7 @@ _Coords.define(
 )
 _Labeled.define(
     pps.Field("name", "name", pps.STRING, tag=1),
-    pps.Field("link", "link", _NodeLink, tag=2),
+    pps.Field("link", "link", _Labeled__link, tag=2),
 )
 _Shade.define(
     (Shade.LIGHT, "Light"),

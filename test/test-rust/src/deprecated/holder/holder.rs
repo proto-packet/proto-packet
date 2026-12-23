@@ -163,6 +163,8 @@ unsafe impl proto_packet::io::Element for Holder {
 
     const LEVELS: Option<usize> = Some(2);
 
+    const IS_PLAIN: bool = true;
+
     fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::HolderRef::validate(bytes)
     }

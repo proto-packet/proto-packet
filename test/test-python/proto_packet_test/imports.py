@@ -138,6 +138,7 @@ class _Aliases__Codec(pps.MessageCodec[Aliases]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Aliases:
+        pps.check_level(levels)
         empty_struct_ = None
         empty_message_ = None
         point_ = None
@@ -146,13 +147,18 @@ class _Aliases__Codec(pps.MessageCodec[Aliases]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    empty_struct_ = _structs__empty__Empty.decode(b, fs, fe, levels)
+                    empty_struct_ = _Aliases__empty_struct.decode(b, fs, fe, levels - 1)
                 case 2:
-                    empty_message_ = _messages__empty__Empty.decode(b, fs, fe, levels)
+                    empty_message_ = _Aliases__empty_message.decode(
+                        b,
+                        fs,
+                        fe,
+                        levels - 1,
+                    )
                 case 3:
-                    point_ = _nested__Point.decode(b, fs, fe, levels)
+                    point_ = _Aliases__point.decode(b, fs, fe, levels - 1)
                 case 4:
-                    boxing_point_ = _boxing__Point.decode(b, fs, fe, levels)
+                    boxing_point_ = _Aliases__boxing_point.decode(b, fs, fe, levels - 1)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return Aliases(
@@ -175,30 +181,35 @@ class _Aliases__Codec(pps.MessageCodec[Aliases]):
             tags.append(4)
         w = pps.MessageWriter(out, tags)
         if v.empty_struct is not None:
-            _structs__empty__Empty.encode(v.empty_struct, out, levels)
+            _Aliases__empty_struct.encode(v.empty_struct, out, levels - 1)
             w.end()
         if v.empty_message is not None:
-            _messages__empty__Empty.encode(v.empty_message, out, levels)
+            _Aliases__empty_message.encode(v.empty_message, out, levels - 1)
             w.end()
         if v.point is not None:
-            _nested__Point.encode(v.point, out, levels)
+            _Aliases__point.encode(v.point, out, levels - 1)
             w.end()
         if v.boxing_point is not None:
-            _boxing__Point.encode(v.boxing_point, out, levels)
+            _Aliases__boxing_point.encode(v.boxing_point, out, levels - 1)
             w.end()
         w.finish()
 
 
-_Aliases = _Aliases__Codec(Aliases, AliasesRef, levels=2)
+_Aliases = _Aliases__Codec(Aliases, AliasesRef, levels=2, counted=True)
 
 _boxing__Point = pps.Lazy(lambda: _boxing.Point, 8)
 _messages__empty__Empty = pps.Lazy(lambda: _messages__empty.Empty, None)
 _structs__empty__Empty = pps.Lazy(lambda: _structs__empty.Empty, 0)
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
 
+_Aliases__empty_struct = pps.Uncounted(_structs__empty__Empty, 1)
+_Aliases__empty_message = pps.Uncounted(_messages__empty__Empty, 1)
+_Aliases__point = pps.Uncounted(_nested__Point, 1)
+_Aliases__boxing_point = pps.Uncounted(_boxing__Point, 1)
+
 _Aliases.define(
-    pps.Field("empty_struct", "empty_struct", _structs__empty__Empty, tag=1),
-    pps.Field("empty_message", "empty_message", _messages__empty__Empty, tag=2),
-    pps.Field("point", "point", _nested__Point, tag=3),
-    pps.Field("boxing_point", "boxing_point", _boxing__Point, tag=4),
+    pps.Field("empty_struct", "empty_struct", _Aliases__empty_struct, tag=1),
+    pps.Field("empty_message", "empty_message", _Aliases__empty_message, tag=2),
+    pps.Field("point", "point", _Aliases__point, tag=3),
+    pps.Field("boxing_point", "boxing_point", _Aliases__boxing_point, tag=4),
 )

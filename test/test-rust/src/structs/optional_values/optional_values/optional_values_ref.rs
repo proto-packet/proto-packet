@@ -15,8 +15,18 @@ impl OptionalValuesRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
+        Self::validate_nested(bytes, proto_packet::io::MAX_NESTED_LEVELS)
+    }
+
+    /// Validates the `bytes`, with the `levels` that are left for the struct.
+    ///
+    /// # Errors
+    /// Returns an error if the `bytes` are not a valid encoding.
+    /// Returns an error if the struct needs more than the `levels`.
+    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
         use proto_packet::support;
 
+        support::check_nested_levels(levels, 1)?;
         support::check_tail(bytes, 7, 5)?;
         support::check_unused_bits(bytes[6], 2)?;
         unsafe {
@@ -56,8 +66,9 @@ impl OptionalValuesRef<'_> {
             )?;
         }
         unsafe {
-            support::ListRef::<Option<crate::structs::optional_values::Shape>>::validate(
+            support::ListRef::<Option<crate::structs::optional_values::Shape>>::validate_nested(
                 support::read_tail_unchecked(bytes, 7, 5, 5),
+                levels - 1,
             )?;
         }
         support::ArrayRef::<Option<bool>, 2>::validate(&bytes[2..6])?;
@@ -260,6 +271,12 @@ unsafe impl proto_packet::io::Source for OptionalValuesRef<'_> {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::OptionalValuesRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

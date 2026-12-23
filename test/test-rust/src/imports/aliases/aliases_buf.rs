@@ -81,7 +81,7 @@ impl AliasesBuf {
     /// Sets the `empty_struct` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_empty_struct<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = crate::structs::empty::Empty> + ?Sized,
@@ -108,7 +108,7 @@ impl AliasesBuf {
     /// Sets the `empty_message` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_empty_message<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = crate::messages::empty::Empty> + ?Sized,
@@ -135,7 +135,7 @@ impl AliasesBuf {
     /// Sets the `point` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_point<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = crate::structs::nested::Point> + ?Sized,
@@ -162,7 +162,7 @@ impl AliasesBuf {
     /// Sets the `boxing_point` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_boxing_point<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = crate::boxing::Point> + ?Sized,
@@ -254,6 +254,12 @@ unsafe impl proto_packet::io::Source for AliasesBuf {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::AliasesRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

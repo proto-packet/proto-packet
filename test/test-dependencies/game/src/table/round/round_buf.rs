@@ -102,7 +102,7 @@ impl RoundBuf {
     /// Sets the `payment` field.
     ///
     /// # Errors
-    /// Returns an error if the struct would be too large.
+    /// Returns an error if the struct would be too large or have too many levels.
     pub fn set_payment<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = ::core::money::Payment> + ?Sized,
@@ -197,6 +197,12 @@ unsafe impl proto_packet::io::Source for RoundBuf {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::RoundRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

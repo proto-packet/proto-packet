@@ -142,6 +142,12 @@ unsafe impl proto_packet::io::Source for RoundMut<'_> {
     }
 
     #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::RoundRef::validate_nested(Self::as_bytes(self), levels)?;
+        Self::encoded_len(self)
+    }
+
+    #[inline]
     fn source_bytes(&self) -> Option<&[u8]> {
         Some(Self::as_bytes(self))
     }

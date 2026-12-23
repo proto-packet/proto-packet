@@ -281,21 +281,27 @@ class ShapeTwoBuf(pp.VariantBuf[ShapeTwo, ShapeTwoView], ShapeTwoRef):
 
 
 _Empty = pps.VariantCodec(Empty, EmptyUnrecognized, EmptyRef, levels=1)
-_Shape = pps.VariantCodec(Shape, ShapeUnrecognized, ShapeRef, levels=2)
-_ShapeTwo = pps.VariantCodec(ShapeTwo, ShapeTwoUnrecognized, ShapeTwoRef, levels=2)
+_Shape = pps.VariantCodec(Shape, ShapeUnrecognized, ShapeRef, levels=2, counted=True)
+_ShapeTwo = pps.VariantCodec(
+    ShapeTwo,
+    ShapeTwoUnrecognized,
+    ShapeTwoRef,
+    levels=2,
+    counted=True,
+)
 
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
 
 _Empty.define()
 _Shape.define(
     pps.Case("Circle", 1, ShapeCircle, pps.U32),
-    pps.Case("Square", 2, ShapeSquare, _nested__Point),
+    pps.Case("Square", 2, ShapeSquare, pps.Uncounted(_nested__Point, 1)),
     pps.Case("Text", 3, ShapeText, pps.STRING),
     pps.Case("Flag", 4, ShapeFlag, pps.BOOL),
 )
 _ShapeTwo.define(
     pps.Case("Circle", 1, ShapeTwoCircle, pps.U32),
-    pps.Case("Square", 2, ShapeTwoSquare, _nested__Point),
+    pps.Case("Square", 2, ShapeTwoSquare, pps.Uncounted(_nested__Point, 1)),
     pps.Case("Text", 3, ShapeTwoText, pps.STRING),
     pps.Case("Flag", 4, ShapeTwoFlag, pps.BOOL),
     pps.Case("Polygon", 5, ShapeTwoPolygon, pps.ListCodec(pps.U32)),

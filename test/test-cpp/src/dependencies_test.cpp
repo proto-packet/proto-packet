@@ -13,7 +13,9 @@
 #include <test/core/money/payment.hpp>
 #include <test/core/shapes/point.hpp>
 #include <test/core/shapes/stride.hpp>
+#include <test/core/shapes/trail.hpp>
 #include <test/core/shapes/tree.hpp>
+#include <test/game/table/chain.hpp>
 #include <test/game/table/dealer.hpp>
 #include <test/game/table/move.hpp>
 #include <test/game/table/round.hpp>
@@ -34,7 +36,10 @@ using test::core::money::Currency;
 using test::core::money::Payment;
 using test::core::shapes::Point;
 using test::core::shapes::Stride;
+using test::core::shapes::Trail;
 using test::core::shapes::Tree;
+using test::game::table::Chain;
+using test::game::table::ChainRef;
 using test::game::table::Dealer;
 using test::game::table::DealerClient;
 using test::game::table::DealerService;
@@ -97,6 +102,14 @@ Table make_table() {
     };
     table.boxed = proto_packet::Box<Card>(Card{.rank = 5, .price = dollars(6)});
     return table;
+}
+
+Chain make_chain(int count, Chain last) {
+    Chain value = std::move(last);
+    for (int index = 1; index < count; ++index) {
+        value = Chain{.next = proto_packet::Box<Chain>(std::move(value)), .trail = std::nullopt};
+    }
+    return value;
 }
 
 class TestDealer final : public Dealer<> {
@@ -263,6 +276,22 @@ TEST(dependencies_builders_and_edits) {
     hand[hand.size() - 2] = 0;
     CHECK(!proto_packet::decode<Seat>(hand).has_value());
     CHECK(!SeatRef::from_bytes(hand).has_value());
+}
+
+TEST(dependencies_empty_list_at_last_level) {
+    const Chain ok_chain = make_chain(63, Chain{.next = std::nullopt, .trail = Trail{.points = {}}});
+    const proto_packet::Result<std::vector<std::uint8_t>> encoded = proto_packet::encode(ok_chain);
+    CHECK_OK(encoded);
+    CHECK(*proto_packet::decode<Chain>(*encoded) == ok_chain);
+    CHECK(ChainRef::from_bytes(*encoded)->decode() == ok_chain);
+
+    const Chain too_deep_element =
+        make_chain(63, Chain{.next = std::nullopt, .trail = Trail{.points = {Point{.x = 1, .y = 2}}}});
+    CHECK_ERROR(proto_packet::encode(too_deep_element), proto_packet::Error::NestedTooDeep);
+
+    const Chain too_deep_trail =
+        make_chain(64, Chain{.next = std::nullopt, .trail = Trail{.points = {}}});
+    CHECK_ERROR(proto_packet::encode(too_deep_trail), proto_packet::Error::NestedTooDeep);
 }
 
 TEST(dependencies_services) {

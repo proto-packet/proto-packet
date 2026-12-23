@@ -21,6 +21,9 @@ import type {
   Stride,
   StrideRef,
   StrideView,
+  Trail,
+  TrailRef,
+  TrailView,
   Tree,
   TreeRef,
   TreeView,
@@ -206,6 +209,138 @@ export declare class StakeMut extends StakeRef {
 export declare class StakeBuf extends StakeMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
+}
+
+/**
+ * A plain struct of the project that holds a plain struct of a dependency.
+ *
+ * ```pps
+ * struct Segment {
+ *     // The start.
+ *     start: core.shapes.Point;
+ *
+ *     // The end.
+ *     end: core.shapes.Point;
+ * }
+ * ```
+ */
+export interface Segment {
+  /** The start. */
+  start: Point;
+
+  /** The end. */
+  end: Point;
+}
+
+/** The codec of {@link Segment}, with its binary & JSON functions. */
+export declare const Segment: pp.Struct<Segment, SegmentRef>;
+
+/** The read-only fields of {@link Segment}, which its native value & its forms have. */
+export interface SegmentView {
+  /** The start. */
+  readonly start: PointView;
+
+  /** The end. */
+  readonly end: PointView;
+}
+
+/** The fields of {@link Segment}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface SegmentViewMut extends SegmentView {
+  /** The start. */
+  get start(): PointView;
+  set start(value: Point);
+
+  /** The end. */
+  get end(): PointView;
+  set end(value: Point);
+}
+
+/** A ref of an encoded {@link Segment}, which reads each field when it is got. */
+export declare class SegmentRef extends pp.PacketRef<Segment> implements SegmentView {
+  protected get $type(): pp.Struct<Segment, SegmentRef>;
+
+  /** The start. */
+  get start(): PointRef;
+
+  /** The end. */
+  get end(): PointRef;
+}
+
+/** A ref of an encoded {@link Segment} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class SegmentMut extends SegmentRef {
+  get start(): PointRef;
+  set start(value: pp.Build<Point>);
+
+  get end(): PointRef;
+  set end(value: pp.Build<Point>);
+}
+
+/** A buf of an encoded {@link Segment}, which owns its bytes & sets each field. */
+export declare class SegmentBuf extends SegmentMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
+
+/**
+ * A recursive struct that holds a non-exact struct of a dependency.
+ *
+ * ```pps
+ * struct Chain {
+ *     // The next link.
+ *     next: box option<table.Chain>;
+ *
+ *     // A trail of the dependency.
+ *     trail: option<core.shapes.Trail>;
+ * }
+ * ```
+ */
+export interface Chain {
+  /** The next link. */
+  next?: Chain | undefined;
+
+  /** A trail of the dependency. */
+  trail?: Trail | undefined;
+}
+
+/** The codec of {@link Chain}, with its binary & JSON functions. */
+export declare const Chain: pp.Struct<Chain, ChainRef>;
+
+/** The read-only fields of {@link Chain}, which its native value & its forms have. */
+export interface ChainView {
+  /** The next link. */
+  readonly next?: ChainView | undefined;
+
+  /** A trail of the dependency. */
+  readonly trail?: TrailView | undefined;
+}
+
+/** The fields of {@link Chain}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface ChainViewMut extends ChainView {}
+
+/** A ref of an encoded {@link Chain}, which reads each field when it is got. */
+export declare class ChainRef extends pp.PacketRef<Chain> implements ChainView {
+  protected get $type(): pp.Struct<Chain, ChainRef>;
+
+  /** The next link. */
+  get next(): ChainRef | undefined;
+
+  /** A trail of the dependency. */
+  get trail(): TrailRef | undefined;
+}
+
+/** A ref of an encoded {@link Chain} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class ChainMut extends ChainRef {}
+
+/** A buf of an encoded {@link Chain}, which owns its bytes & sets each field. */
+export declare class ChainBuf extends ChainMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get next(): ChainRef | undefined;
+  set next(value: pp.Build<Chain> | undefined);
+
+  get trail(): TrailRef | undefined;
+  set trail(value: pp.Build<Trail> | undefined);
 }
 
 /**

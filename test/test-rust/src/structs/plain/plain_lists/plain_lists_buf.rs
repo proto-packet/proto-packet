@@ -87,7 +87,7 @@ impl PlainListsBuf {
     /// Sets the `one` field.
     ///
     /// # Errors
-    /// Returns an error if the struct would be too large.
+    /// Returns an error if the struct would be too large or have too many levels.
     pub fn set_one<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::structs::nested::Point>> + ?Sized,
@@ -100,7 +100,7 @@ impl PlainListsBuf {
     /// Sets the `two` field.
     ///
     /// # Errors
-    /// Returns an error if the struct would be too large.
+    /// Returns an error if the struct would be too large or have too many levels.
     pub fn set_two<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::structs::plain::Vector>> + ?Sized,
@@ -113,7 +113,7 @@ impl PlainListsBuf {
     /// Sets the `three` field.
     ///
     /// # Errors
-    /// Returns an error if the struct would be too large.
+    /// Returns an error if the struct would be too large or have too many levels.
     pub fn set_three<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::structs::plain::Triangle>> + ?Sized,
@@ -126,7 +126,7 @@ impl PlainListsBuf {
     /// Sets the `four` field.
     ///
     /// # Errors
-    /// Returns an error if the struct would be too large.
+    /// Returns an error if the struct would be too large or have too many levels.
     pub fn set_four<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::structs::plain::Weighted>> + ?Sized,
@@ -139,7 +139,7 @@ impl PlainListsBuf {
     /// Sets the `five` field.
     ///
     /// # Errors
-    /// Returns an error if the struct would be too large.
+    /// Returns an error if the struct would be too large or have too many levels.
     pub fn set_five<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::structs::plain::Glyph>> + ?Sized,
@@ -152,7 +152,7 @@ impl PlainListsBuf {
     /// Sets the `six` field.
     ///
     /// # Errors
-    /// Returns an error if the struct would be too large.
+    /// Returns an error if the struct would be too large or have too many levels.
     pub fn set_six<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::structs::plain::Padded>> + ?Sized,
@@ -407,6 +407,12 @@ unsafe impl proto_packet::io::Source for PlainListsBuf {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::PlainListsRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

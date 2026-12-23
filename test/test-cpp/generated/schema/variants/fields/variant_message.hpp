@@ -141,11 +141,14 @@ inline proto_packet::UnknownFieldsView VariantMessageView::unknown_fields() cons
 
 namespace proto_packet::codec {
 
-inline Error Type<::variants::fields::VariantMessage>::measure(const Value& value, std::size_t& len) {
+inline Error Type<::variants::fields::VariantMessage>::measure(const Value& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     MessageSize size;
     if (value.one) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<Type<::variants::shapes::Shape>>(*value.one, field_len); error != Error::None) {
+        if (const Error error = measure_value<Type<::variants::shapes::Shape>>(*value.one, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(1, field_len); error != Error::None) {
@@ -154,7 +157,7 @@ inline Error Type<::variants::fields::VariantMessage>::measure(const Value& valu
     }
     if (value.two) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<List<Type<::variants::shapes::Shape>>>(*value.two, field_len); error != Error::None) {
+        if (const Error error = measure_value<List<Type<::variants::shapes::Shape>>>(*value.two, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(2, field_len); error != Error::None) {
@@ -163,7 +166,7 @@ inline Error Type<::variants::fields::VariantMessage>::measure(const Value& valu
     }
     if (value.three) {
         std::size_t field_len = 0;
-        if (const Error error = measure_value<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(*value.three, field_len); error != Error::None) {
+        if (const Error error = measure_value<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(*value.three, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(3, field_len); error != Error::None) {
@@ -194,7 +197,10 @@ inline std::uint8_t* Type<::variants::fields::VariantMessage>::write(const Value
     return writer.finish();
 }
 
-inline Error Type<::variants::fields::VariantMessage>::read(Bytes bytes, Value& value) {
+inline Error Type<::variants::fields::VariantMessage>::read(Bytes bytes, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -202,13 +208,13 @@ inline Error Type<::variants::fields::VariantMessage>::read(Bytes bytes, Value& 
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return read_value<Type<::variants::shapes::Shape>>(field, value.one.emplace());
+                return read_value<Type<::variants::shapes::Shape>>(field, value.one.emplace(), levels);
             }
             case 2: {
-                return read_value<List<Type<::variants::shapes::Shape>>>(field, value.two.emplace());
+                return read_value<List<Type<::variants::shapes::Shape>>>(field, value.two.emplace(), levels);
             }
             case 3: {
-                return read_value<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(field, value.three.emplace());
+                return read_value<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(field, value.three.emplace(), levels);
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -246,7 +252,10 @@ inline Error Type<::variants::fields::VariantMessage>::write_json(JsonWriter& ou
     return Error::None;
 }
 
-inline Error Type<::variants::fields::VariantMessage>::read_json(JsonReader& in, Value& value) {
+inline Error Type<::variants::fields::VariantMessage>::read_json(JsonReader& in, Value& value, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -255,22 +264,22 @@ inline Error Type<::variants::fields::VariantMessage>::read_json(JsonReader& in,
     std::vector<UnknownField> unknown;
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Type<::variants::shapes::Shape>>(in, value.one, seen[0]);
+            return read_json_slot<Type<::variants::shapes::Shape>>(in, value.one, seen[0], levels);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Type<::variants::shapes::Shape>>(in, value.one, seen[0]);
+            return read_json_encoded_slot<Type<::variants::shapes::Shape>>(in, value.one, seen[0], levels);
         }
         if (key == "two") {
-            return read_json_slot<List<Type<::variants::shapes::Shape>>>(in, value.two, seen[1]);
+            return read_json_slot<List<Type<::variants::shapes::Shape>>>(in, value.two, seen[1], levels);
         }
         if (key == "2") {
-            return read_json_encoded_slot<List<Type<::variants::shapes::Shape>>>(in, value.two, seen[1]);
+            return read_json_encoded_slot<List<Type<::variants::shapes::Shape>>>(in, value.two, seen[1], levels);
         }
         if (key == "three") {
-            return read_json_slot<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(in, value.three, seen[2]);
+            return read_json_slot<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(in, value.three, seen[2], levels);
         }
         if (key == "3") {
-            return read_json_encoded_slot<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(in, value.three, seen[2]);
+            return read_json_encoded_slot<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(in, value.three, seen[2], levels);
         }
         return read_json_unknown_field(in, key, unknown);
     });
@@ -283,17 +292,20 @@ inline Error Type<::variants::fields::VariantMessage>::read_json(JsonReader& in,
     return Error::None;
 }
 
-inline Error Type<::variants::fields::VariantMessage>::validate(Bytes bytes) {
+inline Error Type<::variants::fields::VariantMessage>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Type<::variants::shapes::Shape>>(field);
+                return check_value<Type<::variants::shapes::Shape>>(field, levels);
             }
             case 2: {
-                return check_value<List<Type<::variants::shapes::Shape>>>(field);
+                return check_value<List<Type<::variants::shapes::Shape>>>(field, levels);
             }
             case 3: {
-                return check_value<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(field);
+                return check_value<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(field, levels);
             }
             default: {
                 return Error::None;
@@ -330,11 +342,14 @@ inline std::strong_ordering Type<::variants::fields::VariantMessage>::compare(co
     return compare_each(std::tie(a.one, a.two, a.three, a.unknown_fields), std::tie(b.one, b.two, b.three, b.unknown_fields));
 }
 
-inline Error Type<::variants::fields::VariantMessage>::measure(const Builder& value, std::size_t& len) {
+inline Error Type<::variants::fields::VariantMessage>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
     MessageSize size;
     if (value.one) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<Type<::variants::shapes::Shape>>(*value.one, field_len); error != Error::None) {
+        if (const Error error = measure_source<Type<::variants::shapes::Shape>>(*value.one, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(1, field_len); error != Error::None) {
@@ -343,7 +358,7 @@ inline Error Type<::variants::fields::VariantMessage>::measure(const Builder& va
     }
     if (value.two) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<List<Type<::variants::shapes::Shape>>>(*value.two, field_len); error != Error::None) {
+        if (const Error error = measure_source<List<Type<::variants::shapes::Shape>>>(*value.two, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(2, field_len); error != Error::None) {
@@ -352,7 +367,7 @@ inline Error Type<::variants::fields::VariantMessage>::measure(const Builder& va
     }
     if (value.three) {
         std::size_t field_len = 0;
-        if (const Error error = measure_source<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(*value.three, field_len); error != Error::None) {
+        if (const Error error = measure_source<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(*value.three, field_len, levels); error != Error::None) {
             return error;
         }
         if (const Error error = size.add(3, field_len); error != Error::None) {

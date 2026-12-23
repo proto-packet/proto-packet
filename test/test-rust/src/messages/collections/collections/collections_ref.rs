@@ -15,19 +15,29 @@ impl CollectionsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
+        Self::validate_nested(bytes, proto_packet::io::MAX_NESTED_LEVELS)
+    }
+
+    /// Validates the `bytes`, with the `levels` that are left for the message.
+    ///
+    /// # Errors
+    /// Returns an error if the `bytes` are not a valid encoding.
+    /// Returns an error if the message needs more than the `levels`.
+    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
+        proto_packet::support::check_nested_levels(levels, 1)?;
         let mut fields: proto_packet::support::MessageValidator<'_> =
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() { 1 => field.validate_value::<Vec<u32>>()?,
 2 => field.validate_value::<Vec<String>>()?,
-3 => field.validate_value::<Vec<crate::messages::collections::Entry>>()?,
+3 => field.validate_value_nested::<Vec<crate::messages::collections::Entry>>(levels - 1)?,
 4 => field.validate_value::<[u16; 3]>()?,
 5 => field.validate_value::<[bool; 10]>()?,
 6 => field.validate_value::<[String; 2]>()?,
 7 => field.validate_value::<std::collections::BTreeMap<String, u32>>()?,
-8 => field.validate_value::<std::collections::BTreeMap<crate::messages::collections::Entry, crate::messages::collections::Entry>>()?,
-9 => field.validate_value::<[crate::messages::collections::Entry; 2]>()?,
-10 => field.validate_value::<std::collections::BTreeSet<crate::messages::collections::Entry>>()?,
+8 => field.validate_value_nested::<std::collections::BTreeMap<crate::messages::collections::Entry, crate::messages::collections::Entry>>(levels - 1)?,
+9 => field.validate_value_nested::<[crate::messages::collections::Entry; 2]>(levels - 1)?,
+10 => field.validate_value_nested::<std::collections::BTreeSet<crate::messages::collections::Entry>>(levels - 1)?,
 _ => {} }
         }
         Ok(())
@@ -245,6 +255,12 @@ unsafe impl proto_packet::io::Source for CollectionsRef<'_> {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::CollectionsRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

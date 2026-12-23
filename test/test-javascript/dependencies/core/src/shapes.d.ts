@@ -144,6 +144,60 @@ export declare class TreeBuf extends TreeMut {
 }
 
 /**
+ * A trail of points.
+ *
+ * ```pps
+ * struct Trail {
+ *     // The points.
+ *     points: []shapes.Point;
+ * }
+ * ```
+ */
+export interface Trail {
+  /** The points. */
+  points: Point[];
+}
+
+/** The codec of {@link Trail}, with its binary & JSON functions. */
+export declare const Trail: pp.Struct<Trail, TrailRef>;
+
+/** The read-only fields of {@link Trail}, which its native value & its forms have. */
+export interface TrailView {
+  /** The points. */
+  readonly points: pp.ListView<PointView>;
+}
+
+/** The fields of {@link Trail}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface TrailViewMut extends TrailView {}
+
+/** A ref of an encoded {@link Trail}, which reads each field when it is got. */
+export declare class TrailRef extends pp.PacketRef<Trail> implements TrailView {
+  protected get $type(): pp.Struct<Trail, TrailRef>;
+
+  /** The points. */
+  get points(): pp.ListView<PointRef>;
+}
+
+/** A ref of an encoded {@link Trail} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class TrailMut extends TrailRef {}
+
+/** A buf of an encoded {@link Trail}, which owns its bytes & sets each field. */
+export declare class TrailBuf extends TrailMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get points(): pp.ListView<PointRef>;
+  set points(value: pp.Build<Point[]>);
+
+  /**
+   * Sets the element at the `index` of the `points` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setPointsAt(index: number, value: pp.Build<Point>): void;
+}
+
+/**
  * A step, which has another name in the generated code.
  *
  * ```pps

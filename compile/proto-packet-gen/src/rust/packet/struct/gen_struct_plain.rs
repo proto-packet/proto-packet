@@ -18,8 +18,8 @@ impl RustGenerator {
     /// - Each struct is checked once, after the structs it holds.
     /// - A struct in a loop holds a struct that isn't checked yet, so it isn't plain.
     /// - A loop has a boxed field, & a boxed field isn't plain.
-    /// - A struct of the `dependency_types` isn't plain, since its crate can be of another version.
-    /// - The bytes of a struct that holds it are then never copied without its own checks.
+    /// - A struct of the `dependency_types` gets `PlainCheck::Mixed`, so a struct that holds it
+    ///   still validates its fields through the dependency's own checks while copying its bytes.
     pub(crate) fn plain_structs(
         &self,
         order: &StructOrder<'_>,
@@ -28,9 +28,12 @@ impl RustGenerator {
     ) -> BTreeMap<QualifiedName, PlainStruct> {
         let mut plain_structs: BTreeMap<QualifiedName, PlainStruct> = BTreeMap::default();
         for (name, structure) in order.structs() {
-            if !dependency_types.contains(name)
-                && let Some(plain) = self.plain_struct(layout, &plain_structs, structure)
-            {
+            if let Some(plain) = self.plain_struct(layout, &plain_structs, structure) {
+                let plain: PlainStruct = if dependency_types.contains(name) {
+                    PlainStruct::new(plain.align(), PlainCheck::Mixed)
+                } else {
+                    plain
+                };
                 plain_structs.insert(name.clone(), plain);
             }
         }

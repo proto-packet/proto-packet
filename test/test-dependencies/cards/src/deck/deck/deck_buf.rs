@@ -81,7 +81,7 @@ impl DeckBuf {
     /// Sets the `cards` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_cards<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<Native = Vec<crate::deck::Card>> + ?Sized,
@@ -108,7 +108,7 @@ impl DeckBuf {
     /// Sets the `prices` field.
     ///
     /// # Errors
-    /// Returns an error if the message would be too large.
+    /// Returns an error if the message would be too large or have too many levels.
     pub fn set_prices<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
     where
         S: proto_packet::io::Source<
@@ -298,6 +298,12 @@ unsafe impl proto_packet::io::Source for DeckBuf {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::DeckRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

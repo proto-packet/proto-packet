@@ -1411,12 +1411,14 @@ class _BoxedPoints__Codec(pps.StructCodec[BoxedPoints]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> BoxedPoints:
+        pps.check_level(levels)
         pps.check_header(s, e, 0)
-        return BoxedPoints(_BoxedPoints__points.decode(b, s, e, levels))
+        return BoxedPoints(_BoxedPoints__points.decode(b, s, e, levels - 1))
 
     def encode(self, v: BoxedPoints, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
         start = len(out)
-        _BoxedPoints__points.encode(v.points, out, levels)
+        _BoxedPoints__points.encode(v.points, out, levels - 1)
         pps.check_len(out, start)
 
 
@@ -1478,6 +1480,7 @@ class _BoxedMessage__Codec(pps.MessageCodec[BoxedMessage]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> BoxedMessage:
+        pps.check_level(levels)
         one_ = None
         two_ = None
         three_ = None
@@ -1485,11 +1488,11 @@ class _BoxedMessage__Codec(pps.MessageCodec[BoxedMessage]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    one_ = _Point.decode(b, fs, fe, levels)
+                    one_ = _BoxedMessage__one.decode(b, fs, fe, levels - 1)
                 case 2:
                     two_ = _BoxedMessage__two.decode(b, fs, fe, levels)
                 case 3:
-                    three_ = pp.Some(_BoxedMessage__three.decode(b, fs, fe, levels))
+                    three_ = pp.Some(_BoxedMessage__three.decode(b, fs, fe, levels - 1))
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return BoxedMessage(
@@ -1509,13 +1512,13 @@ class _BoxedMessage__Codec(pps.MessageCodec[BoxedMessage]):
             tags.append(3)
         w = pps.MessageWriter(out, tags)
         if v.one is not None:
-            _Point.encode(v.one, out, levels)
+            _BoxedMessage__one.encode(v.one, out, levels - 1)
             w.end()
         if v.two is not None:
             _BoxedMessage__two.encode(v.two, out, levels)
             w.end()
         if v.three is not None:
-            _BoxedMessage__three.encode(v.three.value, out, levels)
+            _BoxedMessage__three.encode(v.three.value, out, levels - 1)
             w.end()
         w.finish()
 
@@ -1628,16 +1631,29 @@ _Color = pps.EnumCodec(Color)
 _Point = _Point__Codec(Point, PointRef, 8, levels=1)
 _BoxedFields = _BoxedFields__Codec(BoxedFields, BoxedFieldsRef, None, 25, levels=2)
 _BoxedPoint = _BoxedPoint__Codec(BoxedPoint, BoxedPointRef, 8, levels=2)
-_BoxedPoints = _BoxedPoints__Codec(BoxedPoints, BoxedPointsRef, None, 0, levels=3)
+_BoxedPoints = _BoxedPoints__Codec(
+    BoxedPoints,
+    BoxedPointsRef,
+    None,
+    0,
+    levels=3,
+    counted=True,
+)
 _Node = _Node__Codec(Node, NodeRef, None, 5, counted=True)
 _Fork = _Fork__Codec(Fork, ForkRef, None, 5, counted=True)
-_BoxedMessage = _BoxedMessage__Codec(BoxedMessage, BoxedMessageRef, levels=2)
+_BoxedMessage = _BoxedMessage__Codec(
+    BoxedMessage,
+    BoxedMessageRef,
+    levels=2,
+    counted=True,
+)
 _Tree = _Tree__Codec(Tree, TreeRef, counted=True)
 _BoxedVariant = pps.VariantCodec(
     BoxedVariant,
     BoxedVariantUnrecognized,
     BoxedVariantRef,
     levels=2,
+    counted=True,
 )
 _Expression = pps.VariantCodec(
     Expression,
@@ -1660,12 +1676,13 @@ _Point__S0 = struct.Struct("<ii")
 _BoxedFields__three = pps.ArrayCodec(pps.U16, 3)
 _BoxedFields__four = pps.ArrayCodec(pps.STRING, 2)
 _BoxedFields__S0 = struct.Struct("<HB")
-_BoxedPoints__points = pps.ListCodec(_BoxedPoint)
+_BoxedPoints__points = pps.ListCodec(pps.Uncounted(_BoxedPoint, 2))
 _Node__S0 = struct.Struct("<IB")
 _Fork__branches = pps.ArrayCodec(_Fork, 2)
 _Fork__S0 = struct.Struct("<IB")
+_BoxedMessage__one = pps.Uncounted(_Point, 1)
 _BoxedMessage__two = pps.FixedBytesCodec(2)
-_BoxedMessage__three = pps.OptionCodec(_Point)
+_BoxedMessage__three = pps.OptionCodec(pps.Uncounted(_Point, 1))
 _LargeStruct__large = pps.FixedBytesCodec(4194304)
 _LargeStruct__S0 = struct.Struct("<4194304s")
 _LargeMessage__large = pps.FixedBytesCodec(4194304)
@@ -1700,7 +1717,7 @@ _Fork.define(
     pps.Field("branches", "branches", _Fork__branches, optional=True, entry=0, flag=32),
 )
 _BoxedMessage.define(
-    pps.Field("one", "one", _Point, tag=1),
+    pps.Field("one", "one", _BoxedMessage__one, tag=1),
     pps.Field("two", "two", _BoxedMessage__two, tag=2),
     pps.Field("three", "three", _BoxedMessage__three, tag=3, some=True),
 )
@@ -1710,9 +1727,9 @@ _Tree.define(
     pps.Field("right", "right", _Tree, tag=3),
 )
 _BoxedVariant.define(
-    pps.Case("One", 1, BoxedVariantOne, _Point),
+    pps.Case("One", 1, BoxedVariantOne, pps.Uncounted(_Point, 1)),
     pps.Case("Two", 2, BoxedVariantTwo, pps.FixedBytesCodec(2)),
-    pps.Case("Three", 3, BoxedVariantThree, pps.OptionCodec(_Point)),
+    pps.Case("Three", 3, BoxedVariantThree, pps.OptionCodec(pps.Uncounted(_Point, 1))),
 )
 _Expression.define(
     pps.Case("Number", 1, ExpressionNumber, pps.I64),

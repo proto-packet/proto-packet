@@ -274,6 +274,7 @@ class _MapFields__Codec(pps.StructCodec[MapFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> MapFields:
+        pps.check_level(levels)
         pps.check_header(s, e, 25)
         bits, e0, e1, e2, e3, e4, e5 = _MapFields__S0.unpack_from(b, s)
         if bits >> 1:
@@ -286,14 +287,15 @@ class _MapFields__Codec(pps.StructCodec[MapFields]):
         return MapFields(
             _MapFields__one.decode(b, p[0], p[1], levels),
             _MapFields__two.decode(b, p[1], p[2], levels),
-            _MapFields__three.decode(b, p[2], p[3], levels),
+            _MapFields__three.decode(b, p[2], p[3], levels - 1),
             _MapFields__four.decode(b, p[3], p[4], levels),
             _MapFields__five.decode(b, p[4], p[5], levels),
             six_,
-            _MapFields__seven.decode(b, p[6], p[7], levels),
+            _MapFields__seven.decode(b, p[6], p[7], levels - 1),
         )
 
     def encode(self, v: MapFields, out: bytearray, levels: int) -> None:
+        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.six is not None:
@@ -304,7 +306,7 @@ class _MapFields__Codec(pps.StructCodec[MapFields]):
         e0 = len(out) - t
         _MapFields__two.encode(v.two, out, levels)
         e1 = len(out) - t
-        _MapFields__three.encode(v.three, out, levels)
+        _MapFields__three.encode(v.three, out, levels - 1)
         e2 = len(out) - t
         _MapFields__four.encode(v.four, out, levels)
         e3 = len(out) - t
@@ -313,12 +315,12 @@ class _MapFields__Codec(pps.StructCodec[MapFields]):
         if v.six is not None:
             _MapFields__six.encode(v.six, out, levels)
         e5 = len(out) - t
-        _MapFields__seven.encode(v.seven, out, levels)
+        _MapFields__seven.encode(v.seven, out, levels - 1)
         _MapFields__E.pack_into(out, t, e0, e1, e2, e3, e4, e5)
         pps.check_len(out, start)
 
 
-_MapFields = _MapFields__Codec(MapFields, MapFieldsRef, None, 1, levels=2)
+_MapFields = _MapFields__Codec(MapFields, MapFieldsRef, None, 1, levels=2, counted=True)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
@@ -326,11 +328,14 @@ _types__SpecialTypes = pps.Lazy(lambda: _types.SpecialTypes, None)
 
 _MapFields__one = pps.MapCodec(pps.U32, pps.U64)
 _MapFields__two = pps.MapCodec(pps.STRING, pps.STRING)
-_MapFields__three = pps.MapCodec(_nested__Point, _types__SpecialTypes)
+_MapFields__three = pps.MapCodec(
+    pps.Uncounted(_nested__Point, 1),
+    pps.Uncounted(_types__SpecialTypes, 1),
+)
 _MapFields__four = pps.MapCodec(pps.BYTES, pps.ListCodec(pps.STRING))
 _MapFields__five = pps.MapCodec(pps.U8, pps.MapCodec(pps.U8, pps.BOOL))
 _MapFields__six = pps.MapCodec(pps.UUID, pps.ArrayCodec(pps.F32, 2))
-_MapFields__seven = pps.MapCodec(pps.U32, _empty__Empty)
+_MapFields__seven = pps.MapCodec(pps.U32, pps.Uncounted(_empty__Empty, 1))
 _MapFields__S0 = struct.Struct("<BIIIIII")
 _MapFields__E = struct.Struct("<6I")
 

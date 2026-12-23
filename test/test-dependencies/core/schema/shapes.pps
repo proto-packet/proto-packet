@@ -18,6 +18,13 @@ struct Tree {
     branches: []Tree;
 }
 
+// A trail of points.
+struct Trail {
+
+    // The points.
+    points: []Point;
+}
+
 // A step, which has another name in the generated code.
 struct Step {
     config c.name = "Stride";

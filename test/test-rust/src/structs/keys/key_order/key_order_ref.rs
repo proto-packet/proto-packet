@@ -15,8 +15,18 @@ impl KeyOrderRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
+        Self::validate_nested(bytes, proto_packet::io::MAX_NESTED_LEVELS)
+    }
+
+    /// Validates the `bytes`, with the `levels` that are left for the struct.
+    ///
+    /// # Errors
+    /// Returns an error if the `bytes` are not a valid encoding.
+    /// Returns an error if the struct needs more than the `levels`.
+    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
         use proto_packet::support;
 
+        support::check_nested_levels(levels, 1)?;
         support::check_tail(bytes, 0, 9)?;
         unsafe {
             support::MapRef::<i32, u8>::validate(support::read_tail_unchecked(bytes, 0, 9, 0))?;
@@ -53,13 +63,15 @@ impl KeyOrderRef<'_> {
             )?;
         }
         unsafe {
-            support::MapRef::<crate::structs::keys::Pair, u8>::validate(
+            support::MapRef::<crate::structs::keys::Pair, u8>::validate_nested(
                 support::read_tail_unchecked(bytes, 0, 9, 8),
+                levels - 1,
             )?;
         }
         unsafe {
-            support::MapRef::<crate::structs::keys::Labeled, u8>::validate(
+            support::MapRef::<crate::structs::keys::Labeled, u8>::validate_nested(
                 support::read_tail_unchecked(bytes, 0, 9, 9),
+                levels - 1,
             )?;
         }
         Ok(())
@@ -269,6 +281,12 @@ unsafe impl proto_packet::io::Source for KeyOrderRef<'_> {
 
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::KeyOrderRef::validate_nested(Self::as_bytes(self), levels)?;
         Self::encoded_len(self)
     }
 

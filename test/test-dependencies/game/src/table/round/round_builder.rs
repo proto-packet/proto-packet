@@ -26,10 +26,7 @@ impl RoundBuilder<'_> {
     /// Returns an error if the builder can't be encoded.
     #[inline]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::support::check_struct_lens([
-            11,
-            proto_packet::support::optional_value_len(self.payment.as_ref())?,
-        ])
+        proto_packet::io::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
     /// Encodes the builder to the `target` slice.
@@ -81,6 +78,17 @@ unsafe impl proto_packet::io::Source for RoundBuilder<'_> {
     #[inline]
     fn source_len(&self) -> Result<usize, proto_packet::Error> {
         Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        proto_packet::support::optional_value_len_nested(self.stake.as_ref(), levels - 1)?;
+        proto_packet::support::Source::source_len_nested(self.steps, levels - 1)?;
+        proto_packet::support::check_struct_lens([
+            11,
+            proto_packet::support::optional_value_len_nested(self.payment.as_ref(), levels - 1)?,
+        ])
     }
 
     #[inline]
