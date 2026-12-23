@@ -22,6 +22,6 @@ export interface VariantMessage {
   /** A list of variants. */
   two?: Shape[];
 
-  /** A map of variant keys & values. */
+  /** A map of variant keys and values. */
   three?: [Shape, Shape][];
 }

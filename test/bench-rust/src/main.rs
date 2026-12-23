@@ -1,6 +1,6 @@
-//! Compares the speed & the size of ProtoPacket with other binary formats.
+//! Compares the speed and the size of ProtoPacket with other binary formats.
 //!
-//! See the `README.md` for how to run it & what each number means.
+//! See the `README.md` for how to run it and what each number means.
 
 // the code `flatc` generates names the `alloc` crate from inside its module
 extern crate alloc;
@@ -123,7 +123,7 @@ fn print_experiments(harness: &Harness) {
     }
 }
 
-/// Runs the whole suite as many times as the `args` say, & prints its report.
+/// Runs the whole suite as many times as the `args` say, and prints its report.
 fn print_suite(harness: &Harness, args: &Args) {
     let mut suites: Vec<Vec<Record>> = Vec::with_capacity(args.runs);
     for run in 0..args.runs {

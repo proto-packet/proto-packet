@@ -35,7 +35,7 @@ impl CppGenerator {
     /// # Note
     /// - Each type is in the folder of the module of its schema file.
     /// - An enum or a service is one header.
-    /// - Any other type is a declaration header & a public header.
+    /// - Any other type is a declaration header and a public header.
     pub(crate) fn gen_type_files(
         &self,
         project: &LinkedProject,
@@ -176,7 +176,7 @@ impl CppGenerator {
     /// - For a dependency type held by value, it includes the dependency's public header so all
     ///   nested transitive dependency types are complete.
     /// - It declares the other types it holds, as a collection or a box can hold a declared type.
-    /// - It declares the ref & the builder of each declared type, which its forms can hold.
+    /// - It declares the ref and the builder of each declared type, which its forms can hold.
     /// - It declares the buf of its type, which its ref makes.
     fn gen_decl_file(
         &self,
@@ -388,7 +388,7 @@ impl CppGenerator {
             .unwrap_or_default()
     }
 
-    /// Gets the path of the header of the type with the linked `name` & the `extension`.
+    /// Gets the path of the header of the type with the linked `name` and the `extension`.
     ///
     /// # Note
     /// - The header is named by the snake case of the type. (ex: `http_server` for `HTTPServer`)

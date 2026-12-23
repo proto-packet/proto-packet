@@ -9,7 +9,8 @@ use proto_packet_tree::{
 /// - A change is breaking when the data one version writes isn't read the same way by the other.
 /// - A type, a message field, a case or a call that is added isn't breaking.
 /// - A renamed field or case is breaking unless renames are ignored.
-/// - A name isn't in the binary data, but it is in the JSON & YAML data & in the generated code.
+/// - A name isn't in the binary data, but it is in the JSON and YAML data and in the generated
+///   code.
 #[must_use]
 #[derive(Copy, Clone, Debug)]
 pub struct BreakingChecker {
@@ -52,7 +53,7 @@ impl BreakingChecker {
     ///
     /// # Note
     /// - The changes are in the order of the types of the `old` project.
-    /// - A type is the same type when it has the same mod path & the same name.
+    /// - A type is the same type when it has the same mod path and the same name.
     /// - The types of members are compared by their linked names, so a moved type changes them.
     pub fn check(&self, old: &LinkedProject, new: &LinkedProject) -> Vec<BreakingChange> {
         let mut changes: Vec<BreakingChange> = Vec::default();

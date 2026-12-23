@@ -66,7 +66,7 @@ impl RustGenerator {
             .with_function(try_from)
     }
 
-    /// Generates the equality of the buf & the native type.
+    /// Generates the equality of the buf and the native type.
     pub(crate) fn gen_buf_eq_native<C>(&self, context: &C) -> ImplBlock
     where
         C: TypeDecContext,
@@ -76,7 +76,7 @@ impl RustGenerator {
         self.gen_partial_eq(buf, native.as_str(), "other", "other == self")
     }
 
-    /// Generates the equality of the buf & the ref.
+    /// Generates the equality of the buf and the ref.
     pub(crate) fn gen_buf_eq_ref<C>(&self, context: &C) -> ImplBlock
     where
         C: TypeDecContext,
@@ -229,7 +229,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The `statements` fn makes the statements with the `support` path it is given.
-    /// - A cleared field is absent, & the bytes after it move in place, so it can't fail.
+    /// - A cleared field is absent, and the bytes after it move in place, so it can't fail.
     pub(crate) fn gen_clear_function<F, S>(&self, field: &F, statements: S) -> Function
     where
         F: TypedField,

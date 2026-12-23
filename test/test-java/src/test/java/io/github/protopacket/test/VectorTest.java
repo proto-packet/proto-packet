@@ -60,8 +60,8 @@ class VectorTest {
     }
 
     /**
-     * Decodes each vector to the value, which writes the JSON & encodes to the bytes, & reads the
-     * JSON to the value.
+     * Decodes each vector to the value, which writes the JSON and encodes to the bytes, and reads
+     * the JSON to the value.
      */
     @TestFactory
     Stream<DynamicTest> vectors() throws Exception {
@@ -89,7 +89,7 @@ class VectorTest {
 
     /**
      * Checks that each vector is the only encoding of its value: every flipped bit, every shorter
-     * prefix & one appended {@code 0} byte fails to decode, or decodes to a value that encodes to
+     * prefix and one appended {@code 0} byte fails to decode, or decodes to a value that encodes to
      * exactly the changed bytes.
      */
     @TestFactory
@@ -116,7 +116,9 @@ class VectorTest {
                                         }));
     }
 
-    /** Checks that the type & its ref reject each invalid vector, with the reason of the vector. */
+    /**
+     * Checks that the type and its ref reject each invalid vector, with the reason of the vector.
+     */
     @TestFactory
     Stream<DynamicTest> invalidVectors() throws Exception {
         assertFalse(Vectors.invalid().isEmpty());
@@ -148,8 +150,8 @@ class VectorTest {
     }
 
     /**
-     * Checks that each message & variant is ordered by its bytes, without being written: against
-     * the decoded changes of its vector & every vector of its type.
+     * Checks that each message and variant is ordered by its bytes, without being written: against
+     * the decoded changes of its vector and every vector of its type.
      */
     @TestFactory
     Stream<DynamicTest> byteOrder() throws Exception {
@@ -199,8 +201,8 @@ class VectorTest {
     }
 
     /**
-     * Gets the changes of the {@code bytes}: every flipped bit, every shorter prefix & one appended
-     * {@code 0} byte.
+     * Gets the changes of the {@code bytes}: every flipped bit, every shorter prefix and one
+     * appended {@code 0} byte.
      *
      * @param bytes the bytes
      * @return the changed bytes

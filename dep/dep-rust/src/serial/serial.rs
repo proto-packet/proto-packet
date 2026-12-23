@@ -8,14 +8,14 @@ use serde::{Deserializer, Serializer};
 /// - A text format is human-readable. (ex: JSON or YAML)
 /// - A binary format isn't. (ex: postcard)
 /// - In a text format, a number that a parser could read as a float is text. (ex: a `u64`)
-/// - So no reader loses its precision, & a reader takes it as text or as a number.
-/// - A list or an array of bytes is base-64 text in a text format, & bytes in a binary one.
+/// - So no reader loses its precision, and a reader takes it as text or as a number.
+/// - A list or an array of bytes is base-64 text in a text format, and bytes in a binary one.
 /// - A message is its encoded bytes in a binary format, which can't skip a field it doesn't know.
 /// - So a reader of a newer message keeps the fields it doesn't know there too.
 /// - An optional value is none or its value.
 /// - An optional value of an optional type is a list of zero or one values.
 /// - None can't tell the two absences of an optional type apart.
-/// - The generated code implements this & serde's own traits for each generated type.
+/// - The generated code implements this and serde's own traits for each generated type.
 pub trait Serial: Sized {
     /// If a value can be the key of a map in a text format, as text or as an integer.
     const IS_TEXT_KEY: bool = false;
@@ -56,7 +56,7 @@ pub trait Serial: Sized {
     /// Serializes the `values` of a list, or of an array when `is_array`, with the `serializer`.
     ///
     /// # Note
-    /// - A list is a sequence of its values, & an array is a tuple of them.
+    /// - A list is a sequence of its values, and an array is a tuple of them.
     /// - A type overrides this when its values are written another way. (ex: bytes for `u8`)
     ///
     /// # Errors

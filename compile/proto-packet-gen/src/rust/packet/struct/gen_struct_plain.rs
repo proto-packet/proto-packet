@@ -17,7 +17,7 @@ impl RustGenerator {
     /// # Note
     /// - Each struct is checked once, after the structs it holds.
     /// - A struct in a loop holds a struct that isn't checked yet, so it isn't plain.
-    /// - A loop has a boxed field, & a boxed field isn't plain.
+    /// - A loop has a boxed field, and a boxed field isn't plain.
     /// - A struct of the `dependency_types` gets `PlainCheck::Mixed`, so a struct that holds it
     ///   still validates its fields through the dependency's own checks while copying its bytes.
     pub(crate) fn plain_structs(
@@ -44,7 +44,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The `plain_structs` are the plain structs the `structure` can hold.
-    /// - A struct with a tail or with bits isn't plain, & neither is a struct of no size.
+    /// - A struct with a tail or with bits isn't plain, and neither is a struct of no size.
     /// - A `repr(C)` struct has its fields in the declared order, like the header.
     /// - The encoding of a struct has no padding.
     /// - A struct must end at a multiple of its alignment, or the native struct has padding.
@@ -71,7 +71,7 @@ impl RustGenerator {
             .then(|| PlainStruct::new(align, check.unwrap_or(PlainCheck::None)))
     }
 
-    /// Gets the alignment & the check of the `field` with the `field_layout`, if it is plain.
+    /// Gets the alignment and the check of the `field` with the `field_layout`, if it is plain.
     ///
     /// # Note
     /// - A boxed field isn't plain.
@@ -94,13 +94,13 @@ impl RustGenerator {
         offset.is_multiple_of(align).then_some((align, check))
     }
 
-    /// Gets the alignment & the check of the `type_tag` if it is plain.
+    /// Gets the alignment and the check of the `type_tag` if it is plain.
     ///
     /// # Note
     /// - The alignment of a number is its size, the largest any target gives it.
     /// - A struct with no padding at the largest alignment has none at a smaller one.
     /// - A `uuid` is an array of bytes.
-    /// - A `bool` isn't plain, since it is a bit in a struct & in an array.
+    /// - A `bool` isn't plain, since it is a bit in a struct and in an array.
     fn plain_type(
         &self,
         layout: &ProjectLayout,
@@ -161,12 +161,12 @@ impl RustGenerator {
         })
     }
 
-    /// Gets the functions of the `Element` impl that check & decode many plain structs at once.
+    /// Gets the functions of the `Element` impl that check and decode many plain structs at once.
     ///
     /// # Note
     /// - Each function comes with its name.
     /// - A struct that isn't plain has none of these functions.
-    /// - The structs of a list are decoded by a copy of its bytes, & encoded by a copy of theirs.
+    /// - The structs of a list are decoded by a copy of its bytes, and encoded by a copy of theirs.
     pub(crate) fn plain_element_functions(
         &self,
         context: &StructContext,

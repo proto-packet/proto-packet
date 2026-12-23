@@ -18,7 +18,7 @@ export interface Quads {
   b: string;
 }
 
-/** A struct with `f16` & `f128` fields of each kind. */
+/** A struct with `f16` and `f128` fields of each kind. */
 export interface FloatFields {
   /** An `f16` field. */
   one: number | 'NaN' | 'Infinity' | '-Infinity';
@@ -41,7 +41,7 @@ export interface FloatFields {
   /** A set of `f16` values. */
   seven: (number | 'NaN' | 'Infinity' | '-Infinity')[];
 
-  /** A map of `f128` keys & `f16` values. */
+  /** A map of `f128` keys and `f16` values. */
   eight: [string, number | 'NaN' | 'Infinity' | '-Infinity'][];
 
   /** A list of plain structs of `f16` values. */
@@ -51,7 +51,7 @@ export interface FloatFields {
   ten: Quads[];
 }
 
-/** A message with `f16` & `f128` fields. */
+/** A message with `f16` and `f128` fields. */
 export interface FloatMessage {
   /** An `f16` field. */
   one?: number | 'NaN' | 'Infinity' | '-Infinity';
@@ -63,7 +63,7 @@ export interface FloatMessage {
   three?: string[];
 }
 
-/** A variant with `f16` & `f128` cases. */
+/** A variant with `f16` and `f128` cases. */
 export type FloatCase =
   | {
       /** An `f16` case. */

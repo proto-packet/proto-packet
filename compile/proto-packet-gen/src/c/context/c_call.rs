@@ -2,7 +2,7 @@ use crate::Docs;
 use crate::c::CType;
 use proto_packet_tree::CallNameRef;
 
-/// A call of a service, with its names & its C types.
+/// A call of a service, with its names and its C types.
 #[must_use]
 #[derive(Clone, Debug)]
 pub(crate) struct CCall<'a> {

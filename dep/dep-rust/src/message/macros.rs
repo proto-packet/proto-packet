@@ -1,4 +1,4 @@
-/// Creates the builder of a message with the fields that are given, & every other field absent.
+/// Creates the builder of a message with the fields that are given, and every other field absent.
 ///
 /// # Note
 /// - A field is given as `name: value`.

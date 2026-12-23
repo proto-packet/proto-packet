@@ -105,8 +105,9 @@ impl RustGenerator {
     /// - The messages aren't written to compare them.
     /// - Readers with different versions of a message can't agree on an order of its fields.
     /// - So the order of a message is the order of its bytes.
-    /// - The bytes are compared from the lengths & the values of the fields.
-    /// - A message with a field that can't be encoded can't be written, & comes after one that can.
+    /// - The bytes are compared from the lengths and the values of the fields.
+    /// - A message with a field that can't be encoded can't be written, and comes after one that
+    ///   can.
     /// - Two messages that can't be written are compared by their fields.
     /// - A field is compared through `Ord`, since a getter of the message can be named `cmp`.
     fn gen_message_ord(&self, context: &MessageContext) -> ImplBlock {
@@ -184,7 +185,7 @@ impl RustGenerator {
         )
     }
 
-    /// Gets the expression that compares two messages by their fields & their unknown fields.
+    /// Gets the expression that compares two messages by their fields and their unknown fields.
     fn message_cmp_by_fields(&self, context: &MessageContext) -> String {
         let mut idents: Vec<&str> = context
             .fields()
@@ -209,7 +210,7 @@ impl RustGenerator {
         format!("{message}.{}.{borrow}()", field.ident())
     }
 
-    /// Generates the equality of the native message & the ref, field by field.
+    /// Generates the equality of the native message and the ref, field by field.
     ///
     /// # Note
     /// - The unknown fields are compared to the fields of the ref that the type doesn't have.
@@ -281,11 +282,11 @@ impl RustGenerator {
     /// Adds the statements that add up the fields that are present to the `len` function.
     ///
     /// # Note
-    /// - Each field is tested & added on its own.
+    /// - Each field is tested and added on its own.
     /// - The length of a builder counts the fields first instead.
     /// - Counting the fields first is only faster where the length is inlined with the writes.
     /// - The length of a native message isn't inlined with the writes.
-    /// - A field that is read & written with its levels has the levels left for it.
+    /// - A field that is read and written with its levels has the levels left for it.
     /// - The levels left for a field are one less than the message has.
     fn add_message_len(&self, context: &MessageContext, len: &mut Function) {
         len.add_semi(format!(
@@ -578,7 +579,7 @@ impl RustGenerator {
                 "mut walk",
                 format!("{}::MessageWalk<'_>", Self::SUPPORT),
             )));
-            " The `fields` must be a valid encoding, & the `walk` must be a new walk of them."
+            " The `fields` must be a valid encoding, and the `walk` must be a new walk of them."
         } else {
             " The `fields` must be a valid encoding."
         };
@@ -601,7 +602,7 @@ impl RustGenerator {
     /// Gets the struct literal that decodes each field of the `fields` by its tag number.
     ///
     /// # Note
-    /// - The decodes are unsafe calls, & the literal goes in one unsafe block.
+    /// - The decodes are unsafe calls, and the literal goes in one unsafe block.
     /// - Each field is on its own line, which rustfmt keeps if a type is too long to format.
     /// - The unknown fields start empty.
     fn decode_by_tag_literal(&self, context: &MessageContext) -> String {
@@ -640,8 +641,8 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A number or a `bool` is read whether the message has the field, since any bytes are one.
-    /// - An enum is read the same way, & its tag number is replaced when the field isn't there.
-    /// - A float isn't read that way, since `-0.0` & most NaNs aren't values.
+    /// - An enum is read the same way, and its tag number is replaced when the field isn't there.
+    /// - A float isn't read that way, since `-0.0` and most NaNs aren't values.
     fn walk_decode_function(&self, field: &MessageFieldContext) -> &'static str {
         if field.is_boxed() {
             return "decode_boxed_unchecked";

@@ -157,7 +157,7 @@ func (v *GreetRequest) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type GreetRequestRef []byte
 
-// NewGreetRequestRef checks the bytes of a message like its decoding, & views them.
+// NewGreetRequestRef checks the bytes of a message like its decoding, and views them.
 func NewGreetRequestRef(b []byte) (GreetRequestRef, error) {
 	if err := GreetRequestRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -220,7 +220,7 @@ type GreetRequestBuf struct {
 	b []byte
 }
 
-// NewGreetRequestBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewGreetRequestBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewGreetRequestBuf(b []byte) (GreetRequestBuf, error) {
 	r, err := NewGreetRequestRef(b)
 	if err != nil {
@@ -476,7 +476,7 @@ func (v *GreetResponse) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type GreetResponseRef []byte
 
-// NewGreetResponseRef checks the bytes of a message like its decoding, & views them.
+// NewGreetResponseRef checks the bytes of a message like its decoding, and views them.
 func NewGreetResponseRef(b []byte) (GreetResponseRef, error) {
 	if err := GreetResponseRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -539,7 +539,7 @@ type GreetResponseBuf struct {
 	b []byte
 }
 
-// NewGreetResponseBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewGreetResponseBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewGreetResponseBuf(b []byte) (GreetResponseBuf, error) {
 	r, err := NewGreetResponseRef(b)
 	if err != nil {
@@ -652,13 +652,13 @@ func ProtoPacketLayoutGreetResponse() protopacket.Layout {
 //	service Greeter {
 //	    reserved farewell;
 //
-//	    // Greets the name. (a message request & response)
+//	    // Greets the name. (a message request and response)
 //	    greet: services.GreetRequest returns services.GreetResponse;
 //
-//	    // Moves the point by one in both coordinates. (a struct request & response)
+//	    // Moves the point by one in both coordinates. (a struct request and response)
 //	    step: structs.nested.Point returns structs.nested.Point;
 //
-//	    // Gets the color with the tag number. (a number request & an optional enum response)
+//	    // Gets the color with the tag number. (a number request and an optional enum response)
 //	    color: u16 returns option<enums.colors.Color>;
 //
 //	    // Adds the numbers. (a list request)
@@ -667,17 +667,17 @@ func ProtoPacketLayoutGreetResponse() protopacket.Layout {
 type Greeter interface {
 	// Greet handles the call `greet`.
 	//
-	// Greets the name. (a message request & response)
+	// Greets the name. (a message request and response)
 	Greet(ctx context.Context, request GreetRequest) (GreetResponse, error)
 
 	// Step handles the call `step`.
 	//
-	// Moves the point by one in both coordinates. (a struct request & response)
+	// Moves the point by one in both coordinates. (a struct request and response)
 	Step(ctx context.Context, request nested.Point) (nested.Point, error)
 
 	// Color handles the call `color`.
 	//
-	// Gets the color with the tag number. (a number request & an optional enum response)
+	// Gets the color with the tag number. (a number request and an optional enum response)
 	Color(ctx context.Context, request uint16) (protopacket.Option[colors.Color], error)
 
 	// Sum handles the call `sum`.
@@ -951,7 +951,7 @@ func (c *GreeterClient) Sum(ctx context.Context, request []uint32) (uint64, erro
 	)
 }
 
-// A service with calls named like keywords & like the functions of its wrapper.
+// A service with calls named like keywords and like the functions of its wrapper.
 //
 //	service Names {
 //	    // A call named like a keyword.

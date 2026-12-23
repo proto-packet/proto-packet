@@ -8,9 +8,9 @@ impl PythonGenerator {
     /// Adds the code of the `variant` to the `sections`.
     ///
     /// # Note
-    /// - A variant is a class, & each of its cases is a frozen dataclass that extends it.
+    /// - A variant is a class, and each of its cases is a frozen dataclass that extends it.
     /// - A case has its value as `value`, or no fields when it has none.
-    /// - A case the variant doesn't know is its unrecognized case, with its tag & encoded value.
+    /// - A case the variant doesn't know is its unrecognized case, with its tag and encoded value.
     pub(crate) fn gen_variant(
         &self,
         context: &ModuleContext<'_>,
@@ -42,7 +42,7 @@ impl PythonGenerator {
         self.gen_variant_codec(context, sections, variant, &class, &unrecognized);
     }
 
-    /// Adds the codec of the `variant` with the `class` to the `sections`, & defines its cases.
+    /// Adds the codec of the `variant` with the `class` to the `sections`, and defines its cases.
     ///
     /// # Note
     /// - The `unrecognized` class is the class of the unrecognized case.

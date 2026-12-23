@@ -27,7 +27,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The forms of a generated type, which the tests find by their names: its view, ref, buf, mut &
+ * The forms of a generated type, which the tests find by their names: its view, ref, buf, mut and
  * builder.
  */
 final class Forms {
@@ -480,7 +480,7 @@ final class Forms {
     }
 
     /**
-     * Gets the {@code bytes} with other bytes before & after them.
+     * Gets the {@code bytes} with other bytes before and after them.
      *
      * @param bytes the bytes
      * @return the bytes, from the offset 3
@@ -497,7 +497,7 @@ final class Forms {
     //
 
     /**
-     * Calls the public function of the {@code target} with the {@code name} & the number of the
+     * Calls the public function of the {@code target} with the {@code name} and the number of the
      * {@code args}.
      *
      * @param target the object
@@ -510,7 +510,7 @@ final class Forms {
     }
 
     /**
-     * Calls the static function of the {@code type} with the {@code name} & the number of the
+     * Calls the static function of the {@code type} with the {@code name} and the number of the
      * {@code args}.
      *
      * @param type the type
@@ -529,7 +529,7 @@ final class Forms {
     }
 
     /**
-     * Finds the public function of the {@code type} with the {@code name} & the {@code count} of
+     * Finds the public function of the {@code type} with the {@code name} and the {@code count} of
      * parameters.
      *
      * @param type the type

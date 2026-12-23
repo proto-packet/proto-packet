@@ -121,7 +121,7 @@ impl Sizes {
 
     /// Sets the element at the `index` of the `old_names` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     #[deprecated]
     pub fn set_old_names_at(&mut self, index: usize, value: String) -> Option<String> {
         let element: &mut String = self.old_names.get_mut(index)?;

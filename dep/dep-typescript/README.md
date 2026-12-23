@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-This library provides the dependencies for generated ProtoPacket code, in TypeScript & JavaScript.
+This library provides the dependencies for generated ProtoPacket code, in TypeScript and JavaScript.
 
 It isn't on npm yet. Build it in a checkout of the [repository](https://github.com/proto-packet/proto-packet) and
 install its folder.
@@ -32,48 +32,48 @@ The code of a project imports the generated packages of the projects it depends 
 
 ## Values
 
-| Schema                                           | Value                                      |
-| ------------------------------------------------ | ------------------------------------------ |
-| `bool`                                           | `boolean`                                  |
-| `u8`–`u32`, `i8`–`i32`, `f32`, `f64`             | `number`                                   |
-| `f16`                                            | `number`, rounded to an `f16`              |
-| `f128`                                           | `pp.Float128`, its bits                    |
-| `p8`, `p16`, `p32`                               | `number` from 0 to 1, rounded to `n / MAX` |
-| `u64`, `u128`, `i64`, `i128`, `bigint`           | `bigint`                                   |
-| `fixed<P, S>`                                    | `bigint`, the decimal times `10^S`         |
-| `char`, `string`                                 | `string`                                   |
-| `uuid`                                           | `string`, in lowercase with hyphens        |
-| `date`                                           | `number`, the days since 1970-01-01        |
-| `timeofday`                                      | `number`, the nanoseconds since midnight   |
-| `nanotime`, `microtime`, `millitime`, `duration` | `bigint`, of their units                   |
-| `bitset`, `[N]bool`                              | `boolean[]`                                |
-| `[]u8`, `[N]u8`                                  | `Uint8Array`                               |
-| `[]T`, `[N]T`                                    | `T[]`                                      |
-| `set<T>`, `map<K, V>`                            | `Set<T>`, `Map<K, V>`, of any key          |
-| `option<T>`                                      | `T \| null`, & `[T] \| null` in an option  |
+| Schema                                           | Value                                       |
+| ------------------------------------------------ | ------------------------------------------- |
+| `bool`                                           | `boolean`                                   |
+| `u8`–`u32`, `i8`–`i32`, `f32`, `f64`             | `number`                                    |
+| `f16`                                            | `number`, rounded to an `f16`               |
+| `f128`                                           | `pp.Float128`, its bits                     |
+| `p8`, `p16`, `p32`                               | `number` from 0 to 1, rounded to `n / MAX`  |
+| `u64`, `u128`, `i64`, `i128`, `bigint`           | `bigint`                                    |
+| `fixed<P, S>`                                    | `bigint`, the decimal times `10^S`          |
+| `char`, `string`                                 | `string`                                    |
+| `uuid`                                           | `string`, in lowercase with hyphens         |
+| `date`                                           | `number`, the days since 1970-01-01         |
+| `timeofday`                                      | `number`, the nanoseconds since midnight    |
+| `nanotime`, `microtime`, `millitime`, `duration` | `bigint`, of their units                    |
+| `bitset`, `[N]bool`                              | `boolean[]`                                 |
+| `[]u8`, `[N]u8`                                  | `Uint8Array`                                |
+| `[]T`, `[N]T`                                    | `T[]`                                       |
+| `set<T>`, `map<K, V>`                            | `Set<T>`, `Map<K, V>`, of any key           |
+| `option<T>`                                      | `T \| null`, and `[T] \| null` in an option |
 
-A struct & a message are plain objects, a variant is `{ case, value }` & an enum is the name of its case.
-An unknown enum tag is its number, & an unknown variant case is `{ case: null, tag, bytes }`.
+A struct and a message are plain objects, a variant is `{ case, value }` and an enum is the name of its case.
+An unknown enum tag is its number, and an unknown variant case is `{ case: null, tag, bytes }`.
 
-An `f16` is rounded when it is written, like an `f32`, & `pp.f16Round(x)` is the number it is read back as.
-A probability is written as its nearest value, which `pp.p8.nearest(x)` gets, & a number that isn't from 0 to 1 is an error.
-A `pp.Float128` is converted by `Float128.fromNumber`, `toNumber`, `Float128.parse` & `toString`, its shortest decimal.
-A `fixed<10, 2>` of `12.50` is `1250n`, & `pp.fixed(10, 2)` has its `text`, `parse` & `toNumber`.
+An `f16` is rounded when it is written, like an `f32`, and `pp.f16Round(x)` is the number it is read back as.
+A probability is written as its nearest value, which `pp.p8.nearest(x)` gets, and a number that isn't from 0 to 1 is an error.
+A `pp.Float128` is converted by `Float128.fromNumber`, `toNumber`, `Float128.parse` and `toString`, its shortest
+decimal. A `fixed<10, 2>` of `12.50` is `1250n`, and `pp.fixed(10, 2)` has its `text`, `parse` and `toNumber`.
 
-An absent field is `undefined`, & a field of an `option<T>` is `null` when it is present & empty.
+An absent field is `undefined`, and a field of an `option<T>` is `null` when it is present and empty.
 The unknown fields of a message are in its `$unknown` property, in the order of their tags.
 
 ## Forms
 
-A struct, a message & a variant have forms of their encoded bytes, besides the native value:
+A struct, a message and a variant have forms of their encoded bytes, besides the native value:
 
-- A `PointRef` reads each field from the bytes when it is got, & is made only of bytes that decode.
+- A `PointRef` reads each field from the bytes when it is got, and is made only of bytes that decode.
 - A `PointMut` is a ref of a struct whose fixed-size fields are set in place, in the program's bytes.
-- A `PointBuf` owns a copy of its bytes, & sets each field, in place when its size is fixed.
-- A `PointView` is the read-only interface that the native value & each of its forms have.
+- A `PointBuf` owns a copy of its bytes, and sets each field, in place when its size is fixed.
+- A `PointView` is the read-only interface that the native value and each of its forms have.
 
-A ref reads a nested value as a ref, a list as a `pp.ListView`, & a set or a map as a `pp.SetView` or a `pp.MapView`.
-A ref or a buf of a variant narrows by its `case` like a native value, & its `value` is typed as the ref of the case's value.
+A ref reads a nested value as a ref, a list as a `pp.ListView`, and a set or a map as a `pp.SetView` or a `pp.MapView`.
+A ref or a buf of a variant narrows by its `case` like a native value, and its `value` is typed as the ref of the case's value.
 A set or a map of a ref finds a key by its value, where a native `Set` or `Map` finds the same object.
 A ref of the program's bytes reads them as they are, so they must not change while it is used.
 
@@ -83,8 +83,8 @@ const buf: GreetRequestBuf = GreetRequestBuf.from(ref);
 buf.name = 'Ada';
 ```
 
-A `PointViewMut` is the interface of a struct whose fixed-size fields the native value, its mut & its buf set alike.
-Each field is set to its native value & read as its view, so one function changes any of them.
+A `PointViewMut` is the interface of a struct whose fixed-size fields the native value, its mut and its buf set alike.
+Each field is set to its native value and read as its view, so one function changes any of them.
 
 ```ts
 function move(point: PointViewMut): void {
@@ -92,20 +92,20 @@ function move(point: PointViewMut): void {
 }
 ```
 
-A buf sets one element of a list or an array, & adds or removes one element of a set or one entry of a map.
+A buf sets one element of a list or an array, and adds or removes one element of a set or one entry of a map.
 A mut does the same for the arrays among its fixed-size fields, in place.
-Elements of `[]u8`, `[N]u8` & `bitset` aren't set alone, since the value of such a field is one native value.
+Elements of `[]u8`, `[N]u8` and `bitset` aren't set alone, since the value of such a field is one native value.
 
-- `setItemsAt(index, value)` sets an element, & an index past the last one throws an `IndexOutOfRange` error.
-- `setLabelsEntry(key, value)` sets the value of a key, & `removeLabelsEntry(key)` gets if the key was there.
-- `addTagsElement(value)` gets if the value wasn't in the set, & `removeTagsElement(value)` gets if it was.
+- `setItemsAt(index, value)` sets an element, and an index past the last one throws an `IndexOutOfRange` error.
+- `setLabelsEntry(key, value)` sets the value of a key, and `removeLabelsEntry(key)` gets if the key was there.
+- `addTagsElement(value)` gets if the value wasn't in the set, and `removeTagsElement(value)` gets if it was.
 - An absent list or array has no elements, so any index of it throws the error.
-- An absent set or map gets its first element, & the elements of a set & the keys of a map stay in order.
+- An absent set or map gets its first element, and the elements of a set and the keys of a map stay in order.
 
-There is no builder type: a native value is a builder, since it holds its strings, bytes & nested values as they are.
+There is no builder type: a native value is a builder, since it holds its strings, bytes and nested values as they are.
 Where it holds a list, a set or a map, it can hold `pp.mapList`, `pp.mapSet` or `pp.mapMap` of the program's elements.
-The elements of a mapped set & the keys of a mapped map must be in order, since they aren't sorted.
-`pp.Build<T>` is the type of such a value, which `encode`, `from` & the setters of a buf take.
+The elements of a mapped set and the keys of a mapped map must be in order, since they aren't sorted.
+`pp.Build<T>` is the type of such a value, which `encode`, `from` and the setters of a buf take.
 
 ```ts
 const bytes: Uint8Array = Order.encode({ items: pp.mapList(rows, (row: Row): Item => ({ id: row.id })) });
@@ -113,9 +113,10 @@ const bytes: Uint8Array = Order.encode({ items: pp.mapList(rows, (row: Row): Ite
 
 ## Services
 
-A service is an interface with an async method for each call, & a class that dispatches the calls to an implementation.
-The class of a `Greeter` is a `GreeterService`, which is a `pp.Service`, & `pp.fetchHandler` serves it over HTTP.
-Each method gets the context of its call & its request, & the context is `void` unless the service is authorized.
+A service is an interface with an async method for each call, and a class that dispatches the calls to an
+implementation. The class of a `Greeter` is a `GreeterService`, which is a `pp.Service`, and `pp.fetchHandler` serves it
+over HTTP. Each method gets the context of its call and its request, and the context is `void` unless the service is
+authorized.
 
 ```ts
 const greeter: Greeter = {
@@ -132,11 +133,11 @@ Deno.serve(pp.fetchHandler(new GreeterService(greeter)));
 
 A call is a `POST` to `/{service}/{call}`, such as `/services.Greeter/greet`, with the request as the body.
 Its format is the `fmt` query parameter (`binary` or `json`), or else the `Content-Type`, or else binary.
-A `pp.ServiceError` is its HTTP status, & any other error is a `500`.
-The handler is a function of a `Request` to a `Response`, so Deno, Bun & workers serve it as it is.
+A `pp.ServiceError` is its HTTP status, and any other error is a `500`.
+The handler is a function of a `Request` to a `Response`, so Deno, Bun and workers serve it as it is.
 
-Node's `http` & `https` servers serve it through `nodeListener`, from `proto-packet/node`.
-The body of a request is streamed to the handler, & an error of the handler is a `500`.
+Node's `http` and `https` servers serve it through `nodeListener`, from `proto-packet/node`.
+The body of a request is streamed to the handler, and an error of the handler is a `500`.
 
 ```ts
 import { createServer } from 'node:http';
@@ -146,7 +147,7 @@ createServer(nodeListener(pp.fetchHandler(new GreeterService(greeter)))).listen(
 ```
 
 `pp.authorizedFetchHandler` runs an authorizer before each call, which gets the context of the call from its request.
-It gets the names of the service & the call, & throws a `pp.ServiceError` like `Unauthorized` to reject the call.
+It gets the names of the service and the call, and throws a `pp.ServiceError` like `Unauthorized` to reject the call.
 A call that isn't authorized isn't read.
 
 ```ts
@@ -168,10 +169,11 @@ Deno.serve(pp.authorizedFetchHandler(new GreeterService(userGreeter), authorize)
 ```
 
 A service with calls has a client, such as a `GreeterClient`, with an async method for each call that takes its request.
-It makes each call through a `pp.Transport`, which sends the request to the service & gets the response back.
-`pp.httpTransport` calls a service that a fetch handler serves, & a `pp.LocalTransport` calls one in the same process.
+It makes each call through a `pp.Transport`, which sends the request to the service and gets the response back.
+`pp.httpTransport` calls a service that a fetch handler serves, and a `pp.LocalTransport` calls one in the same process.
 A call is in the format of its transport, which is binary by default.
-The `format` option of `pp.httpTransport` sets it, & so does the last argument of a `pp.LocalTransport`. (ex: `'json'`)
+The `format` option of `pp.httpTransport` sets it, and so does the last argument of a `pp.LocalTransport`. (ex:
+`'json'`)
 
 ```ts
 const transport: pp.Transport = pp.httpTransport('https://example.com/api', { headers: { authorization: key } });
@@ -184,7 +186,7 @@ The HTTP transport sends each call with the global `fetch`, or with its `fetch` 
 
 ## Runtimes
 
-The package is ES2024 modules with no dependencies, for Node 22 or later & every current browser.
+The package is ES2024 modules with no dependencies, for Node 22 or later and every current browser.
 Only `proto-packet/node` is for Node alone, so the rest of the package imports nothing of Node.
 
 The guide to the runtime is at [protopacket.com](https://protopacket.com/typescript/runtime).

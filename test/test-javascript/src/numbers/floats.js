@@ -91,7 +91,7 @@ export class HalvesMut extends HalvesRef {
   }
 }
 
-/** A buf of an encoded {@link Halves}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Halves}, which owns its bytes and sets each field. */
 export class HalvesBuf extends HalvesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -180,7 +180,7 @@ export class QuadsMut extends QuadsRef {
   }
 }
 
-/** A buf of an encoded {@link Quads}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Quads}, which owns its bytes and sets each field. */
 export class QuadsBuf extends QuadsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -189,7 +189,7 @@ export class QuadsBuf extends QuadsMut {
 }
 
 /**
- * A struct with `f16` & `f128` fields of each kind.
+ * A struct with `f16` and `f128` fields of each kind.
  *
  * ```pps
  * struct FloatFields {
@@ -214,7 +214,7 @@ export class QuadsBuf extends QuadsMut {
  *     // A set of `f16` values.
  *     seven: set<f16>;
  *
- *     // A map of `f128` keys & `f16` values.
+ *     // A map of `f128` keys and `f16` values.
  *     eight: map<f128, f16>;
  *
  *     // A list of plain structs of `f16` values.
@@ -457,7 +457,7 @@ export class FloatFieldsMut extends FloatFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link FloatFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FloatFields}, which owns its bytes and sets each field. */
 export class FloatFieldsBuf extends FloatFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -534,7 +534,7 @@ export class FloatFieldsBuf extends FloatFieldsMut {
 }
 
 /**
- * A message with `f16` & `f128` fields.
+ * A message with `f16` and `f128` fields.
  *
  * ```pps
  * message FloatMessage {
@@ -652,7 +652,7 @@ export class FloatMessageRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link FloatMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FloatMessage}, which owns its bytes and sets each field. */
 export class FloatMessageBuf extends FloatMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -689,7 +689,7 @@ export class FloatMessageBuf extends FloatMessageRef {
 }
 
 /**
- * A variant with `f16` & `f128` cases.
+ * A variant with `f16` and `f128` cases.
  *
  * ```pps
  * variant FloatCase {

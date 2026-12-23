@@ -18,7 +18,7 @@ import io.github.protopacket.types.BooleanList
 import structs.empty.Empty
 
 /**
- * A struct with arrays of `bool` & of elements of no size.
+ * A struct with arrays of `bool` and of elements of no size.
  *
  * ```
  * struct OddArrays {
@@ -118,7 +118,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<OddArrays> =
             Named.struct(

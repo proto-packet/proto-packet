@@ -3,7 +3,7 @@ import { f16Bits } from './float16.ts';
 import { Float128 } from './float128.ts';
 import { DAY_NANOS, writeUuid } from './text.ts';
 
-/** The most bytes of a variable-size value, & the largest end. */
+/** The most bytes of a variable-size value, and the largest end. */
 const MAX_LEN: number = 0xffff_ffff;
 
 /** The encoder of long strings. */
@@ -12,9 +12,9 @@ const UTF8_ENCODER: TextEncoder = new TextEncoder();
 /**
  * A writer of encoded bytes, which grows as it writes.
  *
- * - Each write checks that the value is of its type, & fails when it isn't.
+ * - Each write checks that the value is of its type, and fails when it isn't.
  * - The bytes past the {@link length} are zeros, so a writer that failed isn't written to again.
- * - A value is written once, front to back, & the ends before it are set once its length is known.
+ * - A value is written once, front to back, and the ends before it are set once its length is known.
  */
 export class Writer {
   /** The bytes, of which the first {@link length} are written. */
@@ -38,7 +38,7 @@ export class Writer {
     return this.bytes.slice(0, this.length);
   }
 
-  /** Adds the `size` of zero bytes, & gets the offset of the first. */
+  /** Adds the `size` of zero bytes, and gets the offset of the first. */
   reserve(size: number): number {
     const offset: number = this.length;
     const length: number = offset + size;
@@ -186,7 +186,7 @@ export class Writer {
   /**
    * Writes an `f16`, rounded to the nearest `f16`.
    *
-   * - A NaN is written as the one NaN, & `-0` as `0`.
+   * - A NaN is written as the one NaN, and `-0` as `0`.
    */
   f16(value: number): void {
     if (typeof value !== 'number') {
@@ -199,7 +199,7 @@ export class Writer {
   /**
    * Writes an `f32`, rounded to the nearest `f32`.
    *
-   * - A NaN is written as the one NaN, & `-0` as `0`.
+   * - A NaN is written as the one NaN, and `-0` as `0`.
    */
   f32(value: number): void {
     if (typeof value !== 'number') {
@@ -219,7 +219,7 @@ export class Writer {
   /**
    * Writes an `f64`.
    *
-   * - A NaN is written as the one NaN, & `-0` as `0`.
+   * - A NaN is written as the one NaN, and `-0` as `0`.
    */
   f64(value: number): void {
     if (typeof value !== 'number') {

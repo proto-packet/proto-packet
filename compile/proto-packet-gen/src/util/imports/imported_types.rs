@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 /// Gets the names of the types of other schema files that the `schema_file` uses.
 ///
 /// # Note
-/// - The `schema_file` is linked & has the `mod_path`.
+/// - The `schema_file` is linked and has the `mod_path`.
 pub(crate) fn imported_types<'a>(
     mod_path: ModPathRef<'_>,
     schema_file: &'a SchemaFile,
@@ -25,7 +25,7 @@ pub(crate) fn imported_types<'a>(
 /// Gets the mod paths of the other schema files whose types the `schema_file` uses.
 ///
 /// # Note
-/// - The `schema_file` is linked & has the `mod_path`.
+/// - The `schema_file` is linked and has the `mod_path`.
 pub(crate) fn imported_mod_paths<'a>(
     mod_path: ModPathRef<'_>,
     schema_file: &'a SchemaFile,

@@ -49,7 +49,7 @@ const (
 	quadSign uint64 = 0x8000_0000_0000_0000
 )
 
-// TestFloat16 checks the conversions, the text, the bits & the order of an f16.
+// TestFloat16 checks the conversions, the text, the bits and the order of an f16.
 func TestFloat16(t *testing.T) {
 	// the nearest f16, with ties to even
 	for _, c := range []struct {
@@ -83,7 +83,7 @@ func TestFloat16(t *testing.T) {
 		}
 	}
 
-	// an f16 is exact as an f32 & an f64, & its text is read back as it
+	// an f16 is exact as an f32 and an f64, and its text is read back as it
 	for bits := range 1 << 16 {
 		value, ok := protopacket.Float16FromBits(uint16(bits))
 		if !ok {
@@ -117,7 +117,7 @@ func TestFloat16(t *testing.T) {
 		}
 	}
 
-	// -0.0 & any NaN but the one NaN aren't values
+	// -0.0 and any NaN but the one NaN aren't values
 	for _, c := range []struct {
 		bits    uint16
 		isValid bool
@@ -163,7 +163,7 @@ func readHalf(t *testing.T, text string) protopacket.Float16 {
 	return v
 }
 
-// TestFloat128 checks the conversions, the bits & the order of an f128.
+// TestFloat128 checks the conversions, the bits and the order of an f128.
 func TestFloat128(t *testing.T) {
 	// an f64 is exact as an f128
 	for _, c := range []struct {
@@ -208,7 +208,7 @@ func TestFloat128(t *testing.T) {
 		}
 	}
 
-	// -0.0 & any NaN but the one NaN aren't values
+	// -0.0 and any NaN but the one NaN aren't values
 	for _, c := range []struct {
 		hi, lo  uint64
 		isValid bool
@@ -235,7 +235,7 @@ func TestFloat128(t *testing.T) {
 	}
 }
 
-// TestFloat128Text checks that the text of an f128 is its shortest decimal, & is read back as it.
+// TestFloat128Text checks that the text of an f128 is its shortest decimal, and is read back as it.
 func TestFloat128Text(t *testing.T) {
 	for _, c := range []struct {
 		hi, lo uint64
@@ -302,7 +302,7 @@ func TestFloat128Text(t *testing.T) {
 	}
 }
 
-// TestFloatFields checks that -0.0 & a NaN with the wrong bits are rejected wherever they are.
+// TestFloatFields checks that -0.0 and a NaN with the wrong bits are rejected wherever they are.
 func TestFloatFields(t *testing.T) {
 	value := floats.FloatFields{
 		One:   half(t, 0x3C00),
@@ -329,7 +329,8 @@ func TestFloatFields(t *testing.T) {
 	}
 }
 
-// TestFloatJSON checks that an f16 is the number of its shortest decimal, & an f128 is the text of it.
+// TestFloatJSON checks that an f16 is the number of its shortest decimal, and an f128 is the text
+// of it.
 func TestFloatJSON(t *testing.T) {
 	message := floats.FloatMessage{
 		One:   protopacket.Some(half(t, 0x2E66)),
@@ -349,7 +350,7 @@ func TestFloatJSON(t *testing.T) {
 		}
 	}
 
-	// a number is read as the nearest f16, & one past the largest is rejected
+	// a number is read as the nearest f16, and one past the largest is rejected
 	for _, c := range []struct {
 		json string
 		bits uint16

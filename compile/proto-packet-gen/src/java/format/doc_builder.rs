@@ -1,6 +1,6 @@
 use crate::java::format::{Break, Doc, Fill, Indent, Level};
 
-/// Builds the docs of Java code, by opening & closing levels around them.
+/// Builds the docs of Java code, by opening and closing levels around them.
 pub(crate) struct DocBuilder {
     /// The open levels, with the outermost first.
     levels: Vec<(Indent, Vec<Doc>)>,
@@ -54,7 +54,7 @@ impl DocBuilder {
         }
     }
 
-    /// Finishes the docs. Returns the docs & the count of the tags.
+    /// Finishes the docs. Returns the docs and the count of the tags.
     pub(crate) fn finish(mut self) -> (Vec<Doc>, usize) {
         debug_assert_eq!(self.levels.len(), 1);
         let docs: Vec<Doc> = self.levels.pop().map(|(_, docs)| docs).unwrap_or_default();
@@ -78,7 +78,7 @@ impl DocBuilder {
         self.push(Doc::Space);
     }
 
-    /// Adds a break with the `fill`, the `flat` text & the `indent`.
+    /// Adds a break with the `fill`, the `flat` text and the `indent`.
     pub(crate) fn brk(&mut self, fill: Fill, flat: &'static str, indent: Indent) {
         self.push(Doc::Break(Break {
             fill,
@@ -88,7 +88,7 @@ impl DocBuilder {
         }));
     }
 
-    /// Adds a break with the `fill` & the `flat` text that records if it was taken in the `tag`.
+    /// Adds a break with the `fill` and the `flat` text that records if it was taken in the `tag`.
     pub(crate) fn tagged_brk(&mut self, fill: Fill, flat: &'static str, tag: usize) {
         self.push(Doc::Break(Break {
             fill,

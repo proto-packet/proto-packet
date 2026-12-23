@@ -42,7 +42,7 @@ impl LanguageServer {
     /// # Note
     /// - A name of a type is the declaration of its type.
     /// - A struct also has its layout, when its project links. (see [LayoutTable])
-    /// - A built-in type, a keyword & a config name have their docs. (see [DocFinder])
+    /// - A built-in type, a keyword and a config name have their docs. (see [DocFinder])
     pub(super) fn hover(&self, params: HoverParams) -> Option<Hover> {
         let (path, offset, index): (PathBuf, usize, Rc<ProjectIndex>) =
             self.position_index(&params.text_document_position_params)?;
@@ -128,7 +128,7 @@ impl LanguageServer {
     /// Gets the names in the open file of the `params` that name what its position names.
     ///
     /// # Note
-    /// - A type is its declaration, which is a write, & each name of it, which is a read.
+    /// - A type is its declaration, which is a write, and each name of it, which is a read.
     /// - A name that names no declared type is each name with its text. (ex: `u8`)
     pub(super) fn highlights(
         &self,
@@ -187,7 +187,7 @@ impl LanguageServer {
 impl LanguageServer {
     //! Symbols
 
-    /// Gets the outline of the open file of the `params`: its types, with their members.
+    /// Gets the outline of the open file of the `params`.
     pub(super) fn outline(&self, params: DocumentSymbolParams) -> Option<DocumentSymbolResponse> {
         let source: &str = self.open_file(&params.text_document.uri)?.source.as_str();
         let (tree, _): (SchemaFileTree, _) = SchemaFileTree::parse_source_partial(source);
@@ -213,7 +213,7 @@ impl LanguageServer {
         Some(FoldingRangeFinder::new(source, &lines, is_line_folding_only).find(&tree))
     }
 
-    /// Gets the types & the members of the open projects whose names match the query.
+    /// Gets the types and the members of the open projects whose names match the query.
     ///
     /// (see [SymbolFinder::find])
     pub(super) fn symbols(&self, params: WorkspaceSymbolParams) -> Option<WorkspaceSymbolResponse> {

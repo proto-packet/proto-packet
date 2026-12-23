@@ -6,7 +6,7 @@ import (
 	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
 )
 
-// A color, with the tag numbers & the names of removed cases reserved.
+// A color, with the tag numbers and the names of removed cases reserved.
 //
 //	enum Color {
 //	    reserved 4 to 5;

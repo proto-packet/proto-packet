@@ -29,11 +29,11 @@ constexpr u128 pow10(int exp) noexcept {
     return value;
 }
 
-/// A float that is kept as its IEEE 754 bits, `B`, with one NaN & no -0.0.
+/// A float that is kept as its IEEE 754 bits, `B`, with one NaN and no -0.0.
 ///
 /// # Note
-/// - It is the base of the float type `T`, which has the constants `exp_mask` & `nan_bits`.
-/// - It is ordered by number, with the NaN last, & equal by its bits.
+/// - It is the base of the float type `T`, which has the constants `exp_mask` and `nan_bits`.
+/// - It is ordered by number, with the NaN last, and equal by its bits.
 template <typename T, typename B>
 class BitsFloat {
 public:
@@ -58,7 +58,7 @@ public:
         return of(T::exp_mask | sign_bit);
     }
 
-    /// Checks if the `bits` are a value. `-0.0` & any NaN but the one NaN are not.
+    /// Checks if the `bits` are a value. `-0.0` and any NaN but the one NaN are not.
     static constexpr bool is_valid_bits(B bits) noexcept {
         return is_nan_bits(bits) ? bits == T::nan_bits : bits != sign_bit;
     }
@@ -73,7 +73,7 @@ public:
         return of(bits);
     }
 
-    /// Creates the float with the `bits`, as the one NaN if they are any NaN, & `0.0` for `-0.0`.
+    /// Creates the float with the `bits`, as the one NaN if they are any NaN, and `0.0` for `-0.0`.
     static constexpr T from_bits_normalized(B bits) noexcept {
         if (is_nan_bits(bits)) {
             return nan();
@@ -140,7 +140,7 @@ private:
     /// Gets the key whose order is the order of the float.
     ///
     /// # Note
-    /// - The bits of a negative float are flipped, & a positive float gets its sign bit.
+    /// - The bits of a negative float are flipped, and a positive float gets its sign bit.
     constexpr B order_key() const noexcept {
         return is_sign_negative() ? static_cast<B>(~bits_) : static_cast<B>(bits_ | sign_bit);
     }
@@ -170,7 +170,7 @@ public:
     /// Creates the float nearest to the `value`, with ties to even.
     ///
     /// # Note
-    /// - A value past the largest float is infinite, & any NaN is the NaN.
+    /// - A value past the largest float is infinite, and any NaN is the NaN.
     static Float16 from_f64(double value) noexcept {
         if (std::isnan(value)) {
             return nan();
@@ -323,7 +323,7 @@ private:
     ///
     /// # Note
     /// - The `significand` has its 53rd bit set.
-    /// - A subnormal float is a multiple of `2^-24`, & a normal one of `2^(exp - 10)`.
+    /// - A subnormal float is a multiple of `2^-24`, and a normal one of `2^(exp - 10)`.
     static Bits round_magnitude(int exp, std::uint64_t significand) noexcept {
         if (exp > bias) {
             return exp_mask;
@@ -346,7 +346,7 @@ private:
 /// An `f128`, kept as its IEEE 754 bits.
 ///
 /// # Note
-/// - There is no portable 128-bit float, so it converts to & from an `f64` & its exact text.
+/// - There is no portable 128-bit float, so it converts to and from an `f64` and its exact text.
 /// - The text math is exact, with integers of any size, so it is slow but never wrong.
 class Float128 : public detail::BitsFloat<Float128, u128> {
 public:
@@ -362,7 +362,7 @@ public:
     /// Creates the float of the `value`, which is exact.
     ///
     /// # Note
-    /// - Any NaN is the NaN, & `-0.0` is `0.0`.
+    /// - Any NaN is the NaN, and `-0.0` is `0.0`.
     static Float128 from_f64(double value) noexcept {
         const auto bits = std::bit_cast<std::uint64_t>(value);
         const u128 sign = static_cast<u128>(bits >> 63) << 127;
@@ -413,7 +413,7 @@ public:
     ///
     /// # Note
     /// - A finite float is laid out like the text of an `f64` in JSON. (ex: `0.1`, `1.5e+300`)
-    /// - The NaN is `NaN`, & infinities are `Infinity` & `-Infinity`.
+    /// - The NaN is `NaN`, and infinities are `Infinity` and `-Infinity`.
     std::string to_text() const {
         if (is_nan()) {
             return "NaN";
@@ -467,7 +467,7 @@ private:
     /// The exponent of the first digit below which a float is 0. (half of `2^-16494` is `3e-4966`)
     static constexpr std::int64_t min_sci_exp = -4967;
 
-    /// The integer significand & the exponent of its lowest bit, of a finite float.
+    /// The integer significand and the exponent of its lowest bit, of a finite float.
     struct Parts {
         u128 significand;
         int bit_exp;

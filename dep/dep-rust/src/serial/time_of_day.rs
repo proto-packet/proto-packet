@@ -3,7 +3,7 @@ use crate::types::TimeOfDay;
 /// Gets the ISO 8601 text of the `time` of day. (ex: `09:30:00` or `09:30:00.25`)
 ///
 /// # Note
-/// - The fraction of a second has no trailing zeros, & a time without one has no fraction.
+/// - The fraction of a second has no trailing zeros, and a time without one has no fraction.
 #[must_use]
 pub fn time_of_day_to_text(time: TimeOfDay) -> String {
     let text: String = format!(

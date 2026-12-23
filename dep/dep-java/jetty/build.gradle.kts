@@ -15,7 +15,7 @@ dependencies {
     api("org.eclipse.jetty:jetty-server:12.1.16")
 }
 
-// The code is compiled by the Java that runs Gradle, for Java 21, & formatted by the runtime.
+// The code is compiled by the Java that runs Gradle, for Java 21, and formatted by the runtime.
 tasks.withType<JavaCompile>().configureEach {
     options.release = 21
     options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))

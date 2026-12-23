@@ -91,7 +91,7 @@ test('each form of a type has its view, which narrows a variant by its case', ()
     assert.equal(view.value.y, 4);
   }
 
-  // the value of a variant's ref & buf is typed as the ref of the case's value
+  // the value of a variant's ref and buf is typed as the ref of the case's value
   /** @type {import('../src/variants/shapes.js').ShapeTwoRef[]} */
   const forms = [new ShapeTwoRef(ShapeTwo.encode(shape)), ShapeTwoBuf.from(shape)];
   for (const form of forms) {

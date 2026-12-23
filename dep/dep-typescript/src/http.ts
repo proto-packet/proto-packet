@@ -1,8 +1,9 @@
 /**
- * The HTTP of a service: a fetch handler that serves it, & a transport that calls it.
+ * The HTTP of a service: a fetch handler that serves it, and a transport that calls it.
  *
  * - A fetch handler is a function of a `Request` to a `Response`.
- * - Deno, Bun & workers serve a fetch handler as it is, & Node serves one with `nodeListener` of `proto-packet/node`.
+ * - Deno, Bun and workers serve a fetch handler as it is, and Node serves one with `nodeListener` of
+ *   `proto-packet/node`.
  *
  * @module
  */
@@ -50,7 +51,7 @@ class PayloadTooLargeError extends Error {
 /**
  * An authorizer of the calls of a service, which gets the context of a call from its request.
  *
- * - It gets the name of the service & the name of the call. (ex: `services.Greeter` & `greet`)
+ * - It gets the name of the service and the name of the call. (ex: `services.Greeter` and `greet`)
  * - It fails with a {@link ServiceError}, like `Unauthorized` or `Forbidden`, when the call isn't authorized.
  * - It runs before the request is read, so a call that isn't authorized isn't decoded.
  */
@@ -75,15 +76,15 @@ export function fetchHandler(
  * Creates the fetch handler of the `service`, with the authorizer `authorize` of its calls.
  *
  * - Each call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet`)
- * - The request is the body, & so is the response.
- * - The `Content-Type` of the request is the format of the request & the response.
+ * - The request is the body, and so is the response.
+ * - The `Content-Type` of the request is the format of the request and the response.
  * - The `fmt` query parameter is the format when it is given. (ex: `?fmt=json`)
  * - The format is binary without either.
  * - A call is authorized first, then a format that isn't supported is `UnsupportedMediaType`.
  * - Request bodies larger than `maxRequestBytes` (default 2 MiB) return `413 Payload Too Large`.
- * - An error is its HTTP status, with its reason phrase & its message as the body.
+ * - An error is its HTTP status, with its reason phrase and its message as the body.
  * - An error that isn't a {@link ServiceError} is `InternalServerError`, without its message.
- * - A path that isn't a call is `NotFound`, & a method other than `POST` is `MethodNotAllowed`.
+ * - A path that isn't a call is `NotFound`, and a method other than `POST` is `MethodNotAllowed`.
  */
 export function authorizedFetchHandler<C>(
   service: Service<C>,
@@ -160,7 +161,7 @@ function mediaTypeFormat(contentType: string): Format | undefined {
   return /[^\x00-\x7f]/.test(mediaType) ? undefined : formatFromMediaType(mediaType);
 }
 
-/** Creates the response of the `error`, which is its HTTP status with its reason phrase & its message. */
+/** Creates the response of the `error`, which is its HTTP status with its reason phrase and its message. */
 export function errorResponse(error: ServiceError): Response {
   const phrase: string = reasonPhrase(error.reason);
   const body: string = error.message === '' ? phrase : phrase + ': ' + error.message;
@@ -175,7 +176,7 @@ export interface HttpTransportOptions {
   /** The function that fetches the response of a request, which is the global `fetch` by default. */
   readonly fetch?: ((request: Request) => Promise<Response>) | undefined;
 
-  /** The format of the requests & the responses, which is binary by default. */
+  /** The format of the requests and the responses, which is binary by default. */
   readonly format?: Format | undefined;
 
   /** The maximum response body size in bytes, which is 64 MiB by default. */
@@ -354,7 +355,7 @@ async function readLimitedBody(message: Request | Response, maxBytes: number, is
   return body;
 }
 
-/** Creates the error of a response with the `status` & the `body`, which isn't a success. */
+/** Creates the error of a response with the `status` and the `body`, which isn't a success. */
 function statusError(status: number, body: Uint8Array): ClientError {
   const reason: ServiceErrorReason | undefined = reasonFromStatusCode(status);
   if (reason === undefined) {

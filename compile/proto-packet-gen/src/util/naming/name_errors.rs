@@ -27,7 +27,7 @@ impl<'a> NameErrors<'a> {
 impl NameErrors<'_> {
     //! Conflicts
 
-    /// Finds the first name that two of the `names` make. Gets the two makers & the name.
+    /// Finds the first name that two of the `names` make. Gets the two makers and the name.
     ///
     /// # Note
     /// - Each of the `names` is a name, with the type or the member that makes it.
@@ -64,7 +64,7 @@ impl NameErrors<'_> {
     ///
     /// # Note
     /// - Each of the `files` is the name of a file, with the name of the type that makes it.
-    /// - The file systems of macOS & Windows ignore case, so `Foo.cs` & `FOO.cs` are one file.
+    /// - The file systems of macOS and Windows ignore case, so `Foo.cs` and `FOO.cs` are one file.
     /// - The name of an error is in lowercase. (ex: `foo.cs`)
     pub(crate) fn check_type_files<'t, I>(&self, files: I) -> Result<(), GenError>
     where
@@ -158,7 +158,7 @@ impl NameErrors<'_> {
 impl NameErrors<'_> {
     //! Errors
 
-    /// Creates the error of the types with the `first` & the `second` name that make the `name`.
+    /// Creates the error of the types with the `first` and the `second` name that make the `name`.
     pub(crate) fn type_conflict(
         &self,
         first: TypeNameRef<'_>,

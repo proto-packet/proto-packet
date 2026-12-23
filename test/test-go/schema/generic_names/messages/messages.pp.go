@@ -155,7 +155,7 @@ func (v *A) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ARef []byte
 
-// NewARef checks the bytes of a message like its decoding, & views them.
+// NewARef checks the bytes of a message like its decoding, and views them.
 func NewARef(b []byte) (ARef, error) {
 	if err := ARef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -218,7 +218,7 @@ type ABuf struct {
 	b []byte
 }
 
-// NewABuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewABuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewABuf(b []byte) (ABuf, error) {
 	r, err := NewARef(b)
 	if err != nil {

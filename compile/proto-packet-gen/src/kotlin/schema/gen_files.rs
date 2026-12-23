@@ -11,7 +11,7 @@ impl KotlinGenerator {
     /// Checks that the names of the `project` make Kotlin names that don't conflict.
     ///
     /// # Note
-    /// - A service makes its interface, its class that is a runtime service & its client.
+    /// - A service makes its interface, its class that is a runtime service and its client.
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
         self.check_dependency_types(project)?;
         let context: JvmContext = JvmContext::new(self, project)?;
@@ -94,7 +94,8 @@ impl KotlinGenerator {
     /// # Note
     /// - Every class has a companion object, which hides a type named `Companion`.
     /// - A struct, a message or a variant has the files of its forms too.
-    /// - A service has the file of its interface & the file of its class that is a runtime service.
+    /// - A service has the file of its interface and the file of its class that is a runtime
+    ///   service.
     /// - A service with calls has the file of its client too.
     fn gen_type_dec_files(
         &self,
@@ -175,7 +176,7 @@ impl KotlinGenerator {
     /// Generates the file of the `code` of the type of the `file`, in the schema file's package.
     ///
     /// # Note
-    /// - The code is under the line that marks the file as generated, the package & the imports.
+    /// - The code is under the line that marks the file as generated, the package and the imports.
     fn gen_file(&self, mod_path: &ModPath, file: &KotlinFile, code: String) -> GeneratedFile {
         let mut content: String = format!(
             "{}\n\npackage {}\n\n",

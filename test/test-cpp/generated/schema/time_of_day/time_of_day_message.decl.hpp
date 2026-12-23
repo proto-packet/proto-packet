@@ -24,10 +24,10 @@ struct TimeOfDayMessage {
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const TimeOfDayMessage& a, const TimeOfDayMessage& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const TimeOfDayMessage& a, const TimeOfDayMessage& b);
 
 /// A view of an encoded `TimeOfDayMessage`, whose bytes were checked like decoding.

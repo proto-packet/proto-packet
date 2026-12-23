@@ -66,7 +66,7 @@ export class OldPointMut extends OldPointRef {
   }
 }
 
-/** A buf of an encoded {@link OldPoint}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link OldPoint}, which owns its bytes and sets each field. */
 export class OldPointBuf extends OldPointMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -135,7 +135,7 @@ export class HolderMut extends HolderRef {
   }
 }
 
-/** A buf of an encoded {@link Holder}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Holder}, which owns its bytes and sets each field. */
 export class HolderBuf extends HolderMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -242,7 +242,7 @@ export class SizesMut extends SizesRef {
   }
 }
 
-/** A buf of an encoded {@link Sizes}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Sizes}, which owns its bytes and sets each field. */
 export class SizesBuf extends SizesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -337,7 +337,7 @@ export class OldLabelRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link OldLabel}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link OldLabel}, which owns its bytes and sets each field. */
 export class OldLabelBuf extends OldLabelRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -447,7 +447,7 @@ export class LabelRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link Label}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Label}, which owns its bytes and sets each field. */
 export class LabelBuf extends LabelRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -487,7 +487,7 @@ export class LabelBuf extends LabelRef {
 export const Level = pp.enumeration(['Low:1', 'Medium:2']);
 
 /**
- * A variant with deprecated cases, with a value & without one.
+ * A variant with deprecated cases, with a value and without one.
  *
  * ```pps
  * variant Amount {
@@ -777,7 +777,7 @@ export class KeywordMut extends KeywordRef {
   }
 }
 
-/** A buf of an encoded {@link Keyword}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Keyword}, which owns its bytes and sets each field. */
 export class KeywordBuf extends KeywordMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

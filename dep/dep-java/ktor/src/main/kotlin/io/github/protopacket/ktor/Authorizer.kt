@@ -10,8 +10,8 @@ import io.ktor.server.application.ApplicationCall
  * An exception of it that isn't a [ServiceException] is logged, and is `500 Internal Server Error`
  * without its message.
  *
- * It isn't `suspend`, so a lookup that is (ex: a database) goes in Ktor's `Authentication` plugin &
- * the authorizer reads its principal.
+ * It isn't `suspend`, so a lookup that is (ex: a database) goes in Ktor's `Authentication` plugin
+ * and the authorizer reads its principal.
  */
 public fun interface Authorizer<C> {
 

@@ -45,7 +45,7 @@ func errorOf(result reflect.Value) error {
 	return result.Interface().(error)
 }
 
-// made gets the value a fn made, & fails the test with its error.
+// made gets the value a fn made, and fails the test with its error.
 func made(t *testing.T, what string, results []reflect.Value) (reflect.Value, bool) {
 	t.Helper()
 	if err := errorOf(results[1]); err != nil {
@@ -78,7 +78,7 @@ func method(form reflect.Value, name string, args ...reflect.Value) []reflect.Va
 	return m.Call(args)
 }
 
-// checkEncodes checks that the form encodes to the bytes, & appends them after a prefix.
+// checkEncodes checks that the form encodes to the bytes, and appends them after a prefix.
 //
 // The bytes after the prefix have a fill first, so a byte the form doesn't write is seen.
 func checkEncodes(t *testing.T, what string, form reflect.Value, want []byte) {
@@ -113,7 +113,7 @@ func checkDecodes(t *testing.T, what string, form reflect.Value, native any) {
 	}
 }
 
-// same checks if two values are equal, through pointers & interfaces.
+// same checks if two values are equal, through pointers and interfaces.
 //
 // A float is compared by its bits, so a NaN equals itself.
 // A nil slice equals an empty one.
@@ -202,7 +202,7 @@ func isRef(t reflect.Type) bool {
 	return t.Kind() == reflect.Slice && t.Elem().Kind() == reflect.Uint8 && ok
 }
 
-// presence gets if the native optional value is present, & its value when it is.
+// presence gets if the native optional value is present, and its value when it is.
 //
 // It is an option, or a pointer that is nil when it is absent.
 func presence(native reflect.Value) (bool, reflect.Value) {
@@ -215,7 +215,8 @@ func presence(native reflect.Value) (bool, reflect.Value) {
 	return native.FieldByName("Valid").Bool(), native.FieldByName("Value")
 }
 
-// deref gets the value of a pointer, or the zero value for a nil one, & the value of an interface.
+// deref gets the value of a pointer, or the zero value for a nil one, and the value of an
+// interface.
 func deref(native reflect.Value) reflect.Value {
 	for {
 		switch native.Kind() {
@@ -388,7 +389,7 @@ func checkRef(t *testing.T, path string, ref, native reflect.Value) {
 	}
 }
 
-// checkVariantRef checks that the getter of the native value's case gets its value, & no other.
+// checkVariantRef checks that the getter of the native value's case gets its value, and no other.
 func checkVariantRef(t *testing.T, path string, ref, native reflect.Value) {
 	t.Helper()
 	variant := strings.TrimSuffix(ref.Type().Name(), "Ref")
@@ -435,8 +436,9 @@ func fieldsOf(native any) reflect.Value {
 }
 
 // TestForms checks the forms of each vector of the types.
-//   - The ref of its bytes gets each field like the native value has it, & encodes to the bytes.
-//   - The bufs of its bytes, its native value & its ref encode to the bytes, & decode to the value.
+//   - The ref of its bytes gets each field like the native value has it, and encodes to the bytes.
+//   - The bufs of its bytes, its native value and its ref encode to the bytes, and decode to the
+//     value.
 //   - The builder of its native value encodes to the bytes.
 func TestForms(t *testing.T) {
 	vectors := readVectors(t)
@@ -574,8 +576,8 @@ func checkSet(t *testing.T, what string, setter reflect.Value, value reflect.Val
 	}
 }
 
-// TestSetters checks the setters of the bufs & the muts, for each pair of vectors of a type.
-//   - A field of a buf of the first is set to the second's field, & to its zero value.
+// TestSetters checks the setters of the bufs and the muts, for each pair of vectors of a type.
+//   - A field of a buf of the first is set to the second's field, and to its zero value.
 //   - So is a fixed-size field of a mut of a struct.
 //   - A buf of a variant is set to the case of the second.
 func TestSetters(t *testing.T) {
@@ -633,7 +635,7 @@ func isPacket(native any) bool {
 	return ok
 }
 
-// setCase sets a buf of a variant to the case of the native value, & gets the number of sets.
+// setCase sets a buf of a variant to the case of the native value, and gets the number of sets.
 //
 // A case of a tag the schema doesn't have has no setter.
 func setCase(t *testing.T, name string, newBuf func() (reflect.Value, func() []byte), native any) int {

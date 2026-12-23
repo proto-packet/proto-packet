@@ -36,7 +36,7 @@ export class PacketError extends Error {
   /** The reason. */
   readonly reason: Reason;
 
-  /** Creates a new error with the `reason` & the `message`. */
+  /** Creates a new error with the `reason` and the `message`. */
   constructor(reason: Reason, message: string) {
     super(message);
     this.name = 'PacketError';

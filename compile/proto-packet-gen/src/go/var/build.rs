@@ -25,7 +25,7 @@ impl GoFile<'_> {
     ///
     /// # Note
     /// - A list that isn't of bytes is its elements, which are builders.
-    /// - A set is its elements & a map is its entries, whose elements & keys are Go values.
+    /// - A set is its elements and a map is its entries, whose elements and keys are Go values.
     pub(crate) fn builder_type(&self, type_tag: &TypeTag) -> String {
         if !self.is_built(type_tag) {
             return self.go_type(type_tag);
@@ -381,7 +381,7 @@ impl GoFile<'_> {
         self.encode_builder_elements(code, base, count.as_str(), &element, Form::Native);
     }
 
-    /// Writes the encoding of the entries of a map of the `key` & `value` types, in key order.
+    /// Writes the encoding of the entries of a map of the `key` and `value` types, in key order.
     fn encode_builder_map(&self, code: &mut GoCode, key: &TypeTag, value: &TypeTag, map: &str) {
         let n: usize = code.temp();
         code.line(format!("count{n} := protopacket.Len({map})").as_str());

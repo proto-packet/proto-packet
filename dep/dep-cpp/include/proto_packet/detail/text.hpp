@@ -15,7 +15,7 @@
 
 namespace proto_packet::detail {
 
-/// The digits of a float in its shortest form, & the exponent of its first digit.
+/// The digits of a float in its shortest form, and the exponent of its first digit.
 struct FloatDigits {
     /// The digits, with no trailing zeros.
     std::array<char, 24> digits;
@@ -60,7 +60,7 @@ FloatDigits float_digits(F value) noexcept {
 ///
 /// # Note
 /// - A float with its first digit at a power of ten from `fixed_min` to `fixed_max` is fixed.
-/// - A fixed float has a fraction, even if it is `.0`, & any other has an exponent.
+/// - A fixed float has a fraction, even if it is `.0`, and any other has an exponent.
 template <typename F>
 void write_float(std::string& out, F value, int fixed_min, int fixed_max) {
     if (value == F{}) {
@@ -181,7 +181,7 @@ inline bool parse_signed(std::string_view text, u128 max, i128& value) {
     return true;
 }
 
-/// The alphabet of base-64, with `+` & `/`.
+/// The alphabet of base-64, with `+` and `/`.
 inline constexpr std::string_view base64_alphabet =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
@@ -261,7 +261,7 @@ inline bool read_base64(std::string_view text, std::vector<std::uint8_t>& bytes)
     return true;
 }
 
-/// Gets the days since 1970-01-01 of the `year`, the `month` & the `day`.
+/// Gets the days since 1970-01-01 of the `year`, the `month` and the `day`.
 ///
 /// # Note
 /// - This is the algorithm of Howard Hinnant's `days_from_civil`.
@@ -322,7 +322,7 @@ inline void write_padded(std::string& out, std::uint64_t value, std::size_t widt
 /// Writes the ISO 8601 calendar date of the `days` since 1970-01-01. (ex: `2026-11-22`)
 ///
 /// # Note
-/// - A year before 0 or after 9999 has a sign & at least 4 digits. (ex: `-0001-01-01`)
+/// - A year before 0 or after 9999 has a sign and at least 4 digits. (ex: `-0001-01-01`)
 inline void write_date(std::string& out, std::int32_t days) {
     const Civil civil = civil_from_days(days);
     if (civil.year < 0) {
@@ -412,7 +412,7 @@ inline constexpr std::uint64_t nanos_per_day = 86400 * nanos_per_second;
 /// Writes the ISO 8601 text of the time of day of the `nanos` since midnight. (ex: `09:30:00.25`)
 ///
 /// # Note
-/// - The fraction of a second has no trailing zeros, & a time without one has no fraction.
+/// - The fraction of a second has no trailing zeros, and a time without one has no fraction.
 inline void write_time_of_day(std::string& out, std::uint64_t nanos) {
     const std::uint64_t seconds = nanos / nanos_per_second;
     write_padded(out, seconds / 3600, 2);

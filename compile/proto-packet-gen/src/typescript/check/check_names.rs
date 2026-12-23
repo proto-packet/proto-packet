@@ -15,7 +15,7 @@ impl ScriptGenerator {
     /// # Note
     /// - The types of a schema file are in one module, so their names differ.
     /// - The fields of a struct or a message are properties of one object, so their names differ.
-    /// - So do the methods of the elements of its lists, arrays, sets & maps. (ex: `setNamesAt`)
+    /// - So do the methods of the elements of its lists, arrays, sets and maps. (ex: `setNamesAt`)
     /// - The cases of an enum or a variant are strings of one type, so their names differ.
     /// - The calls of a service are methods of one interface, so their names differ.
     /// - The members of the JSON types have their schema names, which differ already.
@@ -101,7 +101,7 @@ impl ScriptGenerator {
     /// Checks that the types of the `schema_file` don't make the same name.
     ///
     /// # Note
-    /// - A service makes the names of its interface, the class that dispatches it & its client.
+    /// - A service makes the names of its interface, the class that dispatches it and its client.
     /// - A struct, a message or a variant makes the names of its forms too. (ex: `PointRef`)
     fn check_type_names(
         &self,
@@ -155,7 +155,8 @@ impl ScriptGenerator {
     /// Gets the names in the code of each of the `fields`, with its name in the schema.
     ///
     /// # Note
-    /// - A field is a property, & a list, an array, a set or a map has the methods of its elements too.
+    /// - A field is a property, and a list, an array, a set or a map has the methods of its
+    ///   elements too.
     /// - The `type_tag` fn gets the type of a field, without the `option` of an optional struct field.
     fn field_names<'a, F, T>(&self, fields: &'a [F], type_tag: T) -> Vec<(FieldNameRef<'a>, String)>
     where

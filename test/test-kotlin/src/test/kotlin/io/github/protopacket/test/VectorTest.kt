@@ -30,8 +30,8 @@ class VectorTest {
     }
 
     /**
-     * Decodes each vector to the value, which writes the JSON & encodes to the bytes, & reads the
-     * JSON to the value.
+     * Decodes each vector to the value, which writes the JSON and encodes to the bytes, and reads
+     * the JSON to the value.
      */
     @TestFactory
     fun vectors(): List<DynamicTest> =
@@ -51,8 +51,8 @@ class VectorTest {
 
     /**
      * Checks that each vector is the only encoding of its value: every flipped bit, every shorter
-     * prefix & one appended `0` byte fails to decode, or decodes to a value that encodes to exactly
-     * the changed bytes.
+     * prefix and one appended `0` byte fails to decode, or decodes to a value that encodes to
+     * exactly the changed bytes.
      */
     @TestFactory
     fun oneEncoding(): List<DynamicTest> =
@@ -71,7 +71,9 @@ class VectorTest {
             }
         }
 
-    /** Checks that the type & its ref reject each invalid vector, with the reason of the vector. */
+    /**
+     * Checks that the type and its ref reject each invalid vector, with the reason of the vector.
+     */
     @TestFactory
     fun invalid(): List<DynamicTest> {
         assertTrue(invalidVectors().isNotEmpty())
@@ -92,7 +94,7 @@ class VectorTest {
         }
     }
 
-    /** Gets every flipped bit, every shorter prefix & one appended `0` byte of the [bytes]. */
+    /** Gets every flipped bit, every shorter prefix and one appended `0` byte of the [bytes]. */
     private fun changes(bytes: ByteArray): List<ByteArray> {
         val changes: MutableList<ByteArray> = ArrayList()
         for (offset in bytes.indices) {

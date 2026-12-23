@@ -74,7 +74,7 @@ fn forms() {
 fn bytes() {
     assert_eq!(encode!(&label("a")), join(&[&le16(0), &bits(&[1]), b"a"]));
 
-    // the header is 26 bytes, & the ends count from the end list at 10
+    // the header is 26 bytes, and the ends count from the end list at 10
     // [one: 8 bytes][two: 18 bytes][three: 11 bytes][four: no bytes][five: 10 bytes]
     assert_eq!(
         encode!(&present()),
@@ -240,7 +240,7 @@ fn setters() {
             .with_four(None)
     );
 
-    // a boxed field is set & gotten as its value
+    // a boxed field is set and gotten as its value
     let mut native: NamedFields = NamedFields::default();
     assert_eq!(native.set_five(Some(Box::new(present()))), None);
     assert_eq!(native.five(), Some(&present()));

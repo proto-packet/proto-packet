@@ -1,4 +1,4 @@
-"""The JSON text: numbers, bytes, optional values & what isn't read."""
+"""The JSON text: numbers, bytes, optional values and what isn't read."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ class TestJson(unittest.TestCase):
     """The JSON text."""
 
     def test_large_integers(self) -> None:
-        """An integer of 64 bits or more is text, & is read from text or a number."""
+        """An integer of 64 bits or more is text, and is read from text or a number."""
         value = fields.IntegerFields(
             1, 2, 3, 2**64 - 1, 2**128 - 1, -1, -2, -3, -(2**63), -(2**127)
         )
@@ -35,7 +35,7 @@ class TestJson(unittest.TestCase):
                 )
 
     def test_floats(self) -> None:
-        """A float is a number, or text for NaN & the infinities."""
+        """A float is a number, or text for NaN and the infinities."""
         value = fields.FloatFields(math.inf, -math.inf)
         self.assertEqual(value.to_json(), '{"one":"Infinity","two":"-Infinity"}')
         self.assertEqual(fields.FloatFields.from_json(value.to_json()), value)
@@ -53,7 +53,7 @@ class TestJson(unittest.TestCase):
                 fields.FloatFields.from_json(bad)
 
     def test_bytes(self) -> None:
-        """Bytes are padded base-64 text, & are also read from a list of numbers."""
+        """Bytes are padded base-64 text, and are also read from a list of numbers."""
         value = fields.ListFields(b"\x01\x02\x03", b"\xff", pp.FrozenMap({"a": 1}))
         self.assertEqual(value.to_json(), '{"one":"AQID","two":"/w==","three":{"a":1}}')
         self.assertEqual(
@@ -65,7 +65,7 @@ class TestJson(unittest.TestCase):
                 fields.ListFields.from_json(f'{{"one":{bad},"two":"","three":{{}}}}')
 
     def test_optional_values(self) -> None:
-        """An optional value is `null` or its value, & an optional optional value is `[]` or `[v]`."""
+        """An optional value is `null` or its value, and an optional optional value is `[]` or `[v]`."""
         value = optional_values.OptionalValues(
             (1, None),
             (None, "", "ab"),

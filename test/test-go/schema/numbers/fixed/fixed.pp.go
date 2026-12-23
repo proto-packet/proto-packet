@@ -141,7 +141,7 @@ func (v *Prices) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type PricesRef []byte
 
-// NewPricesRef checks the bytes of a struct like its decoding, & views them.
+// NewPricesRef checks the bytes of a struct like its decoding, and views them.
 func NewPricesRef(b []byte) (PricesRef, error) {
 	if err := PricesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -203,7 +203,7 @@ type PricesBuf struct {
 	b []byte
 }
 
-// NewPricesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewPricesBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewPricesBuf(b []byte) (PricesBuf, error) {
 	r, err := NewPricesRef(b)
 	if err != nil {
@@ -273,7 +273,7 @@ func (b *PricesBuf) SetHigh(v protopacket.Fixed64[protopacket.D10, protopacket.D
 // PricesMut is a view of the encoded bytes of a [Prices], which sets its fixed-size fields in place.
 type PricesMut []byte
 
-// NewPricesMut checks the bytes of a struct, & views them to set fields.
+// NewPricesMut checks the bytes of a struct, and views them to set fields.
 func NewPricesMut(b []byte) (PricesMut, error) {
 	if err := PricesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -428,7 +428,7 @@ func ProtoPacketLayoutPrices() protopacket.Layout {
 //	    // A set of decimals.
 //	    eight: set<fixed<5, 0>>;
 //
-//	    // A map of decimal keys & values.
+//	    // A map of decimal keys and values.
 //	    nine: map<fixed<10, 2>, fixed<20, 5>>;
 //
 //	    // A list of plain structs of decimals.
@@ -459,7 +459,7 @@ type FixedFields struct {
 	// A set of decimals.
 	Eight []protopacket.Fixed64[protopacket.D5, protopacket.D0]
 
-	// A map of decimal keys & values.
+	// A map of decimal keys and values.
 	Nine map[protopacket.Fixed64[protopacket.D10, protopacket.D2]]protopacket.Fixed128[protopacket.D20, protopacket.D5]
 
 	// A list of plain structs of decimals.
@@ -937,7 +937,7 @@ func (v *FixedFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FixedFieldsRef []byte
 
-// NewFixedFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewFixedFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewFixedFieldsRef(b []byte) (FixedFieldsRef, error) {
 	if err := FixedFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1132,7 +1132,7 @@ type FixedFieldsBuf struct {
 	b []byte
 }
 
-// NewFixedFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewFixedFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewFixedFieldsBuf(b []byte) (FixedFieldsBuf, error) {
 	r, err := NewFixedFieldsRef(b)
 	if err != nil {
@@ -1376,7 +1376,7 @@ func (b *FixedFieldsBuf) SetSixAt(i int, v protopacket.Fixed64[protopacket.D10, 
 	return nil
 }
 
-// AddEightElement adds the value to the field `eight`, & gets if it is new.
+// AddEightElement adds the value to the field `eight`, and gets if it is new.
 func (b *FixedFieldsBuf) AddEightElement(v protopacket.Fixed64[protopacket.D5, protopacket.D0]) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Int64(v.Scaled())
@@ -1445,7 +1445,7 @@ func (b *FixedFieldsBuf) SetNineEntry(k protopacket.Fixed64[protopacket.D10, pro
 	return nil
 }
 
-// RemoveNineEntry removes the key from the field `nine`, & gets if it was there.
+// RemoveNineEntry removes the key from the field `nine`, and gets if it was there.
 func (b *FixedFieldsBuf) RemoveNineEntry(k protopacket.Fixed64[protopacket.D10, protopacket.D2]) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Int64(k.Scaled())
@@ -1490,7 +1490,7 @@ func (b *FixedFieldsBuf) SetTenAt(i int, v Prices) error {
 // FixedFieldsMut is a view of the encoded bytes of a [FixedFields], which sets its fixed-size fields in place.
 type FixedFieldsMut []byte
 
-// NewFixedFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewFixedFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewFixedFieldsMut(b []byte) (FixedFieldsMut, error) {
 	if err := FixedFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1883,7 +1883,7 @@ type FixedFieldsBuilder struct {
 	// A set of decimals.
 	Eight protopacket.Elements[protopacket.Fixed64[protopacket.D5, protopacket.D0]]
 
-	// A map of decimal keys & values.
+	// A map of decimal keys and values.
 	Nine protopacket.Entries[protopacket.Fixed64[protopacket.D10, protopacket.D2], protopacket.Fixed128[protopacket.D20, protopacket.D5]]
 
 	// A list of plain structs of decimals.
@@ -2279,7 +2279,7 @@ func (v *FixedMessage) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FixedMessageRef []byte
 
-// NewFixedMessageRef checks the bytes of a message like its decoding, & views them.
+// NewFixedMessageRef checks the bytes of a message like its decoding, and views them.
 func NewFixedMessageRef(b []byte) (FixedMessageRef, error) {
 	if err := FixedMessageRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2396,7 +2396,7 @@ type FixedMessageBuf struct {
 	b []byte
 }
 
-// NewFixedMessageBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewFixedMessageBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewFixedMessageBuf(b []byte) (FixedMessageBuf, error) {
 	r, err := NewFixedMessageRef(b)
 	if err != nil {
@@ -2538,7 +2538,7 @@ func (b *FixedMessageBuf) SetThreeEntry(k protopacket.Fixed64[protopacket.D10, p
 	return nil
 }
 
-// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+// RemoveThreeEntry removes the key from the field `three`, and gets if it was there.
 func (b *FixedMessageBuf) RemoveThreeEntry(k protopacket.Fixed64[protopacket.D10, protopacket.D2]) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Int64(k.Scaled())
@@ -2978,7 +2978,7 @@ func DecodeFixedCaseJSON(r *protopacket.JSONReader, dst *FixedCase) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FixedCaseRef []byte
 
-// NewFixedCaseRef checks the bytes of a variant like its decoding, & views them.
+// NewFixedCaseRef checks the bytes of a variant like its decoding, and views them.
 func NewFixedCaseRef(b []byte) (FixedCaseRef, error) {
 	if err := FixedCaseRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -3064,7 +3064,7 @@ type FixedCaseBuf struct {
 	b []byte
 }
 
-// NewFixedCaseBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewFixedCaseBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewFixedCaseBuf(b []byte) (FixedCaseBuf, error) {
 	r, err := NewFixedCaseRef(b)
 	if err != nil {

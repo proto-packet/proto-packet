@@ -10,7 +10,7 @@ struct BitsetFields {
     // A list of bitsets.
     three: []bitset;
 
-    // A map of bitset keys & values.
+    // A map of bitset keys and values.
     four: map<bitset, bitset>;
 }
 

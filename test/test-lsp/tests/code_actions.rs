@@ -6,14 +6,14 @@ use lsp_types::{
 use proto_packet_test_lsp::{LspClient, position_of};
 use std::collections::BTreeMap;
 
-/// Gets the code actions at the `needle` in the `file`, as their titles & the text they make.
+/// Gets the code actions at the `needle` in the `file`, as their titles and the text they make.
 fn fixes(client: &mut LspClient, file: &str, needle: &str) -> Vec<(String, String)> {
     actions(client, file, needle, None)
 }
 
 /// Gets the code actions of the kinds in `only` at the `needle` in the `file`.
 ///
-/// Each action is its title & the text it makes.
+/// Each action is its title and the text it makes.
 fn actions(
     client: &mut LspClient,
     file: &str,
@@ -95,7 +95,7 @@ fn no_errors() {
 
 #[test]
 fn unused_import() {
-    // an unused import is removed, & also by organizing the imports
+    // an unused import is removed, and also by organizing the imports
     let mut client: LspClient = LspClient::start();
     let text: String = client
         .text("shapes.pps")
@@ -143,7 +143,7 @@ fn only_import() {
 
 #[test]
 fn organize_imports() {
-    // the unused imports are removed & the rest are sorted by name
+    // the unused imports are removed and the rest are sorted by name
     let mut client: LspClient = LspClient::start();
     let organized: String = client.text("shapes.pps");
     let text: String = organized.replace(

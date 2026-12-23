@@ -72,8 +72,8 @@ impl FileContext<'_> {
     /// Generates the codec of the `structure`, after the `prefix`.
     ///
     /// # Note
-    /// - A fixed-size struct has its size, & a variable-size struct `-1`.
-    /// - The fields are their schema names, with `?` when optional & `??` when of an option.
+    /// - A fixed-size struct has its size, and a variable-size struct `-1`.
+    /// - The fields are their schema names, with `?` when optional and `??` when of an option.
     pub(crate) fn gen_struct_codec(&mut self, prefix: &str, structure: &Struct) -> String {
         let layout: StructLayout = StructLayout::new(self.layout(), structure);
         let members: Vec<Member<'_>> = self.struct_members(structure, &layout);
@@ -139,11 +139,11 @@ impl FileContext<'_> {
 impl FileContext<'_> {
     //! Struct Writes
 
-    /// Writes the `write` function of a struct with the `members` & the `layout`.
+    /// Writes the `write` function of a struct with the `members` and the `layout`.
     ///
     /// # Note
-    /// - The fixed-size fields go first, then the bits, the end list & the entries of the tail.
-    /// - An absent fixed-size field is zeros, & an absent entry of the tail is empty.
+    /// - The fixed-size fields go first, then the bits, the end list and the entries of the tail.
+    /// - An absent fixed-size field is zeros, and an absent entry of the tail is empty.
     fn gen_struct_write(
         &mut self,
         code: &mut ScriptCode,
@@ -183,7 +183,7 @@ impl FileContext<'_> {
         }
     }
 
-    /// Writes the bits of the `members`, of their presence & of their `bool` values.
+    /// Writes the bits of the `members`, of their presence and of their `bool` values.
     ///
     /// # Note
     /// - An absent `bool` has a value bit of 0.
@@ -226,7 +226,7 @@ impl FileContext<'_> {
         }
     }
 
-    /// Writes the end list & the entries of the tail of the `members`.
+    /// Writes the end list and the entries of the tail of the `members`.
     fn gen_write_tail(&mut self, code: &mut ScriptCode, members: &[Member], layout: &StructLayout) {
         let ends_count: usize = layout.ends_count();
         if ends_count > 0 {
@@ -258,10 +258,11 @@ impl FileContext<'_> {
 impl FileContext<'_> {
     //! Struct Reads
 
-    /// Writes the `read` function of a struct with the `members` & the `layout`.
+    /// Writes the `read` function of a struct with the `members` and the `layout`.
     ///
     /// # Note
-    /// - The header & the end list are checked first, then the unused bits & each field in order.
+    /// - The header and the end list are checked first, then the unused bits and each field in
+    ///   order.
     /// - An absent field is checked to be zeros, a 0 bit or an empty entry.
     fn gen_struct_read(
         &mut self,
@@ -349,7 +350,7 @@ impl FileContext<'_> {
         ScriptExpr::conditional(ScriptExpr::text(test), then, otherwise)
     }
 
-    /// Gets the start & the end of the tail entry at the `index`, in a struct of the `layout`.
+    /// Gets the start and the end of the tail entry at the `index`, in a struct of the `layout`.
     fn entry(layout: &StructLayout, index: usize) -> (String, String) {
         let start: String = match index {
             0 => Self::offset("start", layout.size()),
@@ -364,7 +365,7 @@ impl FileContext<'_> {
     }
 }
 
-/// A statement of the `check` function of a struct: a check, & what is checked when it is false.
+/// A statement of the `check` function of a struct.
 struct CheckStatement {
     /// The test of an `if`, when there is one.
     test: Option<String>,
@@ -396,7 +397,7 @@ impl CheckStatement {
 impl FileContext<'_> {
     //! Struct Checks
 
-    /// Writes the `check` function of a struct with the `members` & the `layout`.
+    /// Writes the `check` function of a struct with the `members` and the `layout`.
     ///
     /// # Note
     /// - The bytes are checked like `read` checks them, without reading the values.
@@ -490,7 +491,7 @@ impl FileContext<'_> {
     /// Gets the statement that checks the field of the `member` of a struct with the `layout`.
     ///
     /// # Note
-    /// - A present field is checked like `read`, & an absent one to be zeros, a 0 bit or empty.
+    /// - A present field is checked like `read`, and an absent one to be zeros, a 0 bit or empty.
     fn check_field(&mut self, member: &Member, layout: &StructLayout) -> Option<CheckStatement> {
         let type_tag: &TypeTag = member.type_tag;
         let (start, end, check, absent): (String, String, Option<ScriptExpr>, String) =
@@ -547,7 +548,7 @@ impl FileContext<'_> {
 }
 
 impl FileContext<'_> {
-    //! Struct Order & JSON
+    //! Struct Order and JSON
 
     /// Writes the `compare` function of a struct with the `members`, field by field in order.
     ///
@@ -588,7 +589,7 @@ impl FileContext<'_> {
     /// Writes the `toJson` function of a struct with the `members`.
     ///
     /// # Note
-    /// - A field is named by its schema name, & an absent field is left out.
+    /// - A field is named by its schema name, and an absent field is left out.
     fn gen_struct_to_json(&mut self, code: &mut ScriptCode, members: &[Member]) {
         if members.is_empty() {
             code.open("toJson() {");

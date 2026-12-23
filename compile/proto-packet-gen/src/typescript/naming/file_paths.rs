@@ -29,7 +29,7 @@ impl ScriptGenerator {
         self.file_path(mod_path, "d.ts")
     }
 
-    /// Gets the path of the file of the schema file with the `mod_path` & the `extension`.
+    /// Gets the path of the file of the schema file with the `mod_path` and the `extension`.
     fn file_path(&self, mod_path: ModPathRef<'_>, extension: &str) -> PathBuf {
         let mut path: PathBuf = mod_folder(mod_path, |mod_name: ModNameRef<'_>| mod_name.value());
         path.set_extension(extension);
@@ -39,7 +39,7 @@ impl ScriptGenerator {
     /// Gets the import path of the schema file `to`, imported from `from` in the `project`.
     ///
     /// # Note
-    /// - A dependency module is imported by its package & mod path without a file extension.
+    /// - A dependency module is imported by its package and mod path without a file extension.
     /// - A module of this project is imported by its relative path with its file extension.
     pub(crate) fn module_import_path(
         &self,
@@ -79,7 +79,7 @@ impl ScriptGenerator {
     /// Gets the relative path of the code file of the schema file `to`, imported from `from`.
     ///
     /// # Note
-    /// - The path starts with `./` or `../`, & ends with the extension of the code files.
+    /// - The path starts with `./` or `../`, and ends with the extension of the code files.
     pub(crate) fn import_path(&self, from: ModPathRef<'_>, to: ModPathRef<'_>) -> String {
         let from: Vec<&str> = from
             .mod_names()

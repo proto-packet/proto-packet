@@ -21,21 +21,21 @@ import java.util.UUID;
  */
 public interface MapFieldsView extends Source<MapFields> {
     /**
-     * A map of fixed-size keys &amp; values.
+     * A map of fixed-size keys and values.
      *
      * @return the value
      */
     Map<Integer, Long> one();
 
     /**
-     * A map of variable-size keys &amp; values.
+     * A map of variable-size keys and values.
      *
      * @return the value
      */
     Map<String, String> two();
 
     /**
-     * A map of struct keys &amp; values.
+     * A map of struct keys and values.
      *
      * @return the value
      */

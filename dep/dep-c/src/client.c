@@ -14,7 +14,7 @@ pp_error pp_client_fail(pp_client_error *error, pp_client_error_kind kind, pp_er
 /**
  * Gets the `error` of encoding a request or decoding a response as a failed call of the `kind`.
  *
- * The arena being out of memory is not, since the request & the response can be fine.
+ * The arena being out of memory is not, since the request and the response can be fine.
  */
 static pp_error pp_client_value_error(
     pp_error error,

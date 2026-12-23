@@ -149,7 +149,7 @@ impl GitCache {
     /// Moves the `files` folder to the `target` folder.
     ///
     /// # Note
-    /// - Another compiler can fetch the same files at the same time, & the first one moves them.
+    /// - Another compiler can fetch the same files at the same time, and the first one moves them.
     fn move_files(&self, files: &Path, target: &Path) -> Result<(), String> {
         if let Some(parent) = target.parent() {
             std::fs::create_dir_all(parent)

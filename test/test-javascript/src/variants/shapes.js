@@ -42,7 +42,7 @@ export const EmptyRef = Empty.Ref;
 export const EmptyBuf = Empty.Buf;
 
 /**
- * A shape, with the tag number & the name of a removed case reserved.
+ * A shape, with the tag number and the name of a removed case reserved.
  *
  * ```pps
  * variant Shape {

@@ -22,7 +22,7 @@ import type * as pp from 'proto-packet';
  *     // A set of `bigint` values.
  *     five: set<bigint>;
  *
- *     // A map of `bigint` keys & values.
+ *     // A map of `bigint` keys and values.
  *     six: map<bigint, bigint>;
  * }
  * ```
@@ -43,14 +43,14 @@ export interface BigIntFields {
   /** A set of `bigint` values. */
   five: Set<bigint>;
 
-  /** A map of `bigint` keys & values. */
+  /** A map of `bigint` keys and values. */
   six: Map<bigint, bigint>;
 }
 
-/** The codec of {@link BigIntFields}, with its binary & JSON functions. */
+/** The codec of {@link BigIntFields}, with its binary and JSON functions. */
 export declare const BigIntFields: pp.Struct<BigIntFields, BigIntFieldsRef>;
 
-/** The read-only fields of {@link BigIntFields}, which its native value & its forms have. */
+/** The read-only fields of {@link BigIntFields}, which its native value and its forms have. */
 export interface BigIntFieldsView {
   /** A `bigint` field. */
   readonly one: bigint;
@@ -67,11 +67,11 @@ export interface BigIntFieldsView {
   /** A set of `bigint` values. */
   readonly five: pp.SetView<bigint>;
 
-  /** A map of `bigint` keys & values. */
+  /** A map of `bigint` keys and values. */
   readonly six: pp.MapView<bigint, bigint>;
 }
 
-/** The fields of {@link BigIntFields}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link BigIntFields}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface BigIntFieldsViewMut extends BigIntFieldsView {}
 
 /** A ref of an encoded {@link BigIntFields}, which reads each field when it is got. */
@@ -93,14 +93,14 @@ export declare class BigIntFieldsRef extends pp.PacketRef<BigIntFields> implemen
   /** A set of `bigint` values. */
   get five(): pp.SetView<bigint>;
 
-  /** A map of `bigint` keys & values. */
+  /** A map of `bigint` keys and values. */
   get six(): pp.MapView<bigint, bigint>;
 }
 
 /** A ref of an encoded {@link BigIntFields} in the program's bytes, whose fixed-size fields are set in place. */
 export declare class BigIntFieldsMut extends BigIntFieldsRef {}
 
-/** A buf of an encoded {@link BigIntFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link BigIntFields}, which owns its bytes and sets each field. */
 export declare class BigIntFieldsBuf extends BigIntFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -137,16 +137,16 @@ export declare class BigIntFieldsBuf extends BigIntFieldsMut {
    */
   setFourAt(index: number, value: bigint): void;
 
-  /** Adds the `value` to the `five` field, & gets if it wasn't in the set. */
+  /** Adds the `value` to the `five` field, and gets if it wasn't in the set. */
   addFiveElement(value: bigint): boolean;
 
-  /** Removes the `value` from the `five` field, & gets if it was in the set. */
+  /** Removes the `value` from the `five` field, and gets if it was in the set. */
   removeFiveElement(value: bigint): boolean;
 
   /** Sets the value of the `key` of the `six` field. */
   setSixEntry(key: bigint, value: bigint): void;
 
-  /** Removes the entry of the `key` from the `six` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `six` field, and gets if it was in the map. */
   removeSixEntry(key: bigint): boolean;
 }
 
@@ -180,10 +180,10 @@ export interface BigIntMessage {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link BigIntMessage}, with its binary & JSON functions. */
+/** The codec of {@link BigIntMessage}, with its binary and JSON functions. */
 export declare const BigIntMessage: pp.Message<BigIntMessage, BigIntMessageRef>;
 
-/** The read-only fields of {@link BigIntMessage}, which its native value & its forms have. */
+/** The read-only fields of {@link BigIntMessage}, which its native value and its forms have. */
 export interface BigIntMessageView {
   /** A `bigint` field. */
   readonly one?: bigint | undefined;
@@ -212,7 +212,7 @@ export declare class BigIntMessageRef extends pp.MessageRef<BigIntMessage> imple
   get three(): pp.MapView<bigint, string> | undefined;
 }
 
-/** A buf of an encoded {@link BigIntMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link BigIntMessage}, which owns its bytes and sets each field. */
 export declare class BigIntMessageBuf extends BigIntMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -241,7 +241,7 @@ export declare class BigIntMessageBuf extends BigIntMessageRef {
    */
   setThreeEntry(key: bigint, value: string): void;
 
-  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `three` field, and gets if it was in the map. */
   removeThreeEntry(key: bigint): boolean;
 }
 
@@ -271,10 +271,10 @@ export type BigIntCase =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link BigIntCase}, with its binary & JSON functions. */
+/** The codec of {@link BigIntCase}, with its binary and JSON functions. */
 export declare const BigIntCase: pp.Variant<BigIntCase, BigIntCaseRef, BigIntCaseBuf>;
 
-/** The read-only cases of {@link BigIntCase}, which its native value & its forms have. */
+/** The read-only cases of {@link BigIntCase}, which its native value and its forms have. */
 export type BigIntCaseView =
   | {
       /** A `bigint` case. */
@@ -288,10 +288,10 @@ export type BigIntCaseView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link BigIntCase}, with its case & the ref of its value. */
+/** A ref of an encoded {@link BigIntCase}, with its case and the ref of its value. */
 export type BigIntCaseRef = pp.VariantRef<BigIntCase> & BigIntCaseView;
 
-/** A buf of an encoded {@link BigIntCase}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link BigIntCase}, which owns its bytes and is set to a value. */
 export type BigIntCaseBuf = pp.VariantBuf<BigIntCase> & BigIntCaseView;
 
 /** The class of the refs of {@link BigIntCase}. */

@@ -47,7 +47,7 @@ public interface EnumMessageView extends Source<EnumMessage> {
     boolean hasTwo();
 
     /**
-     * A map of enum keys &amp; values.
+     * A map of enum keys and values.
      *
      * @return the value, if it is present
      */

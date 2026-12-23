@@ -27,7 +27,8 @@ impl BreakingChecker {
         }
     }
 
-    /// Adds the breaking change of the `old` case of the variant with the `name` & its `new` case.
+    /// Adds the breaking change of the `old` case of the variant with the `name` and its `new`
+    /// case.
     fn check_variant_case(
         &self,
         name: &QualifiedName,

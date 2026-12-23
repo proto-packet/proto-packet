@@ -1,6 +1,6 @@
-# Runs the build on each pull request & on `master`, with a job for each part of `build.sh` & one
-# for each plugin. The build formats the code & regenerates the generated code, so it fails if it
-# changes a file. C++ has a job for each compiler, since one builds for a long time.
+# Runs the build on each pull request and on `master`, with a job for each part of `build.sh` and
+# one for each plugin. The build formats the code and regenerates the generated code, so it fails if
+# it changes a file. C++ has a job for each compiler, since one builds for a long time.
 name: Build
 
 on:
@@ -44,16 +44,16 @@ jobs:
             test/test-lsp
             test/test-dependencies
 
-      # C & C++: the HTTP transport of clients needs libcurl & its headers
+      # C and C++: the HTTP transport of clients needs libcurl and its headers
       - if: matrix.part == 'c' || matrix.part == 'cpp'
         run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
-      # C: the HTTP server of services needs libmicrohttpd & its headers
+      # C: the HTTP server of services needs libmicrohttpd and its headers
       - if: matrix.part == 'c'
         run: sudo apt-get install -y libmicrohttpd-dev
       # C++: the HTTP server adapter of services needs cpp-httplib
       - if: matrix.part == 'cpp'
         run: sudo apt-get install -y libcpp-httplib-dev
-      # C & C++: the runner has gcc, clang & CMake, but an older clang-format & clang-tidy
+      # C and C++: the runner has gcc, clang and CMake, but an older clang-format and clang-tidy
       - if: matrix.part == 'c' || matrix.part == 'cpp'
         run: pipx install clang-format==22.1.8 && pipx install clang-tidy==22.1.8
       - if: matrix.part == 'csharp'
@@ -91,7 +91,7 @@ jobs:
         run: ./build.sh ${{ matrix.part }}
         env:
           COMPILERS: ${{ matrix.compilers }}
-      # C: built with gcc above, & with clang here (C++ has a job for each)
+      # C: built with gcc above, and with clang here (C++ has a job for each)
       - if: matrix.part == 'c'
         name: Build with Clang
         run: CC=clang CXX=clang++ ./build.sh c
@@ -100,7 +100,8 @@ jobs:
           git status --porcelain
           test -z "$(git status --porcelain)"
 
-  # The JetBrains plugin, built & verified against a downloaded RustRover, whose platform is Java 25
+  # The JetBrains plugin, built and verified against a downloaded RustRover, whose platform is Java
+  # 25
   jetbrains:
     name: Build (jetbrains)
     runs-on: ubuntu-latest
@@ -114,7 +115,7 @@ jobs:
       - name: Build
         run: plugins/jetbrains/build.sh
 
-  # The VS Code extension, checked, bundled & packaged
+  # The VS Code extension, checked, bundled and packaged
   vscode:
     name: Build (vscode)
     runs-on: ubuntu-latest

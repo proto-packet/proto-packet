@@ -28,7 +28,7 @@ export interface VersionOne {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link VersionOne}, with its binary & JSON functions. */
+/** The codec of {@link VersionOne}, with its binary and JSON functions. */
 export const VersionOne: pp.Message<VersionOne, VersionOneRef> = pp.message({
   fields: ['id:2?', 'name:4?'],
   ref: () => VersionOneRef,
@@ -95,7 +95,7 @@ export const VersionOne: pp.Message<VersionOne, VersionOneRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link VersionOne}, which its native value & its forms have. */
+/** The read-only fields of {@link VersionOne}, which its native value and its forms have. */
 export interface VersionOneView {
   /** The id. */
   readonly id?: number | undefined;
@@ -124,7 +124,7 @@ export class VersionOneRef extends pp.MessageRef<VersionOne> implements VersionO
   }
 }
 
-/** A buf of an encoded {@link VersionOne}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link VersionOne}, which owns its bytes and sets each field. */
 export class VersionOneBuf extends VersionOneRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -149,7 +149,7 @@ export class VersionOneBuf extends VersionOneRef {
 }
 
 /**
- * A later version of the message, with fields before, between & after the first ones.
+ * A later version of the message, with fields before, between and after the first ones.
  *
  * ```pps
  * message VersionTwo {
@@ -190,7 +190,7 @@ export interface VersionTwo {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link VersionTwo}, with its binary & JSON functions. */
+/** The codec of {@link VersionTwo}, with its binary and JSON functions. */
 export const VersionTwo: pp.Message<VersionTwo, VersionTwoRef> = pp.message({
   fields: ['is_new:1?', 'id:2?', 'score:3?', 'name:4?', 'notes:5?'],
   ref: () => VersionTwoRef,
@@ -305,7 +305,7 @@ export const VersionTwo: pp.Message<VersionTwo, VersionTwoRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link VersionTwo}, which its native value & its forms have. */
+/** The read-only fields of {@link VersionTwo}, which its native value and its forms have. */
 export interface VersionTwoView {
   /** If the message is new. */
   readonly isNew?: boolean | undefined;
@@ -358,7 +358,7 @@ export class VersionTwoRef extends pp.MessageRef<VersionTwo> implements VersionT
   }
 }
 
-/** A buf of an encoded {@link VersionTwo}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link VersionTwo}, which owns its bytes and sets each field. */
 export class VersionTwoBuf extends VersionTwoRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

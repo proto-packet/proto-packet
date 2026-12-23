@@ -23,10 +23,10 @@ impl RustGenerator {
         item
     }
 
-    /// Adds the attributes, the `derives` & the public access of a type declaration to the `dec`.
+    /// Adds the attributes, the `derives` and the public access of a type declaration to the `dec`.
     ///
     /// # Note
-    /// - A type is `#[must_use]`, & `#[deprecated]` if it `is_deprecated`.
+    /// - A type is `#[must_use]`, and `#[deprecated]` if it `is_deprecated`.
     pub(crate) fn add_type_attributes<D>(&self, dec: &mut D, is_deprecated: bool, derives: &[&str])
     where
         D: WithAccess + WithAttributes + WithDerives,

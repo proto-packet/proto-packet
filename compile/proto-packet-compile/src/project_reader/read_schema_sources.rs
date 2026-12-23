@@ -39,7 +39,7 @@ impl ProjectReader {
 impl ProjectReader {
     //! Schema File Paths
 
-    /// Gets the path of each schema file in the `folder` & its sub-folders, in order.
+    /// Gets the path of each schema file in the `folder` and its sub-folders, in order.
     pub fn schema_file_paths(&self, folder: &Path) -> Result<Vec<PathBuf>, CompileError> {
         let mut paths: Vec<PathBuf> = Vec::default();
         self.add_schema_file_paths(folder, &mut paths)?;
@@ -47,7 +47,7 @@ impl ProjectReader {
         Ok(paths)
     }
 
-    /// Adds the path of each schema file in the `folder` & its sub-folders to the `paths`.
+    /// Adds the path of each schema file in the `folder` and its sub-folders to the `paths`.
     ///
     /// # Note
     /// - A file or a folder with a name that starts with a `.` is skipped.

@@ -23,7 +23,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A view is a native value or an encoded one.
-    /// - The mut & the buf are views through the ref.
+    /// - The mut and the buf are views through the ref.
     /// - The `checks` go with the getters, for the cases of a variant without a value.
     pub(crate) fn gen_view<C>(&self, context: &C, checks: Vec<Function>, block: &mut Block)
     where
@@ -174,7 +174,7 @@ impl RustGenerator {
             .with_function(Function::from(signature).with_statement(eq))
     }
 
-    /// Generates the impl block with the getters of the fields, & the `checks`.
+    /// Generates the impl block with the getters of the fields, and the `checks`.
     ///
     /// # Note
     /// - A field that isn't `Copy` is borrowed for the lifetime of the view.
@@ -216,7 +216,7 @@ impl RustGenerator {
     /// - The `value` is what the getter of the value in the arm returns.
     /// - The value in the arm is a native value if `is_native`.
     /// - A struct, a list, an array, a set, a map or an optional value is returned as a view.
-    /// - A field with a view is a native value in one arm & a ref in the other.
+    /// - A field with a view is a native value in one arm and a ref in the other.
     fn view_getter_arm<F>(&self, field: &F, value: String, is_native: bool) -> String
     where
         F: TypedField,
@@ -261,7 +261,7 @@ impl RustGenerator {
 impl RustGenerator {
     //! View Cases
 
-    /// Generates the case with the `name`, the `comment` & the `value` type.
+    /// Generates the case with the `name`, the `comment` and the `value` type.
     pub(crate) fn view_case<T>(&self, comment: &str, name: &str, value: T) -> EnumCase
     where
         T: Into<RustType>,
@@ -271,7 +271,7 @@ impl RustGenerator {
             .with_fields(EnumFields::Unnamed(vec![value.into()]))
     }
 
-    /// Generates the match of a view, with the expression of the `native` & the `encoded` value.
+    /// Generates the match of a view, with the expression of the `native` and the `encoded` value.
     pub(crate) fn view_match(&self, native: String, encoded: String) -> MatchStatement {
         MatchStatement::from("self")
             .with_match_case(

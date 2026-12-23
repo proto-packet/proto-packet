@@ -68,19 +68,19 @@ fn optional_values() {
 
 #[test]
 fn optional_value_bytes() {
-    // a fixed-size optional value is its presence byte & then its value, or zeros
+    // a fixed-size optional value is its presence byte and then its value, or zeros
     assert_eq!(
         encode_to_vec(&vec![Some(1u32), None]).unwrap(),
         [1, 1, 0, 0, 0, 0, 0, 0, 0, 0]
     );
 
-    // a variable-size one is its presence byte & then its value, or only the presence byte
+    // a variable-size one is its presence byte and then its value, or only the presence byte
     assert_eq!(
         encode_to_vec(&[Some("a".to_string()), None]).unwrap(),
         [6, 0, 0, 0, 1, b'a', 0]
     );
 
-    // an optional enum is 0 when it is absent, & an optional variant is no bytes
+    // an optional enum is 0 when it is absent, and an optional variant is no bytes
     assert_eq!(<Option<Color> as Element>::SIZE, Some(2));
     assert_eq!(
         encode_to_vec(&vec![None, Some(Color::Green)]).unwrap(),
@@ -88,13 +88,13 @@ fn optional_value_bytes() {
     );
     assert!(encode_to_vec(&None::<Shape>).unwrap().is_empty());
 
-    // a presence byte must be 0 or 1, & an absent value must be zeros
+    // a presence byte must be 0 or 1, and an absent value must be zeros
     assert!(<Option<u8> as Element>::validate_element(&[2, 0]).is_err());
     assert!(<Option<u8> as Element>::validate_element(&[0, 1]).is_err());
     assert!(<Option<String> as Element>::validate_element(&[0, b'a']).is_err());
     assert!(<Option<u8> as Element>::validate_element(&[1, 9]).is_ok());
 
-    // an absent key sorts first, in the order & in the bytes
+    // an absent key sorts first, in the order and in the bytes
     let keys: BTreeMap<Option<u8>, u8> = BTreeMap::from([(Some(0), 1), (None, 2)]);
     let bytes: Vec<u8> = encode_to_vec(&keys).unwrap();
     assert!(<BTreeMap<Option<u8>, u8> as Element>::validate_element(&bytes).is_ok());

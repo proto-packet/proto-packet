@@ -21,11 +21,11 @@ fn reason(response: &Result<Vec<u8>, ServiceError>) -> Option<ServiceErrorReason
     response.as_ref().err().map(ServiceError::reason)
 }
 
-/// Checks the `bytes` as the request of the `call` of the `service`, in binary & in JSON.
+/// Checks the `bytes` as the request of the `call` of the `service`, in binary and in JSON.
 ///
 /// # Note
 /// - A request that isn't valid is a bad request.
-/// - A binary request & the JSON of the request get the same response, or fail the same.
+/// - A binary request and the JSON of the request get the same response, or fail the same.
 fn check_call<S, Request, Response>(service: &S, call: &str, bytes: &[u8])
 where
     S: Service<Context = ()>,
@@ -54,7 +54,7 @@ where
     }
 }
 
-/// Checks the `bytes` as the name of a call of the `service`, & as the name of a format.
+/// Checks the `bytes` as the name of a call of the `service`, and as the name of a format.
 ///
 /// # Note
 /// - A name that isn't a call of the service isn't found.

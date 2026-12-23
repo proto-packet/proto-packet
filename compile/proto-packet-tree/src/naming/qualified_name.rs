@@ -17,7 +17,7 @@ fn validate_qualified_name(qualified_name: &str) -> Result<(), &'static str> {
     Ok(())
 }
 
-/// Splits the `qualified_name` into the optional mod path & the type name.
+/// Splits the `qualified_name` into the optional mod path and the type name.
 fn split(qualified_name: &str) -> (Option<&str>, &str) {
     match qualified_name.rsplit_once('.') {
         Some((mod_path, type_name)) => (Some(mod_path), type_name),
@@ -28,7 +28,7 @@ fn split(qualified_name: &str) -> (Option<&str>, &str) {
 impl QualifiedName {
     //! Construction
 
-    /// Creates a new qualified name with the `mod_path` & the `type_name`.
+    /// Creates a new qualified name with the `mod_path` and the `type_name`.
     pub fn from_parts(mod_path: ModPathRef<'_>, type_name: TypeNameRef<'_>) -> Self {
         Self {
             value: format!("{mod_path}.{type_name}"),

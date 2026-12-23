@@ -24,7 +24,7 @@ export interface Point {
   y: number;
 }
 
-/** The codec of {@link Point}, with its binary & JSON functions. */
+/** The codec of {@link Point}, with its binary and JSON functions. */
 export const Point: pp.Struct<Point, PointRef> = pp.struct({
   size: 8,
   fields: ['x', 'y'],
@@ -57,7 +57,7 @@ export const Point: pp.Struct<Point, PointRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Point}, which its native value & its forms have. */
+/** The read-only fields of {@link Point}, which its native value and its forms have. */
 export interface PointView {
   /** The `x` coordinate. */
   readonly x: number;
@@ -66,7 +66,7 @@ export interface PointView {
   readonly y: number;
 }
 
-/** The fields of {@link Point}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Point}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface PointViewMut extends PointView {
   /** The `x` coordinate. */
   x: number;
@@ -111,7 +111,7 @@ export class PointMut extends PointRef {
   }
 }
 
-/** A buf of an encoded {@link Point}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Point}, which owns its bytes and sets each field. */
 export class PointBuf extends PointMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -152,7 +152,7 @@ export interface StructFields {
   four?: SpecialTypes | undefined;
 }
 
-/** The codec of {@link StructFields}, with its binary & JSON functions. */
+/** The codec of {@link StructFields}, with its binary and JSON functions. */
 export const StructFields: pp.Struct<StructFields, StructFieldsRef> = pp.struct({
   size: -1,
   fields: ['one', 'two?', 'three', 'four?'],
@@ -238,7 +238,7 @@ export const StructFields: pp.Struct<StructFields, StructFieldsRef> = pp.struct(
   },
 });
 
-/** The read-only fields of {@link StructFields}, which its native value & its forms have. */
+/** The read-only fields of {@link StructFields}, which its native value and its forms have. */
 export interface StructFieldsView {
   /** A fixed-size struct field. */
   readonly one: PointView;
@@ -253,7 +253,7 @@ export interface StructFieldsView {
   readonly four?: SpecialTypesView | undefined;
 }
 
-/** The fields of {@link StructFields}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link StructFields}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface StructFieldsViewMut extends StructFieldsView {
   /** A fixed-size struct field. */
   get one(): PointView;
@@ -311,7 +311,7 @@ export class StructFieldsMut extends StructFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link StructFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link StructFields}, which owns its bytes and sets each field. */
 export class StructFieldsBuf extends StructFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

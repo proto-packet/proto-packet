@@ -15,7 +15,8 @@ impl RustGenerator {
     /// Generates the code of the `service` with the `name`.
     ///
     /// # Note
-    /// - The service is a trait with an async function for each call, & the type of their context.
+    /// - The service is a trait with an async function for each call, and the type of their
+    ///   context.
     /// - A wrapper of an implementation is a service of the runtime, so a transport can serve it.
     /// - A client makes the calls through a transport of the runtime.
     /// - A service without calls has no client.
@@ -82,7 +83,7 @@ impl RustGenerator {
         self.gen_lints(&[Self::LANGUAGE.type_name(service)], &calls)
     }
 
-    /// Generates the trait, with the type of the context & a function for each call.
+    /// Generates the trait, with the type of the context and a function for each call.
     ///
     /// # Note
     /// - A function returns a `Send` future, so a call can be served on any thread.

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-/** Tests the setters of the bufs of messages, which add, remove & resize fields. */
+/** Tests the setters of the bufs of messages, which add, remove and resize fields. */
 class BufTest {
 
     /**
@@ -35,8 +35,8 @@ class BufTest {
 
     @Test
     fun integerFields() {
-        // a field that is added or removed moves the others in place, & the buf stays the encoding
-        // of the native message
+        // a field that is added or removed moves the others in place, and the buf stays the
+        // encoding of the native message
         val steps = Steps(7)
         for (run in 0 until 20) {
             var value = IntegerFields()

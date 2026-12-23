@@ -132,7 +132,7 @@ impl StructPlan<'_> {
         !matches!(self.layout.bits_size(), 0 | 1 | 2 | 4 | 8)
     }
 
-    /// Gets the mask of the bit at the `offset` & the `bit` of the byte, in the bits.
+    /// Gets the mask of the bit at the `offset` and the `bit` of the byte, in the bits.
     #[must_use]
     pub(crate) fn mask(&self, offset: usize, bit: u8) -> u128 {
         1u128 << ((offset - self.layout.bits_offset()) * 8 + usize::from(bit))
@@ -147,7 +147,7 @@ impl StructPlan<'_> {
         }
     }
 
-    /// Gets the code of the start & the end of the entry of the tail with the `index`.
+    /// Gets the code of the start and the end of the entry of the tail with the `index`.
     pub(crate) fn entry(&self, index: usize) -> (String, String) {
         if self.layout.ends_count() == 0 {
             (self.at(self.layout.ends_offset()), "e".to_string())
@@ -215,7 +215,7 @@ impl PythonGenerator {
         plan
     }
 
-    /// Gets the code of the codec of a field of the type with the `class` & the field's `attr`.
+    /// Gets the code of the codec of a field of the type with the `class` and the field's `attr`.
     ///
     /// # Note
     /// - The field is in a type that counts its levels when `counted`.
@@ -242,8 +242,8 @@ impl PythonGenerator {
     /// Gets the segments of the header of the struct of the `plan`.
     ///
     /// # Note
-    /// - A segment is a run of packed fields, & a field that isn't packed ends it.
-    /// - The bits & the end list are after the last field in whole bytes.
+    /// - A segment is a run of packed fields, and a field that isn't packed ends it.
+    /// - The bits and the end list are after the last field in whole bytes.
     fn segments(&self, plan: &StructPlan<'_>) -> Vec<Segment> {
         let mut segments: Vec<Segment> = Vec::default();
         let mut current: Option<Segment> = None;

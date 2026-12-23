@@ -40,7 +40,7 @@ export type Key =
   | 'Two'
   | number;
 
-/** The codec of {@link Key}, with its binary & JSON functions. */
+/** The codec of {@link Key}, with its binary and JSON functions. */
 export const Key: pp.Enum<Key> = pp.enumeration(['One:1', 'Two:2']);
 
 /**
@@ -57,7 +57,7 @@ export const Key: pp.Enum<Key> = pp.enumeration(['One:1', 'Two:2']);
  *     // Optional floats, which are numbers or the names of values that aren't finite.
  *     optional_floats: []option<f64>;
  *
- *     // A set of `u8` values, which is an array of numbers & not bytes.
+ *     // A set of `u8` values, which is an array of numbers and not bytes.
  *     byte_set: set<u8>;
  *
  *     // A map whose keys aren't text, which is an array of entries.
@@ -84,7 +84,7 @@ export interface JsonFields {
   /** Optional floats, which are numbers or the names of values that aren't finite. */
   optionalFloats: (number | null)[];
 
-  /** A set of `u8` values, which is an array of numbers & not bytes. */
+  /** A set of `u8` values, which is an array of numbers and not bytes. */
   byteSet: Set<number>;
 
   /** A map whose keys aren't text, which is an array of entries. */
@@ -100,7 +100,7 @@ export interface JsonFields {
   byEnum: Map<Key, Map<string, Uint8Array>>;
 }
 
-/** The codec of {@link JsonFields}, with its binary & JSON functions. */
+/** The codec of {@link JsonFields}, with its binary and JSON functions. */
 export const JsonFields: pp.Struct<JsonFields, JsonFieldsRef> = pp.struct({
   size: -1,
   fields: [
@@ -230,7 +230,7 @@ export const JsonFields: pp.Struct<JsonFields, JsonFieldsRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link JsonFields}, which its native value & its forms have. */
+/** The read-only fields of {@link JsonFields}, which its native value and its forms have. */
 export interface JsonFieldsView {
   /** Optional values of an optional type, which are arrays of zero or one values. */
   readonly nestedOptions: pp.ListView<[number | null] | null>;
@@ -241,7 +241,7 @@ export interface JsonFieldsView {
   /** Optional floats, which are numbers or the names of values that aren't finite. */
   readonly optionalFloats: pp.ListView<number | null>;
 
-  /** A set of `u8` values, which is an array of numbers & not bytes. */
+  /** A set of `u8` values, which is an array of numbers and not bytes. */
   readonly byteSet: pp.SetView<number>;
 
   /** A map whose keys aren't text, which is an array of entries. */
@@ -257,7 +257,7 @@ export interface JsonFieldsView {
   readonly byEnum: pp.MapView<Key, pp.MapView<string, Uint8Array>>;
 }
 
-/** The fields of {@link JsonFields}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link JsonFields}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface JsonFieldsViewMut extends JsonFieldsView {
   /** An optional field of an optional value of an optional type. */
   optionalNestedOption?: [number | null] | null | undefined;
@@ -284,7 +284,7 @@ export class JsonFieldsRef extends pp.PacketRef<JsonFields> implements JsonField
     return listOptionF64.view(this.$r, this.$r.end(this.$start + 7, 0), this.$r.end(this.$start + 7, 1));
   }
 
-  /** A set of `u8` values, which is an array of numbers & not bytes. */
+  /** A set of `u8` values, which is an array of numbers and not bytes. */
   get byteSet(): pp.SetView<number> {
     return setU8.view(this.$r, this.$r.end(this.$start + 7, 1), this.$r.end(this.$start + 7, 2));
   }
@@ -321,7 +321,7 @@ export class JsonFieldsMut extends JsonFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link JsonFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link JsonFields}, which owns its bytes and sets each field. */
 export class JsonFieldsBuf extends JsonFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -402,12 +402,12 @@ export class JsonFieldsBuf extends JsonFieldsMut {
     this.$editTail(7, 6, 1, pp.listWithElement(listOptionF64, index, value));
   }
 
-  /** Adds the `value` to the `byteSet` field, & gets if it wasn't in the set. */
+  /** Adds the `value` to the `byteSet` field, and gets if it wasn't in the set. */
   addByteSetElement(value: number): boolean {
     return this.$editTail(7, 6, 2, pp.setWithElement(setU8, value));
   }
 
-  /** Removes the `value` from the `byteSet` field, & gets if it was in the set. */
+  /** Removes the `value` from the `byteSet` field, and gets if it was in the set. */
   removeByteSetElement(value: number): boolean {
     return this.$editTail(7, 6, 2, pp.setWithoutElement(setU8, value));
   }
@@ -417,7 +417,7 @@ export class JsonFieldsBuf extends JsonFieldsMut {
     this.$editTail(7, 6, 3, pp.mapWithEntry(mapBoolOptionU8, key, value));
   }
 
-  /** Removes the entry of the `key` from the `entries` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `entries` field, and gets if it was in the map. */
   removeEntriesEntry(key: boolean): boolean {
     return this.$editTail(7, 6, 3, pp.mapWithoutEntry(mapBoolOptionU8, key));
   }
@@ -427,7 +427,7 @@ export class JsonFieldsBuf extends JsonFieldsMut {
     this.$editTail(7, 6, 4, pp.mapWithEntry(mapOptionKeyU8, key, value));
   }
 
-  /** Removes the entry of the `key` from the `optionalKeys` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `optionalKeys` field, and gets if it was in the map. */
   removeOptionalKeysEntry(key: Key | null): boolean {
     return this.$editTail(7, 6, 4, pp.mapWithoutEntry(mapOptionKeyU8, key));
   }
@@ -437,7 +437,7 @@ export class JsonFieldsBuf extends JsonFieldsMut {
     this.$editTail(7, 6, 5, pp.mapWithEntry(mapU64U64, key, value));
   }
 
-  /** Removes the entry of the `key` from the `wide` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `wide` field, and gets if it was in the map. */
   removeWideEntry(key: bigint): boolean {
     return this.$editTail(7, 6, 5, pp.mapWithoutEntry(mapU64U64, key));
   }
@@ -447,7 +447,7 @@ export class JsonFieldsBuf extends JsonFieldsMut {
     this.$editTail(7, 6, 6, pp.mapWithEntry(mapKeyMapStringBytes, key, value));
   }
 
-  /** Removes the entry of the `key` from the `byEnum` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `byEnum` field, and gets if it was in the map. */
   removeByEnumEntry(key: Key): boolean {
     return this.$editTail(7, 6, 6, pp.mapWithoutEntry(mapKeyMapStringBytes, key));
   }
@@ -471,7 +471,7 @@ export interface JsonMessage {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link JsonMessage}, with its binary & JSON functions. */
+/** The codec of {@link JsonMessage}, with its binary and JSON functions. */
 export const JsonMessage: pp.Message<JsonMessage, JsonMessageRef> = pp.message({
   fields: ['nested_option:1??'],
   ref: () => JsonMessageRef,
@@ -524,7 +524,7 @@ export const JsonMessage: pp.Message<JsonMessage, JsonMessageRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link JsonMessage}, which its native value & its forms have. */
+/** The read-only fields of {@link JsonMessage}, which its native value and its forms have. */
 export interface JsonMessageView {
   /** The value. */
   readonly nestedOption?: [Key | null] | null | undefined;
@@ -545,7 +545,7 @@ export class JsonMessageRef extends pp.MessageRef<JsonMessage> implements JsonMe
   }
 }
 
-/** A buf of an encoded {@link JsonMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link JsonMessage}, which owns its bytes and sets each field. */
 export class JsonMessageBuf extends JsonMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -579,7 +579,7 @@ export type JsonCase =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link JsonCase}, with its binary & JSON functions. */
+/** The codec of {@link JsonCase}, with its binary and JSON functions. */
 export const JsonCase: pp.Variant<JsonCase, JsonCaseRef, JsonCaseBuf> = pp.variant({
   cases: ['NestedOption:1'],
   write(w, value, levels) {
@@ -635,7 +635,7 @@ export const JsonCase: pp.Variant<JsonCase, JsonCaseRef, JsonCaseBuf> = pp.varia
   },
 });
 
-/** The read-only cases of {@link JsonCase}, which its native value & its forms have. */
+/** The read-only cases of {@link JsonCase}, which its native value and its forms have. */
 export type JsonCaseView =
   | {
       /** The value. */
@@ -644,10 +644,10 @@ export type JsonCaseView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link JsonCase}, with its case & the ref of its value. */
+/** A ref of an encoded {@link JsonCase}, with its case and the ref of its value. */
 export type JsonCaseRef = pp.VariantRef<JsonCase> & JsonCaseView;
 
-/** A buf of an encoded {@link JsonCase}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link JsonCase}, which owns its bytes and is set to a value. */
 export type JsonCaseBuf = pp.VariantBuf<JsonCase> & JsonCaseView;
 
 /** The class of the refs of {@link JsonCase}. */

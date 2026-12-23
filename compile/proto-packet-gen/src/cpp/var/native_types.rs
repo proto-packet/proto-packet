@@ -86,7 +86,7 @@ impl CppGenerator {
     /// Gets the C++ type of the `float` type.
     ///
     /// # Note
-    /// - An `f16` & an `f128` are their bits, since C++20 has no such types.
+    /// - An `f16` and an `f128` are their bits, since C++20 has no such types.
     fn native_float(&self, float: FloatType) -> &'static str {
         match float {
             FloatType::Float16 => "proto_packet::Float16",
@@ -146,9 +146,10 @@ impl CppGenerator {
     /// - An array is its elements' defaults. (ex: an array of enums is filled with the first case)
     /// - An array of values of a class type has the defaults of its constructor.
     /// - A time point has a default constructor that sets it to 1970-01-01.
-    /// - A `u128`, an `i128`, an `f16`, an `f128`, a decimal & a probability are 0 by their default constructor.
+    /// - A `u128`, an `i128`, an `f16`, an `f128`, a decimal and a probability are 0 by their
+    ///   default constructor.
     /// - Any other value is zeros. (ex: a number or a duration)
-    /// - A box holds the default of its value, & a box of zeros is its default constructor.
+    /// - A box holds the default of its value, and a box of zeros is its default constructor.
     pub(crate) fn default_value(
         &self,
         cx: &ProjectContext,

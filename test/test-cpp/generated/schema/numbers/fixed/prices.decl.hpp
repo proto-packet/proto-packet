@@ -27,10 +27,10 @@ struct Prices {
     proto_packet::Fixed<10, 2> high;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Prices& a, const Prices& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Prices& a, const Prices& b);
 
 /// A view of an encoded `Prices`, whose bytes were checked like decoding.

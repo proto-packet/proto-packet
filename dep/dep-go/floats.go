@@ -6,7 +6,7 @@ import (
 	"math/bits"
 )
 
-// The sign, the exponent & the NaN bits of an f16, & of the high half of an f128.
+// The sign, the exponent and the NaN bits of an f16, and of the high half of an f128.
 const (
 	f16Sign    uint16 = 0x8000
 	f16ExpMask uint16 = 0x7C00
@@ -19,7 +19,7 @@ const (
 
 // Float16 is an f16, kept as its IEEE 754 bits.
 //
-// It has one NaN & one zero, so -0.0 is 0.0, & it is ordered by number with the NaN last.
+// It has one NaN and one zero, so -0.0 is 0.0, and it is ordered by number with the NaN last.
 // The zero value is 0.0.
 type Float16 struct {
 	bits uint16
@@ -27,7 +27,7 @@ type Float16 struct {
 
 // Float16From gets the f16 nearest to the value, with ties to even.
 //
-// A value past the largest f16 is infinite, & any NaN is the NaN.
+// A value past the largest f16 is infinite, and any NaN is the NaN.
 func Float16From(v float64) Float16 {
 	if v != v {
 		return Float16{bits: f16NaN}
@@ -78,7 +78,7 @@ func Float16FromBits(b uint16) (Float16, bool) {
 	return Float16{bits: b}, true
 }
 
-// float16Normalized gets the f16 of the bits, with -0.0 as 0.0 & any NaN as the NaN.
+// float16Normalized gets the f16 of the bits, with -0.0 as 0.0 and any NaN as the NaN.
 func float16Normalized(b uint16) Float16 {
 	switch {
 	case b&^f16Sign > f16ExpMask:
@@ -255,7 +255,7 @@ func (f Float16) Compare(other Float16) int {
 
 // orderKey gets the key whose order is the order of the float.
 //
-// The bits of a negative float are flipped, & a positive float gets its sign bit.
+// The bits of a negative float are flipped, and a positive float gets its sign bit.
 func (f Float16) orderKey() uint16 {
 	if f.bits&f16Sign != 0 {
 		return ^f.bits
@@ -270,13 +270,13 @@ func (f Float16) String() string {
 
 // Float128 is an f128, kept as its IEEE 754 bits.
 //
-// It has one NaN & one zero, so -0.0 is 0.0, & it is ordered by number with the NaN last.
+// It has one NaN and one zero, so -0.0 is 0.0, and it is ordered by number with the NaN last.
 // The zero value is 0.0.
 type Float128 struct {
 	bits Uint128
 }
 
-// The f128 exponents, of its bias & of the lowest bit of a subnormal float. (2^-16494)
+// The f128 exponents, of its bias and of the lowest bit of a subnormal float. (2^-16494)
 const (
 	f128Bias      = 16383
 	f128MinBitExp = 1 - f128Bias - 112
@@ -284,7 +284,7 @@ const (
 
 // Float128From gets the f128 of the value, which is exact.
 //
-// Any NaN is the NaN, & -0.0 is 0.0.
+// Any NaN is the NaN, and -0.0 is 0.0.
 func Float128From(v float64) Float128 {
 	b := math.Float64bits(v)
 	sign := b >> 63 << 63
@@ -328,7 +328,7 @@ func isNaN128(b Uint128) bool {
 	return magnitude > f128ExpMask || magnitude == f128ExpMask && b.Lo != 0
 }
 
-// float128Normalized gets the f128 of the bits, with -0.0 as 0.0 & any NaN as the NaN.
+// float128Normalized gets the f128 of the bits, with -0.0 as 0.0 and any NaN as the NaN.
 func float128Normalized(b Uint128) Float128 {
 	switch {
 	case isNaN128(b):
@@ -360,7 +360,7 @@ func (f Float128) isNegative() bool {
 	return f.bits.Hi&f128Sign != 0
 }
 
-// parts gets the integer significand & the exponent of its lowest bit, of a finite float.
+// parts gets the integer significand and the exponent of its lowest bit, of a finite float.
 //
 // The float is `significand * 2^exp`, without its sign.
 func (f Float128) parts() (*big.Int, int) {
@@ -400,7 +400,7 @@ func (f Float128) Compare(other Float128) int {
 
 // orderKey gets the key whose order is the order of the float.
 //
-// The bits of a negative float are flipped, & a positive float gets its sign bit.
+// The bits of a negative float are flipped, and a positive float gets its sign bit.
 func (f Float128) orderKey() Uint128 {
 	if f.isNegative() {
 		return Uint128{Hi: ^f.bits.Hi, Lo: ^f.bits.Lo}

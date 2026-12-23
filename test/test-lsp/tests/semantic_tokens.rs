@@ -6,7 +6,7 @@ use lsp_types::{
 };
 use proto_packet_test_lsp::{LspClient, range_text};
 
-/// Gets the tokens of the `file`, as the text, the kind & the modifiers of each.
+/// Gets the tokens of the `file`, as the text, the kind and the modifiers of each.
 fn tokens(client: &mut LspClient, file: &str) -> Vec<(String, String, Vec<String>)> {
     let Some(SemanticTokensServerCapabilities::SemanticTokensOptions(options)) =
         client.capabilities().semantic_tokens_provider.clone()
@@ -48,10 +48,10 @@ fn tokens(client: &mut LspClient, file: &str) -> Vec<(String, String, Vec<String
         .collect()
 }
 
-/// Gets the tokens of the `file` that are names, as the text, the kind & the modifiers of each.
+/// Gets the tokens of the `file` that are names, as the text, the kind and the modifiers of each.
 ///
 /// # Note
-/// - The keywords, the comments, the strings & the numbers are left out.
+/// - The keywords, the comments, the strings and the numbers are left out.
 fn name_tokens(client: &mut LspClient, file: &str) -> Vec<(String, String, Vec<String>)> {
     tokens(client, file)
         .into_iter()
@@ -72,7 +72,7 @@ fn owned(expected: &[(&str, &str, &[&str])]) -> Vec<(String, String, Vec<String>
 
 #[test]
 fn names() {
-    // the types by their kinds, the mod paths, the members & the built-in types
+    // the types by their kinds, the mod paths, the members and the built-in types
     let mut client: LspClient = LspClient::start();
     client.open("shapes.pps");
     let expected: &[(&str, &str, &[&str])] = &[
@@ -123,7 +123,7 @@ fn calls_and_reserved_names() {
 
 #[test]
 fn deprecated() {
-    // a deprecated type is deprecated where it is declared & where it is named
+    // a deprecated type is deprecated where it is declared and where it is named
     let mut client: LspClient = LspClient::start();
     let points: String = client
         .text("points.pps")
@@ -150,7 +150,7 @@ fn deprecated() {
 
 #[test]
 fn wide_chars() {
-    // a start & a length count UTF-16 code units, so a char past the basic plane is two
+    // a start and a length count UTF-16 code units, so a char past the basic plane is two
     let mut client: LspClient = LspClient::start();
     let text: &str = "// A shäpe 𝄞.\nstruct Point {\n    config rust.name = \"é𝄞\"; x: u8;\n}\n";
     client.open_with("points.pps", text);
@@ -169,7 +169,8 @@ fn wide_chars() {
 
 #[test]
 fn keywords_comments_strings_numbers() {
-    // the keywords are tokens, so an editor needs no grammar of them, & a name like a keyword isn't
+    // the keywords are tokens, so an editor needs no grammar of them, and a name like a keyword
+    // isn't
     let mut client: LspClient = LspClient::start();
     let text: &str = "// A shape.\ndeprecated message Shape {\n    config rust.name = \"Form\";\n    reserved 4 to 6;\n\n    config: box option<map<u8, set<[2]u8>>> = 1 {\n        config rust.skip = true;\n    };\n}\n";
     client.open_with("shapes.pps", text);

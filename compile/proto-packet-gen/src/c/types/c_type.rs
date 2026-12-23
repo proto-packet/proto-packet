@@ -1,7 +1,7 @@
 use proto_packet_tree::{FixedType, QualifiedName, TypeTag};
 use std::num::NonZeroU32;
 
-/// The C type of a value: a type tag, with the boxes of the member that holds it.
+/// The C type of a value, with the boxes of the member that holds it.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub(crate) enum CType {
@@ -20,19 +20,19 @@ pub(crate) enum CType {
     /// A set of the element type.
     Set(Box<CType>),
 
-    /// A map of the key type & the value type.
+    /// A map of the key type and the value type.
     Map(Box<CType>, Box<CType>),
 
-    /// A C array of the length & the element type.
+    /// A C array of the length and the element type.
     Array(NonZeroU32, Box<CType>),
 
     /// An optional value, stored next to its presence.
     Option(Box<CType>),
 
-    /// An optional value in a box: a pointer that is `NULL` when the value is absent.
+    /// An optional value in a box, which is a pointer that is `NULL` when the value is absent.
     OptionBox(Box<CType>),
 
-    /// A value in a box: a pointer that is never `NULL`.
+    /// A value in a box, which is a pointer that is never `NULL`.
     Boxed(Box<CType>),
 }
 
@@ -74,7 +74,8 @@ impl CType {
         }
     }
 
-    /// Creates the C type of a message field of the `type_tag`: an option of its member type.
+    /// Creates the C type of a message field of the `type_tag`, which is an option of its member
+    /// type.
     ///
     /// # Note
     /// - A boxed field is a pointer that is `NULL` when the field is absent.

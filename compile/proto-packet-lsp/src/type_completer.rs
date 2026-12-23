@@ -7,7 +7,7 @@ use std::path::Path;
 
 /// A completer of the type names of a schema file.
 ///
-/// A type name is completed in an import, & in the type of a field, a case or a call.
+/// A type name is completed in an import, and in the type of a field, a case or a call.
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct TypeCompleter<'a> {
     index: &'a ProjectIndex,
@@ -40,7 +40,7 @@ impl TypeCompleter<'_> {
     /// # Note
     /// - An import completes the qualified name of each type of the other schema files.
     /// - A type that is imported already isn't completed.
-    /// - A type completes the built-in types, & the types of the schema file & its imports.
+    /// - A type completes the built-in types, and the types of the schema file and its imports.
     /// - A type also completes the types of the other schema files, which add their import.
     /// - Anywhere else has no completions.
     pub(crate) fn complete(&self, path: &Path, offset: usize) -> Vec<CompletionItem> {
@@ -64,7 +64,7 @@ impl TypeCompleter<'_> {
         items
     }
 
-    /// Gets the span of the name being written at the byte `offset` of the `file`, & its place.
+    /// Gets the span of the name being written at the byte `offset` of the `file`, and its place.
     ///
     /// # Note
     /// - The name is the name chars right before the offset, which can be none.
@@ -132,7 +132,7 @@ impl TypeCompleter<'_> {
         }
     }
 
-    /// Adds the types of the `file` & its imports to the `items`.
+    /// Adds the types of the `file` and its imports to the `items`.
     fn add_local_types(&self, file: &IndexedFile, range: Range, items: &mut Vec<CompletionItem>) {
         for type_dec in &file.tree().type_decs {
             let type_name: &str = type_dec.type_name().text(file.source());
@@ -256,7 +256,7 @@ impl TypeCompleter<'_> {
 
     /// Creates the completion item that replaces the `range` with the `label`.
     ///
-    /// The item has the `kind` & the `detail`, & it is sorted in the `group`.
+    /// The item has the `kind` and the `detail`, and it is sorted in the `group`.
     fn item(
         &self,
         label: String,

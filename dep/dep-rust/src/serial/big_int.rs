@@ -4,10 +4,10 @@ use serde::de::{Error, Unexpected, Visitor};
 use serde::{Deserialize, Deserializer, Serializer};
 use std::fmt::Formatter;
 
-/// A `bigint` is its decimal text in a text format & its encoding in a binary one.
+/// A `bigint` is its decimal text in a text format and its encoding in a binary one.
 ///
 /// # Note
-/// - The text is an optional `-` & digits, with no leading zero. (ex: `"-129"`)
+/// - The text is an optional `-` and digits, with no leading zero. (ex: `"-129"`)
 /// - An integer number is read too.
 /// - A `bigint` can be the key of a map in a text format.
 impl Serial for BigInt {

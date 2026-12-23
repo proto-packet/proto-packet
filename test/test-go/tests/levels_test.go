@@ -28,7 +28,7 @@ func fruits(levels int) levelVariants.Fruit {
 	return fruit
 }
 
-// TestLevels checks that a value can have the most levels but no more, in binary & in JSON.
+// TestLevels checks that a value can have the most levels but no more, in binary and in JSON.
 func TestLevels(t *testing.T) {
 	for _, v := range []value{branches(protopacket.MaxLevels), fruits(protopacket.MaxLevels)} {
 		encode(t, v)

@@ -53,7 +53,7 @@ class NamesService<C>(
     }
 
     companion object {
-        /** The name of the service, which is its mod path & its type name. */
+        /** The name of the service, which is its mod path and its type name. */
         const val NAME: String = "services.Names"
 
         /** The names of the calls. */

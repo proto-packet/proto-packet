@@ -44,7 +44,7 @@ export class EmptyRef extends pp.PacketRef {
 /** A ref of an encoded {@link Empty} in the program's bytes, whose fixed-size fields are set in place. */
 export class EmptyMut extends EmptyRef {}
 
-/** A buf of an encoded {@link Empty}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Empty}, which owns its bytes and sets each field. */
 export class EmptyBuf extends EmptyMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

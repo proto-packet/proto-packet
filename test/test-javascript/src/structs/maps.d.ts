@@ -6,17 +6,17 @@ import type { Point, PointRef, PointView } from './nested.js';
 import type { SpecialTypes, SpecialTypesRef, SpecialTypesView } from './types.js';
 
 /**
- * A struct with map fields of each kind of key & value.
+ * A struct with map fields of each kind of key and value.
  *
  * ```pps
  * struct MapFields {
- *     // A map of fixed-size keys & values.
+ *     // A map of fixed-size keys and values.
  *     one: map<u32, u64>;
  *
- *     // A map of variable-size keys & values.
+ *     // A map of variable-size keys and values.
  *     two: map<string, string>;
  *
- *     // A map of struct keys & values.
+ *     // A map of struct keys and values.
  *     three: map<structs.nested.Point, structs.types.SpecialTypes>;
  *
  *     // A map of lists.
@@ -34,13 +34,13 @@ import type { SpecialTypes, SpecialTypesRef, SpecialTypesView } from './types.js
  * ```
  */
 export interface MapFields {
-  /** A map of fixed-size keys & values. */
+  /** A map of fixed-size keys and values. */
   one: Map<number, bigint>;
 
-  /** A map of variable-size keys & values. */
+  /** A map of variable-size keys and values. */
   two: Map<string, string>;
 
-  /** A map of struct keys & values. */
+  /** A map of struct keys and values. */
   three: Map<Point, SpecialTypes>;
 
   /** A map of lists. */
@@ -56,18 +56,18 @@ export interface MapFields {
   seven: Map<number, Empty>;
 }
 
-/** The codec of {@link MapFields}, with its binary & JSON functions. */
+/** The codec of {@link MapFields}, with its binary and JSON functions. */
 export declare const MapFields: pp.Struct<MapFields, MapFieldsRef>;
 
-/** The read-only fields of {@link MapFields}, which its native value & its forms have. */
+/** The read-only fields of {@link MapFields}, which its native value and its forms have. */
 export interface MapFieldsView {
-  /** A map of fixed-size keys & values. */
+  /** A map of fixed-size keys and values. */
   readonly one: pp.MapView<number, bigint>;
 
-  /** A map of variable-size keys & values. */
+  /** A map of variable-size keys and values. */
   readonly two: pp.MapView<string, string>;
 
-  /** A map of struct keys & values. */
+  /** A map of struct keys and values. */
   readonly three: pp.MapView<Point, SpecialTypesView, PointView>;
 
   /** A map of lists. */
@@ -83,20 +83,20 @@ export interface MapFieldsView {
   readonly seven: pp.MapView<number, EmptyView>;
 }
 
-/** The fields of {@link MapFields}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link MapFields}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface MapFieldsViewMut extends MapFieldsView {}
 
 /** A ref of an encoded {@link MapFields}, which reads each field when it is got. */
 export declare class MapFieldsRef extends pp.PacketRef<MapFields> implements MapFieldsView {
   protected get $type(): pp.Struct<MapFields, MapFieldsRef>;
 
-  /** A map of fixed-size keys & values. */
+  /** A map of fixed-size keys and values. */
   get one(): pp.MapView<number, bigint>;
 
-  /** A map of variable-size keys & values. */
+  /** A map of variable-size keys and values. */
   get two(): pp.MapView<string, string>;
 
-  /** A map of struct keys & values. */
+  /** A map of struct keys and values. */
   get three(): pp.MapView<Point, SpecialTypesRef, PointRef>;
 
   /** A map of lists. */
@@ -115,7 +115,7 @@ export declare class MapFieldsRef extends pp.PacketRef<MapFields> implements Map
 /** A ref of an encoded {@link MapFields} in the program's bytes, whose fixed-size fields are set in place. */
 export declare class MapFieldsMut extends MapFieldsRef {}
 
-/** A buf of an encoded {@link MapFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link MapFields}, which owns its bytes and sets each field. */
 export declare class MapFieldsBuf extends MapFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -144,31 +144,31 @@ export declare class MapFieldsBuf extends MapFieldsMut {
   /** Sets the value of the `key` of the `one` field. */
   setOneEntry(key: number, value: bigint): void;
 
-  /** Removes the entry of the `key` from the `one` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `one` field, and gets if it was in the map. */
   removeOneEntry(key: number): boolean;
 
   /** Sets the value of the `key` of the `two` field. */
   setTwoEntry(key: string, value: string): void;
 
-  /** Removes the entry of the `key` from the `two` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `two` field, and gets if it was in the map. */
   removeTwoEntry(key: string): boolean;
 
   /** Sets the value of the `key` of the `three` field. */
   setThreeEntry(key: Point, value: pp.Build<SpecialTypes>): void;
 
-  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `three` field, and gets if it was in the map. */
   removeThreeEntry(key: Point): boolean;
 
   /** Sets the value of the `key` of the `four` field. */
   setFourEntry(key: Uint8Array, value: pp.Build<string[]>): void;
 
-  /** Removes the entry of the `key` from the `four` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `four` field, and gets if it was in the map. */
   removeFourEntry(key: Uint8Array): boolean;
 
   /** Sets the value of the `key` of the `five` field. */
   setFiveEntry(key: number, value: pp.Build<Map<number, boolean>>): void;
 
-  /** Removes the entry of the `key` from the `five` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `five` field, and gets if it was in the map. */
   removeFiveEntry(key: number): boolean;
 
   /**
@@ -178,12 +178,12 @@ export declare class MapFieldsBuf extends MapFieldsMut {
    */
   setSixEntry(key: string, value: pp.Build<number[]>): void;
 
-  /** Removes the entry of the `key` from the `six` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `six` field, and gets if it was in the map. */
   removeSixEntry(key: string): boolean;
 
   /** Sets the value of the `key` of the `seven` field. */
   setSevenEntry(key: number, value: pp.Build<Empty>): void;
 
-  /** Removes the entry of the `key` from the `seven` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `seven` field, and gets if it was in the map. */
   removeSevenEntry(key: number): boolean;
 }

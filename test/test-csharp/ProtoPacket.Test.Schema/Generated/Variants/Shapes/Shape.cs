@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Variants.Shapes;
 
 /// <summary>
-/// A shape, with the tag number &amp; the name of a removed case reserved.
+/// A shape, with the tag number and the name of a removed case reserved.
 /// <code>
 /// variant Shape {
 ///     reserved 9;

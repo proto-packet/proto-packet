@@ -20,7 +20,7 @@ impl GoMessageField<'_> {
     /// Gets the slot of the field, which is absent when the field is.
     ///
     /// # Note
-    /// - A boxed field of a type that isn't optional is a pointer, & any other field an option.
+    /// - A boxed field of a type that isn't optional is a pointer, and any other field an option.
     pub(super) fn slot(&self, file: &GoFile<'_>) -> Slot {
         self.slot_at(file, format!("v.{}", self.name).as_str())
     }
@@ -281,7 +281,7 @@ impl GoFile<'_> {
     /// # Note
     /// - A field is read by its name, or as base-64 bytes by its tag. (ex: `"1": "AQ=="`)
     /// - A field of a type that isn't optional is absent when it is null.
-    /// - A tag the schema doesn't have is kept, & a key that is no name & no tag is skipped.
+    /// - A tag the schema doesn't have is kept, and a key that is no name and no tag is skipped.
     fn gen_message_decode_json(
         &self,
         code: &mut GoCode,

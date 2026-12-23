@@ -1,10 +1,10 @@
 //! ProtoPacket, in both of its flavours.
 //!
 //! The `message` flavour declares every record as a message, which can change over time. It is
-//! the fair comparison to a Protocol Buffers message, a FlatBuffers table & a Cap'n Proto struct.
+//! the fair comparison to a Protocol Buffers message, a FlatBuffers table and a Cap'n Proto struct.
 //!
 //! The `struct` flavour declares every record as a struct, which can never change. It is the fair
-//! comparison to a FlatBuffers struct, rkyv & bincode.
+//! comparison to a FlatBuffers struct, rkyv and bincode.
 
 use crate::harness::Codec;
 use crate::model;
@@ -13,7 +13,7 @@ use crate::pp::Encode;
 use proto_packet::types::{Float32, Millitime};
 use std::hint::black_box;
 
-/// Makes the `value` look used, & drops it.
+/// Makes the `value` look used, and drops it.
 fn used<T>(value: T) -> u64 {
     black_box(&value);
     1
@@ -1278,7 +1278,7 @@ pub mod experiments {
     }
 
     /// Measures the parts of an encode of the `native` value: its length, the write into a
-    /// buffer of the right length, & the append to a vec.
+    /// buffer of the right length, and the append to a vec.
     fn encode_parts<N>(
         harness: &Harness,
         name: &'static str,
@@ -1326,7 +1326,7 @@ pub mod experiments {
         ));
     }
 
-    /// Runs the experiments. Returns the name & the nanoseconds of each one.
+    /// Runs the experiments. Returns the name and the nanoseconds of each one.
     pub fn run(harness: &Harness) -> Vec<(String, f64)> {
         let mut rows: Vec<(String, f64)> = Vec::default();
 

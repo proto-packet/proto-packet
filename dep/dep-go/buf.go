@@ -5,7 +5,7 @@ import (
 	"math"
 )
 
-// The writers of the fields of encoded values, which the generated bufs & muts use.
+// The writers of the fields of encoded values, which the generated bufs and muts use.
 
 // FieldEncoder creates an encoder of the value of a field, with the level of its packet entered.
 func FieldEncoder(buf []byte) *Encoder {
@@ -14,7 +14,7 @@ func FieldEncoder(buf []byte) *Encoder {
 	return &e
 }
 
-// MarshalVariant encodes a variant, or its builder, & fails when it has no case.
+// MarshalVariant encodes a variant, or its builder, and fails when it has no case.
 func MarshalVariant(v Encodable) ([]byte, error) {
 	e := NewEncoder(nil)
 	e.Variant(v)

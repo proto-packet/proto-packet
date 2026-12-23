@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Parts: the arguments are the parts to build, & no arguments build every part
-# - `rust` is the Rust runtime, the compiler & the end-to-end tests of the Rust code.
-# - Each other part is a language, whose test project builds & tests its runtime & generated code.
+# Parts: the arguments are the parts to build, and no arguments build every part
+# - `rust` is the Rust runtime, the compiler and the end-to-end tests of the Rust code.
+# - Each other part is a language, whose test project builds and tests its runtime and generated
+#   code.
 LANGUAGES=(c cpp csharp go java javascript kotlin python typescript)
 if [[ $# == 0 ]]; then
     set -- rust "${LANGUAGES[@]}"
@@ -14,9 +15,9 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEP_RUST_DIR="$ROOT_DIR/dep/dep-rust"
 COMPILE_DIR="$ROOT_DIR/compile"
 
-# Rust: the runtime, the compiler & the end-to-end tests
+# Rust: the runtime, the compiler and the end-to-end tests
 build_rust() {
-    # Rust Runtime: Format, Lint & Document
+    # Rust Runtime: Format, Lint and Document
     cargo fmt --manifest-path "$DEP_RUST_DIR/Cargo.toml" --all
     cargo clippy --manifest-path "$DEP_RUST_DIR/Cargo.toml" --no-default-features -- -D warnings
     cargo clippy --manifest-path "$DEP_RUST_DIR/Cargo.toml" -- -D warnings
@@ -29,7 +30,7 @@ build_rust() {
     RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$DEP_RUST_DIR/Cargo.toml" \
         --all-features --no-deps
 
-    # Compiler: Format, Lint, Document & Test
+    # Compiler: Format, Lint, Document and Test
     cargo fmt --manifest-path "$COMPILE_DIR/Cargo.toml" --all
     cargo clippy --manifest-path "$COMPILE_DIR/Cargo.toml" --workspace --all-targets -- -D warnings
     RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$COMPILE_DIR/Cargo.toml" \

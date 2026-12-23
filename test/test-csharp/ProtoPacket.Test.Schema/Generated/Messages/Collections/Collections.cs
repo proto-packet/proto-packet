@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Messages.Collections_;
 
 /// <summary>
-/// A message with list, array, map &amp; set fields.
+/// A message with list, array, map and set fields.
 /// <code>
 /// message Collections {
 ///     // A list of fixed-size elements.
@@ -30,7 +30,7 @@ namespace ProtoPacket.Test.Messages.Collections_;
 ///     // A map.
 ///     seven: map&lt;string, u32&gt; = 7;
 ///
-///     // A map of message keys &amp; values.
+///     // A map of message keys and values.
 ///     eight: map&lt;messages.collections.Entry, messages.collections.Entry&gt; = 8;
 ///
 ///     // A boxed array of messages.
@@ -81,7 +81,7 @@ public sealed partial class Collections : global::System.IEquatable<global::Prot
     public global::System.Collections.Generic.SortedDictionary<string, uint>? Seven { get; set; }
 
     /// <summary>
-    /// A map of message keys &amp; values.
+    /// A map of message keys and values.
     /// </summary>
     public global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.Entry>? Eight { get; set; }
 
@@ -752,7 +752,7 @@ public readonly struct CollectionsRef : global::ProtoPacket.Test.Messages.Collec
     public global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>? Seven => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 7, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.MapRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>.ReadRef(value) : null;
 
     /// <summary>
-    /// A map of message keys &amp; values.
+    /// A map of message keys and values.
     /// </summary>
     public global::ProtoPacket.MapRef<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>? Eight => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 8, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>.ReadRef(value) : null;
 
@@ -1241,7 +1241,7 @@ public readonly struct CollectionsBuilder : global::ProtoPacket.Codecs.IEncoder<
     public global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, uint, global::ProtoPacket.Codecs.U32Codec>? Seven { get; init; }
 
     /// <summary>
-    /// A map of message keys &amp; values.
+    /// A map of message keys and values.
     /// </summary>
     public global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>? Eight { get; init; }
 
@@ -1409,7 +1409,7 @@ public interface ICollectionsView
     global::ProtoPacket.IMapView<string, string, uint>? Seven { get; }
 
     /// <summary>
-    /// A map of message keys &amp; values.
+    /// A map of message keys and values.
     /// </summary>
     global::ProtoPacket.IMapView<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>? Eight { get; }
 

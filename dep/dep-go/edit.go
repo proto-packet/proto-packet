@@ -2,9 +2,11 @@ package protopacket
 
 import "slices"
 
-// The editors of the elements of encoded lists, arrays, sets & maps, which the generated bufs use.
+// The editors of the elements of encoded lists, arrays, sets and maps, which the generated bufs
+// use.
 //
-// An element is given as its encoding, & the sizes of the elements are like the sizes of the views.
+// An element is given as its encoding, and the sizes of the elements are like the sizes of the
+// views.
 
 // SetArrayElement sets the element at the index of the array of the count at the offset, in place.
 func SetArrayElement(b []byte, offset, count, size, index int, value []byte) error {
@@ -43,9 +45,10 @@ func ArrayWithElement(array []byte, count, size, index int, value []byte) ([]byt
 	return e.Finish(nil)
 }
 
-// SetWithElement gets the checked set with the element added in order, & whether it wasn't in the set.
+// SetWithElement gets the checked set with the element added in order, and whether it wasn't in the
+// set.
 //
-// A set that has the element already is left as it is, & gets no bytes.
+// A set that has the element already is left as it is, and gets no bytes.
 func SetWithElement[T any](s SetRef[T], element []byte) ([]byte, bool, error) {
 	index, ok := s.find(element)
 	if ok {
@@ -55,9 +58,9 @@ func SetWithElement[T any](s SetRef[T], element []byte) ([]byte, bool, error) {
 	return added, err == nil, err
 }
 
-// SetWithoutElement gets the checked set without the element, & whether it was in the set.
+// SetWithoutElement gets the checked set without the element, and whether it was in the set.
 //
-// A set without the element is left as it is, & gets no bytes.
+// A set without the element is left as it is, and gets no bytes.
 func SetWithoutElement[T any](s SetRef[T], element []byte) ([]byte, bool, error) {
 	index, ok := s.find(element)
 	if !ok {
@@ -80,9 +83,9 @@ func MapWithEntry[K, V any](m MapRef[K, V], key, value []byte) ([]byte, error) {
 	return encodeMap(keys, values, m.keys.size, m.values.size)
 }
 
-// MapWithoutEntry gets the checked map without the entry of the key, & whether it was in the map.
+// MapWithoutEntry gets the checked map without the entry of the key, and whether it was in the map.
 //
-// A map without the key is left as it is, & gets no bytes.
+// A map without the key is left as it is, and gets no bytes.
 func MapWithoutEntry[K, V any](m MapRef[K, V], key []byte) ([]byte, bool, error) {
 	index, ok := m.find(key)
 	if !ok {
@@ -103,7 +106,7 @@ func (l ListRef[T]) encodings() [][]byte {
 	return elements
 }
 
-// find gets the index of the encoded element, or where it would go, & whether the set has it.
+// find gets the index of the encoded element, or where it would go, and whether the set has it.
 func (s SetRef[T]) find(element []byte) (int, bool) {
 	if s.list.n == 0 {
 		return 0, false
@@ -111,7 +114,7 @@ func (s SetRef[T]) find(element []byte) (int, bool) {
 	return search(s.list, s.list.read(element), s.compare)
 }
 
-// find gets the index of the encoded key, or where it would go, & whether the map has it.
+// find gets the index of the encoded key, or where it would go, and whether the map has it.
 func (m MapRef[K, V]) find(key []byte) (int, bool) {
 	if m.keys.n == 0 {
 		return 0, false
@@ -136,7 +139,8 @@ func encodeList(elements [][]byte, size int) ([]byte, error) {
 	return e.Finish(nil)
 }
 
-// encodeMap encodes the map of the encoded keys & values of the sizes, where no entries are no bytes.
+// encodeMap encodes the map of the encoded keys and values of the sizes, where no entries are no
+// bytes.
 func encodeMap(keys, values [][]byte, keySize, valueSize int) ([]byte, error) {
 	if len(keys) == 0 {
 		return nil, nil
@@ -173,7 +177,7 @@ func (e *Encoder) elements(elements [][]byte) {
 	}
 }
 
-// elementsWithEnds writes the end list of the encoded elements, & then the elements.
+// elementsWithEnds writes the end list of the encoded elements, and then the elements.
 func (e *Encoder) elementsWithEnds(elements [][]byte) {
 	if len(elements) == 0 {
 		return

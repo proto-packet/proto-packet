@@ -59,7 +59,7 @@ pub fn range_text(text: &str, range: Range) -> &str {
 /// Gets the `text` with the `edits`.
 ///
 /// # Note
-/// - The edits don't overlap, as the language server sends them, & are applied from the last.
+/// - The edits don't overlap, as the language server sends them, and are applied from the last.
 ///
 /// # Panics
 /// Panics if the `text` doesn't have the range of an edit.

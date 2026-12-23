@@ -62,7 +62,7 @@ export class AMut extends ARef {
   }
 }
 
-/** A buf of an encoded {@link A}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link A}, which owns its bytes and sets each field. */
 export class ABuf extends AMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

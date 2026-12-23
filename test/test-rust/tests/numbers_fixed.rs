@@ -20,7 +20,7 @@ fn price(text: &str) -> Price {
     text.parse().unwrap()
 }
 
-/// Creates the fields with every decimal 0 & every collection empty.
+/// Creates the fields with every decimal 0 and every collection empty.
 fn zeros() -> FixedFields {
     FixedFields::new(
         Fixed64::ZERO,
@@ -63,7 +63,7 @@ fn decimals() {
 
 #[test]
 fn text() {
-    // the text has exactly `S` digits after the point, & one `0` before it at least
+    // the text has exactly `S` digits after the point, and one `0` before it at least
     let test_cases: &[(i64, &str)] = &[
         (0, "0.00"),
         (1250, "12.50"),
@@ -92,7 +92,7 @@ fn text() {
         "9".repeat(38)
     );
 
-    // fewer digits after the point are read too, & no rounding is done
+    // fewer digits after the point are read too, and no rounding is done
     let test_cases: &[(&str, Option<i64>)] = &[
         ("12", Some(1200)),
         ("12.5", Some(1250)),
@@ -173,7 +173,7 @@ fn forms() {
         check_forms!(&case, FixedCase, FixedCaseRef, FixedCaseBuf, FixedCaseView);
     }
 
-    // a decimal of at most 18 digits is a little-endian `i64`, & of more an `i128`
+    // a decimal of at most 18 digits is a little-endian `i64`, and of more an `i128`
     assert_eq!(
         encode!(&FixedCase::Small(price("12.50"))),
         join(&[&[1, 0], &1250i64.to_le_bytes()])
@@ -235,7 +235,7 @@ fn validation() {
 
 #[test]
 fn serde() {
-    // a decimal is its text, & it is a text key
+    // a decimal is its text, and it is a text key
     let message: FixedMessage = FixedMessage::default()
         .with_one(Some(price("-0.5")))
         .with_two(Some(Fixed128::from_scaled(MAX_38).unwrap()))
@@ -248,7 +248,7 @@ fn serde() {
         )
     );
 
-    // shorter text & an integer are read, & a float number or more digits aren't
+    // shorter text and an integer are read, and a float number or more digits aren't
     assert_eq!(from_json::<Price>(r#""7.5""#).unwrap(), price("7.50"));
     assert_eq!(from_json::<Price>("-7").unwrap(), price("-7.00"));
     for json in [

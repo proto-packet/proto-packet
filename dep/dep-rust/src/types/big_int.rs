@@ -10,7 +10,7 @@ use core::str::FromStr;
 ///
 /// # Note
 /// - It is kept as its encoding, its fewest little-endian two's complement bytes.
-/// - So 0 has no bytes, & it is borrowed as a [BigIntRef] as is.
+/// - So 0 has no bytes, and it is borrowed as a [BigIntRef] as is.
 /// - Its bytes are those of `num-bigint`'s `to_signed_bytes_le`, except that 0 has none.
 /// - It is ordered by number.
 #[must_use]
@@ -69,7 +69,7 @@ impl BigInt {
         Self { bytes }
     }
 
-    /// Creates the integer of the `magnitude` & the sign.
+    /// Creates the integer of the `magnitude` and the sign.
     pub(crate) fn from_magnitude(negative: bool, magnitude: &BigUint) -> Self {
         let mut bytes: Vec<u8> = magnitude.to_le_bytes();
         bytes.push(0);
@@ -180,7 +180,7 @@ impl BigInt {
     /// Parses the decimal `text` of an integer. (ex: `-123`)
     ///
     /// # Note
-    /// - The text is an optional `-` & digits.
+    /// - The text is an optional `-` and digits.
     #[must_use]
     pub fn from_text(text: &str) -> Option<Self> {
         let (negative, digits): (bool, &str) = match text.strip_prefix('-') {

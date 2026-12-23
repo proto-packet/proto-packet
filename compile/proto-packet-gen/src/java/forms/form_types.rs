@@ -23,7 +23,7 @@ impl JavaGenerator {
         }
     }
 
-    /// Checks if a value of the `type_tag` is the same Java type in a value & its forms.
+    /// Checks if a value of the `type_tag` is the same Java type in a value and its forms.
     fn is_leaf(&self, file: &JavaFile, type_tag: &TypeTag) -> bool {
         match type_tag {
             TypeTag::Named(_) => !self.is_packet(file, type_tag),
@@ -39,7 +39,7 @@ impl JavaGenerator {
     /// Checks if the `type_tag` holds a struct, a message or a variant, a set or a map.
     ///
     /// # Note
-    /// - A builder encodes these with encoders, & any other value with the codec of the value.
+    /// - A builder encodes these with encoders, and any other value with the codec of the value.
     fn needs_encoder(&self, file: &JavaFile, type_tag: &TypeTag) -> bool {
         match type_tag {
             TypeTag::Named(_) => self.is_packet(file, type_tag),
@@ -150,7 +150,7 @@ impl JavaGenerator {
     /// Gets the expression of the view of the value of the `type_tag` in the checked `bytes`.
     ///
     /// # Note
-    /// - A primitive is its value, & a viewer that isn't a constant is added to the `viewers`.
+    /// - A primitive is its value, and a viewer that isn't a constant is added to the `viewers`.
     pub(crate) fn ref_value(
         &self,
         file: &JavaFile,
@@ -259,7 +259,7 @@ impl JavaGenerator {
     ///
     /// # Note
     /// - A struct, a message or a variant is any of its forms.
-    /// - A set & the keys of a map are in any order.
+    /// - A set and the keys of a map are in any order.
     pub(crate) fn builder_param_type(&self, file: &JavaFile, type_tag: &TypeTag) -> String {
         match Primitive::of(type_tag) {
             Some(primitive) => primitive.value_type(file),

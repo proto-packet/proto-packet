@@ -10,7 +10,7 @@ namespace structs::layout {
 
 class OddArraysBuf;
 
-/// A struct with arrays of `bool` & of elements of no size.
+/// A struct with arrays of `bool` and of elements of no size.
 ///
 /// ```pps
 /// struct OddArrays {
@@ -35,10 +35,10 @@ struct OddArrays {
     bool last = {};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const OddArrays& a, const OddArrays& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const OddArrays& a, const OddArrays& b);
 
 /// A view of an encoded `OddArrays`, whose bytes were checked like decoding.

@@ -28,10 +28,10 @@ pub(crate) const fn is_within_levels(levels: usize, most: Option<usize>) -> bool
     matches!(most, Some(most) if most <= levels)
 }
 
-/// Gets the most levels of a value that holds values with the `a` & the `b` most levels.
+/// Gets the most levels of a value that holds values with the `a` and the `b` most levels.
 ///
 /// # Note
-/// - The value isn't a level itself. (ex: a map with its keys & its values)
+/// - The value isn't a level itself. (ex: a map with its keys and its values)
 #[must_use]
 pub(crate) const fn most_levels(a: Option<usize>, b: Option<usize>) -> Option<usize> {
     match (a, b) {

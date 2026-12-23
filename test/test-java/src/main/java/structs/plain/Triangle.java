@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A struct of plain structs &amp; an array of them.
+ * A struct of plain structs and an array of them.
  *
  * <pre>{@code
  * struct Triangle {

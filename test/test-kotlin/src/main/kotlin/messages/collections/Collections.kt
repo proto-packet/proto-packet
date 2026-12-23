@@ -25,7 +25,7 @@ import java.util.SortedMap
 import java.util.SortedSet
 
 /**
- * A message with list, array, map & set fields.
+ * A message with list, array, map and set fields.
  *
  * ```
  * message Collections {
@@ -50,7 +50,7 @@ import java.util.SortedSet
  *     // A map.
  *     seven: map<string, u32> = 7;
  *
- *     // A map of message keys & values.
+ *     // A map of message keys and values.
  *     eight: map<messages.collections.Entry, messages.collections.Entry> = 8;
  *
  *     // A boxed array of messages.
@@ -77,7 +77,7 @@ private constructor(
     override val six: List<String>?,
     /** A map. */
     override val seven: SortedMap<String, Int>?,
-    /** A map of message keys & values. */
+    /** A map of message keys and values. */
     override val eight: SortedMap<Entry, Entry>?,
     /** A boxed array of messages. */
     override val nine: List<Entry>?,
@@ -396,7 +396,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<Collections> =
             Named.message(

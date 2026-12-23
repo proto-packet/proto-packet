@@ -12,7 +12,7 @@ impl JavaGenerator {
     /// Checks that the names of the `project` make Java names that don't conflict.
     ///
     /// # Note
-    /// - A service makes its interface, its class that is a runtime service & its client.
+    /// - A service makes its interface, its class that is a runtime service and its client.
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
         self.check_dependency_types(project)?;
         let context: JvmContext = JvmContext::new(self, project)?;
@@ -93,7 +93,8 @@ impl JavaGenerator {
     /// Generates the files of the `type_dec` of the schema file with the `mod_path`.
     ///
     /// # Note
-    /// - A service has the file of its interface & the file of its class that is a runtime service.
+    /// - A service has the file of its interface and the file of its class that is a runtime
+    ///   service.
     /// - A service with calls has the file of its client too.
     /// - A struct, a message or a variant has a file of each of its forms.
     fn gen_type_dec_files(
@@ -166,7 +167,7 @@ impl JavaGenerator {
     /// Generates the file of the `code` of the type of the `file`, in the schema file's package.
     ///
     /// # Note
-    /// - The code is under the line that marks the file as generated, the package & the imports.
+    /// - The code is under the line that marks the file as generated, the package and the imports.
     /// - The file is as google-java-format formats it, so no build step formats it.
     fn gen_file(&self, mod_path: &ModPath, file: &JavaFile, code: String) -> GeneratedFile {
         let mut content: String = format!(
@@ -191,7 +192,7 @@ impl JavaGenerator {
 impl JavaGenerator {
     //! Type Docs
 
-    /// Adds the docs with the `tags` & the annotations of the `type_dec` to its `item`.
+    /// Adds the docs with the `tags` and the annotations of the `type_dec` to its `item`.
     ///
     /// # Note
     /// - A type that isn't deprecated but uses a deprecated type has the warnings suppressed.

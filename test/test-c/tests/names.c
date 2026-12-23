@@ -2,7 +2,7 @@
 
 #include "packet.h"
 
-/** A struct & a field renamed in C have their new names, & their schema names in JSON. */
+/** A struct and a field renamed in C have their new names, and their schema names in JSON. */
 static void test_renames(void) {
     names_Vec2 point = {1, 2, 3};
     point.first = 4;
@@ -53,7 +53,7 @@ static void test_variant_members(void) {
     CHECK(strcmp(json, "\"Static\"") == 0);
 }
 
-/** An enum & a case renamed in C have their new names, & their schema names in JSON. */
+/** An enum and a case renamed in C have their new names, and their schema names in JSON. */
 static void test_enum_renames(void) {
     names_Tone tone = names_Tone_Deep;
     char json[16];

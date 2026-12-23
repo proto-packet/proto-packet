@@ -3,7 +3,7 @@
 import type * as pp from 'proto-packet';
 
 /**
- * A color, with the tag numbers & the names of removed cases reserved.
+ * A color, with the tag numbers and the names of removed cases reserved.
  *
  * ```pps
  * enum Color {
@@ -30,7 +30,7 @@ export type Color =
   | 'Blue'
   | number;
 
-/** The codec of {@link Color}, with its binary & JSON functions. */
+/** The codec of {@link Color}, with its binary and JSON functions. */
 export declare const Color: pp.Enum<Color>;
 
 /**
@@ -63,7 +63,7 @@ export type ColorTwo =
   | 'Alpha'
   | number;
 
-/** The codec of {@link ColorTwo}, with its binary & JSON functions. */
+/** The codec of {@link ColorTwo}, with its binary and JSON functions. */
 export declare const ColorTwo: pp.Enum<ColorTwo>;
 
 /**
@@ -91,5 +91,5 @@ export type Level =
   | 'Max'
   | number;
 
-/** The codec of {@link Level}, with its binary & JSON functions. */
+/** The codec of {@link Level}, with its binary and JSON functions. */
 export declare const Level: pp.Enum<Level>;

@@ -80,7 +80,7 @@ impl LargeMessage {
 
     /// Sets the element at the `index` of the `large` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     /// An absent field returns `None` too.
     pub fn set_large_at(&mut self, index: usize, value: u8) -> Option<u8> {
         let element: &mut u8 = self.large.as_mut()?.get_mut(index)?;
@@ -235,7 +235,7 @@ impl LargeMessage {
     /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
+    /// The `fields` must be a valid encoding, and the `walk` must be a new walk of them.
     #[inline]
     unsafe fn decode_by_tag_(
         fields: proto_packet::message::MessageRef<'_>,

@@ -10,14 +10,15 @@ use alloc::boxed::Box;
 use core::cmp::Ordering;
 use core::hint::select_unpredictable;
 
-/// An encoded message, as the tag number & the bytes of each of its fields.
+/// An encoded message, as the tag number and the bytes of each of its fields.
 ///
 /// # Note
-/// - A message is the count of its high tags, its bits, its high tags, the ends & then the values.
-/// - A tag from 1 to 64 is a bit, & a high tag is one above 64.
+/// - A message is the count of its high tags, its bits, its high tags, the ends and then the
+///   values.
+/// - A tag from 1 to 64 is a bit, and a high tag is one above 64.
 /// - The ends are of each value except the last.
 /// - A message without fields is no bytes.
-/// - The fields are in the order of their tags: the bits first, then the high tags.
+/// - The fields are in the order of their tags, with the high tags after the bits.
 /// - So a field with a bit is found by counting the bits below it.
 /// - The high tags are strictly increasing, so a field with a high tag is found by a binary search.
 /// - The types of the fields aren't known here, so a value is only its bytes.
@@ -31,7 +32,7 @@ pub struct MessageRef<'a> {
 impl MessageRef<'_> {
     //! Layout
 
-    /// The size of the count of high tags & of each high tag.
+    /// The size of the count of high tags and of each high tag.
     pub(crate) const TAG_SIZE: usize = 2;
 
     /// The size of the bits.
@@ -54,10 +55,10 @@ impl MessageRef<'_> {
         Self::HIGH_TAGS_OFFSET + Self::TAG_SIZE * high
     }
 
-    /// Gets the size of the header of a message with the `count` of fields & `high` high tags.
+    /// Gets the size of the header of a message with the `count` of fields and `high` high tags.
     ///
     /// # Note
-    /// - The header is the count of high tags, the bits, the high tags & the ends.
+    /// - The header is the count of high tags, the bits, the high tags and the ends.
     /// - The size is where the values of the message start.
     pub(crate) const fn header_size(count: usize, high: usize) -> usize {
         debug_assert!(count > 0 && high <= count);
@@ -73,7 +74,7 @@ impl MessageRef<'_> {
     /// Gets the bit of the `tag`.
     ///
     /// # Safety
-    /// The `tag` must be a bit, & not 0.
+    /// The `tag` must be a bit, and not 0.
     pub(crate) const unsafe fn tag_bit(tag: u16) -> u64 {
         debug_assert!(tag != 0 && Self::is_bit_tag(tag));
 
@@ -178,7 +179,7 @@ impl<'a> MessageRef<'a> {
     /// Gets the value of the field at the `index`.
     ///
     /// # Safety
-    /// - The `count` must be the number of fields, & the `high` must be the count of high tags.
+    /// - The `count` must be the number of fields, and the `high` must be the count of high tags.
     /// - The `index` must be less than the `count`.
     #[inline(always)]
     pub(crate) unsafe fn value_unchecked(
@@ -192,16 +193,16 @@ impl<'a> MessageRef<'a> {
         unsafe { read_tail_unchecked(self.bytes, Self::ends_offset(high), count - 1, index) }
     }
 
-    /// Gets the field with the `tag`, which is a bit, of a message with the `bits` & `high` tags.
+    /// Gets the field with the `tag`, which is a bit, of a message with the `bits` and `high` tags.
     ///
     /// # Note
     /// - The index of the field is the count of the bits below it.
-    /// - The field is the last one when there is no bit above it & no high tag.
+    /// - The field is the last one when there is no bit above it and no high tag.
     /// - So all the bits are only counted for the start of the first field.
     ///
     /// # Safety
-    /// - The `tag` must be a bit, & not 0.
-    /// - The `bits` & the `high` count must be those of the message.
+    /// - The `tag` must be a bit, and not 0.
+    /// - The `bits` and the `high` count must be those of the message.
     #[inline(always)]
     unsafe fn bit_field_unchecked(&self, tag: u16, bits: u64, high: usize) -> Option<FieldRef<'a>> {
         let bit: u64 = unsafe { Self::tag_bit(tag) };
@@ -341,7 +342,7 @@ impl<'a> MessageRef<'a> {
     /// - A field with a bit is found by its bit, without the `index`.
     /// - The `index` is the number of high tags of the type that are less than the `tag`.
     /// - The field is at the `index` when the message has just those high tags before it.
-    /// - The function is always inlined & reads the value in one place.
+    /// - The function is always inlined and reads the value in one place.
     /// - This is the search of a decode, which reads the fields in the order of their tags.
     /// - The branches of the search are predicted well there, since each field is near the last.
     #[inline(always)]

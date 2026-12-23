@@ -1,4 +1,4 @@
-"""What the tests of the forms share: the check that a form reads a value, & the builder of one."""
+"""What the tests of the forms share: the check that a form reads a value, and the builder of one."""
 
 from __future__ import annotations
 
@@ -100,7 +100,7 @@ def case_method(case: pp.Variant, prefix: str) -> str | None:
 def check_case(
     test: unittest.TestCase, native: pp.Variant, read: Any, path: str
 ) -> None:
-    """Checks the case a form `read` is the `native` case, & only its getter gets its value."""
+    """Checks the case a form `read` is the `native` case, and only its getter gets its value."""
     data: bytes = pp.encode(type(native), native)
     test.assertEqual(read.tag, int.from_bytes(data[:2], "little"), path)
     getter: str | None = case_method(native, "as_")
@@ -122,9 +122,9 @@ def check_case(
 
 
 def builder(value: Any) -> Any:
-    """Gets a builder of the `value`: an object with its fields, & mapped lists, sets & maps.
+    """Gets a builder of the `value`: an object with its fields, and mapped lists, sets and maps.
 
-    - The elements of a set & the keys of a map are native values, which sort.
+    - The elements of a set and the keys of a map are native values, which sort.
     """
     if isinstance(value, pp.Some):
         return pp.Some(builder(value.value))
@@ -158,12 +158,12 @@ def same(value: Any) -> Any:
 
 
 def builder_entry(entry: tuple[Any, Any]) -> tuple[Any, Any]:
-    """Gets the key & the builder of the value of the map `entry`."""
+    """Gets the key and the builder of the value of the map `entry`."""
     return entry[0], builder(entry[1])
 
 
 def message_builder(cls: type[Any], **fields: Any) -> Any:
-    """Gets a builder of a message of the `cls` with the `fields`, & the others absent."""
+    """Gets a builder of a message of the `cls` with the `fields`, and the others absent."""
     absent: dict[str, Any] = {
         field.name: None
         for field in dataclasses.fields(cls)

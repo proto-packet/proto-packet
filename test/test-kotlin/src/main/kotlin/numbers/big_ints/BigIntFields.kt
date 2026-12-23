@@ -38,7 +38,7 @@ import java.util.SortedSet
  *     // A set of `bigint` values.
  *     five: set<bigint>;
  *
- *     // A map of `bigint` keys & values.
+ *     // A map of `bigint` keys and values.
  *     six: map<bigint, bigint>;
  * }
  * ```
@@ -55,7 +55,7 @@ private constructor(
     override val four: List<BigInteger>,
     /** A set of `bigint` values. */
     override val five: SortedSet<BigInteger>,
-    /** A map of `bigint` keys & values. */
+    /** A map of `bigint` keys and values. */
     override val six: SortedMap<BigInteger, BigInteger>,
     unit: Unit,
 ) : Packet, Comparable<BigIntFields>, BigIntFieldsView {
@@ -200,7 +200,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<BigIntFields> =
             Named.struct(

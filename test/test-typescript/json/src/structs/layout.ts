@@ -31,11 +31,11 @@ export interface ManyBits {
   /** The ninth `bool` field, the first bit of the second byte. */
   nine: boolean;
 
-  /** An optional `bool` field, with its presence bit & its value bit. */
+  /** An optional `bool` field, with its presence bit and its value bit. */
   ten?: boolean;
 }
 
-/** A fixed-size struct with bits of its own, & a presence bit. */
+/** A fixed-size struct with bits of its own, and a presence bit. */
 export interface Flags {
   /** A `bool` field. */
   set: boolean;
@@ -80,7 +80,7 @@ export interface TextHolder {
   note: string;
 }
 
-/** A struct with arrays of `bool` & of elements of no size. */
+/** A struct with arrays of `bool` and of elements of no size. */
 export interface OddArrays {
   /** An array of arrays of `bool`, which is a byte for each inner array. */
   flags: boolean[][];

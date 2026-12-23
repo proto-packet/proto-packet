@@ -59,7 +59,7 @@ pub enum Error {
     /// The length of a list does not fit its elements, or its count is 0.
     InvalidList,
 
-    /// The keys & the values of a map do not match, or its keys are not strictly increasing.
+    /// The keys and the values of a map do not match, or its keys are not strictly increasing.
     InvalidMap,
 
     /// The elements of a set are not strictly increasing.

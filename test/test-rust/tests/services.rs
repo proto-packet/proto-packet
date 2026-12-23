@@ -55,7 +55,7 @@ impl Greeter for TestGreeter {
     }
 }
 
-/// The service with calls named like keywords & like functions of the tests.
+/// The service with calls named like keywords and like functions of the tests.
 #[derive(Debug, Default)]
 struct TestNames;
 
@@ -184,9 +184,9 @@ fn reason<T>(result: Result<T, ServiceError>) -> Result<T, ServiceErrorReason> {
 /// The calls of the test services, which the test project of each language checks too.
 ///
 /// # Note
-/// - A line has the `service`, the `call`, the `format` & the `request`.
+/// - A line has the `service`, the `call`, the `format` and the `request`.
 /// - It has the `response`, or the `status` of the error.
-/// - A binary request or response is hex, & a JSON one is its text.
+/// - A binary request or response is hex, and a JSON one is its text.
 const VECTORS: &str = include_str!("../../vectors/services.jsonl");
 
 /// Handles the `call` with the `request` in the `format` with the test service named `service`.
@@ -217,7 +217,7 @@ fn vector_bytes(format: Format, text: &str) -> Vec<u8> {
     }
 }
 
-/// Posts the `request` to the `path` of the `router`. Gets the status & the body.
+/// Posts the `request` to the `path` of the `router`. Gets the status and the body.
 async fn post(router: Router, path: &str, request: Vec<u8>) -> (StatusCode, Bytes) {
     let (status, _, body) = post_with_type(router, path, request).await;
     (status, body)
@@ -225,7 +225,7 @@ async fn post(router: Router, path: &str, request: Vec<u8>) -> (StatusCode, Byte
 
 /// Posts the `request` to the `path` of the `router`.
 ///
-/// Gets the status, the content type & the body.
+/// Gets the status, the content type and the body.
 async fn post_with_type(
     router: Router,
     path: &str,
@@ -245,7 +245,7 @@ async fn post_with_type(
     )
 }
 
-/// Posts the `request` to the `path` of the `router` with the `key`. Gets the status & the body.
+/// Posts the `request` to the `path` of the `router` with the `key`. Gets the status and the body.
 async fn post_with_key(
     router: Router,
     path: &str,
@@ -361,7 +361,7 @@ fn forms() {
 
 #[tokio::test]
 async fn error_reasons() {
-    // each reason is an HTTP status, which it is shown as & answered with
+    // each reason is an HTTP status, which it is shown as and answered with
     let reasons: [ServiceErrorReason; 14] = [
         ServiceErrorReason::BadRequest,
         ServiceErrorReason::Unauthorized,
@@ -432,7 +432,7 @@ fn errors() {
 fn json_calls() {
     let service: GreeterService<TestGreeter> = GreeterService::new(TestGreeter);
 
-    // the request & the response are in their serde forms
+    // the request and the response are in their serde forms
     let test_cases: [(&str, &str, &str); 5] = [
         (
             "greet",
@@ -548,7 +548,7 @@ async fn routes() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(Point::decode_from_slice(&body).unwrap(), Point::new(6, 7));
 
-    // an error is its status, with its reason phrase & its message as the body
+    // an error is its status, with its reason phrase and its message as the body
     let (status, body) = post(router.clone(), "/services.Greeter/step", vec![1]).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(body, "Bad Request: expected at least 8 bytes, got 1");
@@ -659,7 +659,7 @@ async fn route_authorization() {
         );
     }
 
-    // a call is authorized before its format is checked & its request is read
+    // a call is authorized before its format is checked and its request is read
     let test_cases: [&str; 2] = ["/services.Names/type", "/services.Names/type?fmt=yml"];
     for path in test_cases {
         let (status, _) = post_with_key(router.clone(), path, None, vec![1]).await;
@@ -775,7 +775,7 @@ async fn http_clients() {
     );
     let url: String = serve(names.merge(greeter).merge(teapot)).await;
 
-    // a call goes to the router, & its headers go with it
+    // a call goes to the router, and its headers go with it
     let transport: HttpTransport = HttpTransport::new(url.as_str());
     let client: GreeterClient<_> = GreeterClient::new(transport.clone());
     assert_eq!(
@@ -805,7 +805,7 @@ async fn http_clients() {
         .await;
     assert_eq!(client_reason(found), Err(ServiceErrorReason::NotFound));
 
-    // a call in JSON, & its error
+    // a call in JSON, and its error
     let json: HttpTransport = transport.clone().with_format(Format::Json);
     let client: GreeterClient<_> = GreeterClient::new(json.clone());
     assert_eq!(

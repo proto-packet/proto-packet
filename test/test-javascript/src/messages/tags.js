@@ -3,7 +3,7 @@
 import * as pp from 'proto-packet';
 
 /**
- * A message with the smallest & the largest tag numbers.
+ * A message with the smallest and the largest tag numbers.
  *
  * ```pps
  * message EdgeTags {
@@ -96,7 +96,7 @@ export class EdgeTagsRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link EdgeTags}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link EdgeTags}, which owns its bytes and sets each field. */
 export class EdgeTagsBuf extends EdgeTagsRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -122,7 +122,7 @@ export class EdgeTagsBuf extends EdgeTagsRef {
 
 /**
  * A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
- * & the names of removed fields reserved.
+ * and the names of removed fields reserved.
  *
  * ```pps
  * message UnorderedTags {
@@ -243,7 +243,7 @@ export class UnorderedTagsRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link UnorderedTags}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link UnorderedTags}, which owns its bytes and sets each field. */
 export class UnorderedTagsBuf extends UnorderedTagsRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

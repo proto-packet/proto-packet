@@ -5,7 +5,7 @@ use proto_packet_tree::{GeneralType, QualifiedNameRef, TypeTag};
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub(crate) enum FieldKind {
-    /// A `Copy` value that is read & written whole. (ex: `u32`)
+    /// A `Copy` value that is read and written whole. (ex: `u32`)
     Value,
 
     /// A string.
@@ -14,7 +14,7 @@ pub(crate) enum FieldKind {
     /// An enum, as a `Copy` value stored as its tag number.
     Enum,
 
-    /// A struct, a message or a variant, with a ref & a view of its own.
+    /// A struct, a message or a variant, with a ref and a view of its own.
     TypeDec {
         /// The Rust path of the native type.
         path: String,
@@ -68,7 +68,7 @@ pub(crate) enum FieldKind {
         value: String,
     },
 
-    /// An optional value, a bitset or a `bigint`, read & written through its `Element` impl.
+    /// An optional value, a bitset or a `bigint`, read and written through its `Element` impl.
     ///
     /// # Note
     /// - An optional field of a struct is the kind of its base type, with a presence of its own.

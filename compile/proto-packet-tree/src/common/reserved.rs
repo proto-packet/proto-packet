@@ -1,10 +1,10 @@
 use crate::{TagRange, TreeError, TypeName};
 use std::num::NonZeroU16;
 
-/// The tag numbers & the names that can't be used.
+/// The tag numbers and the names that can't be used.
 ///
 /// # Contract
-/// - No two ranges share a tag number, & no two names are the same.
+/// - No two ranges share a tag number, and no two names are the same.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug, Default)]
 pub struct Reserved {
@@ -80,7 +80,7 @@ impl Reserved {
 impl Reserved {
     //! Validation
 
-    /// Checks if a member of the type with the `type_name` can use the `tag_number` & `name`.
+    /// Checks if a member of the type with the `type_name` can use the `tag_number` and `name`.
     pub fn allows_member(
         &self,
         type_name: &TypeName,

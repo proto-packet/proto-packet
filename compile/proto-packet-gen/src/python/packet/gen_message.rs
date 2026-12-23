@@ -45,7 +45,7 @@ impl PythonGenerator {
     /// Adds the code of the `message` to the `sections`.
     ///
     /// # Note
-    /// - A message is a frozen dataclass whose fields are keywords & `None` when absent.
+    /// - A message is a frozen dataclass whose fields are keywords and `None` when absent.
     /// - Its fields are encoded in the order of their tags, which its codec class writes.
     pub(crate) fn gen_message(
         &self,
@@ -151,7 +151,7 @@ impl PythonGenerator {
         PyExpr::call("pps.Field", args)
     }
 
-    /// Gets the codec class of the message with the `class`, the `levels` & the `fields`.
+    /// Gets the codec class of the message with the `class`, the `levels` and the `fields`.
     ///
     /// # Note
     /// - The `fields` are in tag order.
@@ -182,7 +182,7 @@ impl PythonGenerator {
         code
     }
 
-    /// Adds the body of the `decode` method of the message with the `class`, `levels` & `fields`.
+    /// Adds the body of the `decode` method of the message with the `class`, `levels` and `fields`.
     fn gen_message_decode(
         &self,
         code: &mut PyCode,

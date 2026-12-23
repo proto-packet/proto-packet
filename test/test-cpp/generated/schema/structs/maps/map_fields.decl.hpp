@@ -33,17 +33,17 @@ namespace structs::maps {
 
 class MapFieldsBuf;
 
-/// A struct with map fields of each kind of key & value.
+/// A struct with map fields of each kind of key and value.
 ///
 /// ```pps
 /// struct MapFields {
-///     // A map of fixed-size keys & values.
+///     // A map of fixed-size keys and values.
 ///     one: map<u32, u64>;
 ///
-///     // A map of variable-size keys & values.
+///     // A map of variable-size keys and values.
 ///     two: map<string, string>;
 ///
-///     // A map of struct keys & values.
+///     // A map of struct keys and values.
 ///     three: map<structs.nested.Point, structs.types.SpecialTypes>;
 ///
 ///     // A map of lists.
@@ -60,13 +60,13 @@ class MapFieldsBuf;
 /// }
 /// ```
 struct MapFields {
-    /// A map of fixed-size keys & values.
+    /// A map of fixed-size keys and values.
     proto_packet::Map<std::uint32_t, std::uint64_t> one;
 
-    /// A map of variable-size keys & values.
+    /// A map of variable-size keys and values.
     proto_packet::Map<std::string, std::string> two;
 
-    /// A map of struct keys & values.
+    /// A map of struct keys and values.
     proto_packet::Map<::structs::nested::Point, ::structs::types::SpecialTypes> three;
 
     /// A map of lists.
@@ -82,10 +82,10 @@ struct MapFields {
     proto_packet::Map<std::uint32_t, ::structs::empty::Empty> seven;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const MapFields& a, const MapFields& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const MapFields& a, const MapFields& b);
 
 /// A view of an encoded `MapFields`, whose bytes were checked like decoding.
@@ -109,13 +109,13 @@ public:
     /// Copies the bytes to a buf.
     MapFieldsBuf to_buf() const;
 
-    /// A map of fixed-size keys & values.
+    /// A map of fixed-size keys and values.
     proto_packet::MapRef<proto_packet::codec::U32, proto_packet::codec::U64> one() const noexcept;
 
-    /// A map of variable-size keys & values.
+    /// A map of variable-size keys and values.
     proto_packet::MapRef<proto_packet::codec::String, proto_packet::codec::String> two() const noexcept;
 
-    /// A map of struct keys & values.
+    /// A map of struct keys and values.
     proto_packet::MapRef<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::types::SpecialTypes>> three() const noexcept;
 
     /// A map of lists.
@@ -325,13 +325,13 @@ public:
     /// Decodes the `MapFields`.
     MapFields decode() const;
 
-    /// A map of fixed-size keys & values.
+    /// A map of fixed-size keys and values.
     proto_packet::MapView<proto_packet::codec::U32, proto_packet::codec::U64> one() const noexcept;
 
-    /// A map of variable-size keys & values.
+    /// A map of variable-size keys and values.
     proto_packet::MapView<proto_packet::codec::String, proto_packet::codec::String> two() const noexcept;
 
-    /// A map of struct keys & values.
+    /// A map of struct keys and values.
     proto_packet::MapView<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::types::SpecialTypes>> three() const noexcept;
 
     /// A map of lists.
@@ -381,13 +381,13 @@ private:
 
 /// The fields of a `MapFields` to encode, whose values can be borrowed.
 struct MapFieldsBuilder {
-    /// A map of fixed-size keys & values.
+    /// A map of fixed-size keys and values.
     proto_packet::build::Map<std::uint32_t, std::uint64_t> one;
 
-    /// A map of variable-size keys & values.
+    /// A map of variable-size keys and values.
     proto_packet::build::Map<std::string_view, std::string_view> two;
 
-    /// A map of struct keys & values.
+    /// A map of struct keys and values.
     proto_packet::build::Map<::structs::nested::Point, ::structs::types::SpecialTypesBuilder> three;
 
     /// A map of lists.

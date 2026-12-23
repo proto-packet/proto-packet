@@ -103,7 +103,8 @@ fn bytes() {
 
 #[test]
 fn together() {
-    // a long list is written & decoded to the same bytes & values as its elements are one at a time
+    // a long list is written and decoded to the same bytes and values as its elements are one at a
+    // time
     let triangles: Vec<Triangle> = (0..1000)
         .map(|index: u16| triangle(f32::from(index)))
         .collect();
@@ -300,7 +301,7 @@ fn validation() {
         );
     }
 
-    // each field of a struct of chars, floats & bytes is checked, in each element
+    // each field of a struct of chars, floats and bytes is checked, in each element
     let width: [u8; 8] = 1.5f64.to_le_bytes();
     let glyph = |character: u32, width: [u8; 8]| -> Vec<u8> {
         join(&[&le32(character), &width, &UUID_BYTES])

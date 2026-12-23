@@ -3,7 +3,7 @@ import type { Reader } from './reader.ts';
 import type { Writer } from './writer.ts';
 
 /**
- * The codec of a type: how its values are written, read, viewed & ordered, in bytes & in JSON.
+ * The codec of a type: how its values are written, read, viewed and ordered, in bytes and in JSON.
  *
  * - The generated code uses the codecs of the runtime for the types that a schema doesn't declare.
  * - The `levels` are the levels left for a value: a struct, a message or a variant needs one.
@@ -37,7 +37,7 @@ export interface Codec<T, V = unknown> {
   /** Gets the view of the value from the `start` to the `end`, whose bytes are checked. */
   view(r: Reader, start: number, end: number): V;
 
-  /** Compares the values `a` & `b` in the order of the type. */
+  /** Compares the values `a` and `b` in the order of the type. */
   compare(a: T, b: T): number;
 
   /** Gets the JSON text of the `value`. */

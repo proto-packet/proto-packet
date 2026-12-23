@@ -263,7 +263,7 @@ func DecodeValueJSON(r *protopacket.JSONReader, dst *Value) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ValueRef []byte
 
-// NewValueRef checks the bytes of a variant like its decoding, & views them.
+// NewValueRef checks the bytes of a variant like its decoding, and views them.
 func NewValueRef(b []byte) (ValueRef, error) {
 	if err := ValueRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -349,7 +349,7 @@ type ValueBuf struct {
 	b []byte
 }
 
-// NewValueBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewValueBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewValueBuf(b []byte) (ValueBuf, error) {
 	r, err := NewValueRef(b)
 	if err != nil {
@@ -698,7 +698,7 @@ func DecodeSignalJSON(r *protopacket.JSONReader, dst *Signal) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type SignalRef []byte
 
-// NewSignalRef checks the bytes of a variant like its decoding, & views them.
+// NewSignalRef checks the bytes of a variant like its decoding, and views them.
 func NewSignalRef(b []byte) (SignalRef, error) {
 	if err := SignalRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -772,7 +772,7 @@ type SignalBuf struct {
 	b []byte
 }
 
-// NewSignalBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewSignalBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewSignalBuf(b []byte) (SignalBuf, error) {
 	r, err := NewSignalRef(b)
 	if err != nil {

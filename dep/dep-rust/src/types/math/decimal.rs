@@ -6,7 +6,7 @@ use alloc::vec::Vec;
 /// A decimal number, which is its `digits` times `10^exp`.
 ///
 /// # Note
-/// - The digits are ASCII, with no leading & no trailing zeros, so 0 has no digits.
+/// - The digits are ASCII, with no leading and no trailing zeros, so 0 has no digits.
 /// - It is the text of a number that is too precise for an `f64`. (ex: an `f128`)
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Debug)]
@@ -230,8 +230,8 @@ impl Decimal {
     ///
     /// # Note
     /// - A number with its first digit from `1e-5` to `1e15` has no exponent. (ex: `0.00125`)
-    /// - A whole number of those ends with `.0`, & so does 0. (ex: `1200.0`)
-    /// - Any other number has one digit before the point & an exponent. (ex: `1.5e+16`)
+    /// - A whole number of those ends with `.0`, and so does 0. (ex: `1200.0`)
+    /// - Any other number has one digit before the point and an exponent. (ex: `1.5e+16`)
     #[must_use]
     pub(crate) fn to_text(&self) -> String {
         let sign: &str = if self.negative { "-" } else { "" };

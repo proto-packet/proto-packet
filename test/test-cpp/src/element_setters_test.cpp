@@ -69,7 +69,7 @@ structs::lists::Tree tree(int depth) {
 
 } // namespace
 
-/// An element of an array in the header is set in place, & one in the tail is written again.
+/// An element of an array in the header is set in place, and one in the tail is written again.
 TEST(element_setters_arrays) {
     ArrayFields expected = arrays();
     expected.one[1] = 9.0F;
@@ -77,7 +77,7 @@ TEST(element_setters_arrays) {
     expected.three[0] = Point{.x = 7, .y = 7};
     expected.four[1] = {0, 0, 0};
 
-    // a mut & a buf set an element of an array in the header in place
+    // a mut and a buf set an element of an array in the header in place
     std::vector<std::uint8_t> bytes = test::encoded(arrays());
     proto_packet::Result<ArrayFieldsMut> mut = ArrayFieldsMut::from_bytes(bytes);
     CHECK_OK(mut);
@@ -113,7 +113,7 @@ TEST(element_setters_arrays) {
     CHECK_OK(ArrayFieldsBuf::from_bytes(std::move(buf).into_bytes()));
 }
 
-/// An absent array has no elements, & an element of a present one is set in every form.
+/// An absent array has no elements, and an element of a present one is set in every form.
 TEST(element_setters_optional) {
     std::vector<std::uint8_t> bytes = test::encoded(arrays());
     proto_packet::Result<ArrayFieldsMut> mut = ArrayFieldsMut::from_bytes(bytes);
@@ -140,7 +140,7 @@ TEST(element_setters_optional) {
     CHECK_OK(ArrayFieldsBuf::from_bytes(std::move(buf).into_bytes()));
 }
 
-/// An element of each kind of list is set, & a value that can't be encoded changes nothing.
+/// An element of each kind of list is set, and a value that can't be encoded changes nothing.
 TEST(element_setters_lists) {
     using structs::lists::ListFields;
     using structs::lists::ListFieldsBuf;
@@ -175,7 +175,7 @@ TEST(element_setters_lists) {
     native.six[1] = {4, 5, 6};
     CHECK_EQ(test::copy(buf.bytes()), test::encoded(native));
 
-    // an absent list has no elements, & a failed setter changes nothing
+    // an absent list has no elements, and a failed setter changes nothing
     CHECK_EQ(buf.set_seven_at(0, 1), Error::IndexOutOfRange);
     CHECK_EQ(buf.set_one_at(3, 1), Error::IndexOutOfRange);
     CHECK_EQ(buf.set_three_at(0, "\xFF"), Error::InvalidUtf8);
@@ -183,7 +183,7 @@ TEST(element_setters_lists) {
     CHECK_OK(ListFieldsBuf::from_bytes(std::move(buf).into_bytes()));
 }
 
-/// An element is added to a set in order, & a removed one is gone.
+/// An element is added to a set in order, and a removed one is gone.
 TEST(element_setters_sets) {
     using structs::sets::SetFields;
     using structs::sets::SetFieldsBuf;
@@ -217,7 +217,7 @@ TEST(element_setters_sets) {
     native.eight = {false, true};
     CHECK_EQ(test::copy(buf.bytes()), test::encoded(native));
 
-    // a removed element is gone, & the last one leaves an empty set
+    // a removed element is gone, and the last one leaves an empty set
     CHECK(*buf.remove_one_element(5));
     CHECK(!*buf.remove_one_element(5));
     native.one.erase(5);
@@ -231,7 +231,8 @@ TEST(element_setters_sets) {
     CHECK_OK(SetFieldsBuf::from_bytes(std::move(buf).into_bytes()));
 }
 
-/// A key is added to a map in order, a key that is there gets the new value, & a removed one is gone.
+/// A key is added to a map in order, a key that is there gets the new value, and a removed one is
+/// gone.
 TEST(element_setters_maps) {
     using structs::maps::MapFields;
     using structs::maps::MapFieldsBuf;
@@ -259,7 +260,7 @@ TEST(element_setters_maps) {
     native.seven[2] = {};
     CHECK_EQ(test::copy(buf.bytes()), test::encoded(native));
 
-    // a removed key is gone, & a key that isn't there changes nothing
+    // a removed key is gone, and a key that isn't there changes nothing
     CHECK(*buf.remove_one_entry(1));
     CHECK(!*buf.remove_one_entry(5));
     native.one.erase(1);
@@ -270,7 +271,7 @@ TEST(element_setters_maps) {
     CHECK_EQ(buf.set_two_entry("k", "\xFF"), Error::InvalidUtf8);
     CHECK_EQ(test::copy(buf.bytes()), test::encoded(native));
 
-    // an absent map gets its first entry, & a key is never removed from it
+    // an absent map gets its first entry, and a key is never removed from it
     const std::array<float, 2> value{1.0F, 2.0F};
     CHECK(!*buf.remove_six_entry(uuid()));
     CHECK_EQ(buf.set_six_entry(uuid(), value), Error::None);
@@ -279,7 +280,7 @@ TEST(element_setters_maps) {
     CHECK_OK(MapFieldsBuf::from_bytes(std::move(buf).into_bytes()));
 }
 
-/// A message sets the elements of its lists, arrays, sets & maps.
+/// A message sets the elements of its lists, arrays, sets and maps.
 TEST(element_setters_messages) {
     using messages::collections::Collections;
     using messages::collections::CollectionsBuf;
@@ -287,7 +288,7 @@ TEST(element_setters_messages) {
 
     CollectionsBuf buf = buf_of(Collections{});
 
-    // an absent field has no elements, & an absent map gets its first entry
+    // an absent field has no elements, and an absent map gets its first entry
     CHECK_EQ(buf.set_one_at(0, 1), Error::IndexOutOfRange);
     CHECK_EQ(buf.set_four_at(0, 1), Error::IndexOutOfRange);
     CHECK_EQ(buf.set_seven_entry("k", 5), Error::None);

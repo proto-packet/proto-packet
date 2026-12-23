@@ -3,7 +3,7 @@
 package structs.keys
 
 /**
- * The setters of the fixed-size fields of a [Pair], which its mut & its buf share.
+ * The setters of the fixed-size fields of a [Pair], which its mut and its buf share.
  *
  * A field of a variable size has no setter here, since a mut can't resize its bytes.
  */

@@ -11,7 +11,7 @@ import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 
 /**
- * A color, with the tag numbers & the names of removed cases reserved.
+ * A color, with the tag numbers and the names of removed cases reserved.
  *
  * ```
  * enum Color {
@@ -40,7 +40,7 @@ sealed interface Color : PacketEnum {
         /** Blue. */
         @JvmField val BLUE: Color = Known.BLUE
 
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: EnumCodec<Color> = EnumCodec(Known.entries.toTypedArray<Color>(), ::Unrecognized)
 

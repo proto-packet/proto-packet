@@ -224,7 +224,7 @@ func (v *Amount) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type AmountRef []byte
 
-// NewAmountRef checks the bytes of a struct like its decoding, & views them.
+// NewAmountRef checks the bytes of a struct like its decoding, and views them.
 func NewAmountRef(b []byte) (AmountRef, error) {
 	if err := AmountRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -283,7 +283,7 @@ type AmountBuf struct {
 	b []byte
 }
 
-// NewAmountBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewAmountBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewAmountBuf(b []byte) (AmountBuf, error) {
 	r, err := NewAmountRef(b)
 	if err != nil {
@@ -353,7 +353,7 @@ func (b *AmountBuf) SetCurrency(v Currency) error {
 // AmountMut is a view of the encoded bytes of a [Amount], which sets its fixed-size fields in place.
 type AmountMut []byte
 
-// NewAmountMut checks the bytes of a struct, & views them to set fields.
+// NewAmountMut checks the bytes of a struct, and views them to set fields.
 func NewAmountMut(b []byte) (AmountMut, error) {
 	if err := AmountRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -665,7 +665,7 @@ func (v *Bill) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type BillRef []byte
 
-// NewBillRef checks the bytes of a message like its decoding, & views them.
+// NewBillRef checks the bytes of a message like its decoding, and views them.
 func NewBillRef(b []byte) (BillRef, error) {
 	if err := BillRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -737,7 +737,7 @@ type BillBuf struct {
 	b []byte
 }
 
-// NewBillBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewBillBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewBillBuf(b []byte) (BillBuf, error) {
 	r, err := NewBillRef(b)
 	if err != nil {
@@ -1107,7 +1107,7 @@ func DecodePaymentJSON(r *protopacket.JSONReader, dst *Payment) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type PaymentRef []byte
 
-// NewPaymentRef checks the bytes of a variant like its decoding, & views them.
+// NewPaymentRef checks the bytes of a variant like its decoding, and views them.
 func NewPaymentRef(b []byte) (PaymentRef, error) {
 	if err := PaymentRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1184,7 +1184,7 @@ type PaymentBuf struct {
 	b []byte
 }
 
-// NewPaymentBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewPaymentBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewPaymentBuf(b []byte) (PaymentBuf, error) {
 	r, err := NewPaymentRef(b)
 	if err != nil {

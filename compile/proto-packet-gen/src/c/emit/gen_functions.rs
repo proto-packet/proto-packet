@@ -3,7 +3,7 @@ use proto_packet_tree::TypeDec;
 
 /// A function of a type that calls the runtime with the `pp_type` of the type.
 struct CFunction {
-    /// The suffix of the name of the function, after the C name of the type & a `_`.
+    /// The suffix of the name of the function, after the C name of the type and a `_`.
     suffix: &'static str,
 
     /// The parameters of the function.
@@ -19,10 +19,10 @@ struct CFunction {
 impl CGenerator {
     //! Constants
 
-    /// The suffixes of the global names of a type, after its C name & a `_`.
+    /// The suffixes of the global names of a type, after its C name and a `_`.
     ///
     /// # Note
-    /// - The type, its info & its fields or cases are in the source file.
+    /// - The type, its info and its fields or cases are in the source file.
     pub(crate) const TYPE_SUFFIXES: [&'static str; 19] = [
         "type",
         "kind",
@@ -49,7 +49,7 @@ impl CGenerator {
 impl CGenerator {
     //! Functions
 
-    /// Writes the `pp_type` of the `type_dec`, & its functions that call the runtime.
+    /// Writes the `pp_type` of the `type_dec`, and its functions that call the runtime.
     pub(crate) fn write_functions(
         &self,
         context: &CContext<'_>,
@@ -164,7 +164,7 @@ impl CGenerator {
         ]
     }
 
-    /// Gets the parameters of the `first` parameter & the `rest`.
+    /// Gets the parameters of the `first` parameter and the `rest`.
     pub(crate) fn params(first: &str, rest: &[&str]) -> Vec<String> {
         let mut params: Vec<String> = vec![first.to_string()];
         params.extend(rest.iter().map(|param: &&str| param.to_string()));

@@ -8,7 +8,7 @@ from proto_packet import support as pps
 
 
 class Color(enum.IntEnum):
-    """A color, with the tag numbers & the names of removed cases reserved.
+    """A color, with the tag numbers and the names of removed cases reserved.
 
     ```pps
     enum Color {

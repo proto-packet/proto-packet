@@ -70,11 +70,12 @@ using MutOf = decltype(std::declval<BufOf<T>&>().as_mut());
 ///
 /// # Note
 /// - `fields()` gets a tuple of each [Field] of a struct or a message, in their order.
-/// - `cases()` gets a tuple of each [ValueCase] & [EmptyCase] of a variant, in their order.
+/// - `cases()` gets a tuple of each [ValueCase] and [EmptyCase] of a variant, in their order.
 template <typename T>
 struct Fields;
 
-/// A field of a struct or a message: the `member` of the native type, & the functions of its forms.
+/// A field of a struct or a message: the `member` of the native type, and the functions of its
+/// forms.
 ///
 /// # Note
 /// - `get(ref)` gets the field of a ref.
@@ -88,13 +89,13 @@ struct Field {
     C clear;
 };
 
-/// Creates the field of the `member` & the functions of its forms. (see [Field])
+/// Creates the field of the `member` and the functions of its forms. (see [Field])
 template <typename M, typename G, typename S, typename C>
 Field<M, G, S, C> field(M member, G get, S set, C clear) {
     return {.member = member, .get = get, .set = set, .clear = clear};
 }
 
-/// A case of a variant with a value: its native struct `Case`, & the functions of its forms.
+/// A case of a variant with a value: its native struct `Case`, and the functions of its forms.
 ///
 /// # Note
 /// - `get(ref)` gets the value of the case of a ref, if the variant is the case.
@@ -111,7 +112,7 @@ ValueCase<Case, G, S> value_case(G get, S set) {
     return {.get = get, .set = set};
 }
 
-/// A case of a variant without a value: its native struct `Case`, & the functions of its forms.
+/// A case of a variant without a value: its native struct `Case`, and the functions of its forms.
 ///
 /// # Note
 /// - `get(ref)` checks if a ref is the case.
@@ -194,7 +195,7 @@ T decoded(proto_packet::Bytes bytes) {
 /// Checks that the `source` of a value of the generated type `T` encodes to the `bytes`.
 ///
 /// # Note
-/// - Its encoded length is exact, & it writes every byte of a target & nothing past them.
+/// - Its encoded length is exact, and it writes every byte of a target and nothing past them.
 /// - A target that is a byte too short fails with nothing written to it.
 template <typename T, typename S>
 void check_encodes(const S& source, const std::vector<std::uint8_t>& bytes) {
@@ -264,7 +265,7 @@ struct BuilderType {
 /// The type a builder holds for a native value of the type `N`.
 ///
 /// # Note
-/// - A number, an enum & a type that is its own builder are their native values.
+/// - A number, an enum and a type that is its own builder are their native values.
 template <typename N>
 using BuilderOf = BuilderType<N>::type;
 
@@ -384,7 +385,7 @@ BuilderOf<N> variant_builder(const N& value, Arena& arena, std::index_sequence<I
     return std::move(*builder);
 }
 
-/// Gets the builder of the native `value`, which refers to the value & the `arena`.
+/// Gets the builder of the native `value`, which refers to the value and the `arena`.
 template <typename N>
 BuilderOf<N> build_of(const N& value, Arena& arena) {
     using B = BuilderOf<N>;
@@ -440,7 +441,7 @@ void check_list(const proto_packet::ListRef<E>& ref, const N& native) {
     CHECK_EQ(static_cast<std::size_t>(std::ranges::distance(ref)), ref.size());
 }
 
-/// Checks that each element of the view of a set is the same as the `native` one, & is found.
+/// Checks that each element of the view of a set is the same as the `native` one, and is found.
 template <typename E, typename N>
 void check_set(const proto_packet::SetRef<E>& ref, const N& native) {
     CHECK_EQ(ref.size(), native.size());
@@ -458,7 +459,7 @@ void check_set(const proto_packet::SetRef<E>& ref, const N& native) {
     CHECK_EQ(static_cast<std::size_t>(std::ranges::distance(ref)), ref.size());
 }
 
-/// Checks that each entry of the view of a map is the same as the `native` one, & is found.
+/// Checks that each entry of the view of a map is the same as the `native` one, and is found.
 template <typename K, typename V, typename N>
 void check_map(const proto_packet::MapRef<K, V>& ref, const N& native) {
     CHECK_EQ(ref.size(), native.size());
@@ -546,7 +547,7 @@ void check_cases(const RefOf<N>& ref, const N& native) {
 /// Checks that a value got from a ref is the same as the `native` value, deeply.
 ///
 /// # Note
-/// - A nested ref decodes to the native value, & each of its getters is checked too.
+/// - A nested ref decodes to the native value, and each of its getters is checked too.
 /// - A view of a list, a set or a map has the same elements, which it finds by their keys.
 template <typename R, typename N>
 void check_same(const R& ref, const N& native) {
@@ -580,7 +581,7 @@ void check_same(const R& ref, const N& native) {
     }
 }
 
-/// Checks that a ref, a buf & a mut of the changed `bytes` of a `T` are made iff they decode.
+/// Checks that a ref, a buf and a mut of the changed `bytes` of a `T` are made iff they decode.
 template <typename T>
 void check_forms_accept(const std::vector<std::uint8_t>& bytes, bool decodes) {
     if constexpr (HasForms<T>) {
@@ -593,10 +594,10 @@ void check_forms_accept(const std::vector<std::uint8_t>& bytes, bool decodes) {
     }
 }
 
-/// Checks every form of a `T` made of its encoded `bytes`, of the native value & of each other.
+/// Checks every form of a `T` made of its encoded `bytes`, of the native value and of each other.
 ///
 /// # Note
-/// - The ref's getters get the native fields, & every form encodes to the bytes.
+/// - The ref's getters get the native fields, and every form encodes to the bytes.
 /// - The builder of the native value's fields encodes to the bytes, if it has no unknown fields.
 template <typename T>
 void check_forms(const std::vector<std::uint8_t>& bytes) {
@@ -663,7 +664,7 @@ struct Unboxed<proto_packet::Box<V>> {
 /// The type of the source a setter is given for a native field of the type `V`.
 ///
 /// # Note
-/// - A field that `is_optional_field` can be cleared, & is set to the value it holds.
+/// - A field that `is_optional_field` can be cleared, and is set to the value it holds.
 template <typename V, bool is_optional_field>
 struct SetSource {
     using type = Unboxed<V>::type;

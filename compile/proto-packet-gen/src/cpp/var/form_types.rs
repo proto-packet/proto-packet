@@ -30,9 +30,9 @@ impl CppGenerator {
     /// Gets the C++ type a ref gives for a value of the `type_tag`.
     ///
     /// # Note
-    /// - A string is a `std::string_view`, & a list or an array of `u8` is a span of its bytes.
+    /// - A string is a `std::string_view`, and a list or an array of `u8` is a span of its bytes.
     /// - A `bigint` is a `proto_packet::BigIntRef` of its bytes.
-    /// - A struct, a message or a variant is its ref, & a collection is a view of its elements.
+    /// - A struct, a message or a variant is its ref, and a collection is a view of its elements.
     /// - Any other value is its native value.
     pub(crate) fn ref_type(&self, cx: &ProjectContext, type_tag: &TypeTag) -> String {
         let scope: &str = Self::CODEC_SCOPE;
@@ -102,7 +102,7 @@ impl CppGenerator {
     /// Gets the C++ type a builder holds for a value of the `type_tag`.
     ///
     /// # Note
-    /// - A string is a `std::string_view`, & a list or an array of `u8` is a span of its bytes.
+    /// - A string is a `std::string_view`, and a list or an array of `u8` is a span of its bytes.
     /// - A `bigint` is a `proto_packet::BigIntRef`, which a `proto_packet::BigInt` converts to.
     /// - A struct, a message or a variant is its builder, unless it is its own builder.
     /// - A list, an array, a set or a map is a range of the builders of its elements.
@@ -177,8 +177,9 @@ impl CppGenerator {
     /// Returns `None` when its type has a default constructor, or has no default.
     ///
     /// # Note
-    /// - A number is 0 & an enum is its first case, as in its native type.
-    /// - A `u128`, an `i128`, an `f16` & an `f128` have a default constructor that sets them to 0.
+    /// - A number is 0 and an enum is its first case, as in its native type.
+    /// - A `u128`, an `i128`, an `f16` and an `f128` have a default constructor that sets them to
+    ///   0.
     /// - An array of bytes is a span of a fixed size, which has no default.
     pub(crate) fn builder_default(
         &self,

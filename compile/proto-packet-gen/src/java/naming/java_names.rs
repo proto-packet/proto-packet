@@ -4,7 +4,7 @@ use crate::{escape, is_listed};
 impl JavaGenerator {
     //! Constants
 
-    /// The Java keywords, literals & contextual keywords, one on each line.
+    /// The Java keywords, literals and contextual keywords, one on each line.
     ///
     /// # Note
     /// - A name in the list gets a trailing `_`, whether it is a type, a field or a local.

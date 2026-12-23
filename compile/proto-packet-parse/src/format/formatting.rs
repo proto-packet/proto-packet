@@ -188,7 +188,7 @@ impl Formatting<'_> {
         }
     }
 
-    /// Checks if a space is between the previous token & a token of the `kind` on one line.
+    /// Checks if a space is between the previous token and a token of the `kind` on one line.
     fn is_spaced(&self, kind: Kind) -> bool {
         let Some(previous) = self.previous else {
             return false;

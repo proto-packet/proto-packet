@@ -370,7 +370,7 @@ impl CSharpGenerator {
 impl CSharpGenerator {
     //! Functions
 
-    /// Creates the public function of a form with the `name`, the `result` & the `params`.
+    /// Creates the public function of a form with the `name`, the `result` and the `params`.
     pub(crate) fn form_function(
         &self,
         name: &str,

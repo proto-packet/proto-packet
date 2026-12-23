@@ -30,10 +30,10 @@ struct Holder {
     ::app::model::names::Moved renamed;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Holder& a, const Holder& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Holder& a, const Holder& b);
 
 /// A view of an encoded `Holder`, whose bytes were checked like decoding.

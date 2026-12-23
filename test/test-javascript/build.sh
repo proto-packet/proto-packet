@@ -9,7 +9,7 @@ DEP_DIR="$ROOT_DIR/dep/dep-typescript"
 # Compiler: the one of the caller, or the debug build of this repository
 PACKET="${PACKET:-$ROOT_DIR/compile/target/debug/packet}"
 
-# Runtime: Install, Format, Lint (the strict type check), Build & Test
+# Runtime: Install, Format, Lint (the strict type check), Build and Test
 cd "$DEP_DIR"
 npm ci --no-audit --no-fund --loglevel=error
 npx prettier --write --log-level=warn .
@@ -17,7 +17,7 @@ npx tsc -p tests
 npx tsc
 node --test
 
-# Compile Schema: the test schema, the renames & wide types, & the dependency projects
+# Compile Schema: the test schema, the renames and wide types, and the dependency projects
 "$PACKET" compile --lang javascript "$ROOT_DIR/test/schema" "$JS_DIR/src"
 "$PACKET" compile --lang javascript "$JS_DIR/schema" "$JS_DIR/renames"
 "$PACKET" compile --lang javascript "$ROOT_DIR/test/test-dependencies/core/schema" "$JS_DIR/dependencies/core/src"
@@ -36,7 +36,7 @@ for dir in "$JS_DIR/errors/"*/; do
     fi
 done
 
-# Test Project: Install, Format (the generated code is already formatted), Lint & Test
+# Test Project: Install, Format (the generated code is already formatted), Lint and Test
 cd "$JS_DIR"
 npm ci --no-audit --no-fund --loglevel=error
 npx prettier --check --log-level=warn src renames dependencies/core/src dependencies/cards/src dependencies/game/src

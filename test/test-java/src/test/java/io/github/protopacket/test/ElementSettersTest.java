@@ -42,7 +42,7 @@ import java.util.UUID;
 /** Tests the setters of one element of a list, an array, a set or a map in every form. */
 class ElementSettersTest {
 
-    /** The key of the maps & the sets. */
+    /** The key of the maps and the sets. */
     private static final UUID KEY = new UUID(1, 2);
 
     /**
@@ -101,7 +101,7 @@ class ElementSettersTest {
 
     @Test
     void arrayElements() throws Exception {
-        // an element of an array in the header is set in place by the struct, a mut & a buf
+        // an element of an array in the header is set in place by the struct, a mut and a buf
         ArrayFields expected = arrays();
         setHeader(expected);
         assertEquals(
@@ -182,7 +182,7 @@ class ElementSettersTest {
                         .withSeven(Map.of(4, new Empty()));
         MapFieldsBuf buf = MapFieldsBuf.from(value);
 
-        // a key is added in order, & a key that is there gets the new value
+        // a key is added in order, and a key that is there gets the new value
         long[][] entries = {{2, 20}, {3, 33}, {0, 0}, {9, -1}};
         for (long[] entry : entries) {
             buf.setOneEntry((int) entry[0], entry[1]);
@@ -198,7 +198,7 @@ class ElementSettersTest {
         assertEquals(Map.of(0, 0L, 1, 10L, 2, 20L, 3, 33L, 9, -1L), value.one());
         assertArrayEquals(value.encode(), buf.encode());
 
-        // a removed key is gone, & a key that isn't there changes nothing
+        // a removed key is gone, and a key that isn't there changes nothing
         assertTrue(buf.removeOneEntry(1));
         assertTrue(value.removeOneEntry(1));
         assertFalse(buf.removeOneEntry(5));
@@ -213,7 +213,7 @@ class ElementSettersTest {
 
     @Test
     void absentMaps() throws Exception {
-        // an absent map gets its first entry, & a key is never removed from it
+        // an absent map gets its first entry, and a key is never removed from it
         MapFields value = emptyMaps();
         MapFieldsBuf buf = MapFieldsBuf.from(value);
         assertFalse(value.removeSixEntry(KEY));
@@ -227,7 +227,7 @@ class ElementSettersTest {
 
     @Test
     void setElements() throws Exception {
-        // a set adds & removes in order, & an absent set gets its first element
+        // a set adds and removes in order, and an absent set gets its first element
         SetFields value =
                 new SetFields(
                         Set.of(7),
@@ -261,7 +261,7 @@ class ElementSettersTest {
     void messageElements() throws Exception {
         CollectionsBuf buf = CollectionsBuf.from(new Collections());
 
-        // an absent field has no elements, & an absent map gets its first entry
+        // an absent field has no elements, and an absent map gets its first entry
         assertThrows(IndexOutOfBoundsException.class, () -> buf.setOneAt(0, 1));
         assertThrows(IndexOutOfBoundsException.class, () -> buf.setFourAt(0, (short) 1));
         buf.setSevenEntry("k", 5);

@@ -1,8 +1,8 @@
 /**
- * The types declared in a schema: structs, messages, variants & enums.
+ * The types declared in a schema: structs, messages, variants and enums.
  *
- * - The generated code writes & reads each struct, message & variant, straight through its fields.
- * - The runtime adds the rest of its codec: its JSON reader, its default order & its API.
+ * - The generated code writes and reads each struct, message and variant, straight through its fields.
+ * - The runtime adds the rest of its codec: its JSON reader, its default order and its API.
  *
  * @module
  */
@@ -17,7 +17,7 @@ import { compareBytes, readBase64 } from './scalars.ts';
 import { encodeBase64 } from './text.ts';
 import { Writer } from './writer.ts';
 
-/** A field of a message that its type doesn't know, with its tag number & its encoded bytes. */
+/** A field of a message that its type doesn't know, with its tag number and its encoded bytes. */
 export interface UnknownField {
   /** The tag number, from 1 to 65,535. */
   readonly tag: number;
@@ -26,7 +26,7 @@ export interface UnknownField {
   readonly bytes: Uint8Array;
 }
 
-/** A case of a variant that its type doesn't know, with its tag number & its encoded bytes. */
+/** A case of a variant that its type doesn't know, with its tag number and its encoded bytes. */
 export interface UnknownCase {
   /** The case, which is `null` since its type doesn't know it. */
   readonly case: null;
@@ -45,7 +45,7 @@ export interface UnknownCase {
  */
 export type Field = Json | Uint8Array | undefined;
 
-/** A type declared in a schema, with its codec, its API & the views `V` of its values. */
+/** A type declared in a schema, with its codec, its API and the views `V` of its values. */
 export interface Type<T, V = unknown> extends Codec<T, V> {
   /** Encodes the `value` to its bytes: a native value or a builder. */
   encode(value: T | Build<T>): Uint8Array;
@@ -56,7 +56,7 @@ export interface Type<T, V = unknown> extends Codec<T, V> {
   /** Reads a value from its JSON `text`. */
   fromJson(text: string): T;
 
-  /** Checks if the values `a` & `b` are equal. */
+  /** Checks if the values `a` and `b` are equal. */
   equals(a: T, b: T): boolean;
 }
 
@@ -87,7 +87,7 @@ export interface StructDef<T, R> {
   /** Gets the class of the refs, which is declared after the struct. */
   ref(): { readonly prototype: R };
 
-  /** Compares the values `a` & `b` by their fields, in declaration order. */
+  /** Compares the values `a` and `b` by their fields, in declaration order. */
   compare(a: T, b: T): number;
 
   /** Gets the JSON text of the `value`. */
@@ -97,7 +97,7 @@ export interface StructDef<T, R> {
   readFields(fields: Field[], levels: number): T;
 }
 
-/** A struct, with its codec, its API & its refs `R`. */
+/** A struct, with its codec, its API and its refs `R`. */
 export interface Struct<T, R = unknown> extends Type<T, R> {
   /** The schema names of the fields. (see {@link StructDef.fields}) */
   readonly fields: readonly string[];
@@ -106,9 +106,9 @@ export interface Struct<T, R = unknown> extends Type<T, R> {
 /** The definition of a message, with its refs `R`, which the generated code gives. */
 export interface MessageDef<T, R> {
   /**
-   * The schema names & the tag numbers of the fields, in declaration order. (ex: `name:1?`)
+   * The schema names and the tag numbers of the fields, in declaration order. (ex: `name:1?`)
    *
-   * - A field is optional, so each ends with `?`, & with `??` when its type is optional.
+   * - A field is optional, so each ends with `?`, and with `??` when its type is optional.
    * - The JSON `null` of a field is absent.
    * - The JSON `null` of a field of an optional type is its value.
    */
@@ -133,9 +133,9 @@ export interface MessageDef<T, R> {
   readFields(fields: Field[], levels: number): T;
 }
 
-/** A message, with its codec, its API & its refs `R`. */
+/** A message, with its codec, its API and its refs `R`. */
 export interface Message<T, R = unknown> extends Type<T, R> {
-  /** The schema names & the tag numbers of the fields. (see {@link MessageDef.fields}) */
+  /** The schema names and the tag numbers of the fields. (see {@link MessageDef.fields}) */
   readonly fields: readonly string[];
 
   /** The tag numbers of the fields. */
@@ -144,7 +144,7 @@ export interface Message<T, R = unknown> extends Type<T, R> {
 
 /** The definition of a variant, which the generated code gives. */
 export interface VariantDef<T> {
-  /** The schema names & the tag numbers of the cases, in declaration order. (ex: `Circle:1`) */
+  /** The schema names and the tag numbers of the cases, in declaration order. (ex: `Circle:1`) */
   readonly cases: readonly string[];
 
   /** Writes the `value`. */
@@ -165,15 +165,15 @@ export interface VariantDef<T> {
   /**
    * Reads the case with the `tag` from the JSON of its value, with the `levels` left for it.
    *
-   * - The value is `undefined` when the case is only its name, & bytes when it is read by its tag.
+   * - The value is `undefined` when the case is only its name, and bytes when it is read by its tag.
    * - A variant with no cases has none.
    */
   readCase?(tag: number, value: Field, levels: number): T;
 }
 
-/** A variant, with its codec, its API, & the classes of its refs `R` & its bufs `B`. */
+/** A variant, with its codec, its API, and the classes of its refs `R` and its bufs `B`. */
 export interface Variant<T, R = unknown, B = unknown> extends Type<T, R> {
-  /** The schema names & the tag numbers of the cases. (see {@link VariantDef.cases}) */
+  /** The schema names and the tag numbers of the cases. (see {@link VariantDef.cases}) */
   readonly cases: readonly string[];
 
   /** The tag numbers of the cases. */
@@ -189,9 +189,9 @@ export interface Variant<T, R = unknown, B = unknown> extends Type<T, R> {
   writeUnknown(w: Writer, value: UnknownCase): void;
 }
 
-/** An enum, with its codec & its API. */
+/** An enum, with its codec and its API. */
 export interface Enum<T> extends Type<T, T> {
-  /** The schema names & the tag numbers of the cases, in declaration order. (ex: `Red:1`) */
+  /** The schema names and the tag numbers of the cases, in declaration order. (ex: `Red:1`) */
   readonly cases: readonly string[];
 
   /** Gets the tag number of the `value`. */
@@ -209,7 +209,7 @@ interface Member {
   /** The tag number, or 0 for a field of a struct. */
   readonly tag: number;
 
-  /** The number of `?` after the name: 0 if required, 1 if optional & 2 if `null` is a value. */
+  /** The number of `?` after the name: 0 if required, 1 if optional and 2 if `null` is a value. */
   readonly optional: number;
 }
 
@@ -239,7 +239,7 @@ export function checkLevels(levels: number): void {
   }
 }
 
-/** Checks the `value` of a struct or a message is an object, & the `levels` have one for it. */
+/** Checks the `value` of a struct or a message is an object, and the `levels` have one for it. */
 export function checkValue(value: object, levels: number): void {
   if (levels < 1) {
     throw tooDeep();
@@ -250,8 +250,8 @@ export function checkValue(value: object, levels: number): void {
 }
 
 /**
- * Checks that the `codec` of the imported type with the `name` has the `size` & the `kind` that the generated code was
- * compiled with.
+ * Checks that the `codec` of the imported type with the `name` has the `size` and the `kind` that the generated code
+ * was compiled with.
  *
  * - Throws when the dependency is from another version of its schema.
  */
@@ -299,7 +299,7 @@ export function required<T>(codec: Codec<T>, value: Field, levels: number): T {
   return field(codec, value, levels)!;
 }
 
-/** Compares the optional values `a` & `b` with the `codec`, where an absent value is first. */
+/** Compares the optional values `a` and `b` with the `codec`, where an absent value is first. */
 export function compareOptional<T>(codec: Codec<T>, a: T | undefined, b: T | undefined): number {
   if (a === undefined) {
     return b === undefined ? 0 : -1;
@@ -352,7 +352,7 @@ export function struct<T, R>(def: StructDef<NoInfer<T>, R>): Struct<T, R> {
 /**
  * Gets the JSON values of the fields of a struct from its `json`, in declaration order.
  *
- * - A struct is an object of its fields by name, & an unknown name is skipped.
+ * - A struct is an object of its fields by name, and an unknown name is skipped.
  * - A struct is also an array of its fields in declaration order, as Rust's `serde` reads it.
  */
 function structFields(json: Json, members: Member[], indexes: Map<string, number>): Field[] {
@@ -475,7 +475,7 @@ export function message<T, R>(def: MessageDef<NoInfer<T>, R>): Message<T, R> {
   };
 }
 
-/** Gets the present fields of the message `read` from JSON, & its `unknown` fields if any. */
+/** Gets the present fields of the message `read` from JSON, and its `unknown` fields if any. */
 function presentFields<T>(read: T, unknown: UnknownField[]): T {
   const value: Record<string, unknown> = {};
   for (const [key, field] of Object.entries(read as Record<string, unknown>)) {
@@ -494,7 +494,7 @@ function presentFields<T>(read: T, unknown: UnknownField[]): T {
  *
  * - The fields are returned in the order of their tags.
  *
- * - An unknown field has a tag number that no field has, & no two have the same one.
+ * - An unknown field has a tag number that no field has, and no two have the same one.
  */
 export function unknownFields(unknown: UnknownField[] | undefined, tags: ReadonlySet<number>): UnknownField[] {
   if (unknown === undefined) {
@@ -529,7 +529,7 @@ function isTag(tag: number): boolean {
   return (tag & 0xffff) === tag && tag !== 0;
 }
 
-/** Gets the JSON text of a message from the JSON of its `fields` & its `unknown` fields. */
+/** Gets the JSON text of a message from the JSON of its `fields` and its `unknown` fields. */
 export function messageJson(fields: string, unknown: UnknownField[] | undefined, tags: ReadonlySet<number>): string {
   for (const field of unknownFields(unknown, tags)) {
     fields += ',"' + field.tag + '":"' + encodeBase64(field.bytes) + '"';
@@ -540,7 +540,7 @@ export function messageJson(fields: string, unknown: UnknownField[] | undefined,
 /**
  * A writer of a message.
  *
- * - The present fields are added in the order of their tags, & then each is written in that order.
+ * - The present fields are added in the order of their tags, and then each is written in that order.
  * - The unknown fields are written between them in the order of their tags.
  */
 export class MessageWriter {
@@ -631,7 +631,7 @@ export class MessageWriter {
     this.end();
   }
 
-  /** Writes the unknown fields after the last field, & checks the length of the message. */
+  /** Writes the unknown fields after the last field, and checks the length of the message. */
   finish(): void {
     this.flush(0x1_0000);
     this.w.checkLen(this.start);
@@ -665,7 +665,7 @@ export function bitCount(value: number): number {
 /**
  * A reader of the fields of a message, in the order of their tags.
  *
- * - The header is checked when the reader is created, & each field's tag & end when it is reached.
+ * - The header is checked when the reader is created, and each field's tag and end when it is reached.
  */
 export class MessageReader {
   /** The tag of the field. */
@@ -707,7 +707,7 @@ export class MessageReader {
   /** The unknown fields. */
   private unknownFields: UnknownField[] | undefined;
 
-  /** Creates a new reader of the message from the `start` to the `end`, & checks its header. */
+  /** Creates a new reader of the message from the `start` to the `end`, and checks its header. */
   constructor(r: Reader, start: number, end: number) {
     this.r = r;
     this.offset = start;
@@ -781,7 +781,7 @@ export class MessageReader {
     return true;
   }
 
-  /** Checks the field has the `size` of a fixed-size value, & gets its start. */
+  /** Checks the field has the `size` of a fixed-size value, and gets its start. */
   fixed(size: number): number {
     return this.r.exact(this.start, this.end, size);
   }
@@ -888,7 +888,7 @@ export function variant<T, R = unknown, B = unknown>(def: VariantDef<NoInfer<T>>
   return type;
 }
 
-/** Checks the tag number of a variant from the `start` to the `end`, & gets it. */
+/** Checks the tag number of a variant from the `start` to the `end`, and gets it. */
 export function variantTag(r: Reader, start: number, end: number): number {
   if (end - start < 2) {
     throw tooShort(2, end - start);
@@ -930,10 +930,10 @@ export function emptyCase(value: Field): void {
 }
 
 /**
- * Creates an enum of its `cases`, with their schema names, tag numbers & names in the code.
+ * Creates an enum of its `cases`, with their schema names, tag numbers and names in the code.
  *
  * - A case has its name in the code only when it is renamed. (ex: `Red:1` or `Dark:2:Deep`)
- * - The JSON has the schema names, & the values the names in the code.
+ * - The JSON has the schema names, and the values the names in the code.
  */
 export function enumeration<T extends string | number>(cases: readonly string[]): Enum<T> {
   const parts: string[][] = cases.map((description: string): string[] => description.split(':'));

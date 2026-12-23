@@ -73,7 +73,7 @@ impl Command {
     /// # Note
     /// - The `folder` is the path from the root of the `repository`, and can be gone by now.
     /// - The files are at the same paths from the `target` folder as from the `folder`.
-    /// - A symbolic link isn't a schema file, & is left out.
+    /// - A symbolic link isn't a schema file, and is left out.
     pub(crate) fn write_at_ref(
         &self,
         repository: &Path,

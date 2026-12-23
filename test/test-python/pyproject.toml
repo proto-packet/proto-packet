@@ -1,4 +1,4 @@
-# The settings of the tools that check the tests & the generated code, which isn't a package.
+# The settings of the tools that check the tests and the generated code, which isn't a package.
 
 [tool.ruff.lint]
 select = ["B", "C4", "E", "F", "FURB", "I", "PERF", "PIE", "PLE", "RUF", "SIM", "UP", "W"]

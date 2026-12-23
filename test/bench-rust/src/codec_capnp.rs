@@ -1,11 +1,11 @@
-//! Cap'n Proto, with the `capnp` crate & the code `capnpc-rust` generates.
+//! Cap'n Proto, with the `capnp` crate and the code `capnpc-rust` generates.
 //!
 //! A message is built straight from the data of the benchmark, in a scratch space that is
-//! reused, & then written to a buffer that is reused.
+//! reused, and then written to a buffer that is reused.
 //!
 //! Cap'n Proto has no pass that validates a message. A reader checks each pointer as it follows
 //! it, so `read all` is as checked as a read gets. A text is only checked to be UTF-8 when it is
-//! read as a `str`: `read all` does that, & `read all trusted` reads the bytes of each text.
+//! read as a `str`: `read all` does that, and `read all trusted` reads the bytes of each text.
 
 use crate::bench_capnp as cp;
 use crate::harness::Codec;
@@ -429,7 +429,7 @@ fn sum_order<T: Text>(message: &Reader<NoAllocSliceSegments<'_>>) -> u64 {
     }
 }
 
-/// Reads one line item & looks up one attribute.
+/// Reads one line item and looks up one attribute.
 ///
 /// # Note
 /// - Cap'n Proto has no map, so the attribute is found by a scan of the list.
@@ -515,7 +515,7 @@ fn decode_order<const N: usize>(message: &Reader<NoAllocSliceSegments<'_>>) -> m
 ///
 /// # Note
 /// - The encoded bytes are kept in words, since a reader needs them aligned to 8 bytes.
-/// - There is no `validate` & no `decode trusted`, since a reader always checks as it reads.
+/// - There is no `validate` and no `decode trusted`, since a reader always checks as it reads.
 /// - `read all trusted` reads each text as bytes, so only a dataset that `$has_text` has one.
 /// - `decode` converts to the owned values of the benchmark's own data, since the crate has no
 ///   owned types.
@@ -541,7 +541,7 @@ macro_rules! capnp_codec {
             const FORMAT: &'static str = "capnp";
 
             fn new(model: &$model) -> Self {
-                // the message is built twice: once to learn its size, & then into one segment
+                // the message is built twice: once to learn its size, and then into one segment
                 // of that size, which is how a writer that knows its size builds a message
                 let mut sizing: Builder<capnp::message::HeapAllocator> = Builder::new_default();
                 $build(&mut sizing, model);

@@ -196,10 +196,10 @@ impl JavaGenerator {
 impl JavaGenerator {
     //! Message Setters
 
-    /// Generates the setter & the clear function of the `field` of a buf of a message.
+    /// Generates the setter and the clear function of the `field` of a buf of a message.
     ///
     /// # Note
-    /// - A present field of the same size is set in place, & any other change rewrites the bytes.
+    /// - A present field of the same size is set in place, and any other change rewrites the bytes.
     fn gen_message_setters(
         &self,
         file: &JavaFile,

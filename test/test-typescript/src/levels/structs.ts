@@ -21,7 +21,7 @@ export interface Leaf {
   value: number;
 }
 
-/** The codec of {@link Leaf}, with its binary & JSON functions. */
+/** The codec of {@link Leaf}, with its binary and JSON functions. */
 export const Leaf: pp.Struct<Leaf, LeafRef> = pp.struct({
   size: 4,
   fields: ['value'],
@@ -50,13 +50,13 @@ export const Leaf: pp.Struct<Leaf, LeafRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Leaf}, which its native value & its forms have. */
+/** The read-only fields of {@link Leaf}, which its native value and its forms have. */
 export interface LeafView {
   /** The value. */
   readonly value: number;
 }
 
-/** The fields of {@link Leaf}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Leaf}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface LeafViewMut extends LeafView {
   /** The value. */
   value: number;
@@ -85,7 +85,7 @@ export class LeafMut extends LeafRef {
   }
 }
 
-/** A buf of an encoded {@link Leaf}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Leaf}, which owns its bytes and sets each field. */
 export class LeafBuf extends LeafMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -108,7 +108,7 @@ export interface Twig {
   leaf: Leaf;
 }
 
-/** The codec of {@link Twig}, with its binary & JSON functions. */
+/** The codec of {@link Twig}, with its binary and JSON functions. */
 export const Twig: pp.Struct<Twig, TwigRef> = pp.struct({
   size: 4,
   fields: ['leaf'],
@@ -138,13 +138,13 @@ export const Twig: pp.Struct<Twig, TwigRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Twig}, which its native value & its forms have. */
+/** The read-only fields of {@link Twig}, which its native value and its forms have. */
 export interface TwigView {
   /** The leaf. */
   readonly leaf: LeafView;
 }
 
-/** The fields of {@link Twig}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Twig}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface TwigViewMut extends TwigView {
   /** The leaf. */
   get leaf(): LeafView;
@@ -174,7 +174,7 @@ export class TwigMut extends TwigRef {
   }
 }
 
-/** A buf of an encoded {@link Twig}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Twig}, which owns its bytes and sets each field. */
 export class TwigBuf extends TwigMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -197,7 +197,7 @@ export interface Bud {
   leaf?: Leaf | undefined;
 }
 
-/** The codec of {@link Bud}, with its binary & JSON functions. */
+/** The codec of {@link Bud}, with its binary and JSON functions. */
 export const Bud: pp.Struct<Bud, BudRef> = pp.struct({
   size: 5,
   fields: ['leaf?'],
@@ -240,13 +240,13 @@ export const Bud: pp.Struct<Bud, BudRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Bud}, which its native value & its forms have. */
+/** The read-only fields of {@link Bud}, which its native value and its forms have. */
 export interface BudView {
   /** The leaf. */
   readonly leaf?: LeafView | undefined;
 }
 
-/** The fields of {@link Bud}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Bud}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface BudViewMut extends BudView {
   /** The leaf. */
   leaf?: LeafView | undefined;
@@ -275,7 +275,7 @@ export class BudMut extends BudRef {
   }
 }
 
-/** A buf of an encoded {@link Bud}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Bud}, which owns its bytes and sets each field. */
 export class BudBuf extends BudMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -304,7 +304,7 @@ export interface Pot {
   buds: Bud[];
 }
 
-/** The codec of {@link Pot}, with its binary & JSON functions. */
+/** The codec of {@link Pot}, with its binary and JSON functions. */
 export const Pot: pp.Struct<Pot, PotRef> = pp.struct({
   size: -1,
   fields: ['bud', 'buds'],
@@ -343,7 +343,7 @@ export const Pot: pp.Struct<Pot, PotRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Pot}, which its native value & its forms have. */
+/** The read-only fields of {@link Pot}, which its native value and its forms have. */
 export interface PotView {
   /** A struct of one or two levels. */
   readonly bud: BudView;
@@ -352,7 +352,7 @@ export interface PotView {
   readonly buds: pp.ListView<BudView>;
 }
 
-/** The fields of {@link Pot}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Pot}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface PotViewMut extends PotView {
   /** A struct of one or two levels. */
   get bud(): BudView;
@@ -387,7 +387,7 @@ export class PotMut extends PotRef {
   }
 }
 
-/** A buf of an encoded {@link Pot}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Pot}, which owns its bytes and sets each field. */
 export class PotBuf extends PotMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -463,7 +463,7 @@ export interface Branch {
   next?: Branch | undefined;
 }
 
-/** The codec of {@link Branch}, with its binary & JSON functions. */
+/** The codec of {@link Branch}, with its binary and JSON functions. */
 export const Branch: pp.Struct<Branch, BranchRef> = pp.struct({
   size: -1,
   fields: ['leaf?', 'twig?', 'bud?', 'pair?', 'buds', 'labels', 'next?'],
@@ -606,7 +606,7 @@ export const Branch: pp.Struct<Branch, BranchRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Branch}, which its native value & its forms have. */
+/** The read-only fields of {@link Branch}, which its native value and its forms have. */
 export interface BranchView {
   /** A struct of one level, in the header. */
   readonly leaf?: LeafView | undefined;
@@ -630,7 +630,7 @@ export interface BranchView {
   readonly next?: BranchView | undefined;
 }
 
-/** The fields of {@link Branch}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Branch}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface BranchViewMut extends BranchView {
   /** A struct of one level, in the header. */
   leaf?: LeafView | undefined;
@@ -734,7 +734,7 @@ export class BranchMut extends BranchRef {
   }
 }
 
-/** A buf of an encoded {@link Branch}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Branch}, which owns its bytes and sets each field. */
 export class BranchBuf extends BranchMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -779,7 +779,7 @@ export class BranchBuf extends BranchMut {
     this.$editTail(24, 2, 1, pp.mapWithEntry(mapU8Bud, key, value));
   }
 
-  /** Removes the entry of the `key` from the `labels` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `labels` field, and gets if it was in the map. */
   removeLabelsEntry(key: number): boolean {
     return this.$editTail(24, 2, 1, pp.mapWithoutEntry(mapU8Bud, key));
   }

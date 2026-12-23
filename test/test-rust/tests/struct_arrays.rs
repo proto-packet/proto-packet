@@ -69,7 +69,7 @@ fn forms() {
 #[test]
 fn bytes() {
     // [one][two][three][four][five][bits: five, eight][ends: 2][six][seven][eight]
-    // the end list is at 44 & ends the header at 52, & the ends count from it
+    // the end list is at 44 and ends the header at 52, and the ends count from it
     let expected: Vec<u8> = join(&[
         // one: three floats, back to back
         &[0, 0, 0x80, 0x3F],
@@ -85,22 +85,22 @@ fn bytes() {
         // five
         &[7, 0, 8, 0, 9, 0, 10, 0],
         &[0b11],
-        // the ends of six & seven
+        // the ends of six and seven
         &le32(16),
         &le32(23),
         // six: a list of arrays, each exactly its size
         &[1, 0, 0, 0, 2, 0, 0, 0],
-        // seven: the end of the first string & then both, with no count
+        // seven: the end of the first string and then both, with no count
         &le32(5),
         b"a",
         b"bc",
-        // eight: the end of the first list & then both
+        // eight: the end of the first list and then both
         &le32(5),
         &[1],
     ]);
     assert_eq!(encode!(&present()), expected);
 
-    // an absent array in the header is zeros, & one in the tail is empty
+    // an absent array in the header is zeros, and one in the tail is empty
     let expected: Vec<u8> = join(&[
         &[0, 0, 0x80, 0x3F],
         &[0, 0, 0, 0x40],
@@ -136,7 +136,7 @@ fn fixed_size_elements() {
         assert_eq!(decoded, *expected, "bytes: {bytes:?}");
     }
 
-    // an array of arrays, & an array in a list
+    // an array of arrays, and an array in a list
     let nested: ArrayRef<'_, [u8; 3], 2> = ArrayRef::new(&[1, 2, 3, 4, 5, 6]).unwrap();
     assert_eq!(nested.decode(), [[1, 2, 3], [4, 5, 6]]);
     let list: ListRef<'_, [u8; 3]> = ListRef::new(&[1, 2, 3, 4, 5, 6]).unwrap();

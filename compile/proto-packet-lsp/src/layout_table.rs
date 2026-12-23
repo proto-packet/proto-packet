@@ -5,7 +5,7 @@ use proto_packet_tree::{
 
 /// A table of the layout of a struct, in Markdown.
 ///
-/// It has the place & the size of each field, & the size of the struct.
+/// It has the place and the size of each field, and the size of the struct.
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct LayoutTable<'a> {
     project: &'a LinkedProject,
@@ -26,7 +26,7 @@ impl LayoutTable<'_> {
     /// Gets the table of the struct with the `qualified` name, if it is a struct of the project.
     ///
     /// # Note
-    /// - A field in the header has its offset & its size.
+    /// - A field in the header has its offset and its size.
     /// - A variable-size field has its entry of the tail.
     /// - The presence of an optional field is shown when the struct has one.
     pub(crate) fn markdown(&self, qualified: &str) -> Option<String> {
@@ -73,7 +73,7 @@ impl LayoutTable<'_> {
         rows
     }
 
-    /// Gets the offset & the size cells of a field with the `place`.
+    /// Gets the offset and the size cells of a field with the `place`.
     fn place_cells(&self, place: FieldLayout) -> (String, String) {
         match place {
             FieldLayout::Bytes { offset, size } => (offset.to_string(), size.to_string()),

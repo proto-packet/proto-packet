@@ -42,10 +42,10 @@ struct StructFields {
     std::optional<::structs::types::SpecialTypes> four;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const StructFields& a, const StructFields& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const StructFields& a, const StructFields& b);
 
 /// A view of an encoded `StructFields`, whose bytes were checked like decoding.

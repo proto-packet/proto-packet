@@ -32,7 +32,7 @@ export interface Forms {
 const SOURCE: URL = new URL('../../test-typescript/src/', import.meta.url);
 
 /**
- * Gets the forms of each struct, message & variant of the generated code in the `folder`.
+ * Gets the forms of each struct, message and variant of the generated code in the `folder`.
  *
  * - A type with a ref is one of them, so an enum isn't.
  */
@@ -57,10 +57,10 @@ async function typesOf(folder: URL): Promise<Forms[]> {
   return types;
 }
 
-/** Each struct, message & variant of the test schema. */
+/** Each struct, message and variant of the test schema. */
 export const TYPES: readonly Forms[] = await typesOf(SOURCE);
 
-/** Gets the classes of the forms that are made from bytes: the ref, the mut of a struct & the buf. */
+/** Gets the classes of the forms that are made from bytes: the ref, the mut of a struct and the buf. */
 export function classesOf(forms: Forms): RefClass[] {
   return forms.mut === undefined ? [forms.ref, forms.buf] : [forms.ref, forms.mut, forms.buf];
 }

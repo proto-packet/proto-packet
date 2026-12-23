@@ -29,7 +29,7 @@ class FixedFieldsBuilder(
     val seven: List<BigDecimal>,
     /** A set of decimals. */
     val eight: Collection<BigDecimal>,
-    /** A map of decimal keys & values. */
+    /** A map of decimal keys and values. */
     val nine: Map<out BigDecimal, BigDecimal>,
     /** A list of plain structs of decimals. */
     val ten: List<Source<Prices>>,

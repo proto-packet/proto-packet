@@ -107,7 +107,7 @@ impl PythonGenerator {
     /// Checks that the members of the `type_dec` don't make the same attribute or member.
     ///
     /// # Note
-    /// - A field makes its attribute & the setters of its elements. (ex: `set_names_at`)
+    /// - A field makes its attribute and the setters of its elements. (ex: `set_names_at`)
     fn check_member_names(
         &self,
         errors: NameErrors<'_>,
@@ -195,9 +195,9 @@ impl PythonGenerator {
     /// Gets the classes the `type_dec` makes.
     ///
     /// # Note
-    /// - A struct, a message & a variant make the classes of their forms. (ex: `PointRef`)
-    /// - A variant makes a class for each of its cases, & one for its unrecognized case.
-    /// - A service makes its class, the class of its wrapper & the class of its client.
+    /// - A struct, a message and a variant make the classes of their forms. (ex: `PointRef`)
+    /// - A variant makes a class for each of its cases, and one for its unrecognized case.
+    /// - A service makes its class, the class of its wrapper and the class of its client.
     /// - The client is reserved even without calls, so adding a call doesn't make a conflict.
     fn class_names(&self, type_dec: &TypeDec) -> Vec<String> {
         let class: String = self.class_name(type_dec);

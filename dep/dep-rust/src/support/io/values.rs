@@ -27,7 +27,8 @@ where
 /// - The `count` of ends of the struct are at the `ends` offset.
 ///
 /// # Safety
-/// The tail must be valid, the `index` must be at most the `count`, & the entry must be a valid `T`.
+/// The tail must be valid, the `index` must be at most the `count`, and the entry must be a valid
+/// `T`.
 #[inline]
 pub unsafe fn read_tail_value_unchecked<T>(
     bytes: &[u8],
@@ -47,7 +48,8 @@ where
 /// - The `count` of ends of the struct are at the `ends` offset.
 ///
 /// # Safety
-/// The tail must be valid, the `index` must be at most the `count`, & the entry must be a valid `T`.
+/// The tail must be valid, the `index` must be at most the `count`, and the entry must be a valid
+/// `T`.
 #[inline]
 pub unsafe fn read_optional_tail_value_unchecked<T>(
     bytes: &[u8],
@@ -101,7 +103,7 @@ where
 /// Writes the `value` at the `offset`. Returns the offset after it.
 ///
 /// # Safety
-/// The length of the `value` is `Ok`, & the value at the `offset` is within the `bytes`.
+/// The length of the `value` is `Ok`, and the value at the `offset` is within the `bytes`.
 #[inline]
 pub unsafe fn write_value_unchecked<S>(value: &S, bytes: &mut [u8], offset: usize) -> usize
 where
@@ -113,10 +115,10 @@ where
 /// Writes the optional `value` at the `offset`. Returns the offset after it.
 ///
 /// # Note
-/// - An absent value of a fixed-size type is zeros, & of a variable-size type is no bytes.
+/// - An absent value of a fixed-size type is zeros, and of a variable-size type is no bytes.
 ///
 /// # Safety
-/// The length of the `value` is `Ok`, & the value at the `offset` is within the `bytes`.
+/// The length of the `value` is `Ok`, and the value at the `offset` is within the `bytes`.
 #[inline]
 pub unsafe fn write_optional_value_unchecked<S>(
     value: Option<&S>,
@@ -148,8 +150,8 @@ where
 /// - The struct would be more than `u32::MAX` bytes.
 ///
 /// # Safety
-/// - The tail must be valid, & the `index` must be at most the `count`.
-/// - The `value` must be of the type of the field, & absent only when the field is optional.
+/// - The tail must be valid, and the `index` must be at most the `count`.
+/// - The `value` must be of the type of the field, and absent only when the field is optional.
 pub unsafe fn set_tail_value_unchecked<S>(
     bytes: &mut Vec<u8>,
     ends: usize,

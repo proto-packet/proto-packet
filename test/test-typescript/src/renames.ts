@@ -17,7 +17,7 @@ export interface Node {
   value: number;
 }
 
-/** The codec of {@link Node}, with its binary & JSON functions. */
+/** The codec of {@link Node}, with its binary and JSON functions. */
 export const Node: pp.Struct<Node, NodeRef> = pp.struct({
   size: 1,
   fields: ['value'],
@@ -46,13 +46,13 @@ export const Node: pp.Struct<Node, NodeRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Node}, which its native value & its forms have. */
+/** The read-only fields of {@link Node}, which its native value and its forms have. */
 export interface NodeView {
   /** The value. */
   readonly value: number;
 }
 
-/** The fields of {@link Node}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Node}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface NodeViewMut extends NodeView {
   /** The value. */
   value: number;
@@ -81,7 +81,7 @@ export class NodeMut extends NodeRef {
   }
 }
 
-/** A buf of an encoded {@link Node}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Node}, which owns its bytes and sets each field. */
 export class NodeBuf extends NodeMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -115,7 +115,7 @@ export interface NodeLink {
   node: Node;
 }
 
-/** The codec of {@link NodeLink}, with its binary & JSON functions. */
+/** The codec of {@link NodeLink}, with its binary and JSON functions. */
 export const NodeLink: pp.Struct<NodeLink, NodeLinkRef> = pp.struct({
   size: 1,
   fields: ['node'],
@@ -145,13 +145,13 @@ export const NodeLink: pp.Struct<NodeLink, NodeLinkRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link NodeLink}, which its native value & its forms have. */
+/** The read-only fields of {@link NodeLink}, which its native value and its forms have. */
 export interface NodeLinkView {
   /** The node. */
   readonly node: NodeView;
 }
 
-/** The fields of {@link NodeLink}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link NodeLink}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface NodeLinkViewMut extends NodeLinkView {
   /** The node. */
   get node(): NodeView;
@@ -181,7 +181,7 @@ export class NodeLinkMut extends NodeLinkRef {
   }
 }
 
-/** A buf of an encoded {@link NodeLink}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link NodeLink}, which owns its bytes and sets each field. */
 export class NodeLinkBuf extends NodeLinkMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -222,7 +222,7 @@ export interface Coords {
   setY: number;
 }
 
-/** The codec of {@link Coords}, with its binary & JSON functions. */
+/** The codec of {@link Coords}, with its binary and JSON functions. */
 export const Coords: pp.Struct<Coords, CoordsRef> = pp.struct({
   size: 12,
   fields: ['x', 'y', 'set_y'],
@@ -263,7 +263,7 @@ export const Coords: pp.Struct<Coords, CoordsRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Coords}, which its native value & its forms have. */
+/** The read-only fields of {@link Coords}, which its native value and its forms have. */
 export interface CoordsView {
   /** A field renamed in Rust. */
   readonly x: number;
@@ -275,7 +275,7 @@ export interface CoordsView {
   readonly setY: number;
 }
 
-/** The fields of {@link Coords}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Coords}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface CoordsViewMut extends CoordsView {
   /** A field renamed in Rust. */
   x: number;
@@ -336,7 +336,7 @@ export class CoordsMut extends CoordsRef {
   }
 }
 
-/** A buf of an encoded {@link Coords}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Coords}, which owns its bytes and sets each field. */
 export class CoordsBuf extends CoordsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -345,7 +345,7 @@ export class CoordsBuf extends CoordsMut {
 }
 
 /**
- * A message with a renamed field & a field of a renamed type.
+ * A message with a renamed field and a field of a renamed type.
  *
  * ```pps
  * message Labeled {
@@ -370,7 +370,7 @@ export interface Labeled {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link Labeled}, with its binary & JSON functions. */
+/** The codec of {@link Labeled}, with its binary and JSON functions. */
 export const Labeled: pp.Message<Labeled, LabeledRef> = pp.message({
   fields: ['name:1?', 'link:2?'],
   ref: () => LabeledRef,
@@ -437,7 +437,7 @@ export const Labeled: pp.Message<Labeled, LabeledRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link Labeled}, which its native value & its forms have. */
+/** The read-only fields of {@link Labeled}, which its native value and its forms have. */
 export interface LabeledView {
   /** A field renamed in Rust. */
   readonly name?: string | undefined;
@@ -466,7 +466,7 @@ export class LabeledRef extends pp.MessageRef<Labeled> implements LabeledView {
   }
 }
 
-/** A buf of an encoded {@link Labeled}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Labeled}, which owns its bytes and sets each field. */
 export class LabeledBuf extends LabeledRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -491,7 +491,7 @@ export class LabeledBuf extends LabeledRef {
 }
 
 /**
- * An enum renamed in Rust, with a renamed case & a reserved tag number.
+ * An enum renamed in Rust, with a renamed case and a reserved tag number.
  *
  * ```pps
  * enum Shade {
@@ -516,7 +516,7 @@ export type Shade =
   | 'Dark'
   | number;
 
-/** The codec of {@link Shade}, with its binary & JSON functions. */
+/** The codec of {@link Shade}, with its binary and JSON functions. */
 export const Shade: pp.Enum<Shade> = pp.enumeration(['Light:1', 'Dark:2']);
 
 /**
@@ -549,7 +549,7 @@ export type Value =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link Value}, with its binary & JSON functions. */
+/** The codec of {@link Value}, with its binary and JSON functions. */
 export const Value: pp.Variant<Value, ValueRef, ValueBuf> = pp.variant({
   cases: ['Number:1', 'Unrecognized:2'],
   write(w, value, levels) {
@@ -620,7 +620,7 @@ export const Value: pp.Variant<Value, ValueRef, ValueBuf> = pp.variant({
   },
 });
 
-/** The read-only cases of {@link Value}, which its native value & its forms have. */
+/** The read-only cases of {@link Value}, which its native value and its forms have. */
 export type ValueView =
   | {
       /** A case renamed in Rust. */
@@ -634,10 +634,10 @@ export type ValueView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Value}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Value}, with its case and the ref of its value. */
 export type ValueRef = pp.VariantRef<Value> & ValueView;
 
-/** A buf of an encoded {@link Value}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Value}, which owns its bytes and is set to a value. */
 export type ValueBuf = pp.VariantBuf<Value> & ValueView;
 
 /** The class of the refs of {@link Value}. */
@@ -731,7 +731,7 @@ export interface Camel {
   fooBar: number;
 }
 
-/** The codec of {@link Camel}, with its binary & JSON functions. */
+/** The codec of {@link Camel}, with its binary and JSON functions. */
 export const Camel: pp.Struct<Camel, CamelRef> = pp.struct({
   size: 1,
   fields: ['fooBar'],
@@ -760,13 +760,13 @@ export const Camel: pp.Struct<Camel, CamelRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Camel}, which its native value & its forms have. */
+/** The read-only fields of {@link Camel}, which its native value and its forms have. */
 export interface CamelView {
   /** A field renamed to snake case. */
   readonly fooBar: number;
 }
 
-/** The fields of {@link Camel}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Camel}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface CamelViewMut extends CamelView {
   /** A field renamed to snake case. */
   fooBar: number;
@@ -795,7 +795,7 @@ export class CamelMut extends CamelRef {
   }
 }
 
-/** A buf of an encoded {@link Camel}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Camel}, which owns its bytes and sets each field. */
 export class CamelBuf extends CamelMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

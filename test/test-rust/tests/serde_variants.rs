@@ -44,7 +44,7 @@ fn cases() {
 
 #[test]
 fn unrecognized() {
-    // an unrecognized case is the text of its tag number & its encoded bytes
+    // an unrecognized case is the text of its tag number and its encoded bytes
     let two: ShapeTwo = ShapeTwo::Polygon(vec![3, 4]);
     let bytes: Vec<u8> = encode!(&two);
     let value: Shape = Shape::decode_from_slice(&bytes).unwrap();
@@ -79,7 +79,7 @@ fn empty_cases() {
     assert_eq!(yaml(&Value::None), "None\n");
     assert_eq!(check_serde(&Signal::Stop), r#""Stop""#);
 
-    // it is read as a map of its name to a unit value too, & by its tag number it has no bytes
+    // it is read as a map of its name to a unit value too, and by its tag number it has no bytes
     assert_eq!(from_json::<Value>(r#"{"None":null}"#).unwrap(), Value::None);
     assert_eq!(from_json::<Value>(r#"{"3":""}"#).unwrap(), Value::Unknown);
 

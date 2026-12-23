@@ -10,14 +10,14 @@ ARTIFACTS_DIR="$FUZZ_DIR/artifacts"
 target="${1:?usage: fuzz.sh <target> [seconds]}"
 seconds="${2:-300}"
 
-# .NET: no telemetry & no banner
+# .NET: no telemetry and no banner
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
 export DOTNET_NOLOGO=1
 
 # Seeds: written to the corpus of each target
 "$FUZZ_DIR/seeds.sh" "$CORPUS_DIR"
 
-# Build: a release build in a new folder, whose runtime & generated code count their branches
+# Build: a release build in a new folder, whose runtime and generated code count their branches
 build="$(mktemp -d)"
 dotnet build --nologo --configuration Release --output "$build" "$FUZZ_DIR/ProtoPacket.Fuzz.csproj"
 dotnet "$build/ProtoPacket.Fuzz.dll" instrument "$build/ProtoPacket.dll" \

@@ -38,7 +38,7 @@ impl Greeter for FuzzGreeter {
     }
 }
 
-/// The service with calls named like keywords & like functions of the fuzz targets.
+/// The service with calls named like keywords and like functions of the fuzz targets.
 pub struct FuzzNames;
 
 impl Names for FuzzNames {

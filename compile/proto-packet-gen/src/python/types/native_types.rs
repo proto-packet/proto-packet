@@ -11,9 +11,9 @@ impl PythonGenerator {
     ///
     /// # Note
     /// - An enum is its class or an `int`, since a tag number it doesn't know stays an `int`.
-    /// - A list or an array of `u8` is `bytes`, & any other is a tuple.
+    /// - A list or an array of `u8` is `bytes`, and any other is a tuple.
     /// - An optional value of an optional type is in a `pp.Some`, so an absent one is `None`.
-    /// - An `f128` & a probability are runtime types, since Python has none.
+    /// - An `f128` and a probability are runtime types, since Python has none.
     pub(crate) fn native_type(&self, context: &ModuleContext<'_>, type_tag: &TypeTag) -> PyType {
         match type_tag {
             TypeTag::General(general) => self.general_native_type(*general),

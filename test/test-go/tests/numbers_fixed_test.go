@@ -38,7 +38,7 @@ func int128Of(t *testing.T, text string) protopacket.Int128 {
 // max38 is the largest scaled integer of 38 digits.
 var max38 = strings.Repeat("9", 38)
 
-// TestFixed checks the range, the order & the text of a decimal.
+// TestFixed checks the range, the order and the text of a decimal.
 func TestFixed(t *testing.T) {
 	// a decimal is a scaled integer of at most P digits
 	if v, ok := protopacket.Fixed64Of[protopacket.D10, protopacket.D2](1250); !ok || v.Scaled() != 1250 || v.Float64() != 12.5 {
@@ -69,7 +69,7 @@ func TestFixed(t *testing.T) {
 		}
 	}
 
-	// the text has exactly S digits after the point, & one 0 before it at least
+	// the text has exactly S digits after the point, and one 0 before it at least
 	for _, c := range []struct {
 		scaled int64
 		text   string
@@ -92,7 +92,7 @@ func TestFixed(t *testing.T) {
 		t.Errorf("%s: %s", max38, v)
 	}
 
-	// fewer digits after the point are read too, & no rounding is done
+	// fewer digits after the point are read too, and no rounding is done
 	for _, c := range []struct {
 		text   string
 		scaled int64
@@ -117,7 +117,7 @@ func TestFixed(t *testing.T) {
 
 // TestFixedEncoding checks that a decimal is its little-endian scaled integer, of at most P digits.
 func TestFixedEncoding(t *testing.T) {
-	// a decimal of at most 18 digits is an i64, & of more an i128
+	// a decimal of at most 18 digits is an i64, and of more an i128
 	small := encode(t, &fixed.FixedCaseSmall{Value: priceOf(t, "12.50")})
 	if want := binary.LittleEndian.AppendUint64([]byte{1, 0}, 1250); !bytes.Equal(small, want) {
 		t.Errorf("small % x", small)
@@ -170,7 +170,7 @@ func int128Bytes(t *testing.T, text string) []byte {
 	return binary.LittleEndian.AppendUint64(binary.LittleEndian.AppendUint64(nil, v.Lo), uint64(v.Hi))
 }
 
-// TestFixedJSON checks that a decimal is its text, & is a text key.
+// TestFixedJSON checks that a decimal is its text, and is a text key.
 func TestFixedJSON(t *testing.T) {
 	two, _ := protopacket.Fixed128Of[protopacket.D38, protopacket.D0](int128Of(t, max38))
 	message := fixed.FixedMessage{
@@ -187,7 +187,7 @@ func TestFixedJSON(t *testing.T) {
 		t.Errorf("read %s: %v", want, err)
 	}
 
-	// shorter text & an integer are read, & a float number or more digits aren't
+	// shorter text and an integer are read, and a float number or more digits aren't
 	for _, c := range [][2]string{{`"7.5"`, "7.50"}, {"-7", "-7.00"}} {
 		var value fixed.FixedMessage
 		if err := value.UnmarshalJSON([]byte(`{"one":` + c[0] + `}`)); err != nil || value.One.Value != priceOf(t, c[1]) {

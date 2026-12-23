@@ -47,7 +47,7 @@ impl PythonGenerator {
     /// The names a call can't have, since the class of its service or its client uses them.
     ///
     /// # Note
-    /// - A method would hide a type or a module the annotations & decorators after it use.
+    /// - A method would hide a type or a module the annotations and decorators after it use.
     /// - A method of the client would hide its transport. (`transport`)
     const RESERVED_CALLS: &[&str] = &[
         "abc",
@@ -73,7 +73,7 @@ impl PythonGenerator {
     /// The forms of a struct, as the ends of the names of their classes. (ex: `PointRef`)
     pub(crate) const STRUCT_FORMS: &[&str] = &["View", "ViewMut", "Ref", "Mut", "Buf"];
 
-    /// The forms of a message & a variant, as the ends of the names of their classes.
+    /// The forms of a message and a variant, as the ends of the names of their classes.
     pub(crate) const FORMS: &[&str] = &["View", "Ref", "Buf"];
 }
 
@@ -88,7 +88,7 @@ impl PythonGenerator {
     /// Gets the Python identifier of the field with the `name` in Python.
     ///
     /// # Note
-    /// - The name is in snake case, & gets a trailing `_` if it is a keyword or reserved.
+    /// - The name is in snake case, and gets a trailing `_` if it is a keyword or reserved.
     /// - A field of a message can't be named like its unknown fields, with `is_message`.
     pub(crate) fn field_ident(&self, name: &str, is_message: bool) -> String {
         let name: String = snake_case(name);
@@ -101,7 +101,7 @@ impl PythonGenerator {
     /// Gets the Python identifier of the method of the call with the `name` in Python.
     ///
     /// # Note
-    /// - The name is in snake case, & gets a trailing `_` if it is a keyword or reserved.
+    /// - The name is in snake case, and gets a trailing `_` if it is a keyword or reserved.
     pub(crate) fn call_ident(&self, name: &str) -> String {
         let name: String = snake_case(name);
         let is_reserved: bool = Self::KEYWORDS.contains(&name.as_str())

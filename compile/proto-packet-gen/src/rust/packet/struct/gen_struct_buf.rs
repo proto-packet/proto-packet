@@ -7,7 +7,7 @@ use code_gen::rust::{
 };
 use code_gen::{Block, WithStatements};
 
-/// The offset of the end list, the number of ends, & the index of an entry of the tail.
+/// The offset of the end list, the number of ends, and the index of an entry of the tail.
 type TailEntry = (usize, usize, usize);
 
 impl RustGenerator {
@@ -79,7 +79,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A field in the header is set in place, through the mut.
-    /// - A field in the tail replaces its entry, & can change the size of the struct.
+    /// - A field in the tail replaces its entry, and can change the size of the struct.
     /// - The setter of a field in the tail can fail.
     /// - An optional field in the tail has an empty entry when it is absent.
     /// - The presence bit of an optional field in the tail is set after its entry is.
@@ -182,7 +182,7 @@ impl RustGenerator {
     /// Generates the function that clears the optional `field` with the tail `entry`.
     ///
     /// # Note
-    /// - The entry of the field is emptied, & its presence bit is cleared if it has one.
+    /// - The entry of the field is emptied, and its presence bit is cleared if it has one.
     fn gen_buf_tail_clear(&self, field: &StructFieldContext, entry: TailEntry) -> Function {
         let (ends, count, index): TailEntry = entry;
         self.gen_clear_function(field, |support: &str| {

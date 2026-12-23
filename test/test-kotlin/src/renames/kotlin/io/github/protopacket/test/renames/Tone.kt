@@ -35,7 +35,7 @@ sealed interface Tone : PacketEnum {
         /** A case named like the codec. */
         @JvmField val CODEC_: Tone = Known.CODEC_
 
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: EnumCodec<Tone> = EnumCodec(Known.entries.toTypedArray<Tone>(), ::Unrecognized)
 

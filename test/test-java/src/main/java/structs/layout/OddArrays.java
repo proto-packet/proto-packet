@@ -22,7 +22,7 @@ import structs.empty.Empty;
 import java.util.List;
 
 /**
- * A struct with arrays of <code>bool</code> &amp; of elements of no size.
+ * A struct with arrays of <code>bool</code> and of elements of no size.
  *
  * <pre>{@code
  * struct OddArrays {

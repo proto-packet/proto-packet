@@ -5,9 +5,9 @@ use std::collections::BTreeMap;
 /// The structs of a linked project, in an order where a struct comes after the structs it holds.
 ///
 /// # Note
-/// - A struct holds the struct of a field, & the base struct of an array or an option field.
+/// - A struct holds the struct of a field, and the base struct of an array or an option field.
 /// - A list or a map isn't followed, since its elements aren't part of the struct that holds it.
-/// - Only structs are in the order, & only the fields of a struct are followed.
+/// - Only structs are in the order, and only the fields of a struct are followed.
 /// - A struct in a loop comes before one of the structs it holds.
 /// - The structs of the dependencies are in the order too.
 #[must_use]

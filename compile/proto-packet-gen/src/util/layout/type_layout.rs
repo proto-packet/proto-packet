@@ -32,10 +32,10 @@ impl TypeLayout {
     /// Creates the layout of the `type_tag` in the project with the `project_layout`.
     ///
     /// # Note
-    /// - A struct is in the header when it is fixed-size, & in the tail when it isn't.
+    /// - A struct is in the header when it is fixed-size, and in the tail when it isn't.
     /// - A list, a set or a map is in the tail.
-    /// - An array is in the header when its elements are fixed-size, & in the tail otherwise.
-    /// - An option is in the header when its base type is fixed-size, & in the tail otherwise.
+    /// - An array is in the header when its elements are fixed-size, and in the tail otherwise.
+    /// - An option is in the header when its base type is fixed-size, and in the tail otherwise.
     pub fn new(project_layout: &ProjectLayout, type_tag: &TypeTag) -> Self {
         match type_tag {
             TypeTag::Named(name) => match project_layout.fixed_size(name.to_ref()) {
@@ -72,9 +72,9 @@ impl TypeLayout {
     ///
     /// # Note
     /// - An option of an enum or a variant is stored as its base type.
-    /// - An absent enum is zeros & an absent variant is no bytes, & a present one never is.
+    /// - An absent enum is zeros and an absent variant is no bytes, and a present one never is.
     /// - Any other option has a presence byte before its base type.
-    /// - An absent value is the presence byte & then zeros, or only the presence byte.
+    /// - An absent value is the presence byte and then zeros, or only the presence byte.
     /// - A `bool` is a byte here, not a bit.
     pub(crate) fn option(project_layout: &ProjectLayout, base: &TypeTag) -> Self {
         let layout: Self = Self::new(project_layout, base);
@@ -163,7 +163,8 @@ impl TypeLayout {
     /// Gets the size of the `general` type in whole bytes.
     ///
     /// # Note
-    /// - A `bool` is a bit, & a string, a bitset or a `bigint` is variable-size, so they have none.
+    /// - A `bool` is a bit, and a string, a bitset or a `bigint` is variable-size, so they have
+    ///   none.
     #[must_use]
     pub const fn general_size(general: GeneralType) -> Option<usize> {
         match general {
@@ -212,7 +213,7 @@ impl TypeLayout {
     /// Gets the size of the `time` type.
     ///
     /// # Note
-    /// - A `date` is an `i32` of days, & a `timeofday` is a `u64` of nanoseconds.
+    /// - A `date` is an `i32` of days, and a `timeofday` is a `u64` of nanoseconds.
     /// - Every other time type is an `i64`.
     #[must_use]
     pub const fn time_size(time: TimeType) -> usize {

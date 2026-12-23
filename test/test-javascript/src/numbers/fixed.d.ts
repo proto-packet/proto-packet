@@ -23,10 +23,10 @@ export interface Prices {
   high: bigint;
 }
 
-/** The codec of {@link Prices}, with its binary & JSON functions. */
+/** The codec of {@link Prices}, with its binary and JSON functions. */
 export declare const Prices: pp.Struct<Prices, PricesRef>;
 
-/** The read-only fields of {@link Prices}, which its native value & its forms have. */
+/** The read-only fields of {@link Prices}, which its native value and its forms have. */
 export interface PricesView {
   /** The lowest price. */
   readonly low: bigint;
@@ -35,7 +35,7 @@ export interface PricesView {
   readonly high: bigint;
 }
 
-/** The fields of {@link Prices}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Prices}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface PricesViewMut extends PricesView {
   /** The lowest price. */
   low: bigint;
@@ -64,7 +64,7 @@ export declare class PricesMut extends PricesRef {
   set high(value: bigint);
 }
 
-/** A buf of an encoded {@link Prices}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Prices}, which owns its bytes and sets each field. */
 export declare class PricesBuf extends PricesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -99,7 +99,7 @@ export declare class PricesBuf extends PricesMut {
  *     // A set of decimals.
  *     eight: set<fixed<5, 0>>;
  *
- *     // A map of decimal keys & values.
+ *     // A map of decimal keys and values.
  *     nine: map<fixed<10, 2>, fixed<20, 5>>;
  *
  *     // A list of plain structs of decimals.
@@ -132,17 +132,17 @@ export interface FixedFields {
   /** A set of decimals. */
   eight: Set<bigint>;
 
-  /** A map of decimal keys & values. */
+  /** A map of decimal keys and values. */
   nine: Map<bigint, bigint>;
 
   /** A list of plain structs of decimals. */
   ten: Prices[];
 }
 
-/** The codec of {@link FixedFields}, with its binary & JSON functions. */
+/** The codec of {@link FixedFields}, with its binary and JSON functions. */
 export declare const FixedFields: pp.Struct<FixedFields, FixedFieldsRef>;
 
-/** The read-only fields of {@link FixedFields}, which its native value & its forms have. */
+/** The read-only fields of {@link FixedFields}, which its native value and its forms have. */
 export interface FixedFieldsView {
   /** The most digits of an `i64`. */
   readonly one: bigint;
@@ -168,14 +168,14 @@ export interface FixedFieldsView {
   /** A set of decimals. */
   readonly eight: pp.SetView<bigint>;
 
-  /** A map of decimal keys & values. */
+  /** A map of decimal keys and values. */
   readonly nine: pp.MapView<bigint, bigint>;
 
   /** A list of plain structs of decimals. */
   readonly ten: pp.ListView<PricesView>;
 }
 
-/** The fields of {@link FixedFields}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link FixedFields}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface FixedFieldsViewMut extends FixedFieldsView {
   /** The most digits of an `i64`. */
   one: bigint;
@@ -225,7 +225,7 @@ export declare class FixedFieldsRef extends pp.PacketRef<FixedFields> implements
   /** A set of decimals. */
   get eight(): pp.SetView<bigint>;
 
-  /** A map of decimal keys & values. */
+  /** A map of decimal keys and values. */
   get nine(): pp.MapView<bigint, bigint>;
 
   /** A list of plain structs of decimals. */
@@ -260,7 +260,7 @@ export declare class FixedFieldsMut extends FixedFieldsRef {
   setSevenAt(index: number, value: bigint): void;
 }
 
-/** A buf of an encoded {@link FixedFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FixedFields}, which owns its bytes and sets each field. */
 export declare class FixedFieldsBuf extends FixedFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -284,16 +284,16 @@ export declare class FixedFieldsBuf extends FixedFieldsMut {
    */
   setSixAt(index: number, value: bigint): void;
 
-  /** Adds the `value` to the `eight` field, & gets if it wasn't in the set. */
+  /** Adds the `value` to the `eight` field, and gets if it wasn't in the set. */
   addEightElement(value: bigint): boolean;
 
-  /** Removes the `value` from the `eight` field, & gets if it was in the set. */
+  /** Removes the `value` from the `eight` field, and gets if it was in the set. */
   removeEightElement(value: bigint): boolean;
 
   /** Sets the value of the `key` of the `nine` field. */
   setNineEntry(key: bigint, value: bigint): void;
 
-  /** Removes the entry of the `key` from the `nine` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `nine` field, and gets if it was in the map. */
   removeNineEntry(key: bigint): boolean;
 
   /**
@@ -334,10 +334,10 @@ export interface FixedMessage {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link FixedMessage}, with its binary & JSON functions. */
+/** The codec of {@link FixedMessage}, with its binary and JSON functions. */
 export declare const FixedMessage: pp.Message<FixedMessage, FixedMessageRef>;
 
-/** The read-only fields of {@link FixedMessage}, which its native value & its forms have. */
+/** The read-only fields of {@link FixedMessage}, which its native value and its forms have. */
 export interface FixedMessageView {
   /** A decimal of an `i64`. */
   readonly one?: bigint | undefined;
@@ -366,7 +366,7 @@ export declare class FixedMessageRef extends pp.MessageRef<FixedMessage> impleme
   get three(): pp.MapView<bigint, string> | undefined;
 }
 
-/** A buf of an encoded {@link FixedMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FixedMessage}, which owns its bytes and sets each field. */
 export declare class FixedMessageBuf extends FixedMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -387,7 +387,7 @@ export declare class FixedMessageBuf extends FixedMessageRef {
    */
   setThreeEntry(key: bigint, value: string): void;
 
-  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `three` field, and gets if it was in the map. */
   removeThreeEntry(key: bigint): boolean;
 }
 
@@ -417,10 +417,10 @@ export type FixedCase =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link FixedCase}, with its binary & JSON functions. */
+/** The codec of {@link FixedCase}, with its binary and JSON functions. */
 export declare const FixedCase: pp.Variant<FixedCase, FixedCaseRef, FixedCaseBuf>;
 
-/** The read-only cases of {@link FixedCase}, which its native value & its forms have. */
+/** The read-only cases of {@link FixedCase}, which its native value and its forms have. */
 export type FixedCaseView =
   | {
       /** A decimal of an `i64`. */
@@ -434,10 +434,10 @@ export type FixedCaseView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link FixedCase}, with its case & the ref of its value. */
+/** A ref of an encoded {@link FixedCase}, with its case and the ref of its value. */
 export type FixedCaseRef = pp.VariantRef<FixedCase> & FixedCaseView;
 
-/** A buf of an encoded {@link FixedCase}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link FixedCase}, which owns its bytes and is set to a value. */
 export type FixedCaseBuf = pp.VariantBuf<FixedCase> & FixedCaseView;
 
 /** The class of the refs of {@link FixedCase}. */

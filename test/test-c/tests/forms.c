@@ -37,7 +37,7 @@ typedef struct forms_mut {
     size_t len;
 } forms_mut;
 
-/** A test vector: the bytes of a value of a type, & the value they decode to. */
+/** A test vector: the bytes of a value of a type, and the value they decode to. */
 typedef struct forms_vector {
     const pp_type *type;
     uint8_t *bytes;
@@ -70,7 +70,7 @@ static const uint8_t *forms_at(const void *value, size_t offset) {
  * Gets the value a setter of a field of the `type` at the `member` takes, or `NULL` when absent.
  *
  * - A box is set by the value in it.
- * - An optional field is set by its value, & is cleared by `NULL`.
+ * - An optional field is set by its value, and is cleared by `NULL`.
  */
 static const void *forms_set_value(const pp_type *type, const void *member) {
     switch (type->kind) {
@@ -187,7 +187,7 @@ static void forms_check_struct(const pp_type *type, pp_bytes ref, const void *va
     forms_check_zeros(&view);
 }
 
-/** Checks the views of the fields & the unknown fields of the message `ref`. */
+/** Checks the views of the fields and the unknown fields of the message `ref`. */
 static void forms_check_message(const pp_type *type, pp_bytes ref, const void *value) {
     const pp_message_info *info = type->info;
     forms_view view;
@@ -228,7 +228,7 @@ static void forms_check_message(const pp_type *type, pp_bytes ref, const void *v
     CHECK(pp_ref_message_field_at(ref.data, ref.len, count).tag == 0);
 }
 
-/** Checks the tag, the case getters & the unknown case of the variant `ref`. */
+/** Checks the tag, the case getters and the unknown case of the variant `ref`. */
 static void forms_check_variant(const pp_type *type, pp_bytes ref, const void *value) {
     const pp_variant_info *info = type->info;
     uint16_t tag;
@@ -259,7 +259,7 @@ static void forms_check_variant(const pp_type *type, pp_bytes ref, const void *v
     }
 }
 
-/** Checks the views of the elements of the array, list or set `ref`, & finds each in a set. */
+/** Checks the views of the elements of the array, list or set `ref`, and finds each in a set. */
 static void forms_check_elements(const pp_type *type, pp_bytes ref, const void *value) {
     const pp_type *element;
     forms_list list;
@@ -287,7 +287,7 @@ static void forms_check_elements(const pp_type *type, pp_bytes ref, const void *
     forms_check_zeros(&view);
 }
 
-/** Checks the views of the keys & the values of the map `ref`, & finds each key. */
+/** Checks the views of the keys and the values of the map `ref`, and finds each key. */
 static void forms_check_map(const pp_type *type, pp_bytes ref, const void *value) {
     const pp_map_info *info = type->info;
     forms_list map;
@@ -308,7 +308,7 @@ static void forms_check_map(const pp_type *type, pp_bytes ref, const void *value
     forms_check_zeros(&view);
 }
 
-/** Checks that the `ref` is valid, decodes to the C `value`, & has the views of its parts. */
+/** Checks that the `ref` is valid, decodes to the C `value`, and has the views of its parts. */
 static void forms_check_ref(const pp_type *type, pp_bytes ref, const void *value) {
     if (!CHECK_OK(pp_validate(type, ref.data, ref.len))) {
         return;
@@ -359,7 +359,7 @@ void support_check_written(const uint8_t *data, size_t len, const uint8_t *bytes
     free(target);
 }
 
-/** Checks that the `buf` has the `len` `bytes` of the C `value` of the `type`, & frees it. */
+/** Checks that the `buf` has the `len` `bytes` of the C `value` of the `type`, and frees it. */
 static void forms_check_buf(
     const pp_type *type,
     forms_buf *buf,
@@ -420,7 +420,7 @@ typedef struct forms_vectors {
     pp_arena arena;
 } forms_vectors;
 
-/** Reads & decodes the test vectors to the `vectors`. */
+/** Reads and decodes the test vectors to the `vectors`. */
 static void forms_read_vectors(forms_vectors *vectors) {
     vectors->len = 0;
     pp_arena_init(&vectors->arena);
@@ -779,7 +779,9 @@ static size_t forms_stride(const pp_type *type) {
     return info->element->size;
 }
 
-/** Gets the elements or the entries of the C `value` of the collection `type`, & their `count`. */
+/**
+ * Gets the elements or the entries of the C `value` of the collection `type`, and their `count`.
+ */
 static const uint8_t *forms_elements(const pp_type *type, const void *value, size_t *count) {
     *count = 0;
     if (value == NULL) {
@@ -876,7 +878,7 @@ static bool forms_find(
 
 /**
  * Checks that the `buf` of the vector `a` is the encoding of its value with the `collection` set
- * to the `changed` value, or as it was with none, & frees the buf.
+ * to the `changed` value, or as it was with none, and frees the buf.
  */
 static void forms_check_changed(
     const forms_vector *a,
@@ -932,8 +934,8 @@ static void forms_set_element(
 }
 
 /**
- * Sets the first & the last elements of the list or the array of the vector `a` to the ones of the
- * `b` at the same index, or to the last one of the `b`, & one past the last element.
+ * Sets the first and the last elements of the list or the array of the vector `a` to the ones of
+ * the `b` at the same index, or to the last one of the `b`, and one past the last element.
  */
 static void forms_set_elements(
     const forms_vector *a,
@@ -970,7 +972,7 @@ static void forms_set_elements(
 }
 
 /**
- * Adds the first element of the set of the `b` to the set of the vector `a`, & removes the first
+ * Adds the first element of the set of the `b` to the set of the vector `a`, and removes the first
  * element of the `a` from it.
  */
 static void forms_change_set(
@@ -1020,8 +1022,8 @@ static void forms_change_set(
 }
 
 /**
- * Sets the first entry of the map of the `b` in the map of the vector `a`, & removes the first key
- * of the `a` from it.
+ * Sets the first entry of the map of the `b` in the map of the vector `a`, and removes the first
+ * key of the `a` from it.
  */
 static void forms_change_map(
     const forms_vector *a,
@@ -1092,7 +1094,7 @@ static void forms_change_elements(const forms_vector *a, const forms_vector *b) 
 }
 
 /**
- * Sets, adds & removes elements of the collections of each test vector, with the ones of each
+ * Sets, adds and removes elements of the collections of each test vector, with the ones of each
  * vector of its type.
  *
  * After each, the buf is the encoding of the value with that element changed.
@@ -1153,7 +1155,7 @@ static void forms_own_arrays(const pp_type *type, uint8_t *native, pp_arena *are
 
 /**
  * Sets each fixed-size field of the struct `a` to the one of the `b`, through a view mut of its C
- * value & of a buf of it, alike.
+ * value and of a buf of it, alike.
  */
 static void forms_set_view_fields(const forms_vector *a, const forms_vector *b) {
     const pp_type *type = a->type;
@@ -1181,7 +1183,7 @@ static void forms_set_view_fields(const forms_vector *a, const forms_vector *b) 
 
 /**
  * Sets each element of each array in the header of the struct `a` to the one of the `b`, through a
- * view mut of its C value & of a buf of it, alike.
+ * view mut of its C value and of a buf of it, alike.
  */
 static void forms_set_view_elements(const forms_vector *a, const forms_vector *b) {
     const pp_type *type = a->type;
@@ -1232,7 +1234,7 @@ static void forms_set_view_elements(const forms_vector *a, const forms_vector *b
     pp_buf_free(&buf);
 }
 
-/** Sets the fixed-size fields & elements of each struct vector through its view muts. */
+/** Sets the fixed-size fields and elements of each struct vector through its view muts. */
 static void test_view_muts(void) {
     static forms_vectors vectors;
     forms_read_vectors(&vectors);
@@ -1252,7 +1254,7 @@ static void test_view_muts(void) {
     forms_free_vectors(&vectors);
 }
 
-/** Checks that the setters fail on bad values, & leave the buf as it was. */
+/** Checks that the setters fail on bad values, and leave the buf as it was. */
 static void test_setter_errors(void) {
     const pp_type *type = &test_services_GreetRequest_type;
     test_services_GreetRequest request = {{true, {"hi", 2}}, {NULL, 0}};

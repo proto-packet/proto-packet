@@ -71,7 +71,7 @@ impl CppGenerator {
     /// # Note
     /// - A message or a variant has the `tags` of its fields or cases, from smallest.
     /// - A message or a variant compares two values too, by their encoded bytes.
-    /// - A fixed-size type reads & checks a value at a pointer too.
+    /// - A fixed-size type reads and checks a value at a pointer too.
     /// - A type that isn't a plain struct has a builder, which the codec encodes too.
     pub(crate) fn codec_body(
         &self,
@@ -160,7 +160,7 @@ impl CppGenerator {
     }
 
     /// Gets the definition of the function with the `name` of the codec of the C++ type
-    /// `cpp_type`, which checks encoded bytes: `validate` or `validate_fixed`.
+    /// `cpp_type`, which checks encoded bytes. (ex: `validate_fixed`)
     pub(crate) fn validate_function(
         &self,
         cpp_type: &str,
@@ -180,7 +180,7 @@ impl CppGenerator {
     }
 
     /// Gets the definition of the function with the `name` of the codec of the C++ type
-    /// `cpp_type`, which encodes a builder: `measure` or `write`.
+    /// `cpp_type`, which encodes a builder. (ex: `measure`)
     pub(crate) fn builder_function(
         &self,
         cpp_type: &str,
@@ -306,7 +306,7 @@ impl CppGenerator {
         function.with_body(body)
     }
 
-    /// Gets a `switch` on the `expression` of the `cases`, each a label & the statement it runs.
+    /// Gets a `switch` on the `expression` of the `cases`, each a label and the statement it runs.
     ///
     /// # Note
     /// - The cases that run the same statement one after another share it.
@@ -332,16 +332,16 @@ impl CppGenerator {
                 inner.add_literal(format!("case {label}:"));
             }
             inner.add_literal(format!("case {}: {{", cases[end].0));
-            inner.add_statement(Indented(Block::default().with_semi(statement)));
+            inner.add_statement(Indented::new(Block::default().with_semi(statement)));
             inner.add_literal("}");
             start = end + 1;
         }
         inner.add_literal("default: {");
-        inner.add_statement(Indented(Block::default().with_semi(default)));
+        inner.add_statement(Indented::new(Block::default().with_semi(default)));
         inner.add_literal("}");
         Block::default()
             .with_literal(format!("switch ({expression}) {{"))
-            .with_statement(Indented(inner))
+            .with_statement(Indented::new(inner))
             .with_literal("}")
     }
 
@@ -361,10 +361,10 @@ impl CppGenerator {
 impl CppGenerator {
     //! Operators
 
-    /// Gets the declarations of the operators of the type with the C++ `name`, & their docs.
+    /// Gets the declarations of the operators of the type with the C++ `name`, and their docs.
     ///
     /// # Note
-    /// - A message & a variant are ordered by their encoded bytes.
+    /// - A message and a variant are ordered by their encoded bytes.
     pub(crate) fn operator_decs(&self, name: &str, is_by_bytes: bool) -> Vec<Box<dyn Statement>> {
         let order: &str = if is_by_bytes {
             "by their encoded bytes"
@@ -373,13 +373,13 @@ impl CppGenerator {
         };
         let equal: Block = Block::default()
             .with_literal(Literal::from(
-                "/// Checks if `a` & `b` are equal, as the format sees them.",
+                "/// Checks if `a` and `b` are equal, as the format sees them.",
             ))
             .with_semi(format!(
                 "inline bool operator==(const {name}& a, const {name}& b)"
             ));
         let compare: Block = Block::default()
-            .with_literal(Literal::from(format!("/// Compares `a` & `b`, {order}.")))
+            .with_literal(Literal::from(format!("/// Compares `a` and `b`, {order}.")))
             .with_semi(format!(
                 "inline std::strong_ordering operator<=>(const {name}& a, const {name}& b)"
             ));

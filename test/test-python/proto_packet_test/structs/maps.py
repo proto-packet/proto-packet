@@ -17,17 +17,17 @@ from ..structs import types as _types
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class MapFields(pp.Struct):
-    """A struct with map fields of each kind of key & value.
+    """A struct with map fields of each kind of key and value.
 
     ```pps
     struct MapFields {
-        // A map of fixed-size keys & values.
+        // A map of fixed-size keys and values.
         one: map<u32, u64>;
 
-        // A map of variable-size keys & values.
+        // A map of variable-size keys and values.
         two: map<string, string>;
 
-        // A map of struct keys & values.
+        // A map of struct keys and values.
         three: map<structs.nested.Point, structs.types.SpecialTypes>;
 
         // A map of lists.
@@ -46,13 +46,13 @@ class MapFields(pp.Struct):
     """
 
     one: pp.FrozenMap[int, int]
-    """A map of fixed-size keys & values."""
+    """A map of fixed-size keys and values."""
 
     two: pp.FrozenMap[str, str]
-    """A map of variable-size keys & values."""
+    """A map of variable-size keys and values."""
 
     three: pp.FrozenMap[_nested.Point, _types.SpecialTypes]
-    """A map of struct keys & values."""
+    """A map of struct keys and values."""
 
     four: pp.FrozenMap[bytes, tuple[str, ...]]
     """A map of lists."""
@@ -93,7 +93,7 @@ class MapFieldsView(typing.Protocol):
 
 
 class MapFieldsViewMut(MapFieldsView, typing.Protocol):
-    """The fields of a `MapFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `MapFields` that are set in place, which its `Mut` and its `Buf` set."""
 
 
 class MapFieldsRef(pp.StructRef[MapFields]):

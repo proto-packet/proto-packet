@@ -27,7 +27,7 @@ impl<F> FileFindings<F> {
     /// Creates the findings of the schema file at the `path` with the `source`.
     ///
     /// # Note
-    /// - The `source` is empty if the file can't be read again, & its findings have no spans.
+    /// - The `source` is empty if the file can't be read again, and its findings have no spans.
     pub const fn new(path: PathBuf, source: String, findings: Vec<F>) -> Self {
         Self {
             path,

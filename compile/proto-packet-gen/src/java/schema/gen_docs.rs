@@ -5,7 +5,7 @@ use code_gen::java::{WithAnnotations, WithComments};
 impl JavaGenerator {
     //! Docs
 
-    /// Adds the doc comment of a type with the `docs` & the `tags` to the `item`.
+    /// Adds the doc comment of a type with the `docs` and the `tags` to the `item`.
     ///
     /// # Note
     /// - The schema text is a block of code after the prose, then the tags. (ex: `@param <C>`)
@@ -62,7 +62,7 @@ impl JavaGenerator {
         }
     }
 
-    /// Adds the `@deprecated` tag to the end of the doc comment of the `item`, & the annotation.
+    /// Adds the `@deprecated` tag to the end of the doc comment of the `item`, and the annotation.
     ///
     /// # Note
     /// - A blank line goes before the tag, unless it follows another tag.
@@ -122,7 +122,7 @@ impl JavaGenerator {
         }
     }
 
-    /// Checks if each `{` of the `text` has a `}` after it, & each `}` a `{` before it.
+    /// Checks if each `{` of the `text` has a `}` after it, and each `}` a `{` before it.
     fn has_balanced_braces(&self, text: &str) -> bool {
         let mut depth: usize = 0;
         for c in text.chars() {

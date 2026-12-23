@@ -32,24 +32,28 @@ struct StructForms {
 /// The element setters of the forms of a struct.
 #[derive(Default)]
 struct StructMethods {
-    /// The setters of the elements of the fixed-size arrays, which the mut has & the buf inherits.
+    /// The setters of the elements of the fixed-size arrays, which the mut has and the buf
+    /// inherits.
     mutable: Vec<FormMethod>,
 
-    /// The setters of the elements of the lists, the arrays, the sets & the maps of the tail.
+    /// The setters of the elements of the lists, the arrays, the sets and the maps of the tail.
     buf: Vec<FormMethod>,
 }
 
 impl FileContext<'_> {
     //! Struct Forms
 
-    /// Generates the forms of the `structure` with the `name`: its views, its ref, its mut & its buf.
+    /// Generates the forms of the `structure` with the `name`.
     ///
     /// # Note
-    /// - The view is an interface of read-only fields, which the native value & the ref have.
-    /// - The mutable view is the view with setters of the fixed-size fields, which the native value & the mut have.
+    /// - The view is an interface of read-only fields, which the native value and the ref have.
+    /// - The mutable view is the view with setters of the fixed-size fields, which the native value
+    ///   and the mut have.
     /// - The ref reads each field from the bytes when it is got.
-    /// - The mut sets the fixed-size fields & the elements of their arrays in place, in the bytes of the program.
-    /// - The buf owns its bytes, & sets the fields of the tail & their elements too, writing its bytes anew.
+    /// - The mut sets the fixed-size fields and the elements of their arrays in place, in the bytes
+    ///   of the program.
+    /// - The buf owns its bytes, and sets the fields of the tail and their elements too, writing
+    ///   its bytes anew.
     pub(crate) fn gen_struct_forms(&mut self, name: &str, structure: &Struct) -> FormsCode {
         let layout: StructLayout = StructLayout::new(self.layout(), structure);
         let members: Vec<Member<'_>> = self.struct_members(structure, &layout);
@@ -81,16 +85,17 @@ impl FileContext<'_> {
         })
     }
 
-    /// Generates the mutable view of a struct with the `forms` & the `members`.
+    /// Generates the mutable view of a struct with the `forms` and the `members`.
     ///
     /// # Note
     /// - It is the view, with each fixed-size field writable.
-    /// - A field whose view is its native value is a property, & another field a getter of its view & a setter.
+    /// - A field whose view is its native value is a property, and another field a getter of its
+    ///   view and a setter.
     /// - An optional field is an optional property of its view, since an accessor can't be optional.
     fn gen_struct_view_mut(&mut self, forms: &StructForms, members: &[Member]) -> String {
         let mut code: ScriptCode = ScriptCode::default();
         code.doc(&[format!(
-            "The fields of {{@link {}}}, whose fixed-size fields its native value, its mut & its buf set.",
+            "The fields of {{@link {}}}, whose fixed-size fields its native value, its mut and its buf set.",
             forms.name
         )]);
         let head: String = format!("export interface {} extends {}", forms.view_mut, forms.view);
@@ -122,10 +127,10 @@ impl FileContext<'_> {
         code.into()
     }
 
-    /// Gets the element setters of a struct with the `members` & the `layout`.
+    /// Gets the element setters of a struct with the `members` and the `layout`.
     ///
     /// # Note
-    /// - An element of a fixed-size array is set in place by the mut, & so the buf too.
+    /// - An element of a fixed-size array is set in place by the mut, and so the buf too.
     /// - An element of a field of the tail is set by the buf, by writing the field anew.
     /// - A field of the tail that is absent when it is empty has none, since it has no presence bit.
     fn struct_methods(&mut self, members: &[Member], layout: &StructLayout) -> StructMethods {
@@ -179,7 +184,7 @@ impl FileContext<'_> {
         methods
     }
 
-    /// Generates the view of a struct with the `forms` & the `members`.
+    /// Generates the view of a struct with the `forms` and the `members`.
     fn gen_struct_view(&mut self, forms: &StructForms, members: &[Member]) -> String {
         let mut code: ScriptCode = ScriptCode::default();
         code.doc(&Self::view_doc(forms.name.as_str(), "fields"));
@@ -207,7 +212,8 @@ impl FileContext<'_> {
         code.into()
     }
 
-    /// Writes the ref, the mut & the buf of a struct with the `forms`, the `properties` & the `methods`.
+    /// Writes the ref, the mut and the buf of a struct with the `forms`, the `properties` and the
+    /// `methods`.
     ///
     /// # Note
     /// - The classes are written in the `mode`.
@@ -261,7 +267,7 @@ impl FileContext<'_> {
         }
         code.blank();
         code.doc(&[format!(
-            "A buf of an encoded {{@link {name}}}, which owns its bytes & sets each field."
+            "A buf of an encoded {{@link {name}}}, which owns its bytes and sets each field."
         )]);
         let extends: (&str, &str) = (mutable, mutable);
         Self::open_form_class(code, mode, forms.buf.as_str(), extends, None, false);
@@ -304,7 +310,7 @@ impl FileContext<'_> {
         }
     }
 
-    /// Gets the locals & the value of the getter of the field of the `member`, in a ref.
+    /// Gets the locals and the value of the getter of the field of the `member`, in a ref.
     ///
     /// # Note
     /// - An absent field is `undefined`, like in the native value.
@@ -362,7 +368,8 @@ impl FileContext<'_> {
         }
     }
 
-    /// Gets the start & the end of the tail entry at the `index` of a struct with the `layout`, in a ref.
+    /// Gets the start and the end of the tail entry at the `index` of a struct with the `layout`,
+    /// in a ref.
     fn ref_entry(layout: &StructLayout, index: usize) -> (String, String) {
         let ends: String = Self::offset("this.$start", layout.ends_offset());
         let start: String = match index {

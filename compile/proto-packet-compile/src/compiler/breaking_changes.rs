@@ -11,7 +11,7 @@ impl Compiler {
     /// break its data, with the `checker`. Returns the changes of each schema file with changes.
     ///
     /// # Note
-    /// - A removed type is reported in the old schema file, & any other change in the new one.
+    /// - A removed type is reported in the old schema file, and any other change in the new one.
     /// - The warnings of the projects aren't reported, since neither is compiled.
     /// - The changes of the dependencies aren't reported, since they are projects of their own.
     pub fn breaking_changes(

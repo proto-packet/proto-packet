@@ -116,7 +116,7 @@ func (v *Leaf) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type LeafRef []byte
 
-// NewLeafRef checks the bytes of a struct like its decoding, & views them.
+// NewLeafRef checks the bytes of a struct like its decoding, and views them.
 func NewLeafRef(b []byte) (LeafRef, error) {
 	if err := LeafRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -167,7 +167,7 @@ type LeafBuf struct {
 	b []byte
 }
 
-// NewLeafBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewLeafBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewLeafBuf(b []byte) (LeafBuf, error) {
 	r, err := NewLeafRef(b)
 	if err != nil {
@@ -225,7 +225,7 @@ func (b *LeafBuf) SetValue(v uint32) error {
 // LeafMut is a view of the encoded bytes of a [Leaf], which sets its fixed-size fields in place.
 type LeafMut []byte
 
-// NewLeafMut checks the bytes of a struct, & views them to set fields.
+// NewLeafMut checks the bytes of a struct, and views them to set fields.
 func NewLeafMut(b []byte) (LeafMut, error) {
 	if err := LeafRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -436,7 +436,7 @@ func (v *Twig) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type TwigRef []byte
 
-// NewTwigRef checks the bytes of a struct like its decoding, & views them.
+// NewTwigRef checks the bytes of a struct like its decoding, and views them.
 func NewTwigRef(b []byte) (TwigRef, error) {
 	if err := TwigRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -490,7 +490,7 @@ type TwigBuf struct {
 	b []byte
 }
 
-// NewTwigBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewTwigBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewTwigBuf(b []byte) (TwigBuf, error) {
 	r, err := NewTwigRef(b)
 	if err != nil {
@@ -548,7 +548,7 @@ func (b *TwigBuf) SetLeaf(v Leaf) error {
 // TwigMut is a view of the encoded bytes of a [Twig], which sets its fixed-size fields in place.
 type TwigMut []byte
 
-// NewTwigMut checks the bytes of a struct, & views them to set fields.
+// NewTwigMut checks the bytes of a struct, and views them to set fields.
 func NewTwigMut(b []byte) (TwigMut, error) {
 	if err := TwigRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -796,7 +796,7 @@ func (v *Bud) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type BudRef []byte
 
-// NewBudRef checks the bytes of a struct like its decoding, & views them.
+// NewBudRef checks the bytes of a struct like its decoding, and views them.
 func NewBudRef(b []byte) (BudRef, error) {
 	if err := BudRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -860,7 +860,7 @@ type BudBuf struct {
 	b []byte
 }
 
-// NewBudBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewBudBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewBudBuf(b []byte) (BudBuf, error) {
 	r, err := NewBudRef(b)
 	if err != nil {
@@ -923,7 +923,7 @@ func (b *BudBuf) SetLeaf(v protopacket.Option[Leaf]) error {
 // BudMut is a view of the encoded bytes of a [Bud], which sets its fixed-size fields in place.
 type BudMut []byte
 
-// NewBudMut checks the bytes of a struct, & views them to set fields.
+// NewBudMut checks the bytes of a struct, and views them to set fields.
 func NewBudMut(b []byte) (BudMut, error) {
 	if err := BudRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1210,7 +1210,7 @@ func (v *Pot) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type PotRef []byte
 
-// NewPotRef checks the bytes of a struct like its decoding, & views them.
+// NewPotRef checks the bytes of a struct like its decoding, and views them.
 func NewPotRef(b []byte) (PotRef, error) {
 	if err := PotRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1280,7 +1280,7 @@ type PotBuf struct {
 	b []byte
 }
 
-// NewPotBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewPotBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewPotBuf(b []byte) (PotBuf, error) {
 	r, err := NewPotRef(b)
 	if err != nil {
@@ -1377,7 +1377,7 @@ func (b *PotBuf) SetBudsAt(i int, v Bud) error {
 // PotMut is a view of the encoded bytes of a [Pot], which sets its fixed-size fields in place.
 type PotMut []byte
 
-// NewPotMut checks the bytes of a struct, & views them to set fields.
+// NewPotMut checks the bytes of a struct, and views them to set fields.
 func NewPotMut(b []byte) (PotMut, error) {
 	if err := PotRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2021,7 +2021,7 @@ func (v *Branch) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type BranchRef []byte
 
-// NewBranchRef checks the bytes of a struct like its decoding, & views them.
+// NewBranchRef checks the bytes of a struct like its decoding, and views them.
 func NewBranchRef(b []byte) (BranchRef, error) {
 	if err := BranchRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2188,7 +2188,7 @@ type BranchBuf struct {
 	b []byte
 }
 
-// NewBranchBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewBranchBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewBranchBuf(b []byte) (BranchBuf, error) {
 	r, err := NewBranchRef(b)
 	if err != nil {
@@ -2430,7 +2430,7 @@ func (b *BranchBuf) SetLabelsEntry(k uint8, v Bud) error {
 	return nil
 }
 
-// RemoveLabelsEntry removes the key from the field `labels`, & gets if it was there.
+// RemoveLabelsEntry removes the key from the field `labels`, and gets if it was there.
 func (b *BranchBuf) RemoveLabelsEntry(k uint8) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Uint8(k)
@@ -2454,7 +2454,7 @@ func (b *BranchBuf) RemoveLabelsEntry(k uint8) (bool, error) {
 // BranchMut is a view of the encoded bytes of a [Branch], which sets its fixed-size fields in place.
 type BranchMut []byte
 
-// NewBranchMut checks the bytes of a struct, & views them to set fields.
+// NewBranchMut checks the bytes of a struct, and views them to set fields.
 func NewBranchMut(b []byte) (BranchMut, error) {
 	if err := BranchRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

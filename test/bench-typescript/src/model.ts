@@ -58,19 +58,19 @@ export interface User {
   readonly name: string;
 }
 
-/** A line of an HTTP log, of a path & a status. */
+/** A line of an HTTP log, of a path and a status. */
 export interface LogLine {
   readonly path: string;
   readonly status: number;
 }
 
-/** A triangle, of its three corners & its normal, each of three `f32` values. */
+/** A triangle, of its three corners and its normal, each of three `f32` values. */
 export interface Face {
   readonly corners: readonly (readonly [number, number, number])[];
   readonly normal: readonly [number, number, number];
 }
 
-/** A shape, of its kind & the values of each kind. */
+/** A shape, of its kind and the values of each kind. */
 export interface Figure {
   readonly kind: 'circle' | 'square' | 'text' | 'flag';
   readonly size: number;

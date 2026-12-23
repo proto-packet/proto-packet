@@ -12,7 +12,8 @@ use proto_packet_compile::{ProjectConfig, ProjectReader};
 impl LanguageServer {
     //! Watched Files
 
-    /// The ID of the registration that watches the schema files, & of the request that registers it.
+    /// The ID of the registration that watches the schema files, and of the request that registers
+    /// it.
     const WATCH_ID: &'static str = "watch-schema-files";
 
     /// Asks the client to tell the server when a schema file or a config file changes on disk.

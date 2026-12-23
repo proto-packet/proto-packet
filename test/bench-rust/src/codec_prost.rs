@@ -393,7 +393,7 @@ fn one_order(order: &Order) -> u64 {
 /// Defines the codec of a dataset.
 ///
 /// # Note
-/// - `read all` & `read one` decode the whole value first, since nothing is read in place.
+/// - `read all` and `read one` decode the whole value first, since nothing is read in place.
 /// - There is no `validate`, since the only way to check the bytes is to decode them.
 macro_rules! prost_codec {
     ($name:ident, $model:ty, $native:ty, $to_native:path, $sum:path, $read_one:path) => {

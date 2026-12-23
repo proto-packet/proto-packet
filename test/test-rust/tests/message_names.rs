@@ -67,7 +67,7 @@ fn clear_names() {
         ClearNamesView
     );
 
-    // each field is set & cleared by its own setter
+    // each field is set and cleared by its own setter
     let mut buf: ClearNamesBuf = ClearNamesBuf::try_from(&value).unwrap();
     buf.set_name(None).unwrap();
     buf.set_clear_name(Some(3)).unwrap();

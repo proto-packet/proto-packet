@@ -62,7 +62,7 @@ impl ProjectLinker {
         }
     }
 
-    /// Gets the name & the type tags of each member of the `type_dec` that isn't deprecated.
+    /// Gets the name and the type tags of each member of the `type_dec` that isn't deprecated.
     fn used_type_tags<'a>(&self, type_dec: &'a TypeDec) -> Vec<(String, Vec<&'a TypeTag>)> {
         match type_dec {
             TypeDec::Struct(structure) => self
@@ -93,10 +93,10 @@ impl ProjectLinker {
         }
     }
 
-    /// Gets the name & the type tags of each of the `members` that isn't deprecated.
+    /// Gets the name and the type tags of each of the `members` that isn't deprecated.
     ///
     /// # Note
-    /// - The `typed` fn gets the name & the type tags of a member.
+    /// - The `typed` fn gets the name and the type tags of a member.
     fn typed_members<'a, M, T>(&self, members: &'a [M], typed: T) -> Vec<(String, Vec<&'a TypeTag>)>
     where
         M: WithDeprecated,

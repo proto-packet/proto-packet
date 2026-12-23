@@ -75,10 +75,10 @@ struct IntegerFields {
     std::optional<proto_packet::i128> ten;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const IntegerFields& a, const IntegerFields& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const IntegerFields& a, const IntegerFields& b);
 
 /// A view of an encoded `IntegerFields`, whose bytes were checked like decoding.

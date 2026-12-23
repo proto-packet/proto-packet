@@ -1,4 +1,4 @@
-"""The codec of a type, & the codecs of the scalar types."""
+"""The codec of a type, and the codecs of the scalar types."""
 
 from __future__ import annotations
 
@@ -28,10 +28,10 @@ from proto_packet._values import (
 )
 
 MAX_LEN: Final = 0xFFFF_FFFF
-"""The most bytes of a variable-size struct, a message, a variant, a list, an array & map keys."""
+"""The most bytes of a variable-size struct, a message, a variant, a list, an array and map keys."""
 
 MAX_NESTED_LEVELS: Final = 64
-"""The most levels a value nests: a struct, a message & a variant is each a level."""
+"""The most levels a value nests: a struct, a message and a variant is each a level."""
 
 
 def decode_error(reason: Reason, detail: str | None = None) -> NoReturn:
@@ -54,7 +54,7 @@ def check_size(s: int, e: int, size: int) -> None:
 
 
 def check_header(s: int, e: int, size: int) -> None:
-    """Checks the bytes from `s` to `e` hold a header of the `size`, & are at most `u32::MAX`."""
+    """Checks the bytes from `s` to `e` hold a header of the `size`, and are at most `u32::MAX`."""
     if e - s < size:
         decode_error(Reason.TOO_SHORT, f"expected at least {size} bytes, got {e - s}")
     if e - s > MAX_LEN:
@@ -86,9 +86,9 @@ def check_len(out: bytearray, start: int) -> None:
 
 
 class Codec[T]:
-    """How a value of a type is encoded, decoded, ordered & written as JSON.
+    """How a value of a type is encoded, decoded, ordered and written as JSON.
 
-    - A value is decoded from the bytes of `b` from `s` to `e`, & is appended to `out`.
+    - A value is decoded from the bytes of `b` from `s` to `e`, and is appended to `out`.
     - The `levels` are the levels left for the value, which a type that counts them checks.
     - A type that doesn't count them passes them on as they are, since its values fit in them.
     """
@@ -109,7 +109,7 @@ class Codec[T]:
     """If an element of an array or a list is a bit, which only a `bool` is."""
 
     is_never_zero: bool
-    """If no value is zeros or no bytes, which only an enum & a variant are."""
+    """If no value is zeros or no bytes, which only an enum and a variant are."""
 
     is_optional: bool
     """If a value is optional, so an optional value of the type wraps it in `Some`."""
@@ -357,7 +357,7 @@ def check_f64(b: bytes, s: int) -> float:
 
 
 def canonical(v: float) -> float:
-    """Gets the float of the one encoding of `v`: `-0.0` is `0.0`, & any NaN is the one NaN."""
+    """Gets the float of the one encoding of `v`: `-0.0` is `0.0`, and any NaN is the one NaN."""
     return v + 0.0 if v == v else NAN
 
 
@@ -443,7 +443,7 @@ class FloatCodec(Codec[float]):
 
 
 class BoolCodec(Codec[bool]):
-    """A `bool`, which is a bit of an array or a list, & a byte anywhere else."""
+    """A `bool`, which is a bit of an array or a list, and a byte anywhere else."""
 
     __slots__ = ()
 

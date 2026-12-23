@@ -22,7 +22,7 @@ export type Currency =
   | 'Euro'
   | number;
 
-/** The codec of {@link Currency}, with its binary & JSON functions. */
+/** The codec of {@link Currency}, with its binary and JSON functions. */
 export const Currency: pp.Enum<Currency> = pp.enumeration(['Dollar:1', 'Euro:2']);
 
 /**
@@ -46,7 +46,7 @@ export interface Amount {
   currency: Currency;
 }
 
-/** The codec of {@link Amount}, with its binary & JSON functions. */
+/** The codec of {@link Amount}, with its binary and JSON functions. */
 export const Amount: pp.Struct<Amount, AmountRef> = pp.struct({
   size: 6,
   fields: ['units', 'currency'],
@@ -80,7 +80,7 @@ export const Amount: pp.Struct<Amount, AmountRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Amount}, which its native value & its forms have. */
+/** The read-only fields of {@link Amount}, which its native value and its forms have. */
 export interface AmountView {
   /** The units of the currency. */
   readonly units: number;
@@ -89,7 +89,7 @@ export interface AmountView {
   readonly currency: Currency;
 }
 
-/** The fields of {@link Amount}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Amount}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface AmountViewMut extends AmountView {
   /** The units of the currency. */
   units: number;
@@ -134,7 +134,7 @@ export class AmountMut extends AmountRef {
   }
 }
 
-/** A buf of an encoded {@link Amount}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Amount}, which owns its bytes and sets each field. */
 export class AmountBuf extends AmountMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -166,7 +166,7 @@ export interface Bill {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link Bill}, with its binary & JSON functions. */
+/** The codec of {@link Bill}, with its binary and JSON functions. */
 export const Bill: pp.Message<Bill, BillRef> = pp.message({
   fields: ['amount:1?', 'note:2?'],
   ref: () => BillRef,
@@ -233,7 +233,7 @@ export const Bill: pp.Message<Bill, BillRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link Bill}, which its native value & its forms have. */
+/** The read-only fields of {@link Bill}, which its native value and its forms have. */
 export interface BillView {
   /** The amount. */
   readonly amount?: AmountView | undefined;
@@ -262,7 +262,7 @@ export class BillRef extends pp.MessageRef<Bill> implements BillView {
   }
 }
 
-/** A buf of an encoded {@link Bill}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Bill}, which owns its bytes and sets each field. */
 export class BillBuf extends BillRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -311,7 +311,7 @@ export type Payment =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link Payment}, with its binary & JSON functions. */
+/** The codec of {@link Payment}, with its binary and JSON functions. */
 export const Payment: pp.Variant<Payment, PaymentRef, PaymentBuf> = pp.variant({
   cases: ['Cash:1', 'Later:2'],
   write(w, value, levels) {
@@ -383,7 +383,7 @@ export const Payment: pp.Variant<Payment, PaymentRef, PaymentBuf> = pp.variant({
   },
 });
 
-/** The read-only cases of {@link Payment}, which its native value & its forms have. */
+/** The read-only cases of {@link Payment}, which its native value and its forms have. */
 export type PaymentView =
   | {
       /** Paid with cash. */
@@ -396,11 +396,11 @@ export type PaymentView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Payment}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Payment}, with its case and the ref of its value. */
 export type PaymentRef = pp.VariantRef<Payment> &
   ({ readonly case: 'Cash'; readonly value: AmountRef } | { readonly case: 'Later' } | pp.UnknownCase);
 
-/** A buf of an encoded {@link Payment}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Payment}, which owns its bytes and is set to a value. */
 export type PaymentBuf = pp.VariantBuf<Payment> & PaymentRef;
 
 /** The class of the refs of {@link Payment}. */

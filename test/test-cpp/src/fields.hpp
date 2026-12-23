@@ -161,7 +161,7 @@
 
 #include "forms.hpp"
 
-// The fields & the cases of each struct, message & variant of the test schema, in their order.
+// The fields and the cases of each struct, message and variant of the test schema, in their order.
 // - C++ has no reflection, so the forms of a type are checked through this list of its members.
 
 /// Lists the fields of the struct or the message `Type`, each a `FIELD` or a `FIELD_AS`.
@@ -178,7 +178,7 @@
 /// A field of the native `member`, which a ref gets with the `getter`.
 ///
 /// # Note
-/// - A buf or a mut sets it with `set_<name>`, & clears it with `clear_<name>`.
+/// - A buf or a mut sets it with `set_<name>`, and clears it with `clear_<name>`.
 #define FIELD_AS(member, getter, name)                                          \
     field(                                                                      \
         &T::member,                                                             \
@@ -192,7 +192,7 @@
             form.clear_##name();                                                \
         })
 
-/// A field whose native member, getter & setter have the `name`.
+/// A field whose native member, getter and setter have the `name`.
 #define FIELD(name) FIELD_AS(name, name, name)
 
 /// Lists the cases of the variant `Type`, each a `VALUE_CASE` or an `EMPTY_CASE`.
@@ -245,7 +245,7 @@ FIELDS(::boxing::Link, FIELD(value), FIELD(rest));
 FIELDS(::boxing::Node, FIELD(value), FIELD(next));
 FIELDS(::boxing::Point, FIELD(x), FIELD(y));
 FIELDS(::boxing::Tree, FIELD(value), FIELD(left), FIELD(right));
-// The deprecated types & members are tested like the others, without their warnings.
+// The deprecated types and members are tested like the others, without their warnings.
 PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
 VARIANT(::deprecated::Amount, VALUE_CASE(Number, number), VALUE_CASE(OldNumber, old_number),
         EMPTY_CASE(Nothing, nothing));

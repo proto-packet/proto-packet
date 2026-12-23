@@ -36,7 +36,7 @@ namespace ProtoPacket.Test.Structs.Layout;
 ///     // The ninth `bool` field, the first bit of the second byte.
 ///     nine: bool;
 ///
-///     // An optional `bool` field, with its presence bit &amp; its value bit.
+///     // An optional `bool` field, with its presence bit and its value bit.
 ///     ten: option&lt;bool&gt;;
 /// }
 /// </code>
@@ -89,7 +89,7 @@ public sealed partial class ManyBits : global::System.IEquatable<global::ProtoPa
     public required bool Nine { get; set; }
 
     /// <summary>
-    /// An optional `bool` field, with its presence bit &amp; its value bit.
+    /// An optional `bool` field, with its presence bit and its value bit.
     /// </summary>
     public bool? Ten { get; set; }
 
@@ -672,7 +672,7 @@ public readonly struct ManyBitsRef : global::ProtoPacket.Test.Structs.Layout.IMa
     public bool Nine => (_bytes.Span[1] & 0x01) != 0;
 
     /// <summary>
-    /// An optional `bool` field, with its presence bit &amp; its value bit.
+    /// An optional `bool` field, with its presence bit and its value bit.
     /// </summary>
     public bool? Ten => (_bytes.Span[1] & 0x02) != 0 ? (_bytes.Span[1] & 0x04) != 0 : null;
 
@@ -1084,7 +1084,7 @@ public readonly struct ManyBitsBuilder : global::ProtoPacket.Codecs.IEncoder<glo
     public required bool Nine { get; init; }
 
     /// <summary>
-    /// An optional `bool` field, with its presence bit &amp; its value bit.
+    /// An optional `bool` field, with its presence bit and its value bit.
     /// </summary>
     public bool? Ten { get; init; }
 
@@ -1198,7 +1198,7 @@ public interface IManyBitsView
     bool Nine { get; }
 
     /// <summary>
-    /// An optional `bool` field, with its presence bit &amp; its value bit.
+    /// An optional `bool` field, with its presence bit and its value bit.
     /// </summary>
     bool? Ten { get; }
 }

@@ -9,8 +9,8 @@ impl CSharpGenerator {
     /// Generates the `WriteJson` function of the codec of a variant with the `cases`.
     ///
     /// # Note
-    /// - A case is an object with its name & its value, & a case without a value is its name.
-    /// - A case the type doesn't know is an object with its tag number & its encoded value.
+    /// - A case is an object with its name and its value, and a case without a value is its name.
+    /// - A case the type doesn't know is an object with its tag number and its encoded value.
     pub(super) fn gen_variant_write_json(
         &self,
         context: &CSharpContext,
@@ -52,7 +52,7 @@ impl CSharpGenerator {
     /// Generates the `ReadJson` function of the codec of a variant with the `cases`.
     ///
     /// # Note
-    /// - A case without a value is read from its name, or from an object with its name & `null`.
+    /// - A case without a value is read from its name, or from an object with its name and `null`.
     /// - A property named by the text of a tag number is the base-64 text of the encoded case.
     pub(super) fn gen_variant_read_json(
         &self,

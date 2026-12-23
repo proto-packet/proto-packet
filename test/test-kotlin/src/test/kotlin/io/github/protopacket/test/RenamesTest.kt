@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 
-/** Tests the renames & the escapes of the Kotlin code. */
+/** Tests the renames and the escapes of the Kotlin code. */
 class RenamesTest {
 
     @Test
@@ -64,7 +64,7 @@ class RenamesTest {
                 override fun mark(context: Void?, request: C): C = C((request.value + 3).toByte())
             }
 
-        // the service & its calls keep their schema names
+        // the service and its calls keep their schema names
         val service = FinderService(finder)
         assertEquals("renames.Locator", service.name())
         assertEquals(listOf("find", "fun", "wait", "mark"), service.calls())

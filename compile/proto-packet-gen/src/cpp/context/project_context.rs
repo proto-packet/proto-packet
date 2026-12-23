@@ -107,7 +107,7 @@ impl ProjectContext {
     /// Checks if the type with the `name` is its own builder.
     ///
     /// # Note
-    /// - A plain struct holds only numbers, enums & other such types. (see `self_built_types`)
+    /// - A plain struct holds only numbers, enums and other such types. (see `self_built_types`)
     /// - A variant without cases can only be a case it doesn't know.
     pub(crate) fn is_self_built(&self, name: QualifiedNameRef<'_>) -> bool {
         self.self_built.contains(name.value())

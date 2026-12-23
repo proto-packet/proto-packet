@@ -60,9 +60,9 @@ for project in "$TEST_DIR/errors/"*/; do
     fi
 done
 
-# Runtime: format, compile with every lint as an error, check the docs & test
+# Runtime: format, compile with every lint as an error, check the docs and test
 "$DEP_DIR/gradlew" --quiet --project-dir "$DEP_DIR" format build javadoc
 
-# Tests: format the generated code & the tests, compile them with every warning as an error, check
-# the docs of the generated code & run the tests
+# Tests: format the generated code and the tests, compile them with every warning as an error, check
+# the docs of the generated code and run the tests
 "$TEST_DIR/gradlew" --quiet --project-dir "$TEST_DIR" format build dokkaGenerate

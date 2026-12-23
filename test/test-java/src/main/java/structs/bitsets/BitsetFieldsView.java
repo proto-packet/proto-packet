@@ -44,7 +44,7 @@ public interface BitsetFieldsView extends Source<BitsetFields> {
     List<Bitset> three();
 
     /**
-     * A map of bitset keys &amp; values.
+     * A map of bitset keys and values.
      *
      * @return the value
      */

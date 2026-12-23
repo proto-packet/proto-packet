@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-/** Tests the {@code java.name} renames & the escaped names, whose JSON keeps the schema names. */
+/** Tests the {@code java.name} renames and the escaped names, whose JSON keeps the schema names. */
 class RenamesTest {
 
     @Test
@@ -71,7 +71,7 @@ class RenamesTest {
                     }
                 };
 
-        // the service & its calls keep their schema names
+        // the service and its calls keep their schema names
         FinderService<Void> service = new FinderService<>(finder);
         assertEquals("renames.Locator", service.name());
         assertEquals(List.of("find", "default", "wait", "mark"), service.calls());

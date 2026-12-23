@@ -21,7 +21,7 @@ class EnumMessageBuf;
 ///     // A list of enums.
 ///     two: []enums.colors.Color = 2;
 ///
-///     // A map of enum keys & values.
+///     // A map of enum keys and values.
 ///     three: map<enums.colors.Color, enums.colors.Level> = 3;
 /// }
 /// ```
@@ -32,17 +32,17 @@ struct EnumMessage {
     /// A list of enums.
     std::optional<std::vector<::enums::colors::Color>> two;
 
-    /// A map of enum keys & values.
+    /// A map of enum keys and values.
     std::optional<proto_packet::Map<::enums::colors::Color, ::enums::colors::Level>> three;
 
     /// The fields the type doesn't know, by their tag numbers.
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const EnumMessage& a, const EnumMessage& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const EnumMessage& a, const EnumMessage& b);
 
 /// A view of an encoded `EnumMessage`, whose bytes were checked like decoding.
@@ -72,7 +72,7 @@ public:
     /// A list of enums.
     std::optional<proto_packet::ListRef<proto_packet::codec::Enum<::enums::colors::Color>>> two() const noexcept;
 
-    /// A map of enum keys & values.
+    /// A map of enum keys and values.
     std::optional<proto_packet::MapRef<proto_packet::codec::Enum<::enums::colors::Color>, proto_packet::codec::Enum<::enums::colors::Level>>> three() const noexcept;
 
     /// Gets the fields the type doesn't know, by their tag numbers.
@@ -185,7 +185,7 @@ public:
     /// A list of enums.
     std::optional<proto_packet::ListView<proto_packet::codec::Enum<::enums::colors::Color>>> two() const noexcept;
 
-    /// A map of enum keys & values.
+    /// A map of enum keys and values.
     std::optional<proto_packet::MapView<proto_packet::codec::Enum<::enums::colors::Color>, proto_packet::codec::Enum<::enums::colors::Level>>> three() const noexcept;
 
     /// Gets the fields the type doesn't know, by their tag numbers.
@@ -206,7 +206,7 @@ struct EnumMessageBuilder {
     /// A list of enums.
     std::optional<proto_packet::build::List<::enums::colors::Color>> two;
 
-    /// A map of enum keys & values.
+    /// A map of enum keys and values.
     std::optional<proto_packet::build::Map<::enums::colors::Color, ::enums::colors::Level>> three;
 };
 

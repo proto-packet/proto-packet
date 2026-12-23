@@ -40,7 +40,7 @@ inline Error json_f64(JsonReader& in, double& value) noexcept {
 /// A float that is kept as its bits, `T`, which are little-endian.
 ///
 /// # Note
-/// - The bytes of -0.0 & of a NaN that isn't the one NaN fail, as they do for an `f32`.
+/// - The bytes of -0.0 and of a NaN that isn't the one NaN fail, as they do for an `f32`.
 template <typename T>
 struct BitsFloatCodec : FixedTraits<sizeof(typename T::Bits)> {
     using Value = T;
@@ -86,7 +86,7 @@ struct BitsFloatCodec : FixedTraits<sizeof(typename T::Bits)> {
 ///
 /// # Note
 /// - The number is the shortest `f64` that is read back as the float. (ex: `0.1`)
-/// - A number is read as the nearest float, & a finite one past the largest float fails.
+/// - A number is read as the nearest float, and a finite one past the largest float fails.
 struct F16 : BitsFloatCodec<Float16> {
     static Error write_json(JsonWriter& out, const Value& value) {
         out.floating(value.to_shortest_f64());
@@ -113,7 +113,7 @@ struct F16 : BitsFloatCodec<Float16> {
 /// An `f128`, which is the text of its shortest decimal in JSON, so no precision is lost.
 ///
 /// # Note
-/// - A number would be read as an `f64`, so it would lose precision & it isn't read.
+/// - A number would be read as an `f64`, so it would lose precision and it isn't read.
 struct F128 : BitsFloatCodec<Float128> {
     static Error write_json(JsonWriter& out, const Value& value) {
         out.string(value.to_text());
@@ -134,11 +134,11 @@ struct F128 : BitsFloatCodec<Float128> {
     }
 };
 
-/// A `fixed<P, S>`, which is its scaled integer, & its text in JSON. (ex: `"12.50"`)
+/// A `fixed<P, S>`, which is its scaled integer, and its text in JSON. (ex: `"12.50"`)
 ///
 /// # Note
 /// - A scaled integer of more than `P` digits fails.
-/// - JSON text with fewer digits after the point is read, & so is an integer number.
+/// - JSON text with fewer digits after the point is read, and so is an integer number.
 template <std::uint32_t P, std::uint32_t S>
 struct FixedCodec : FixedTraits<sizeof(typename Fixed<P, S>::Scaled)> {
     using Value = Fixed<P, S>;
@@ -213,11 +213,11 @@ struct FixedCodec : FixedTraits<sizeof(typename Fixed<P, S>::Scaled)> {
     }
 };
 
-/// A probability of the bits `B`, which are little-endian, & a number from 0 to 1 in JSON.
+/// A probability of the bits `B`, which are little-endian, and a number from 0 to 1 in JSON.
 ///
 /// # Note
 /// - The number is the nearest `f64`, which is read back as the same probability.
-/// - A number is read as the nearest probability, & one that isn't from 0 to 1 fails.
+/// - A number is read as the nearest probability, and one that isn't from 0 to 1 fails.
 template <typename B>
 struct ProbabilityCodec : FixedTraits<sizeof(B)> {
     using Value = Probability<B>;
@@ -262,10 +262,10 @@ using P8 = ProbabilityCodec<std::uint8_t>;
 using P16 = ProbabilityCodec<std::uint16_t>;
 using P32 = ProbabilityCodec<std::uint32_t>;
 
-/// A `bigint`, which is its fewest two's complement bytes, & its decimal text in JSON.
+/// A `bigint`, which is its fewest two's complement bytes, and its decimal text in JSON.
 ///
 /// # Note
-/// - It is variable-size, & 0 has no bytes.
+/// - It is variable-size, and 0 has no bytes.
 /// - An integer number is read from JSON too.
 struct BigIntCodec : Traits {
     using Value = BigInt;

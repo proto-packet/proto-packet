@@ -32,7 +32,7 @@ impl BreakingChecker {
         }
     }
 
-    /// Checks if the `old` call & the `new` one have the same request & response types.
+    /// Checks if the `old` call and the `new` one have the same request and response types.
     fn is_same_call(&self, old: &ServiceCall, new: &ServiceCall) -> bool {
         old.request() == new.request() && old.response() == new.response()
     }

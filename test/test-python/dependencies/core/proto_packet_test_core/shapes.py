@@ -108,7 +108,7 @@ class PointView(typing.Protocol):
 
 
 class PointViewMut(PointView, typing.Protocol):
-    """The fields of a `Point` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Point` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def x(self) -> int: ...
@@ -180,7 +180,7 @@ class TreeView(typing.Protocol):
 
 
 class TreeViewMut(TreeView, typing.Protocol):
-    """The fields of a `Tree` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Tree` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def point(self) -> PointView: ...
@@ -247,7 +247,7 @@ class TrailView(typing.Protocol):
 
 
 class TrailViewMut(TrailView, typing.Protocol):
-    """The fields of a `Trail` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Trail` that are set in place, which its `Mut` and its `Buf` set."""
 
 
 class TrailRef(pp.StructRef[Trail]):
@@ -294,7 +294,7 @@ class StrideView(typing.Protocol):
 
 
 class StrideViewMut(StrideView, typing.Protocol):
-    """The fields of a `Stride` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Stride` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def distance(self) -> int: ...

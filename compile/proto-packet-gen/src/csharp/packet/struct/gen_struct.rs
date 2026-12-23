@@ -14,7 +14,7 @@ use proto_packet_tree::{
 impl CSharpGenerator {
     //! Struct
 
-    /// Generates the class, the codec & the forms of the `structure` with the linked `name`.
+    /// Generates the class, the codec and the forms of the `structure` with the linked `name`.
     pub(crate) fn gen_struct(
         &self,
         context: &CSharpContext,
@@ -89,7 +89,7 @@ impl CSharpGenerator {
             .collect()
     }
 
-    /// Generates the codec of a struct with the `fields`, the `layout` & the `names`.
+    /// Generates the codec of a struct with the `fields`, the `layout` and the `names`.
     fn gen_struct_codec(
         &self,
         context: &CSharpContext,

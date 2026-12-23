@@ -9,12 +9,12 @@ import (
 	"unicode/utf8"
 )
 
-// maxSkipDepth is the most arrays & objects a skipped value nests, like serde_json's limit.
+// maxSkipDepth is the most arrays and objects a skipped value nests, like serde_json's limit.
 const maxSkipDepth = 128
 
 // JSONReader reads JSON text, in the forms the Rust runtime reads.
 //
-// The first error is kept & returned by Finish, & the reads after it get zero values.
+// The first error is kept and returned by Finish, and the reads after it get zero values.
 type JSONReader struct {
 	data    []byte
 	pos     int
@@ -29,7 +29,7 @@ func NewJSONReader(data []byte) JSONReader {
 	return JSONReader{data: data, levels: MaxLevels}
 }
 
-// Finish checks that only whitespace is left, & gets the first error.
+// Finish checks that only whitespace is left, and gets the first error.
 func (r *JSONReader) Finish() error {
 	if r.err == nil {
 		r.space()
@@ -99,14 +99,14 @@ func (r *JSONReader) Require(seen bool, name string) {
 	}
 }
 
-// FieldsStart reads the start of the array of a struct's fields when an array is next, & gets
+// FieldsStart reads the start of the array of a struct's fields when an array is next, and gets
 // whether it was.
 func (r *JSONReader) FieldsStart() bool {
 	return r.peek() == '[' && r.ArrayStart()
 }
 
 // Field reads the comma before the field at the index of the array of a struct's fields of the
-// count, & fails when the array ends before it.
+// count, and fails when the array ends before it.
 func (r *JSONReader) Field(index, count int) bool {
 	if !r.Next() {
 		r.Len(index, count)
@@ -115,7 +115,8 @@ func (r *JSONReader) Field(index, count int) bool {
 	return true
 }
 
-// FieldsEnd reads the end of the array of a struct's fields, & fails when it has more than the count.
+// FieldsEnd reads the end of the array of a struct's fields, and fails when it has more than the
+// count.
 func (r *JSONReader) FieldsEnd(count int) {
 	if r.Next() {
 		r.Fail("more than " + strconv.Itoa(count) + " elements")
@@ -156,7 +157,7 @@ func (r *JSONReader) literal(word string) bool {
 	return true
 }
 
-// Null reads null when it is next, & gets whether it was.
+// Null reads null when it is next, and gets whether it was.
 func (r *JSONReader) Null() bool {
 	if r.peek() != 'n' {
 		return false
@@ -189,7 +190,7 @@ func (r *JSONReader) ObjectStart() bool {
 	return true
 }
 
-// More gets whether the object has another entry, & reads the comma or the end of the object.
+// More gets whether the object has another entry, and reads the comma or the end of the object.
 func (r *JSONReader) More() bool {
 	return r.more('}')
 }
@@ -205,7 +206,7 @@ func (r *JSONReader) ArrayStart() bool {
 	return true
 }
 
-// Next gets whether the array has another element, & reads the comma or the end of the array.
+// Next gets whether the array has another element, and reads the comma or the end of the array.
 func (r *JSONReader) Next() bool {
 	return r.more(']')
 }
@@ -233,7 +234,7 @@ func (r *JSONReader) more(end byte) bool {
 	return true
 }
 
-// Key reads the key of an entry of an object & its colon.
+// Key reads the key of an entry of an object and its colon.
 func (r *JSONReader) Key() []byte {
 	key, ok := r.text()
 	if !ok {
@@ -369,7 +370,7 @@ func (r *JSONReader) hex4() (rune, bool) {
 	return v, true
 }
 
-// number reads a number, & gets its text & whether it is an integer.
+// number reads a number, and gets its text and whether it is an integer.
 func (r *JSONReader) number() ([]byte, bool, bool) {
 	c := r.peek()
 	if c != '-' && (c < '0' || c > '9') {
@@ -429,7 +430,7 @@ func (r *JSONReader) digits() bool {
 	return true
 }
 
-// integer reads an integer number, as a u64 & whether it is negative.
+// integer reads an integer number, as a u64 and whether it is negative.
 func (r *JSONReader) integer() (uint64, bool, bool) {
 	text, integer, ok := r.number()
 	if !ok {
@@ -551,7 +552,7 @@ func (r *JSONReader) Int128() Int128 {
 
 // Float32 reads an f32, as a number or as the text of a NaN or an infinity.
 //
-// A number is read as an f64 & rounded to an f32, & a finite number too large for an f32 fails.
+// A number is read as an f64 and rounded to an f32, and a finite number too large for an f32 fails.
 func (r *JSONReader) Float32() float32 {
 	if r.peek() == '"' {
 		return float32(r.floatText())
@@ -598,7 +599,7 @@ func (r *JSONReader) Float64() float64 {
 
 // Float16 reads an f16, as a number or as the text of a NaN or an infinity.
 //
-// A number is read as an f64 & rounded to an f16, & a finite number too large for an f16 fails.
+// A number is read as an f64 and rounded to an f16, and a finite number too large for an f16 fails.
 func (r *JSONReader) Float16() Float16 {
 	if r.peek() == '"' {
 		return Float16From(r.floatText())
@@ -696,7 +697,7 @@ func DecodeFixed128JSON[P, S Digits](r *JSONReader, target *Fixed128[P, S]) {
 	}
 }
 
-// parseFloat parses the text of a number as an f64, & fails when it is too large.
+// parseFloat parses the text of a number as an f64, and fails when it is too large.
 func (r *JSONReader) parseFloat(text []byte) float64 {
 	v, err := strconv.ParseFloat(string(text), 64)
 	if err != nil && math.IsInf(v, 0) {
@@ -760,7 +761,7 @@ func (r *JSONReader) UUID() UUID {
 	return v
 }
 
-// Bytes reads bytes from padded base-64 text, & gets nil for none.
+// Bytes reads bytes from padded base-64 text, and gets nil for none.
 func (r *JSONReader) Bytes() []byte {
 	text, ok := r.text()
 	if !ok {
@@ -796,7 +797,7 @@ func (r *JSONReader) ByteArray(target []byte) {
 	_ = v
 }
 
-// Bools reads an array of bools, & gets nil for none.
+// Bools reads an array of bools, and gets nil for none.
 func (r *JSONReader) Bools() []bool {
 	var v []bool
 	if r.ArrayStart() {
@@ -881,7 +882,7 @@ func (r *JSONReader) EnumName(name []byte) {
 
 // Variant reads the start of a variant: an object of one entry, or the name of an empty case.
 //
-// It gets the name of the case, & whether a value follows. A value is ended by VariantEnd.
+// It gets the name of the case, and whether a value follows. A value is ended by VariantEnd.
 func (r *JSONReader) Variant() (name []byte, value bool) {
 	if r.peek() == '"' {
 		text, _ := r.text()
@@ -961,7 +962,7 @@ func (r *JSONReader) Skip() {
 	r.skip(0)
 }
 
-// skip reads any value in the depth of arrays & objects.
+// skip reads any value in the depth of arrays and objects.
 func (r *JSONReader) skip(depth int) {
 	if depth == maxSkipDepth {
 		r.Fail("too deep")
@@ -1028,7 +1029,7 @@ func ParseCharText(text []byte) (rune, bool) {
 	return v, size > 0 && size == len(text) && v != utf8.RuneError || string(text) == "�"
 }
 
-// NotRepeated fails when a field that is read is present already, & gets whether to read it.
+// NotRepeated fails when a field that is read is present already, and gets whether to read it.
 func (r *JSONReader) NotRepeated(present bool) bool {
 	if present {
 		r.Fail("a repeated field")
@@ -1066,9 +1067,9 @@ func (r *JSONReader) UnknownCase(name []byte) {
 	r.Fail("an unknown case: " + strconv.Quote(string(name)))
 }
 
-// PairKey reads the start of an entry of a map whose keys aren't text, & gets if the key follows.
+// PairKey reads the start of an entry of a map whose keys aren't text, and gets if the key follows.
 //
-// An entry is an array of its key & its value.
+// An entry is an array of its key and its value.
 func (r *JSONReader) PairKey() bool {
 	if !r.ArrayStart() || !r.Next() {
 		r.Fail("expected a key & a value")
@@ -1077,7 +1078,7 @@ func (r *JSONReader) PairKey() bool {
 	return true
 }
 
-// PairValue reads the comma between the key & the value of an entry.
+// PairValue reads the comma between the key and the value of an entry.
 func (r *JSONReader) PairValue() {
 	if !r.Next() {
 		r.Fail("expected a key & a value")
@@ -1140,7 +1141,7 @@ func (r *JSONReader) KeyInt(bits int) int64 {
 	return int64(v)
 }
 
-// keyText reads a key of an object, & parses it with the parse fn, which fails with the reason.
+// keyText reads a key of an object, and parses it with the parse fn, which fails with the reason.
 func keyText[T any](r *JSONReader, parse func(text string) (T, bool), reason string) T {
 	key := r.Key()
 	var zero T

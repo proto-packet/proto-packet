@@ -8,7 +8,7 @@ use proto_packet_tree::{
 /// Validates a name of a kind. (ex: a type name)
 type NameValidator = fn(&str) -> Result<&str, ValidationError>;
 
-/// The config of an element, with the name of its member & the validator of its name.
+/// The config of an element, with the name of its member and the validator of its name.
 type ElementConfig<'a> = (Option<&'a str>, &'a Config, NameValidator);
 
 /// A checker of the config of the mod of a language. (ex: `java.name`)
@@ -70,7 +70,8 @@ impl ConfigChecker {
         Ok(())
     }
 
-    /// Gets the config of the `type_dec` & of each of its members, with the validator of its name.
+    /// Gets the config of the `type_dec` and of each of its members, with the validator of its
+    /// name.
     fn type_dec_config<'a>(&self, type_dec: &'a TypeDec) -> Vec<ElementConfig<'a>> {
         let mut config: Vec<ElementConfig<'a>> = vec![(None, type_dec.config(), Self::TYPE_NAME)];
         match type_dec {
@@ -97,7 +98,7 @@ impl ConfigChecker {
         config
     }
 
-    /// Gets the config of each of the `members`, with its `name` & the `validator` of its name.
+    /// Gets the config of each of the `members`, with its `name` and the `validator` of its name.
     fn members_config<'a, M>(
         &self,
         members: &'a [M],
@@ -116,7 +117,7 @@ impl ConfigChecker {
     /// Checks the config of the language of an element, where the `validator` validates its name.
     ///
     /// # Note
-    /// - Fails with the first config name that isn't valid, & the rule its value breaks.
+    /// - Fails with the first config name that isn't valid, and the rule its value breaks.
     /// - An unknown config name has no rule.
     fn check_element_config(
         &self,

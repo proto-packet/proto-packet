@@ -28,10 +28,10 @@ struct Segment {
     ::test::core::shapes::Point end;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Segment& a, const Segment& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Segment& a, const Segment& b);
 
 /// A view of an encoded `Segment`, whose bytes were checked like decoding.

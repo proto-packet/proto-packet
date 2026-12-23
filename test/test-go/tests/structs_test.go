@@ -13,7 +13,7 @@ import (
 	"github.com/proto-packet/proto-packet/test/test-go/schema/structs/sets"
 )
 
-// TestStructRoundTrip encodes a struct, writes it as JSON, & reads both back.
+// TestStructRoundTrip encodes a struct, writes it as JSON, and reads both back.
 func TestStructRoundTrip(t *testing.T) {
 	point := nested.Point{X: 1, Y: 2}
 	b := encode(t, &point)
@@ -36,7 +36,7 @@ func TestStructRoundTrip(t *testing.T) {
 	}
 }
 
-// TestStructOptionalFields checks that an absent field is zeros, & isn't written as JSON.
+// TestStructOptionalFields checks that an absent field is zeros, and isn't written as JSON.
 func TestStructOptionalFields(t *testing.T) {
 	fields := optionalFields.IntegerFields{One: protopacket.Some[uint8](7)}
 	var decoded optionalFields.IntegerFields
@@ -131,7 +131,7 @@ func TestStructEnumZero(t *testing.T) {
 	}
 }
 
-// TestStructSets checks that a set is written in order, & that its elements can't repeat.
+// TestStructSets checks that a set is written in order, and that its elements can't repeat.
 func TestStructSets(t *testing.T) {
 	fields := sets.SetFields{One: []uint32{3, 1, 2}, Two: []string{"b", "a"}}
 	var decoded sets.SetFields

@@ -1,4 +1,4 @@
-"""The variants: their cases, cases without a value, & the cases a variant doesn't know."""
+"""The variants: their cases, cases without a value, and the cases a variant doesn't know."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ class TestVariants(unittest.TestCase):
     """The variants."""
 
     def test_cases(self) -> None:
-        """A case is its tag number & its value, & its JSON is an object of its name & its value."""
+        """A case is its tag number and its value, and its JSON is an object of its name and its value."""
         check_codec(
             self, shapes.ShapeCircle(5), bytes.fromhex("010005000000"), '{"Circle":5}'
         )
@@ -31,7 +31,7 @@ class TestVariants(unittest.TestCase):
         self.assertIsInstance(shapes.ShapeCircle(5), shapes.Shape)
 
     def test_decode_as_case(self) -> None:
-        """A variant decodes any case, & a case decodes only itself."""
+        """A variant decodes any case, and a case decodes only itself."""
         data: bytes = shapes.ShapeCircle(5).encode()
         self.assertEqual(shapes.Shape.decode(data), shapes.ShapeCircle(5))
         self.assertEqual(shapes.ShapeCircle.decode(data), shapes.ShapeCircle(5))
@@ -39,7 +39,7 @@ class TestVariants(unittest.TestCase):
             shapes.ShapeText.decode(data)
 
     def test_empty_cases(self) -> None:
-        """A case without a value is its tag number, & its JSON is its name."""
+        """A case without a value is its tag number, and its JSON is its name."""
         check_codec(self, empty_cases.ValueNone(), b"\x01\x00", '"None"')
         check_codec(self, empty_cases.SignalStop(), b"\x02\x00", '"Stop"')
         check_decode_error(
@@ -50,7 +50,7 @@ class TestVariants(unittest.TestCase):
         )
 
     def test_unknown_cases(self) -> None:
-        """A case the variant doesn't know is kept as its tag number & its bytes, & written back."""
+        """A case the variant doesn't know is kept as its tag number and its bytes, and written back."""
         two: bytes = bytes.fromhex("05000300000004000000")
         value = shapes.Shape.decode(two)
         self.assertEqual(

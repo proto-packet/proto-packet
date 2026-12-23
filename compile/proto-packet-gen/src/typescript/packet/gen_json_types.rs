@@ -33,9 +33,9 @@ impl FileContext<'_> {
     /// Writes the type of the JSON of the `type_dec`, after its doc comment.
     ///
     /// # Note
-    /// - The fields & the cases have their schema names, since the JSON has them.
+    /// - The fields and the cases have their schema names, since the JSON has them.
     /// - A service has no values, so it has no type.
-    /// - The doc has no schema text, which is as long as the type & has the same comments.
+    /// - The doc has no schema text, which is as long as the type and has the same comments.
     pub(crate) fn gen_json_type(&mut self, code: &mut ScriptCode, type_dec: &TypeDec) {
         if matches!(type_dec, TypeDec::Service(_)) {
             return;
@@ -54,7 +54,7 @@ impl FileContext<'_> {
     /// Writes the type of the JSON of the `structure` with the `name`.
     ///
     /// # Note
-    /// - An optional field is left out when it is absent, & every other field is always there.
+    /// - An optional field is left out when it is absent, and every other field is always there.
     fn gen_json_struct(&mut self, code: &mut ScriptCode, name: &str, structure: &Struct) {
         let fields: Vec<JsonField<'_>> = structure
             .fields()
@@ -122,7 +122,7 @@ impl FileContext<'_> {
     /// Writes the type of the JSON of the `variant` with the `name`.
     ///
     /// # Note
-    /// - A case is an object of its name & its value, or only its name when it has no value.
+    /// - A case is an object of its name and its value, or only its name when it has no value.
     fn gen_json_variant(&mut self, code: &mut ScriptCode, name: &str, variant: &Variant) {
         let mut cases: Vec<CaseType> = Vec::default();
         for case in variant.cases() {

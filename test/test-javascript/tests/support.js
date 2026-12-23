@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { Float128, mapList, mapMap, mapSet, MessageRef, PacketError, PacketRef, VariantRef } from 'proto-packet';
 
 /**
- * A test vector: a value of a type, as its JSON text & its encoded bytes in hex.
+ * A test vector: a value of a type, as its JSON text and its encoded bytes in hex.
  *
  * @typedef {{ type: string, json: string, hex: string }} Vector
  */
@@ -54,7 +54,7 @@ export function readInvalidVectors() {
 const RENAMES = new Map([['renames.NodeRef', 'NodeLink']]);
 
 /**
- * Gets the module of the type with the schema `name`, & the name of the type in it.
+ * Gets the module of the type with the schema `name`, and the name of the type in it.
  *
  * @param {string} name
  * @returns {Promise<[Record<string, unknown>, string]>}
@@ -87,7 +87,7 @@ export async function typeOf(name) {
  */
 
 /**
- * The classes of the forms of a struct, a message or a variant: its refs, its muts (a struct's only) & its bufs.
+ * The classes of the forms of a struct, a message or a variant: its refs, its muts (a struct's only) and its bufs.
  *
  * @typedef {{ type: import('proto-packet').Type<unknown>, ref: RefClass, mut: RefClass | undefined, buf: RefClass }} Forms
  */
@@ -133,7 +133,7 @@ export function hex(bytes) {
 }
 
 /**
- * Gets the changes of the `bytes`: every flipped bit, every shorter prefix & one appended `0` byte.
+ * Gets the changes of the `bytes`: every flipped bit, every shorter prefix and one appended `0` byte.
  *
  * @param {Uint8Array} bytes
  * @returns {Uint8Array[]}
@@ -191,7 +191,7 @@ export function throwsReason(action, reason) {
 }
 
 /**
- * Gets the names of the properties of the `prototype` & the prototypes above it that have the `accessor`.
+ * Gets the names of the properties of the `prototype` and the prototypes above it that have the `accessor`.
  *
  * @param {object} prototype
  * @param {'get' | 'set'} accessor
@@ -213,9 +213,9 @@ export function propertiesOf(prototype, accessor) {
 /**
  * Checks that the `view` reads as the `native` value, deeply.
  *
- * - A list is checked by its length, each index from both ends & its iteration.
- * - A set & a map are checked by their iteration & a lookup of each native element or key.
- * - A ref is checked by each of its getters, & its unknown fields or its case.
+ * - A list is checked by its length, each index from both ends and its iteration.
+ * - A set and a map are checked by their iteration and a lookup of each native element or key.
+ * - A ref is checked by each of its getters, and its unknown fields or its case.
  *
  * @param {unknown} native
  * @param {unknown} view
@@ -287,10 +287,10 @@ export function checkView(native, view, path) {
 }
 
 /**
- * Gets a builder of the `value`, with each list, set & map of it mapped from itself.
+ * Gets a builder of the `value`, with each list, set and map of it mapped from itself.
  *
  * - A list of one element stays a list, since an option of an option is a list of one element too.
- * - The unknown fields of a message & a `Float128` stay as they are.
+ * - The unknown fields of a message and a `Float128` stay as they are.
  *
  * @param {unknown} value
  * @returns {unknown}
@@ -316,7 +316,7 @@ export function builderOf(value) {
 /**
  * Checks that the `ref` is a form of the `native` value of the `type`, encoded as the `encoded` hex.
  *
- * - It has the bytes, decodes to the value, encodes to the bytes & reads as the value.
+ * - It has the bytes, decodes to the value, encodes to the bytes and reads as the value.
  *
  * @param {import('proto-packet').Type<unknown>} type
  * @param {unknown} native

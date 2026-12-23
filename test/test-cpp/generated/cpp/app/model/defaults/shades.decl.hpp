@@ -23,10 +23,10 @@ struct Shades {
     proto_packet::Box<std::array<::app::model::defaults::Shade, 2>> shades = proto_packet::filled<2>(::app::model::defaults::Shade::Light);
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Shades& a, const Shades& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Shades& a, const Shades& b);
 
 /// A view of an encoded `Shades`, whose bytes were checked like decoding.

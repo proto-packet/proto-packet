@@ -24,10 +24,10 @@ struct BoxedPoint {
     proto_packet::Box<::boxing::Point> point;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const BoxedPoint& a, const BoxedPoint& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const BoxedPoint& a, const BoxedPoint& b);
 
 /// A view of an encoded `BoxedPoint`, whose bytes were checked like decoding.

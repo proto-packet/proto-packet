@@ -69,7 +69,7 @@ export class NotificationPreferencesOfTheAccountMut extends NotificationPreferen
   }
 }
 
-/** A buf of an encoded {@link NotificationPreferencesOfTheAccount}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link NotificationPreferencesOfTheAccount}, which owns its bytes and sets each field. */
 export class NotificationPreferencesOfTheAccountBuf extends NotificationPreferencesOfTheAccountMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -229,7 +229,7 @@ export class WideTypesRef extends pp.PacketRef {
 /** A ref of an encoded {@link WideTypes} in the program's bytes, whose fixed-size fields are set in place. */
 export class WideTypesMut extends WideTypesRef {}
 
-/** A buf of an encoded {@link WideTypes}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link WideTypes}, which owns its bytes and sets each field. */
 export class WideTypesBuf extends WideTypesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -389,7 +389,7 @@ export class WideMessageRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link WideMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link WideMessage}, which owns its bytes and sets each field. */
 export class WideMessageBuf extends WideMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

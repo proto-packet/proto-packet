@@ -4,12 +4,12 @@ use serde::de::{Error, Unexpected, Visitor};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::fmt::Formatter;
 
-/// An `f16` is a number in a text format & its bits in a binary one.
+/// An `f16` is a number in a text format and its bits in a binary one.
 ///
 /// # Note
 /// - The number is the shortest `f64` that is read back as the float. (ex: `0.1`)
 /// - A float that isn't finite is the text of its name. (ex: `NaN`)
-/// - A number is read as the nearest float, & one past the largest float is rejected.
+/// - A number is read as the nearest float, and one past the largest float is rejected.
 impl Serial for Float16 {
     fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
@@ -110,11 +110,11 @@ impl<'de> Visitor<'de> for Float16Visitor {
     }
 }
 
-/// An `f128` is text in a text format & its bits in a binary one.
+/// An `f128` is text in a text format and its bits in a binary one.
 ///
 /// # Note
 /// - The text is the shortest decimal that is read back as the float, so no precision is lost.
-/// - A number would be read as an `f64`, so it would lose precision & it isn't read.
+/// - A number would be read as an `f64`, so it would lose precision and it isn't read.
 /// - A float that isn't finite is the text of its name. (ex: `NaN`)
 impl Serial for Float128 {
     fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>

@@ -90,7 +90,7 @@ impl Serial for bool {
 /// Implements [Serial] for each integer that a parser could read as a float.
 ///
 /// # Note
-/// - The integer is text in a text format & a number in a binary one.
+/// - The integer is text in a text format and a number in a binary one.
 macro_rules! impl_quoted {
     ($($type:ty),*) => {
         $(
@@ -290,7 +290,7 @@ impl<T> Default for FloatVisitor<T> {
 
 impl_serial_float!(Float32 => f32, Float64 => f64);
 
-/// A `uuid` is its string form in a text format & its 16 bytes in a binary one.
+/// A `uuid` is its string form in a text format and its 16 bytes in a binary one.
 impl Serial for Uuid {
     const IS_TEXT_KEY: bool = true;
 

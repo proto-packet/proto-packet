@@ -5,16 +5,16 @@ use alloc::boxed::Box;
 use alloc::vec::Vec;
 use core::cmp::Ordering;
 
-/// A native type that can be read from its encoding, & so can be an element of a list.
+/// A native type that can be read from its encoding, and so can be an element of a list.
 ///
 /// # Note
 /// - The type is written as the source of itself. (see [Source])
-/// - The functions are named for elements & refs, so they share no name with another trait.
+/// - The functions are named for elements and refs, so they share no name with another trait.
 ///
 /// # Safety
 /// - Every encoded element of a type with a [Element::SIZE] has that size.
 /// - [Element::validate_element] only accepts bytes that [Element::read_element_unchecked] can read.
-/// - So do [Element::validate_nested_element], [Element::validate_elements] &
+/// - So do [Element::validate_nested_element], [Element::validate_elements] and
 ///   [Element::validate_ended_elements], for each element.
 /// - The flags of the type are only set when its encoding is stored that way.
 pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
@@ -45,14 +45,14 @@ pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
     /// If the order of the type is the order of its encoded bytes.
     ///
     /// # Note
-    /// - Only a message & a variant are ordered by their encoded bytes.
-    /// - A map finds such a key by encoding it once & comparing its bytes.
+    /// - Only a message and a variant are ordered by their encoded bytes.
+    /// - A map finds such a key by encoding it once and comparing its bytes.
     const IS_ORDERED_BY_BYTES: bool = false;
 
-    /// If no element is all zero bytes, which only an enum & a variant are.
+    /// If no element is all zero bytes, which only an enum and a variant are.
     ///
     /// # Note
-    /// - An enum & a variant are never zeros, since 0 is never a tag number.
+    /// - An enum and a variant are never zeros, since 0 is never a tag number.
     /// - An empty element is all zero bytes too.
     /// - An optional element of such a type has no presence byte.
     /// - An absent element of such a type is zeros, or no bytes when the type is variable-size.
@@ -61,7 +61,7 @@ pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
     /// If the type is a plain struct whose memory layout matches its encoded bytes.
     ///
     /// # Note
-    /// - A plain struct is `#[repr(C)]`, fixed-size, non-empty, & has no padding.
+    /// - A plain struct is `#[repr(C)]`, fixed-size, non-empty, and has no padding.
     /// - On little-endian targets its bytes in memory are its encoding, so a list of them is
     ///   copied directly once validated.
     const IS_PLAIN: bool = false;
@@ -75,8 +75,9 @@ pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
     /// Validates the `bytes` of an element, with the `levels` that are left for it.
     ///
     /// # Note
-    /// - A struct, a message or a variant needs one of the `levels`, & a value in it has one less.
-    /// - The default checks the most levels of the type, & then validates the element.
+    /// - A struct, a message or a variant needs one of the `levels`, and a value in it has one
+    ///   less.
+    /// - The default checks the most levels of the type, and then validates the element.
     /// - The default is all a type needs when every element fits wherever its type does.
     /// - A type that counts the levels of an element replaces the default.
     /// - A type whose elements have no most levels replaces it too, since the default rejects them.
@@ -127,7 +128,7 @@ pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
     ///
     /// # Note
     /// - Variable-size elements follow an end list, with the end of each element but the last.
-    /// - The default validates the end list, & then each element.
+    /// - The default validates the end list, and then each element.
     /// - A type overrides this when it can check its elements faster together than one at a time.
     /// - A string overrides it, since its elements are checked as one run of text.
     ///
@@ -162,7 +163,7 @@ pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
     /// - A number whose bytes are its value overrides it, so its elements are copied.
     ///
     /// # Safety
-    /// The `bytes` must be valid elements, & a whole number of them.
+    /// The `bytes` must be valid elements, and a whole number of them.
     #[must_use]
     unsafe fn decode_elements_unchecked(bytes: &[u8]) -> Vec<Self> {
         debug_assert!(matches!(Self::SIZE, Some(size) if size > 0));
@@ -206,7 +207,7 @@ pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
     /// Compares the element to the `other` element by their encoded bytes.
     ///
     /// # Note
-    /// - The order of the encoded bytes is the order of a message & of a variant.
+    /// - The order of the encoded bytes is the order of a message and of a variant.
     /// - An element of a fixed size of at most 64 bytes is written to the stack to compare.
     /// - Any other element is written to the heap to compare.
     /// - A type overrides this when it can compare its bytes without writing them.

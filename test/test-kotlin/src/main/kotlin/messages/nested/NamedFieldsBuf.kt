@@ -19,7 +19,7 @@ import structs.types.SpecialTypesRef
 /**
  * A buf of a [NamedFields]: its bytes, which its setters rewrite.
  *
- * A setter writes a present field of a fixed size in place, & moves the other fields otherwise.
+ * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
 class NamedFieldsBuf private constructor(private var bytes_: ByteArray) : NamedFieldsView {
     override val one: PointRef?

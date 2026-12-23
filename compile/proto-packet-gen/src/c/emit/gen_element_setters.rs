@@ -11,7 +11,7 @@ impl CGenerator {
     /// Gets the list, the array, the set or the map that a field of the `c_type` holds.
     ///
     /// # Note
-    /// - An optional field holds it in its option, & a boxed field in its box.
+    /// - An optional field holds it in its option, and a boxed field in its box.
     fn collection(c_type: &CType) -> Option<&CType> {
         let base: &CType = match c_type {
             CType::Option(base) | CType::OptionBox(base) | CType::Boxed(base) => base,
@@ -39,7 +39,7 @@ impl CGenerator {
     /// Gets the element setters of the buf of the struct or the message with the C `name`.
     ///
     /// # Note
-    /// - A struct field is found by its index, & a message field by its tag.
+    /// - A struct field is found by its index, and a message field by its tag.
     pub(crate) fn buf_element_setters(
         context: &CContext<'_>,
         name: &str,
@@ -142,7 +142,7 @@ impl CGenerator {
     ///
     /// # Note
     /// - The `form` is the parameter of a mut or of a view mut.
-    /// - The `call` is the runtime & its arguments before the index of the field.
+    /// - The `call` is the runtime and its arguments before the index of the field.
     pub(crate) fn header_element_setters(
         context: &CContext<'_>,
         members: &[CMember<'_>],

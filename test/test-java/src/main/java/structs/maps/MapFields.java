@@ -30,17 +30,17 @@ import java.util.SortedMap;
 import java.util.UUID;
 
 /**
- * A struct with map fields of each kind of key &amp; value.
+ * A struct with map fields of each kind of key and value.
  *
  * <pre>{@code
  * struct MapFields {
- *     // A map of fixed-size keys & values.
+ *     // A map of fixed-size keys and values.
  *     one: map<u32, u64>;
  *
- *     // A map of variable-size keys & values.
+ *     // A map of variable-size keys and values.
  *     two: map<string, string>;
  *
- *     // A map of struct keys & values.
+ *     // A map of struct keys and values.
  *     three: map<structs.nested.Point, structs.types.SpecialTypes>;
  *
  *     // A map of lists.
@@ -116,7 +116,7 @@ public final class MapFields
     private MapFields() {}
 
     /**
-     * A map of fixed-size keys &amp; values.
+     * A map of fixed-size keys and values.
      *
      * @return the value
      */
@@ -168,7 +168,7 @@ public final class MapFields
     }
 
     /**
-     * A map of variable-size keys &amp; values.
+     * A map of variable-size keys and values.
      *
      * @return the value
      */
@@ -220,7 +220,7 @@ public final class MapFields
     }
 
     /**
-     * A map of struct keys &amp; values.
+     * A map of struct keys and values.
      *
      * @return the value
      */

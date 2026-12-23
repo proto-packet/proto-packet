@@ -7,7 +7,8 @@ use proto_packet_parse::ImportTree;
 use std::collections::BTreeSet;
 use std::path::Path;
 
-/// An organizer of the imports of a schema file, which removes the unused imports & sorts the rest.
+/// An organizer of the imports of a schema file, which removes the unused imports and sorts the
+/// rest.
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct ImportOrganizer<'a> {
     index: &'a ProjectIndex,
@@ -31,7 +32,7 @@ impl ImportOrganizer<'_> {
 
     /// Gets the edit that organizes the imports of the schema file at the `path`.
     ///
-    /// The unused imports are removed, & the rest are sorted by name, each on its own line.
+    /// The unused imports are removed, and the rest are sorted by name, each on its own line.
     ///
     /// # Note
     /// - There is no edit when the imports are organized already.
@@ -69,7 +70,7 @@ impl ImportOrganizer<'_> {
         Some(TextEdit::new(range, organized))
     }
 
-    /// Gets the first & the last line of the imports of the `file`, with its `lines`.
+    /// Gets the first and the last line of the imports of the `file`, with its `lines`.
     ///
     /// # Note
     /// - There are none when an import spans multiple lines or shares a line with other code.

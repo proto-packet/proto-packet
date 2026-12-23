@@ -2,10 +2,10 @@ use crate::{ConfigTree, Kind, ParseError, ReservedTree};
 use lex::lexer::Token;
 use lex::parser::Parser;
 
-/// Parses the config & the reserved statements at the start of the body of a type.
+/// Parses the config and the reserved statements at the start of the body of a type.
 ///
 /// # Note
-/// - The config & the reserved statements can be in any order.
+/// - The config and the reserved statements can be in any order.
 pub(crate) fn parse_leading(
     p: &mut Parser<'_, Kind>,
 ) -> Result<(Vec<ConfigTree>, Vec<ReservedTree>), ParseError> {
@@ -25,7 +25,7 @@ pub(crate) fn parse_leading(
 /// Parses the members of a type up to its `}`.
 ///
 /// # Note
-/// - An error in a member is added to the `errors`, & the parser goes on after the member.
+/// - An error in a member is added to the `errors`, and the parser goes on after the member.
 pub(crate) fn parse_members<M>(
     p: &mut Parser<'_, Kind>,
     errors: &mut Vec<ParseError>,

@@ -6,7 +6,7 @@ use std::path::Path;
 impl Command {
     //! Parse
 
-    /// Parses the schema `file` & prints its syntax tree.
+    /// Parses the schema `file` and prints its syntax tree.
     pub(crate) fn parse(&self, file: &Path) -> Result<(), Vec<Report>> {
         let source: String = self.read(file)?;
         let file_name: String = file.display().to_string();

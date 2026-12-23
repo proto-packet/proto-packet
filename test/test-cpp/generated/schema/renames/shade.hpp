@@ -6,7 +6,7 @@
 
 namespace renames {
 
-/// An enum renamed in Rust, with a renamed case & a reserved tag number.
+/// An enum renamed in Rust, with a renamed case and a reserved tag number.
 ///
 /// ```pps
 /// enum Shade {

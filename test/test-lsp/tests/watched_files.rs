@@ -29,7 +29,7 @@ fn watching() -> ClientCapabilities {
     }
 }
 
-/// Renames `Point` to `Spot` in `points.pps` on disk, & tells the server.
+/// Renames `Point` to `Spot` in `points.pps` on disk, and tells the server.
 fn rename_point(client: &mut LspClient) {
     let text: String = client
         .text("points.pps")
@@ -43,7 +43,7 @@ fn rename_point(client: &mut LspClient) {
 
 #[test]
 fn registration() {
-    // a client that registers watchers as it runs is asked to watch the schema & config files
+    // a client that registers watchers as it runs is asked to watch the schema and config files
     let mut client: LspClient = LspClient::start_with(copy("registration"), watching());
     let params: Value = client.server_request("client/registerCapability");
     let params: RegistrationParams = serde_json::from_value(params).expect("registrations");

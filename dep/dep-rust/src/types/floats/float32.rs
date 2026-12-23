@@ -5,7 +5,7 @@ use crate::types::floats::impl_float::impl_float;
 /// # Note
 /// - `-0.0` is normalized to `0.0`.
 /// - `NaN` is normalized to [Float32::NAN_BITS].
-/// - Implements `Eq` & `Hash` based on bits, & `Ord` by number with the `NaN` last.
+/// - Implements `Eq` and `Hash` based on bits, and `Ord` by number with the `NaN` last.
 #[must_use]
 #[derive(Copy, Clone, Default)]
 #[repr(transparent)]

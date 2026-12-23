@@ -65,7 +65,7 @@ impl FileContext<'_> {
     /// Generates the codec of the `message` with the `name`, after the `prefix`.
     ///
     /// # Note
-    /// - The fields are their schema names & tags, with `?`, or `??` when of an option.
+    /// - The fields are their schema names and tags, with `?`, or `??` when of an option.
     pub(crate) fn gen_message_codec(
         &mut self,
         prefix: &str,
@@ -112,7 +112,7 @@ impl FileContext<'_> {
             .collect()
     }
 
-    /// Writes the `write` function of a message with the `name` & the `members` in tag order.
+    /// Writes the `write` function of a message with the `name` and the `members` in tag order.
     ///
     /// # Note
     /// - The present fields are added first, so the header is written before their values.
@@ -142,7 +142,7 @@ impl FileContext<'_> {
         code.close("},");
     }
 
-    /// Writes the `read` function of a message with the `name` & the `members` in tag order.
+    /// Writes the `read` function of a message with the `name` and the `members` in tag order.
     ///
     /// # Note
     /// - A field is a property only when it is present.
@@ -225,10 +225,10 @@ impl FileContext<'_> {
         code.close("},");
     }
 
-    /// Writes the `toJson` function of a message with the `name` & the `members`.
+    /// Writes the `toJson` function of a message with the `name` and the `members`.
     ///
     /// # Note
-    /// - A field is named by its schema name, & an absent field is left out.
+    /// - A field is named by its schema name, and an absent field is left out.
     /// - The unknown fields go after the fields, named by their tags.
     fn gen_message_to_json(&mut self, code: &mut ScriptCode, name: &str, members: &[Member]) {
         code.open("toJson(value) {");

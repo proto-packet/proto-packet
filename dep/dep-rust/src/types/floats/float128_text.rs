@@ -218,7 +218,7 @@ impl Float128 {
         }
     }
 
-    /// Gets `num / 2^bit_exp` as a numerator & a denominator.
+    /// Gets `num / 2^bit_exp` as a numerator and a denominator.
     fn shifted(num: &BigUint, den: &BigUint, bit_exp: i64) -> (BigUint, BigUint) {
         let mut num: BigUint = num.clone();
         let mut den: BigUint = den.clone();

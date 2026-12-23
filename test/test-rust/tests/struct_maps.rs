@@ -75,7 +75,7 @@ fn forms() {
 
 #[test]
 fn bytes() {
-    // [bits: six][ends: 6] & then the seven maps, so the header is 25 bytes, & the ends
+    // [bits: six][ends: 6] and then the seven maps, so the header is 25 bytes, and the ends
     // count from the end list at 1
     assert_eq!(encode!(&empty()), join(&[&[0], &[24, 0, 0, 0].repeat(6)]));
 
@@ -88,11 +88,11 @@ fn bytes() {
         &le32(103),
         &le32(115),
         &le32(143),
-        // one: the keys end, a key & its value
+        // one: the keys end, a key and its value
         &le32(8),
         &[1, 0, 0, 0],
         &[10, 0, 0, 0, 0, 0, 0, 0],
-        // two: the keys are a list with a count & an end from its ends, & the values have only
+        // two: the keys are a list with a count and an end from its ends, and the values have only
         // an end
         &le32(15),
         &le32(2),
@@ -106,7 +106,7 @@ fn bytes() {
         &[1, 0, 0, 0, 2, 0, 0, 0],
         &UUID_BYTES,
         b"y",
-        // four: a key that is a list & a value that is a list
+        // four: a key that is a list and a value that is a list
         &le32(9),
         &le32(1),
         &[1],
@@ -169,13 +169,13 @@ fn fixed_size_entries() {
 fn variable_size_entries() {
     type TestCase<'a> = (&'a [u8], Option<&'a [(&'a str, &'a str)]>);
     let test_cases: &[TestCase<'_>] = &[
-        // one entry: the keys are a list with a count, & the value is all of the values
+        // one entry: the keys are a list with a count, and the value is all of the values
         (
             &[9, 0, 0, 0, 1, 0, 0, 0, b'k', b'v', b'v'],
             Some(&[("k", "vv")]),
         ),
         (&[9, 0, 0, 0, 1, 0, 0, 0, b'k'], Some(&[("k", "")])),
-        // two entries: the values have the end of the first value & no count
+        // two entries: the values have the end of the first value and no count
         (
             &[
                 15, 0, 0, 0, 2, 0, 0, 0, 5, 0, 0, 0, b'a', b'b', b'c', 5, 0, 0, 0, b'x', b'y', b'z',
@@ -270,7 +270,7 @@ fn entries_of_no_size() {
 
 #[test]
 fn key_order() {
-    // the keys of a native map are in the order of the format, so each map encodes & reads back
+    // the keys of a native map are in the order of the format, so each map encodes and reads back
     fn check<K>(keys: Vec<K>)
     where
         K: proto_packet::io::Element + Clone + std::fmt::Debug,

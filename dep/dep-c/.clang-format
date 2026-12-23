@@ -1,4 +1,4 @@
-# The style of the runtime & of the generated code, which this leaves as it is.
+# The style of the runtime and of the generated code, which this leaves as it is.
 BasedOnStyle: LLVM
 IndentWidth: 4
 ColumnLimit: 100

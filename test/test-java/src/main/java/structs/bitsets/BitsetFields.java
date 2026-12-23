@@ -37,7 +37,7 @@ import java.util.SortedMap;
  *     // A list of bitsets.
  *     three: []bitset;
  *
- *     // A map of bitset keys & values.
+ *     // A map of bitset keys and values.
  *     four: map<bitset, bitset>;
  * }
  * }</pre>
@@ -202,7 +202,7 @@ public final class BitsetFields
     }
 
     /**
-     * A map of bitset keys &amp; values.
+     * A map of bitset keys and values.
      *
      * @return the value
      */

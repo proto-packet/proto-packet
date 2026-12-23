@@ -37,7 +37,7 @@ sealed interface Level : PacketEnum {
         /** The level with the largest tag number. */
         @JvmField val MAX: Level = Known.MAX
 
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: EnumCodec<Level> = EnumCodec(Known.entries.toTypedArray<Level>(), ::Unrecognized)
 

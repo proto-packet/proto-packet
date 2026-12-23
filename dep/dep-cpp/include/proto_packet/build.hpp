@@ -692,7 +692,7 @@ std::uint8_t* write_elements(const R& elements, const P& project, bool is_list,
 /// Checks that each of the `elements` of the codec `E` is before the next, else fails with `error`.
 ///
 /// # Note
-/// - Each element is encoded on its own, & compared with the one before it.
+/// - Each element is encoded on its own, and compared with the one before it.
 template <typename E, typename R, typename P>
 Error check_order(const R& elements, const P& project, Error error, int levels) {
     std::vector<std::uint8_t> previous;

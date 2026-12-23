@@ -137,7 +137,7 @@ func (v *Point) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type PointRef []byte
 
-// NewPointRef checks the bytes of a struct like its decoding, & views them.
+// NewPointRef checks the bytes of a struct like its decoding, and views them.
 func NewPointRef(b []byte) (PointRef, error) {
 	if err := PointRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -193,7 +193,7 @@ type PointBuf struct {
 	b []byte
 }
 
-// NewPointBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewPointBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewPointBuf(b []byte) (PointBuf, error) {
 	r, err := NewPointRef(b)
 	if err != nil {
@@ -263,7 +263,7 @@ func (b *PointBuf) SetY(v uint32) error {
 // PointMut is a view of the encoded bytes of a [Point], which sets its fixed-size fields in place.
 type PointMut []byte
 
-// NewPointMut checks the bytes of a struct, & views them to set fields.
+// NewPointMut checks the bytes of a struct, and views them to set fields.
 func NewPointMut(b []byte) (PointMut, error) {
 	if err := PointRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -564,7 +564,7 @@ func (v *Tree) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type TreeRef []byte
 
-// NewTreeRef checks the bytes of a struct like its decoding, & views them.
+// NewTreeRef checks the bytes of a struct like its decoding, and views them.
 func NewTreeRef(b []byte) (TreeRef, error) {
 	if err := TreeRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -634,7 +634,7 @@ type TreeBuf struct {
 	b []byte
 }
 
-// NewTreeBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewTreeBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewTreeBuf(b []byte) (TreeBuf, error) {
 	r, err := NewTreeRef(b)
 	if err != nil {
@@ -740,7 +740,7 @@ func (b *TreeBuf) SetBranchesAt(i int, v Tree) error {
 // TreeMut is a view of the encoded bytes of a [Tree], which sets its fixed-size fields in place.
 type TreeMut []byte
 
-// NewTreeMut checks the bytes of a struct, & views them to set fields.
+// NewTreeMut checks the bytes of a struct, and views them to set fields.
 func NewTreeMut(b []byte) (TreeMut, error) {
 	if err := TreeRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1067,7 +1067,7 @@ func (v *Trail) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type TrailRef []byte
 
-// NewTrailRef checks the bytes of a struct like its decoding, & views them.
+// NewTrailRef checks the bytes of a struct like its decoding, and views them.
 func NewTrailRef(b []byte) (TrailRef, error) {
 	if err := TrailRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1129,7 +1129,7 @@ type TrailBuf struct {
 	b []byte
 }
 
-// NewTrailBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewTrailBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewTrailBuf(b []byte) (TrailBuf, error) {
 	r, err := NewTrailRef(b)
 	if err != nil {
@@ -1214,7 +1214,7 @@ func (b *TrailBuf) SetPointsAt(i int, v Point) error {
 // TrailMut is a view of the encoded bytes of a [Trail], which sets its fixed-size fields in place.
 type TrailMut []byte
 
-// NewTrailMut checks the bytes of a struct, & views them to set fields.
+// NewTrailMut checks the bytes of a struct, and views them to set fields.
 func NewTrailMut(b []byte) (TrailMut, error) {
 	if err := TrailRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1471,7 +1471,7 @@ func (v *Stride) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type StrideRef []byte
 
-// NewStrideRef checks the bytes of a struct like its decoding, & views them.
+// NewStrideRef checks the bytes of a struct like its decoding, and views them.
 func NewStrideRef(b []byte) (StrideRef, error) {
 	if err := StrideRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1522,7 +1522,7 @@ type StrideBuf struct {
 	b []byte
 }
 
-// NewStrideBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewStrideBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewStrideBuf(b []byte) (StrideBuf, error) {
 	r, err := NewStrideRef(b)
 	if err != nil {
@@ -1580,7 +1580,7 @@ func (b *StrideBuf) SetDistance(v uint8) error {
 // StrideMut is a view of the encoded bytes of a [Stride], which sets its fixed-size fields in place.
 type StrideMut []byte
 
-// NewStrideMut checks the bytes of a struct, & views them to set fields.
+// NewStrideMut checks the bytes of a struct, and views them to set fields.
 func NewStrideMut(b []byte) (StrideMut, error) {
 	if err := StrideRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

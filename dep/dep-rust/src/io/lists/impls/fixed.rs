@@ -8,7 +8,7 @@ use crate::types::{Fixed64, Fixed128};
 use alloc::vec::Vec;
 use core::cmp::Ordering;
 
-/// Implements the source & the element of a fixed-point decimal type.
+/// Implements the source and the element of a fixed-point decimal type.
 ///
 /// # Note
 /// - The decimal is its scaled integer, which has at most `P` digits.

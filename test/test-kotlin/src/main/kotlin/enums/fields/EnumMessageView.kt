@@ -8,9 +8,9 @@ import io.github.protopacket.Source
 import io.github.protopacket.types.UnknownField
 
 /**
- * The getters of a [EnumMessage], which its ref & its buf share.
+ * The getters of a [EnumMessage], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface EnumMessageView : Source<EnumMessage> {
     /** An enum field. */
@@ -19,7 +19,7 @@ interface EnumMessageView : Source<EnumMessage> {
     /** A list of enums. */
     val two: List<Color>?
 
-    /** A map of enum keys & values. */
+    /** A map of enum keys and values. */
     val three: Map<Color, Level>?
 
     /**

@@ -1,8 +1,8 @@
-//! The functions & the types that generated code uses.
+//! The functions and the types that generated code uses.
 //!
 //! # Note
-//! - They aren't part of the API, & they can change in any version.
-//! - The traits & the refs of the values are here too, so generated code needs one import.
+//! - They aren't part of the API, and they can change in any version.
+//! - The traits and the refs of the values are here too, so generated code needs one import.
 
 /// The `core` crate, which the macros name from here.
 ///

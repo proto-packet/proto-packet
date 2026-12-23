@@ -10,7 +10,7 @@ static pp_f16 numbers_half(uint16_t bits) {
     return value;
 }
 
-/** Creates the `f128` of the `high` & `low` bits. */
+/** Creates the `f128` of the `high` and `low` bits. */
 static pp_f128 numbers_quad(uint64_t high, uint64_t low) {
     pp_f128 value = {{low, high}};
     return value;
@@ -22,7 +22,7 @@ static pp_f128 numbers_quad(uint64_t high, uint64_t low) {
 /** The high bits of the largest `f128`, whose low bits are all 1. */
 #define NUMBERS_QUAD_MAX 0x7FFEFFFFFFFFFFFFU
 
-/** The `f128` values at the edges: NaN, the infinities, the largest, a subnormal & 0. */
+/** The `f128` values at the edges: NaN, the infinities, the largest, a subnormal and 0. */
 static const pp_f128 numbers_quad_edges[] = {
     {{0, 0x7FFF800000000000U}},
     {{0, 0x7FFF000000000000U}},
@@ -34,7 +34,7 @@ static const pp_f128 numbers_quad_edges[] = {
     {{0, NUMBERS_QUAD_ONE | 0x8000000000000000U}},
 };
 
-/** Checks if the `f128` values `a` & `b` have the same bits. */
+/** Checks if the `f128` values `a` and `b` have the same bits. */
 static bool numbers_is_same_quad(pp_f128 a, pp_f128 b) {
     return a.bits.low == b.bits.low && a.bits.high == b.bits.high;
 }
@@ -71,7 +71,7 @@ static pp_f128 numbers_quad_text(const char *text) {
     return value;
 }
 
-/** An `f16` is the nearest to an `f64`, & is exact as one. */
+/** An `f16` is the nearest to an `f64`, and is exact as one. */
 static void test_half_conversions(void) {
     static const struct {
         double value;
@@ -106,7 +106,7 @@ static void test_half_conversions(void) {
         }
     }
 
-    // every `f16` is read back from its `f64` & its shortest `f64`
+    // every `f16` is read back from its `f64` and its shortest `f64`
     for (uint32_t bits = 0; bits <= UINT16_MAX; bits++) {
         pp_f16 value = numbers_half((uint16_t)bits);
         if (pp_f16_is_valid_bits(value.bits)) {
@@ -125,7 +125,7 @@ static void test_half_conversions(void) {
     CHECK(pp_f16_to_shortest_f64(numbers_half(0x1400)) == 0.000977);
 }
 
-/** An `f16` is valid without `-0.0` & other NaNs, & is ordered by number with NaN last. */
+/** An `f16` is valid without `-0.0` and other NaNs, and is ordered by number with NaN last. */
 static void test_half_validation_and_order(void) {
     static const struct {
         uint16_t bits;
@@ -156,7 +156,7 @@ static void test_half_validation_and_order(void) {
     };
     numbers_check_order(&pp_f16_type, ordered, sizeof ordered / sizeof ordered[0]);
 
-    // `-0.0` & a NaN with the wrong bits are rejected wherever they are
+    // `-0.0` and a NaN with the wrong bits are rejected wherever they are
     static const char *const invalid[][2] = {
         {"003c0080", "0080"},
         {"003c017e", "017e"},
@@ -172,7 +172,7 @@ static void test_half_validation_and_order(void) {
     }
 }
 
-/** An `f64` is exact as an `f128`, & an `f128` is the nearest `f64`. */
+/** An `f64` is exact as an `f128`, and an `f128` is the nearest `f64`. */
 static void test_quad_conversions(void) {
     static const struct {
         double value;
@@ -266,7 +266,7 @@ static void test_quad_text(void) {
     CHECK(numbers_is_same_quad(max, numbers_quad(NUMBERS_QUAD_MAX, UINT64_MAX)));
     CHECK(numbers_is_same_quad(numbers_quad_text("6e-4966"), numbers_quad(0, 1)));
 
-    // every edge, & the `f128` of each `f64`, is read back from its text
+    // every edge, and the `f128` of each `f64`, is read back from its text
     char text[PP_NUMBER_TEXT_SIZE];
     for (size_t i = 0; i < sizeof numbers_quad_edges / sizeof numbers_quad_edges[0]; i++) {
         pp_f128 value = numbers_quad_edges[i];
@@ -347,7 +347,7 @@ static void test_quad_text(void) {
     }
 }
 
-/** An `f128` is valid without `-0.0` & other NaNs, & is ordered by number with NaN last. */
+/** An `f128` is valid without `-0.0` and other NaNs, and is ordered by number with NaN last. */
 static void test_quad_validation_and_order(void) {
     static const struct {
         uint64_t high;
@@ -377,7 +377,7 @@ static void test_quad_validation_and_order(void) {
     };
     numbers_check_order(&pp_f128_type, ordered, sizeof ordered / sizeof ordered[0]);
 
-    // `-0.0` & a NaN with the wrong bits are rejected wherever they are
+    // `-0.0` and a NaN with the wrong bits are rejected wherever they are
     const char *one = "0000000000000000000000000000ff3f";
     static const char *const invalid[] = {
         "00000000000000000000000000000080",
@@ -391,7 +391,7 @@ static void test_quad_validation_and_order(void) {
     }
 }
 
-/** An `f16` is the number of its shortest decimal, & an `f128` is the text of it. */
+/** An `f16` is the number of its shortest decimal, and an `f128` is the text of it. */
 static void test_float_json(void) {
     support_check_json(&pp_f16_type, "0.1", "0.1");
     support_check_json(&pp_f16_type, "65504", "65500.0");
@@ -487,7 +487,7 @@ static void test_fixed_decimals(void) {
     }
 }
 
-/** The text of a decimal has exactly `S` digits after the point, & is read without rounding. */
+/** The text of a decimal has exactly `S` digits after the point, and is read without rounding. */
 static void test_fixed_text(void) {
     const pp_type *price = &test_Fixed10_2_type;
 
@@ -518,7 +518,7 @@ static void test_fixed_text(void) {
     CHECK_OK(pp_fixed_from_text(&test_Fixed38_38_type, fraction, strlen(fraction), &large));
     numbers_check_fixed_text(&test_Fixed38_38_type, &large, fraction);
 
-    // fewer digits after the point are read too, & no rounding is done
+    // fewer digits after the point are read too, and no rounding is done
     static const struct {
         const char *text;
         int64_t scaled;
@@ -557,7 +557,7 @@ static void test_fixed_text(void) {
     CHECK_ERROR(pp_fixed_from_text(&test_Fixed5_0_type, "1.5", 3, &value), PP_ERROR_INVALID_FIXED);
 }
 
-/** A decimal is its text, & is read from shorter text & integer numbers. */
+/** A decimal is its text, and is read from shorter text and integer numbers. */
 static void test_fixed_json(void) {
     const pp_type *price = &test_Fixed10_2_type;
     support_check_json(price, "\"-0.5\"", "\"-0.50\"");
@@ -571,7 +571,7 @@ static void test_fixed_json(void) {
     support_check_json_error(price, "\"x\"", PP_ERROR_JSON_VALUE);
 }
 
-/** A probability is `n / MAX`, the nearest to an `f64` & clamped to 0 & 1. */
+/** A probability is `n / MAX`, the nearest to an `f64` and clamped to 0 and 1. */
 static void test_probabilities(void) {
     pp_p8 zero = {0};
     pp_p8 one = {UINT8_MAX};
@@ -630,7 +630,7 @@ static void test_probabilities(void) {
     numbers_check_order(&pp_p8_type, ordered, 2);
 }
 
-/** A probability is its number, & a number from 0 to 1 is read as the nearest one. */
+/** A probability is its number, and a number from 0 to 1 is read as the nearest one. */
 static void test_probability_json(void) {
     support_check_json(&pp_p8_type, "0.2", "0.2");
     support_check_json(&pp_p8_type, "1", "1.0");
@@ -644,7 +644,7 @@ static void test_probability_json(void) {
     support_check_json_error(&pp_p8_type, "\"0.5\"", PP_ERROR_JSON_VALUE);
 }
 
-/** Checks that the `bigint` `value` encodes & decodes as the `len` `bytes`. */
+/** Checks that the `bigint` `value` encodes and decodes as the `len` `bytes`. */
 static void numbers_check_bigint_bytes(pp_bigint value, const uint8_t *bytes, size_t len) {
     pp_arena arena;
     pp_arena_init(&arena);
@@ -678,7 +678,7 @@ static void numbers_check_bigint_text(pp_bigint value, const char *expected) {
     pp_arena_free(&arena);
 }
 
-/** A `bigint` is its fewest little-endian two's complement bytes, & 0 has none. */
+/** A `bigint` is its fewest little-endian two's complement bytes, and 0 has none. */
 static void test_big_int_encoding(void) {
     static const struct {
         int64_t value;
@@ -746,7 +746,7 @@ static void test_big_int_encoding(void) {
     CHECK(pp_bigint_to_i64(pp_bigint_from_signed_bytes(minus_one, 2), &back) && back == -1);
 }
 
-/** A `bigint` is converted to & from the integers, & its decimal text. */
+/** A `bigint` is converted to and from the integers, and its decimal text. */
 static void test_big_int_integers(void) {
     uint8_t bytes[PP_BIGINT_INT_SIZE];
     pp_i128 i128_min = {0, INT64_MIN};
@@ -842,7 +842,7 @@ static void test_big_int_integers(void) {
     pp_arena_free(&arena);
 }
 
-/** A `bigint` is its decimal text, & is read from integer numbers too. */
+/** A `bigint` is its decimal text, and is read from integer numbers too. */
 static void test_big_int_json(void) {
     support_check_json(&pp_bigint_type, "\"-129\"", "\"-129\"");
     support_check_json(&pp_bigint_type, "-5", "\"-5\"");

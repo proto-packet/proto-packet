@@ -14,7 +14,7 @@ use std::fmt::{Display, Formatter};
 pub enum GenError {
     /// Two types of a schema file make the same name in the generated code.
     ///
-    /// (ex: `Node` & `NodeRef` both make `NodeRef` in Rust)
+    /// (ex: `Node` and `NodeRef` both make `NodeRef` in Rust)
     TypeNameConflict {
         /// The language.
         language: Language,
@@ -32,9 +32,9 @@ pub enum GenError {
         name: String,
     },
 
-    /// A type & a schema file make the same module in the generated code.
+    /// A type and a schema file make the same module in the generated code.
     ///
-    /// (ex: `struct B` in `a.pps` & the schema file `a/b.pps` in Rust)
+    /// (ex: `struct B` in `a.pps` and the schema file `a/b.pps` in Rust)
     ModNameConflict {
         /// The language.
         language: Language,
@@ -66,7 +66,7 @@ pub enum GenError {
 
     /// The first module of a schema file has a name the generated code has for another file.
     ///
-    /// (ex: `lib` & `lib.x` in Rust)
+    /// (ex: `lib` and `lib.x` in Rust)
     ReservedModName {
         /// The language.
         language: Language,
@@ -140,7 +140,7 @@ pub enum GenError {
 
     /// Two fields of a type make the same function in the generated code.
     ///
-    /// (ex: `name` & `set_name` both make `set_name` in Rust)
+    /// (ex: `name` and `set_name` both make `set_name` in Rust)
     FieldNameConflict {
         /// The language.
         language: Language,
@@ -163,7 +163,7 @@ pub enum GenError {
 
     /// Two cases of an enum or a variant make the same case or function in the generated code.
     ///
-    /// (ex: `FooBar` & `Foo_Bar` both make `set_foo_bar` in Rust)
+    /// (ex: `FooBar` and `Foo_Bar` both make `set_foo_bar` in Rust)
     CaseNameConflict {
         /// The language.
         language: Language,
@@ -186,7 +186,7 @@ pub enum GenError {
 
     /// Two calls of a service make the same function in the generated code.
     ///
-    /// (ex: `get` renamed to `find` & `find` both make `find` in Rust)
+    /// (ex: `get` renamed to `find` and `find` both make `find` in Rust)
     CallNameConflict {
         /// The language.
         language: Language,
@@ -209,7 +209,7 @@ pub enum GenError {
 
     /// Schema files use each other's types in a loop, which the language can't import.
     ///
-    /// (ex: `a.pps` uses a type of `b.pps` & `b.pps` a type of `a.pps` in Go)
+    /// (ex: `a.pps` uses a type of `b.pps` and `b.pps` a type of `a.pps` in Go)
     ImportLoop {
         /// The language.
         language: Language,
@@ -217,7 +217,7 @@ pub enum GenError {
         /// The mod path of the first schema file of the loop.
         mod_path: ModPath,
 
-        /// The mod paths of the schema files of the loop, each importing the next & the last the
+        /// The mod paths of the schema files of the loop, each importing the next and the last the
         /// first.
         mod_paths: Vec<ModPath>,
     },

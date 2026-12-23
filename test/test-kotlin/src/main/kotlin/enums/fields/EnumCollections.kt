@@ -28,7 +28,7 @@ import java.util.SortedMap
  *     // An array of enums.
  *     two: [3]enums.colors.Color;
  *
- *     // A map of enum keys & values.
+ *     // A map of enum keys and values.
  *     three: map<enums.colors.Level, enums.colors.Color>;
  *
  *     // An optional array of enums.
@@ -42,7 +42,7 @@ private constructor(
     override val one: List<Color>,
     /** An array of enums. */
     override val two: List<Color>,
-    /** A map of enum keys & values. */
+    /** A map of enum keys and values. */
     override val three: SortedMap<Level, Color>,
     /** An optional array of enums. */
     override val four: List<Level>?,
@@ -159,7 +159,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<EnumCollections> =
             Named.struct(

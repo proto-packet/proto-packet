@@ -22,10 +22,10 @@ const KINDS: readonly [RegExp, Kind][] = [
 /** The kind of an element setter: of a list or an array, of a map, or of a set. */
 type Kind = 'at' | 'entry' | 'removeEntry' | 'add' | 'remove';
 
-/** An element setter of a form: its name, its kind & the name of its field. */
+/** An element setter of a form: its name, its kind and the name of its field. */
 type Setter = [string, Kind, string];
 
-/** Gets the element setters of the `prototype` & the prototypes above it. */
+/** Gets the element setters of the `prototype` and the prototypes above it. */
 function settersOf(prototype: object): Setter[] {
   const setters: Setter[] = [];
   for (let at: object | null = prototype; at !== null && at !== PacketRef.prototype; at = Object.getPrototypeOf(at)) {
@@ -40,7 +40,7 @@ function settersOf(prototype: object): Setter[] {
   return setters;
 }
 
-/** Calls the `method` of the `target` with the `args`, & gets its result. */
+/** Calls the `method` of the `target` with the `args`, and gets its result. */
 function call(target: unknown, method: string, ...args: unknown[]): unknown {
   return (target as Record<string, (...args: unknown[]) => unknown>)[method]!(...args);
 }
@@ -62,10 +62,10 @@ function encodingsByType(): Map<string, Uint8Array[]> {
 }
 
 /**
- * Sets each element of the `field` of the `native` value & of its `form` with the `method`, to an element of `other`.
+ * Sets each element of the `field` of the `native` value and of its `form` with the `method`, to an element of `other`.
  *
  * - The form is checked to be the encoding of the native value after each element, by the `encoded` bytes.
- * - An element past the last one, & any element of an absent field, fails & changes nothing.
+ * - An element past the last one, and any element of an absent field, fails and changes nothing.
  */
 function setEach(
   type: Type<unknown>,
@@ -93,10 +93,11 @@ function setEach(
 }
 
 /**
- * Edits the map or the set `field` of the `native` value & of its `buf` with the `setter`, with the elements of `other`.
+ * Edits the map or the set `field` of the `native` value and of its `buf` with the `setter`, with the elements of
+ * `other`.
  *
- * - An entry setter & an element adder add the entries or the elements of `other`.
- * - A remover removes each entry or element of the field, & then one that isn't there.
+ * - An entry setter and an element adder add the entries or the elements of `other`.
+ * - A remover removes each entry or element of the field, and then one that isn't there.
  */
 function editEach(
   type: Type<unknown>,
@@ -223,7 +224,7 @@ test('an element of an array in the header is set in place, & of the tail by wri
   expected.three[0] = { x: 7, y: 7 };
   expected.four[1] = Uint8Array.of(0, 0, 0);
 
-  // a mut sets an element in the caller's bytes, & a buf in its own
+  // a mut sets an element in the caller's bytes, and a buf in its own
   const caller: Uint8Array = ArrayFields.encode(arrays());
   const buf: ArrayFieldsBuf = ArrayFieldsBuf.from(arrays());
   for (const encoded of [new ArrayFieldsMut(caller), buf]) {
@@ -303,7 +304,7 @@ test('an element of a list is a level below the first', (): void => {
   assert.equal(hex(buf.$bytes), hex(Tree.encode(tree(MAX_LEVELS))));
 });
 
-/** Gets the `MapFields` with the `one`, the `two` & the `seven` maps, & the rest empty. */
+/** Gets the `MapFields` with the `one`, the `two` and the `seven` maps, and the rest empty. */
 function maps(one: [number, bigint][], two: [string, string][], seven: number[]): MapFields {
   return {
     one: new Map(one),
@@ -361,7 +362,7 @@ test('a key is added to a map in order, & a key that is there gets the new value
   };
   assert.equal(hex(buf.$bytes), hex(MapFields.encode(expected)));
 
-  // a removed key is gone, & a key that isn't there changes nothing
+  // a removed key is gone, and a key that isn't there changes nothing
   assert.equal(buf.removeOneEntry(1), true);
   assert.equal(buf.removeOneEntry(5), false);
   assert.equal(buf.removeTwoEntry('a'), true);
@@ -435,7 +436,7 @@ test('an element is added to a set in order, & an element that is there is not a
 test('a message sets the elements of its lists, arrays, sets & maps', (): void => {
   const buf: CollectionsBuf = CollectionsBuf.from({});
 
-  // an absent field has no elements, & an absent map or set gets its first one
+  // an absent field has no elements, and an absent map or set gets its first one
   throwsReason(() => buf.setOneAt(0, 1), 'IndexOutOfRange');
   throwsReason(() => buf.setFourAt(0, 1), 'IndexOutOfRange');
   assert.equal(buf.removeTenElement({}), false);

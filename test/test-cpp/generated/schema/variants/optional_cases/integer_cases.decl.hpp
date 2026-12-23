@@ -98,10 +98,10 @@ struct IntegerCases {
     std::variant<One, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten, proto_packet::UnknownCase> value;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const IntegerCases& a, const IntegerCases& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const IntegerCases& a, const IntegerCases& b);
 
 /// A view of an encoded `IntegerCases`, whose bytes were checked like decoding.

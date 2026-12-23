@@ -45,10 +45,10 @@ struct BoxedVariant {
     std::variant<One, Two, Three, proto_packet::UnknownCase> value;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const BoxedVariant& a, const BoxedVariant& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const BoxedVariant& a, const BoxedVariant& b);
 
 /// A view of an encoded `BoxedVariant`, whose bytes were checked like decoding.

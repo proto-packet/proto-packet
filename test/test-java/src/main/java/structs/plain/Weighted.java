@@ -15,7 +15,7 @@ import io.github.protopacket.json.JsonReader;
 import io.github.protopacket.json.JsonWriter;
 
 /**
- * A struct with a number that is checked &amp; one that isn't.
+ * A struct with a number that is checked and one that isn't.
  *
  * <pre>{@code
  * struct Weighted {

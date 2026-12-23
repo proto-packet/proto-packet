@@ -11,8 +11,8 @@ impl PythonGenerator {
     /// Adds the code of the `structure` to the `sections`.
     ///
     /// # Note
-    /// - A struct is a frozen dataclass, with a codec class that encodes & decodes it.
-    /// - Its forms read & set its encoded bytes, with the places of its fields in its codec.
+    /// - A struct is a frozen dataclass, with a codec class that encodes and decodes it.
+    /// - Its forms read and set its encoded bytes, with the places of its fields in its codec.
     pub(crate) fn gen_struct(
         &self,
         context: &ModuleContext<'_>,
@@ -130,7 +130,7 @@ impl PythonGenerator {
         PyExpr::call("pps.Field", args)
     }
 
-    /// Gets the codec class of the struct of the `plan`, with its `decode` & `encode` methods.
+    /// Gets the codec class of the struct of the `plan`, with its `decode` and `encode` methods.
     fn struct_codec_class(&self, plan: &StructPlan<'_>) -> PyCode {
         let mut code: PyCode = PyCode::default();
         let base: String = format!("pps.StructCodec[{}]", plan.class);

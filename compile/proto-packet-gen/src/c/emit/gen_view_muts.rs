@@ -7,7 +7,7 @@ impl CGenerator {
     //!
     //! A view mut is a C value of a struct or a mut of it, whose fixed-size fields are set alike.
 
-    /// Writes the C struct of the view mut of the struct with the C `name` & the schema `text`.
+    /// Writes the C struct of the view mut of the struct with the C `name` and the schema `text`.
     pub(crate) fn write_view_mut_struct(&self, name: &str, text: &str, code: &mut String) {
         code.push('\n');
         let doc: String =
@@ -29,8 +29,8 @@ impl CGenerator {
     /// Gets the functions of the view mut of the struct with the C `name`.
     ///
     /// # Note
-    /// - The C value, the buf & the mut each get their view mut.
-    /// - A view mut has the setters of the fields in the header of the `layouts`, & of the
+    /// - The C value, the buf and the mut each get their view mut.
+    /// - A view mut has the setters of the fields in the header of the `layouts`, and of the
     ///   elements of their arrays.
     pub(crate) fn view_mut_functions(
         context: &CContext<'_>,
@@ -87,8 +87,8 @@ impl CGenerator {
     /// Gets the function that gets the view mut of the `form` of the struct with the C `name`.
     ///
     /// # Note
-    /// - The `param` is the form, & the `value` is the C value of the view mut.
-    /// - The `mut_expression` gets the mut of the view mut, & is none for a C value.
+    /// - The `param` is the form, and the `value` is the C value of the view mut.
+    /// - The `mut_expression` gets the mut of the view mut, and is none for a C value.
     fn view_mut_of(
         name: &str,
         form: &str,
@@ -116,8 +116,8 @@ impl CGenerator {
         }
     }
 
-    /// Gets the parameter of the value of a setter of a view mut of a field of the `c_type`, & its
-    /// argument.
+    /// Gets the parameter of the value of a setter of a view mut of a field of the `c_type`, and
+    /// its argument.
     ///
     /// # Note
     /// - A boxed field takes the pointer the C value keeps, which isn't `const`.

@@ -5,8 +5,8 @@ use proto_packet_parse::{MemberTree, SchemaFileTree, TypeDecTree};
 
 impl Finding for BreakingChange {
     //! # Note
-    //! - A removed type is found in the old schema file, & any other change in the new one.
-    //! - A change of a member the new type has is at the member, & any other is at the type.
+    //! - A removed type is found in the old schema file, and any other change in the new one.
+    //! - A change of a member the new type has is at the member, and any other is at the type.
 
     fn code(&self) -> &'static str {
         BreakingChange::code(self)

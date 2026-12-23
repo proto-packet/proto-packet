@@ -2,12 +2,12 @@ use crate::io::{Element, EncodedEndList, ListRef, MAX_NESTED_LEVELS, encode_to_v
 use crate::support::{STACK_LEN, elements_len_nested};
 use core::cmp::Ordering;
 
-/// Compares the values `a` & `b` by their encoded bytes.
+/// Compares the values `a` and `b` by their encoded bytes.
 ///
 /// Returns `None` when neither can be encoded.
 ///
 /// # Note
-/// - A message & a variant are ordered by their encoded bytes.
+/// - A message and a variant are ordered by their encoded bytes.
 /// - Two readers with different versions of a message can't agree on an order of its fields.
 /// - Two readers with different versions of a variant can't agree on an order of its cases.
 /// - A value that can't be encoded comes after one that can.
@@ -37,10 +37,10 @@ where
     }
 }
 
-/// Compares the values `a` & `b` by their encoded bytes, by writing them.
+/// Compares the values `a` and `b` by their encoded bytes, by writing them.
 ///
 /// # Note
-/// - A fixed-size value of at most 64 bytes is written to the stack, & any other to the heap.
+/// - A fixed-size value of at most 64 bytes is written to the stack, and any other to the heap.
 /// - A value that can't be encoded comes after one that can.
 /// - Two values that can't be encoded are in the order of their type.
 pub(crate) fn cmp_written_bytes<T>(a: &T, b: &T) -> Ordering
@@ -66,7 +66,7 @@ where
     }
 }
 
-/// Compares the numbers `a` & `b` by their first `size` bytes, little-endian.
+/// Compares the numbers `a` and `b` by their first `size` bytes, little-endian.
 ///
 /// # Note
 /// - Numbers in an encoding are ordered by these bytes. (ex: a count, a tag number or an end)
@@ -77,10 +77,10 @@ pub(crate) fn cmp_le_bytes(a: u64, b: u64, size: usize) -> Ordering {
     a.to_le_bytes()[..size].cmp(&b.to_le_bytes()[..size])
 }
 
-/// Compares the elements `a` & `b` by their encoded bytes, which are back to back.
+/// Compares the elements `a` and `b` by their encoded bytes, which are back to back.
 ///
 /// # Note
-/// - The elements are compared one by one & then by their number.
+/// - The elements are compared one by one and then by their number.
 pub(crate) fn cmp_packed_bytes<T>(a: &[T], b: &[T]) -> Ordering
 where
     T: Element,
@@ -177,7 +177,7 @@ where
     cmp_le_bytes(a as u64, b as u64, ListRef::<T>::COUNT_SIZE)
 }
 
-/// Compares the read elements `a` & `b` of the `T` type, in the order of the type.
+/// Compares the read elements `a` and `b` of the `T` type, in the order of the type.
 ///
 /// # Note
 /// - The type is named in the call, since it can't be inferred from its read elements.
@@ -208,7 +208,7 @@ where
 /// Checks if the optional native `value` equals the optional encoded `element` of its type.
 ///
 /// # Note
-/// - Two absent values are equal, & an absent value isn't equal to a present one.
+/// - Two absent values are equal, and an absent value isn't equal to a present one.
 /// - The type is inferred from the `value`, so the generated code doesn't name it.
 pub fn eq_optional_elements<T>(value: Option<&T>, element: Option<T::Ref<'_>>) -> bool
 where
@@ -221,7 +221,8 @@ where
     }
 }
 
-/// Compares the sequences `a` & `b` by their pairs of items with the `cmp` fn, & then by length.
+/// Compares the sequences `a` and `b` by their pairs of items with the `cmp` fn, and then by
+/// length.
 ///
 /// # Note
 /// - A sequence comes after the sequences it extends.

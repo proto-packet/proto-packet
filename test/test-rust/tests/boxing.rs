@@ -51,7 +51,7 @@ fn boxed_fields() {
         );
     }
 
-    // the getters hide the box, & the constructor & the setters take it
+    // the getters hide the box, and the constructor and the setters take it
     let mut value: BoxedFields = BoxedFields::new(
         Box::new(Point::new(1, 2)),
         None,
@@ -293,7 +293,7 @@ fn large_array_setters() {
 
 #[test]
 fn large_arrays_serde() {
-    // a boxed array is read straight into its `Box` through serde too, by name & by tag number
+    // a boxed array is read straight into its `Box` through serde too, by name and by tag number
     let array: Vec<u8> = (0..4_194_304).map(|index: usize| index as u8).collect();
 
     let value: LargeStruct = LargeStruct::decode_from_slice(array.as_slice()).unwrap();

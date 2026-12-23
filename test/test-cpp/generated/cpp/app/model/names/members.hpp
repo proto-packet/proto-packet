@@ -8,7 +8,8 @@
 
 namespace app::model::names {
 
-/// A service with calls named like C++ keywords, like the members of its dispatcher & its client, & like its context.
+/// A service with calls named like C++ keywords, like the members of its dispatcher and its client,
+/// and like its context.
 ///
 /// ```pps
 /// service Members {

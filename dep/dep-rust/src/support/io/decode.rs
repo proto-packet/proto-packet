@@ -35,7 +35,7 @@ impl_decode!(decode_i128_unchecked, i128);
 /// Reads the `f16` at the `offset`, which is stored as its little-endian bits.
 ///
 /// # Safety
-/// The value must be within the `bytes`, & it must not be `-0.0` or a NaN with the wrong bits.
+/// The value must be within the `bytes`, and it must not be `-0.0` or a NaN with the wrong bits.
 #[inline]
 pub(crate) unsafe fn decode_f16_unchecked(bytes: &[u8], offset: usize) -> Float16 {
     unsafe { Float16::from_bits_unchecked(decode_u16_unchecked(bytes, offset)) }
@@ -44,7 +44,7 @@ pub(crate) unsafe fn decode_f16_unchecked(bytes: &[u8], offset: usize) -> Float1
 /// Reads the `f128` at the `offset`, which is stored as its little-endian bits.
 ///
 /// # Safety
-/// The value must be within the `bytes`, & it must not be `-0.0` or a NaN with the wrong bits.
+/// The value must be within the `bytes`, and it must not be `-0.0` or a NaN with the wrong bits.
 #[inline]
 pub(crate) unsafe fn decode_f128_unchecked(bytes: &[u8], offset: usize) -> Float128 {
     unsafe { Float128::from_bits_unchecked(decode_u128_unchecked(bytes, offset)) }
@@ -71,7 +71,7 @@ impl_decode_probability!(decode_p32_unchecked, Probability32, decode_u32_uncheck
 /// Reads the `f32` at the `offset`, which is stored as its little-endian bits.
 ///
 /// # Safety
-/// The value must be within the `bytes`, & it must not be `-0.0` or a NaN with the wrong bits.
+/// The value must be within the `bytes`, and it must not be `-0.0` or a NaN with the wrong bits.
 #[inline]
 pub(crate) unsafe fn decode_f32_unchecked(bytes: &[u8], offset: usize) -> Float32 {
     unsafe { Float32::from_bits_unchecked(decode_u32_unchecked(bytes, offset)) }
@@ -80,7 +80,7 @@ pub(crate) unsafe fn decode_f32_unchecked(bytes: &[u8], offset: usize) -> Float3
 /// Reads the `f64` at the `offset`, which is stored as its little-endian bits.
 ///
 /// # Safety
-/// The value must be within the `bytes`, & it must not be `-0.0` or a NaN with the wrong bits.
+/// The value must be within the `bytes`, and it must not be `-0.0` or a NaN with the wrong bits.
 #[inline]
 pub(crate) unsafe fn decode_f64_unchecked(bytes: &[u8], offset: usize) -> Float64 {
     unsafe { Float64::from_bits_unchecked(decode_u64_unchecked(bytes, offset)) }
@@ -129,7 +129,7 @@ impl_decode_time!(
 /// Reads the `timeofday` at the `offset`, which is stored as its little-endian `u64`.
 ///
 /// # Safety
-/// The value must be within the `bytes`, & it must be less than a day.
+/// The value must be within the `bytes`, and it must be less than a day.
 #[inline]
 pub(crate) unsafe fn decode_time_of_day_unchecked(bytes: &[u8], offset: usize) -> TimeOfDay {
     unsafe { TimeOfDay::new_unchecked(decode_u64_unchecked(bytes, offset)) }
@@ -138,7 +138,7 @@ pub(crate) unsafe fn decode_time_of_day_unchecked(bytes: &[u8], offset: usize) -
 /// Reads the `char` at the `offset`, which is stored as a little-endian `u32`.
 ///
 /// # Safety
-/// The value must be within the `bytes`, & it must be a Unicode scalar value.
+/// The value must be within the `bytes`, and it must be a Unicode scalar value.
 #[inline]
 #[must_use]
 pub(crate) unsafe fn decode_char_unchecked(bytes: &[u8], offset: usize) -> char {
@@ -177,7 +177,7 @@ pub(crate) unsafe fn decode_fixed_bytes_unchecked<const N: usize>(
 /// Reads the `bit` of the byte at the `offset`. (bit 0 is the least significant)
 ///
 /// # Safety
-/// The byte must be within the `bytes`, & the `bit` must be less than 8.
+/// The byte must be within the `bytes`, and the `bit` must be less than 8.
 #[inline]
 #[must_use]
 pub unsafe fn decode_bool_bit_unchecked(bytes: &[u8], offset: usize, bit: u8) -> bool {
@@ -189,7 +189,7 @@ pub unsafe fn decode_bool_bit_unchecked(bytes: &[u8], offset: usize, bit: u8) ->
 /// Reads the enum at the `offset`, which is stored as the little-endian `u16` of its tag number.
 ///
 /// # Safety
-/// The value must be within the `bytes`, & it must not be 0.
+/// The value must be within the `bytes`, and it must not be 0.
 #[inline]
 #[must_use]
 pub unsafe fn decode_enum_unchecked<T>(bytes: &[u8], offset: usize) -> T
@@ -216,9 +216,9 @@ pub(crate) unsafe fn decode_bool_byte_unchecked(bytes: &[u8], offset: usize) -> 
 /// - On any other target the elements are decoded one at a time.
 ///
 /// # Safety
-/// The `bytes` must be valid elements, & a whole number of them.
+/// The `bytes` must be valid elements, and a whole number of them.
 /// The type `T` must be plain:
-/// - A value of `T` is as large as its encoding & has no padding.
+/// - A value of `T` is as large as its encoding and has no padding.
 /// - On a little-endian target the bytes of a value of `T` in memory are its encoding.
 #[must_use]
 pub unsafe fn decode_plain_elements_unchecked<T>(bytes: &[u8]) -> Vec<T>

@@ -4,7 +4,7 @@ use std::fmt::{Display, Formatter};
 ///
 /// # Note
 /// - The integer has at most `precision` digits.
-/// - It is an `i64` when the precision is at most 18, & an `i128` when it is more.
+/// - It is an `i64` when the precision is at most 18, and an `i128` when it is more.
 #[must_use]
 #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 pub struct FixedType {
@@ -32,9 +32,9 @@ impl FixedType {
 impl FixedType {
     //! Construction
 
-    /// Creates a new fixed-point type with the `precision` & the `scale`.
+    /// Creates a new fixed-point type with the `precision` and the `scale`.
     ///
-    /// Returns `None` unless `1 <= precision <= 38` & `scale <= precision`.
+    /// Returns `None` unless `1 <= precision <= 38` and `scale <= precision`.
     pub const fn new(precision: u8, scale: u8) -> Option<Self> {
         if precision >= 1 && precision <= Self::MAX_PRECISION && scale <= precision {
             Some(Self { precision, scale })

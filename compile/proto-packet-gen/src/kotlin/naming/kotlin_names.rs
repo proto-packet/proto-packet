@@ -44,7 +44,7 @@ impl KotlinGenerator {
     /// Gets the name of the JVM getter of a property with the `name`. (ex: `getName`)
     ///
     /// # Note
-    /// - A name that starts with `is` & then not a lowercase letter is its own getter.
+    /// - A name that starts with `is` and then not a lowercase letter is its own getter.
     pub(crate) fn jvm_getter(&self, name: &str) -> String {
         let is_boolean_style: bool = name
             .strip_prefix("is")

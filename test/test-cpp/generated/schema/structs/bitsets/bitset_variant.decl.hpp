@@ -26,10 +26,10 @@ struct BitsetVariant {
     std::variant<Bits, proto_packet::UnknownCase> value;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const BitsetVariant& a, const BitsetVariant& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const BitsetVariant& a, const BitsetVariant& b);
 
 /// A view of an encoded `BitsetVariant`, whose bytes were checked like decoding.

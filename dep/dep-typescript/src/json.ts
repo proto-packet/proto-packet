@@ -1,5 +1,5 @@
 /**
- * The JSON values a reader reads, which keep the text of each number & the order of each key.
+ * The JSON values a reader reads, which keep the text of each number and the order of each key.
  *
  * - The parser takes the JSON that Rust's `serde_json` takes, so every language reads it the same.
  * - A number keeps its text, so a 64-bit integer or a float loses nothing before its type reads it.
@@ -22,13 +22,13 @@ export class JsonNumber {
     this.text = text;
   }
 
-  /** Checks if the number is an integer, with no fraction & no exponent. */
+  /** Checks if the number is an integer, with no fraction and no exponent. */
   isInteger(): boolean {
     return !/[.eE]/.test(this.text);
   }
 }
 
-/** A JSON object, with its keys & their values in their order, repeated keys too. */
+/** A JSON object, with its keys and their values in their order, repeated keys too. */
 export class JsonObject {
   /** The keys. */
   readonly keys: string[];
@@ -36,14 +36,14 @@ export class JsonObject {
   /** The values, with the index of their keys. */
   readonly values: Json[];
 
-  /** Creates a new object with the `keys` & the `values`. */
+  /** Creates a new object with the `keys` and the `values`. */
   constructor(keys: string[], values: Json[]) {
     this.keys = keys;
     this.values = values;
   }
 }
 
-/** The most arrays & objects a JSON text nests, as in Rust's `serde_json`. */
+/** The most arrays and objects a JSON text nests, as in Rust's `serde_json`. */
 const MAX_DEPTH: number = 128;
 
 /**
@@ -97,7 +97,7 @@ class Parser {
     }
   }
 
-  /** Parses a value, in the `depth` of arrays & objects. */
+  /** Parses a value, in the `depth` of arrays and objects. */
   value(depth: number): Json {
     const code: number = this.text.charCodeAt(this.offset);
     switch (code) {
@@ -130,7 +130,7 @@ class Parser {
     return value;
   }
 
-  /** Parses a number: a minus, an integer with no leading zero, a fraction & an exponent. */
+  /** Parses a number: a minus, an integer with no leading zero, a fraction and an exponent. */
   number(): JsonNumber {
     const text: string = this.text;
     const start: number = this.offset;
@@ -257,7 +257,7 @@ class Parser {
     return parseInt(digits, 16);
   }
 
-  /** Parses an array, in the `depth` of arrays & objects. */
+  /** Parses an array, in the `depth` of arrays and objects. */
   array(depth: number): Json[] {
     if (depth > MAX_DEPTH) {
       throw this.error('recursion limit exceeded');
@@ -284,7 +284,7 @@ class Parser {
     }
   }
 
-  /** Parses an object, in the `depth` of arrays & objects. */
+  /** Parses an object, in the `depth` of arrays and objects. */
   object(depth: number): JsonObject {
     if (depth > MAX_DEPTH) {
       throw this.error('recursion limit exceeded');

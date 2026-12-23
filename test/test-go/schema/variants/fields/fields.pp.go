@@ -181,7 +181,7 @@ func (v *VariantFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type VariantFieldsRef []byte
 
-// NewVariantFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewVariantFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewVariantFieldsRef(b []byte) (VariantFieldsRef, error) {
 	if err := VariantFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -250,7 +250,7 @@ type VariantFieldsBuf struct {
 	b []byte
 }
 
-// NewVariantFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewVariantFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewVariantFieldsBuf(b []byte) (VariantFieldsBuf, error) {
 	r, err := NewVariantFieldsRef(b)
 	if err != nil {
@@ -342,7 +342,7 @@ func (b *VariantFieldsBuf) SetThree(v uint8) error {
 // VariantFieldsMut is a view of the encoded bytes of a [VariantFields], which sets its fixed-size fields in place.
 type VariantFieldsMut []byte
 
-// NewVariantFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewVariantFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewVariantFieldsMut(b []byte) (VariantFieldsMut, error) {
 	if err := VariantFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -495,7 +495,7 @@ func ProtoPacketLayoutVariantFields() protopacket.Layout {
 //	    // A list of variants.
 //	    two: []variants.shapes.Shape = 2;
 //
-//	    // A map of variant keys & values.
+//	    // A map of variant keys and values.
 //	    three: map<variants.shapes.Shape, variants.shapes.Shape> = 3;
 //	}
 type VariantMessage struct {
@@ -505,7 +505,7 @@ type VariantMessage struct {
 	// A list of variants.
 	Two protopacket.Option[[]shapes.Shape]
 
-	// A map of variant keys & values.
+	// A map of variant keys and values.
 	Three protopacket.Option[[]protopacket.Entry[shapes.Shape, shapes.Shape]]
 
 	// The fields of tags the schema doesn't have.
@@ -818,7 +818,7 @@ func (v *VariantMessage) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type VariantMessageRef []byte
 
-// NewVariantMessageRef checks the bytes of a message like its decoding, & views them.
+// NewVariantMessageRef checks the bytes of a message like its decoding, and views them.
 func NewVariantMessageRef(b []byte) (VariantMessageRef, error) {
 	if err := VariantMessageRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -945,7 +945,7 @@ type VariantMessageBuf struct {
 	b []byte
 }
 
-// NewVariantMessageBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewVariantMessageBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewVariantMessageBuf(b []byte) (VariantMessageBuf, error) {
 	r, err := NewVariantMessageRef(b)
 	if err != nil {
@@ -1134,7 +1134,7 @@ func (b *VariantMessageBuf) SetThreeEntry(k shapes.Shape, v shapes.Shape) error 
 	return nil
 }
 
-// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+// RemoveThreeEntry removes the key from the field `three`, and gets if it was there.
 func (b *VariantMessageBuf) RemoveThreeEntry(k shapes.Shape) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Variant(k)
@@ -1279,7 +1279,7 @@ type VariantMessageBuilder struct {
 	// A list of variants.
 	Two protopacket.Option[protopacket.Elements[shapes.Shape]]
 
-	// A map of variant keys & values.
+	// A map of variant keys and values.
 	Three protopacket.Option[protopacket.Entries[shapes.Shape, shapes.Shape]]
 
 	// The fields of tags the schema doesn't have.

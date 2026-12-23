@@ -128,7 +128,7 @@ fn messages(count: usize) -> Vec<u8> {
     bytes
 }
 
-/// Gets the bytes of `count` variants, each negating the next, & the last a number.
+/// Gets the bytes of `count` variants, each negating the next, and the last a number.
 fn exprs(count: usize) -> Vec<u8> {
     let mut bytes: Vec<u8> = join(&[&le16(1), &[0; 8]]);
     for _ in 1..count {
@@ -158,7 +158,7 @@ fn fork(count: usize) -> Fork {
 /// Creates a chain of `count` links, each holding the rest of the chain.
 ///
 /// # Note
-/// - A link & the chain it holds are two levels, so the chain has a level more than twice the
+/// - A link and the chain it holds are two levels, so the chain has a level more than twice the
 ///   `count`.
 fn chain(count: usize) -> Chain {
     let mut chain: Chain = Chain::End;
@@ -189,7 +189,7 @@ fn named(count: usize) -> NamedFields {
 /// A function that creates the variant that holds a variant.
 type Hold = fn(Expr) -> Expr;
 
-/// Creates `count` variants, each holding the next with the `hold` function, & the last a number.
+/// Creates `count` variants, each holding the next with the `hold` function, and the last a number.
 fn expr(count: usize, hold: Hold) -> Expr {
     let mut expr: Expr = Expr::Number(0);
     for _ in 1..count {
@@ -198,7 +198,7 @@ fn expr(count: usize, hold: Hold) -> Expr {
     expr
 }
 
-/// Checks that the `value` of the most levels is read through serde, & the `deeper` value isn't.
+/// Checks that the `value` of the most levels is read through serde, and the `deeper` value isn't.
 ///
 /// # Note
 /// - A deeper value `is_written` in a binary format when it isn't its encoding there.
@@ -259,8 +259,8 @@ where
     bytes
 }
 
-/// Checks that a writer & a reader agree on the levels of the `value`: both take it if
-/// `is_valid`, & both reject it for its levels if not. Gets its bytes.
+/// Checks that a writer and a reader agree on the levels of the `value`: both take it if
+/// `is_valid`, and both reject it for its levels if not. Gets its bytes.
 fn check_nested_levels<V>(
     value: &V,
     validate: fn(&[u8]) -> Result<(), Error>,
@@ -413,14 +413,14 @@ fn levels_of_types() {
     assert_eq!(<Pot as Element>::LEVELS, Some(3));
     assert_eq!(source_levels::<PotBuilder<'_>>(), Some(3));
 
-    // a list, an array & a map aren't levels
+    // a list, an array and a map aren't levels
     assert_eq!(<Vec<Twig> as Element>::LEVELS, Some(2));
     assert_eq!(<[Vec<Leaf>; 3] as Element>::LEVELS, Some(1));
     assert_eq!(<BTreeMap<Leaf, Twig> as Element>::LEVELS, Some(2));
     assert_eq!(<BTreeMap<Pot, u8> as Element>::LEVELS, Some(3));
     assert_eq!(source_levels::<List<'_, Twig>>(), Some(2));
 
-    // a type that holds itself has no most levels, & neither does what holds it
+    // a type that holds itself has no most levels, and neither does what holds it
     assert_eq!(<Node as Element>::LEVELS, None);
     assert_eq!(<Tree as Element>::LEVELS, None);
     assert_eq!(<NamedFields as Element>::LEVELS, None);
@@ -448,7 +448,7 @@ fn serde_levels() {
 
 #[test]
 fn boxed_structs() {
-    // a struct is a level, & so is each struct it holds
+    // a struct is a level, and so is each struct it holds
     let bytes: Vec<u8> =
         check_nested_levels(&node(MAX_NESTED_LEVELS), NodeRef::validate, true, "nodes");
     assert_eq!(bytes, nodes(MAX_NESTED_LEVELS));
@@ -517,7 +517,7 @@ fn arrays_of_structs() {
 
 #[test]
 fn loops_of_types() {
-    // a variant & the struct it holds are a level each, so a chain of 31 links has 63 levels
+    // a variant and the struct it holds are a level each, so a chain of 31 links has 63 levels
     let links: usize = (MAX_NESTED_LEVELS - 1) / 2;
     check_nested_levels(&chain(links), ChainRef::validate, true, "chains");
     check_nested_levels(&chain(links + 1), ChainRef::validate, false, "chains");
@@ -717,7 +717,7 @@ fn setters() {
 
 #[test]
 fn elements_checked_together() {
-    // a plain struct is checked as one run of numbers, & a `Triangle` of `Vector`s is 2 levels
+    // a plain struct is checked as one run of numbers, and a `Triangle` of `Vector`s is 2 levels
     let bytes: Vec<u8> = vec![0; 48];
     assert!(ListRef::<Triangle>::validate_nested(&bytes, 2).is_ok());
     assert_eq!(
@@ -786,7 +786,7 @@ fn types_that_do_not_count() {
         Err(Error::NestedTooDeep)
     );
 
-    // a set & an optional element aren't levels either
+    // a set and an optional element aren't levels either
     let set: BTreeSet<Twig> = BTreeSet::from([twigs[0]]);
     assert_eq!(set.source_len_nested(2).unwrap(), 4);
     assert!(is_too_deep(&set.source_len_nested(1).unwrap_err()));
@@ -841,7 +841,7 @@ fn fields_of_a_struct_that_holds_itself() {
     let bare: Bud = Bud::new(None);
     let full: Bud = Bud::new(Some(leaf));
 
-    // the last branch of a list of branches, & the levels it has
+    // the last branch of a list of branches, and the levels it has
     let test_cases: Vec<(&str, Branch, usize)> = vec![
         ("no fields", empty_branch(), 1),
         ("a leaf", empty_branch().with_leaf(Some(leaf)), 2),
@@ -902,7 +902,7 @@ fn fields_of_a_message_that_holds_itself() {
     // a field the message doesn't know, which is 3 buds that aren't counted
     let unknown: Vine = Vine::decode_from_slice(&join(&[&le16(0), &bits(&[9]), &[0; 15]])).unwrap();
 
-    // the last vine of a list of vines, & the levels it has
+    // the last vine of a list of vines, and the levels it has
     let test_cases: Vec<(&str, Vine, usize)> = vec![
         ("no fields", Vine::default(), 1),
         ("a number", Vine::default().with_length(Some(1)), 1),
@@ -962,7 +962,7 @@ fn cases_of_a_variant_that_holds_itself() {
     // a case the variant doesn't know, whose value is 3 buds that aren't counted
     let unknown: Fruit = Fruit::decode_from_slice(&join(&[&le16(9), &[0; 15]])).unwrap();
 
-    // the last fruit of a list of fruits, & the levels it has
+    // the last fruit of a list of fruits, and the levels it has
     let test_cases: Vec<(&str, Fruit, usize)> = vec![
         ("a number", Fruit::Seed(1), 1),
         ("a leaf", Fruit::Leaf(leaf), 2),

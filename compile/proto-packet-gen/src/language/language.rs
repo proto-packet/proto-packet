@@ -137,10 +137,10 @@ impl Language {
     /// Checks if the generated code has a package.
     ///
     /// # Note
-    /// - It is the root package in Java & Kotlin, & the root namespace in C# & C++.
+    /// - It is the root package in Java and Kotlin, and the root namespace in C# and C++.
     /// - It is the prefix of the names in C.
-    /// - It is the import path of the target folder in Go & Python, & its npm package in
-    ///   JavaScript & TypeScript.
+    /// - It is the import path of the target folder in Go and Python, and its npm package in
+    ///   JavaScript and TypeScript.
     #[must_use]
     pub const fn has_package(self) -> bool {
         !matches!(self, Self::Rust)

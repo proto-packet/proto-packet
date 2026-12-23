@@ -20,9 +20,9 @@ impl ProjectLinker {
     /// Links the `schema_file` with the `mod_path`. Returns the warnings of its unused imports.
     ///
     /// # Note
-    /// - The `declared` names are of every type of the project, & whether the type is a service.
+    /// - The `declared` names are of every type of the project, and whether the type is a service.
     /// - The imports are taken, since every named type gets its mod path.
-    /// - Only the type tags of the fields, the cases & the calls are set, so no name changes.
+    /// - Only the type tags of the fields, the cases and the calls are set, so no name changes.
     /// - An import is used when a type tag names its type without a mod path.
     pub(crate) fn link_schema_file(
         &self,
@@ -135,7 +135,7 @@ impl ProjectLinker {
         }
     }
 
-    /// Creates the error of the member with the `member_name` & the `unlinked` type.
+    /// Creates the error of the member with the `member_name` and the `unlinked` type.
     ///
     /// # Note
     /// - The member is of the type with the `type_name`.

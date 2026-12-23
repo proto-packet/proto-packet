@@ -1,4 +1,4 @@
-/// Implements a float type that is kept as its bits & has one NaN & one zero.
+/// Implements a float type that is kept as its bits and has one NaN and one zero.
 ///
 /// # Note
 /// - The type holds the `$bits` in a `bits` field.
@@ -36,7 +36,7 @@ macro_rules! impl_bits_float {
         impl $name {
             //! Validation
 
-            /// Checks if the `bits` are a value. `-0.0` & any NaN but the one NaN are not.
+            /// Checks if the `bits` are a value. `-0.0` and any NaN but the one NaN are not.
             #[must_use]
             pub const fn is_valid_bits(bits: $bits) -> bool {
                 if Self::is_nan_bits(bits) {
@@ -135,7 +135,7 @@ macro_rules! impl_bits_float {
             ///
             /// # Note
             /// - The float is ordered by number, with the NaN last, like `total_cmp`.
-            /// - The bits of a negative float are flipped, & a positive float gets its sign bit.
+            /// - The bits of a negative float are flipped, and a positive float gets its sign bit.
             const fn order_key(self) -> $bits {
                 if self.is_sign_negative() {
                     !self.bits

@@ -32,10 +32,10 @@ struct Stride {
     std::uint8_t distance = {};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Stride& a, const Stride& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Stride& a, const Stride& b);
 
 /// A view of an encoded `Stride`, whose bytes were checked like decoding.

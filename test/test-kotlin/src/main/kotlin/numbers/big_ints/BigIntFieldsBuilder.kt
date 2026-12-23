@@ -23,7 +23,7 @@ class BigIntFieldsBuilder(
     val four: List<BigInteger>,
     /** A set of `bigint` values. */
     val five: Collection<BigInteger>,
-    /** A map of `bigint` keys & values. */
+    /** A map of `bigint` keys and values. */
     val six: Map<out BigInteger, BigInteger>,
 ) : Source<BigIntFields> {
     override fun encodeTo(writer: Writer) {

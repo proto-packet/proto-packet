@@ -527,7 +527,7 @@ func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ListFieldsRef []byte
 
-// NewListFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewListFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewListFieldsRef(b []byte) (ListFieldsRef, error) {
 	if err := ListFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -685,7 +685,7 @@ type ListFieldsBuf struct {
 	b []byte
 }
 
-// NewListFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewListFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewListFieldsBuf(b []byte) (ListFieldsBuf, error) {
 	r, err := NewListFieldsRef(b)
 	if err != nil {
@@ -1081,7 +1081,7 @@ func (b *ListFieldsBuf) SetEightAt(i int, v empty.Empty) error {
 // ListFieldsMut is a view of the encoded bytes of a [ListFields], which sets its fixed-size fields in place.
 type ListFieldsMut []byte
 
-// NewListFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewListFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewListFieldsMut(b []byte) (ListFieldsMut, error) {
 	if err := ListFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1597,7 +1597,7 @@ func (v *Tree) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type TreeRef []byte
 
-// NewTreeRef checks the bytes of a struct like its decoding, & views them.
+// NewTreeRef checks the bytes of a struct like its decoding, and views them.
 func NewTreeRef(b []byte) (TreeRef, error) {
 	if err := TreeRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1664,7 +1664,7 @@ type TreeBuf struct {
 	b []byte
 }
 
-// NewTreeBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewTreeBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewTreeBuf(b []byte) (TreeBuf, error) {
 	r, err := NewTreeRef(b)
 	if err != nil {
@@ -1770,7 +1770,7 @@ func (b *TreeBuf) SetChildrenAt(i int, v Tree) error {
 // TreeMut is a view of the encoded bytes of a [Tree], which sets its fixed-size fields in place.
 type TreeMut []byte
 
-// NewTreeMut checks the bytes of a struct, & views them to set fields.
+// NewTreeMut checks the bytes of a struct, and views them to set fields.
 func NewTreeMut(b []byte) (TreeMut, error) {
 	if err := TreeRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

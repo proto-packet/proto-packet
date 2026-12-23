@@ -107,7 +107,7 @@ export class PairMut extends PairRef {
   }
 }
 
-/** A buf of an encoded {@link Pair}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Pair}, which owns its bytes and sets each field. */
 export class PairBuf extends PairMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -116,7 +116,7 @@ export class PairBuf extends PairMut {
 }
 
 /**
- * A key with a message field, which is ordered by its fields & not by its bytes.
+ * A key with a message field, which is ordered by its fields and not by its bytes.
  *
  * ```pps
  * struct Labeled {
@@ -191,7 +191,7 @@ export class LabeledMut extends LabeledRef {
   }
 }
 
-/** A buf of an encoded {@link Labeled}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Labeled}, which owns its bytes and sets each field. */
 export class LabeledBuf extends LabeledMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -422,7 +422,7 @@ export class KeyOrderRef extends pp.PacketRef {
 /** A ref of an encoded {@link KeyOrder} in the program's bytes, whose fixed-size fields are set in place. */
 export class KeyOrderMut extends KeyOrderRef {}
 
-/** A buf of an encoded {@link KeyOrder}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link KeyOrder}, which owns its bytes and sets each field. */
 export class KeyOrderBuf extends KeyOrderMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

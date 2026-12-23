@@ -309,7 +309,7 @@ func DecodeShapeJSON(r *protopacket.JSONReader, dst *Shape) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ShapeRef []byte
 
-// NewShapeRef checks the bytes of a variant like its decoding, & views them.
+// NewShapeRef checks the bytes of a variant like its decoding, and views them.
 func NewShapeRef(b []byte) (ShapeRef, error) {
 	if err := ShapeRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -389,7 +389,7 @@ type ShapeBuf struct {
 	b []byte
 }
 
-// NewShapeBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewShapeBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewShapeBuf(b []byte) (ShapeBuf, error) {
 	r, err := NewShapeRef(b)
 	if err != nil {
@@ -1251,7 +1251,7 @@ func (v *OptionalValues) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type OptionalValuesRef []byte
 
-// NewOptionalValuesRef checks the bytes of a struct like its decoding, & views them.
+// NewOptionalValuesRef checks the bytes of a struct like its decoding, and views them.
 func NewOptionalValuesRef(b []byte) (OptionalValuesRef, error) {
 	if err := OptionalValuesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1481,7 +1481,7 @@ type OptionalValuesBuf struct {
 	b []byte
 }
 
-// NewOptionalValuesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewOptionalValuesBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewOptionalValuesBuf(b []byte) (OptionalValuesBuf, error) {
 	r, err := NewOptionalValuesRef(b)
 	if err != nil {
@@ -1858,7 +1858,7 @@ func (b *OptionalValuesBuf) SetThreeEntry(k protopacket.Option[uint8], v protopa
 	return nil
 }
 
-// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+// RemoveThreeEntry removes the key from the field `three`, and gets if it was there.
 func (b *OptionalValuesBuf) RemoveThreeEntry(k protopacket.Option[uint8]) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	if k.Valid {
@@ -1951,7 +1951,7 @@ func (b *OptionalValuesBuf) SetSevenAt(i int, v protopacket.Option[Shape]) error
 // OptionalValuesMut is a view of the encoded bytes of a [OptionalValues], which sets its fixed-size fields in place.
 type OptionalValuesMut []byte
 
-// NewOptionalValuesMut checks the bytes of a struct, & views them to set fields.
+// NewOptionalValuesMut checks the bytes of a struct, and views them to set fields.
 func NewOptionalValuesMut(b []byte) (OptionalValuesMut, error) {
 	if err := OptionalValuesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

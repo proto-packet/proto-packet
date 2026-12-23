@@ -34,7 +34,7 @@ class None_View(typing.Protocol):
 
 
 class None_ViewMut(None_View, typing.Protocol):
-    """The fields of a `None_` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `None_` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def from_(self) -> int: ...

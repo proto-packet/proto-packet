@@ -58,7 +58,7 @@ class EnumCollections(pp.Struct):
         // An array of enums.
         two: [3]enums.colors.Color;
 
-        // A map of enum keys & values.
+        // A map of enum keys and values.
         three: map<enums.colors.Level, enums.colors.Color>;
 
         // An optional array of enums.
@@ -74,7 +74,7 @@ class EnumCollections(pp.Struct):
     """An array of enums."""
 
     three: pp.FrozenMap[_colors.Level | int, _colors.Color | int]
-    """A map of enum keys & values."""
+    """A map of enum keys and values."""
 
     four: tuple[_colors.Level | int, ...] | None
     """An optional array of enums."""
@@ -92,7 +92,7 @@ class EnumMessage(pp.Message):
         // A list of enums.
         two: []enums.colors.Color = 2;
 
-        // A map of enum keys & values.
+        // A map of enum keys and values.
         three: map<enums.colors.Color, enums.colors.Level> = 3;
     }
     ```
@@ -105,7 +105,7 @@ class EnumMessage(pp.Message):
     """A list of enums."""
 
     three: pp.FrozenMap[_colors.Color | int, _colors.Level | int] | None = None
-    """A map of enum keys & values."""
+    """A map of enum keys and values."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
 
@@ -127,7 +127,7 @@ class EnumFieldsView(typing.Protocol):
 
 
 class EnumFieldsViewMut(EnumFieldsView, typing.Protocol):
-    """The fields of a `EnumFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `EnumFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> _colors.Color | int: ...
@@ -245,7 +245,7 @@ class EnumCollectionsView(typing.Protocol):
 
 
 class EnumCollectionsViewMut(EnumCollectionsView, typing.Protocol):
-    """The fields of a `EnumCollections` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `EnumCollections` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def two(self) -> pp.ListView[_colors.Color | int]: ...

@@ -138,7 +138,7 @@ TEST(invalid_vectors) {
     }
 }
 
-/// Checks each two vectors of a type: the setters of a buf of the first, & the order of both.
+/// Checks each two vectors of a type: the setters of a buf of the first, and the order of both.
 TEST(vector_pairs) {
     std::map<std::string, std::vector<std::string>> types;
     for (const Vector& vector : read_vectors()) {

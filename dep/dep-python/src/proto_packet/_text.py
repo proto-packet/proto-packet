@@ -1,4 +1,4 @@
-"""The text forms of values: floats, decimals, base-64, dates, times of day & integers."""
+"""The text forms of values: floats, decimals, base-64, dates, times of day and integers."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def to_f32(value: float) -> float:
 
 
 def _split(text: str) -> tuple[str, int]:
-    """Splits the `repr` of a positive float into its digits & the exponent of its first digit."""
+    """Splits the `repr` of a positive float into its digits and the exponent of its first digit."""
     mantissa, _, exponent = text.partition("e")
     whole, _, fraction = mantissa.partition(".")
     joined: str = whole + fraction
@@ -75,7 +75,7 @@ def f64_text(value: float) -> str:
 def f32_text(value: float) -> str:
     """Gets the shortest text of the finite `f32` `value` that reads back to it as an `f32`.
 
-    - The digits are the fewest that read back, & of those the nearest to the value.
+    - The digits are the fewest that read back, and of those the nearest to the value.
     - At a power of two, the next decimal above can read back with fewer digits than the nearest.
     """
     if value == 0.0:
@@ -225,7 +225,7 @@ _DECIMAL: re.Pattern[str] = re.compile(
 
 
 def f128_parts(magnitude: int) -> tuple[int, int]:
-    """Gets the integer significand & the exponent of its lowest bit of a finite `f128` magnitude."""
+    """Gets the integer significand and the exponent of its lowest bit of a finite `f128` magnitude."""
     exp: int = magnitude >> _F128_FRACTION_BITS
     fraction: int = magnitude & ((1 << _F128_FRACTION_BITS) - 1)
     if exp == 0:
@@ -363,7 +363,7 @@ def _f128_nearest(digits: int, digit_count: int, exponent: int) -> int:
 def f128_from_text(text: str) -> int | None:
     """Gets the bits of the `f128` nearest to the decimal `text`, with ties to even.
 
-    - The text is an optional `-`, digits, an optional `.` & digits, & an optional exponent.
+    - The text is an optional `-`, digits, an optional `.` and digits, and an optional exponent.
     - A number past the largest `f128` is infinite, and trailing digits past full precision fold into a sticky digit.
     - The text can also be `NaN`, `Infinity` or `-Infinity`.
     """
@@ -443,7 +443,7 @@ _FIXED: re.Pattern[str] = re.compile(r"(-?)([0-9]+)(?:\.([0-9]+))?")
 def fixed_from_text(text: str, precision: int, scale: int) -> int | None:
     """Gets the scaled integer of the decimal `text` of at most `precision` digits.
 
-    - The text is an optional `-`, digits, & then an optional `.` & from 1 to `scale` digits.
+    - The text is an optional `-`, digits, and then an optional `.` and from 1 to `scale` digits.
     - Nothing is rounded, so text with more digits after the point is rejected.
     """
     if scale < 0 or precision < 1:
@@ -472,7 +472,7 @@ _BIG_INT: re.Pattern[str] = re.compile(r"-?[0-9]+")
 
 
 def big_int_from_text(text: str) -> int | None:
-    """Gets the integer of the decimal `text`: an optional `-` & digits."""
+    """Gets the integer of the decimal `text`: an optional `-` and digits."""
     if _BIG_INT.fullmatch(text) is None:
         return None
     negative: bool = text.startswith("-")
@@ -603,7 +603,7 @@ def time_of_day_from_text(text: str) -> int | None:
 
 
 def int_from_text(text: str, signed: bool) -> int | None:
-    """Gets the integer of the decimal `text`, which has no spaces & no `_`."""
+    """Gets the integer of the decimal `text`, which has no spaces and no `_`."""
     if (_SIGNED if signed else _UNSIGNED).fullmatch(text) is None:
         return None
     negative: bool = text.startswith("-")

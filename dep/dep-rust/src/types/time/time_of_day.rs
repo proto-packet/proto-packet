@@ -1,7 +1,7 @@
 /// A time of day, in nanoseconds since midnight.
 ///
 /// # Note
-/// - A time of day has no date & no time zone.
+/// - A time of day has no date and no time zone.
 /// - It is less than a day, so the last one is `23:59:59.999999999`.
 /// - A leap second has no time of day.
 #[must_use]
@@ -46,7 +46,7 @@ impl TimeOfDay {
     /// Creates a new time of day from its parts, if each is in its range.
     ///
     /// # Note
-    /// - The `hour` is less than 24, the `minute` & the `second` less than 60.
+    /// - The `hour` is less than 24, the `minute` and the `second` less than 60.
     /// - The `nanosecond` is less than a second.
     pub const fn from_parts(hour: u8, minute: u8, second: u8, nanosecond: u32) -> Option<Self> {
         if hour >= 24 || minute >= 60 || second >= 60 || nanosecond as u64 >= Self::SECOND {

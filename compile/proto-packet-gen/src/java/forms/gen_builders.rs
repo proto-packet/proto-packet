@@ -125,7 +125,7 @@ impl JavaGenerator {
         }
     }
 
-    /// Generates the setter, the wither, & the clear functions of the `field` of a builder.
+    /// Generates the setter, the wither, and the clear functions of the `field` of a builder.
     pub(crate) fn gen_builder_field_functions(
         &self,
         file: &JavaFile,
@@ -182,7 +182,7 @@ impl JavaGenerator {
 impl JavaGenerator {
     //! Getter Docs
 
-    /// Gets the getters of the view interface of the `field`, with their docs & their types.
+    /// Gets the getters of the view interface of the `field`, with their docs and their types.
     ///
     /// # Note
     /// - The bodies of the getters are added by each form.

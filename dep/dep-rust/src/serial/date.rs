@@ -1,7 +1,7 @@
 /// Gets the ISO 8601 calendar date of the `days` since 1970-01-01. (ex: `2026-11-22`)
 ///
 /// # Note
-/// - A year before 0 or after 9999 has a sign & at least 4 digits. (ex: `-0001-01-01`)
+/// - A year before 0 or after 9999 has a sign and at least 4 digits. (ex: `-0001-01-01`)
 /// - The calendar is the proleptic Gregorian calendar.
 #[must_use]
 pub fn date_to_text(days: i32) -> String {
@@ -27,7 +27,7 @@ pub fn date_from_text(text: &str) -> Option<i32> {
     i32::try_from(days_from_civil(year, month, day)).ok()
 }
 
-/// Splits the calendar date `text` into its year, its month & its day.
+/// Splits the calendar date `text` into its year, its month and its day.
 ///
 /// # Note
 /// - Each date has one text, the one that [date_to_text] gives.
@@ -52,7 +52,7 @@ fn split_date(text: &str) -> Option<(i64, u32, u32)> {
 /// Parses the digits of the `year`, which has the `sign` if it isn't in `0..=9999`.
 ///
 /// # Note
-/// - A year has at least 4 digits, & no leading zero past those.
+/// - A year has at least 4 digits, and no leading zero past those.
 /// - A year has at most 7 digits, more than a `date` can hold, so its days can't overflow.
 fn parse_year(year: &str, sign: Option<i64>) -> Option<i64> {
     if year.len() < 4 || year.len() > 7 || (year.len() > 4 && year.starts_with('0')) {
@@ -83,7 +83,7 @@ const fn days_in_month(year: i64, month: u32) -> u32 {
     }
 }
 
-/// Gets the days since 1970-01-01 of the `year`, the `month` & the `day`.
+/// Gets the days since 1970-01-01 of the `year`, the `month` and the `day`.
 ///
 /// # Note
 /// - This is the algorithm of Howard Hinnant's `days_from_civil`.
@@ -98,7 +98,7 @@ const fn days_from_civil(year: i64, month: u32, day: u32) -> i64 {
     era * 146_097 + day_of_era - 719_468
 }
 
-/// Gets the year, the month & the day of the `days` since 1970-01-01.
+/// Gets the year, the month and the day of the `days` since 1970-01-01.
 ///
 /// # Note
 /// - This is the algorithm of Howard Hinnant's `civil_from_days`.

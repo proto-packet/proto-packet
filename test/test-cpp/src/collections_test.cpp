@@ -14,7 +14,7 @@ using structs::bitsets::BitsetFields;
 using structs::maps::MapFields;
 using structs::sets::SetFields;
 
-/// A set is in the order of its elements, & its encoding has no element twice.
+/// A set is in the order of its elements, and its encoding has no element twice.
 TEST(set_order) {
     SetFields fields;
     fields.two = {"b", "a", "ab"};
@@ -28,7 +28,7 @@ TEST(set_order) {
         proto_packet::Error::RepeatedKey);
 }
 
-/// A map is in the order of its keys, & a JSON map is an object only when its keys are text.
+/// A map is in the order of its keys, and a JSON map is an object only when its keys are text.
 TEST(map_order) {
     MapFields fields;
     fields.one = {{2, 20}, {1, 10}};
@@ -40,7 +40,7 @@ TEST(map_order) {
     CHECK(*proto_packet::decode<MapFields>(*proto_packet::encode(fields)) == fields);
 }
 
-/// A bitset is its bits & an end bit, & its JSON is a list of `bool` values.
+/// A bitset is its bits and an end bit, and its JSON is a list of `bool` values.
 TEST(bitsets) {
     BitsetFields fields;
     fields.one = {true, false, true};
@@ -51,7 +51,7 @@ TEST(bitsets) {
         R"({"one":[true,false,true],"three":[[],[false]])"));
 }
 
-/// An array has its length, & an array of `bool` values is bits.
+/// An array has its length, and an array of `bool` values is bits.
 TEST(arrays) {
     ArrayFields fields;
     fields.one = {1.5F, -0.0F, 2.0F};

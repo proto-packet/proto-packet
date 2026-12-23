@@ -7,10 +7,10 @@ use proto_packet_tree::{
 impl GoFile<'_> {
     //! Service
 
-    /// Writes the service: an interface with a method for each call, its wrapper & its client.
+    /// Writes the service, with its wrapper and its client.
     ///
     /// # Note
-    /// - The wrapper serves an implementation, & the client makes the calls through a transport.
+    /// - The wrapper serves an implementation, and the client makes the calls through a transport.
     /// - A service without calls has no client.
     pub(crate) fn gen_service(&self, code: &mut GoCode, service: &Service) {
         let type_name: String = GoNames.type_name(service);
@@ -27,8 +27,8 @@ impl GoFile<'_> {
     /// Writes the interface, with a method for each call.
     ///
     /// # Note
-    /// - A method takes the context of the call & the request, & gets the response or an error.
-    /// - The doc comment of a method starts with its name, & its deprecated note is last.
+    /// - A method takes the context of the call and the request, and gets the response or an error.
+    /// - The doc comment of a method starts with its name, and its deprecated note is last.
     fn gen_service_interface(&self, code: &mut GoCode, type_name: &str, service: &Service) {
         code.open(format!("type {type_name} interface {{").as_str());
         for (index, call) in service.calls().iter().enumerate() {
@@ -54,7 +54,7 @@ impl GoFile<'_> {
         code.close();
     }
 
-    /// Writes the wrapper of an implementation of the interface, & the fn that creates it.
+    /// Writes the wrapper of an implementation of the interface, and the fn that creates it.
     fn gen_service_wrapper(
         &self,
         code: &mut GoCode,
@@ -88,10 +88,10 @@ impl GoFile<'_> {
         }
     }
 
-    /// Writes the methods of the wrapper with the name of the service & the names of its calls.
+    /// Writes the methods of the wrapper with the name of the service and the names of its calls.
     ///
     /// # Note
-    /// - The name of the service & of its calls are the names in the schema, in any language.
+    /// - The name of the service and of its calls are the names in the schema, in any language.
     fn gen_service_names(&self, code: &mut GoCode, wrapper: &str, service: &Service) {
         let name: QualifiedName =
             QualifiedName::from_parts(self.mod_path().to_ref(), service.type_name());
@@ -150,7 +150,7 @@ impl GoFile<'_> {
     /// Writes the case of the switch of the calls that handles the `call`.
     ///
     /// # Note
-    /// - The request is decoded, the implementation is called, & the response is encoded.
+    /// - The request is decoded, the implementation is called, and the response is encoded.
     /// - An error of the implementation is returned as it is.
     fn gen_call_case(&self, code: &mut GoCode, call: &ServiceCall) {
         code.open(format!("case \"{}\":", call.call_name()).as_str());
@@ -202,7 +202,7 @@ impl GoFile<'_> {
 impl GoFile<'_> {
     //! Service Client
 
-    /// Writes the client of the service, & the fn that creates it.
+    /// Writes the client of the service, and the fn that creates it.
     ///
     /// # Note
     /// - The transport is an unexported field, so the method of a call never clashes with it.
@@ -237,9 +237,9 @@ impl GoFile<'_> {
     /// Writes the method of the client that makes the `call` of the service with the `name`.
     ///
     /// # Note
-    /// - The method is named like the method of the interface, & takes the same parameters.
-    /// - The runtime encodes the request, & makes the call through the transport.
-    /// - The request & the response are in the format of the transport, binary or JSON.
+    /// - The method is named like the method of the interface, and takes the same parameters.
+    /// - The runtime encodes the request, and makes the call through the transport.
+    /// - The request and the response are in the format of the transport, binary or JSON.
     /// - The response is decoded with all the levels.
     fn gen_client_call(
         &self,

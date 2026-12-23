@@ -11,7 +11,7 @@ import io.github.protopacket.json.JsonReader;
 import io.github.protopacket.json.JsonWriter;
 
 /**
- * An enum renamed in Rust, with a renamed case &amp; a reserved tag number.
+ * An enum renamed in Rust, with a renamed case and a reserved tag number.
  *
  * <pre>{@code
  * enum Shade {

@@ -5,7 +5,7 @@ use code_gen::kotlin::{
 };
 use code_gen::{Block, WithStatements};
 
-/// The names of the parameters & locals of the generated functions.
+/// The names of the parameters and locals of the generated functions.
 pub(crate) struct Locals {
     pub(crate) bytes: String,
     pub(crate) start: String,
@@ -114,7 +114,8 @@ impl Locals {
 impl KotlinGenerator {
     //! Constants
 
-    /// Generates the `CODEC` property of the type of the `file`, of the `codec` type & the `init`.
+    /// Generates the `CODEC` property of the type of the `file`, of the `codec` type and the
+    /// `init`.
     pub(crate) fn gen_codec_property(
         &self,
         file: &KotlinFile,
@@ -125,7 +126,7 @@ impl KotlinGenerator {
             Self::CODEC_FIELD,
             format!("{codec}<{}>", file.type_name()),
         )))
-        .with_comment(" The codec of the values, for the collections & the options of them.")
+        .with_comment(" The codec of the values, for the collections and the options of them.")
         .with_annotation(file.name("kotlin.jvm.JvmField"))
         .with_initializer(init)
     }
@@ -282,7 +283,7 @@ impl KotlinGenerator {
 impl KotlinGenerator {
     //! Objects
 
-    /// Creates an overriding function with the `name`, the `params` & the `result`.
+    /// Creates an overriding function with the `name`, the `params` and the `result`.
     pub(crate) fn gen_override(&self, name: &str, params: Vec<Var>, result: String) -> Function {
         let mut signature: Signature = Signature::from(name).with_result(result);
         for param in params {
@@ -305,7 +306,7 @@ impl KotlinGenerator {
         ))
     }
 
-    /// Generates the `equals` function of the type with the `name` & the `checks`.
+    /// Generates the `equals` function of the type with the `name` and the `checks`.
     pub(crate) fn gen_equals(
         &self,
         file: &KotlinFile,
@@ -345,10 +346,10 @@ impl KotlinGenerator {
         function.with_literal(format!("return {hash}"))
     }
 
-    /// Generates the `toString` function of the type with the `name` & the `parts`.
+    /// Generates the `toString` function of the type with the `name` and the `parts`.
     ///
     /// # Note
-    /// - Each part is a label & the statements that append its value to the text.
+    /// - Each part is a label and the statements that append its value to the text.
     /// - The text is like the text of a data class. (ex: `Point(x=1, y=2)`)
     pub(crate) fn gen_to_string(
         &self,

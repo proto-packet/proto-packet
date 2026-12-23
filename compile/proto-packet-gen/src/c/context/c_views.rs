@@ -31,7 +31,7 @@ impl CContext<'_> {
     /// Gets the name of the C type of the view of a value of the `c_type`, which a ref gets.
     ///
     /// # Note
-    /// - A struct, a message or a variant is its ref, & an array, a list, a set or a map is too.
+    /// - A struct, a message or a variant is its ref, and an array, a list, a set or a map is too.
     /// - An option is its C struct, or a C struct of the view of its value. (ex: `x_Option_yRef`)
     pub(crate) fn view_type(&self, c_type: &CType) -> String {
         let unboxed: CType = Self::unboxed(c_type);
@@ -48,7 +48,7 @@ impl CContext<'_> {
     /// declaration or service that holds each.
     ///
     /// # Note
-    /// - They are the refs of the arrays, the lists, the sets & the maps.
+    /// - They are the refs of the arrays, the lists, the sets and the maps.
     /// - They are the options whose views aren't their C values.
     pub(crate) fn view_shapes(&self) -> BTreeMap<String, (CType, CTypeDec<'_>)> {
         let mut views: BTreeMap<String, (CType, CTypeDec<'_>)> = BTreeMap::default();

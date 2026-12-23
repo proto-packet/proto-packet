@@ -27,7 +27,7 @@ import java.util.SortedMap;
 import java.util.SortedSet;
 
 /**
- * A struct with <code>f16</code> &amp; <code>f128</code> fields of each kind.
+ * A struct with <code>f16</code> and <code>f128</code> fields of each kind.
  *
  * <pre>{@code
  * struct FloatFields {
@@ -52,7 +52,7 @@ import java.util.SortedSet;
  *     // A set of `f16` values.
  *     seven: set<f16>;
  *
- *     // A map of `f128` keys & `f16` values.
+ *     // A map of `f128` keys and `f16` values.
  *     eight: map<f128, f16>;
  *
  *     // A list of plain structs of `f16` values.
@@ -430,7 +430,7 @@ public final class FloatFields
     }
 
     /**
-     * A map of <code>f128</code> keys &amp; <code>f16</code> values.
+     * A map of <code>f128</code> keys and <code>f16</code> values.
      *
      * @return the value
      */

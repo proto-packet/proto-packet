@@ -140,7 +140,7 @@ class LeafView(typing.Protocol):
 
 
 class LeafViewMut(LeafView, typing.Protocol):
-    """The fields of a `Leaf` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Leaf` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def value(self) -> int: ...
@@ -189,7 +189,7 @@ class TwigView(typing.Protocol):
 
 
 class TwigViewMut(TwigView, typing.Protocol):
-    """The fields of a `Twig` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Twig` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def leaf(self) -> LeafView: ...
@@ -238,7 +238,7 @@ class BudView(typing.Protocol):
 
 
 class BudViewMut(BudView, typing.Protocol):
-    """The fields of a `Bud` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Bud` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def leaf(self) -> LeafView | None: ...
@@ -290,7 +290,7 @@ class PotView(typing.Protocol):
 
 
 class PotViewMut(PotView, typing.Protocol):
-    """The fields of a `Pot` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Pot` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def bud(self) -> BudView: ...
@@ -375,7 +375,7 @@ class BranchView(typing.Protocol):
 
 
 class BranchViewMut(BranchView, typing.Protocol):
-    """The fields of a `Branch` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Branch` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def leaf(self) -> LeafView | None: ...

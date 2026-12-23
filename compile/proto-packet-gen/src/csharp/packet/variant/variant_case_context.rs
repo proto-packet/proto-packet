@@ -18,7 +18,7 @@ impl<'a> VariantCaseContext<'a> {
     /// Creates a new [VariantCaseContext].
     ///
     /// # Note
-    /// - The `name` is in the schema & the `ident` is the C# case class.
+    /// - The `name` is in the schema and the `ident` is the C# case class.
     pub(crate) const fn new(
         name: &'a str,
         ident: String,

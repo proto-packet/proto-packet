@@ -120,7 +120,7 @@ impl PlainLists {
 
     /// Sets the element at the `index` of the `one` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_one_at(
         &mut self,
         index: usize,
@@ -155,7 +155,7 @@ impl PlainLists {
 
     /// Sets the element at the `index` of the `two` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_two_at(
         &mut self,
         index: usize,
@@ -190,7 +190,7 @@ impl PlainLists {
 
     /// Sets the element at the `index` of the `three` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_three_at(
         &mut self,
         index: usize,
@@ -225,7 +225,7 @@ impl PlainLists {
 
     /// Sets the element at the `index` of the `four` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_four_at(
         &mut self,
         index: usize,
@@ -260,7 +260,7 @@ impl PlainLists {
 
     /// Sets the element at the `index` of the `five` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_five_at(
         &mut self,
         index: usize,
@@ -295,7 +295,7 @@ impl PlainLists {
 
     /// Sets the element at the `index` of the `six` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_six_at(
         &mut self,
         index: usize,
@@ -330,7 +330,7 @@ impl PlainLists {
 
     /// Sets the element at the `index` of the `seven` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_seven_at(
         &mut self,
         index: usize,
@@ -363,7 +363,7 @@ impl PlainLists {
 
     /// Sets the element at the `index` of the `eight` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_eight_at(&mut self, index: usize, value: char) -> Option<char> {
         let element: &mut char = self.eight.get_mut(index)?;
         Some(std::mem::replace(element, value))

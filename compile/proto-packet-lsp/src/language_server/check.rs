@@ -33,10 +33,10 @@ struct Projects {
 impl LanguageServer {
     //! Check
 
-    /// Checks the open files & their projects, & publishes their diagnostics.
+    /// Checks the open files and their projects, and publishes their diagnostics.
     ///
     /// # Note
-    /// - A file with errors alone has only those, & its project isn't checked.
+    /// - A file with errors alone has only those, and its project isn't checked.
     /// - The open files with the same root folder are checked as one project. (see [RootFinder])
     /// - A file without a root is checked alone.
     /// - A project stops at its first error, which can be in a file that isn't open.
@@ -52,7 +52,7 @@ impl LanguageServer {
         self.publish_all(diagnostics)
     }
 
-    /// Checks each open file alone. Gets the diagnostics of their errors & their projects.
+    /// Checks each open file alone. Gets the diagnostics of their errors and their projects.
     fn check_files(&self) -> (Diagnostics, Projects) {
         let mut diagnostics: Diagnostics = Diagnostics::default();
         let mut projects: Projects = Projects::default();
@@ -89,9 +89,9 @@ impl LanguageServer {
         (diagnostics, projects)
     }
 
-    /// Checks the `projects`, & adds their errors to the `diagnostics`.
+    /// Checks the `projects`, and adds their errors to the `diagnostics`.
     ///
-    /// Gets their warnings & the cache folders of any unfetched git dependencies.
+    /// Gets their warnings and the cache folders of any unfetched git dependencies.
     fn check_projects(
         &self,
         projects: &Projects,
@@ -203,7 +203,7 @@ impl LanguageServer {
     /// # Note
     /// - The diagnostics of an open file are always published.
     /// - The diagnostics of any other file are published when they changed.
-    /// - So a file that had diagnostics & has none now gets empty ones.
+    /// - So a file that had diagnostics and has none now gets empty ones.
     fn publish_all(&mut self, mut diagnostics: Diagnostics) -> Result<(), LspError> {
         for (key, (uri, _)) in &self.published {
             diagnostics

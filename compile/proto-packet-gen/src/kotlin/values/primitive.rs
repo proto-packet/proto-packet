@@ -69,7 +69,7 @@ impl Primitive {
         file.kt(self.type_name())
     }
 
-    /// Checks if it is a float, which is normalized & compared as a number.
+    /// Checks if it is a float, which is normalized and compared as a number.
     pub(crate) const fn is_float(self) -> bool {
         matches!(self, Self::F32 | Self::F64)
     }
@@ -139,7 +139,7 @@ impl Primitive {
 impl Primitive {
     //! Order
 
-    /// Gets the expression that compares the values `a` & `b`.
+    /// Gets the expression that compares the values `a` and `b`.
     pub(crate) fn compare(self, file: &KotlinFile, a: &str, b: &str) -> String {
         match self {
             Self::U8 => format!("{a}.toUByte().compareTo({b}.toUByte())"),
@@ -151,7 +151,7 @@ impl Primitive {
         }
     }
 
-    /// Gets the expression that checks if the values `a` & `b` are equal.
+    /// Gets the expression that checks if the values `a` and `b` are equal.
     ///
     /// # Note
     /// - Floats are equal by their order, so the NaN is equal to itself.

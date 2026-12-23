@@ -72,7 +72,7 @@ export interface ListFields {
   eight: Empty[];
 }
 
-/** The codec of {@link ListFields}, with its binary & JSON functions. */
+/** The codec of {@link ListFields}, with its binary and JSON functions. */
 export const ListFields: pp.Struct<ListFields, ListFieldsRef> = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three', 'four', 'five', 'six', 'seven?', 'eight'],
@@ -192,7 +192,7 @@ export const ListFields: pp.Struct<ListFields, ListFieldsRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link ListFields}, which its native value & its forms have. */
+/** The read-only fields of {@link ListFields}, which its native value and its forms have. */
 export interface ListFieldsView {
   /** A list of fixed-size elements. */
   readonly one: pp.ListView<number>;
@@ -219,7 +219,7 @@ export interface ListFieldsView {
   readonly eight: pp.ListView<EmptyView>;
 }
 
-/** The fields of {@link ListFields}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link ListFields}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface ListFieldsViewMut extends ListFieldsView {}
 
 /** A ref of an encoded {@link ListFields}, which reads each field when it is got. */
@@ -274,7 +274,7 @@ export class ListFieldsRef extends pp.PacketRef<ListFields> implements ListField
 /** A ref of an encoded {@link ListFields} in the program's bytes, whose fixed-size fields are set in place. */
 export class ListFieldsMut extends ListFieldsRef {}
 
-/** A buf of an encoded {@link ListFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link ListFields}, which owns its bytes and sets each field. */
 export class ListFieldsBuf extends ListFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -440,7 +440,7 @@ export interface Tree {
   children: Tree[];
 }
 
-/** The codec of {@link Tree}, with its binary & JSON functions. */
+/** The codec of {@link Tree}, with its binary and JSON functions. */
 export const Tree: pp.Struct<Tree, TreeRef> = pp.struct({
   size: -1,
   fields: ['value', 'children'],
@@ -478,7 +478,7 @@ export const Tree: pp.Struct<Tree, TreeRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Tree}, which its native value & its forms have. */
+/** The read-only fields of {@link Tree}, which its native value and its forms have. */
 export interface TreeView {
   /** The value. */
   readonly value: number;
@@ -487,7 +487,7 @@ export interface TreeView {
   readonly children: pp.ListView<TreeView>;
 }
 
-/** The fields of {@link Tree}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Tree}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface TreeViewMut extends TreeView {
   /** The value. */
   value: number;
@@ -521,7 +521,7 @@ export class TreeMut extends TreeRef {
   }
 }
 
-/** A buf of an encoded {@link Tree}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Tree}, which owns its bytes and sets each field. */
 export class TreeBuf extends TreeMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

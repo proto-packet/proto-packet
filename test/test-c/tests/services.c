@@ -10,7 +10,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-/** The most bytes of a line of the service vectors, & of the bytes of a request or a response. */
+/** The most bytes of a line of the service vectors, and of the bytes of a request or a response. */
 #define SERVICES_MAX_LINE 1024
 
 /** The media type of the body of an error. */
@@ -18,7 +18,7 @@
 
 /* Greeter */
 
-/** Greets the name, & fails with `BadRequest` without one. */
+/** Greets the name, and fails with `BadRequest` without one. */
 static pp_error greeter_greet(
     void *state,
     void *context,
@@ -182,7 +182,7 @@ static pp_error keywords_new(
     return PP_OK;
 }
 
-/** The service with calls named like keywords & like functions of the tests. */
+/** The service with calls named like keywords and like functions of the tests. */
 static const test_services_Names keywords = {
     .state = NULL,
     .type = keywords_type,
@@ -255,7 +255,7 @@ static pp_error number_keys(
 
 /* Failures */
 
-/** How a call of a failing service fails: its result, & its error when it is a service error. */
+/** How a call of a failing service fails: its result, and its error when it is a service error. */
 typedef struct failure {
     pp_error result;
     pp_service_error error;
@@ -303,7 +303,7 @@ static pp_error greet_badly(
 
 /* Lookup */
 
-/** Gets the request & 2. */
+/** Gets the request and 2. */
 static pp_error lookup_state(
     void *state,
     void *context,
@@ -337,7 +337,7 @@ static pp_error lookup_context(
     return PP_OK;
 }
 
-/** Gets the request & 1. */
+/** Gets the request and 1. */
 static pp_error lookup_int(
     void *state,
     void *context,
@@ -444,7 +444,7 @@ static void services_check_json_call(
 
 /**
  * Checks that the `call` of the `service` with the `len` bytes of the `request` in the `format`
- * fails with the `reason` & the `message`.
+ * fails with the `reason` and the `message`.
  */
 static void services_check_error(
     const pp_service *service,
@@ -474,7 +474,7 @@ static void services_check_error(
     pp_arena_free(&arena);
 }
 
-/** Checks that the info has the `name` & the `count` `calls`. */
+/** Checks that the info has the `name` and the `count` `calls`. */
 static void services_check_info(
     const pp_service_info *info,
     const char *name,
@@ -491,7 +491,7 @@ static void services_check_info(
 
 /* Calls */
 
-/** A service has its name in the schema, & the names of its calls in declaration order. */
+/** A service has its name in the schema, and the names of its calls in declaration order. */
 static void test_names(void) {
     const char *const greeter_calls[] = {"greet", "step", "color", "sum"};
     services_check_info(&test_services_Greeter_info, "services.Greeter", greeter_calls, 4);
@@ -509,7 +509,7 @@ static void test_names(void) {
     CHECK(service.info == &test_services_Greeter_info && service.implementation == &greeter);
 }
 
-/** A call decodes its request, & encodes its response, which can be of any type. */
+/** A call decodes its request, and encodes its response, which can be of any type. */
 static void test_calls(void) {
     pp_arena arena;
     pp_arena_init(&arena);
@@ -561,7 +561,7 @@ static void test_errors(void) {
     pp_service service = test_services_Greeter_service(&greeter);
     const pp_format binary = PP_FORMAT_BINARY;
 
-    // a call the service doesn't have, which is case-sensitive & isn't a reserved name
+    // a call the service doesn't have, which is case-sensitive and isn't a reserved name
     services_check_error(&service, "missing", binary, NULL, 0, PP_REASON_NOT_FOUND, NULL);
     services_check_error(&service, "Greet", binary, NULL, 0, PP_REASON_NOT_FOUND, NULL);
     services_check_error(&service, "farewell", binary, NULL, 0, PP_REASON_NOT_FOUND, NULL);
@@ -673,7 +673,7 @@ static void test_call_memory(void) {
     CHECK_ERROR(pp_service_fail(NULL, PP_REASON_CONFLICT, NULL), PP_ERROR_NULL);
 }
 
-/** A JSON call reads its request, & writes its response, in the JSON of the types. */
+/** A JSON call reads its request, and writes its response, in the JSON of the types. */
 static void test_json_calls(void) {
     pp_service service = test_services_Greeter_service(&greeter);
     services_check_json_call(
@@ -741,7 +741,7 @@ static void test_json_floats(void) {
     pp_arena_free(&arena);
 }
 
-/** A format has a name & a media type, & is found from either. */
+/** A format has a name and a media type, and is found from either. */
 static void test_formats(void) {
     const pp_format formats[] = {PP_FORMAT_BINARY, PP_FORMAT_JSON};
     for (size_t i = 0; i < 2; i++) {
@@ -767,7 +767,7 @@ static void test_formats(void) {
     CHECK(!pp_format_from_media_type("text/plain", 10, &found));
     CHECK(!pp_format_from_media_type("", 0, &found));
 
-    // a value that isn't a format has no name, & isn't supported by a call
+    // a value that isn't a format has no name, and isn't supported by a call
     // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
     const pp_format other = (pp_format)7;
     CHECK(pp_format_name(other) == NULL && pp_format_media_type(other) == NULL);
@@ -775,7 +775,7 @@ static void test_formats(void) {
     services_check_error(&service, "sum", other, NULL, 0, PP_REASON_UNSUPPORTED_MEDIA_TYPE, NULL);
 }
 
-/** A call named like a keyword or a function has the name in the schema, & a C name. */
+/** A call named like a keyword or a function has the name in the schema, and a C name. */
 static void test_calls_named_like_keywords(void) {
     pp_service service = test_services_Names_service(&keywords);
     const char *const calls[] = {"type", "self", "handle", "new"};
@@ -786,7 +786,7 @@ static void test_calls_named_like_keywords(void) {
     }
 }
 
-/** A service & a call renamed in C keep their names in the schema. */
+/** A service and a call renamed in C keep their names in the schema. */
 static void test_renames(void) {
     const char *const calls[] = {"state", "context", "int", "get"};
     services_check_info(&names_Lookup_info, "names.Finder", calls, 4);
@@ -817,7 +817,7 @@ static const pp_service *services_named(
     return NULL;
 }
 
-/** Gets the bytes of the `text` of a vector in the `format`, & their number. */
+/** Gets the bytes of the `text` of a vector in the `format`, and their number. */
 static size_t services_vector_bytes(pp_format format, const char *text, uint8_t *bytes) {
     if (format == PP_FORMAT_BINARY) {
         return support_from_hex(text, bytes, SERVICES_MAX_LINE);
@@ -829,7 +829,7 @@ static size_t services_vector_bytes(pp_format format, const char *text, uint8_t 
     return len;
 }
 
-/** Checks the vector of the `call` of the `service`, with its `request` & its `response` or `status`. */
+/** Checks the vector of the `call` of the `service`, with its `request` and its `response` or `status`. */
 static void services_check_vector(
     const pp_service *service,
     const char *call,
@@ -925,9 +925,9 @@ static void test_vectors(void) {
 /* HTTP */
 
 /**
- * Posts the `len` bytes of the `body` to the `path` & the `query` of the `service`.
+ * Posts the `len` bytes of the `body` to the `path` and the `query` of the `service`.
  *
- * The request has the `content_type`, & the `response` is in the `arena`.
+ * The request has the `content_type`, and the `response` is in the `arena`.
  */
 static pp_error services_post(
     const pp_service *service,
@@ -944,10 +944,11 @@ static pp_error services_post(
 }
 
 /**
- * Posts the `len` bytes of the `body` to the `path` & the `query` of the `service`, with the `key`.
+ * Posts the `len` bytes of the `body` to the `path` and the `query` of the `service`, with the
+ * `key`.
  *
  * - The `key` is the `Authorization` header when it isn't `NULL`.
- * - The `authorizer` authorizes the call, & the `response` is in the `arena`.
+ * - The `authorizer` authorizes the call, and the `response` is in the `arena`.
  */
 static pp_error services_post_with_key(
     const pp_service *service,
@@ -966,7 +967,7 @@ static pp_error services_post_with_key(
     return pp_http_handle_authorized(service, authorizer, &request, arena, response);
 }
 
-/** Checks that the `response` is the `status`, with the `content_type` & the `body`. */
+/** Checks that the `response` is the `status`, with the `content_type` and the `body`. */
 static void services_check_response(
     const pp_http_response *response,
     uint16_t status,
@@ -980,7 +981,7 @@ static void services_check_response(
     CHECK(services_is_text(response->body, body));
 }
 
-/** A call is a `POST` of the request to the path of the call, & an error is its status. */
+/** A call is a `POST` of the request to the path of the call, and an error is its status. */
 static void test_routes(void) {
     pp_service service = test_services_Greeter_service(&greeter);
     pp_arena arena;
@@ -996,7 +997,7 @@ static void test_routes(void) {
     );
     CHECK(stepped.x == 6 && stepped.y == 7);
 
-    // an error is its status, with its reason phrase & its message as the body
+    // an error is its status, with its reason phrase and its message as the body
     CHECK_ERROR(
         services_post(&service, path, NULL, NULL, point, 1, &arena, &response),
         PP_ERROR_SERVICE
@@ -1023,7 +1024,7 @@ static void test_routes(void) {
         services_check_response(&response, 404, SERVICES_TEXT, "Not Found");
     }
 
-    // another method on the path of a call, & on a path that isn't a call
+    // another method on the path of a call, and on a path that isn't a call
     pp_http_request request = {"GET", path, NULL, NULL, {NULL, 0}, 0, NULL};
     CHECK_ERROR(pp_http_handle(&service, &request, &arena, &response), PP_ERROR_SERVICE);
     services_check_response(&response, 405, SERVICES_TEXT, "Method Not Allowed");
@@ -1161,7 +1162,7 @@ static void test_route_authorization(void) {
         }
     }
 
-    // a call is authorized before its format is checked & its request is read
+    // a call is authorized before its format is checked and its request is read
     const char *path = "/services.Names/type";
     const char *const queries[] = {NULL, "fmt=yml"};
     for (size_t i = 0; i < 2; i++) {
@@ -1205,7 +1206,7 @@ static void test_route_authorization(void) {
     pp_arena_free(&arena);
 }
 
-/** Each reason is an HTTP status, which it is shown as & answered with. */
+/** Each reason is an HTTP status, which it is shown as and answered with. */
 static void test_error_reasons(void) {
     typedef struct reason_case {
         pp_service_error_reason reason;
@@ -1267,7 +1268,7 @@ static void test_error_reasons(void) {
     pp_arena_free(&arena);
 }
 
-/** An error of another reason is an internal server error, & so is an error of another kind. */
+/** An error of another reason is an internal server error, and so is an error of another kind. */
 static void test_other_errors(void) {
     // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
     const pp_service_error_reason other = (pp_service_error_reason)299;
@@ -1278,7 +1279,7 @@ static void test_other_errors(void) {
     CHECK_OK(pp_write_service_error(&error, text, sizeof text, &len));
     CHECK(strcmp(text, "500 Internal Server Error: why") == 0);
 
-    // a buffer that is too short has the text that fits, & the length it needs
+    // a buffer that is too short has the text that fits, and the length it needs
     CHECK_ERROR(pp_write_service_error(&error, text, 4, &len), PP_ERROR_TOO_SHORT);
     CHECK(strcmp(text, "500") == 0 && len == 30);
     CHECK_ERROR(pp_write_service_error(&error, NULL, 0, &len), PP_ERROR_TOO_SHORT);
@@ -1299,7 +1300,7 @@ static void test_other_errors(void) {
     );
     services_check_response(&response, 500, SERVICES_TEXT, "Internal Server Error: why");
 
-    // an error that isn't a service error is 500, without its text, & is what the call gets
+    // an error that isn't a service error is 500, without its text, and is what the call gets
     how.result = PP_ERROR_INVALID_UTF8;
     CHECK_ERROR(
         services_post(&service, path, NULL, NULL, one, 4, &arena, &response),
@@ -1339,7 +1340,7 @@ static pp_error fixed_call(
     return PP_OK;
 }
 
-/** Checks that the `result` & the `error` of a call are a service error with the `reason`. */
+/** Checks that the `result` and the `error` of a call are a service error with the `reason`. */
 static void services_check_client_reason(
     pp_error result,
     const pp_client_error *error,
@@ -1357,7 +1358,7 @@ static void services_check_client_reason(
     }
 }
 
-/** A client makes each call through its transport, & gets its response or its error. */
+/** A client makes each call through its transport, and gets its response or its error. */
 static void test_clients(void) {
     pp_local_transport local = {test_services_Greeter_service(&greeter), NULL, PP_FORMAT_BINARY};
     test_services_GreeterClient client = {pp_local_transport_get(&local)};
@@ -1524,7 +1525,7 @@ static void test_client_errors(void) {
     pp_arena_free(&arena);
 }
 
-/** Checks that the `result` & the `error` of a call are a transport error with the `message`. */
+/** Checks that the `result` and the `error` of a call are a transport error with the `message`. */
 static void services_check_transport_error(
     pp_error result,
     const pp_client_error *error,
@@ -1555,7 +1556,7 @@ typedef struct services_daemon {
     char url[32];
 } services_daemon;
 
-/** Starts the `daemon` of its server on a free port of `127.0.0.1`, & gets whether it started. */
+/** Starts the `daemon` of its server on a free port of `127.0.0.1`, and gets whether it started. */
 static bool services_start(services_daemon *daemon) {
     int listening = socket(AF_INET, SOCK_STREAM, 0);
     if (listening < 0) {
@@ -1587,7 +1588,7 @@ static bool services_start(services_daemon *daemon) {
 }
 
 /**
- * Starts the daemons of the HTTP tests, & gets whether they started.
+ * Starts the daemons of the HTTP tests, and gets whether they started.
  *
  * - `services.Greeter` greets, with the default limit of a body.
  * - `services.Names` adds the key of its authorizer, with a limit of `SERVICES_NAMES_LIMIT`.
@@ -1613,7 +1614,7 @@ static bool services_start_all(services_daemon *greeter_daemon, services_daemon 
     return true;
 }
 
-/** A client over HTTP posts each call to the server, & gets its response or its error. */
+/** A client over HTTP posts each call to the server, and gets its response or its error. */
 static void test_http_clients(void) {
     services_daemon greeter_daemon;
     services_daemon names_daemon;
@@ -1625,7 +1626,7 @@ static void test_http_clients(void) {
     pp_arena_init(&arena);
     pp_client_error error;
 
-    // a call goes to the server, & its headers go with it
+    // a call goes to the server, and its headers go with it
     pp_curl_transport transport = {greeter_daemon.url, 0, NULL, NULL, PP_FORMAT_BINARY, 0};
     test_services_GreeterClient greeter_client = {pp_curl_transport_get(&transport)};
     test_structs_nested_Point point = {1, 2};
@@ -1665,7 +1666,7 @@ static void test_http_clients(void) {
         raw.call(&transport, "services.Greeter", "missing", NULL, 0, &arena, &response, &error);
     services_check_client_reason(result, &error, PP_REASON_NOT_FOUND);
 
-    // a call in JSON, & its error
+    // a call in JSON, and its error
     pp_curl_transport json = {greeter_daemon.url, 0, NULL, NULL, PP_FORMAT_JSON, 0};
     test_services_GreeterClient json_client = {pp_curl_transport_get(&json)};
     CHECK_OK(test_services_GreeterClient_step(&json_client, &point, &arena, &stepped, &error));
@@ -1694,7 +1695,7 @@ static void test_http_clients(void) {
     MHD_stop_daemon(greeter_daemon.daemon);
 }
 
-/** Takes the `count` bytes of a response that libcurl reads, & keeps none of them. */
+/** Takes the `count` bytes of a response that libcurl reads, and keeps none of them. */
 static size_t services_discard(const char *data, size_t size, size_t count, void *state) {
     (void)data;
     (void)state;
@@ -1702,9 +1703,9 @@ static size_t services_discard(const char *data, size_t size, size_t count, void
 }
 
 /**
- * Sends a request with the `method` & the `body` to the `url`, & gets its status.
+ * Sends a request with the `method` and the `body` to the `url`, and gets its status.
  *
- * - The `body` can be `NULL`, & else is sent with the `Content-Type` that libcurl gives a form.
+ * - The `body` can be `NULL`, and else is sent with the `Content-Type` that libcurl gives a form.
  * - The `allows_post` is whether the response has `Allow: POST`.
  * - The status is 0 when the request can't be sent.
  */
@@ -1744,7 +1745,7 @@ static long services_send(
     return status;
 }
 
-/** A server maps the method, the path, the query, the headers & the body of a request to its call. */
+/** A server maps the method, the path, the query, the headers and the body of a request to its call. */
 static void test_http_server(void) {
     services_daemon greeter_daemon;
     services_daemon names_daemon;
@@ -1763,7 +1764,7 @@ static void test_http_server(void) {
     (void)snprintf(url, sizeof url, "%s/services.Greeter/step?fmt=yaml", greeter_url);
     CHECK(services_send("POST", url, point, &allows_post) == 415);
 
-    // another method, & a path that isn't a call
+    // another method, and a path that isn't a call
     (void)snprintf(url, sizeof url, "%s/services.Greeter/step", greeter_url);
     CHECK(services_send("GET", url, NULL, &allows_post) == 405 && allows_post);
     CHECK(services_send("POST", url, NULL, &allows_post) == 400 && !allows_post);
@@ -1787,7 +1788,7 @@ static void test_http_server(void) {
     CHECK(sum == (uint64_t)count * (count + 1) / 2);
     free(numbers);
 
-    // a body of the limit is read, & a longer one is a status that isn't a reason
+    // a body of the limit is read, and a longer one is a status that isn't a reason
     const pp_http_header key[] = {{"Authorization", "10"}};
     pp_curl_transport keyed = {names_daemon.url, 1, key, NULL, PP_FORMAT_BINARY, 0};
     pp_transport raw = pp_curl_transport_get(&keyed);

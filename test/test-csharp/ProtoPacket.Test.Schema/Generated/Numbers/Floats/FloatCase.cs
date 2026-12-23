@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Numbers.Floats;
 
 /// <summary>
-/// A variant with `f16` &amp; `f128` cases.
+/// A variant with `f16` and `f128` cases.
 /// <code>
 /// variant FloatCase {
 ///     // An `f16` case.

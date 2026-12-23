@@ -11,7 +11,7 @@ namespace proto_packet {
 /// A probability from 0 to 1, which is `bits / max` for the unsigned integer `B`.
 ///
 /// # Note
-/// - Every bit pattern is a probability, & 0 & 1 are exact.
+/// - Every bit pattern is a probability, and 0 and 1 are exact.
 /// - It is ordered by its bits.
 template <typename B>
 class Probability {
@@ -45,7 +45,7 @@ public:
     /// Creates the probability nearest to the `value`.
     ///
     /// # Note
-    /// - The `value` is clamped to 0 & 1, & NaN is 0.
+    /// - The `value` is clamped to 0 and 1, and NaN is 0.
     /// - A tie rounds away from 0.
     static Probability from_f64(double value) noexcept {
         const double clamped = std::isnan(value) ? 0.0 : std::clamp(value, 0.0, 1.0);

@@ -30,7 +30,7 @@ impl SchemaFileValidator<'_> {
     /// Validates the name of the config `tree`.
     ///
     /// # Note
-    /// - A name has one of the [Self::config_mods], & its generator checks the rest.
+    /// - A name has one of the [Self::config_mods], and its generator checks the rest.
     fn validate_config_name(&self, tree: &ConfigTree) -> Result<ConfigName, ValidateError> {
         let span: Span = tree.name.span();
         let name: ConfigName = ConfigName::new(tree.name.to_text(self.source()))
@@ -66,7 +66,7 @@ impl SchemaFileValidator<'_> {
     /// Gets the value of the string `text` in double quotes.
     ///
     /// # Note
-    /// - A `\` escapes a `"` or a `\`, & any other escape is invalid.
+    /// - A `\` escapes a `"` or a `\`, and any other escape is invalid.
     fn unescape(&self, text: &str) -> Option<String> {
         let quoted: &str = text.strip_prefix('"')?.strip_suffix('"')?;
         let mut value: String = String::with_capacity(quoted.len());

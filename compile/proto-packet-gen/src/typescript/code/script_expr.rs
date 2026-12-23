@@ -16,7 +16,7 @@ pub(crate) enum ScriptExpr {
     /// A chain of `+`, whose operands go on their own lines when broken.
     Concat(Vec<ScriptExpr>),
 
-    /// A conditional of a test, its value when true & its value when false.
+    /// A conditional of a test, its value when true and its value when false.
     ///
     /// # Note
     /// - A binary test is broken after the operator of an assignment, like Prettier does.
@@ -107,12 +107,12 @@ impl ScriptExpr {
 impl ScriptCode {
     //! Expressions
 
-    /// Writes the `expr` after the `prefix` & before the `suffix`, broken when it doesn't fit.
+    /// Writes the `expr` after the `prefix` and before the `suffix`, broken when it doesn't fit.
     ///
     /// # Note
     /// - A call has each argument on its own line with a comma.
     /// - A chain of `+` has each operand on its own line, in parentheses after a `return`.
-    /// - A conditional has its test after the `prefix`, & its values a level in.
+    /// - A conditional has its test after the `prefix`, and its values a level in.
     pub(crate) fn expr(&mut self, prefix: &str, expr: &ScriptExpr, suffix: &str) {
         let line: String = format!("{prefix}{}{suffix}", expr.flat());
         if !expr.must_break() && self.fits(line.as_str()) {
@@ -144,7 +144,7 @@ impl ScriptCode {
         }
     }
 
-    /// Writes a value of a conditional after its `prefix` (`? ` or `: `), & before the `suffix`.
+    /// Writes a value of a conditional after its `prefix` (`? ` or `: `), and before the `suffix`.
     ///
     /// # Note
     /// - A broken value is aligned after the `prefix`, like Prettier does.
@@ -185,10 +185,10 @@ impl ScriptCode {
         }
     }
 
-    /// Writes the object of the `properties` after the `prefix` & before the `suffix`.
+    /// Writes the object of the `properties` after the `prefix` and before the `suffix`.
     ///
     /// # Note
-    /// - The object is on one line when it fits, & else each property is on its own line.
+    /// - The object is on one line when it fits, and else each property is on its own line.
     /// - A value is broken after the key of its property only when the key isn't short.
     pub(crate) fn object_expr(
         &mut self,
@@ -245,7 +245,7 @@ impl ScriptCode {
         }
     }
 
-    /// Writes the `operands` of a chain of `+` on their own lines, & the `suffix` after the last.
+    /// Writes the `operands` of a chain of `+` on their own lines, and the `suffix` after the last.
     fn operands(&mut self, operands: &[ScriptExpr], suffix: &str) {
         let last: usize = operands.len().saturating_sub(1);
         for (index, operand) in operands.iter().enumerate() {

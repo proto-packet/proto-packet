@@ -6,16 +6,16 @@
 namespace ProtoPacket.Test.Structs.Maps;
 
 /// <summary>
-/// A struct with map fields of each kind of key &amp; value.
+/// A struct with map fields of each kind of key and value.
 /// <code>
 /// struct MapFields {
-///     // A map of fixed-size keys &amp; values.
+///     // A map of fixed-size keys and values.
 ///     one: map&lt;u32, u64&gt;;
 ///
-///     // A map of variable-size keys &amp; values.
+///     // A map of variable-size keys and values.
 ///     two: map&lt;string, string&gt;;
 ///
-///     // A map of struct keys &amp; values.
+///     // A map of struct keys and values.
 ///     three: map&lt;structs.nested.Point, structs.types.SpecialTypes&gt;;
 ///
 ///     // A map of lists.
@@ -35,17 +35,17 @@ namespace ProtoPacket.Test.Structs.Maps;
 public sealed partial class MapFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Maps.MapFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Maps.MapFields>, global::ProtoPacket.Test.Structs.Maps.IMapFieldsView, global::ProtoPacket.Test.Structs.Maps.IMapFieldsViewMut
 {
     /// <summary>
-    /// A map of fixed-size keys &amp; values.
+    /// A map of fixed-size keys and values.
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<uint, ulong> One { get; set; }
 
     /// <summary>
-    /// A map of variable-size keys &amp; values.
+    /// A map of variable-size keys and values.
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<string, string> Two { get; set; }
 
     /// <summary>
-    /// A map of struct keys &amp; values.
+    /// A map of struct keys and values.
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Types.SpecialTypes> Three { get; set; }
 
@@ -505,17 +505,17 @@ public readonly struct MapFieldsRef : global::ProtoPacket.Test.Structs.Maps.IMap
     public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
 
     /// <summary>
-    /// A map of fixed-size keys &amp; values.
+    /// A map of fixed-size keys and values.
     /// </summary>
     public global::ProtoPacket.MapRef<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>, ulong, ulong, global::ProtoPacket.Codecs.DecodedRefCodec<ulong, global::ProtoPacket.Codecs.U64Codec>> One => global::ProtoPacket.Codecs.MapRefCodec<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>, ulong, ulong, global::ProtoPacket.Codecs.DecodedRefCodec<ulong, global::ProtoPacket.Codecs.U64Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 7, 0));
 
     /// <summary>
-    /// A map of variable-size keys &amp; values.
+    /// A map of variable-size keys and values.
     /// </summary>
     public global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, string, string, global::ProtoPacket.Codecs.StringCodec> Two => global::ProtoPacket.Codecs.MapRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, string, string, global::ProtoPacket.Codecs.StringCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 7, 1));
 
     /// <summary>
-    /// A map of struct keys &amp; values.
+    /// A map of struct keys and values.
     /// </summary>
     public global::ProtoPacket.MapRef<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec> Three => global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 7, 2));
 
@@ -969,17 +969,17 @@ public readonly struct MapFieldsMut : global::ProtoPacket.Test.Structs.Maps.IMap
 public readonly struct MapFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Maps.MapFieldsBuilder>
 {
     /// <summary>
-    /// A map of fixed-size keys &amp; values.
+    /// A map of fixed-size keys and values.
     /// </summary>
     public required global::ProtoPacket.BuildMap<uint, global::ProtoPacket.Codecs.U32Codec, ulong, global::ProtoPacket.Codecs.U64Codec> One { get; init; }
 
     /// <summary>
-    /// A map of variable-size keys &amp; values.
+    /// A map of variable-size keys and values.
     /// </summary>
     public required global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, string, global::ProtoPacket.Codecs.StringCodec> Two { get; init; }
 
     /// <summary>
-    /// A map of struct keys &amp; values.
+    /// A map of struct keys and values.
     /// </summary>
     public required global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder> Three { get; init; }
 
@@ -1068,17 +1068,17 @@ public readonly struct MapFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<gl
 public interface IMapFieldsView
 {
     /// <summary>
-    /// A map of fixed-size keys &amp; values.
+    /// A map of fixed-size keys and values.
     /// </summary>
     global::ProtoPacket.IMapView<uint, uint, ulong> One { get; }
 
     /// <summary>
-    /// A map of variable-size keys &amp; values.
+    /// A map of variable-size keys and values.
     /// </summary>
     global::ProtoPacket.IMapView<string, string, string> Two { get; }
 
     /// <summary>
-    /// A map of struct keys &amp; values.
+    /// A map of struct keys and values.
     /// </summary>
     global::ProtoPacket.IMapView<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView> Three { get; }
 

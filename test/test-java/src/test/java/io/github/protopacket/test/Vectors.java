@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** The test vectors every language shares, & the generated types they are of. */
+/** The test vectors every language shares, and the generated types they are of. */
 final class Vectors {
 
     private Vectors() {}
@@ -43,7 +43,7 @@ final class Vectors {
     /**
      * Checks if the type of the {@code vector} is ordered by its bytes: a message or a variant.
      *
-     * <p>An enum is ordered by its tag number, & a struct by its fields, which has a mut.
+     * <p>An enum is ordered by its tag number, and a struct by its fields, which has a mut.
      *
      * @param vector the vector
      * @return whether it is ordered by its bytes
@@ -62,7 +62,7 @@ final class Vectors {
     }
 
     /**
-     * A test vector: a value of a type, as its JSON text & the hex text of its encoding.
+     * A test vector: a value of a type, as its JSON text and the hex text of its encoding.
      *
      * @param type the full name of the type, which is its schema name
      * @param json the JSON text

@@ -8,7 +8,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 /// Implements serde's traits for each runtime type, in its [Serial] form.
 ///
 /// # Note
-/// - So a type of the program can hold a runtime type & derive serde's traits.
+/// - So a type of the program can hold a runtime type and derive serde's traits.
 macro_rules! impl_serde {
     ($($type:ty),*) => {
         $(

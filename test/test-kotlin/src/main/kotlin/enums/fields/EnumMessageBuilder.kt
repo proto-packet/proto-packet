@@ -19,7 +19,7 @@ class EnumMessageBuilder(
     val one: Color? = null,
     /** A list of enums. */
     val two: List<Color>? = null,
-    /** A map of enum keys & values. */
+    /** A map of enum keys and values. */
     val three: Map<out Color, Level>? = null,
     unknownFields: Collection<UnknownField> = emptyList(),
 ) : Source<EnumMessage> {

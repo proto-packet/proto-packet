@@ -119,7 +119,7 @@ static void pp_set_presence(const pp_struct_field *field, uint8_t *data, size_t 
 /**
  * Sets the `field` of an entry of the tail of the struct in the `buf` to the `value`.
  *
- * The entry is written in place after the bytes after it are moved, & the later ends are shifted.
+ * The entry is written in place after the bytes after it are moved, and the later ends are shifted.
  */
 static pp_error pp_set_tail_field(
     const pp_struct_info *info,
@@ -192,7 +192,7 @@ pp_error pp_buf_set_struct_field(const pp_type *type, void *buf, size_t index, c
 
 /* Messages */
 
-/** A field of a message to write: its tag, & its value or the bytes it keeps. */
+/** A field of a message to write: its tag, and its value or the bytes it keeps. */
 typedef struct pp_field_source {
     uint16_t tag;
     pp_bytes bytes;
@@ -262,7 +262,7 @@ static pp_error pp_write_message(const pp_field_sources *fields, size_t len, pp_
 /**
  * Gets the fields of the message in the `buf` with the field of the `source` in its place.
  *
- * The `fields` have room for every field of the message & one more.
+ * The `fields` have room for every field of the message and one more.
  */
 static void pp_merge_sources(
     pp_buf_layout buf,
@@ -437,7 +437,7 @@ pp_error pp_mut_set_struct_field(
 /**
  * Gets the array `field` in the header of the struct of the `type`.
  *
- * Gets `NULL` when the field isn't one, & sets the `error` of why.
+ * Gets `NULL` when the field isn't one, and sets the `error` of why.
  */
 static const pp_struct_field *pp_header_array(const pp_type *type, size_t field, pp_error *error) {
     *error = PP_ERROR_NULL;
@@ -452,7 +452,7 @@ static const pp_struct_field *pp_header_array(const pp_type *type, size_t field,
     return pp_field_base(array)->kind == PP_KIND_ARRAY ? array : NULL;
 }
 
-/** Checks the `index` of an element of the `array` type & its C `value`, & gets its `size`. */
+/** Checks the `index` of an element of the `array` type and its C `value`, and gets its `size`. */
 static pp_error pp_check_element(
     const pp_type *array,
     size_t index,

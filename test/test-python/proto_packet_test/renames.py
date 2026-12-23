@@ -91,7 +91,7 @@ class Coords(pp.Struct):
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class Labeled(pp.Message):
-    """A message with a renamed field & a field of a renamed type.
+    """A message with a renamed field and a field of a renamed type.
 
     ```pps
     message Labeled {
@@ -116,7 +116,7 @@ class Labeled(pp.Message):
 
 
 class Shade(enum.IntEnum):
-    """An enum renamed in Rust, with a renamed case & a reserved tag number.
+    """An enum renamed in Rust, with a renamed case and a reserved tag number.
 
     ```pps
     enum Shade {
@@ -286,7 +286,7 @@ class NodeView(typing.Protocol):
 
 
 class NodeViewMut(NodeView, typing.Protocol):
-    """The fields of a `Node` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Node` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def value(self) -> int: ...
@@ -335,7 +335,7 @@ class NodeLinkView(typing.Protocol):
 
 
 class NodeLinkViewMut(NodeLinkView, typing.Protocol):
-    """The fields of a `NodeLink` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `NodeLink` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def node(self) -> NodeView: ...
@@ -390,7 +390,7 @@ class CoordsView(typing.Protocol):
 
 
 class CoordsViewMut(CoordsView, typing.Protocol):
-    """The fields of a `Coords` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Coords` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def x(self) -> int: ...
@@ -559,7 +559,7 @@ class CamelView(typing.Protocol):
 
 
 class CamelViewMut(CamelView, typing.Protocol):
-    """The fields of a `Camel` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Camel` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def foo_bar(self) -> int: ...

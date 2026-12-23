@@ -42,10 +42,10 @@ struct EnumFields {
     ::enums::colors::Level four = ::enums::colors::Level::High;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const EnumFields& a, const EnumFields& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const EnumFields& a, const EnumFields& b);
 
 /// A view of an encoded `EnumFields`, whose bytes were checked like decoding.

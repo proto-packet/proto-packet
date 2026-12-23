@@ -105,7 +105,7 @@ static unsigned support_hex4(const char *p) {
     return value;
 }
 
-/** Writes the UTF-8 of the character `c` at the `out`, & gets the end. */
+/** Writes the UTF-8 of the character `c` at the `out`, and gets the end. */
 static char *support_put_utf8(unsigned c, char *out) {
     if (c < 0x80) {
         *out++ = (char)c;
@@ -219,7 +219,7 @@ static void support_check_writes(const pp_type *type, const void *value, const c
     pp_arena_free(&arena);
 }
 
-/** Checks that the values `a` & `b` of the `type` are the same. */
+/** Checks that the values `a` and `b` of the `type` are the same. */
 static void support_check_same(const pp_type *type, const void *a, const void *b) {
     int order = 1;
     CHECK_OK(pp_compare(type, a, b, &order));
@@ -272,7 +272,7 @@ size_t support_change_count(void) {
 /**
  * Checks that the `len` `changed` bytes fail to decode, or encode to themselves.
  *
- * A ref & a buf are made of them only when they decode, & otherwise fail with the same error.
+ * A ref and a buf are made of them only when they decode, and otherwise fail with the same error.
  */
 static void support_check_change(
     const pp_type *type,

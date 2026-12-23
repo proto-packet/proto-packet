@@ -37,7 +37,7 @@ class Pair(pp.Struct):
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class Labeled(pp.Struct):
-    """A key with a message field, which is ordered by its fields & not by its bytes.
+    """A key with a message field, which is ordered by its fields and not by its bytes.
 
     ```pps
     struct Labeled {
@@ -138,7 +138,7 @@ class PairView(typing.Protocol):
 
 
 class PairViewMut(PairView, typing.Protocol):
-    """The fields of a `Pair` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Pair` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def first(self) -> int | None: ...
@@ -210,7 +210,7 @@ class LabeledView(typing.Protocol):
 
 
 class LabeledViewMut(LabeledView, typing.Protocol):
-    """The fields of a `Labeled` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Labeled` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def number(self) -> int: ...
@@ -300,7 +300,7 @@ class KeyOrderView(typing.Protocol):
 
 
 class KeyOrderViewMut(KeyOrderView, typing.Protocol):
-    """The fields of a `KeyOrder` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `KeyOrder` that are set in place, which its `Mut` and its `Buf` set."""
 
 
 class KeyOrderRef(pp.StructRef[KeyOrder]):

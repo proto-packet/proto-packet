@@ -15,7 +15,7 @@ import io.github.protopacket.types.UnknownField
 /**
  * A buf of a [BitsetMessage]: its bytes, which its setters rewrite.
  *
- * A setter writes a present field of a fixed size in place, & moves the other fields otherwise.
+ * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
 class BitsetMessageBuf private constructor(private var bytes_: ByteArray) : BitsetMessageView {
     override val one: Bitset?

@@ -1,4 +1,4 @@
-// A struct renamed in C, with a renamed field & fields named like C keywords & macros.
+// A struct renamed in C, with a renamed field and fields named like C keywords and macros.
 struct Point {
     config c.name = "Vec2";
 
@@ -14,7 +14,7 @@ struct Point {
     errno: u8;
 }
 
-// A message with a field named like its unknown fields, & a field renamed in C.
+// A message with a field named like its unknown fields, and a field renamed in C.
 message Labels {
 
     // A field named like the member of the unknown fields.
@@ -42,7 +42,7 @@ enum Shade {
     };
 }
 
-// A variant with cases named like the members of its tag & its unknown cases, & a renamed case.
+// A variant with cases named like the members of its tag and its unknown cases, and a renamed case.
 variant Choice {
 
     // A case named like the member of the tag.
@@ -69,7 +69,8 @@ struct Camel {
     };
 }
 
-// A service renamed in C, with calls named like its state, a context & a keyword, & a renamed call.
+// A service renamed in C, with calls named like its state, a context and a keyword, and a renamed
+// call.
 service Finder {
     config c.name = "Lookup";
 

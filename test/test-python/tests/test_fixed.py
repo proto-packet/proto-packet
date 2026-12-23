@@ -28,7 +28,7 @@ def large(scaled: int) -> bytes:
 
 
 def zeros() -> fixed.FixedFields:
-    """Gets the fields with every decimal 0 & every collection empty."""
+    """Gets the fields with every decimal 0 and every collection empty."""
     return fixed.FixedFields(
         D(0), D(0), D(0), D(0), None, (), (D(0), D(0)), frozenset(), pp.FrozenMap(), ()
     )
@@ -38,7 +38,7 @@ class TestFixed(unittest.TestCase):
     """The `fixed<P, S>` type."""
 
     def test_text(self) -> None:
-        """A decimal has exactly `S` digits after the point, & one `0` before it at least."""
+        """A decimal has exactly `S` digits after the point, and one `0` before it at least."""
         test_cases: list[tuple[int, str]] = [
             (0, "0.00"),
             (1250, "12.50"),
@@ -60,7 +60,7 @@ class TestFixed(unittest.TestCase):
         message = fixed.FixedMessage(two=D(MAX_38))
         self.assertEqual(message.to_json(), f'{{"two":"{"9" * 38}"}}')
 
-        # fewer digits after the point & an integer number are read, & nothing is rounded
+        # fewer digits after the point and an integer number are read, and nothing is rounded
         texts: list[tuple[str, int | None]] = [
             ('"12"', 1200),
             ('"12.5"', 1250),
@@ -94,7 +94,7 @@ class TestFixed(unittest.TestCase):
                     self.assertEqual(read.encode(), small(expected))
 
     def test_values(self) -> None:
-        """A decimal or an `int` is written without rounding, & is ordered by number."""
+        """A decimal or an `int` is written without rounding, and is ordered by number."""
         self.assertEqual(fixed.FixedCaseSmall(D("12.5")).encode(), small(1250))
         self.assertEqual(fixed.FixedCaseSmall(12).encode(), small(1200))  # type: ignore[arg-type]
         self.assertEqual(fixed.FixedCaseSmall(D("1.2E+3")).encode(), small(120_000))
@@ -111,7 +111,7 @@ class TestFixed(unittest.TestCase):
             with self.subTest(value), self.assertRaises(pp.EncodeError):
                 fixed.FixedCaseSmall(value).encode()  # type: ignore[arg-type]
 
-        # it is ordered by number, & a decoded decimal has `S` digits after the point
+        # it is ordered by number, and a decoded decimal has `S` digits after the point
         value = dataclasses.replace(
             zeros(),
             eight=frozenset([D(5), D(-3), D("0")]),
@@ -158,7 +158,7 @@ class TestFixed(unittest.TestCase):
                 )
 
     def test_encoding(self) -> None:
-        """A decimal of at most 18 digits is a little-endian `i64`, & of more an `i128`."""
+        """A decimal of at most 18 digits is a little-endian `i64`, and of more an `i128`."""
         self.assertEqual(fixed.FixedCaseSmall(D("12.50")).encode(), small(1250))
         self.assertEqual(fixed.FixedCaseLarge(D("-1")).encode(), large(-10_000_000_000))
         self.assertEqual(

@@ -3,7 +3,7 @@
 #![allow(deprecated)]
 
 /// ```pps
-/// // A variant with deprecated cases, with a value & without one.
+/// // A variant with deprecated cases, with a value and without one.
 /// variant Amount {
 ///     // A number.
 ///     Number: u32 = 1;
@@ -34,7 +34,7 @@ pub enum Amount {
 }
 
 mod unrecognized {
-    /// The tag number & the bytes of the value of an unrecognized case.
+    /// The tag number and the bytes of the value of an unrecognized case.
     #[must_use]
     #[derive(Clone, Eq, PartialEq, Hash, Debug)]
     pub struct UnrecognizedCase {

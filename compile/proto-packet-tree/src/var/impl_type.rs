@@ -1,4 +1,4 @@
-/// Declares an enum of types from one list of variants & names.
+/// Declares an enum of types from one list of variants and names.
 ///
 /// The doc comment of a variant is also the description of its type.
 macro_rules! impl_type {

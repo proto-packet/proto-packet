@@ -52,7 +52,7 @@ class VariantMessage(pp.Message):
         // A list of variants.
         two: []variants.shapes.Shape = 2;
 
-        // A map of variant keys & values.
+        // A map of variant keys and values.
         three: map<variants.shapes.Shape, variants.shapes.Shape> = 3;
     }
     ```
@@ -65,7 +65,7 @@ class VariantMessage(pp.Message):
     """A list of variants."""
 
     three: pp.FrozenMap[_shapes.Shape, _shapes.Shape] | None = None
-    """A map of variant keys & values."""
+    """A map of variant keys and values."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
 
@@ -84,7 +84,7 @@ class VariantFieldsView(typing.Protocol):
 
 
 class VariantFieldsViewMut(VariantFieldsView, typing.Protocol):
-    """The fields of a `VariantFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `VariantFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def three(self) -> int: ...

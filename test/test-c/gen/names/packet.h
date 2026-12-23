@@ -200,7 +200,7 @@ struct my_mod_ModItem {
 };
 
 /**
- * A struct renamed in C, with a renamed field & fields named like C keywords & macros.
+ * A struct renamed in C, with a renamed field and fields named like C keywords and macros.
  *
  * ```pps
  * struct Point {
@@ -243,7 +243,7 @@ struct Option_names_Vec2 {
 };
 
 /**
- * A message with a field named like its unknown fields, & a field renamed in C.
+ * A message with a field named like its unknown fields, and a field renamed in C.
  *
  * ```pps
  * message Labels {
@@ -275,7 +275,7 @@ struct names_Labels {
 };
 
 /**
- * A variant with cases named like the members of its tag & its unknown cases, & a renamed case.
+ * A variant with cases named like the members of its tag and its unknown cases, and a renamed case.
  *
  * ```pps
  * variant Choice {
@@ -2548,7 +2548,8 @@ static inline pp_error names_CamelViewMut_set_foo_bar(names_CamelViewMut view, u
 }
 
 /**
- * A service renamed in C, with calls named like its state, a context & a keyword, & a renamed call.
+ * A service renamed in C, with calls named like its state, a context and a keyword, and a renamed
+ * call.
  *
  * ```pps
  * service Finder {

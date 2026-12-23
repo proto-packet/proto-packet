@@ -34,7 +34,7 @@ class AView(typing.Protocol):
 
 
 class AViewMut(AView, typing.Protocol):
-    """The fields of a `A` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `A` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> int: ...

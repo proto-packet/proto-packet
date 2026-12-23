@@ -19,7 +19,7 @@ pub(crate) trait ValidateMember: ParseMember {
     /// Adds the `member` to the `type_dec`.
     fn add_member(type_dec: &mut Self::TypeDec, member: Self::Member) -> Result<(), TreeError>;
 
-    /// Validates the reserved statements of the `tree` & sets them on the `type_dec`.
+    /// Validates the reserved statements of the `tree` and sets them on the `type_dec`.
     fn validate_reserved(
         validator: &SchemaFileValidator<'_>,
         type_dec: Option<&mut Self::TypeDec>,
@@ -42,7 +42,7 @@ impl SchemaFileValidator<'_> {
     /// Validates a type declaration with a body of members.
     ///
     /// # Note
-    /// - The errors of every part & every member are returned.
+    /// - The errors of every part and every member are returned.
     pub(crate) fn validate_type_body<M>(
         &self,
         tree: &TypeBodyTree<M>,
@@ -59,7 +59,7 @@ impl SchemaFileValidator<'_> {
         self.finish_type(type_dec, config, &tree.comments, tree.deprecated, errors)
     }
 
-    /// Validates the members of the `tree` & adds them to the `type_dec`.
+    /// Validates the members of the `tree` and adds them to the `type_dec`.
     fn add_members<M>(
         &self,
         tree: &TypeBodyTree<M>,

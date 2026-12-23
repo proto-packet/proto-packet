@@ -6,7 +6,7 @@
 
 namespace services {
 
-/// A service with calls named like keywords & like the functions of its wrapper.
+/// A service with calls named like keywords and like the functions of its wrapper.
 ///
 /// ```pps
 /// service Names {

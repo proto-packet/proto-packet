@@ -38,10 +38,10 @@ struct UnknownDefault {
     std::variant<Empty, Blocked, proto_packet::UnknownCase> value = proto_packet::UnknownCase{};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const UnknownDefault& a, const UnknownDefault& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const UnknownDefault& a, const UnknownDefault& b);
 
 /// A view of an encoded `UnknownDefault`, whose bytes were checked like decoding.

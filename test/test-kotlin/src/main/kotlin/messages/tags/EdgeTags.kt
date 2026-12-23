@@ -18,7 +18,7 @@ import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
 
 /**
- * A message with the smallest & the largest tag numbers.
+ * A message with the smallest and the largest tag numbers.
  *
  * ```
  * message EdgeTags {
@@ -153,7 +153,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<EdgeTags> =
             Named.message(

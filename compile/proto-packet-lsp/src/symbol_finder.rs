@@ -3,7 +3,7 @@ use lsp_types::{DocumentSymbol, Location, OneOf, Uri, WorkspaceSymbol};
 use std::iter::Peekable;
 use std::slice::Iter;
 
-/// A finder of the types of schema files, & of their fields, cases & calls, by their names.
+/// A finder of the types of schema files, and of their fields, cases and calls, by their names.
 #[derive(Clone, Debug)]
 pub(crate) struct SymbolFinder<'a> {
     files: Vec<&'a IndexedFile>,
@@ -21,11 +21,12 @@ impl<'a> SymbolFinder<'a> {
 impl SymbolFinder<'_> {
     //! Find
 
-    /// Finds the symbols whose names match the `query`: they have its chars in order, in any case.
+    /// Finds the symbols whose names have the chars of the `query` in order, in any case.
     ///
     /// # Note
     /// - An empty query matches every symbol.
-    /// - A type is in its mod path, & a field, a case or a call in the qualified name of its type.
+    /// - A type is in its mod path, and a field, a case or a call in the qualified name of its
+    ///   type.
     pub(crate) fn find(&self, query: &str) -> Vec<WorkspaceSymbol> {
         let query: Vec<char> = query.to_lowercase().chars().collect();
         let mut found: Vec<WorkspaceSymbol> = Vec::default();

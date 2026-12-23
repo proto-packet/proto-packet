@@ -77,7 +77,7 @@ impl ProjectContext {
         &self.levels
     }
 
-    /// Gets the names of the structs & the enums with a `Copy` Rust type.
+    /// Gets the names of the structs and the enums with a `Copy` Rust type.
     pub(crate) fn copy_types(&self) -> &BTreeSet<QualifiedName> {
         &self.copy_types
     }

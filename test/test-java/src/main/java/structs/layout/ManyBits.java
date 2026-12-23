@@ -47,7 +47,7 @@ import java.util.Optional;
  *     // The ninth `bool` field, the first bit of the second byte.
  *     nine: bool;
  *
- *     // An optional `bool` field, with its presence bit & its value bit.
+ *     // An optional `bool` field, with its presence bit and its value bit.
  *     ten: option<bool>;
  * }
  * }</pre>
@@ -369,7 +369,7 @@ public final class ManyBits implements Packet, Comparable<ManyBits>, ManyBitsVie
     }
 
     /**
-     * An optional <code>bool</code> field, with its presence bit &amp; its value bit.
+     * An optional <code>bool</code> field, with its presence bit and its value bit.
      *
      * @return the value, if it is present
      */

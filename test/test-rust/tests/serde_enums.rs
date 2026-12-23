@@ -8,7 +8,7 @@ use support::{check_serde, color, from_json, yaml};
 
 #[test]
 fn cases() {
-    // a case is its name, & an unrecognized case is its tag number
+    // a case is its name, and an unrecognized case is its tag number
     let test_cases: &[(Color, &str)] = &[
         (Color::Red, r#""Red""#),
         (Color::Blue, r#""Blue""#),

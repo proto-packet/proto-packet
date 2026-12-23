@@ -1,12 +1,12 @@
 /**
- * The runtime of the TypeScript & JavaScript code that the ProtoPacket compiler generates.
+ * The runtime of the TypeScript and JavaScript code that the ProtoPacket compiler generates.
  *
  * - The generated code imports it as `pp`.
- * - Each generated type is a type & a codec of the same name.
- * - Each generated struct, message & variant has its view, its ref & its buf, & each struct its mut too.
- * - Each generated struct has a mutable view, whose fixed-size fields its native value, its mut & its buf set.
+ * - Each generated type is a type and a codec of the same name.
+ * - Each generated struct, message and variant has its view, its ref and its buf, and each struct its mut too.
+ * - Each generated struct has a mutable view, whose fixed-size fields its native value, its mut and its buf set.
  * - A buf sets an element of a list, an array, a set or a map with an edit, like `listWithElement`.
- * - Each generated service is an interface & a class that dispatches its calls, which `fetchHandler` serves.
+ * - Each generated service is an interface and a class that dispatches its calls, which `fetchHandler` serves.
  * - `authorizedFetchHandler` serves one with an authorizer, which gets the context of each call.
  * - Each generated service with calls has a client, which makes its calls through a `Transport`.
  *

@@ -238,7 +238,7 @@ class GeneralFieldsView(typing.Protocol):
 
 
 class GeneralFieldsViewMut(GeneralFieldsView, typing.Protocol):
-    """The fields of a `GeneralFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `GeneralFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> bool | None: ...
@@ -370,7 +370,7 @@ class IntegerFieldsView(typing.Protocol):
 
 
 class IntegerFieldsViewMut(IntegerFieldsView, typing.Protocol):
-    """The fields of a `IntegerFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `IntegerFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> int | None: ...
@@ -604,7 +604,7 @@ class FloatFieldsView(typing.Protocol):
 
 
 class FloatFieldsViewMut(FloatFieldsView, typing.Protocol):
-    """The fields of a `FloatFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `FloatFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> float | None: ...
@@ -685,7 +685,7 @@ class TimeFieldsView(typing.Protocol):
 
 
 class TimeFieldsViewMut(TimeFieldsView, typing.Protocol):
-    """The fields of a `TimeFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `TimeFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> pp.Nanotime | None: ...
@@ -820,7 +820,7 @@ class ListFieldsView(typing.Protocol):
 
 
 class ListFieldsViewMut(ListFieldsView, typing.Protocol):
-    """The fields of a `ListFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `ListFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> bytes | memoryview | None: ...
@@ -915,7 +915,7 @@ class NamedFieldsView(typing.Protocol):
 
 
 class NamedFieldsViewMut(NamedFieldsView, typing.Protocol):
-    """The fields of a `NamedFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `NamedFields` that are set in place, which its `Mut` and its `Buf` set."""
 
 
 class NamedFieldsRef(pp.StructRef[NamedFields]):

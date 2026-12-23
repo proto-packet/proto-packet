@@ -18,7 +18,7 @@ import java.util.Optional
 /**
  * A buf of a [IntegerFields]: its bytes, which its setters rewrite.
  *
- * A setter writes a present field of a fixed size in place, & moves the other fields otherwise.
+ * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
 class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : IntegerFieldsView {
     override val one: Optional<Byte>?

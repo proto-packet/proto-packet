@@ -6,7 +6,8 @@ use proto_packet_tree::TypeDec;
 impl KotlinGenerator {
     //! Docs
 
-    /// Adds the doc comment of a member with the `docs` to the `item`, & its deprecated annotation.
+    /// Adds the doc comment of a member with the `docs` to the `item`, and its deprecated
+    /// annotation.
     ///
     /// # Note
     /// - The `fallback` is the doc comment of a member without comments.
@@ -82,7 +83,7 @@ impl KotlinGenerator {
         item.add_comment(" ```");
     }
 
-    /// Escapes the `text` of a doc comment, which Kotlin ends at a `*/` & nests at a `/*`.
+    /// Escapes the `text` of a doc comment, which Kotlin ends at a `*/` and nests at a `/*`.
     fn escape_comment(&self, text: &str) -> String {
         text.replace("*/", "*&#47;").replace("/*", "&#47;*")
     }
@@ -102,7 +103,7 @@ impl KotlinGenerator {
         ));
     }
 
-    /// Adds the docs & the annotations of the `type_dec` to its `item`.
+    /// Adds the docs and the annotations of the `type_dec` to its `item`.
     ///
     /// # Note
     /// - The `has_deprecated` flag tells if a member of the type is deprecated.

@@ -38,7 +38,7 @@ impl Definition {
     /// Gets the declaration as its schema file has it once formatted, with its comments.
     ///
     /// # Note
-    /// - A declaration in a schema file that can't be parsed is only its keyword & its name.
+    /// - A declaration in a schema file that can't be parsed is only its keyword and its name.
     pub(crate) fn declaration(&self) -> String {
         let name: &str = self.type_name.text(self.source());
         if let Ok(formatted) = SchemaFormatter.format(self.source())

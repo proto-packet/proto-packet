@@ -8,14 +8,15 @@ impl FileContext<'_> {
     /// Gets the native type of the `type_tag`.
     ///
     /// # Note
-    /// - An integer of 64 bits or more is a `bigint`, & so are a `bigint` & a `fixed<P, S>`.
+    /// - An integer of 64 bits or more is a `bigint`, and so are a `bigint` and a `fixed<P, S>`.
     /// - A `fixed<P, S>` is its scaled integer, the decimal times `10^S`.
-    /// - An `f128` is a `pp.Float128`, & any other number is a `number`. (ex: a `p8` from 0 to 1)
-    /// - A `char` is a string of one code point, & a `uuid` is a string in lowercase with hyphens.
-    /// - A `date` is a number of days, & a `timeofday` a number of nanoseconds.
+    /// - An `f128` is a `pp.Float128`, and any other number is a `number`. (ex: a `p8` from 0 to 1)
+    /// - A `char` is a string of one code point, and a `uuid` is a string in lowercase with
+    ///   hyphens.
+    /// - A `date` is a number of days, and a `timeofday` a number of nanoseconds.
     /// - Every other time is a `bigint`, of the unit of its type.
-    /// - A list or an array of `u8` is a `Uint8Array`, & a `bitset` a `boolean[]`.
-    /// - An optional value is the value or `null`, & an option of an option is in an array.
+    /// - A list or an array of `u8` is a `Uint8Array`, and a `bitset` a `boolean[]`.
+    /// - An optional value is the value or `null`, and an option of an option is in an array.
     pub(crate) fn native_type(&mut self, type_tag: &TypeTag) -> String {
         match type_tag {
             TypeTag::General(general) => Self::general_type(*general).to_string(),

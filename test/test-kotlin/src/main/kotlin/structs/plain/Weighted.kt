@@ -15,7 +15,7 @@ import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 
 /**
- * A struct with a number that is checked & one that isn't.
+ * A struct with a number that is checked and one that isn't.
  *
  * ```
  * struct Weighted {
@@ -89,7 +89,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<Weighted> =
             Named.struct(

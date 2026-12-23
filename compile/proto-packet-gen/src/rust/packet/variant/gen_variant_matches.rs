@@ -11,7 +11,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The `first` arm goes before the cases. (ex: the unrecognized case)
-    /// - The `value` fn gives the arm of a case with a value, & the `empty` fn one without.
+    /// - The `value` fn gives the arm of a case with a value, and the `empty` fn one without.
     /// - The arms are in the declared order of the cases.
     pub(crate) fn variant_case_match<V, E>(
         &self,
@@ -42,7 +42,8 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The value of a case is bound to the `binding`.
-    /// - The `value` fn gives the expression of a case with a value, & the `empty` fn one without.
+    /// - The `value` fn gives the expression of a case with a value, and the `empty` fn one
+    ///   without.
     pub(crate) fn native_case_match<V, E>(
         &self,
         context: &VariantContext,
@@ -71,7 +72,8 @@ impl RustGenerator {
     /// Adds the match on the tag number of the encoded `variant` to the `function`.
     ///
     /// # Note
-    /// - The `value` fn gives the expression of a case with a value, & the `empty` fn one without.
+    /// - The `value` fn gives the expression of a case with a value, and the `empty` fn one
+    ///   without.
     /// - A tag number the variant doesn't have gets the `fallback` expression.
     /// - A variant without cases has only the `fallback` expression.
     pub(crate) fn add_variant_tag_match<V, E>(

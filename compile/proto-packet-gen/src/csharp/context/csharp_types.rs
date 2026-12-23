@@ -121,11 +121,11 @@ impl CSharpContext {
         }
     }
 
-    /// Gets the name of the runtime type of the `fixed` type with the `suffix`, & its precision &
-    /// its scale. (ex: `Fixed64Codec<P, S>`)
+    /// Gets the name of the runtime type of the `fixed` type with the `suffix`, and its precision
+    /// and its scale. (ex: `Fixed64Codec<P, S>`)
     ///
     /// # Note
-    /// - The precision & the scale are digit types, like the length of an array.
+    /// - The precision and the scale are digit types, like the length of an array.
     fn fixed_name(&self, fixed: FixedType, suffix: &str) -> String {
         let name: &str = if fixed.is_i64() {
             "Fixed64"

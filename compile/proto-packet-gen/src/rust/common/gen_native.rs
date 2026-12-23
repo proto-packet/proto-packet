@@ -35,7 +35,7 @@ impl RustGenerator {
 impl RustGenerator {
     //! Native Types
 
-    /// Generates the equality of the native type & the buf.
+    /// Generates the equality of the native type and the buf.
     pub(crate) fn gen_native_eq_buf<C>(&self, context: &C) -> ImplBlock
     where
         C: TypeDecContext,
@@ -45,7 +45,7 @@ impl RustGenerator {
         self.gen_partial_eq(native, buf.as_str(), "other", "*self == other.as_ref()")
     }
 
-    /// Generates the impl block with the getter & the setters of the `field`.
+    /// Generates the impl block with the getter and the setters of the `field`.
     pub(crate) fn gen_native_field<C>(&self, context: &C, field: &C::Field) -> ImplBlock
     where
         C: TypeDecContext,
@@ -81,7 +81,7 @@ impl RustGenerator {
     /// Generates the setter of the `field` of the native type.
     ///
     /// # Note
-    /// - A setter takes & returns the value as the native type holds it.
+    /// - A setter takes and returns the value as the native type holds it.
     /// - A boxed field is set from its `Box`, so a large value is never on the stack.
     fn native_setter<F>(&self, field: &F) -> Function
     where
@@ -167,7 +167,7 @@ impl RustGenerator {
     /// Gets the expression that compares the `field` of the native type with that of the ref.
     ///
     /// # Note
-    /// - A field with a view is compared as views of the native value & the ref.
+    /// - A field with a view is compared as views of the native value and the ref.
     /// - A struct or a collection has a view.
     /// - An optional value or a bitset is compared by its `Element` impl. (see [Self::element_eq])
     pub(crate) fn native_eq_ref_term<F>(&self, field: &F) -> String
@@ -195,9 +195,9 @@ impl RustGenerator {
     /// Gets the expression that checks if the native `value` equals the encoded `element`.
     ///
     /// # Note
-    /// - The `value` & the `element` are an `Option` if `is_optional`.
+    /// - The `value` and the `element` are an `Option` if `is_optional`.
     /// - The type of the `Element` impl is inferred from the `value`, so it isn't named.
-    /// - A named type can be long, & rustfmt can't break it.
+    /// - A named type can be long, and rustfmt can't break it.
     pub(crate) fn element_eq(&self, is_optional: bool, value: &str, element: &str) -> String {
         if is_optional {
             format!(

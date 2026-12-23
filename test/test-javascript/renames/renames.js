@@ -85,7 +85,7 @@ export class Vec3Mut extends Vec3Ref {
   }
 }
 
-/** A buf of an encoded {@link Vec3}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Vec3}, which owns its bytes and sets each field. */
 export class Vec3Buf extends Vec3Mut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -172,7 +172,7 @@ export class MapMut extends MapRef {
   }
 }
 
-/** A buf of an encoded {@link Map_}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Map_}, which owns its bytes and sets each field. */
 export class MapBuf extends MapMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -181,7 +181,7 @@ export class MapBuf extends MapMut {
 }
 
 /**
- * A message with a renamed field & a field of a renamed type.
+ * A message with a renamed field and a field of a renamed type.
  *
  * ```pps
  * message Labeled {
@@ -301,7 +301,7 @@ export class LabeledRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link Labeled}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Labeled}, which owns its bytes and sets each field. */
 export class LabeledBuf extends LabeledRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -580,7 +580,7 @@ export class CMut extends CRef {
   }
 }
 
-/** A buf of an encoded {@link C}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link C}, which owns its bytes and sets each field. */
 export class CBuf extends CMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

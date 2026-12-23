@@ -1,4 +1,4 @@
-"""The messages: absent fields, tags, & the fields a message doesn't know."""
+"""The messages: absent fields, tags, and the fields a message doesn't know."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ class TestMessages(unittest.TestCase):
         check_codec(self, empty.Empty(), b"", "{}")
 
     def test_fields(self) -> None:
-        """A message is its tags, the ends of its fields & then its fields, in the order of tags."""
+        """A message is its tags, the ends of its fields and then its fields, in the order of tags."""
         value = fields.IntegerFields(one=255, three=1)
         data: bytes = bytes.fromhex("0000050000000000000005000000ff01000000")
         check_codec(self, value, data, '{"one":255,"three":1}')
@@ -43,7 +43,7 @@ class TestMessages(unittest.TestCase):
         check_codec(self, value, data, '{"min":1,"max":2}')
 
     def test_unknown_fields(self) -> None:
-        """A field the message doesn't know is kept, & written back where its tag goes."""
+        """A field the message doesn't know is kept, and written back where its tag goes."""
         two = versions.VersionTwo(is_new=True, id=7, score=1.5, name="n", notes=("a",))
         one: versions.VersionOne = versions.VersionOne.decode(two.encode())
         self.assertEqual(one.id, 7)
@@ -77,7 +77,7 @@ class TestMessages(unittest.TestCase):
         )
 
     def test_json_names(self) -> None:
-        """A known field is also read from the text of its tag & the base-64 of its bytes."""
+        """A known field is also read from the text of its tag and the base-64 of its bytes."""
         value = fields.IntegerFields(one=5)
         self.assertEqual(fields.IntegerFields.from_json('{"1":"BQ=="}'), value)
         self.assertEqual(

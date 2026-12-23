@@ -24,13 +24,13 @@ use std::time::{Duration, Instant};
 
 /// A client of the language server, which runs `packet lsp`.
 ///
-/// The client opens & edits the schema files of the `project/` folder, or of a copy of it.
+/// The client opens and edits the schema files of the `project/` folder, or of a copy of it.
 ///
 /// # Note
 /// - A file is named by its path in the project folder. (ex: `extra/lone.pps`)
 /// - A function panics when the server doesn't answer as the protocol says, since it is for tests.
 /// - A message that isn't the one a function waits for is kept, so no diagnostics are lost.
-/// - A client that is dropped ends the session, & panics if the server doesn't end with it.
+/// - A client that is dropped ends the session, and panics if the server doesn't end with it.
 #[derive(Debug)]
 pub struct LspClient {
     root: PathBuf,
@@ -57,7 +57,7 @@ impl LspClient {
 impl LspClient {
     //! Construction
 
-    /// Starts the language server for the `project/` folder & initializes it.
+    /// Starts the language server for the `project/` folder and initializes it.
     ///
     /// # Panics
     /// Panics if the server can't be started, or doesn't initialize.
@@ -66,7 +66,7 @@ impl LspClient {
         Self::start_with(Self::project(), ClientCapabilities::default())
     }
 
-    /// Starts the language server for the project in the `root` folder & initializes it.
+    /// Starts the language server for the project in the `root` folder and initializes it.
     ///
     /// The client has the `capabilities`.
     ///
@@ -342,7 +342,7 @@ impl LspClient {
         serde_json::from_value(result).expect("a result of the request")
     }
 
-    /// Sends the request `R` with the `params`. Returns the code & the message of its error.
+    /// Sends the request `R` with the `params`. Returns the code and the message of its error.
     ///
     /// # Panics
     /// Panics if the server answers without an error.
@@ -382,7 +382,7 @@ impl LspClient {
             .expect("a message to the server");
     }
 
-    /// Waits for the request of the server with the `method`, & answers it with no result.
+    /// Waits for the request of the server with the `method`, and answers it with no result.
     ///
     /// Returns its params.
     ///
@@ -433,7 +433,7 @@ impl LspClient {
         self.input.flush()
     }
 
-    /// Waits for the message of the server that `is_wanted`, & keeps the ones before it.
+    /// Waits for the message of the server that `is_wanted`, and keeps the ones before it.
     ///
     /// # Panics
     /// Panics if the server doesn't send it, with what the server wrote to its standard error.
@@ -450,7 +450,7 @@ impl LspClient {
         }
     }
 
-    /// Gets the state of the server: whether it runs, & what it wrote to its standard error.
+    /// Gets the state of the server: whether it runs, and what it wrote to its standard error.
     fn state(&mut self) -> String {
         let errors: String = self
             .errors
@@ -542,7 +542,7 @@ impl LspClient {
 impl LspClient {
     //! End
 
-    /// Ends the session as the protocol says: a shutdown, an exit, & a server that ends well.
+    /// Ends the session as the protocol says: a shutdown, an exit, and a server that ends well.
     ///
     /// # Errors
     /// Returns what the server did instead.
@@ -609,7 +609,7 @@ fn diagnostics_of(message: &Value, uri: &Uri) -> Option<PublishDiagnosticsParams
     (params.uri == *uri).then_some(params)
 }
 
-/// Copies the files of the `from` folder to the `to` folder, & those of its folders.
+/// Copies the files of the `from` folder to the `to` folder, and those of its folders.
 fn copy_folder(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).expect("a folder of the copy");
     for entry in std::fs::read_dir(from).expect("a folder of the project") {
@@ -648,7 +648,7 @@ where
     }
 }
 
-/// Reads each message of the server from the `output` & sends it to the `sender`.
+/// Reads each message of the server from the `output` and sends it to the `sender`.
 ///
 /// The messages are read until the output ends.
 fn read_messages<R>(mut output: BufReader<R>, sender: &Sender<Value>)

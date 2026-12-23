@@ -5,7 +5,7 @@ use std::path::PathBuf;
 /// A generator of C++ code.
 ///
 /// # Note
-/// - The code is C++20, & it uses the header-only runtime in `dep/dep-cpp`.
+/// - The code is C++20, and it uses the header-only runtime in `dep/dep-cpp`.
 #[must_use]
 #[derive(Clone, Debug, Default)]
 pub struct CppGenerator {
@@ -36,7 +36,7 @@ impl CppGenerator {
     /// Checks if the `package` is a namespace the generated code can be in. (ex: `app::model`)
     ///
     /// # Note
-    /// - Each name is an identifier that starts with a letter & has no `__`, which C++ reserves.
+    /// - Each name is an identifier that starts with a letter and has no `__`, which C++ reserves.
     /// - A name the generated code escapes is reserved too. (ex: `std` or `class`)
     #[must_use]
     pub fn is_namespace(package: &str) -> bool {

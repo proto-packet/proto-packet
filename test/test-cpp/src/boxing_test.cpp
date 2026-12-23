@@ -30,7 +30,7 @@ TEST(box_values) {
     CHECK_EQ(copy.one->x, 2);
 }
 
-/// A type can hold itself through a box, & an absent optional field isn't in the JSON.
+/// A type can hold itself through a box, and an absent optional field isn't in the JSON.
 TEST(box_loops) {
     Node node{.value = 1, .next = Node{.value = 2, .next = std::nullopt}};
     CHECK_EQ((*node.next)->value, 2U);

@@ -24,7 +24,7 @@ export interface NotificationPreferencesOfTheAccount {
   value: number;
 }
 
-/** The codec of {@link NotificationPreferencesOfTheAccount}, with its binary & JSON functions. */
+/** The codec of {@link NotificationPreferencesOfTheAccount}, with its binary and JSON functions. */
 export const NotificationPreferencesOfTheAccount: pp.Struct<
   NotificationPreferencesOfTheAccount,
   NotificationPreferencesOfTheAccountRef
@@ -56,13 +56,13 @@ export const NotificationPreferencesOfTheAccount: pp.Struct<
   },
 });
 
-/** The read-only fields of {@link NotificationPreferencesOfTheAccount}, which its native value & its forms have. */
+/** The read-only fields of {@link NotificationPreferencesOfTheAccount}, which its native value and its forms have. */
 export interface NotificationPreferencesOfTheAccountView {
   /** A field. */
   readonly value: number;
 }
 
-/** The fields of {@link NotificationPreferencesOfTheAccount}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link NotificationPreferencesOfTheAccount}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface NotificationPreferencesOfTheAccountViewMut extends NotificationPreferencesOfTheAccountView {
   /** A field. */
   value: number;
@@ -97,7 +97,7 @@ export class NotificationPreferencesOfTheAccountMut extends NotificationPreferen
   }
 }
 
-/** A buf of an encoded {@link NotificationPreferencesOfTheAccount}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link NotificationPreferencesOfTheAccount}, which owns its bytes and sets each field. */
 export class NotificationPreferencesOfTheAccountBuf extends NotificationPreferencesOfTheAccountMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -132,7 +132,7 @@ export interface WideTypes {
   optionalPreferencesByAccountName?: Map<string, NotificationPreferencesOfTheAccount> | undefined;
 }
 
-/** The codec of {@link WideTypes}, with its binary & JSON functions. */
+/** The codec of {@link WideTypes}, with its binary and JSON functions. */
 export const WideTypes: pp.Struct<WideTypes, WideTypesRef> = pp.struct({
   size: -1,
   fields: [
@@ -237,7 +237,7 @@ export const WideTypes: pp.Struct<WideTypes, WideTypesRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link WideTypes}, which its native value & its forms have. */
+/** The read-only fields of {@link WideTypes}, which its native value and its forms have. */
 export interface WideTypesView {
   /** A map of long names. */
   readonly preferencesByPreferences: pp.MapView<
@@ -253,7 +253,7 @@ export interface WideTypesView {
   readonly optionalPreferencesByAccountName?: pp.MapView<string, NotificationPreferencesOfTheAccountView> | undefined;
 }
 
-/** The fields of {@link WideTypes}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link WideTypes}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface WideTypesViewMut extends WideTypesView {}
 
 /** A ref of an encoded {@link WideTypes}, which reads each field when it is got. */
@@ -295,7 +295,7 @@ export class WideTypesRef extends pp.PacketRef<WideTypes> implements WideTypesVi
 /** A ref of an encoded {@link WideTypes} in the program's bytes, whose fixed-size fields are set in place. */
 export class WideTypesMut extends WideTypesRef {}
 
-/** A buf of an encoded {@link WideTypes}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link WideTypes}, which owns its bytes and sets each field. */
 export class WideTypesBuf extends WideTypesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -350,7 +350,7 @@ export class WideTypesBuf extends WideTypesMut {
     );
   }
 
-  /** Removes the entry of the `key` from the `preferencesByPreferences` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `preferencesByPreferences` field, and gets if it was in the map. */
   removePreferencesByPreferencesEntry(key: NotificationPreferencesOfTheAccount): boolean {
     return this.$editTail(
       1,
@@ -381,7 +381,7 @@ export class WideTypesBuf extends WideTypesMut {
     this.$editTail(1, 2, 2, pp.mapWithEntry(mapStringNotificationPreferencesOfTheAccount, key, value), 0, 0);
   }
 
-  /** Removes the entry of the `key` from the `optionalPreferencesByAccountName` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `optionalPreferencesByAccountName` field, and gets if it was in the map. */
   removeOptionalPreferencesByAccountNameEntry(key: string): boolean {
     return this.$editTail(1, 2, 2, pp.mapWithoutEntry(mapStringNotificationPreferencesOfTheAccount, key), 0, 0);
   }
@@ -405,7 +405,7 @@ export interface WideMessage {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link WideMessage}, with its binary & JSON functions. */
+/** The codec of {@link WideMessage}, with its binary and JSON functions. */
 export const WideMessage: pp.Message<WideMessage, WideMessageRef> = pp.message({
   fields: ['preferences_by_preferences:1?'],
   ref: () => WideMessageRef,
@@ -483,7 +483,7 @@ export const WideMessage: pp.Message<WideMessage, WideMessageRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link WideMessage}, which its native value & its forms have. */
+/** The read-only fields of {@link WideMessage}, which its native value and its forms have. */
 export interface WideMessageView {
   /** A map of long names. */
   readonly preferencesByPreferences?:
@@ -516,7 +516,7 @@ export class WideMessageRef extends pp.MessageRef<WideMessage> implements WideMe
   }
 }
 
-/** A buf of an encoded {@link WideMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link WideMessage}, which owns its bytes and sets each field. */
 export class WideMessageBuf extends WideMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -554,7 +554,7 @@ export class WideMessageBuf extends WideMessageRef {
     );
   }
 
-  /** Removes the entry of the `key` from the `preferencesByPreferences` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `preferencesByPreferences` field, and gets if it was in the map. */
   removePreferencesByPreferencesEntry(key: NotificationPreferencesOfTheAccount): boolean {
     return this.$edit(
       1,
@@ -581,7 +581,7 @@ export type WideVariant =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link WideVariant}, with its binary & JSON functions. */
+/** The codec of {@link WideVariant}, with its binary and JSON functions. */
 export const WideVariant: pp.Variant<WideVariant, WideVariantRef, WideVariantBuf> = pp.variant({
   cases: ['PreferencesByPreferences:1'],
   write(w, value, levels) {
@@ -660,7 +660,7 @@ export const WideVariant: pp.Variant<WideVariant, WideVariantRef, WideVariantBuf
   },
 });
 
-/** The read-only cases of {@link WideVariant}, which its native value & its forms have. */
+/** The read-only cases of {@link WideVariant}, which its native value and its forms have. */
 export type WideVariantView =
   | {
       /** A map of long names. */
@@ -673,7 +673,7 @@ export type WideVariantView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link WideVariant}, with its case & the ref of its value. */
+/** A ref of an encoded {@link WideVariant}, with its case and the ref of its value. */
 export type WideVariantRef = pp.VariantRef<WideVariant> &
   (
     | {
@@ -687,7 +687,7 @@ export type WideVariantRef = pp.VariantRef<WideVariant> &
     | pp.UnknownCase
   );
 
-/** A buf of an encoded {@link WideVariant}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link WideVariant}, which owns its bytes and is set to a value. */
 export type WideVariantBuf = pp.VariantBuf<WideVariant> & WideVariantRef;
 
 /** The class of the refs of {@link WideVariant}. */

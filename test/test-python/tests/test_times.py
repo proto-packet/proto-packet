@@ -1,4 +1,4 @@
-"""The time types: dates, times of day, instants & durations."""
+"""The time types: dates, times of day, instants and durations."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ class TestTimes(unittest.TestCase):
     """The time types."""
 
     def test_time_of_day(self) -> None:
-        """A time of day is the nanoseconds since midnight, & its JSON is `HH:MM:SS` & a fraction."""
+        """A time of day is the nanoseconds since midnight, and its JSON is `HH:MM:SS` and a fraction."""
         hours = time_of_day.Hours(
             pp.TimeOfDay.from_parts(9, 0, 0), pp.TimeOfDay.from_parts(17, 30, 0, 500)
         )
@@ -32,7 +32,7 @@ class TestTimes(unittest.TestCase):
         self.assertEqual(pp.TimeOfDay.from_isoformat("23:59:59.999999999"), DAY - 1)
 
     def test_time_of_day_range(self) -> None:
-        """A time of day is less than a day, & a day or more is neither made, written nor read."""
+        """A time of day is less than a day, and a day or more is neither made, written nor read."""
         with self.assertRaises(ValueError):
             pp.TimeOfDay(DAY)
         data: bytes = DAY.to_bytes(8, "little") + bytes(8)
@@ -50,7 +50,7 @@ class TestTimes(unittest.TestCase):
                 time_of_day.Hours.from_json(f'{{"opens":"{text}","closes":"00:00:00"}}')
 
     def test_dates(self) -> None:
-        """A date is the days since 1970-01-01, & its JSON is its ISO 8601 text."""
+        """A date is the days since 1970-01-01, and its JSON is its ISO 8601 text."""
         value = fields.TimeFields(
             pp.Nanotime(-1),
             pp.Microtime.from_datetime(

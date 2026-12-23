@@ -4,16 +4,16 @@ use proto_packet_tree::{FixedType, FloatType, GeneralType, TimeType, TypeTag};
 #[must_use]
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
 pub(crate) enum ValueCheck {
-    /// An `f16`, whose NaNs & zeros are normalized.
+    /// An `f16`, whose NaNs and zeros are normalized.
     Float16,
 
-    /// An `f32`, whose NaNs & zeros are normalized.
+    /// An `f32`, whose NaNs and zeros are normalized.
     Float32,
 
-    /// An `f64`, whose NaNs & zeros are normalized.
+    /// An `f64`, whose NaNs and zeros are normalized.
     Float64,
 
-    /// An `f128`, whose NaNs & zeros are normalized.
+    /// An `f128`, whose NaNs and zeros are normalized.
     Float128,
 
     /// A `fixed<P, S>`, whose integer has at most `P` digits.
@@ -32,7 +32,7 @@ impl ValueCheck {
     /// Gets the check of the value type of the `type_tag`.
     ///
     /// # Note
-    /// - A value type whose bytes are all valid has no check, & neither does any other type.
+    /// - A value type whose bytes are all valid has no check, and neither does any other type.
     pub(crate) const fn of(type_tag: &TypeTag) -> Option<Self> {
         match type_tag {
             TypeTag::Float(FloatType::Float16) => Some(Self::Float16),

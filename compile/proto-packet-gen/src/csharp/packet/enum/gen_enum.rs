@@ -17,7 +17,7 @@ impl CSharpGenerator {
 impl CSharpGenerator {
     //! Enum
 
-    /// Generates the enum & the codec of the `enumeration` with the linked `name`.
+    /// Generates the enum and the codec of the `enumeration` with the linked `name`.
     ///
     /// # Note
     /// - A C# enum holds any tag number, so a case the type doesn't know is kept.
@@ -55,7 +55,7 @@ impl CSharpGenerator {
         vec![dec.to_code(), codec.to_code()]
     }
 
-    /// Gets the name & the C# value of each case of the `enumeration` of the C# `type_path`.
+    /// Gets the name and the C# value of each case of the `enumeration` of the C# `type_path`.
     fn enum_cases<'a>(&self, enumeration: &'a Enum, type_path: &str) -> Vec<(&'a str, String)> {
         enumeration
             .cases()
@@ -67,10 +67,10 @@ impl CSharpGenerator {
             .collect()
     }
 
-    /// Generates the codec of an enum with the `cases` & the C# `type_path`.
+    /// Generates the codec of an enum with the `cases` and the C# `type_path`.
     ///
     /// # Note
-    /// - The `cases` have their names & their C# values.
+    /// - The `cases` have their names and their C# values.
     fn gen_enum_codec(
         &self,
         cases: &[(&str, String)],

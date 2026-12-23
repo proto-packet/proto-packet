@@ -6,9 +6,9 @@ import io.github.protopacket.Source
 import io.github.protopacket.types.UnknownField
 
 /**
- * The getters of a [Collections], which its ref & its buf share.
+ * The getters of a [Collections], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface CollectionsView : Source<Collections> {
     /** A list of fixed-size elements. */
@@ -32,7 +32,7 @@ interface CollectionsView : Source<Collections> {
     /** A map. */
     val seven: Map<String, Int>?
 
-    /** A map of message keys & values. */
+    /** A map of message keys and values. */
     val eight: Map<out EntryView, EntryView>?
 
     /** A boxed array of messages. */

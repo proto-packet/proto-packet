@@ -347,7 +347,7 @@ func DecodeFunctionNamesJSON(r *protopacket.JSONReader, dst *FunctionNames) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FunctionNamesRef []byte
 
-// NewFunctionNamesRef checks the bytes of a variant like its decoding, & views them.
+// NewFunctionNamesRef checks the bytes of a variant like its decoding, and views them.
 func NewFunctionNamesRef(b []byte) (FunctionNamesRef, error) {
 	if err := FunctionNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -451,7 +451,7 @@ type FunctionNamesBuf struct {
 	b []byte
 }
 
-// NewFunctionNamesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewFunctionNamesBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewFunctionNamesBuf(b []byte) (FunctionNamesBuf, error) {
 	r, err := NewFunctionNamesRef(b)
 	if err != nil {
@@ -827,7 +827,7 @@ func DecodeEmptyFormNamesJSON(r *protopacket.JSONReader, dst *EmptyFormNames) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type EmptyFormNamesRef []byte
 
-// NewEmptyFormNamesRef checks the bytes of a variant like its decoding, & views them.
+// NewEmptyFormNamesRef checks the bytes of a variant like its decoding, and views them.
 func NewEmptyFormNamesRef(b []byte) (EmptyFormNamesRef, error) {
 	if err := EmptyFormNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -901,7 +901,7 @@ type EmptyFormNamesBuf struct {
 	b []byte
 }
 
-// NewEmptyFormNamesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewEmptyFormNamesBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewEmptyFormNamesBuf(b []byte) (EmptyFormNamesBuf, error) {
 	r, err := NewEmptyFormNamesRef(b)
 	if err != nil {

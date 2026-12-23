@@ -29,7 +29,7 @@ import {
 
 const vectors: Vector[] = readVectors();
 
-/** Gets the classes of the forms that are made from bytes: the refs, the muts of a struct & the bufs. */
+/** Gets the classes of the forms that are made from bytes: the refs, the muts of a struct and the bufs. */
 function classesOf(forms: Forms): RefClass[] {
   return forms.mut === undefined ? [forms.ref, forms.buf] : [forms.ref, forms.mut, forms.buf];
 }
@@ -66,7 +66,7 @@ test('every vector has a ref, a mut & a buf that read & encode as its value', as
       checkForm(forms.type, native, forms.ref.from(made), vector.hex);
     }
 
-    // a ref reads the caller's bytes, & a buf owns a copy of them
+    // a ref reads the caller's bytes, and a buf owns a copy of them
     assert.equal(new forms.ref(encoded).$bytes.buffer, encoded.buffer);
     assert.notEqual(new forms.buf(encoded).$bytes.buffer, encoded.buffer);
   }
@@ -126,7 +126,7 @@ test('a buf sets each field to the field of another vector of its type', async (
           continue;
         }
 
-        // the fields are set in both orders, as native values & as builders
+        // the fields are set in both orders, as native values and as builders
         for (const order of [setters, setters.toReversed()]) {
           const native: Record<string, unknown> = forms.type.decode(from) as Record<string, unknown>;
           const buf: PacketRef<unknown> = new forms.buf(from);
@@ -188,7 +188,7 @@ test('a mutable view sets the fixed-size fields of a native value, a mut & a buf
   assert.equal(hex(caller), hex(Point.encode(native)));
   assert.equal(hex(buf.$bytes), hex(Point.encode(native)));
 
-  // an enum, an optional field & a field of the tail, which is read-only
+  // an enum, an optional field and a field of the tail, which is read-only
   const fields: EnumFields = { one: 'Red', three: 1, four: 'High' };
   const enumCaller: Uint8Array = EnumFields.encode(fields);
   const enumBuf: EnumFieldsBuf = EnumFieldsBuf.from(fields);

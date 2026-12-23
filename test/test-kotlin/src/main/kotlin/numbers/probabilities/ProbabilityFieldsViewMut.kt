@@ -7,7 +7,7 @@ import io.github.protopacket.types.Probability32
 import io.github.protopacket.types.Probability8
 
 /**
- * The setters of the fixed-size fields of a [ProbabilityFields], which its mut & its buf share.
+ * The setters of the fixed-size fields of a [ProbabilityFields], which its mut and its buf share.
  *
  * A field of a variable size has no setter here, since a mut can't resize its bytes.
  */

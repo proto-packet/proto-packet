@@ -10,7 +10,7 @@ namespace deprecated {
 
 class AmountBuf;
 
-/// A variant with deprecated cases, with a value & without one.
+/// A variant with deprecated cases, with a value and without one.
 ///
 /// ```pps
 /// variant Amount {
@@ -46,10 +46,10 @@ struct Amount {
     std::variant<Number, OldNumber, Nothing, proto_packet::UnknownCase> value;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Amount& a, const Amount& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Amount& a, const Amount& b);
 
 /// A view of an encoded `Amount`, whose bytes were checked like decoding.

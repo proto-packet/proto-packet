@@ -47,10 +47,10 @@ struct Aliases {
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Aliases& a, const Aliases& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Aliases& a, const Aliases& b);
 
 /// A view of an encoded `Aliases`, whose bytes were checked like decoding.

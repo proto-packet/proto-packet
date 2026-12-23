@@ -117,7 +117,7 @@ inline Error set_bit(std::span<std::uint8_t> bytes, std::size_t offset, unsigned
     return Error::None;
 }
 
-/// Clears the optional `bool` field of a struct: its bit & its presence bit.
+/// Clears the optional `bool` field of a struct: its bit and its presence bit.
 inline void clear_bit(std::span<std::uint8_t> bytes, std::size_t offset, unsigned mask,
                       std::size_t bit_offset, unsigned presence) noexcept {
     set_bits(bytes, offset, mask, false);
@@ -216,7 +216,7 @@ void each_changed_field(MessageRef message, std::uint16_t tag, bool is_present, 
 ///
 /// # Note
 /// - The field is gone, or is `len` bytes that `write(out)` writes if it `is_present`.
-/// - A tag is never 0, & the shift of its bit is masked so the analyzer knows it.
+/// - A tag is never 0, and the shift of its bit is masked so the analyzer knows it.
 template <typename W>
 Error rewrite_message(std::vector<std::uint8_t>& bytes, std::uint16_t tag, bool is_present,
                       std::size_t len, const W& write) {
@@ -306,7 +306,7 @@ inline void clear_field(std::vector<std::uint8_t>& bytes, std::uint16_t tag) {
     }
 }
 
-/// Sets the `bytes` of a variant to the case with the `tag` & the `source` of a value of `C`.
+/// Sets the `bytes` of a variant to the case with the `tag` and the `source` of a value of `C`.
 ///
 /// # Note
 /// - Nothing changes when it fails.

@@ -68,7 +68,7 @@ class CardView(typing.Protocol):
 
 
 class CardViewMut(CardView, typing.Protocol):
-    """The fields of a `Card` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Card` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def rank(self) -> int: ...

@@ -26,7 +26,7 @@ impl GitCache {
     /// Creates the [GitCache] of the user.
     ///
     /// # Note
-    /// - It has no folder for a user without a home folder, & then nothing can be fetched.
+    /// - It has no folder for a user without a home folder, and then nothing can be fetched.
     pub fn of_user() -> Self {
         let home: Option<PathBuf> = std::env::var_os(Self::HOME_VARIABLE)
             .filter(|home: &OsString| !home.is_empty())

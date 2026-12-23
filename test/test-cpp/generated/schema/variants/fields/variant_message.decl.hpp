@@ -20,7 +20,7 @@ class VariantMessageBuf;
 ///     // A list of variants.
 ///     two: []variants.shapes.Shape = 2;
 ///
-///     // A map of variant keys & values.
+///     // A map of variant keys and values.
 ///     three: map<variants.shapes.Shape, variants.shapes.Shape> = 3;
 /// }
 /// ```
@@ -31,17 +31,17 @@ struct VariantMessage {
     /// A list of variants.
     std::optional<std::vector<::variants::shapes::Shape>> two;
 
-    /// A map of variant keys & values.
+    /// A map of variant keys and values.
     std::optional<proto_packet::Map<::variants::shapes::Shape, ::variants::shapes::Shape>> three;
 
     /// The fields the type doesn't know, by their tag numbers.
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const VariantMessage& a, const VariantMessage& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const VariantMessage& a, const VariantMessage& b);
 
 /// A view of an encoded `VariantMessage`, whose bytes were checked like decoding.
@@ -71,7 +71,7 @@ public:
     /// A list of variants.
     std::optional<proto_packet::ListRef<proto_packet::codec::Type<::variants::shapes::Shape>>> two() const noexcept;
 
-    /// A map of variant keys & values.
+    /// A map of variant keys and values.
     std::optional<proto_packet::MapRef<proto_packet::codec::Type<::variants::shapes::Shape>, proto_packet::codec::Type<::variants::shapes::Shape>>> three() const noexcept;
 
     /// Gets the fields the type doesn't know, by their tag numbers.
@@ -188,7 +188,7 @@ public:
     /// A list of variants.
     std::optional<proto_packet::ListView<proto_packet::codec::Type<::variants::shapes::Shape>>> two() const noexcept;
 
-    /// A map of variant keys & values.
+    /// A map of variant keys and values.
     std::optional<proto_packet::MapView<proto_packet::codec::Type<::variants::shapes::Shape>, proto_packet::codec::Type<::variants::shapes::Shape>>> three() const noexcept;
 
     /// Gets the fields the type doesn't know, by their tag numbers.
@@ -209,7 +209,7 @@ struct VariantMessageBuilder {
     /// A list of variants.
     std::optional<proto_packet::build::List<::variants::shapes::ShapeBuilder>> two;
 
-    /// A map of variant keys & values.
+    /// A map of variant keys and values.
     std::optional<proto_packet::build::Map<::variants::shapes::ShapeBuilder, ::variants::shapes::ShapeBuilder>> three;
 };
 

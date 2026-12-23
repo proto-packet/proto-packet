@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 /**
  * Creates a schema file, in {@code File | New}.
  *
- * <p>The name of a schema file is a mod name, & a name with a {@code /} creates its folders.
+ * <p>The name of a schema file is a mod name, and a name with a {@code /} creates its folders.
  * (ex: {@code shapes/lines})
  */
 public final class NewSchemaFileAction extends CreateFileFromTemplateAction implements DumbAware {
@@ -22,7 +22,7 @@ public final class NewSchemaFileAction extends CreateFileFromTemplateAction impl
     /** The name of the file template, in {@code fileTemplates/internal}. */
     private static final String TEMPLATE = "ProtoPacket Schema File";
 
-    /** A mod name: letters & digits, from a lowercase letter, with single inner underscores. */
+    /** A mod name: letters and digits, from a lowercase letter, with single inner underscores. */
     private static final Pattern MOD_NAME = Pattern.compile("[a-z][a-zA-Z0-9]*(_[a-zA-Z0-9]+)*");
 
     @Override

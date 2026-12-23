@@ -75,7 +75,7 @@ pub(crate) const GO_PREDECLARED: &[&str] = &[
     "uintptr",
 ];
 
-/// The folder & package names the Go tool treats as special, which a package can't have.
+/// The folder and package names the Go tool treats as special, which a package can't have.
 ///
 /// # Note
 /// - A `main` package is a program, which can't be imported.
@@ -138,7 +138,8 @@ pub(crate) const GO_VARIANT_REF_METHODS: &[&str] = &[
     "View",
 ];
 
-/// The methods & the field of unknown fields of a generated message, which a field can't be named.
+/// The methods and the field of unknown fields of a generated message, which a field can't be
+/// named.
 pub(crate) const GO_MESSAGE_MEMBERS: &[&str] = &[
     "AppendBinary",
     "DecodeJSON",

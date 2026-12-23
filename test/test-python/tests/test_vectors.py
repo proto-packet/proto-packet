@@ -1,4 +1,4 @@
-"""The test vectors: each decodes, encodes & reads its JSON to exactly what the Rust code does."""
+"""The test vectors: each decodes, encodes and reads its JSON to exactly what the Rust code does."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ class TestVectors(unittest.TestCase):
                 check_one_encoding(self, vector.type(), vector.data)
 
     def test_invalid_vectors(self) -> None:
-        """Each invalid vector fails to decode with its reason, & so does its `Ref`."""
+        """Each invalid vector fails to decode with its reason, and so does its `Ref`."""
         for vector in invalid_vectors():
             with self.subTest(vector.type_name, hex=vector.data.hex()):
                 check_decode_error(self, vector.type(), vector.data, vector.reason)

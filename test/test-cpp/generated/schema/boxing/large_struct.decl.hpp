@@ -21,10 +21,10 @@ struct LargeStruct {
     proto_packet::Box<std::array<std::uint8_t, 4194304>> large;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const LargeStruct& a, const LargeStruct& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const LargeStruct& a, const LargeStruct& b);
 
 /// A view of an encoded `LargeStruct`, whose bytes were checked like decoding.

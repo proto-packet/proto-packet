@@ -45,10 +45,10 @@ export interface Vine {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link Vine}, with its binary & JSON functions. */
+/** The codec of {@link Vine}, with its binary and JSON functions. */
 export declare const Vine: pp.Message<Vine, VineRef>;
 
-/** The read-only fields of {@link Vine}, which its native value & its forms have. */
+/** The read-only fields of {@link Vine}, which its native value and its forms have. */
 export interface VineView {
   /** A number, which has no levels. */
   readonly length?: number | undefined;
@@ -89,7 +89,7 @@ export declare class VineRef extends pp.MessageRef<Vine> implements VineView {
   get next(): VineRef | undefined;
 }
 
-/** A buf of an encoded {@link Vine}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Vine}, which owns its bytes and sets each field. */
 export declare class VineBuf extends VineRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);

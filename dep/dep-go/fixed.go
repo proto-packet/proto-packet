@@ -103,7 +103,8 @@ func digitsOf[D Digits]() int {
 	return d.Digits()
 }
 
-// isFixedType checks if the precision is from 1 to the most of its integer, & the scale is from 0 to it.
+// isFixedType checks if the precision is from 1 to the most of its integer, and the scale is from 0
+// to it.
 func isFixedType[P, S Digits](most int) bool {
 	precision := digitsOf[P]()
 	scale := digitsOf[S]()
@@ -113,7 +114,7 @@ func isFixedType[P, S Digits](most int) bool {
 // Fixed64 is a fixed<P, S> of at most 18 digits, a decimal kept as an int64 times 10^S.
 //
 // Its scaled integer has at most P digits, so it is from -(10^P - 1) to 10^P - 1.
-// The zero value is 0, & it is ordered by number.
+// The zero value is 0, and it is ordered by number.
 type Fixed64[P, S Digits] struct {
 	scaled int64
 }
@@ -128,7 +129,7 @@ func Fixed64Of[P, S Digits](scaled int64) (Fixed64[P, S], bool) {
 
 // ParseFixed64 parses the decimal text, which has no more digits after the point than S.
 //
-// The text is an optional '-', digits, & then an optional '.' & digits. Nothing is rounded.
+// The text is an optional '-', digits, and then an optional '.' and digits. Nothing is rounded.
 func ParseFixed64[P, S Digits](text string) (Fixed64[P, S], bool) {
 	if !isFixedType[P, S](18) {
 		return Fixed64[P, S]{}, false
@@ -183,7 +184,7 @@ func (f Fixed64[P, S]) String() string {
 // Fixed128 is a fixed<P, S> of 19 to 38 digits, a decimal kept as an i128 times 10^S.
 //
 // Its scaled integer has at most P digits, so it is from -(10^P - 1) to 10^P - 1.
-// The zero value is 0, & it is ordered by number.
+// The zero value is 0, and it is ordered by number.
 type Fixed128[P, S Digits] struct {
 	scaled Int128
 }
@@ -198,7 +199,7 @@ func Fixed128Of[P, S Digits](scaled Int128) (Fixed128[P, S], bool) {
 
 // ParseFixed128 parses the decimal text, which has no more digits after the point than S.
 //
-// The text is an optional '-', digits, & then an optional '.' & digits. Nothing is rounded.
+// The text is an optional '-', digits, and then an optional '.' and digits. Nothing is rounded.
 func ParseFixed128[P, S Digits](text string) (Fixed128[P, S], bool) {
 	if !isFixedType[P, S](38) {
 		return Fixed128[P, S]{}, false
@@ -269,7 +270,7 @@ func (f Fixed128[P, S]) String() string {
 
 // fixedText gets the text of the decimal of the magnitude's digits, with the scale of digits after the point.
 //
-// There is one 0 before the point at least, & no point when the scale is 0.
+// There is one 0 before the point at least, and no point when the scale is 0.
 func fixedText(negative bool, magnitude string, scale int) string {
 	if len(magnitude) <= scale {
 		magnitude = strings.Repeat("0", scale+1-len(magnitude)) + magnitude
@@ -287,7 +288,7 @@ func fixedText(negative bool, magnitude string, scale int) string {
 
 // parseFixedText parses the text of a decimal with at most the scale of digits after the point.
 //
-// It gets the sign, & the digits with the point removed & zeros added to the scale.
+// It gets the sign, and the digits with the point removed and zeros added to the scale.
 func parseFixedText(text string, scale int) (bool, string, bool) {
 	negative := strings.HasPrefix(text, "-")
 	if negative {

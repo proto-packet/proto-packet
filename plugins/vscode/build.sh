@@ -5,13 +5,13 @@ set -euo pipefail
 PLUGIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$PLUGIN_DIR"
 
-# Copies: the TextMate bundle & the license, which the extension ships
+# Copies: the TextMate bundle and the license, which the extension ships
 rm -rf textmate
 mkdir textmate
 cp -R ../textmate/language-configuration.json ../textmate/syntaxes textmate/
 cp ../../LICENSE LICENSE
 
-# Check, Bundle & Package: the extension is written to `build/proto-packet.vsix`
+# Check, Bundle and Package: the extension is written to `build/proto-packet.vsix`
 npm ci
 npm run check
 npm run bundle

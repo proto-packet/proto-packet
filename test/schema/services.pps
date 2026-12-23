@@ -19,20 +19,20 @@ message GreetResponse {
 service Greeter {
     reserved farewell;
 
-    // Greets the name. (a message request & response)
+    // Greets the name. (a message request and response)
     greet: GreetRequest returns GreetResponse;
 
-    // Moves the point by one in both coordinates. (a struct request & response)
+    // Moves the point by one in both coordinates. (a struct request and response)
     step: Point returns Point;
 
-    // Gets the color with the tag number. (a number request & an optional enum response)
+    // Gets the color with the tag number. (a number request and an optional enum response)
     color: u16 returns option<Color>;
 
     // Adds the numbers. (a list request)
     sum: []u32 returns u64;
 }
 
-// A service with calls named like keywords & like the functions of its wrapper.
+// A service with calls named like keywords and like the functions of its wrapper.
 service Names {
 
     // A call named like a keyword.

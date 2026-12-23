@@ -20,7 +20,7 @@ import java.util.SortedMap
 import java.util.SortedSet
 
 /**
- * A struct with `f16` & `f128` fields of each kind.
+ * A struct with `f16` and `f128` fields of each kind.
  *
  * ```
  * struct FloatFields {
@@ -45,7 +45,7 @@ import java.util.SortedSet
  *     // A set of `f16` values.
  *     seven: set<f16>;
  *
- *     // A map of `f128` keys & `f16` values.
+ *     // A map of `f128` keys and `f16` values.
  *     eight: map<f128, f16>;
  *
  *     // A list of plain structs of `f16` values.
@@ -72,7 +72,7 @@ private constructor(
     override val six: List<Float128>,
     /** A set of `f16` values. */
     override val seven: SortedSet<Float16>,
-    /** A map of `f128` keys & `f16` values. */
+    /** A map of `f128` keys and `f16` values. */
     override val eight: SortedMap<Float128, Float16>,
     /** A list of plain structs of `f16` values. */
     override val nine: List<Halves>,
@@ -292,7 +292,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<FloatFields> =
             Named.struct(

@@ -21,7 +21,7 @@ class EnumCollectionsBuf;
 ///     // An array of enums.
 ///     two: [3]enums.colors.Color;
 ///
-///     // A map of enum keys & values.
+///     // A map of enum keys and values.
 ///     three: map<enums.colors.Level, enums.colors.Color>;
 ///
 ///     // An optional array of enums.
@@ -35,17 +35,17 @@ struct EnumCollections {
     /// An array of enums.
     std::array<::enums::colors::Color, 3> two = proto_packet::filled<3>(::enums::colors::Color::Red);
 
-    /// A map of enum keys & values.
+    /// A map of enum keys and values.
     proto_packet::Map<::enums::colors::Level, ::enums::colors::Color> three;
 
     /// An optional array of enums.
     std::optional<std::array<::enums::colors::Level, 2>> four;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const EnumCollections& a, const EnumCollections& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const EnumCollections& a, const EnumCollections& b);
 
 /// A view of an encoded `EnumCollections`, whose bytes were checked like decoding.
@@ -75,7 +75,7 @@ public:
     /// An array of enums.
     proto_packet::ListRef<proto_packet::codec::Enum<::enums::colors::Color>> two() const noexcept;
 
-    /// A map of enum keys & values.
+    /// A map of enum keys and values.
     proto_packet::MapRef<proto_packet::codec::Enum<::enums::colors::Level>, proto_packet::codec::Enum<::enums::colors::Color>> three() const noexcept;
 
     /// An optional array of enums.
@@ -254,7 +254,7 @@ public:
     /// An array of enums.
     proto_packet::ListView<proto_packet::codec::Enum<::enums::colors::Color>> two() const noexcept;
 
-    /// A map of enum keys & values.
+    /// A map of enum keys and values.
     proto_packet::MapView<proto_packet::codec::Enum<::enums::colors::Level>, proto_packet::codec::Enum<::enums::colors::Color>> three() const noexcept;
 
     /// An optional array of enums.
@@ -318,7 +318,7 @@ struct EnumCollectionsBuilder {
     /// An array of enums.
     proto_packet::build::List<::enums::colors::Color> two;
 
-    /// A map of enum keys & values.
+    /// A map of enum keys and values.
     proto_packet::build::Map<::enums::colors::Level, ::enums::colors::Color> three;
 
     /// An optional array of enums.

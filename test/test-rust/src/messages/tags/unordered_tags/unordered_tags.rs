@@ -2,7 +2,7 @@
 
 /// ```pps
 /// // A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
-/// // & the names of removed fields reserved.
+/// // and the names of removed fields reserved.
 /// message UnorderedTags {
 ///     reserved 4, 6 to 9;
 ///     reserved four, six;
@@ -309,7 +309,7 @@ impl UnorderedTags {
     /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
+    /// The `fields` must be a valid encoding, and the `walk` must be a new walk of them.
     #[inline]
     unsafe fn decode_by_tag_(
         fields: proto_packet::message::MessageRef<'_>,

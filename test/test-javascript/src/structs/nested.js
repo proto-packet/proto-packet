@@ -82,7 +82,7 @@ export class PointMut extends PointRef {
   }
 }
 
-/** A buf of an encoded {@link Point}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Point}, which owns its bytes and sets each field. */
 export class PointBuf extends PointMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -238,7 +238,7 @@ export class StructFieldsMut extends StructFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link StructFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link StructFields}, which owns its bytes and sets each field. */
 export class StructFieldsBuf extends StructFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

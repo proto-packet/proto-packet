@@ -66,10 +66,10 @@ struct FunctionNames {
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const FunctionNames& a, const FunctionNames& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const FunctionNames& a, const FunctionNames& b);
 
 /// A view of an encoded `FunctionNames`, whose bytes were checked like decoding.

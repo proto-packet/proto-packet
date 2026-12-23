@@ -45,7 +45,7 @@ fn general_fields() {
     assert_eq!(&bytes[..16], uuid().as_bytes());
     assert_eq!(&bytes[16..], [b'a', 0, 0, 0, 0b1_1111, b'h', b'i']);
 
-    // a present `false` & a present empty string keep their presence bits
+    // a present `false` and a present empty string keep their presence bits
     let value: GeneralFields = general_absent()
         .with_one(Some(false))
         .with_four(Some(String::default()));

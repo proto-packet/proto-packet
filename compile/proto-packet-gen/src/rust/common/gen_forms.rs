@@ -81,7 +81,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A float, a time type or an enum is returned whole from every form.
-    /// - A bitset getter returns a `Bitset` or a `BitsetRef`, & both are `#[must_use]`.
+    /// - A bitset getter returns a `Bitset` or a `BitsetRef`, and both are `#[must_use]`.
     /// - So does a `bigint` getter, with a `BigInt` or a `BigIntRef`.
     /// - A struct, a slice or an array is borrowed from a native type.
     /// - Every form of a struct, a message or a variant is `#[must_use]`.
@@ -117,7 +117,7 @@ impl RustGenerator {
     /// Checks if the native Rust type of the `type_tag` is `#[must_use]`.
     ///
     /// # Note
-    /// - A struct, a float, a `fixed`, a probability, a time type, a bitset & a `bigint` are.
+    /// - A struct, a float, a `fixed`, a probability, a time type, a bitset and a `bigint` are.
     /// - An array is when its base type is.
     fn is_type_must_use(&self, type_tag: &TypeTag) -> bool {
         match type_tag {
@@ -140,7 +140,7 @@ impl RustGenerator {
     /// Gets the Rust type the getter of the `field` returns in the `form`.
     ///
     /// # Note
-    /// - A value is returned whole, & a string is borrowed for the `lifetime`.
+    /// - A value is returned whole, and a string is borrowed for the `lifetime`.
     /// - An empty `lifetime` is elided.
     /// - A struct, a message, an array, a set or a map is borrowed from a native type.
     /// - A list is a slice from a native type.
@@ -193,7 +193,7 @@ impl RustGenerator {
         })
     }
 
-    /// Checks if a getter of the `field` gives a borrow or a ref, & not the value itself.
+    /// Checks if a getter of the `field` gives a borrow or a ref, and not the value itself.
     pub(crate) fn is_getter_borrowed<F>(&self, field: &F) -> bool
     where
         F: TypedField,
@@ -201,11 +201,11 @@ impl RustGenerator {
         self.getter_form_types(field.kind(), "'_").is_some()
     }
 
-    /// Gets the types a getter of a field of the `kind` gives in a native, encoded & view form.
+    /// Gets the types a getter of a field of the `kind` gives in a native, encoded and view form.
     ///
     /// # Note
-    /// - The native type is borrowed, & the encoded & the view types have the `life` lifetime.
-    /// - A value, an enum & a string have no such types.
+    /// - The native type is borrowed, and the encoded and the view types have the `life` lifetime.
+    /// - A value, an enum and a string have no such types.
     fn getter_form_types(&self, kind: &FieldKind, life: &str) -> Option<[String; 3]> {
         let io: &str = Self::IO;
         Some(match kind {
@@ -295,10 +295,10 @@ impl RustGenerator {
     /// Gets the path of the function that converts a field of the `kind` to its view.
     ///
     /// # Note
-    /// - The function converts from a native type if `is_native` & from an encoded form if not.
-    /// - A struct, a list, an array, a set, a map & an optional value have a view.
-    /// - A field with a view is a native value in one form & a ref in the other.
-    /// - A value & a string are the same in both forms.
+    /// - The function converts from a native type if `is_native` and from an encoded form if not.
+    /// - A struct, a list, an array, a set, a map and an optional value have a view.
+    /// - A field with a view is a native value in one form and a ref in the other.
+    /// - A value and a string are the same in both forms.
     /// - An optional value has its view from its `Element` impl, with a function for each form.
     pub(crate) fn view_from(&self, kind: &FieldKind, is_native: bool) -> Option<String> {
         match kind {

@@ -25,7 +25,7 @@ pub enum ReservedItemTree {
 impl ReservedItemTree {
     //! Constants
 
-    /// The keyword between the start & the end of a range.
+    /// The keyword between the start and the end of a range.
     pub const TO_KEYWORD: &'static str = "to";
 }
 

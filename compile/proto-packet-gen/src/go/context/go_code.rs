@@ -41,19 +41,19 @@ impl GoCode {
         self.buffer.end_line();
     }
 
-    /// Writes the `line`, which opens a block, & enters the block.
+    /// Writes the `line`, which opens a block, and enters the block.
     pub(crate) fn open(&mut self, line: &str) {
         self.line(line);
         self.level += 1;
     }
 
-    /// Exits a block & closes it.
+    /// Exits a block and closes it.
     pub(crate) fn close(&mut self) {
         self.level -= 1;
         self.line("}");
     }
 
-    /// Exits a block & closes it with the `line`. (ex: `})`)
+    /// Exits a block and closes it with the `line`. (ex: `})`)
     pub(crate) fn close_with(&mut self, line: &str) {
         self.level -= 1;
         self.line(line);
@@ -64,7 +64,7 @@ impl GoCode {
         self.level -= 1;
     }
 
-    /// Writes the `line`, which closes a block & opens the next. (ex: `} else {`)
+    /// Writes the `line`, which closes a block and opens the next. (ex: `} else {`)
     pub(crate) fn reopen(&mut self, line: &str) {
         self.level -= 1;
         self.line(line);
@@ -136,7 +136,7 @@ impl GoCode {
         self.buffer.is_empty()
     }
 
-    /// Writes the code of the `sub` writer at the current level, & continues its temporary
+    /// Writes the code of the `sub` writer at the current level, and continues its temporary
     /// variables.
     pub(crate) fn join(&mut self, sub: Self) {
         self.temps = sub.temps;

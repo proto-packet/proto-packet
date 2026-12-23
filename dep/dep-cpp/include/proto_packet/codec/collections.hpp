@@ -241,7 +241,7 @@ struct Elements {
         return Error::None;
     }
 
-    /// Reads a JSON array, & each of its elements with `add(in)`.
+    /// Reads a JSON array, and each of its elements with `add(in)`.
     template <typename F>
     static Error read_json(JsonReader& in, F&& add) {
         if (const Error error = in.begin_array(); error != Error::None) {
@@ -361,8 +361,8 @@ struct SetCodec : Traits {
 /// A map `map<K, V>`, in the order of the format.
 ///
 /// # Note
-/// - The encoding is where the keys end, the list of the keys & the array of the values.
-/// - A JSON map is an object when its keys are text, & a list of `[key, value]` pairs if not.
+/// - The encoding is where the keys end, the list of the keys and the array of the values.
+/// - A JSON map is an object when its keys are text, and a list of `[key, value]` pairs if not.
 template <typename K, typename V>
 struct MapCodec : Traits {
     using Value = Map<typename K::Value, typename V::Value>;
@@ -460,7 +460,7 @@ struct MapCodec : Traits {
         return Error::None;
     }
 
-    /// Writes the JSON of the entry of the `key` & the `element`.
+    /// Writes the JSON of the entry of the `key` and the `element`.
     static Error write_entry(JsonWriter& out, const K::Value& key, const V::Value& element) {
         if constexpr (K::is_text_key) {
             if (const Error error = K::write_key(out, key); error != Error::None) {
@@ -517,7 +517,7 @@ struct MapCodec : Traits {
         }
     }
 
-    /// Reads a JSON pair of a key & a value into the `value`.
+    /// Reads a JSON pair of a key and a value into the `value`.
     static Error read_json_pair(JsonReader& in, Value& value, int levels) {
         if (const Error error = in.begin_array(); error != Error::None) {
             return error;
@@ -542,7 +542,7 @@ struct MapCodec : Traits {
         return Error::None;
     }
 
-    /// Reads the JSON value of the `key` & adds the entry. Fails if the `key` is there.
+    /// Reads the JSON value of the `key` and adds the entry. Fails if the `key` is there.
     static Error add(JsonReader& in, K::Value&& key, Value& value, int levels) {
         typename V::Value element{};
         if (const Error error = read_json_value<V>(in, element, levels); error != Error::None) {
@@ -558,7 +558,7 @@ struct MapCodec : Traits {
 /// An array `[N]E`, as a `std::array`.
 ///
 /// # Note
-/// - The elements are back to back if fixed-size, bits if `bool`, & after ends if not.
+/// - The elements are back to back if fixed-size, bits if `bool`, and after ends if not.
 template <typename E, std::size_t N>
 struct Array : Traits {
     using Value = std::array<typename E::Value, N>;
@@ -644,7 +644,7 @@ struct Array : Traits {
 /// An option `option<E>`, as a `std::optional`.
 ///
 /// # Note
-/// - A present value is `0x01` & the value, & an absent one is `0x00` & zeros in its place.
+/// - A present value is `0x01` and the value, and an absent one is `0x00` and zeros in its place.
 /// - An enum or a variant has no presence byte: an absent one is `0x0000` or no bytes.
 /// - In JSON, an absent value is `null`, or `[]` if the `E` is optional too, as `[value]` is.
 template <typename E>
@@ -750,10 +750,10 @@ struct Option : Traits {
     }
 };
 
-/// A `box` of a value of `E`, which has the bytes & the JSON of the value.
+/// A `box` of a value of `E`, which has the bytes and the JSON of the value.
 ///
 /// # Note
-/// - It takes the levels, & passes them on to the `E` if it takes them too.
+/// - It takes the levels, and passes them on to the `E` if it takes them too.
 template <typename E>
 struct Boxed : E {
     using Value = Box<typename E::Value>;

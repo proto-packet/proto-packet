@@ -37,7 +37,7 @@ import (
 //	    // The ninth `bool` field, the first bit of the second byte.
 //	    nine: bool;
 //
-//	    // An optional `bool` field, with its presence bit & its value bit.
+//	    // An optional `bool` field, with its presence bit and its value bit.
 //	    ten: option<bool>;
 //	}
 type ManyBits struct {
@@ -68,7 +68,7 @@ type ManyBits struct {
 	// The ninth `bool` field, the first bit of the second byte.
 	Nine bool
 
-	// An optional `bool` field, with its presence bit & its value bit.
+	// An optional `bool` field, with its presence bit and its value bit.
 	Ten protopacket.Option[bool]
 }
 
@@ -313,7 +313,7 @@ func (v *ManyBits) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ManyBitsRef []byte
 
-// NewManyBitsRef checks the bytes of a struct like its decoding, & views them.
+// NewManyBitsRef checks the bytes of a struct like its decoding, and views them.
 func NewManyBitsRef(b []byte) (ManyBitsRef, error) {
 	if err := ManyBitsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -420,7 +420,7 @@ type ManyBitsBuf struct {
 	b []byte
 }
 
-// NewManyBitsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewManyBitsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewManyBitsBuf(b []byte) (ManyBitsBuf, error) {
 	r, err := NewManyBitsRef(b)
 	if err != nil {
@@ -527,7 +527,7 @@ func (b *ManyBitsBuf) SetTen(v protopacket.Option[bool]) error {
 // ManyBitsMut is a view of the encoded bytes of a [ManyBits], which sets its fixed-size fields in place.
 type ManyBitsMut []byte
 
-// NewManyBitsMut checks the bytes of a struct, & views them to set fields.
+// NewManyBitsMut checks the bytes of a struct, and views them to set fields.
 func NewManyBitsMut(b []byte) (ManyBitsMut, error) {
 	if err := ManyBitsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -828,7 +828,7 @@ func ProtoPacketLayoutManyBits() protopacket.Layout {
 	return protopacket.Layout{Size: 2, Absence: protopacket.AbsencePresenceByte}
 }
 
-// A fixed-size struct with bits of its own, & a presence bit.
+// A fixed-size struct with bits of its own, and a presence bit.
 //
 //	struct Flags {
 //	    // A `bool` field.
@@ -978,7 +978,7 @@ func (v *Flags) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FlagsRef []byte
 
-// NewFlagsRef checks the bytes of a struct like its decoding, & views them.
+// NewFlagsRef checks the bytes of a struct like its decoding, and views them.
 func NewFlagsRef(b []byte) (FlagsRef, error) {
 	if err := FlagsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1045,7 +1045,7 @@ type FlagsBuf struct {
 	b []byte
 }
 
-// NewFlagsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewFlagsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewFlagsBuf(b []byte) (FlagsBuf, error) {
 	r, err := NewFlagsRef(b)
 	if err != nil {
@@ -1114,7 +1114,7 @@ func (b *FlagsBuf) SetCount(v protopacket.Option[uint8]) error {
 // FlagsMut is a view of the encoded bytes of a [Flags], which sets its fixed-size fields in place.
 type FlagsMut []byte
 
-// NewFlagsMut checks the bytes of a struct, & views them to set fields.
+// NewFlagsMut checks the bytes of a struct, and views them to set fields.
 func NewFlagsMut(b []byte) (FlagsMut, error) {
 	if err := FlagsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1398,7 +1398,7 @@ func (v *FlagHolder) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FlagHolderRef []byte
 
-// NewFlagHolderRef checks the bytes of a struct like its decoding, & views them.
+// NewFlagHolderRef checks the bytes of a struct like its decoding, and views them.
 func NewFlagHolderRef(b []byte) (FlagHolderRef, error) {
 	if err := FlagHolderRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1465,7 +1465,7 @@ type FlagHolderBuf struct {
 	b []byte
 }
 
-// NewFlagHolderBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewFlagHolderBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewFlagHolderBuf(b []byte) (FlagHolderBuf, error) {
 	r, err := NewFlagHolderRef(b)
 	if err != nil {
@@ -1541,7 +1541,7 @@ func (b *FlagHolderBuf) SetLast(v bool) error {
 // FlagHolderMut is a view of the encoded bytes of a [FlagHolder], which sets its fixed-size fields in place.
 type FlagHolderMut []byte
 
-// NewFlagHolderMut checks the bytes of a struct, & views them to set fields.
+// NewFlagHolderMut checks the bytes of a struct, and views them to set fields.
 func NewFlagHolderMut(b []byte) (FlagHolderMut, error) {
 	if err := FlagHolderRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1880,7 +1880,7 @@ func (v *Texts) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type TextsRef []byte
 
-// NewTextsRef checks the bytes of a struct like its decoding, & views them.
+// NewTextsRef checks the bytes of a struct like its decoding, and views them.
 func NewTextsRef(b []byte) (TextsRef, error) {
 	if err := TextsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1950,7 +1950,7 @@ type TextsBuf struct {
 	b []byte
 }
 
-// NewTextsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewTextsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewTextsBuf(b []byte) (TextsBuf, error) {
 	r, err := NewTextsRef(b)
 	if err != nil {
@@ -2044,7 +2044,7 @@ func (b *TextsBuf) SetThree(v string) error {
 // TextsMut is a view of the encoded bytes of a [Texts], which sets its fixed-size fields in place.
 type TextsMut []byte
 
-// NewTextsMut checks the bytes of a struct, & views them to set fields.
+// NewTextsMut checks the bytes of a struct, and views them to set fields.
 func NewTextsMut(b []byte) (TextsMut, error) {
 	if err := TextsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2298,7 +2298,7 @@ func (v *TextHolder) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type TextHolderRef []byte
 
-// NewTextHolderRef checks the bytes of a struct like its decoding, & views them.
+// NewTextHolderRef checks the bytes of a struct like its decoding, and views them.
 func NewTextHolderRef(b []byte) (TextHolderRef, error) {
 	if err := TextHolderRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2365,7 +2365,7 @@ type TextHolderBuf struct {
 	b []byte
 }
 
-// NewTextHolderBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewTextHolderBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewTextHolderBuf(b []byte) (TextHolderBuf, error) {
 	r, err := NewTextHolderRef(b)
 	if err != nil {
@@ -2455,7 +2455,7 @@ func (b *TextHolderBuf) SetNote(v string) error {
 // TextHolderMut is a view of the encoded bytes of a [TextHolder], which sets its fixed-size fields in place.
 type TextHolderMut []byte
 
-// NewTextHolderMut checks the bytes of a struct, & views them to set fields.
+// NewTextHolderMut checks the bytes of a struct, and views them to set fields.
 func NewTextHolderMut(b []byte) (TextHolderMut, error) {
 	if err := TextHolderRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2595,7 +2595,7 @@ func ProtoPacketLayoutTextHolder() protopacket.Layout {
 	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
-// A struct with arrays of `bool` & of elements of no size.
+// A struct with arrays of `bool` and of elements of no size.
 //
 //	struct OddArrays {
 //	    // An array of arrays of `bool`, which is a byte for each inner array.
@@ -2806,7 +2806,7 @@ func (v *OddArrays) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type OddArraysRef []byte
 
-// NewOddArraysRef checks the bytes of a struct like its decoding, & views them.
+// NewOddArraysRef checks the bytes of a struct like its decoding, and views them.
 func NewOddArraysRef(b []byte) (OddArraysRef, error) {
 	if err := OddArraysRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2880,7 +2880,7 @@ type OddArraysBuf struct {
 	b []byte
 }
 
-// NewOddArraysBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewOddArraysBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewOddArraysBuf(b []byte) (OddArraysBuf, error) {
 	r, err := NewOddArraysRef(b)
 	if err != nil {
@@ -2982,7 +2982,7 @@ func (b *OddArraysBuf) SetEmptiesAt(i int, v empty.Empty) error {
 // OddArraysMut is a view of the encoded bytes of a [OddArrays], which sets its fixed-size fields in place.
 type OddArraysMut []byte
 
-// NewOddArraysMut checks the bytes of a struct, & views them to set fields.
+// NewOddArraysMut checks the bytes of a struct, and views them to set fields.
 func NewOddArraysMut(b []byte) (OddArraysMut, error) {
 	if err := OddArraysRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

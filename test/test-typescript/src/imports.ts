@@ -46,7 +46,7 @@ export interface Aliases {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link Aliases}, with its binary & JSON functions. */
+/** The codec of {@link Aliases}, with its binary and JSON functions. */
 export const Aliases: pp.Message<Aliases, AliasesRef> = pp.message({
   fields: ['empty_struct:1?', 'empty_message:2?', 'point:3?', 'boxing_point:4?'],
   ref: () => AliasesRef,
@@ -146,7 +146,7 @@ export const Aliases: pp.Message<Aliases, AliasesRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link Aliases}, which its native value & its forms have. */
+/** The read-only fields of {@link Aliases}, which its native value and its forms have. */
 export interface AliasesView {
   /** An imported struct. */
   readonly emptyStruct?: EmptyView | undefined;
@@ -191,7 +191,7 @@ export class AliasesRef extends pp.MessageRef<Aliases> implements AliasesView {
   }
 }
 
-/** A buf of an encoded {@link Aliases}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Aliases}, which owns its bytes and sets each field. */
 export class AliasesBuf extends AliasesRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

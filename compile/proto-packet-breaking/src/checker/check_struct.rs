@@ -25,7 +25,7 @@ impl BreakingChecker {
         }
     }
 
-    /// Checks if the `old` struct & the `new` one have the same layout.
+    /// Checks if the `old` struct and the `new` one have the same layout.
     ///
     /// # Note
     /// - The layout is the types of the fields in their order, since a field is found by its place.

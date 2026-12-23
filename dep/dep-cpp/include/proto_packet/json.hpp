@@ -44,7 +44,7 @@ public:
         first = false;
     }
 
-    /// Writes the key `name` of an object, & its `:`.
+    /// Writes the key `name` of an object, and its `:`.
     void key(std::string_view name) {
         string(name);
         text_ += ':';
@@ -171,7 +171,7 @@ struct JsonNumber {
 ///
 /// # Note
 /// - The text must be well-formed UTF-8.
-/// - Arrays & objects nest less than 128 deep, as in serde_json.
+/// - Arrays and objects nest less than 128 deep, as in serde_json.
 class JsonReader {
 public:
     /// Creates a reader of the `text`.
@@ -229,7 +229,7 @@ public:
         return begin('{');
     }
 
-    /// Reads the next key of an object, & its `:`. Sets `more` to `false` at its end.
+    /// Reads the next key of an object, and its `:`. Sets `more` to `false` at its end.
     ///
     /// # Note
     /// - The `key` is in the text or in the `scratch`.
@@ -495,7 +495,7 @@ private:
         return true;
     }
 
-    /// Reads a `\u` escape, & a second one for a surrogate pair, into the `scratch`.
+    /// Reads a `\u` escape, and a second one for a surrogate pair, into the `scratch`.
     Error unicode_escape(std::string& scratch) {
         std::uint32_t c = 0;
         if (!hex4(c) || (c >= 0xDC00 && c <= 0xDFFF)) {
@@ -547,7 +547,7 @@ private:
         return !is_integer || text_[start] != '0' || pos_ - start == 1;
     }
 
-    /// Gets the kind & the value of the number `text`, as serde_json does.
+    /// Gets the kind and the value of the number `text`, as serde_json does.
     static Error classify(std::string_view text, bool negative, bool is_float, JsonNumber& number) {
         if (!is_float) {
             u128 magnitude = 0;
@@ -631,7 +631,7 @@ private:
         return place + exponent >= 0;
     }
 
-    /// The most arrays & objects that nest, plus one, as in serde_json.
+    /// The most arrays and objects that nest, plus one, as in serde_json.
     static constexpr int max_depth = 128;
 
     std::string_view text_;

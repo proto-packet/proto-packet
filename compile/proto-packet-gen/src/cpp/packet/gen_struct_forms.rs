@@ -9,10 +9,11 @@ use proto_packet_tree::{QualifiedNameRef, TypeTag, WithDeprecated, WithTypeTag};
 impl CppGenerator {
     //! Struct Forms
 
-    /// Gets the forms of the struct with the linked `name` & the `members`.
+    /// Gets the forms of the struct with the linked `name` and the `members`.
     ///
     /// # Note
-    /// - A struct has a ref, a mut, a buf & a view mut, & a builder unless it is its own builder.
+    /// - A struct has a ref, a mut, a buf and a view mut, and a builder unless it is its own
+    ///   builder.
     /// - A mut sets the fields in the header, whose sizes can't change.
     pub(super) fn struct_forms(
         &self,
@@ -117,10 +118,10 @@ impl CppGenerator {
         .with_body(body)
     }
 
-    /// Gets the setter of the `member`, & the function that clears it if it is optional.
+    /// Gets the setter of the `member`, and the function that clears it if it is optional.
     ///
     /// # Note
-    /// - A field in the header is set in place, & an optional one sets its presence bit.
+    /// - A field in the header is set in place, and an optional one sets its presence bit.
     /// - A field in the tail moves the entries after it, unless its size is the same.
     fn struct_setters(&self, cx: &ProjectContext, member: &StructMember<'_>) -> Vec<FormFunction> {
         let name: &str = Self::LANGUAGE.field_name(member.field);
@@ -180,7 +181,7 @@ impl CppGenerator {
         setters
     }
 
-    /// Gets the last arguments of a setter of a field with the `presence`: its presence bit, if any.
+    /// Gets the last arguments of a setter of a field with the `presence`.
     ///
     /// (ex: `, 43, 1U`)
     pub(super) fn presence_args(&self, presence: FieldPresence) -> String {

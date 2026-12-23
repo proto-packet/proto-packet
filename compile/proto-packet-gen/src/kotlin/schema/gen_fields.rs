@@ -118,12 +118,12 @@ impl KotlinGenerator {
 impl KotlinGenerator {
     //! Classes
 
-    /// Generates the class of the `fields` & the `unknown` fields of a message.
+    /// Generates the class of the `fields` and the `unknown` fields of a message.
     ///
     /// # Note
     /// - A class whose values are all stored as they are given has a plain primary constructor.
-    /// - Otherwise the primary constructor is private & takes the stored values, then a marker.
-    /// - Then the public constructor converts the values, & decoding doesn't convert them again.
+    /// - Otherwise the primary constructor is private and takes the stored values, then a marker.
+    /// - Then the public constructor converts the values, and decoding doesn't convert them again.
     /// - The properties override the getters of the view interface.
     pub(crate) fn gen_fields_class(
         &self,
@@ -209,7 +209,7 @@ impl KotlinGenerator {
         self.free_name("unit", names.iter().copied())
     }
 
-    /// Checks if the class of the `fields` & the `unknown` fields has a marker parameter.
+    /// Checks if the class of the `fields` and the `unknown` fields has a marker parameter.
     pub(crate) fn has_marker(&self, fields: &[StoredField], has_unknown: bool) -> bool {
         has_unknown
             || fields
@@ -217,7 +217,7 @@ impl KotlinGenerator {
                 .any(|field: &StoredField| self.is_converted(field.type_tag()))
     }
 
-    /// Generates the `copy` function of the `fields` & the `unknown` fields.
+    /// Generates the `copy` function of the `fields` and the `unknown` fields.
     fn gen_copy(
         &self,
         file: &KotlinFile,

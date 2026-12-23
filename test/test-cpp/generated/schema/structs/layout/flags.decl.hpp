@@ -8,7 +8,7 @@ namespace structs::layout {
 
 class FlagsBuf;
 
-/// A fixed-size struct with bits of its own, & a presence bit.
+/// A fixed-size struct with bits of its own, and a presence bit.
 ///
 /// ```pps
 /// struct Flags {
@@ -27,10 +27,10 @@ struct Flags {
     std::optional<std::uint8_t> count;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Flags& a, const Flags& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Flags& a, const Flags& b);
 
 /// A view of an encoded `Flags`, whose bytes were checked like decoding.

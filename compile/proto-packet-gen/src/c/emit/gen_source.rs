@@ -5,8 +5,7 @@ use proto_packet_tree::TypeDec;
 impl CGenerator {
     //! Source
 
-    /// Generates the source file of the `context`: the codec & the `pp_type` of each type, the
-    /// `pp_type` of each shape, & the `pp_service_info` of each service.
+    /// Generates the source file of the `context`.
     ///
     /// # Note
     /// - The header declares each `pp_type`, so a type can hold itself through a shape.
@@ -186,7 +185,7 @@ impl CGenerator {
         self.write_list(code, 0, head.as_str(), &items, "};", true);
     }
 
-    /// Gets the kind, the info type & the info items of the shape of the `c_type`, if it is one.
+    /// Gets the kind, the info type and the info items of the shape of the `c_type`, if it is one.
     fn shape_info(
         context: &CContext<'_>,
         c_type: &CType,
@@ -239,7 +238,8 @@ impl CGenerator {
         })
     }
 
-    /// Gets the info items of the map shape with the C `name`, & with the `key` & `value` types.
+    /// Gets the info items of the map shape with the C `name`, and with the `key` and `value`
+    /// types.
     fn map_info(name: &str, key: String, value: String) -> Vec<String> {
         vec![
             key,

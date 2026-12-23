@@ -3,8 +3,8 @@
 /**
  * A reader of encoded values.
  *
- * - A reader with no arena only validates, & has no values to write: each `out` is `NULL`.
- * - So it checks the bytes the same way, & a ref accepts exactly what decoding does.
+ * - A reader with no arena only validates, and has no values to write: each `out` is `NULL`.
+ * - So it checks the bytes the same way, and a ref accepts exactly what decoding does.
  */
 typedef struct pp_reader {
     pp_arena *arena;
@@ -147,7 +147,7 @@ static pp_error pp_decode_bigint(const uint8_t *p, size_t n, pp_reader *r, void 
     return PP_OK;
 }
 
-/** Decodes an `f128` or a `fixed<P, S>`, which is read as it is & then checked. */
+/** Decodes an `f128` or a `fixed<P, S>`, which is read as it is and then checked. */
 static pp_error pp_decode_checked(const pp_type *type, const uint8_t *p, size_t n, void *out) {
     uint8_t value[16];
     pp_read_scalar(type, (pp_bytes){p, n}, value);
@@ -382,7 +382,7 @@ static pp_error pp_decode_struct(
 
 /* Messages */
 
-/** Takes the next tag of a message from its tag `bits`, & then from its `high` tags. */
+/** Takes the next tag of a message from its tag `bits`, and then from its `high` tags. */
 static uint16_t pp_next_tag(uint64_t *bits, const uint8_t **high) {
     if (*bits != 0) {
 #if defined(__GNUC__) || defined(__clang__)
@@ -549,7 +549,7 @@ static pp_error pp_decode_variant(
     return pp_decode_any(variant_case->type, p + 2, n - 2, r, levels - 1, target);
 }
 
-/* Arrays, Lists & Maps */
+/* Arrays, Lists and Maps */
 
 pp_error pp_list_count(const pp_type *element, const uint8_t *p, size_t n, size_t *count) {
     *count = 0;
@@ -780,7 +780,7 @@ static pp_error pp_decode_map(
     );
 }
 
-/* Options & Boxes */
+/* Options and Boxes */
 
 static pp_error pp_decode_option(
     const pp_type *type,

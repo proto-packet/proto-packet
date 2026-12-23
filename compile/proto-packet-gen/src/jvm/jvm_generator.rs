@@ -21,7 +21,7 @@ pub(crate) enum Form {
     /// The fields of a value, which it encodes without creating the value.
     Builder,
 
-    /// The interface of the getters, which the value, its ref & its buf share.
+    /// The interface of the getters, which the value, its ref and its buf share.
     View,
 
     /// The interface of the setters of the fixed-size fields of a struct, which its forms share.
@@ -63,7 +63,7 @@ impl Form {
     }
 }
 
-/// A generator of a JVM language, which names packages & types the same way as the others.
+/// A generator of a JVM language, which names packages and types the same way as the others.
 pub(crate) trait JvmGenerator: Generator {
     /// The first names of the packages the generated code names in full. (ex: `java`)
     const PACKAGE_ROOTS: &'static [&'static str];
@@ -112,7 +112,7 @@ pub(crate) trait JvmGenerator: Generator {
     /// Gets the names of the types the `type_dec` makes in its package.
     ///
     /// # Note
-    /// - A service makes its interface, its class that is a runtime service & its client.
+    /// - A service makes its interface, its class that is a runtime service and its client.
     /// - The name of the client is taken even when a service without calls has no client.
     /// - A struct, a message or a variant makes its forms. (ex: `PointRef`)
     fn type_dec_names(&self, type_dec: &TypeDec) -> Vec<String> {

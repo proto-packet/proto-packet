@@ -96,7 +96,7 @@ func (v *Empty) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type EmptyRef []byte
 
-// NewEmptyRef checks the bytes of a struct like its decoding, & views them.
+// NewEmptyRef checks the bytes of a struct like its decoding, and views them.
 func NewEmptyRef(b []byte) (EmptyRef, error) {
 	if err := EmptyRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -142,7 +142,7 @@ type EmptyBuf struct {
 	b []byte
 }
 
-// NewEmptyBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewEmptyBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewEmptyBuf(b []byte) (EmptyBuf, error) {
 	r, err := NewEmptyRef(b)
 	if err != nil {
@@ -188,7 +188,7 @@ func (b *EmptyBuf) AppendBinary(dst []byte) ([]byte, error) {
 // EmptyMut is a view of the encoded bytes of a [Empty], which sets its fixed-size fields in place.
 type EmptyMut []byte
 
-// NewEmptyMut checks the bytes of a struct, & views them to set fields.
+// NewEmptyMut checks the bytes of a struct, and views them to set fields.
 func NewEmptyMut(b []byte) (EmptyMut, error) {
 	if err := EmptyRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

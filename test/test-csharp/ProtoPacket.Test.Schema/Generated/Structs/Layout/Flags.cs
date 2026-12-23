@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Structs.Layout;
 
 /// <summary>
-/// A fixed-size struct with bits of its own, &amp; a presence bit.
+/// A fixed-size struct with bits of its own, and a presence bit.
 /// <code>
 /// struct Flags {
 ///     // A `bool` field.

@@ -174,7 +174,7 @@ impl<'a> JavaParser<'a> {
         (is_type && is_operand).then(|| t.text.clone())
     }
 
-    /// Parses the selections, the calls & the postfix operators after the `base`.
+    /// Parses the selections, the calls and the postfix operators after the `base`.
     fn postfix(&mut self, mut base: JavaExpr) -> Option<JavaExpr> {
         loop {
             if self.eat(".") {
@@ -306,7 +306,7 @@ impl<'a> JavaParser<'a> {
         self.list("(", ")")
     }
 
-    /// Parses the expressions between the `open` & the `close` tokens, between commas.
+    /// Parses the expressions between the `open` and the `close` tokens, between commas.
     fn list(&mut self, open: &str, close: &str) -> Option<Vec<JavaExpr>> {
         self.expect(open)?;
         let mut list: Vec<JavaExpr> = Vec::default();

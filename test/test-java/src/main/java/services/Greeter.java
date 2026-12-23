@@ -18,13 +18,13 @@ import java.util.Optional;
  * service Greeter {
  *     reserved farewell;
  *
- *     // Greets the name. (a message request & response)
+ *     // Greets the name. (a message request and response)
  *     greet: services.GreetRequest returns services.GreetResponse;
  *
- *     // Moves the point by one in both coordinates. (a struct request & response)
+ *     // Moves the point by one in both coordinates. (a struct request and response)
  *     step: structs.nested.Point returns structs.nested.Point;
  *
- *     // Gets the color with the tag number. (a number request & an optional enum response)
+ *     // Gets the color with the tag number. (a number request and an optional enum response)
  *     color: u16 returns option<enums.colors.Color>;
  *
  *     // Adds the numbers. (a list request)
@@ -36,7 +36,7 @@ import java.util.Optional;
  */
 public interface Greeter<C> {
     /**
-     * Greets the name. (a message request &amp; response)
+     * Greets the name. (a message request and response)
      *
      * @param context the context of the call
      * @param request the request
@@ -46,7 +46,7 @@ public interface Greeter<C> {
     GreetResponse greet(C context, GreetRequest request) throws ServiceException;
 
     /**
-     * Moves the point by one in both coordinates. (a struct request &amp; response)
+     * Moves the point by one in both coordinates. (a struct request and response)
      *
      * @param context the context of the call
      * @param request the request
@@ -56,7 +56,7 @@ public interface Greeter<C> {
     Point step(C context, Point request) throws ServiceException;
 
     /**
-     * Gets the color with the tag number. (a number request &amp; an optional enum response)
+     * Gets the color with the tag number. (a number request and an optional enum response)
      *
      * @param context the context of the call
      * @param request the request

@@ -5,8 +5,9 @@ use crate::types::floats::impl_bits_float::impl_bits_float;
 /// # Note
 /// - `-0.0` is normalized to `0.0`.
 /// - `NaN` is normalized to [Float128::NAN_BITS].
-/// - Implements `Eq` & `Hash` based on bits, & `Ord` by number with the `NaN` last.
-/// - Rust's own `f128` isn't stable, so it converts to & from an `f64` & its exact decimal text.
+/// - Implements `Eq` and `Hash` based on bits, and `Ord` by number with the `NaN` last.
+/// - Rust's own `f128` isn't stable, so it converts to and from an `f64` and its exact decimal
+///   text.
 #[must_use]
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Default)]
 #[repr(transparent)]
@@ -36,7 +37,7 @@ impl Float128 {
     /// Creates the float of the `value`, which is exact.
     ///
     /// # Note
-    /// - Any NaN is the NaN, & `-0.0` is `0.0`.
+    /// - Any NaN is the NaN, and `-0.0` is `0.0`.
     pub fn from_f64(value: f64) -> Self {
         let bits: u64 = value.to_bits();
         let sign: u128 = u128::from(bits >> 63) << 127;
@@ -63,7 +64,7 @@ impl Float128 {
     /// Creates the float of the `value`, which is exact.
     ///
     /// # Note
-    /// - Any NaN is the NaN, & `-0.0` is `0.0`.
+    /// - Any NaN is the NaN, and `-0.0` is `0.0`.
     pub fn from_f32(value: f32) -> Self {
         Self::from_f64(f64::from(value))
     }
@@ -123,7 +124,7 @@ impl Float128 {
         exp_bits + significand
     }
 
-    /// Gets the integer significand & the exponent of its lowest bit, if the float is finite.
+    /// Gets the integer significand and the exponent of its lowest bit, if the float is finite.
     ///
     /// # Note
     /// - The float is `significand * 2^bit_exp`, without its sign.

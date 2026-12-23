@@ -111,7 +111,8 @@ impl JavaGenerator {
         Ok(class)
     }
 
-    /// Gets the fields of the `structure` with their `layout`, & the kinds the `kind` function gives.
+    /// Gets the fields of the `structure` with their `layout`, and the kinds the `kind` function
+    /// gives.
     pub(crate) fn laid_fields<'a, F>(
         &self,
         file: &JavaFile,
@@ -145,7 +146,7 @@ impl JavaGenerator {
             .collect())
     }
 
-    /// Generates the public constructor of the required `fields`, & the private one to decode.
+    /// Generates the public constructor of the required `fields`, and the private one to decode.
     fn gen_struct_constructors(&self, file: &JavaFile, fields: &[LaidField]) -> Vec<Constructor> {
         let required: Vec<&LaidField> = fields
             .iter()
@@ -565,7 +566,7 @@ impl JavaGenerator {
         )
     }
 
-    /// Gets the statement that reads the JSON array of a struct's `fields`, & returns the value.
+    /// Gets the statement that reads the JSON array of a struct's `fields`, and returns the value.
     ///
     /// # Note
     /// - The array has an element for each field, in the order they are declared.

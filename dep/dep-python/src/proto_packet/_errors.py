@@ -1,4 +1,4 @@
-"""The errors of encoding, decoding & reading JSON."""
+"""The errors of encoding, decoding and reading JSON."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ class Reason(enum.Enum):
     """The length of a list does not fit its elements, or its count is 0."""
 
     INVALID_MAP = "invalid map"
-    """The keys & the values of a map do not match, or its keys are not strictly increasing."""
+    """The keys and the values of a map do not match, or its keys are not strictly increasing."""
 
     INVALID_SET = "invalid set"
     """The elements of a set are not strictly increasing."""

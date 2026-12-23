@@ -62,7 +62,8 @@ impl PythonGenerator {
     ///
     /// # Note
     /// - With `in_header`, they are the fixed-size arrays of the header, which the `Mut` sets.
-    /// - Else they are the lists, the arrays, the sets & the maps of the tail, which the `Buf` sets.
+    /// - Else they are the lists, the arrays, the sets and the maps of the tail, which the `Buf`
+    ///   sets.
     pub(crate) fn struct_element_fields<'a>(
         &self,
         plan: &StructPlan<'a>,
@@ -82,7 +83,7 @@ impl PythonGenerator {
             .collect()
     }
 
-    /// Gets the list, the array, the set & the map fields of the `message`.
+    /// Gets the list, the array, the set and the map fields of the `message`.
     pub(crate) fn message_element_fields<'a>(&self, message: &'a Message) -> Vec<ElementField<'a>> {
         message
             .fields()
@@ -95,7 +96,7 @@ impl PythonGenerator {
             .collect()
     }
 
-    /// Gets the element field of the `field` with the `attr`, the `index` & the `type_tag`.
+    /// Gets the element field of the `field` with the `attr`, the `index` and the `type_tag`.
     ///
     /// # Note
     /// - A field that isn't a list, an array, a set or a map has no element setters.
@@ -145,7 +146,7 @@ impl PythonGenerator {
     /// Adds the `setter` to the `code`, of a deprecated field when `is_deprecated`.
     ///
     /// # Note
-    /// - A setter of a protocol has no body & no docstring, like the getters of a `View`.
+    /// - A setter of a protocol has no body and no docstring, like the getters of a `View`.
     fn add_element_setter(
         &self,
         code: &mut PyCode,
@@ -172,7 +173,8 @@ impl PythonGenerator {
     /// Gets the element setters of the `field`, which set an element as `set` says.
     ///
     /// # Note
-    /// - A setter takes an element & a value of a map as their `View`, & a key as its native value.
+    /// - A setter takes an element and a value of a map as their `View`, and a key as its native
+    ///   value.
     /// - The elements of a set are native values too, since they are sorted.
     fn element_setters(
         &self,
@@ -255,7 +257,7 @@ impl PythonGenerator {
         ]
     }
 
-    /// Gets the element setters of the map `field` with the `key` & the `value` types.
+    /// Gets the element setters of the map `field` with the `key` and the `value` types.
     fn map_element_setters(
         &self,
         context: &ModuleContext<'_>,

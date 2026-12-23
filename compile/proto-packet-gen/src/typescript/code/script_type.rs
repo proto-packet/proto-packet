@@ -32,7 +32,7 @@ pub(crate) enum ScriptType {
     /// A tuple of the element types. (ex: `[Point | null]`)
     Tuple(Vec<ScriptType>),
 
-    /// An object with a type for each key. (ex: `[key: string]` & `Point`)
+    /// An object with a type for each key. (ex: `[key: string]` and `Point`)
     Indexed(String, Box<ScriptType>),
 
     /// A type in parentheses. (ex: `(number | null)`)
@@ -80,7 +80,7 @@ impl ScriptType {
     ///
     /// # Note
     /// - The type arguments are each on a line when they don't fit, unless one is a simple type.
-    /// - A union of an object & `null` is never broken, & any other has a line for each type.
+    /// - A union of an object and `null` is never broken, and any other has a line for each type.
     fn doc(&self) -> ScriptDoc {
         match self {
             Self::Name(name) => ScriptDoc::text(name),
@@ -153,7 +153,7 @@ impl ScriptType {
         matches!(self, Self::Name(_))
     }
 
-    /// Checks if the type is an object: a named type, or an object with a type for each key.
+    /// Checks if the type is an object, which can be a named type.
     fn is_object(&self) -> bool {
         match self {
             Self::Name(name) => !KEYWORDS.contains(&name.as_str()) && !name.starts_with('\''),
@@ -162,7 +162,8 @@ impl ScriptType {
         }
     }
 
-    /// Checks if the type is a union of an object & of `null` or `void`, which Prettier never breaks.
+    /// Checks if the type is a union of an object and of `null` or `void`, which Prettier never
+    /// breaks.
     fn is_hugged_union(&self) -> bool {
         let Self::Union(members) = self else {
             return false;
@@ -195,7 +196,7 @@ impl TypeParser<'_> {
         }
     }
 
-    /// Parses a type & the arrays of it. (ex: `Point[][]`)
+    /// Parses a type and the arrays of it. (ex: `Point[][]`)
     fn postfix(&mut self) -> Option<ScriptType> {
         let mut parsed: ScriptType = self.primary()?;
         while self.eat("[]") {
@@ -231,7 +232,7 @@ impl TypeParser<'_> {
         }
     }
 
-    /// Parses the types separated by commas, & the `close` bracket after them.
+    /// Parses the types separated by commas, and the `close` bracket after them.
     fn list(&mut self, close: &str) -> Option<Vec<ScriptType>> {
         let mut items: Vec<ScriptType> = vec![self.union()?];
         while self.eat(",") {
@@ -264,7 +265,7 @@ impl TypeParser<'_> {
         (len > 0).then(|| rest[..len].to_string())
     }
 
-    /// Skips the `token` & gets `true` when it is next, after any spaces.
+    /// Skips the `token` and gets `true` when it is next, after any spaces.
     fn eat(&mut self, token: &str) -> bool {
         self.skip_spaces();
         let is_next: bool = self.text[self.at..].starts_with(token);
@@ -285,10 +286,11 @@ impl TypeParser<'_> {
 impl ScriptCode {
     //! Annotations
 
-    /// Writes the `prefix`, the type `annotation` & the `suffix`, with the type broken like Prettier.
+    /// Writes the `prefix`, the type `annotation` and the `suffix`, with the type broken like
+    /// Prettier.
     ///
     /// # Note
-    /// - (ex: `readonly x: `, `Map<string, Point>` & `;`)
+    /// - (ex: `readonly x: `, `Map<string, Point>` and `;`)
     /// - A type the parser doesn't know is written as it is.
     pub(crate) fn annotated(&mut self, prefix: &str, annotation: &str, suffix: &str) {
         match ScriptType::parse(annotation) {
@@ -301,11 +303,11 @@ impl ScriptCode {
         }
     }
 
-    /// Writes the declaration of the `head` & its type `annotation`, of the text `value`.
+    /// Writes the declaration of the `head` and its type `annotation`, of the text `value`.
     ///
     /// # Note
-    /// - (ex: `export const ShapeRef: `, `pp.PacketClass<Shape, ShapeRef>` & `Shape.Ref`)
-    /// - The value is on the next line when only it doesn't fit, & else the type is broken.
+    /// - (ex: `export const ShapeRef: `, `pp.PacketClass<Shape, ShapeRef>` and `Shape.Ref`)
+    /// - The value is on the next line when only it doesn't fit, and else the type is broken.
     pub(crate) fn declare(&mut self, head: &str, annotation: &str, value: &str) {
         let target: String = format!("{head}{annotation} = ");
         if self.fits(target.trim_end()) {
@@ -315,10 +317,11 @@ impl ScriptCode {
         }
     }
 
-    /// Writes the `head` of a function with the one `param` of the type `annotation`, & the `suffix`.
+    /// Writes the `head` of a function with the one `param` of the type `annotation`, and the
+    /// `suffix`.
     ///
     /// # Note
-    /// - (ex: `set x`, `value`, `Map<string, Point>` & ` {`)
+    /// - (ex: `set x`, `value`, `Map<string, Point>` and ` {`)
     /// - The parameter is on its own line with a comma when the head doesn't fit, like Prettier.
     pub(crate) fn annotated_param(
         &mut self,

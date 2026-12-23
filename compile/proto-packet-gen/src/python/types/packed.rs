@@ -2,7 +2,7 @@ use crate::is_byte;
 use crate::python::{ModuleContext, PythonGenerator};
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType, TypeTag};
 
-/// A value a `struct.Struct` packs & unpacks as a raw value.
+/// A value a `struct.Struct` packs and unpacks as a raw value.
 #[must_use]
 #[derive(Clone, Debug)]
 pub(crate) struct Packed {
@@ -18,7 +18,7 @@ pub(crate) struct Packed {
     /// The raw value of an absent value, which packs to zeros.
     pub(crate) zero: &'static str,
 
-    /// The fn that checks the bytes of a float, which unpacks `-0.0` & any NaN.
+    /// The fn that checks the bytes of a float, which unpacks `-0.0` and any NaN.
     pub(crate) float_check: Option<&'static str>,
 }
 
@@ -39,7 +39,7 @@ impl Packed {
         }
     }
 
-    /// Creates a packed value of the `code`, converted to & from its raw value by the `codec`.
+    /// Creates a packed value of the `code`, converted to and from its raw value by the `codec`.
     fn converted<S>(code: S, zero: &'static str, codec: &str) -> Self
     where
         S: Into<String>,

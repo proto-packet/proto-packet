@@ -96,7 +96,7 @@ fn built_in_types() {
 
 #[test]
 fn keywords() {
-    // a keyword has its form & its docs
+    // a keyword has its form and its docs
     let mut client: LspClient = LspClient::start();
     let text: String = client.text("shapes.pps").replace(
         "    corner: points.Point = 3;",
@@ -126,7 +126,7 @@ fn keywords() {
 
 #[test]
 fn keywords_of_types() {
-    // the keywords of reserved statements & calls
+    // the keywords of reserved statements and calls
     let mut client: LspClient = LspClient::start();
     client.open_with(
         "colors.pps",
@@ -149,7 +149,7 @@ fn keywords_of_types() {
 
 #[test]
 fn config_names() {
-    // a config that a generator reads has its docs, & any other config has none
+    // a config that a generator reads has its docs, and any other config has none
     let mut client: LspClient = LspClient::start();
     let text: &str = "struct Point {\n    config rust.name = \"Spot\";\n    config cpp.name = \"Spot\";\n    config no.name = \"Spot\";\n\n    x: u8;\n}\n";
     client.open_with("points.pps", text);
@@ -177,7 +177,7 @@ fn words_by_their_place() {
     assert_eq!(hover(&mut client, "points.pps", "option:"), None);
     assert!(hover(&mut client, "points.pps", "struct").is_some());
 
-    // a comment, a member & a tag number have no hover
+    // a comment, a member and a tag number have no hover
     client.open("shapes.pps");
     assert_eq!(hover(&mut client, "shapes.pps", "center:"), None);
     assert_eq!(hover(&mut client, "shapes.pps", "A shape"), None);
@@ -203,7 +203,7 @@ deprecated struct Point {
 
 #[test]
 fn not_parsed() {
-    // a declaration in a file that can't be parsed is its keyword & its name
+    // a declaration in a file that can't be parsed is its keyword and its name
     let mut client: LspClient = LspClient::start();
     client.open_with("points.pps", "// A point.\nstruct Point {\n    x: u8\n}\n");
     let point: Option<String> = hover(&mut client, "points.pps", "Point {");
@@ -212,7 +212,7 @@ fn not_parsed() {
 
 #[test]
 fn fixed_size_struct_layout() {
-    // a struct has the offset & the size of each field, & its size
+    // a struct has the offset and the size of each field, and its size
     let mut client: LspClient = LspClient::start();
     client.open("shapes.pps");
     let point: String = hover(&mut client, "shapes.pps", "Point = 1").expect("a hover");
@@ -225,7 +225,7 @@ fn fixed_size_struct_layout() {
 
 #[test]
 fn variable_size_struct_layout() {
-    // bits, presence bits & the entries of the tail
+    // bits, presence bits and the entries of the tail
     let mut client: LspClient = LspClient::start();
     let text: &str = "struct Point {\n    x: u32;\n    flag: bool;\n    label: option<string>;\n    name: string;\n    count: option<u16>;\n}\n";
     client.open_with("points.pps", text);

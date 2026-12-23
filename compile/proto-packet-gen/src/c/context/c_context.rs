@@ -10,7 +10,7 @@ use proto_packet_tree::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The names & the C types of a linked project, which the generated files share.
+/// The names and the C types of a linked project, which the generated files share.
 #[must_use]
 #[derive(Debug)]
 pub(crate) struct CContext<'a> {
@@ -125,7 +125,7 @@ impl<'a> CContext<'a> {
         Ok(context)
     }
 
-    /// Gets the C name of each type declaration & service, and each direct dependency type.
+    /// Gets the C name of each type declaration and service, and each direct dependency type.
     fn type_dec_names(&self, mount_packages: &BTreeMap<&str, &str>) -> BTreeMap<String, String> {
         let mut names: BTreeMap<String, String> = self
             .type_decs
@@ -176,7 +176,7 @@ impl<'a> CContext<'a> {
         }
     }
 
-    /// Gets each shape the members of the type declarations & the calls of the services hold.
+    /// Gets each shape the members of the type declarations and the calls of the services hold.
     ///
     /// # Note
     /// - A shape is a list, a set, a map, an array, an option, a box or a `fixed<P, S>`.
@@ -199,7 +199,7 @@ impl<'a> CContext<'a> {
         shapes
     }
 
-    /// Adds the `c_type` & the C types it holds to the `shapes`, with the `owner` that holds it.
+    /// Adds the `c_type` and the C types it holds to the `shapes`, with the `owner` that holds it.
     fn collect_shape(
         &self,
         c_type: &CType,
@@ -240,7 +240,7 @@ impl<'a> CContext<'a> {
         &self.services
     }
 
-    /// Gets the direct dependency type declarations & services.
+    /// Gets the direct dependency type declarations and services.
     pub(crate) fn dependency_type_decs(&self) -> &[CTypeDec<'a>] {
         &self.dependency_type_decs
     }
@@ -287,7 +287,7 @@ impl<'a> CContext<'a> {
 impl<'a> CContext<'a> {
     //! Members
 
-    /// Gets the members of the `type_dec`: its fields or its cases.
+    /// Gets the fields or the cases of the `type_dec`.
     pub(crate) fn members(&self, type_dec: &'a TypeDec) -> Vec<CMember<'a>> {
         match type_dec {
             TypeDec::Struct(structure) => structure
@@ -423,7 +423,7 @@ impl CContext<'_> {
     /// Gets the atom of the `c_type`, its name in the names of the shapes that hold it.
     ///
     /// # Note
-    /// - A scalar is its name in the schema, & a type declaration is its C name with no prefix.
+    /// - A scalar is its name in the schema, and a type declaration is its C name with no prefix.
     /// - A `fixed<P, S>` is `FixedP_S`.
     pub(crate) fn atom(&self, c_type: &CType) -> String {
         match c_type {
@@ -504,7 +504,7 @@ impl CContext<'_> {
         TypeLayout::new(&self.layout, &c_type.type_tag()).value_size()
     }
 
-    /// Gets the name in the schema & the C type of the scalar `type_tag`.
+    /// Gets the name in the schema and the C type of the scalar `type_tag`.
     fn scalar_names(&self, type_tag: &TypeTag) -> (&'static str, &'static str) {
         match type_tag {
             TypeTag::General(general) => (general.name(), Self::general_c_type(*general)),

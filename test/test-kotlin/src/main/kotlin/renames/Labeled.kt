@@ -18,7 +18,7 @@ import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
 
 /**
- * A message with a renamed field & a field of a renamed type.
+ * A message with a renamed field and a field of a renamed type.
  *
  * ```
  * message Labeled {
@@ -150,7 +150,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<Labeled> =
             Named.message(

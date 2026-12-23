@@ -169,7 +169,7 @@ class NumbersTest {
             assertEquals((short) (int) test[1], Float16.of((double) test[0]).bits(), "" + test[0]);
         }
 
-        // an `f16` is exact as a `float` & a `double`, & read back from its shortest `double`
+        // an `f16` is exact as a `float` and a `double`, and read back from its shortest `double`
         for (int bits = 0; bits <= 0xFFFF; bits++) {
             if (!Float16.isValidBits((short) bits)) {
                 continue;
@@ -189,7 +189,7 @@ class NumbersTest {
 
     @Test
     void halfValidationAndOrder() {
-        // `-0.0` & any NaN but the one NaN aren't values
+        // `-0.0` and any NaN but the one NaN aren't values
         Object[][] cases = {
             {0x0000, true},
             {0x8000, false},
@@ -231,7 +231,7 @@ class NumbersTest {
         assertEquals("\"NaN\"", toJson(Scalars.F16, Float16.NAN));
         assertEquals("\"-Infinity\"", toJson(Scalars.F16, Float16.NEG_INFINITY));
 
-        // a number is read as the nearest `f16`, & one past the largest is rejected
+        // a number is read as the nearest `f16`, and one past the largest is rejected
         assertEquals(half(0x2E66), fromJson(Scalars.F16, "0.1000001"));
         assertEquals(half(0x7BFF), fromJson(Scalars.F16, "65519"));
         assertThrows(JsonException.class, () -> fromJson(Scalars.F16, "65520"));
@@ -406,7 +406,7 @@ class NumbersTest {
 
     @Test
     void quadValidationAndOrder() throws Exception {
-        // `-0.0` & any NaN but the one NaN aren't values
+        // `-0.0` and any NaN but the one NaN aren't values
         assertTrue(Float128.isValidBits(0, 0));
         assertFalse(Float128.isValidBits(Long.MIN_VALUE, 0));
         assertTrue(Float128.isValidBits(Float128.NAN_HIGH, 0));
@@ -472,7 +472,7 @@ class NumbersTest {
         assertEquals("-0." + nines, Fixeds.text(new BigDecimal("-0." + nines), 38, 38));
         assertEquals(nines, Fixeds.text(new BigDecimal(nines), 38, 0));
 
-        // fewer digits after the point are read too, & no rounding is done
+        // fewer digits after the point are read too, and no rounding is done
         Object[][] parses = {
             {"12", 1200L},
             {"12.5", 1250L},
@@ -497,7 +497,7 @@ class NumbersTest {
             assertEquals(test[1], scaled, (String) test[0]);
         }
 
-        // a setter checks a decimal & gives it the scale of its type
+        // a setter checks a decimal and gives it the scale of its type
         Prices prices = new Prices(new BigDecimal("9.9"), BigDecimal.ONE);
         assertEquals(new BigDecimal("9.90"), prices.low());
         assertEquals(new BigDecimal("1.00"), prices.high());
@@ -568,7 +568,7 @@ class NumbersTest {
                 IllegalArgumentException.class,
                 () -> fixedMessage.setThreeEntry(new BigDecimal("0.001"), "bad"));
 
-        // it is ordered by number, & equal by number in a collection
+        // it is ordered by number, and equal by number in a collection
         assertIncreasing(
                 Scalars.fixed(10, 2),
                 List.of(
@@ -586,7 +586,7 @@ class NumbersTest {
 
     @Test
     void decimalEncoding() throws Exception {
-        // a decimal of at most 18 digits is an `i64`, & of more an `i128`
+        // a decimal of at most 18 digits is an `i64`, and of more an `i128`
         assertEquals(
                 "0100e204000000000000",
                 HEX.formatHex(new FixedCase.Small(new BigDecimal("12.50")).encode()));
@@ -607,7 +607,7 @@ class NumbersTest {
 
     @Test
     void decimalJson() throws Exception {
-        // a decimal is its text, & it is a text key
+        // a decimal is its text, and it is a text key
         FixedMessage message =
                 new FixedMessage()
                         .withOne(new BigDecimal("-0.5"))
@@ -620,7 +620,7 @@ class NumbersTest {
                 message.toJson());
         assertEquals(message, FixedMessage.fromJson(message.toJson()));
 
-        // shorter text & an integer are read, & a float number or more digits aren't
+        // shorter text and an integer are read, and a float number or more digits aren't
         Codec<BigDecimal> price = Scalars.fixed(10, 2);
         assertEquals(new BigDecimal("7.50"), fromJson(price, "\"7.5\""));
         assertEquals(new BigDecimal("-7.00"), fromJson(price, "-7"));
@@ -635,14 +635,14 @@ class NumbersTest {
 
     @Test
     void probabilities() {
-        // a probability is `n / MAX`, so 0 & 1 are exact
+        // a probability is `n / MAX`, so 0 and 1 are exact
         assertEquals(0.0, Probability8.ZERO.toDouble());
         assertEquals(1.0, Probability8.ONE.toDouble());
         assertEquals(-1, Probability32.ONE.bits());
         assertEquals(0.2, new Probability8((byte) 51).toDouble());
         assertEquals(32768.0 / 65535.0, new Probability16((short) 32768).toDouble());
 
-        // the nearest probability, clamped to 0 & 1
+        // the nearest probability, clamped to 0 and 1
         double[] values = {
             0.0,
             1.0,
@@ -708,7 +708,7 @@ class NumbersTest {
 
     @Test
     void bigIntEncoding() throws Exception {
-        // a `bigint` is its fewest little-endian two's complement bytes, & 0 has none
+        // a `bigint` is its fewest little-endian two's complement bytes, and 0 has none
         Object[][] cases = {
             {"0", ""},
             {"1", "01"},
@@ -758,7 +758,7 @@ class NumbersTest {
 
     @Test
     void bigIntJson() throws Exception {
-        // a `bigint` is its decimal text, & it is a text key
+        // a `bigint` is its decimal text, and it is a text key
         BigIntMessage message =
                 new BigIntMessage()
                         .withOne(BigInteger.valueOf(-129))
@@ -773,7 +773,7 @@ class NumbersTest {
                 message.toJson());
         assertEquals(message, BigIntMessage.fromJson(message.toJson()));
 
-        // the text, & an integer number
+        // the text, and an integer number
         assertEquals(BigInteger.valueOf(-5), fromJson(Scalars.BIG_INT, "-5"));
         assertEquals(BigInteger.ZERO, fromJson(Scalars.BIG_INT, "\"-0\""));
         assertEquals(BigInteger.valueOf(7), fromJson(Scalars.BIG_INT, "\"007\""));

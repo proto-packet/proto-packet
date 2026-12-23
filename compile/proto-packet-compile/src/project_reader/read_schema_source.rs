@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 impl ProjectReader {
     //! Read Schema Source
 
-    /// Reads, parses & validates the schema file at the `path` in the `source` folder.
+    /// Reads, parses and validates the schema file at the `path` in the `source` folder.
     ///
     /// # Note
     /// - The `source` folder is the root of the project.
@@ -28,7 +28,7 @@ impl ProjectReader {
         self.parse_schema_source(source, path, text)
     }
 
-    /// Parses & validates the `text` of the schema file at the `path` in the `source` folder.
+    /// Parses and validates the `text` of the schema file at the `path` in the `source` folder.
     fn parse_schema_source(
         &self,
         source: &Path,
@@ -40,7 +40,7 @@ impl ProjectReader {
         Ok(SchemaSource::new(path, mod_path, schema_file).with_source(text))
     }
 
-    /// Parses & validates the `source` of the schema file at the `path`.
+    /// Parses and validates the `source` of the schema file at the `path`.
     pub fn schema_file(&self, path: &Path, source: String) -> Result<SchemaFile, CompileError> {
         self.parse_and_validate(path, source.as_str())
     }
@@ -70,7 +70,7 @@ impl ProjectReader {
     ///
     /// # Note
     /// - The `path` must be in the `source` folder.
-    /// - Each folder & the file name without the extension must be a mod name.
+    /// - Each folder and the file name without the extension must be a mod name.
     fn mod_path(&self, source: &Path, path: &Path) -> Result<ModPath, CompileError> {
         let invalid = |message: &'static str| CompileError::InvalidModPath {
             path: path.to_path_buf(),

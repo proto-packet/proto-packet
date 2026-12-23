@@ -141,7 +141,7 @@ func (v *SpecialTypes) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type SpecialTypesRef []byte
 
-// NewSpecialTypesRef checks the bytes of a struct like its decoding, & views them.
+// NewSpecialTypesRef checks the bytes of a struct like its decoding, and views them.
 func NewSpecialTypesRef(b []byte) (SpecialTypesRef, error) {
 	if err := SpecialTypesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -200,7 +200,7 @@ type SpecialTypesBuf struct {
 	b []byte
 }
 
-// NewSpecialTypesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewSpecialTypesBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewSpecialTypesBuf(b []byte) (SpecialTypesBuf, error) {
 	r, err := NewSpecialTypesRef(b)
 	if err != nil {
@@ -274,7 +274,7 @@ func (b *SpecialTypesBuf) SetTwo(v string) error {
 // SpecialTypesMut is a view of the encoded bytes of a [SpecialTypes], which sets its fixed-size fields in place.
 type SpecialTypesMut []byte
 
-// NewSpecialTypesMut checks the bytes of a struct, & views them to set fields.
+// NewSpecialTypesMut checks the bytes of a struct, and views them to set fields.
 func NewSpecialTypesMut(b []byte) (SpecialTypesMut, error) {
 	if err := SpecialTypesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

@@ -17,7 +17,7 @@ export interface A {
   one: number;
 }
 
-/** The codec of {@link A}, with its binary & JSON functions. */
+/** The codec of {@link A}, with its binary and JSON functions. */
 export const A: pp.Struct<A, ARef> = pp.struct({
   size: 1,
   fields: ['one'],
@@ -46,13 +46,13 @@ export const A: pp.Struct<A, ARef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link A}, which its native value & its forms have. */
+/** The read-only fields of {@link A}, which its native value and its forms have. */
 export interface AView {
   /** A field. */
   readonly one: number;
 }
 
-/** The fields of {@link A}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link A}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface AViewMut extends AView {
   /** A field. */
   one: number;
@@ -81,7 +81,7 @@ export class AMut extends ARef {
   }
 }
 
-/** A buf of an encoded {@link A}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link A}, which owns its bytes and sets each field. */
 export class ABuf extends AMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

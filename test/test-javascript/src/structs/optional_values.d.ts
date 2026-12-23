@@ -22,7 +22,7 @@ export type Color =
   | 'Green'
   | number;
 
-/** The codec of {@link Color}, with its binary & JSON functions. */
+/** The codec of {@link Color}, with its binary and JSON functions. */
 export declare const Color: pp.Enum<Color>;
 
 /**
@@ -51,10 +51,10 @@ export type Shape =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link Shape}, with its binary & JSON functions. */
+/** The codec of {@link Shape}, with its binary and JSON functions. */
 export declare const Shape: pp.Variant<Shape, ShapeRef, ShapeBuf>;
 
-/** The read-only cases of {@link Shape}, which its native value & its forms have. */
+/** The read-only cases of {@link Shape}, which its native value and its forms have. */
 export type ShapeView =
   | {
       /** A circle of a radius. */
@@ -68,10 +68,10 @@ export type ShapeView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Shape}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Shape}, with its case and the ref of its value. */
 export type ShapeRef = pp.VariantRef<Shape> & ShapeView;
 
-/** A buf of an encoded {@link Shape}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Shape}, which owns its bytes and is set to a value. */
 export type ShapeBuf = pp.VariantBuf<Shape> & ShapeView;
 
 /** The class of the refs of {@link Shape}. */
@@ -137,10 +137,10 @@ export interface OptionalValues {
   eight: (boolean | null)[];
 }
 
-/** The codec of {@link OptionalValues}, with its binary & JSON functions. */
+/** The codec of {@link OptionalValues}, with its binary and JSON functions. */
 export declare const OptionalValues: pp.Struct<OptionalValues, OptionalValuesRef>;
 
-/** The read-only fields of {@link OptionalValues}, which its native value & its forms have. */
+/** The read-only fields of {@link OptionalValues}, which its native value and its forms have. */
 export interface OptionalValuesView {
   /** A list of optional fixed-size values. */
   readonly one: pp.ListView<number | null>;
@@ -167,7 +167,7 @@ export interface OptionalValuesView {
   readonly eight: pp.ListView<boolean | null>;
 }
 
-/** The fields of {@link OptionalValues}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link OptionalValues}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface OptionalValuesViewMut extends OptionalValuesView {
   /** An optional field of an optional fixed-size value. */
   four?: number | null | undefined;
@@ -222,7 +222,7 @@ export declare class OptionalValuesMut extends OptionalValuesRef {
   setEightAt(index: number, value: boolean | null): void;
 }
 
-/** A buf of an encoded {@link OptionalValues}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link OptionalValues}, which owns its bytes and sets each field. */
 export declare class OptionalValuesBuf extends OptionalValuesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -262,7 +262,7 @@ export declare class OptionalValuesBuf extends OptionalValuesMut {
   /** Sets the value of the `key` of the `three` field. */
   setThreeEntry(key: number | null, value: string | null): void;
 
-  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `three` field, and gets if it was in the map. */
   removeThreeEntry(key: number | null): boolean;
 
   /**

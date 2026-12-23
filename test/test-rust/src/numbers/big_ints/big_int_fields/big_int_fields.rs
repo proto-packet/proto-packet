@@ -18,7 +18,7 @@
 ///     // A set of `bigint` values.
 ///     five: set<bigint>;
 ///
-///     // A map of `bigint` keys & values.
+///     // A map of `bigint` keys and values.
 ///     six: map<bigint, bigint>;
 /// }
 /// ```
@@ -145,7 +145,7 @@ impl BigIntFields {
 
     /// Sets the element at the `index` of the `three` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_three_at(
         &mut self,
         index: usize,
@@ -180,7 +180,7 @@ impl BigIntFields {
 
     /// Sets the element at the `index` of the `four` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_four_at(
         &mut self,
         index: usize,

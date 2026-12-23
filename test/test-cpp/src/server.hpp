@@ -22,7 +22,7 @@ public:
     Server& operator=(const Server&) = delete;
     Server& operator=(Server&&) = delete;
 
-    /// Stops the server, & waits for its thread.
+    /// Stops the server, and waits for its thread.
     ~Server();
 
     /// Gets the URL. (ex: `http://127.0.0.1:52000`)

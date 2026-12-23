@@ -3,7 +3,7 @@
 import * as pp from 'proto-packet';
 
 /**
- * A color, with the tag numbers & the names of removed cases reserved.
+ * A color, with the tag numbers and the names of removed cases reserved.
  *
  * ```pps
  * enum Color {

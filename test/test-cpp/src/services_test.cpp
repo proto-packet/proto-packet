@@ -108,7 +108,7 @@ public:
     }
 };
 
-/// The service of the tests with calls named like keywords & like the functions of its wrapper.
+/// The service of the tests with calls named like keywords and like the functions of its wrapper.
 class TestNames final : public services::Names<> {
 public:
     ServiceResult<std::uint32_t> type(const std::monostate&, std::uint32_t request) override {
@@ -181,7 +181,8 @@ public:
     }
 };
 
-/// The service of the tests with calls named like C++ keywords, the functions of its dispatcher & its context.
+/// The service of the tests with calls named like C++ keywords, the functions of its dispatcher and
+/// its context.
 class TestMembers final : public Members<> {
 public:
     ServiceResult<std::uint32_t> delete_(const std::monostate&, std::uint32_t request) override {
@@ -348,7 +349,7 @@ struct ServiceVector {
     /// The name of the format.
     std::string format;
 
-    /// The request, which is hex when it is binary & text when it is JSON.
+    /// The request, which is hex when it is binary and text when it is JSON.
     std::string request;
 
     /// The response, like the request, when the call works.
@@ -398,7 +399,7 @@ Bytes vector_bytes(Format format, std::string_view text) {
 
 } // namespace
 
-/// A service has the name of its schema type, & the names of its calls without the reserved ones.
+/// A service has the name of its schema type, and the names of its calls without the reserved ones.
 TEST(service_names) {
     TestGreeter greeter;
     const GreeterService service(greeter);
@@ -413,7 +414,7 @@ TEST(service_names) {
     CHECK(SilentService(silent).calls().empty());
 }
 
-/// A call decodes its request & encodes its response, which can be of any type.
+/// A call decodes its request and encodes its response, which can be of any type.
 TEST(service_calls) {
     TestGreeter greeter;
     const GreeterService service(greeter);
@@ -435,7 +436,7 @@ TEST(service_calls) {
              (Bytes{6, 0, 0, 0, 0, 0, 0, 0}));
 }
 
-/// Each reason of an error is an HTTP status, which it is shown as & answered with.
+/// Each reason of an error is an HTTP status, which it is shown as and answered with.
 TEST(service_error_reasons) {
     const std::array<std::pair<ServiceErrorReason, std::string_view>, 14> reasons = {{
         {ServiceErrorReason::BadRequest, "400 Bad Request"},
@@ -476,7 +477,7 @@ TEST(service_error_reasons) {
     }
 }
 
-/// A call fails with a service error, & an error of the call itself goes through as it is.
+/// A call fails with a service error, and an error of the call itself goes through as it is.
 TEST(service_errors) {
     TestGreeter greeter;
     const GreeterService service(greeter);
@@ -500,7 +501,7 @@ TEST(service_errors) {
              ServiceErrorReason::NotFound);
 }
 
-/// A JSON call has its request & its response in JSON.
+/// A JSON call has its request and its response in JSON.
 TEST(service_json_calls) {
     TestGreeter greeter;
     const GreeterService service(greeter);
@@ -521,7 +522,7 @@ TEST(service_json_calls) {
     CHECK_EQ(reason_of(handle_json(service, "sum", "{")), ServiceErrorReason::BadRequest);
 }
 
-/// A format has a name & a media type, & binary is the default.
+/// A format has a name and a media type, and binary is the default.
 TEST(service_formats) {
     CHECK(Format{} == Format::Binary);
     for (const Format format : {Format::Binary, Format::Json}) {
@@ -569,7 +570,7 @@ TEST(service_calls_named_like_keywords) {
     CHECK(*proto_packet::decode<Context>(context) == (Context{.value = 7}));
 }
 
-/// A service renamed in C++ has the name of its schema type, & its calls have their schema names.
+/// A service renamed in C++ has the name of its schema type, and its calls have their schema names.
 TEST(service_renamed) {
     TestFinder finder;
     const FinderService service(finder);
@@ -625,7 +626,7 @@ TEST(service_vectors) {
     CHECK(count > 0);
 }
 
-/// A call is a `POST` of its request to its path, & an error is its status with its text.
+/// A call is a `POST` of its request to its path, and an error is its status with its text.
 TEST(service_routes) {
     TestGreeter greeter;
     const GreeterService service(greeter);
@@ -635,7 +636,7 @@ TEST(service_routes) {
     CHECK_EQ(response.status, 200);
     CHECK(*proto_packet::decode<NestedPoint>(response.body) == (NestedPoint{.x = 6, .y = 7}));
 
-    // an error is its status, with its reason phrase & its message as the body
+    // an error is its status, with its reason phrase and its message as the body
     const HttpResponse invalid = post(service, path, {}, {}, {1});
     CHECK_EQ(invalid.status, 400);
     CHECK_EQ(text_of(invalid.body), std::string("Bad Request: too short"));
@@ -654,7 +655,8 @@ TEST(service_routes) {
         CHECK_EQ(text_of(found.body), std::string("Method Not Allowed"));
     }
 
-    // an exception that isn't a service error is a 500 without its message, & goes through the call
+    // an exception that isn't a service error is a 500 without its message, and goes through the
+    // call
     ThrowingGreeter throwing;
     const GreeterService broken(throwing);
     const HttpResponse error = post(broken, path, {}, {}, encoded(NestedPoint{}));
@@ -669,7 +671,8 @@ TEST(service_routes) {
     CHECK(is_thrown);
 }
 
-/// The format of a call is its `fmt` parameter, or its `Content-Type`, & is binary without either.
+/// The format of a call is its `fmt` parameter, or its `Content-Type`, and is binary without
+/// either.
 TEST(service_route_formats) {
     TestGreeter greeter;
     const GreeterService service(greeter);
@@ -720,7 +723,7 @@ TEST(service_route_formats) {
     CHECK_EQ(post(service, path, "fmt=json", {}, point).status, 400);
 }
 
-/// A call is authorized before it is handled, & its authorizer gets the context of the call.
+/// A call is authorized before it is handled, and its authorizer gets the context of the call.
 TEST(service_route_authorization) {
     AddingNames names;
     const NamesService service(names);
@@ -743,7 +746,7 @@ TEST(service_route_authorization) {
         CHECK_EQ(found.body, body);
     }
 
-    // a call is authorized before its format is checked & its request is read
+    // a call is authorized before its format is checked and its request is read
     const std::string_view path = "/services.Names/type";
     for (const std::string_view query : {"", "fmt=yml"}) {
         CHECK_EQ(post_with_key(service, path, query, std::nullopt, {1}).status, 401);
@@ -751,7 +754,8 @@ TEST(service_route_authorization) {
     CHECK_EQ(post_with_key(service, path, {}, "10", {1}).status, 400);
 }
 
-/// A client makes its calls through a transport, & a local transport calls a service in this process.
+/// A client makes its calls through a transport, and a local transport calls a service in this
+/// process.
 TEST(clients) {
     TestGreeter greeter;
     const GreeterService greeter_service(greeter);
@@ -844,14 +848,14 @@ TEST(client_errors) {
     CHECK_EQ(proto_packet::to_string(forbidden), std::string("403 Forbidden: no key"));
 }
 
-/// A client over HTTP posts each call to a server, & gets its response or its error.
+/// A client over HTTP posts each call to a server, and gets its response or its error.
 TEST(http_clients) {
     TestGreeter greeter;
     const GreeterService greeter_service(greeter);
     AddingNames names;
     const NamesService names_service(names);
     const test::Server server([&](httplib::Server& http) {
-        // a route before a service is matched first, & answers with a status that isn't a reason
+        // a route before a service is matched first, and answers with a status that isn't a reason
         http.Post("/services.Greeter/teapot",
                   [](const httplib::Request&, httplib::Response& response) {
                       response.status = 418;
@@ -861,7 +865,7 @@ TEST(http_clients) {
     });
     CHECK_EQ(curl_global_init(CURL_GLOBAL_DEFAULT), CURLE_OK);
 
-    // a call goes to the server in the format of the transport, & its headers go with it
+    // a call goes to the server in the format of the transport, and its headers go with it
     const HttpTransport transport(server.url() + "/");
     const GreeterClient client(transport);
     CHECK(value_of(client.step(NestedPoint{.x = 1, .y = 2})) == (NestedPoint{.x = 2, .y = 3}));
@@ -885,7 +889,7 @@ TEST(http_clients) {
     CHECK_EQ(reason_of(transport.call("services.Greeter", "missing", {})),
              ServiceErrorReason::NotFound);
 
-    // a status that isn't a reason, & a server that isn't there
+    // a status that isn't a reason, and a server that isn't there
     const ClientResult<Bytes> teapot = transport.call("services.Greeter", "teapot", {});
     CHECK(!teapot.has_value());
     CHECK(teapot.error() == ClientError::transport("unexpected status: 418"));
@@ -907,7 +911,8 @@ TEST(http_clients) {
     curl_global_cleanup();
 }
 
-/// A server serves its services through `handle_http`, with the method, the query & the headers of a call.
+/// A server serves its services through `handle_http`, with the method, the query and the headers
+/// of a call.
 TEST(http_servers) {
     TestGreeter greeter;
     const GreeterService greeter_service(greeter);
@@ -933,7 +938,8 @@ TEST(http_servers) {
     CHECK(value_of(GreeterClient(transport.with_format(Format::Json)).color(2)) ==
           std::optional<Color>(Color::Green));
 
-    // the `fmt` parameter is the format before the `Content-Type`, & is the format of the response
+    // the `fmt` parameter is the format before the `Content-Type`, and is the format of the
+    // response
     httplib::Client client(server.url());
     const std::string point = R"({"x":1,"y":2})";
     const httplib::Result json =
@@ -947,7 +953,8 @@ TEST(http_servers) {
     CHECK_EQ(unsupported->status, 415);
     CHECK_EQ(unsupported->body, std::string("Unsupported Media Type"));
 
-    // another method of a call, & a path under a service that isn't a call, go through the service
+    // another method of a call, and a path under a service that isn't a call, go through the
+    // service
     const httplib::Result get = client.Get("/services.Greeter/step");
     CHECK(get);
     CHECK_EQ(get->status, 405);

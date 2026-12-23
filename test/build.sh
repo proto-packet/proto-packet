@@ -8,11 +8,11 @@ RUST_DIR="$TEST_DIR/test-rust"
 BENCH_DIR="$TEST_DIR/bench-rust"
 FUZZ_DIR="$TEST_DIR/fuzz-rust"
 
-# Compiler: built once, & run from its target folder
+# Compiler: built once, and run from its target folder
 cargo build --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli
 PACKET="$ROOT_DIR/compile/target/debug/packet"
 
-# Home: the dependencies from git are fetched to a new folder, & not to the one of the user
+# Home: the dependencies from git are fetched to a new folder, and not to the one of the user
 PACKET_HOME="$(mktemp -d)"
 export PACKET_HOME
 
@@ -47,7 +47,7 @@ if output="$("$PACKET" compile "$TEST_DIR/schema" "$target" 2>&1)" ||
 fi
 rm -r "$target"
 
-# Format: the schema & the projects of the tests are formatted, & each case formats its input to
+# Format: the schema and the projects of the tests are formatted, and each case formats its input to
 # its output, which stays as it is
 "$PACKET" fmt --check "$TEST_DIR/schema" "$TEST_DIR/warnings" "$TEST_DIR/breaking"
 for case in "$TEST_DIR/format/"*/; do
@@ -87,7 +87,7 @@ fi
 rm -r "$target"
 
 # File Errors: a file or a folder that can't be read, written, moved or removed fails the command.
-# The first argument is the error code, & the rest are the arguments of the command.
+# The first argument is the error code, and the rest are the arguments of the command.
 check_file_error() {
     local code="$1"
     shift
@@ -164,7 +164,7 @@ if [[ "$(id -u)" != 0 ]]; then
     chmod 555 "$work/target/.keep"
     check_file_error C_MOVE compile "$work/source" "$work/target"
 
-    # File Errors: the dot folder isn't removed, & a later compile moves it once it can be moved
+    # File Errors: the dot folder isn't removed, and a later compile moves it once it can be moved
     check_file_error C_MOVE compile "$work/source" "$work/target"
     chmod 755 "$work/.target.packet-old/.keep"
     "$PACKET" compile "$work/source" "$work/target"
@@ -180,10 +180,10 @@ first_schema_file() {
     find "$1" -name '*.pps' | LC_ALL=C sort | head -n 1
 }
 
-# Schema Errors: each schema file fails with the error code on its first line, & each folder is a
-# project whose first schema file has the error code on its first line, & fails it when it is
-# generated, checked & compiled. The first argument is the file with the code, & the rest are the
-# arguments of the command.
+# Schema Errors: each schema file fails with the error code on its first line, and each folder is a
+# project whose first schema file has the error code on its first line, and fails it when it is
+# generated, checked and compiled. The first argument is the file with the code, and the rest are
+# the arguments of the command.
 check_error() {
     local file="$1"
     shift
@@ -213,9 +213,9 @@ for folder in "$TEST_DIR/errors/"*/; do
 done
 
 # Warnings: each folder is a project whose first schema file has the warning code on its first
-# line, or has no warnings without one. A gen, a check & a compile print the warning, & fail with
-# it when warnings are denied. The first argument is the folder, & the rest are the arguments of the
-# command.
+# line, or has no warnings without one. A gen, a check and a compile print the warning, and fail
+# with it when warnings are denied. The first argument is the folder, and the rest are the arguments
+# of the command.
 check_warnings() {
     local folder="$1"
     shift
@@ -248,9 +248,9 @@ for folder in "$TEST_DIR/warnings/"*/; do
     rm -r "$target"
 done
 
-# Breaking Changes: each case is an old & a new project, & the new one breaks the old one with the
-# error code on the first line of its first schema file, or breaks nothing without one. The `args`
-# file of a case has more arguments of the command.
+# Breaking Changes: each case is an old and a new project, and the new one breaks the old one with
+# the error code on the first line of its first schema file, or breaks nothing without one. The
+# `args` file of a case has more arguments of the command.
 for case in "$TEST_DIR/breaking/"*/; do
     case="${case%/}"
     code="$(head -n 1 "$(first_schema_file "$case/new")" | sed -n 's|^// error: ||p')"
@@ -272,7 +272,7 @@ for case in "$TEST_DIR/breaking/"*/; do
 done
 
 # Breaking Changes Against a Git Ref: the old project of a case is committed to a new repository,
-# & the new project in its place is checked against the commit, with the removed type reported at
+# and the new project in its place is checked against the commit, with the removed type reported at
 # its path after the ref
 repo="$(mktemp -d)"
 git -C "$repo" init --quiet
@@ -369,7 +369,7 @@ for language in c cpp csharp go java javascript kotlin python rust typescript; d
     "$PACKET" check --lang "$language" "$LINKED_DIR/game/schema"
 done
 
-# Git Dependencies: each tag & the hash of a commit has its own type, which the project uses. The
+# Git Dependencies: each tag and the hash of a commit has its own type, which the project uses. The
 # arguments of `write_config` are the lines of where the dependency is from.
 work="$(mktemp -d)"
 repo="$work/repo"
@@ -450,7 +450,7 @@ mv "$repo" "$work/gone"
 "$PACKET" check "$work/app"
 rm -rf "$work"
 
-# Rust: Format, Lint, Document & Test, which records the test vectors
+# Rust: Format, Lint, Document and Test, which records the test vectors
 cargo fmt --manifest-path "$RUST_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$RUST_DIR/Cargo.toml" --all-targets -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$RUST_DIR/Cargo.toml" --no-deps
@@ -502,7 +502,7 @@ codegen_work="$(mktemp -d)"
 check_rust_codegen_modes "$codegen_work"
 rm -r "$codegen_work"
 
-# Benchmarks: Generate, Format & Lint. The compiler writes a whole crate, so its two modules are
+# Benchmarks: Generate, Format and Lint. The compiler writes a whole crate, so its two modules are
 # copied into `src/`.
 generated="$(mktemp -d)"
 "$PACKET" compile "$BENCH_DIR/schema/proto-packet" "$generated"
@@ -521,7 +521,7 @@ for report in --build --sparse --compress --setters --experiments; do
     "$bench" --quick "$report" > /dev/null
 done
 
-# Fuzz Targets: Format, Lint & Run. Each target runs over its seeds, which needs no fuzzer.
+# Fuzz Targets: Format, Lint and Run. Each target runs over its seeds, which needs no fuzzer.
 cargo fmt --manifest-path "$FUZZ_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$FUZZ_DIR/Cargo.toml" --all-targets -- -D warnings
 cargo build --quiet --manifest-path "$FUZZ_DIR/Cargo.toml"
@@ -538,7 +538,7 @@ for file in "$FUZZ_DIR/fuzz_targets/"*.rs; do
 done
 rm -r "$seeds"
 
-# Language Server: Format, Lint, Document & Test, with the project valid
+# Language Server: Format, Lint, Document and Test, with the project valid
 LSP_DIR="$TEST_DIR/test-lsp"
 "$PACKET" check --deny-warnings "$LSP_DIR/project"
 "$PACKET" fmt --check "$LSP_DIR/project"

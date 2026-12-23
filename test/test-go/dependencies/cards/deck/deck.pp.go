@@ -146,7 +146,7 @@ func (v *Card) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type CardRef []byte
 
-// NewCardRef checks the bytes of a struct like its decoding, & views them.
+// NewCardRef checks the bytes of a struct like its decoding, and views them.
 func NewCardRef(b []byte) (CardRef, error) {
 	if err := CardRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -205,7 +205,7 @@ type CardBuf struct {
 	b []byte
 }
 
-// NewCardBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewCardBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewCardBuf(b []byte) (CardBuf, error) {
 	r, err := NewCardRef(b)
 	if err != nil {
@@ -275,7 +275,7 @@ func (b *CardBuf) SetPrice(v money.Amount) error {
 // CardMut is a view of the encoded bytes of a [Card], which sets its fixed-size fields in place.
 type CardMut []byte
 
-// NewCardMut checks the bytes of a struct, & views them to set fields.
+// NewCardMut checks the bytes of a struct, and views them to set fields.
 func NewCardMut(b []byte) (CardMut, error) {
 	if err := CardRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -687,7 +687,7 @@ func (v *Deck) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type DeckRef []byte
 
-// NewDeckRef checks the bytes of a message like its decoding, & views them.
+// NewDeckRef checks the bytes of a message like its decoding, and views them.
 func NewDeckRef(b []byte) (DeckRef, error) {
 	if err := DeckRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -799,7 +799,7 @@ type DeckBuf struct {
 	b []byte
 }
 
-// NewDeckBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewDeckBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewDeckBuf(b []byte) (DeckBuf, error) {
 	r, err := NewDeckRef(b)
 	if err != nil {
@@ -942,7 +942,7 @@ func (b *DeckBuf) SetPricesEntry(k money.Currency, v money.Amount) error {
 	return nil
 }
 
-// RemovePricesEntry removes the key from the field `prices`, & gets if it was there.
+// RemovePricesEntry removes the key from the field `prices`, and gets if it was there.
 func (b *DeckBuf) RemovePricesEntry(k money.Currency) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Enum(uint16(k))

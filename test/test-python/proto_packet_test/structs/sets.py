@@ -101,7 +101,7 @@ class SetFieldsView(typing.Protocol):
 
 
 class SetFieldsViewMut(SetFieldsView, typing.Protocol):
-    """The fields of a `SetFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `SetFields` that are set in place, which its `Mut` and its `Buf` set."""
 
 
 class SetFieldsRef(pp.StructRef[SetFields]):

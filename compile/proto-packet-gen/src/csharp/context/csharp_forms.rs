@@ -339,7 +339,7 @@ impl CSharpContext {
     /// Gets the C# builder of the C# native `value` of the `type_tag`.
     ///
     /// # Note
-    /// - The locals are named with the `prefix` & the `depth`, so no two are named alike.
+    /// - The locals are named with the `prefix` and the `depth`, so no two are named alike.
     pub(crate) fn builder_of(
         &self,
         type_tag: &TypeTag,
@@ -420,7 +420,7 @@ impl CSharpContext {
     /// Gets the C# type of the views of the `type_tag`.
     ///
     /// # Note
-    /// - A list or an array is a read-only list, & a set or a map is a read-only collection.
+    /// - A list or an array is a read-only list, and a set or a map is a read-only collection.
     pub(crate) fn view_type_of(&self, type_tag: &TypeTag) -> String {
         if self.is_decoded(type_tag) {
             return self.type_of(type_tag);

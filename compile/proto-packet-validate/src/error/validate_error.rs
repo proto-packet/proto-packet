@@ -91,7 +91,7 @@ impl ValidateError {
     /// Creates the report of the error.
     ///
     /// # Note
-    /// - A duplicate also points at the first element, & an unknown type at its suggestion.
+    /// - A duplicate also points at the first element, and an unknown type at its suggestion.
     ///
     /// # Panics
     /// Panics if the error isn't from the `source`.

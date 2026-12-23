@@ -24,10 +24,10 @@ struct LargeMessage {
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const LargeMessage& a, const LargeMessage& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const LargeMessage& a, const LargeMessage& b);
 
 /// A view of an encoded `LargeMessage`, whose bytes were checked like decoding.

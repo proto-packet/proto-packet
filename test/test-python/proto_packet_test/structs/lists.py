@@ -123,7 +123,7 @@ class ListFieldsView(typing.Protocol):
 
 
 class ListFieldsViewMut(ListFieldsView, typing.Protocol):
-    """The fields of a `ListFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `ListFields` that are set in place, which its `Mut` and its `Buf` set."""
 
 
 class ListFieldsRef(pp.StructRef[ListFields]):
@@ -299,7 +299,7 @@ class TreeView(typing.Protocol):
 
 
 class TreeViewMut(TreeView, typing.Protocol):
-    """The fields of a `Tree` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Tree` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def value(self) -> int: ...

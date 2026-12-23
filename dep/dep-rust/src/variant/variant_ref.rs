@@ -5,10 +5,10 @@ use crate::support::{check_len, decode_u16_unchecked};
 use alloc::boxed::Box;
 use core::num::NonZeroU16;
 
-/// An encoded variant, as the tag number of its case & the bytes of its value.
+/// An encoded variant, as the tag number of its case and the bytes of its value.
 ///
 /// # Note
-/// - A variant is the tag of its case & then the value, which is the rest of the variant.
+/// - A variant is the tag of its case and then the value, which is the rest of the variant.
 /// - The types of the cases aren't known here, so the value is only its bytes.
 /// - A value is stored like an element of a list, so a `bool` is a byte.
 /// - A variant has one encoding, so two variants are equal when their bytes are.

@@ -91,7 +91,7 @@ impl ExprDocs<'_> {
         self.b.close();
     }
 
-    /// Collects the `operands` & the `ops` of the binary operators of the `precedence`.
+    /// Collects the `operands` and the `ops` of the binary operators of the `precedence`.
     fn infix<'e>(
         expr: &'e JavaExpr,
         precedence: usize,
@@ -267,7 +267,7 @@ impl ExprDocs<'_> {
 impl ExprDocs<'_> {
     //! Chains
 
-    /// Adds the docs of a chain of selections & calls.
+    /// Adds the docs of a chain of selections and calls.
     fn dot(&mut self, expr: &JavaExpr) {
         let (base, items): (Option<&JavaExpr>, Vec<&JavaExpr>) = Self::chain(expr);
         let mut need_dot: bool = false;
@@ -314,7 +314,7 @@ impl ExprDocs<'_> {
         }
     }
 
-    /// Gets the base & the items of the chain of the `expr`.
+    /// Gets the base and the items of the chain of the `expr`.
     ///
     /// # Note
     /// - The base is the expression the chain starts with, when it isn't a name.

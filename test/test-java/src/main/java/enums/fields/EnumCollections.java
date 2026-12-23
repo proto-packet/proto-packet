@@ -34,7 +34,7 @@ import java.util.SortedMap;
  *     // An array of enums.
  *     two: [3]enums.colors.Color;
  *
- *     // A map of enum keys & values.
+ *     // A map of enum keys and values.
  *     three: map<enums.colors.Level, enums.colors.Color>;
  *
  *     // An optional array of enums.
@@ -163,7 +163,7 @@ public final class EnumCollections
     }
 
     /**
-     * A map of enum keys &amp; values.
+     * A map of enum keys and values.
      *
      * @return the value
      */

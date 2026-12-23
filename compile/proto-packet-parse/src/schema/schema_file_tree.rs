@@ -139,7 +139,7 @@ impl SchemaFileTree {
         type_decs
     }
 
-    /// Adds the error of an import after a type declaration to the `errors`, & skips the import.
+    /// Adds the error of an import after a type declaration to the `errors`, and skips the import.
     fn skip_late_import(p: &mut Parser<'_, Kind>, errors: &mut Vec<ParseError>) {
         errors.push(ParseError::new(
             p.peek().span(),

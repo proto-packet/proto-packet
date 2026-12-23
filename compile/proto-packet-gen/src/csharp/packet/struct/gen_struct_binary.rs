@@ -13,7 +13,7 @@ impl CSharpGenerator {
 impl CSharpGenerator {
     //! Struct Write
 
-    /// Generates the `Write` function of the codec of a struct with the `fields` & the `layout`.
+    /// Generates the `Write` function of the codec of a struct with the `fields` and the `layout`.
     pub(super) fn gen_struct_write(
         &self,
         context: &CSharpContext,
@@ -26,11 +26,11 @@ impl CSharpGenerator {
         function
     }
 
-    /// Adds the statements that write a struct of the `form` with the `fields` & the `layout` to
+    /// Adds the statements that write a struct of the `form` with the `fields` and the `layout` to
     /// the `function`.
     ///
     /// # Note
-    /// - The fields in whole bytes go first, then the bits, the end list & the tail.
+    /// - The fields in whole bytes go first, then the bits, the end list and the tail.
     pub(super) fn add_struct_write(
         &self,
         function: &mut Function,
@@ -104,7 +104,7 @@ impl CSharpGenerator {
         }
     }
 
-    /// Adds the statements that write the end list & the `tail` of a struct to the `function`.
+    /// Adds the statements that write the end list and the `tail` of a struct to the `function`.
     ///
     /// # Note
     /// - The `tail` has the statement that writes each entry.
@@ -129,7 +129,7 @@ impl CSharpGenerator {
 impl CSharpGenerator {
     //! Struct Read
 
-    /// Generates the `Read` function of the codec of a struct with the `fields` & the `layout`.
+    /// Generates the `Read` function of the codec of a struct with the `fields` and the `layout`.
     pub(super) fn gen_struct_read(
         &self,
         context: &CSharpContext,
@@ -155,7 +155,7 @@ impl CSharpGenerator {
     /// Adds the statements that check the size of a struct with the `layout` to the `function`.
     ///
     /// # Note
-    /// - A struct with a tail checks its end list, & has the bytes from it as `tail`.
+    /// - A struct with a tail checks its end list, and has the bytes from it as `tail`.
     fn add_struct_size_check(&self, function: &mut Function, layout: &StructLayout) {
         let codecs: &str = Self::CODECS_DOT;
         if layout.is_fixed_size() {
@@ -187,7 +187,7 @@ impl CSharpGenerator {
         }
     }
 
-    /// Gets the C# value of the `field` with the `field_layout` & the `presence`.
+    /// Gets the C# value of the `field` with the `field_layout` and the `presence`.
     fn struct_field_read(
         &self,
         context: &CSharpContext,
@@ -252,7 +252,7 @@ impl CSharpGenerator {
 impl CSharpGenerator {
     //! Struct Validate
 
-    /// Generates the `Validate` function of the codec of a struct with the `fields` & the
+    /// Generates the `Validate` function of the codec of a struct with the `fields` and the
     /// `layout`.
     ///
     /// # Note
@@ -282,7 +282,7 @@ impl CSharpGenerator {
         function
     }
 
-    /// Gets the C# statement that validates the `field` with the `field_layout` & the `presence`.
+    /// Gets the C# statement that validates the `field` with the `field_layout` and the `presence`.
     ///
     /// # Note
     /// - A required bit is always valid.
@@ -348,7 +348,7 @@ impl CSharpGenerator {
 impl CSharpGenerator {
     //! Struct Ref
 
-    /// Gets the C# ref of the `field` with the `field_layout` & the `presence`, from the bytes of
+    /// Gets the C# ref of the `field` with the `field_layout` and the `presence`, from the bytes of
     /// a ref.
     pub(super) fn struct_field_ref(
         &self,

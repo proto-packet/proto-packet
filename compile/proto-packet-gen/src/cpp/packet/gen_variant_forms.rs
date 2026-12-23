@@ -8,10 +8,10 @@ use proto_packet_tree::{QualifiedNameRef, Variant, VariantCase, WithCaseName, Wi
 impl CppGenerator {
     //! Variant Forms
 
-    /// Gets the forms of the `variant` with the linked `name` & the `members`.
+    /// Gets the forms of the `variant` with the linked `name` and the `members`.
     ///
     /// # Note
-    /// - A variant has a ref, a buf & a view, & a builder if it `has_builder`.
+    /// - A variant has a ref, a buf and a view, and a builder if it `has_builder`.
     /// - A ref gets the value of a case if the variant is that case.
     /// - A buf sets the case, which writes the bytes again.
     pub(super) fn variant_forms(
@@ -83,7 +83,7 @@ impl CppGenerator {
                         .with_body(
                             Block::default()
                                 .with_literal("if (native_ != nullptr) {")
-                                .with_statement(Indented(
+                                .with_statement(Indented::new(
                                     Block::default()
                                         .with_literal(format!(
                                             "if (const auto* const item = \
@@ -198,7 +198,7 @@ impl CppGenerator {
         };
         Block::default()
             .with_literal("if (native_ != nullptr) {")
-            .with_statement(Indented(native_body))
+            .with_statement(Indented::new(native_body))
             .with_literal("}")
             .with_semi("return encoded_.tag()")
     }

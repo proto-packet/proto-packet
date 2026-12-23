@@ -41,7 +41,7 @@ interface Sample {
 /** The base-64 text of 4 MiB, which is the size of the large arrays. */
 const LARGE: string = Buffer.alloc(4194304).toString('base64');
 
-/** The JSON of the values that the test vectors don't have, by the module & the name of their type. */
+/** The JSON of the values that the test vectors don't have, by the module and the name of their type. */
 const VALUES: readonly (readonly [string, string, readonly string[]])[] = [
   ['src/boxing', 'Color', ['"Red"', '7']],
   ['src/boxing', 'Point', ['{"x":-1,"y":2}']],
@@ -185,7 +185,7 @@ async function codecOf(module: string, name: string): Promise<Codec> {
   return assert.fail(module);
 }
 
-/** Gets the JSON that the codecs write for each vector & each of the other values. */
+/** Gets the JSON that the codecs write for each vector and each of the other values. */
 async function samples(): Promise<Sample[]> {
   const samples: Sample[] = [];
   for (const { type, hex } of readVectors()) {
@@ -209,7 +209,7 @@ async function samples(): Promise<Sample[]> {
 /**
  * Gets the code of the value that `JSON.parse` gets from the `json` of a value of the `codec`.
  *
- * - It has no unknown fields of a message, which are base-64 text by tag number & aren't in its type.
+ * - It has no unknown fields of a message, which are base-64 text by tag number and aren't in its type.
  */
 function literal(codec: Codec, json: string): string {
   const isMessage: boolean = codec.fields?.some((field: string): boolean => field.includes(':')) ?? false;
@@ -229,7 +229,7 @@ function check(project: string): SpawnSyncReturns<string> {
   return spawnSync(process.execPath, [tsc, '-p', project], { encoding: 'utf8', maxBuffer: 2 ** 28 });
 }
 
-/** Gets the module & the name of each type in the folder of the JSON types. */
+/** Gets the module and the name of each type in the folder of the JSON types. */
 function jsonTypes(): string[] {
   const types: string[] = [];
   for (const folder of CODECS.keys()) {

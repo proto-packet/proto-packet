@@ -16,7 +16,7 @@ target="${1:?usage: fuzz.sh <target> [seconds] [options]}"
 seconds="${2:-60}"
 shift $(($# < 2 ? $# : 2))
 
-# Build: optimized, with libFuzzer & the sanitizers
+# Build: optimized, with libFuzzer and the sanitizers
 "$CMAKE" -S "$FUZZ_DIR" -B "$BUILD_DIR" -DCMAKE_C_COMPILER="$CC" -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DPP_LIBFUZZER=ON > /dev/null
 "$CMAKE" --build "$BUILD_DIR" --parallel --target "$target"

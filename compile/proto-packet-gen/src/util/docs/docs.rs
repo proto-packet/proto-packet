@@ -4,8 +4,8 @@ use proto_packet_tree::{TypeDec, WithComments, WithDeprecated};
 /// The parts of the doc comment of a type or a member that every language shares.
 ///
 /// # Note
-/// - A type's doc is its comments as prose, a deprecated note if it is deprecated, & its schema.
-/// - A member's doc is its comments as prose, & a deprecated note if it is deprecated.
+/// - A type's doc is its comments as prose, a deprecated note if it is deprecated, and its schema.
+/// - A member's doc is its comments as prose, and a deprecated note if it is deprecated.
 /// - Each language writes the parts in its own syntax, with its own form of the deprecated note.
 #[must_use]
 #[derive(Clone, Debug)]
@@ -41,7 +41,7 @@ impl Docs {
         }
     }
 
-    /// Gets the doc line of the `comment`, without the space after its `//` & its trailing space.
+    /// Gets the doc line of the `comment`, without the space after its `//` and its trailing space.
     fn comment_line(comment: &str) -> String {
         let line: &str = comment.strip_prefix(' ').unwrap_or(comment);
         line.trim_end().to_string()
@@ -70,7 +70,7 @@ impl Docs {
 impl Docs {
     //! Lines
 
-    /// Gets the lines of the prose: the comments, & the deprecated `note` if it is deprecated.
+    /// Gets the lines of the prose, with the comments and then the deprecated `note`.
     ///
     /// # Note
     /// - The `note` is a paragraph, after a blank line when the comments are before it.
@@ -85,7 +85,7 @@ impl Docs {
         lines
     }
 
-    /// Gets the lines of a Markdown doc: the prose with the deprecated `note`, & then the schema.
+    /// Gets the lines of a Markdown doc, with the prose and then the schema.
     ///
     /// # Note
     /// - The schema text of a type is a `pps` code block, after a blank line if prose is before it.

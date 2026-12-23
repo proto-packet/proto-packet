@@ -70,7 +70,7 @@ impl DocLayout {
         }
     }
 
-    /// Lays out the `brk` of the level with the `indent`, before the `split` & the `trail` width.
+    /// Lays out the `brk` of the level with the `indent`, before the `split` and the `trail` width.
     fn brk(&mut self, brk: &Break, indent: usize, split: &[Doc], trail: usize, must_break: bool) {
         let width: usize = brk.flat.len() + Doc::width_of(split) + trail;
         let is_taken: bool =
@@ -116,7 +116,7 @@ impl DocLayout {
 impl DocLayout {
     //! Utils
 
-    /// Checks if the `docs` & the `trail` width fit on the line.
+    /// Checks if the `docs` and the `trail` width fit on the line.
     fn fits(&self, docs: &[Doc], trail: usize) -> bool {
         self.column + Doc::width_of(docs) + trail <= Self::MAX_WIDTH
     }

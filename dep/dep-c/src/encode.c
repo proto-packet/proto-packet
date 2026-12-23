@@ -5,8 +5,8 @@
 /**
  * A writer of encoded bytes.
  *
- * - A writer counts every byte, & writes the ones that fit in the `capacity` of its `buffer`.
- * - A writer that `checks` checks the values as it goes, & one that doesn't trusts they were.
+ * - A writer counts every byte, and writes the ones that fit in the `capacity` of its `buffer`.
+ * - A writer that `checks` checks the values as it goes, and one that doesn't trusts they were.
  */
 typedef struct pp_writer {
     uint8_t *buffer;
@@ -355,7 +355,7 @@ static pp_error pp_encode_struct(const pp_type *type, const void *value, pp_writ
 
 /* Messages */
 
-/** The fields of a message in tag order, both the known ones & the unknown ones. */
+/** The fields of a message in tag order, both the known ones and the unknown ones. */
 typedef struct pp_message_fields {
     const pp_message_info *info;
     const uint8_t *value;
@@ -407,7 +407,7 @@ static bool pp_next_message_field(pp_message_fields *fields, pp_message_entry *e
     return true;
 }
 
-/** Checks that the `unknown` fields are strictly increasing, & that no tag is known. */
+/** Checks that the `unknown` fields are strictly increasing, and that no tag is known. */
 static pp_error pp_check_unknown_fields(const pp_message_info *info, pp_unknown_fields unknown) {
     if (unknown.len > 0 && unknown.data == NULL) {
         return PP_ERROR_NULL;
@@ -528,7 +528,7 @@ static pp_error pp_encode_variant(
     return pp_check_u32_len(w, start);
 }
 
-/* Arrays, Lists & Maps */
+/* Arrays, Lists and Maps */
 
 /** Writes the `count` `bool` values at the `data`, `stride` bytes apart, as bits. */
 static void pp_encode_bits(const uint8_t *data, size_t stride, size_t count, pp_writer *w) {
@@ -550,7 +550,7 @@ static void pp_encode_bits(const uint8_t *data, size_t stride, size_t count, pp_
 /**
  * Encodes the `count` elements at the `data`, `stride` bytes apart, as an array or a list.
  *
- * A list has the count of variable-size elements & of elements with no size, & has its `bool`
+ * A list has the count of variable-size elements and of elements with no size, and has its `bool`
  * elements as a bitset.
  */
 static pp_error pp_encode_elements(
@@ -685,7 +685,7 @@ static pp_error pp_encode_array(const pp_type *type, const void *value, pp_write
     return pp_encode_elements(element, value, element->size, info->len, false, w, levels);
 }
 
-/* Options & Boxes */
+/* Options and Boxes */
 
 static pp_error pp_encode_option(const pp_type *type, const void *value, pp_writer *w, int levels) {
     const pp_type *base_type = PP_INFO(pp_option_info, type)->base;
@@ -729,7 +729,7 @@ static pp_error pp_encode_walk(const pp_type *type, const void *value, pp_writer
  * Encodes the `value` of a struct, a message or a variant with the codec of its `type`.
  *
  * - A writer that doesn't check has room for the value, which was checked.
- * - Else the value is measured first, & written only when all of it fits.
+ * - Else the value is measured first, and written only when all of it fits.
  */
 static pp_error pp_encode_codec(const pp_type *type, const void *value, pp_writer *w, int levels) {
     if (!w->checks && w->buffer != NULL) {

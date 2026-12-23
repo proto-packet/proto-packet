@@ -11,7 +11,7 @@ use proto_packet_tree::TypeTag;
 impl CSharpGenerator {
     //! Field Views
 
-    /// Generates the view of a struct or a message with the `names` & the `fields`.
+    /// Generates the view of a struct or a message with the `names` and the `fields`.
     pub(crate) fn gen_fields_view(
         &self,
         context: &CSharpContext,
@@ -62,7 +62,7 @@ impl CSharpGenerator {
 impl CSharpGenerator {
     //! Variant Views
 
-    /// Generates the view of a variant with the `names` & the `cases`.
+    /// Generates the view of a variant with the `names` and the `cases`.
     pub(crate) fn gen_variant_view(
         &self,
         context: &CSharpContext,
@@ -196,7 +196,7 @@ impl CSharpGenerator {
         (properties, functions)
     }
 
-    /// Creates the property of the view with the `names` with the `name`, the `result` & the
+    /// Creates the property of the view with the `names` with the `name`, the `result` and the
     /// `value`.
     fn view_property(
         &self,
@@ -226,7 +226,7 @@ impl CSharpGenerator {
     /// Creates the `TryGet` function of the view with the `names` of the `case` of the `value_tag`.
     ///
     /// # Note
-    /// - The `condition` binds the value of the case to `item`, & the `value` is its view.
+    /// - The `condition` binds the value of the case to `item`, and the `value` is its view.
     fn view_try_get(
         &self,
         context: &CSharpContext,

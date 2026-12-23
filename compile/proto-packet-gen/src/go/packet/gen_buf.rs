@@ -8,7 +8,7 @@ use proto_packet_tree::{WithCaseName, WithFieldName, WithTypeTag};
 impl GoFile<'_> {
     //! Bufs
 
-    /// Writes the buf of the `kind` of type with the `type_name`, & its constructors.
+    /// Writes the buf of the `kind` of type with the `type_name`, and its constructors.
     fn gen_buf_type(&self, code: &mut GoCode, type_name: &str, kind: &str, is_variant: bool) {
         let buf_name: String = GoNames.buf_name(type_name);
         let ref_name: String = GoNames.ref_name(type_name);
@@ -26,7 +26,7 @@ impl GoFile<'_> {
         code.blank();
         code.line(
             format!(
-                "// New{buf_name} checks the bytes of a {kind}, & gets a buf of a copy of them."
+                "// New{buf_name} checks the bytes of a {kind}, and gets a buf of a copy of them."
             )
             .as_str(),
         );
@@ -92,7 +92,7 @@ impl GoFile<'_> {
 impl GoFile<'_> {
     //! Struct Bufs
 
-    /// Writes the buf & the mut of the struct with the `type_name`.
+    /// Writes the buf and the mut of the struct with the `type_name`.
     pub(super) fn gen_struct_bufs(
         &self,
         code: &mut GoCode,
@@ -121,7 +121,7 @@ impl GoFile<'_> {
         code.line(format!("type {mut_name} []byte").as_str());
         code.blank();
         code.line(
-            format!("// New{mut_name} checks the bytes of a struct, & views them to set fields.")
+            format!("// New{mut_name} checks the bytes of a struct, and views them to set fields.")
                 .as_str(),
         );
         code.open(format!("func New{mut_name}(b []byte) ({mut_name}, error) {{").as_str());
@@ -154,7 +154,7 @@ impl GoFile<'_> {
     /// Writes the setter of the `field` with the Go `name`, of the struct of the `bytes`.
     ///
     /// # Note
-    /// - A field in the header is set in place, & a field in the tail around its entry.
+    /// - A field in the header is set in place, and a field in the tail around its entry.
     fn gen_struct_setter(
         &self,
         code: &mut GoCode,

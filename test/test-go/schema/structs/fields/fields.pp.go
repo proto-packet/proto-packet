@@ -188,7 +188,7 @@ func (v *GeneralFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type GeneralFieldsRef []byte
 
-// NewGeneralFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewGeneralFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewGeneralFieldsRef(b []byte) (GeneralFieldsRef, error) {
 	if err := GeneralFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -263,7 +263,7 @@ type GeneralFieldsBuf struct {
 	b []byte
 }
 
-// NewGeneralFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewGeneralFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewGeneralFieldsBuf(b []byte) (GeneralFieldsBuf, error) {
 	r, err := NewGeneralFieldsRef(b)
 	if err != nil {
@@ -355,7 +355,7 @@ func (b *GeneralFieldsBuf) SetFour(v string) error {
 // GeneralFieldsMut is a view of the encoded bytes of a [GeneralFields], which sets its fixed-size fields in place.
 type GeneralFieldsMut []byte
 
-// NewGeneralFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewGeneralFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewGeneralFieldsMut(b []byte) (GeneralFieldsMut, error) {
 	if err := GeneralFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -813,7 +813,7 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type IntegerFieldsRef []byte
 
-// NewIntegerFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewIntegerFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewIntegerFieldsRef(b []byte) (IntegerFieldsRef, error) {
 	if err := IntegerFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -909,7 +909,7 @@ type IntegerFieldsBuf struct {
 	b []byte
 }
 
-// NewIntegerFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewIntegerFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewIntegerFieldsBuf(b []byte) (IntegerFieldsBuf, error) {
 	r, err := NewIntegerFieldsRef(b)
 	if err != nil {
@@ -1075,7 +1075,7 @@ func (b *IntegerFieldsBuf) SetTen(v protopacket.Int128) error {
 // IntegerFieldsMut is a view of the encoded bytes of a [IntegerFields], which sets its fixed-size fields in place.
 type IntegerFieldsMut []byte
 
-// NewIntegerFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewIntegerFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewIntegerFieldsMut(b []byte) (IntegerFieldsMut, error) {
 	if err := IntegerFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1570,7 +1570,7 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FloatFieldsRef []byte
 
-// NewFloatFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewFloatFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewFloatFieldsRef(b []byte) (FloatFieldsRef, error) {
 	if err := FloatFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1632,7 +1632,7 @@ type FloatFieldsBuf struct {
 	b []byte
 }
 
-// NewFloatFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewFloatFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewFloatFieldsBuf(b []byte) (FloatFieldsBuf, error) {
 	r, err := NewFloatFieldsRef(b)
 	if err != nil {
@@ -1702,7 +1702,7 @@ func (b *FloatFieldsBuf) SetTwo(v float64) error {
 // FloatFieldsMut is a view of the encoded bytes of a [FloatFields], which sets its fixed-size fields in place.
 type FloatFieldsMut []byte
 
-// NewFloatFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewFloatFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewFloatFieldsMut(b []byte) (FloatFieldsMut, error) {
 	if err := FloatFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2024,7 +2024,7 @@ func (v *TimeFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type TimeFieldsRef []byte
 
-// NewTimeFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewTimeFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewTimeFieldsRef(b []byte) (TimeFieldsRef, error) {
 	if err := TimeFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2095,7 +2095,7 @@ type TimeFieldsBuf struct {
 	b []byte
 }
 
-// NewTimeFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewTimeFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewTimeFieldsBuf(b []byte) (TimeFieldsBuf, error) {
 	r, err := NewTimeFieldsRef(b)
 	if err != nil {
@@ -2201,7 +2201,7 @@ func (b *TimeFieldsBuf) SetFive(v protopacket.Duration) error {
 // TimeFieldsMut is a view of the encoded bytes of a [TimeFields], which sets its fixed-size fields in place.
 type TimeFieldsMut []byte
 
-// NewTimeFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewTimeFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewTimeFieldsMut(b []byte) (TimeFieldsMut, error) {
 	if err := TimeFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2652,7 +2652,7 @@ func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ListFieldsRef []byte
 
-// NewListFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewListFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewListFieldsRef(b []byte) (ListFieldsRef, error) {
 	if err := ListFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2739,7 +2739,7 @@ type ListFieldsBuf struct {
 	b []byte
 }
 
-// NewListFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewListFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewListFieldsBuf(b []byte) (ListFieldsBuf, error) {
 	r, err := NewListFieldsRef(b)
 	if err != nil {
@@ -2908,7 +2908,7 @@ func (b *ListFieldsBuf) SetThreeEntry(k string, v uint8) error {
 	return nil
 }
 
-// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+// RemoveThreeEntry removes the key from the field `three`, and gets if it was there.
 func (b *ListFieldsBuf) RemoveThreeEntry(k string) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.String(k)
@@ -2932,7 +2932,7 @@ func (b *ListFieldsBuf) RemoveThreeEntry(k string) (bool, error) {
 // ListFieldsMut is a view of the encoded bytes of a [ListFields], which sets its fixed-size fields in place.
 type ListFieldsMut []byte
 
-// NewListFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewListFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewListFieldsMut(b []byte) (ListFieldsMut, error) {
 	if err := ListFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -3286,7 +3286,7 @@ func (v *NamedFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type NamedFieldsRef []byte
 
-// NewNamedFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewNamedFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewNamedFieldsRef(b []byte) (NamedFieldsRef, error) {
 	if err := NamedFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -3340,7 +3340,7 @@ type NamedFieldsBuf struct {
 	b []byte
 }
 
-// NewNamedFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewNamedFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewNamedFieldsBuf(b []byte) (NamedFieldsBuf, error) {
 	r, err := NewNamedFieldsRef(b)
 	if err != nil {
@@ -3402,7 +3402,7 @@ func (b *NamedFieldsBuf) SetOne(v GeneralFields) error {
 // NamedFieldsMut is a view of the encoded bytes of a [NamedFields], which sets its fixed-size fields in place.
 type NamedFieldsMut []byte
 
-// NewNamedFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewNamedFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewNamedFieldsMut(b []byte) (NamedFieldsMut, error) {
 	if err := NamedFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

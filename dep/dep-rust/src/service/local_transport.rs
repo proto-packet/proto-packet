@@ -30,7 +30,7 @@ where
         }
     }
 
-    /// Sets the `format` of the requests & the responses, which is binary by default.
+    /// Sets the `format` of the requests and the responses, which is binary by default.
     pub const fn with_format(mut self, format: Format) -> Self {
         self.format = format;
         self

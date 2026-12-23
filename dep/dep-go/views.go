@@ -7,7 +7,7 @@ import (
 	"sort"
 )
 
-// The sizes of elements that aren't a number of bytes, for the views & the builders.
+// The sizes of elements that aren't a number of bytes, for the views and the builders.
 const (
 	// SizeVariable is the size of a variable-size element, which has an end.
 	SizeVariable = -1
@@ -80,7 +80,7 @@ func (l ListRef[T]) bytesAt(index int) []byte {
 	}
 }
 
-// All gets the indexes & the elements, in order.
+// All gets the indexes and the elements, in order.
 func (l ListRef[T]) All() iter.Seq2[int, T] {
 	return func(yield func(int, T) bool) {
 		for i := range l.n {
@@ -99,7 +99,7 @@ type SetRef[T any] struct {
 
 // NewSetRef creates the view of an encoded set that was checked, with the reader of its elements.
 //
-// The size is like the size of a list, & the elements are compared in the order of the format.
+// The size is like the size of a list, and the elements are compared in the order of the format.
 func NewSetRef[T any](b []byte, size int, read func(b []byte) T, compare func(a, b T) int) SetRef[T] {
 	return SetRef[T]{list: NewListRef(b, size, read), compare: compare}
 }
@@ -114,7 +114,7 @@ func (s SetRef[T]) At(index int) T {
 	return s.list.At(index)
 }
 
-// All gets the indexes & the elements, in order.
+// All gets the indexes and the elements, in order.
 func (s SetRef[T]) All() iter.Seq2[int, T] {
 	return s.list.All()
 }
@@ -134,7 +134,7 @@ type MapRef[K, V any] struct {
 
 // NewMapRef creates the view of an encoded map that was checked, with the readers of its entries.
 //
-// The sizes are like the size of a list, & the keys are compared in the order of the format.
+// The sizes are like the size of a list, and the keys are compared in the order of the format.
 func NewMapRef[K, V any](
 	b []byte,
 	keySize, valueSize int,
@@ -170,7 +170,7 @@ func (m MapRef[K, V]) Value(index int) V {
 	return m.values.At(index)
 }
 
-// All gets the keys & the values, in key order.
+// All gets the keys and the values, in key order.
 func (m MapRef[K, V]) All() iter.Seq2[K, V] {
 	return func(yield func(K, V) bool) {
 		for i := range m.keys.n {
@@ -181,7 +181,7 @@ func (m MapRef[K, V]) All() iter.Seq2[K, V] {
 	}
 }
 
-// Get gets the value of the key, with a binary search, & whether the map has the key.
+// Get gets the value of the key, with a binary search, and whether the map has the key.
 func (m MapRef[K, V]) Get(key K) (V, bool) {
 	if index, ok := search(m.keys, key, m.compare); ok {
 		return m.values.At(index), true
@@ -190,7 +190,7 @@ func (m MapRef[K, V]) Get(key K) (V, bool) {
 	return zero, false
 }
 
-// search gets the index of the element of the list in increasing order, & whether it has it.
+// search gets the index of the element of the list in increasing order, and whether it has it.
 func search[T any](l ListRef[T], element T, compare func(a, b T) int) (int, bool) {
 	index := sort.Search(l.n, func(i int) bool {
 		return compare(l.At(i), element) >= 0

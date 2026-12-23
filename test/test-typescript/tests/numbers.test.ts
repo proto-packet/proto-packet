@@ -37,7 +37,7 @@ test('an f16 is a number rounded to an f16, & an f128 is a Float128', (): void =
   new HalvesMut(halves).b = 0.1;
   assert.equal(hex(halves), '003c662e');
 
-  // an f128 is its bits, & its JSON is its text
+  // an f128 is its bits, and its JSON is its text
   const quads: Quads = { a: quad('0.1'), b: pp.Float128.NEG_INFINITY };
   const encoded: Uint8Array = Quads.encode(quads);
   assert.equal(hex(encoded), le(quads.a.bits, 16) + le(quads.b.bits, 16));
@@ -97,7 +97,7 @@ test('a fixed<P, S> is its scaled bigint, & its JSON is its text', (): void => {
   throwsReason(() => Prices.fromJson('{"low":"9.999","high":"1"}'), 'InvalidJson');
   throwsReason(() => Prices.fromJson('{"low":9.99,"high":"1"}'), 'InvalidJson');
 
-  // a scaled integer of more than P digits isn't written, & isn't read
+  // a scaled integer of more than P digits isn't written, and isn't read
   throwsReason(() => Prices.encode({ ...prices, low: 10_000_000_000n }), 'InvalidValue');
   throwsReason(() => Prices.encode({ ...prices, low: 9.99 as unknown as bigint }), 'InvalidValue');
   const mut: PricesMut = new PricesMut(encoded);
@@ -115,7 +115,7 @@ test('a fixed<P, S> is its scaled bigint, & its JSON is its text', (): void => {
     throwsReason(() => FixedCase.decode(bytes('0200' + le(bad, 16))), 'InvalidFixed');
   }
 
-  // a decimal is a text key, & a set of decimals is in order
+  // a decimal is a text key, and a set of decimals is in order
   const message: FixedMessage = {
     one: -50n,
     two: max,
@@ -147,7 +147,7 @@ test('a probability is a number from 0 to 1, written as its nearest bits', (): v
   assert.equal(Odds.toJson(decoded), '{"win":1.0,"loss":0.2500038147554742}');
   assert.deepEqual(Odds.fromJson('{"win":1,"loss":0.25}'), decoded);
 
-  // a number that isn't from 0 to 1 isn't written, & isn't read
+  // a number that isn't from 0 to 1 isn't written, and isn't read
   for (const bad of [-0.1, 1.01, NaN]) {
     throwsReason(() => Odds.encode({ ...odds, win: bad }), 'InvalidValue');
   }
@@ -160,7 +160,7 @@ test('a probability is a number from 0 to 1, written as its nearest bits', (): v
   buf.loss = 1;
   assert.equal(hex(buf.$bytes), 'ffffffff');
 
-  // a map of probability keys is a list of entries, & every bit pattern is a probability
+  // a map of probability keys is a list of entries, and every bit pattern is a probability
   const fields: ProbabilityFields = ProbabilityFields.decode(
     ProbabilityFields.encode({
       one: 0.2,
@@ -201,13 +201,13 @@ test('a bigint is its fewest bytes, in the tail of a struct', (): void => {
   throwsReason(() => BigIntFields.encode({ ...value, one: 1 as unknown as bigint }), 'InvalidValue');
   checkOneEncoding(BigIntFields, encoded);
 
-  // a buf sets one in the tail, & moves the others
+  // a buf sets one in the tail, and moves the others
   const buf: BigIntFieldsBuf = new BigIntFieldsBuf(encoded);
   buf.one = -(2n ** 100n);
   buf.two = undefined;
   assert.equal(hex(buf.$bytes), hex(BigIntFields.encode({ ...value, one: -(2n ** 100n), two: undefined })));
 
-  // a case is its bytes after the tag, & extra sign bytes fail
+  // a case is its bytes after the tag, and extra sign bytes fail
   assert.equal(hex(BigIntCase.encode({ case: 'Value', value: -129n })), '01007fff');
   assert.equal(new BigIntCaseRef(bytes('01007fff')).value, -129n);
   for (const bad of ['010000', '01007f00', '0100ffff', '010080ff']) {

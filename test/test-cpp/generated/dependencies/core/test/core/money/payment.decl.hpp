@@ -34,10 +34,10 @@ struct Payment {
     std::variant<Cash, Later, proto_packet::UnknownCase> value;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Payment& a, const Payment& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Payment& a, const Payment& b);
 
 /// A view of an encoded `Payment`, whose bytes were checked like decoding.

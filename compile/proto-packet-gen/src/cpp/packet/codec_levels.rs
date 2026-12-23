@@ -5,7 +5,7 @@ use code_gen::{Block, WithStatements};
 /// How the codec of a struct, a message or a variant takes the levels left for its values.
 ///
 /// # Note
-/// - Only a type that counts its levels takes them, enters its level & passes the rest on.
+/// - Only a type that counts its levels takes them, enters its level and passes the rest on.
 /// - Any other type is called without them, as its values fit wherever its type does.
 /// - The runtime checks the most levels of such a type instead. (see `with_levels`)
 #[must_use]

@@ -84,8 +84,8 @@ impl RustGenerator {
     /// Generates the statement that is the encoded length of the builder.
     ///
     /// # Note
-    /// - The length is of the tag & the value of the case.
-    /// - The value of a case that is read & written with its levels has the levels left for it.
+    /// - The length is of the tag and the value of the case.
+    /// - The value of a case that is read and written with its levels has the levels left for it.
     /// - The levels left for a value are one less than the variant has.
     fn variant_builder_len(&self, context: &VariantContext) -> MatchStatement {
         let len = |case: &VariantCaseContext| {
@@ -105,7 +105,7 @@ impl RustGenerator {
     /// Generates the `encode_to_slice_unchecked` function.
     ///
     /// # Note
-    /// - The function writes the tag & the value of the case.
+    /// - The function writes the tag and the value of the case.
     fn variant_builder_encode(&self, context: &VariantContext) -> Function {
         let target: &str = if !context.is_without_cases() {
             "target"

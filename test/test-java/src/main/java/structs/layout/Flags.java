@@ -16,7 +16,7 @@ import io.github.protopacket.json.JsonWriter;
 import java.util.Optional;
 
 /**
- * A fixed-size struct with bits of its own, &amp; a presence bit.
+ * A fixed-size struct with bits of its own, and a presence bit.
  *
  * <pre>{@code
  * struct Flags {

@@ -26,7 +26,7 @@ The code of a project uses the code of the projects it depends on, whose assembl
 reference in your build.
 
 - The types of a dependency are under the `csharp` namespace of its own `packet.yml` file.
-- Struct codecs & builders check the layouts of imported types in their static constructors, throwing
+- Struct codecs and builders check the layouts of imported types in their static constructors, throwing
   a `TypeLoadException` when a dependency assembly is from another version of its schema.
 
 ## Types
@@ -49,21 +49,21 @@ The types of the runtime are in the `ProtoPacket` namespace.
 
 ## Number Types
 
-| Schema        | C#                                                          | JSON                         |
-|---------------|-------------------------------------------------------------|------------------------------|
-| `f16`         | `Half`                                                      | the shortest number          |
-| `f128`        | `Float128`, its bits with an exact decimal text             | the shortest decimal as text |
-| `fixed<P, S>` | `Fixed64<P, S>` up to 18 digits, & `Fixed128<P, S>` past    | the decimal as text          |
-| `p8` to `p32` | `Probability8` to `Probability32`, `n / MAX`                | the number from 0 to 1       |
-| `bigint`      | `System.Numerics.BigInteger`                                | the decimal as text          |
+| Schema        | C#                                                         | JSON                         |
+|---------------|------------------------------------------------------------|------------------------------|
+| `f16`         | `Half`                                                     | the shortest number          |
+| `f128`        | `Float128`, its bits with an exact decimal text            | the shortest decimal as text |
+| `fixed<P, S>` | `Fixed64<P, S>` up to 18 digits, and `Fixed128<P, S>` past | the decimal as text          |
+| `p8` to `p32` | `Probability8` to `Probability32`, `n / MAX`               | the number from 0 to 1       |
+| `bigint`      | `System.Numerics.BigInteger`                               | the decimal as text          |
 
-- The `P` & `S` of a decimal are digit types, so `fixed<10, 2>` is `Fixed64<Digits<Digit1, Digit0>, Digit2>`.
-- A decimal is its scaled integer, & `Parse` never rounds.
-- A float NaN is written as the one NaN of the format, & `-0.0` as `0.0`.
+- The `P` and `S` of a decimal are digit types, so `fixed<10, 2>` is `Fixed64<Digits<Digit1, Digit0>, Digit2>`.
+- A decimal is its scaled integer, and `Parse` never rounds.
+- A float NaN is written as the one NaN of the format, and `-0.0` as `0.0`.
 
 ## Codecs
 
-Each generated type `X` has a codec `XCodec`, & the runtime has one for each type of the schema.
+Each generated type `X` has a codec `XCodec`, and the runtime has one for each type of the schema.
 A codec is a struct of static members, so generic code over codecs is specialized for each.
 The codecs of the runtime are in the `ProtoPacket.Codecs` namespace.
 
@@ -78,7 +78,7 @@ A decode error is a `ProtoPacket.PacketException`, with its reason as a `ProtoPa
 
 ## Forms
 
-Each generated struct, message & variant `X` has other forms beside its class:
+Each generated struct, message and variant `X` has other forms beside its class:
 
 | Form        | What it is                                                               |
 |-------------|--------------------------------------------------------------------------|
@@ -86,7 +86,7 @@ Each generated struct, message & variant `X` has other forms beside its class:
 | `XBuf`      | a class that owns encoded bytes, with a setter of each field or case     |
 | `XMut`      | a struct over the caller's bytes, with a setter of each fixed-size field |
 | `XBuilder`  | encodes the values of the program, without the class                     |
-| `IXView`    | the read access that the class, the ref & the buffer share               |
+| `IXView`    | the read access that the class, the ref and the buffer share               |
 | `IXViewMut` | the fixed-size setters and `AsView()` that a struct's class, mut and buffer share |
 
 ```csharp
@@ -98,10 +98,10 @@ byte[] built = new PointBuilder { X = 1, Y = 2 }.Encode();
 ```
 
 - `Create` validates the bytes like they are decoded.
-- A string is decoded when it is read, & bytes are memory of the encoding.
-- A ref's collection is a `ListRef`, a `SetRef` or a `MapRef`, & a map finds a key by search.
+- A string is decoded when it is read, and bytes are memory of the encoding.
+- A ref's collection is a `ListRef`, a `SetRef` or a `MapRef`, and a map finds a key by search.
 - A map view is an `IMapView` with `ContainsKey`, `TryGetValue`, and key indexing.
-- A setter writes in place when the size doesn't change, & else rewrites the bytes.
+- A setter writes in place when the size doesn't change, and else rewrites the bytes.
 - A builder's collection is a `BuildList`, a `BuildArray`, a `BuildSet` or a `BuildMap`.
 - A builder's collection holds an array or a collection, or maps one with a function.
 - Each form encodes to the bytes of its native value.
@@ -121,16 +121,16 @@ static void Move<T>(T point) where T : IPointViewMut => point.SetX(5);
 ```
 
 - An index that isn't of an element throws an `ArgumentOutOfRangeException`.
-- An absent list or array has no elements, & an absent set or map gets its first one.
-- A set & the keys of a map stay in the order of their codecs.
+- An absent list or array has no elements, and an absent set or map gets its first one.
+- A set and the keys of a map stay in the order of their codecs.
 - An adder or a remover returns `false` when the field doesn't change.
 - `IXViewMut` sets the fields of the header of a struct, the elements of its arrays, and gets `IXView` via `AsView()`.
 
-## Sets & Maps
+## Sets and Maps
 
 - A set or a map is written in the order of its codec, whatever the order of its comparer.
 - A decoded set or map has the order of its codec.
-- `SetCodec<T, TCodec>.Create()` & `MapCodec<...>.Create()` create one with that order.
+- `SetCodec<T, TCodec>.Create()` and `MapCodec<...>.Create()` create one with that order.
 - A set of a type that isn't `IComparable<T>`, like `byte[]`, needs that order.
 
 ## Deprecated Elements
@@ -139,11 +139,11 @@ A deprecated type, field, case or call is `[Obsolete]` in every form, so the cod
 a `CS0618` warning. The generated code uses them without one.
 
 - A required property can't be obsolete, so a struct's field that isn't optional is obsolete in its
-  ref, its buffer, its mutable ref & its view, but not in its class & its builder.
+  ref, its buffer, its mutable ref and its view, but not in its class and its builder.
 
 ## Services
 
-Each generated service `X` has an interface `IX<TContext>`, with an async method for each call, &
+Each generated service `X` has an interface `IX<TContext>`, with an async method for each call, and
 a dispatcher `XService<TContext>` that serves an implementation as an `IService<TContext>`.
 Each call gets its context, which the transport gives it. (ex: the user who made it)
 A service without authorization has the `NoContext` context.
@@ -172,14 +172,14 @@ if (reply.Exception is not null)
 }
 ```
 
-- A call is a `POST` to `/{name}/{call}`, & the request & the response are the bodies.
+- A call is a `POST` to `/{name}/{call}`, and the request and the response are the bodies.
 - The format is the `fmt` query parameter, else the `Content-Type`, else binary.
-- An error is its status, with its reason phrase & its detail as the body.
+- An error is its status, with its reason phrase and its detail as the body.
 - Any other exception is a `500 Internal Server Error`, without its message.
 - That exception is the `Exception` of the reply, for the server to log.
 
 A `ServiceRouter<TContext>` has an `IAuthorizer<TContext>`, which gets the context of each call.
-It gets the name of the service, the name of the call & an `HttpRequestHead` with the headers.
+It gets the name of the service, the name of the call and an `HttpRequestHead` with the headers.
 It throws a `ServiceException` to reject the call, like `Unauthorized` or `Forbidden`.
 
 ```csharp
@@ -192,13 +192,13 @@ HttpRequestHead head = new HttpRequestHead(method, path, query, headers);
 HttpReply reply = await router.RouteAsync(head, body, cancellationToken);
 ```
 
-- A call is authorized before its format is checked & its request is decoded.
+- A call is authorized before its format is checked and its request is decoded.
 - Each service of a router has the context of the router.
 - `MapProtoPacket` gives the authorizer every header of the request.
 
 Each generated service `X` with calls also has a client `XClient`, which makes each call through an
 `ITransport`, in the `Format` of the transport, which is binary by default. A `LocalTransport` calls
-a service in this process, with the same context for every call, & an `HttpTransport` calls the
+a service in this process, with the same context for every call, and an `HttpTransport` calls the
 routes of a `ServiceRouter`. Each gets a copy in another format with `WithFormat`.
 
 ```csharp
@@ -215,7 +215,7 @@ GreetResponse response = await client.GreetAsync(request, cancellationToken);
   - `Transport`: the call didn't reach the service, or its response didn't come back;
   - `Service`: the service answered with an error, which is the `ServiceError`;
   - `InvalidResponse`: the response can't be decoded.
-- An `HttpTransport` posts to `{url}/{name}/{call}`, & can be given its `HttpClient`.
+- An `HttpTransport` posts to `{url}/{name}/{call}`, and can be given its `HttpClient`.
 - An `HttpTransport` sends the media type of its format as the `Content-Type`.
 - An HTTP status that isn't a `ServiceErrorReason` is a `Transport` error.
 

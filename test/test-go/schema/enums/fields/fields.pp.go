@@ -198,7 +198,7 @@ func (v *EnumFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type EnumFieldsRef []byte
 
-// NewEnumFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewEnumFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewEnumFieldsRef(b []byte) (EnumFieldsRef, error) {
 	if err := EnumFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -270,7 +270,7 @@ type EnumFieldsBuf struct {
 	b []byte
 }
 
-// NewEnumFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewEnumFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewEnumFieldsBuf(b []byte) (EnumFieldsBuf, error) {
 	r, err := NewEnumFieldsRef(b)
 	if err != nil {
@@ -368,7 +368,7 @@ func (b *EnumFieldsBuf) SetFour(v colors.Level) error {
 // EnumFieldsMut is a view of the encoded bytes of a [EnumFields], which sets its fixed-size fields in place.
 type EnumFieldsMut []byte
 
-// NewEnumFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewEnumFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewEnumFieldsMut(b []byte) (EnumFieldsMut, error) {
 	if err := EnumFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -567,7 +567,7 @@ func ProtoPacketLayoutEnumFields() protopacket.Layout {
 //	    // An array of enums.
 //	    two: [3]enums.colors.Color;
 //
-//	    // A map of enum keys & values.
+//	    // A map of enum keys and values.
 //	    three: map<enums.colors.Level, enums.colors.Color>;
 //
 //	    // An optional array of enums.
@@ -580,7 +580,7 @@ type EnumCollections struct {
 	// An array of enums.
 	Two [3]colors.Color
 
-	// A map of enum keys & values.
+	// A map of enum keys and values.
 	Three map[colors.Level]colors.Color
 
 	// An optional array of enums.
@@ -905,7 +905,7 @@ func (v *EnumCollections) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type EnumCollectionsRef []byte
 
-// NewEnumCollectionsRef checks the bytes of a struct like its decoding, & views them.
+// NewEnumCollectionsRef checks the bytes of a struct like its decoding, and views them.
 func NewEnumCollectionsRef(b []byte) (EnumCollectionsRef, error) {
 	if err := EnumCollectionsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1033,7 +1033,7 @@ type EnumCollectionsBuf struct {
 	b []byte
 }
 
-// NewEnumCollectionsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewEnumCollectionsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewEnumCollectionsBuf(b []byte) (EnumCollectionsBuf, error) {
 	r, err := NewEnumCollectionsRef(b)
 	if err != nil {
@@ -1230,7 +1230,7 @@ func (b *EnumCollectionsBuf) SetThreeEntry(k colors.Level, v colors.Color) error
 	return nil
 }
 
-// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+// RemoveThreeEntry removes the key from the field `three`, and gets if it was there.
 func (b *EnumCollectionsBuf) RemoveThreeEntry(k colors.Level) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Enum(uint16(k))
@@ -1254,7 +1254,7 @@ func (b *EnumCollectionsBuf) RemoveThreeEntry(k colors.Level) (bool, error) {
 // EnumCollectionsMut is a view of the encoded bytes of a [EnumCollections], which sets its fixed-size fields in place.
 type EnumCollectionsMut []byte
 
-// NewEnumCollectionsMut checks the bytes of a struct, & views them to set fields.
+// NewEnumCollectionsMut checks the bytes of a struct, and views them to set fields.
 func NewEnumCollectionsMut(b []byte) (EnumCollectionsMut, error) {
 	if err := EnumCollectionsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1495,7 +1495,7 @@ type EnumCollectionsBuilder struct {
 	// An array of enums.
 	Two [3]colors.Color
 
-	// A map of enum keys & values.
+	// A map of enum keys and values.
 	Three protopacket.Entries[colors.Level, colors.Color]
 
 	// An optional array of enums.
@@ -1584,7 +1584,7 @@ func ProtoPacketLayoutEnumCollections() protopacket.Layout {
 //	    // A list of enums.
 //	    two: []enums.colors.Color = 2;
 //
-//	    // A map of enum keys & values.
+//	    // A map of enum keys and values.
 //	    three: map<enums.colors.Color, enums.colors.Level> = 3;
 //	}
 type EnumMessage struct {
@@ -1594,7 +1594,7 @@ type EnumMessage struct {
 	// A list of enums.
 	Two protopacket.Option[[]colors.Color]
 
-	// A map of enum keys & values.
+	// A map of enum keys and values.
 	Three protopacket.Option[map[colors.Color]colors.Level]
 
 	// The fields of tags the schema doesn't have.
@@ -1878,7 +1878,7 @@ func (v *EnumMessage) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type EnumMessageRef []byte
 
-// NewEnumMessageRef checks the bytes of a message like its decoding, & views them.
+// NewEnumMessageRef checks the bytes of a message like its decoding, and views them.
 func NewEnumMessageRef(b []byte) (EnumMessageRef, error) {
 	if err := EnumMessageRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2002,7 +2002,7 @@ type EnumMessageBuf struct {
 	b []byte
 }
 
-// NewEnumMessageBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewEnumMessageBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewEnumMessageBuf(b []byte) (EnumMessageBuf, error) {
 	r, err := NewEnumMessageRef(b)
 	if err != nil {
@@ -2163,7 +2163,7 @@ func (b *EnumMessageBuf) SetThreeEntry(k colors.Color, v colors.Level) error {
 	return nil
 }
 
-// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+// RemoveThreeEntry removes the key from the field `three`, and gets if it was there.
 func (b *EnumMessageBuf) RemoveThreeEntry(k colors.Color) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Enum(uint16(k))
@@ -2290,7 +2290,7 @@ type EnumMessageBuilder struct {
 	// A list of enums.
 	Two protopacket.Option[protopacket.Elements[colors.Color]]
 
-	// A map of enum keys & values.
+	// A map of enum keys and values.
 	Three protopacket.Option[protopacket.Entries[colors.Color, colors.Level]]
 
 	// The fields of tags the schema doesn't have.

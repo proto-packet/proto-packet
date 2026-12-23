@@ -12,8 +12,8 @@ use core::ptr::NonNull;
 /// # Note
 /// - A set is a slice of the elements, a borrow of a `BTreeSet`, or a mapped set of the program.
 /// - A mapped set is the set of the program with a function that maps each element to its source.
-/// - A slice & a mapped set aren't collected first, so their elements must be in order.
-/// - An element is in the order of its type: the order of a native element, & of a `&str`'s text.
+/// - A slice and a mapped set aren't collected first, so their elements must be in order.
+/// - An element is in the order of its native type. (ex: the text of a `&str`)
 /// - Elements that aren't each before the next are an error when the set is written.
 #[must_use]
 pub struct Set<'a, S> {
@@ -35,7 +35,7 @@ enum Elements<'a, S> {
 /// The set of the program with the functions that write it.
 ///
 /// # Note
-/// - The functions know the types of the elements & of the function that maps them.
+/// - The functions know the types of the elements and of the function that maps them.
 struct Mapped<'a, S> {
     set: *const (),
     len: usize,
@@ -53,7 +53,7 @@ impl<'a, S> Set<'a, S> {
     /// - The `map_element` function can't capture anything, since the set only keeps its type.
     /// - A capture is an error when the code is built, but not when it is only checked.
     /// - So `map_element` is like `|name: &String| name.as_str()`.
-    /// - Each element is mapped more than once to write the set: for the order, lengths & bytes.
+    /// - Each element is mapped more than once to write the set.
     ///
     /// # Safety
     /// The `map_element` function must give sources that encode the same way each time.
@@ -146,8 +146,8 @@ impl<S> Clone for Mapped<'_, S> {
 }
 
 // SAFETY:
-// - Elements & a borrowed set are shared like a borrow, so the elements must be `Sync`.
-// - A mapped set is only made from a set & a function of no size that are `Sync`.
+// - Elements and a borrowed set are shared like a borrow, so the elements must be `Sync`.
+// - A mapped set is only made from a set and a function of no size that are `Sync`.
 // - A mapped set creates its sources on the thread that writes it.
 unsafe impl<S> Send for Set<'_, S> where S: Sync {}
 
@@ -222,7 +222,7 @@ where
     /// Writes the set at the `offset`. Returns the offset after it.
     ///
     /// # Note
-    /// - A set is written as the list of its elements, & an empty set as nothing.
+    /// - A set is written as the list of its elements, and an empty set as nothing.
     ///
     /// # Safety
     /// - The encoding of the set must be within the `bytes`.
@@ -248,11 +248,11 @@ where
 {
     //! Mapped Elements
 
-    /// Gets the set of the program & the function that maps its elements.
+    /// Gets the set of the program and the function that maps its elements.
     ///
     /// # Safety
     /// - The `set` must be a `BTreeSet<P>` that is borrowed for `'a`.
-    /// - `F` must have no size, & a value of `F` must have been forgotten.
+    /// - `F` must have no size, and a value of `F` must have been forgotten.
     /// - So a borrow of a value of `F` is valid.
     #[inline(always)]
     unsafe fn parts<P, F>(set: *const ()) -> (&'a BTreeSet<P>, &'a F)
@@ -273,7 +273,7 @@ where
     /// Returns an error if the mapped elements aren't in order, or if the set can't be encoded.
     ///
     /// # Safety
-    /// The `set` & `F` must be valid for [Self::parts].
+    /// The `set` and `F` must be valid for [Self::parts].
     unsafe fn elements_len<P, F>(set: *const (), levels: usize) -> Result<usize, Error>
     where
         P: 'a,
@@ -286,7 +286,7 @@ where
     /// Writes the mapped `set` at the `offset`. Returns the offset after it.
     ///
     /// # Safety
-    /// - The `set` & `F` must be valid for [Self::parts].
+    /// - The `set` and `F` must be valid for [Self::parts].
     /// - The encoding of the set must be within the `bytes`.
     /// - The length of the encoding must be one that [Self::elements_len] gives.
     unsafe fn encode_elements<P, F>(set: *const (), bytes: &mut [u8], offset: usize) -> usize

@@ -11,7 +11,7 @@ import type * as pp from 'proto-packet';
  */
 export type NoCases = number;
 
-/** The codec of {@link NoCases}, with its binary & JSON functions. */
+/** The codec of {@link NoCases}, with its binary and JSON functions. */
 export declare const NoCases: pp.Enum<NoCases>;
 
 /**
@@ -28,7 +28,7 @@ export type OneCase =
   /** The only case. */
   'One' | number;
 
-/** The codec of {@link OneCase}, with its binary & JSON functions. */
+/** The codec of {@link OneCase}, with its binary and JSON functions. */
 export declare const OneCase: pp.Enum<OneCase>;
 
 /**
@@ -56,7 +56,7 @@ export type ManyCases =
   | 'Three'
   | number;
 
-/** The codec of {@link ManyCases}, with its binary & JSON functions. */
+/** The codec of {@link ManyCases}, with its binary and JSON functions. */
 export declare const ManyCases: pp.Enum<ManyCases>;
 
 /**
@@ -79,5 +79,5 @@ export type FormNames =
   | 'View'
   | number;
 
-/** The codec of {@link FormNames}, with its binary & JSON functions. */
+/** The codec of {@link FormNames}, with its binary and JSON functions. */
 export declare const FormNames: pp.Enum<FormNames>;

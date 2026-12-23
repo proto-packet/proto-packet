@@ -1,4 +1,4 @@
-"""Security, DoS, HTTP, JSON & codec hardening tests for the Python runtime."""
+"""Security, DoS, HTTP, JSON and codec hardening tests for the Python runtime."""
 
 from __future__ import annotations
 

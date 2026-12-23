@@ -134,7 +134,8 @@ impl GoFile<'_> {
         }
     }
 
-    /// Writes the JSON writing of a map: an object when its keys are text, or a list of pairs.
+    /// Writes the JSON writing of a map, which is an object when its keys are text, or a list of
+    /// pairs.
     fn write_json_map(&self, code: &mut GoCode, key: &TypeTag, value: &TypeTag, map: &str) {
         let n: usize = code.temp();
         let compare: String = self.compare_fn(key, 0);

@@ -12,26 +12,28 @@
 
 namespace proto_packet {
 
-/// A service that a transport can serve, which handles a call with its context & its encoded request.
+/// A service that a transport can serve, which handles a call with its context and its encoded
+/// request.
 ///
 /// # Note
 /// - The generated code implements this with a dispatcher of the interface of a service.
 /// - The dispatcher of a `Greeter` is a `GreeterService`.
-/// - The `Context` of a call is from the transport, & a service without one has `std::monostate`.
-/// - The request & the response are encoded like any other value, with no length.
+/// - The `Context` of a call is from the transport, and a service without one has `std::monostate`.
+/// - The request and the response are encoded like any other value, with no length.
 /// - They can also be in another format.
 template <typename Context = std::monostate>
 class Service {
 public:
     virtual ~Service() = default;
 
-    /// Gets the name of the service, which is its mod path & its type name. (ex: `services.Greeter`)
+    /// Gets the name of the service, which is its mod path and its type name. (ex:
+    /// `services.Greeter`)
     virtual std::string_view name() const noexcept = 0;
 
     /// Gets the names of the calls.
     virtual std::span<const std::string_view> calls() const noexcept = 0;
 
-    /// Handles the `call` with its `context` & the `request` in the `format`.
+    /// Handles the `call` with its `context` and the `request` in the `format`.
     ///
     /// Gets the response in that format.
     ///

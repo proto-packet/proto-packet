@@ -82,7 +82,7 @@ impl RustGenerator {
         len_nested
     }
 
-    /// Adds the `Source` & the `Element` impls to the `block`.
+    /// Adds the `Source` and the `Element` impls to the `block`.
     ///
     /// # Note
     /// - The `len_nested` function is the length function with levels, if the struct has one.
@@ -112,7 +112,7 @@ impl RustGenerator {
     /// Generates the functions of the `Element` impl that compare structs.
     ///
     /// # Note
-    /// - A struct is compared to a read struct, & two read structs to each other.
+    /// - A struct is compared to a read struct, and two read structs to each other.
     /// - The fields are compared one at a time, in the order of the struct.
     /// - A field is compared by the `Element` impl of its type, so a read field isn't decoded.
     /// - A struct with no fields keeps the functions of the trait.
@@ -162,7 +162,7 @@ impl RustGenerator {
     /// Gets the expression that compares the `field` of the struct to the field of a read struct.
     ///
     /// # Note
-    /// - The type of the field picks the impl, & the `support` module is imported.
+    /// - The type of the field picks the impl, and the `support` module is imported.
     fn cmp_element_term(&self, field: &StructFieldContext) -> String {
         let (support, ident): (&str, &str) = (Self::SUPPORT_LOCAL, field.ident());
         let getter: String = format!("element.{}()", self.getter_ident(field));
@@ -292,7 +292,7 @@ impl RustGenerator {
         }
     }
 
-    /// Generates the equality of the native struct & the ref, field by field.
+    /// Generates the equality of the native struct and the ref, field by field.
     fn gen_native_eq_ref(&self, context: &StructContext) -> ImplBlock {
         let type_ident: String = self.form_ident(context, Form::Native);
         let ref_ident: String = self.form_ident(context, Form::Ref);
@@ -335,7 +335,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The `value` gives what the getter of a field returns.
-    /// - A variable-size struct is its header & the length of each entry of its tail.
+    /// - A variable-size struct is its header and the length of each entry of its tail.
     /// - The lengths are summed by the runtime, so the sum can't wrap.
     fn struct_encoded_len<V>(&self, context: &StructContext, value: V) -> String
     where
@@ -372,8 +372,8 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The `getter` is what the getter of the field returns.
-    /// - A value, a string & an enum have no length expression.
-    /// - The length of a field that is read & written with its levels has the levels left for it.
+    /// - A value, a string and an enum have no length expression.
+    /// - The length of a field that is read and written with its levels has the levels left for it.
     /// - The levels left for a field are one less than the struct has.
     /// - A struct, a message or a variant that isn't nested gets its own length.
     fn field_len_expression(
@@ -398,7 +398,7 @@ impl RustGenerator {
         })
     }
 
-    /// Generates the `encoded_len` function of a `noun`, & its length function with levels.
+    /// Generates the `encoded_len` function of a `noun`, and its length function with levels.
     ///
     /// # Note
     /// - The `value` gives what the getter of a field returns.
@@ -439,8 +439,8 @@ impl RustGenerator {
     /// Generates the `encode_to_slice_unchecked` function of a struct.
     ///
     /// # Note
-    /// - The function encodes the header & then each entry of the tail.
-    /// - The function encodes a `noun`, & the `value` gives what the getter of a field returns.
+    /// - The function encodes the header and then each entry of the tail.
+    /// - The function encodes a `noun`, and the `value` gives what the getter of a field returns.
     /// - The end of each entry except the last is encoded to the end list.
     /// - The unsafe block of a variable-size struct gives the end of its last entry.
     pub(crate) fn struct_encode_to_slice_function<V>(
@@ -476,7 +476,7 @@ impl RustGenerator {
         self.encode_tail_function(noun, statements, last)
     }
 
-    /// Gets the call that encodes the entry of the tail `field` at the `start`, & gives its end.
+    /// Gets the call that encodes the entry of the tail `field` at the `start`, and gives its end.
     ///
     /// # Note
     /// - The `getter` gets what the getter of the field returns.
@@ -507,8 +507,8 @@ impl RustGenerator {
     /// Generates the `encode_to_slice_unchecked` function of a variable-size `noun`.
     ///
     /// # Note
-    /// - The `statements` go in the unsafe block, & the `last` call gives the value of the block.
-    /// - The `last` call encodes the last entry, & gives its end.
+    /// - The `statements` go in the unsafe block, and the `last` call gives the value of the block.
+    /// - The `last` call encodes the last entry, and gives its end.
     fn encode_tail_function(&self, noun: &str, statements: Vec<String>, last: String) -> Function {
         debug_assert!(!last.is_empty());
 

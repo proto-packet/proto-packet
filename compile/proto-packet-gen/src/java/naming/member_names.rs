@@ -13,7 +13,7 @@ pub(crate) struct JavaField<'a> {
     /// The name in the schema, which JSON uses.
     pub(crate) schema_name: FieldNameRef<'a>,
 
-    /// The name of the getter & of the stored field.
+    /// The name of the getter and of the stored field.
     pub(crate) name: String,
 
     /// The name with its first letter uppercase, for the names of its other functions.
@@ -22,7 +22,7 @@ pub(crate) struct JavaField<'a> {
     /// The type of a value, which is the base type of an optional struct field.
     pub(crate) type_tag: &'a TypeTag,
 
-    /// Whether the field can be absent: an optional struct field or a message field.
+    /// Whether the field can be absent, like an optional struct field or a message field.
     pub(crate) is_optional: bool,
 
     /// The tag number of a message field.
@@ -125,7 +125,8 @@ impl JavaField<'_> {
 impl JavaGenerator {
     //! Constants
 
-    /// The names of the functions of a struct or a message & its forms, which a getter can't have.
+    /// The names of the functions of a struct or a message and its forms, which a getter can't
+    /// have.
     const FUNCTION_NAMES: &[&str] = &[
         "clone",
         "compareTo",
@@ -161,7 +162,7 @@ impl JavaGenerator {
     /// The name of the enum of the known cases of an enum.
     pub(crate) const KNOWN: &str = "Known";
 
-    /// The name of the codec of a generated type, & of its nested class.
+    /// The name of the codec of a generated type, and of its nested class.
     pub(crate) const CODEC_FIELD: &str = "CODEC";
 
     /// The name of the nested class of the codec of a generated type.
@@ -244,7 +245,7 @@ impl JavaGenerator {
         }
     }
 
-    /// Escapes the getters of the `fields` that would conflict, & checks the rest don't.
+    /// Escapes the getters of the `fields` that would conflict, and checks the rest don't.
     ///
     /// # Note
     /// - A getter named like a keyword, a function of the type or a package gets a trailing `_`.

@@ -67,7 +67,7 @@ class HttpTransport(Transport):
 
     - Each call is a `POST` of its request to `{url}/{name}/{call}`, with the media type of its format.
     - An error is the reason of its status, with the body after its reason phrase as its message.
-    - A status that isn't a reason is a `TRANSPORT` error, & so is any status but 200 that isn't an error.
+    - A status that isn't a reason is a `TRANSPORT` error, and so is any status but 200 that isn't an error.
     - A call is made with `urllib` in a thread, so it doesn't block the event loop.
     """
 
@@ -120,7 +120,7 @@ class HttpTransport(Transport):
         return self._max_response_bytes
 
     def with_header(self, name: str, value: str) -> HttpTransport:
-        """Gets a copy of the transport that sends the header with the `name` & the `value` with every call.
+        """Gets a copy of the transport that sends the header with the `name` and the `value` with every call.
 
         - A header of the same name (ignoring ASCII case) is replaced. (ex: `Authorization`)
         """
@@ -246,7 +246,7 @@ def _read_bounded(response: Any, limit: int) -> bytes:
 
 
 def _status_error(status: int, body: bytes) -> ClientError:
-    """Gets the error of a response with the `status` & the `body`, which isn't a success."""
+    """Gets the error of a response with the `status` and the `body`, which isn't a success."""
     reason: ServiceErrorReason | None = ServiceErrorReason.from_status_code(status)
     if reason is None:
         message: str = f"unexpected status: {status}"

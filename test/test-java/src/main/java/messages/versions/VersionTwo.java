@@ -25,7 +25,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A later version of the message, with fields before, between &amp; after the first ones.
+ * A later version of the message, with fields before, between and after the first ones.
  *
  * <pre>{@code
  * message VersionTwo {

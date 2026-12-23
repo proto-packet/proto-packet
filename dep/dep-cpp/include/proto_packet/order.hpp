@@ -17,39 +17,39 @@
 
 namespace proto_packet {
 
-/// The order & the equality of the values of the type `T`, which are those of the format.
+/// The order and the equality of the values of the type `T`, which are those of the format.
 ///
 /// # Note
-/// - A type with no specialization has its own `<=>` & `==`. (ex: an integer or a struct)
+/// - A type with no specialization has its own `<=>` and `==`. (ex: an integer or a struct)
 template <typename T>
 struct Order {
-    /// Compares the values `a` & `b`.
+    /// Compares the values `a` and `b`.
     static std::strong_ordering compare(const T& a, const T& b) {
         return a <=> b;
     }
 
-    /// Checks if the values `a` & `b` are equal.
+    /// Checks if the values `a` and `b` are equal.
     static bool equal(const T& a, const T& b) {
         return a == b;
     }
 };
 
-/// Compares the values `a` & `b`, in the order of the format.
+/// Compares the values `a` and `b`, in the order of the format.
 template <typename T>
 std::strong_ordering compare(const T& a, const T& b) {
     return Order<T>::compare(a, b);
 }
 
-/// Checks if the values `a` & `b` are equal, as the format sees them.
+/// Checks if the values `a` and `b` are equal, as the format sees them.
 ///
 /// # Note
-/// - Every NaN is equal, & -0.0 equals 0.0, since each is one encoding.
+/// - Every NaN is equal, and -0.0 equals 0.0, since each is one encoding.
 template <typename T>
 bool equal(const T& a, const T& b) {
     return Order<T>::equal(a, b);
 }
 
-/// Compares the values of the tuples `a` & `b` in turn, in the order of the format.
+/// Compares the values of the tuples `a` and `b` in turn, in the order of the format.
 template <typename... T>
 std::strong_ordering compare_each(const std::tuple<const T&...>& a,
                                   const std::tuple<const T&...>& b) {
@@ -209,13 +209,13 @@ struct Order<Box<T>> {
     }
 };
 
-/// Checks if the values of the boxes `a` & `b` are equal.
+/// Checks if the values of the boxes `a` and `b` are equal.
 template <typename T>
 bool operator==(const Box<T>& a, const Box<T>& b) {
     return Order<T>::equal(*a, *b);
 }
 
-/// Compares the values of the boxes `a` & `b`.
+/// Compares the values of the boxes `a` and `b`.
 template <typename T>
 std::strong_ordering operator<=>(const Box<T>& a, const Box<T>& b) {
     return Order<T>::compare(*a, *b);

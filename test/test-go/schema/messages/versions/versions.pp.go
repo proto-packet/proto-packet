@@ -191,7 +191,7 @@ func (v *VersionOne) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type VersionOneRef []byte
 
-// NewVersionOneRef checks the bytes of a message like its decoding, & views them.
+// NewVersionOneRef checks the bytes of a message like its decoding, and views them.
 func NewVersionOneRef(b []byte) (VersionOneRef, error) {
 	if err := VersionOneRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -263,7 +263,7 @@ type VersionOneBuf struct {
 	b []byte
 }
 
-// NewVersionOneBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewVersionOneBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewVersionOneBuf(b []byte) (VersionOneBuf, error) {
 	r, err := NewVersionOneRef(b)
 	if err != nil {
@@ -397,7 +397,7 @@ func ProtoPacketLayoutVersionOne() protopacket.Layout {
 	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
-// A later version of the message, with fields before, between & after the first ones.
+// A later version of the message, with fields before, between and after the first ones.
 //
 //	message VersionTwo {
 //	    // If the message is new.
@@ -725,7 +725,7 @@ func (v *VersionTwo) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type VersionTwoRef []byte
 
-// NewVersionTwoRef checks the bytes of a message like its decoding, & views them.
+// NewVersionTwoRef checks the bytes of a message like its decoding, and views them.
 func NewVersionTwoRef(b []byte) (VersionTwoRef, error) {
 	if err := VersionTwoRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -840,7 +840,7 @@ type VersionTwoBuf struct {
 	b []byte
 }
 
-// NewVersionTwoBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewVersionTwoBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewVersionTwoBuf(b []byte) (VersionTwoBuf, error) {
 	r, err := NewVersionTwoRef(b)
 	if err != nil {

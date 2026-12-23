@@ -22,14 +22,15 @@ impl RustGenerator {
             .with_function(Function::from(signature).with_literal("Some(Ord::cmp(self, other))"))
     }
 
-    /// Generates the `Source` & the `Element` impls of a type that is ordered by its encoded bytes.
+    /// Generates the `Source` and the `Element` impls of a type that is ordered by its encoded
+    /// bytes.
     ///
     /// # Note
     /// - A type ordered by its bytes can be an element of a list or a key of a map.
     /// - A map encodes a key once to find it, since the key is ordered by its bytes.
     /// - Two read values are compared by their bytes, without decoding them.
     /// - A type that counts its levels gets the length of an element with `len_nested`.
-    /// - A type that `is_never_zero` says so, & an option of it has no presence byte.
+    /// - A type that `is_never_zero` says so, and an option of it has no presence byte.
     pub(crate) fn gen_element_by_bytes<C>(
         &self,
         context: &C,

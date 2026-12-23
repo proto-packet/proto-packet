@@ -3,7 +3,7 @@ use lex::lexer::Span;
 use proto_packet_parse::{MemberTree, ReservedItemTree, ReservedTree, TypeDecTree};
 use proto_packet_tree::{CallName, CaseName, FieldName};
 
-/// A renamer of the fields, cases & calls of the types of a schema file.
+/// A renamer of the fields, cases and calls of the types of a schema file.
 ///
 /// # Note
 /// - A field, a case or a call is only named where it is declared, so a rename is one edit.

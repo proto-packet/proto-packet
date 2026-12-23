@@ -149,7 +149,7 @@ class BuilderTest {
             ),
         )
 
-        // the keys of a map & the elements of a set are in any order, & are written in order
+        // the keys of a map and the elements of a set are in any order, and are written in order
         check(
             CollectionsBuilder(
                 seven = mapOf("z" to 1, "y" to 2, "x" to 3),
@@ -178,7 +178,7 @@ class BuilderTest {
         check(ShapeBuilder.flag(false), Shape.Flag(false))
         check(ShapeBuilder.flag(true), Shape.Flag(true))
 
-        // an unrecognized case is written as its tag number & its bytes
+        // an unrecognized case is written as its tag number and its bytes
         val bytes: ByteList = ByteList.of(1, 2)
         check(ShapeBuilder.unrecognized(9, bytes), Shape.Unrecognized(9, bytes))
     }

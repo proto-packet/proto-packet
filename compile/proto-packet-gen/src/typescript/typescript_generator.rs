@@ -7,7 +7,7 @@ use std::path::PathBuf;
 ///
 /// # Note
 /// - The code is strict ESM with only erasable syntax, so Node.js can run it as it is.
-/// - It imports the runtime package `proto-packet`, & each other module by its `.ts` path.
+/// - It imports the runtime package `proto-packet`, and each other module by its `.ts` path.
 /// - It can be only the types of the JSON, which need no runtime. (see [Self::with_json_types])
 #[must_use]
 #[derive(Clone, Debug)]
@@ -58,7 +58,7 @@ impl TypeScriptGenerator {
     ///
     /// # Note
     /// - The type of a schema type is then what `JSON.parse` gets from the JSON of its values.
-    /// - The generated code has no codecs & nothing of a service, & doesn't import the runtime.
+    /// - The generated code has no codecs and nothing of a service, and doesn't import the runtime.
     #[must_use]
     pub const fn is_json_types(&self) -> bool {
         self.script.is_json_types()

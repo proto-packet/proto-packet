@@ -11,7 +11,7 @@ import (
 	"github.com/proto-packet/proto-packet/test/test-go/schema/variants/shapes"
 )
 
-// TestVariantCases checks a case in binary & in JSON.
+// TestVariantCases checks a case in binary and in JSON.
 func TestVariantCases(t *testing.T) {
 	var shape shapes.Shape = &shapes.ShapeCircle{Value: 5}
 	b := encode(t, shape)

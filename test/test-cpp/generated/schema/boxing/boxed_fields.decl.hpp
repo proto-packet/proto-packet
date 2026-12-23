@@ -50,10 +50,10 @@ struct BoxedFields {
     ::boxing::Color five = ::boxing::Color::Red;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const BoxedFields& a, const BoxedFields& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const BoxedFields& a, const BoxedFields& b);
 
 /// A view of an encoded `BoxedFields`, whose bytes were checked like decoding.

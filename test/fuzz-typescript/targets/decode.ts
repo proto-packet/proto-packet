@@ -1,8 +1,8 @@
 /**
- * Checks any bytes as an encoding of each generated struct, message & variant.
+ * Checks any bytes as an encoding of each generated struct, message and variant.
  *
  * - Bytes that aren't valid fail with a `PacketError`, in every form.
- * - Bytes that are valid read the same in every form, & a buf owns a copy of them.
+ * - Bytes that are valid read the same in every form, and a buf owns a copy of them.
  * - Bytes that are valid are the one encoding of their value, so each form encodes back to them.
  *
  * @module

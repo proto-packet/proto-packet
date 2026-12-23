@@ -2,7 +2,7 @@ use crate::types::time::impl_time::impl_time;
 
 /// A point in time.
 ///
-/// The number of milliseconds since the epoch: `1970-01-01 00:00:00 UTC`.
+/// The number of milliseconds since `1970-01-01 00:00:00 UTC`.
 ///
 /// # Note
 /// - Leap seconds aren't counted.

@@ -48,7 +48,8 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A type that counts its levels validates in `validate_nested`, with the levels left.
-    /// - A struct, a message or a variant needs one of the levels, & each value in it has one less.
+    /// - A struct, a message or a variant needs one of the levels, and each value in it has one
+    ///   less.
     /// - Any other type validates in `validate`, since its values fit wherever its type does.
     /// - The `support` module is imported when the validation `uses_support`.
     /// - Without the import, the levels are checked through the full path of the module.
@@ -147,7 +148,7 @@ impl RustGenerator {
             .with_function(self.gen_form_new_unchecked("ref", Self::REF_BYTES))
     }
 
-    /// Generates the equality of the ref & the native type.
+    /// Generates the equality of the ref and the native type.
     pub(crate) fn gen_ref_eq_native<C>(&self, context: &C) -> ImplBlock
     where
         C: TypeDecContext,
@@ -161,7 +162,7 @@ impl RustGenerator {
         )
     }
 
-    /// Generates the equality of the ref & the buf.
+    /// Generates the equality of the ref and the buf.
     pub(crate) fn gen_ref_eq_buf<C>(&self, context: &C) -> ImplBlock
     where
         C: TypeDecContext,

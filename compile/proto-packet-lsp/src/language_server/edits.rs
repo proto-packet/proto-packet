@@ -22,7 +22,7 @@ impl LanguageServer {
     /// Gets the edits that format the open file of the `params`.
     ///
     /// # Note
-    /// - A formatted file has no edits, & any other is replaced whole.
+    /// - A formatted file has no edits, and any other is replaced whole.
     /// - A file that isn't open or can't be parsed isn't formatted, so it has no result.
     pub(super) fn format(&self, params: DocumentFormattingParams) -> Option<Vec<TextEdit>> {
         let source: &str = self.open_file(&params.text_document.uri)?.source.as_str();
@@ -42,7 +42,7 @@ impl LanguageServer {
     /// Gets the range of the name at the position of the `params` that a rename replaces.
     ///
     /// # Note
-    /// - A built-in type, a type the project doesn't declare & an import alias have no range.
+    /// - A built-in type, a type the project doesn't declare and an import alias have no range.
     /// - A type of a dependency has none either, since other projects can name it.
     /// - So they can't be renamed.
     /// - A field, a case or a call is renamed where it is declared. (see [MemberRenamer])
@@ -90,11 +90,11 @@ impl LanguageServer {
     ///
     /// # Note
     /// - A type is renamed in each schema file of its project.
-    /// - The name of an import is renamed, but its alias & the names that use the alias stay.
+    /// - The name of an import is renamed, but its alias and the names that use the alias stay.
     ///
     /// # Errors
     /// Returns an error if it can't be renamed.
-    /// (see [ReferenceFinder::rename] & [MemberRenamer::rename])
+    /// (see [ReferenceFinder::rename] and [MemberRenamer::rename])
     pub(super) fn rename(
         &self,
         params: RenameParams,
@@ -151,10 +151,10 @@ impl LanguageServer {
 impl LanguageServer {
     //! Code Actions
 
-    /// Gets the quick fixes in the range of the `params`, & the import organizing of its file.
+    /// Gets the quick fixes in the range of the `params`, and the import organizing of its file.
     ///
     /// # Note
-    /// - A fix is of an error or a warning. (see [QuickFixer] & [ImportOrganizer])
+    /// - A fix is of an error or a warning. (see [QuickFixer] and [ImportOrganizer])
     /// - Only the actions of the kinds the `params` want are given, when they say.
     pub(super) fn code_actions(&self, params: CodeActionParams) -> Option<CodeActionResponse> {
         let (path, index): (PathBuf, Rc<ProjectIndex>) =

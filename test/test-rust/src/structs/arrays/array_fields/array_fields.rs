@@ -120,7 +120,7 @@ impl ArrayFields {
 
     /// Sets the element at the `index` of the `one` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_one_at(
         &mut self,
         index: usize,
@@ -153,7 +153,7 @@ impl ArrayFields {
 
     /// Sets the element at the `index` of the `two` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_two_at(&mut self, index: usize, value: bool) -> Option<bool> {
         let element: &mut bool = self.two.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -184,7 +184,7 @@ impl ArrayFields {
 
     /// Sets the element at the `index` of the `three` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_three_at(
         &mut self,
         index: usize,
@@ -217,7 +217,7 @@ impl ArrayFields {
 
     /// Sets the element at the `index` of the `four` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_four_at(&mut self, index: usize, value: [u8; 3]) -> Option<[u8; 3]> {
         let element: &mut [u8; 3] = self.four.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -246,7 +246,7 @@ impl ArrayFields {
 
     /// Sets the element at the `index` of the `five` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     /// An absent field returns `None` too.
     pub fn set_five_at(&mut self, index: usize, value: u16) -> Option<u16> {
         let element: &mut u16 = self.five.as_mut()?.get_mut(index)?;
@@ -276,7 +276,7 @@ impl ArrayFields {
 
     /// Sets the element at the `index` of the `six` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_six_at(&mut self, index: usize, value: [u32; 2]) -> Option<[u32; 2]> {
         let element: &mut [u32; 2] = self.six.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -305,7 +305,7 @@ impl ArrayFields {
 
     /// Sets the element at the `index` of the `seven` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_seven_at(&mut self, index: usize, value: String) -> Option<String> {
         let element: &mut String = self.seven.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -334,7 +334,7 @@ impl ArrayFields {
 
     /// Sets the element at the `index` of the `eight` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     /// An absent field returns `None` too.
     pub fn set_eight_at(&mut self, index: usize, value: Vec<u8>) -> Option<Vec<u8>> {
         let element: &mut Vec<u8> = self.eight.as_mut()?.get_mut(index)?;

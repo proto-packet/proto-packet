@@ -18,7 +18,7 @@ import messages.nested.Label;
 import java.util.Objects;
 
 /**
- * A key with a message field, which is ordered by its fields &amp; not by its bytes.
+ * A key with a message field, which is ordered by its fields and not by its bytes.
  *
  * <pre>{@code
  * struct Labeled {

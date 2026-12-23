@@ -1,11 +1,11 @@
-# The checks of the runtime, of the generated code & of the tests.
+# The checks of the runtime, of the generated code and of the tests.
 #
 # - The generated code leaves out the names of the parameters it doesn't use.
 # - The headers of types that hold each other include each other.
 # - An enum is a `u16` that keeps the tag numbers it doesn't know.
 # - The runtime reads into elements it value-initializes, which are 0 for an enum.
 # - The tests add themselves to the runner from static objects.
-# - A native struct keeps the order of its fields in the schema, padding & all.
+# - A native struct keeps the order of its fields in the schema, padding and all.
 Checks: >
   -*,
   bugprone-*,

@@ -31,7 +31,7 @@ impl PyType {
         Self::Name(name.into())
     }
 
-    /// Creates the generic type with the `name` & the `args`.
+    /// Creates the generic type with the `name` and the `args`.
     pub(crate) fn subscript<S>(name: S, args: Vec<PyType>) -> Self
     where
         S: Into<String>,
@@ -42,7 +42,7 @@ impl PyType {
         }
     }
 
-    /// Creates the union of the type & the `other` type.
+    /// Creates the union of the type and the `other` type.
     ///
     /// # Note
     /// - A union in either one is flattened. (ex: `A | B | None`)
@@ -58,7 +58,7 @@ impl PyType {
         Self::Union(types)
     }
 
-    /// Creates the optional type: the union of the type & `None`.
+    /// Creates the optional type, which is the union of the type and `None`.
     pub(crate) fn optional(self) -> Self {
         self.or(Self::name("None"))
     }
@@ -90,12 +90,12 @@ impl PyType {
     /// Gets the lines of a field of a class with the type as its annotation.
     ///
     /// # Note
-    /// - The field is at the `width` of its indentation, & starts with the `prefix`. (`name: `)
+    /// - The field is at the `width` of its indentation, and starts with the `prefix`. (`name: `)
     /// - The `value` is after the annotation. (ex: `None`)
     /// - A line is indented from the field's indentation, which the lines don't start with.
     /// - The lines are split as `ruff format` splits them:
     /// - A value that doesn't fit is split into parentheses, if the line before it fits.
-    /// - Then a union is split into parentheses, & a generic type at its brackets.
+    /// - Then a union is split into parentheses, and a generic type at its brackets.
     pub(crate) fn lines(&self, width: usize, prefix: &str, value: Option<&str>) -> Vec<String> {
         let suffix: String = value.map_or(String::default(), |value: &str| format!(" = {value}"));
         let flat: String = format!("{prefix}{}", self.flat());
@@ -114,10 +114,10 @@ impl PyType {
         lines
     }
 
-    /// Gets the lines of the type between the `prefix` & the `suffix`, at the `width`.
+    /// Gets the lines of the type between the `prefix` and the `suffix`, at the `width`.
     ///
     /// # Note
-    /// - The lines are split as `ruff format` splits a return annotation. (ex: `) -> ` & `:`)
+    /// - The lines are split as `ruff format` splits a return annotation. (ex: `) -> ` and `:`)
     pub(crate) fn wrapped(&self, width: usize, prefix: &str, suffix: &str) -> Vec<String> {
         let mut lines: Vec<String> = Vec::default();
         self.add_lines(width, 0, prefix, suffix, &mut lines);
@@ -127,7 +127,7 @@ impl PyType {
     /// Gets the lines of a parameter of a function with the type, after the `prefix`.
     ///
     /// # Note
-    /// - The parameter is at the `width`, & ends with a trailing comma.
+    /// - The parameter is at the `width`, and ends with a trailing comma.
     /// - A union that doesn't fit has each of its types on a line, without parentheses.
     pub(crate) fn param_lines(&self, width: usize, prefix: &str) -> Vec<String> {
         let mut lines: Vec<String> = Vec::default();
@@ -146,7 +146,7 @@ impl PyType {
         lines
     }
 
-    /// Adds the lines of the type to the `lines`, after the `prefix` & before the `suffix`.
+    /// Adds the lines of the type to the `lines`, after the `prefix` and before the `suffix`.
     ///
     /// # Note
     /// - The lines are at the `indent` from the field, which is at the `width`.
@@ -199,7 +199,7 @@ impl PyType {
     /// Adds the lines of the `args` of a generic type, inside its brackets.
     ///
     /// # Note
-    /// - The arguments are on one line if they fit, & each on its own line if they don't.
+    /// - The arguments are on one line if they fit, and each on its own line if they don't.
     /// - Each argument on its own line has a trailing comma, unless it is the only one.
     fn add_args(args: &[PyType], width: usize, indent: usize, lines: &mut Vec<String>) {
         let flat: Vec<String> = args.iter().map(Self::flat).collect();

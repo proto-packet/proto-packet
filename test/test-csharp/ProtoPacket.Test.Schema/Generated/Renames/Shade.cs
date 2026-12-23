@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Renames;
 
 /// <summary>
-/// An enum renamed in Rust, with a renamed case &amp; a reserved tag number.
+/// An enum renamed in Rust, with a renamed case and a reserved tag number.
 /// <code>
 /// enum Shade {
 ///     config rust.name = "Tone";

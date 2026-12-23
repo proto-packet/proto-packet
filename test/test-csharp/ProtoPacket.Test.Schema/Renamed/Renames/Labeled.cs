@@ -6,7 +6,7 @@
 namespace ProtoPacket.Renamed.Renames;
 
 /// <summary>
-/// A message with a renamed field &amp; a field of a renamed type.
+/// A message with a renamed field and a field of a renamed type.
 /// <code>
 /// message Labeled {
 ///     // A field renamed in C#.

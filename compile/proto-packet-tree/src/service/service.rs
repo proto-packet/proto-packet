@@ -51,10 +51,10 @@ impl Service {
             .find(|call: &&ServiceCall| call.call_name() == name)
     }
 
-    /// Maps the type tags of the request & the response of each call with the `map` function.
+    /// Maps the type tags of the request and the response of each call with the `map` function.
     ///
     /// # Note
-    /// - The `map` function gets the name of the service, the name of the call & a type tag.
+    /// - The `map` function gets the name of the service, the name of the call and a type tag.
     ///
     /// # Errors
     /// Returns the first error of the `map` function.

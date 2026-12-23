@@ -27,7 +27,7 @@ impl Finder for TestFinder {
 
 #[test]
 fn renamed_structs() {
-    // a renamed type has its forms & its module by its name in Rust, & so does a renamed field
+    // a renamed type has its forms and its module by its name in Rust, and so does a renamed field
     let value: Vec3 = Vec3::new(1, 2, 3).with_first(4).with_y_setter(5);
     assert_eq!((value.first(), value.y(), value.y_setter()), (4, 2, 5));
     check_forms!(&value, Vec3, Vec3Ref, Vec3Buf, Vec3View, "renames.Coords");
@@ -47,7 +47,7 @@ fn renamed_structs() {
 
 #[test]
 fn renamed_mixed_case_field() {
-    // a mixed-case field renamed to snake case is snake case in Rust, & its schema name in serde
+    // a mixed-case field renamed to snake case is snake case in Rust, and its schema name in serde
     let value: Camel = Camel::new(7);
     assert_eq!(value.foo_bar(), 7);
     assert_eq!(support::check_serde(&value), r#"{"fooBar":7}"#);
@@ -98,7 +98,7 @@ fn renamed_cases() {
 
 #[test]
 fn renamed_services() {
-    // a renamed service & call keep their names in the schema as the names of the calls
+    // a renamed service and call keep their names in the schema as the names of the calls
     assert_eq!(FinderService::<TestFinder>::NAME, "renames.Lookup");
     assert_eq!(FinderService::<TestFinder>::CALLS, ["get"]);
     let service: FinderService<TestFinder> = FinderService::new(TestFinder);

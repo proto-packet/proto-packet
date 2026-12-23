@@ -11,7 +11,7 @@ impl CSharpGenerator {
     /// The C# attribute of a deprecated member of a type of the namespace, as a line before it.
     ///
     /// # Note
-    /// - The enum cases & signature declarations of code-gen have no attributes.
+    /// - The enum cases and signature declarations of code-gen have no attributes.
     const OBSOLETE_LINE: &str = "[global::System.Obsolete(\"The schema deprecates it.\")]\n    ";
 }
 

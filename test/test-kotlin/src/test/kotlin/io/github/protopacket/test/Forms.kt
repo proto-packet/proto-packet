@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 
 /**
- * The forms of a generated type, which the tests find by their names: its view, ref, buf, mut &
+ * The forms of a generated type, which the tests find by their names: its view, ref, buf, mut and
  * builder.
  *
  * They are found the way Java finds them, so the tests also check the forms work from Java.
@@ -279,7 +279,7 @@ class Forms private constructor(val type: Class<*>) {
             return writer.toByteArray()
         }
 
-        /** Gets the [bytes] with other bytes before & after them, from the offset 3. */
+        /** Gets the [bytes] with other bytes before and after them, from the offset 3. */
         fun padded(bytes: ByteArray): ByteArray {
             val padded = ByteArray(bytes.size + 5) { 0x5A }
             bytes.copyInto(padded, 3)
@@ -290,16 +290,18 @@ class Forms private constructor(val type: Class<*>) {
         // Reflection
         //
 
-        /** Calls the public function of the [target] with the [name] & the number of the [args]. */
+        /**
+         * Calls the public function of the [target] with the [name] and the number of the [args].
+         */
         fun call(target: Any, name: String, vararg args: Any?): Any? =
             invoke(find(target.javaClass, name, args.size, false), target, *args)
 
-        /** Calls the static function of the [type] with the [name] & the number of the [args]. */
+        /** Calls the static function of the [type] with the [name] and the number of the [args]. */
         fun callStatic(type: Class<*>, name: String, vararg args: Any?): Any =
             checkNotNull(invoke(find(type, name, args.size, true), null, *args))
 
         /**
-         * Finds the public function of the [type] with the [name] & the [count] of parameters,
+         * Finds the public function of the [type] with the [name] and the [count] of parameters,
          * which is static if [isStatic] is.
          */
         private fun find(type: Class<*>, name: String, count: Int, isStatic: Boolean): Method {

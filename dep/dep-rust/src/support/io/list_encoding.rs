@@ -178,7 +178,7 @@ where
 /// # Safety
 /// The encoded elements must be within the `target`.
 /// The type `T` must be plain:
-/// - A value of `T` is as large as its encoding & has no padding.
+/// - A value of `T` is as large as its encoding and has no padding.
 /// - On a little-endian target the bytes of a value of `T` in memory are its encoding.
 pub unsafe fn encode_plain_elements_unchecked<T>(elements: &[T], target: &mut [u8]) -> usize
 where
@@ -213,7 +213,7 @@ where
 /// - The `elements` are the sources `T` or borrows of them.
 /// - Fixed-size elements are back to back.
 /// - Bit elements are stored like a bitset.
-/// - Variable-size elements follow their count & their [EndList](crate::io::EncodedEndList).
+/// - Variable-size elements follow their count and their [EndList](crate::io::EncodedEndList).
 /// - Elements of no size are written like variable-size elements.
 ///
 /// # Safety

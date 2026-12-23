@@ -22,13 +22,13 @@ impl RustGenerator {
     //! - Only a type that counts its levels has code for them.
     //! - A value of any other type fits wherever its type does.
     //! - The runtime checks the most levels of a type that doesn't count them.
-    //! - A value is validated when it is read & gets its length before it is written.
-    //! - The levels of a value are counted in its validation & in its length.
+    //! - A value is validated when it is read and gets its length before it is written.
+    //! - The levels of a value are counted in its validation and in its length.
 
-    /// Checks if the `field` of the type is read & written with the levels that are left for it.
+    /// Checks if the `field` of the type is read and written with the levels that are left for it.
     ///
     /// # Note
-    /// - Only a type that counts its levels reads & writes its fields with levels.
+    /// - Only a type that counts its levels reads and writes its fields with levels.
     /// - A field that can't hold a struct, a message or a variant doesn't need levels.
     pub(crate) fn is_nested_field<C>(&self, context: &C, field: &C::Field) -> bool
     where
@@ -53,7 +53,8 @@ impl RustGenerator {
     /// # Note
     /// - The value is of a type that counts its levels.
     /// - The function takes the levels that are left for the value.
-    /// - A struct, a message or a variant needs one of the levels, & each value in it has one less.
+    /// - A struct, a message or a variant needs one of the levels, and each value in it has one
+    ///   less.
     pub(crate) fn gen_len_nested(&self, name: &str) -> Function {
         Function::from(self.len_nested_signature(name)).with_semi(format!(
             "{}::check_nested_levels(levels, 1)?",
@@ -74,7 +75,7 @@ impl RustGenerator {
         )
     }
 
-    /// Generates the `encoded_len` function of a `noun`, & its length function with levels.
+    /// Generates the `encoded_len` function of a `noun`, and its length function with levels.
     ///
     /// # Note
     /// - The `add_len` fn adds the statements that get the length to a function.

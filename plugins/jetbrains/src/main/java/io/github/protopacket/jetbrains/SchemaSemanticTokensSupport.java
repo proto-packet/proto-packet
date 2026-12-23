@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * Colors the schema files from the semantic tokens of the language server.
  *
- * <p>The language server colors the keywords, the comments, the strings, the numbers & the names,
+ * <p>The language server colors the keywords, the comments, the strings, the numbers and the names,
  * so the plugin has no grammar of the language. Each standard kind of token has a color, so a
  * new kind the language server sends needs no change of the plugin.
  *

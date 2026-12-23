@@ -122,7 +122,7 @@ fn bits(fields: Fields<'_>) -> u64 {
         })
 }
 
-/// Compares the high tags of the fields `a` & `b` of two messages, which have as many.
+/// Compares the high tags of the fields `a` and `b` of two messages, which have as many.
 fn cmp_high_tags(a: Fields<'_>, b: Fields<'_>) -> Ordering {
     let is_high = |field: &Field<'_>| !MessageRef::is_bit_tag(field.tag);
     a.filter(is_high)
@@ -134,7 +134,7 @@ fn cmp_high_tags(a: Fields<'_>, b: Fields<'_>) -> Ordering {
         .unwrap_or(Ordering::Equal)
 }
 
-/// Compares the `ends` of the fields `a` & `b` of two messages by their bytes.
+/// Compares the `ends` of the fields `a` and `b` of two messages by their bytes.
 ///
 /// # Note
 /// - The ends count from the start of the end list.
@@ -152,7 +152,7 @@ fn cmp_ends(a: Fields<'_>, b: Fields<'_>, ends: usize) -> Ordering {
         .unwrap_or(Ordering::Equal)
 }
 
-/// Compares the values of the fields `a` & `b` of two messages, which have the same fields.
+/// Compares the values of the fields `a` and `b` of two messages, which have the same fields.
 ///
 /// # Note
 /// - The `cmp_known` function compares the values of the field at an index of the tags.
@@ -201,7 +201,7 @@ struct Fields<'a> {
 impl<'a> Fields<'a> {
     //! Construction
 
-    /// Creates the fields of a message from the `lens` of the `tags` & the `unknown` fields.
+    /// Creates the fields of a message from the `lens` of the `tags` and the `unknown` fields.
     fn new<const N: usize>(
         tags: &'a [u16; N],
         lens: &'a [Option<usize>; N],

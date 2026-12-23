@@ -153,7 +153,8 @@ impl GoFile<'_> {
         }
     }
 
-    /// Writes the JSON reading of a map: an object when its keys are text, or a list of pairs.
+    /// Writes the JSON reading of a map, which is an object when its keys are text, or a list of
+    /// pairs.
     fn read_json_map(&self, code: &mut GoCode, key: &TypeTag, value: &TypeTag, dst: &str) {
         let n: usize = code.temp();
         let is_map: bool = self.context().is_comparable(key);

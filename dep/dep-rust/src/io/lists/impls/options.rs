@@ -3,14 +3,14 @@ use crate::io::{Element, Source};
 use crate::support::encode_u8_unchecked;
 use core::cmp::Ordering;
 
-/// An optional element is its presence byte & then its value.
+/// An optional element is its presence byte and then its value.
 ///
 /// # Note
 /// - The value of an absent element is zeros, or no bytes.
 /// - The presence byte is 1 when the element is present.
 /// - A type that is never all zeros has no presence byte. (see [Element::IS_NEVER_ZERO])
 /// - An element without a presence byte is absent when its value is zeros or no bytes.
-/// - An absent element sorts first, & its bytes do too.
+/// - An absent element sorts first, and its bytes do too.
 unsafe impl<S> Source for Option<S>
 where
     S: Source,

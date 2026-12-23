@@ -28,7 +28,7 @@ class FloatFieldsBuilder(
     val six: List<Float128>,
     /** A set of `f16` values. */
     val seven: Collection<Float16>,
-    /** A map of `f128` keys & `f16` values. */
+    /** A map of `f128` keys and `f16` values. */
     val eight: Map<out Float128, Float16>,
     /** A list of plain structs of `f16` values. */
     val nine: List<Source<Halves>>,

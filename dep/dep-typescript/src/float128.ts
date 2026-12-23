@@ -21,7 +21,7 @@ const MIN_BIT_EXP: number = 1 - BIAS - 112;
 /** The sign bit. */
 const SIGN_BIT: bigint = 1n << 127n;
 
-/** The bits of the exponent, which are all set in an infinity & a NaN. */
+/** The bits of the exponent, which are all set in an infinity and a NaN. */
 const EXP_MASK: bigint = 0x7fffn << FRACTION_BITS;
 
 /** The bits of the fraction, below the exponent. */
@@ -54,9 +54,9 @@ const F64_VIEW: DataView = new DataView(new ArrayBuffer(8));
 /**
  * A 128-bit float, kept as its IEEE 754 bits.
  *
- * - `-0` is `0`, & any NaN is the one NaN.
+ * - `-0` is `0`, and any NaN is the one NaN.
  * - It is ordered by number, with the NaN last.
- * - It is the native value of an `f128`, & `bits` is its only property.
+ * - It is the native value of an `f128`, and `bits` is its only property.
  */
 export class Float128 {
   /** The one NaN. */
@@ -85,7 +85,7 @@ export class Float128 {
     return Float128.isValidBits(bits) ? new Float128(bits) : undefined;
   }
 
-  /** Creates the float with the `bits` of 128 bits, as `0` if they are `-0` & the one NaN if they are any NaN. */
+  /** Creates the float with the `bits` of 128 bits, as `0` if they are `-0` and the one NaN if they are any NaN. */
   static fromBitsNormalized(bits: bigint): Float128 {
     if (isNanBits(bits)) {
       return Float128.NAN;
@@ -93,7 +93,7 @@ export class Float128 {
     return new Float128(bits === SIGN_BIT ? 0n : bits);
   }
 
-  /** Checks if the `bits` are a float, which `-0` & any NaN but the one NaN are not. */
+  /** Checks if the `bits` are a float, which `-0` and any NaN but the one NaN are not. */
   static isValidBits(bits: bigint): boolean {
     if (typeof bits !== 'bigint' || BigInt.asUintN(128, bits) !== bits) {
       return false;
@@ -194,7 +194,7 @@ export class Float128 {
    * Gets the text of the float. (ex: `0.1` or `1.5e+300`)
    *
    * - A finite float is its shortest decimal, laid out like the text of an `f64` in JSON.
-   * - The NaN is `NaN`, & the infinities are `Infinity` & `-Infinity`.
+   * - The NaN is `NaN`, and the infinities are `Infinity` and `-Infinity`.
    */
   toString(): string {
     const parts: [bigint, number] | undefined = this.parts();
@@ -208,7 +208,7 @@ export class Float128 {
     return layout(this.isNegative(), digits, exp + digits.length - 1, -5, 15);
   }
 
-  /** Gets the integer significand & the exponent of its lowest bit, if the float is finite. */
+  /** Gets the integer significand and the exponent of its lowest bit, if the float is finite. */
   private parts(): [bigint, number] | undefined {
     if (!this.isFinite()) {
       return undefined;
@@ -225,7 +225,7 @@ export class Float128 {
    * Gets the shortest decimal of `significand * 2^bitExp`, which is read back as the float.
    *
    * - Uses exact interval arithmetic so asymmetric powers of 2 stay minimal.
-   * - The result is the digits, with no zeros at either end, & the exponent of the last one.
+   * - The result is the digits, with no zeros at either end, and the exponent of the last one.
    */
   private shortest(significand: bigint, bitExp: number): [string, number] {
     if (significand === 0n) {
@@ -393,7 +393,7 @@ function newDecimal(negative: boolean, digits: string, exp: number): Decimal {
 /**
  * Parses the `text` of a decimal number. (ex: `-1.25e-3`)
  *
- * - The text is an optional `-`, digits, an optional `.` & digits, & an optional exponent.
+ * - The text is an optional `-`, digits, an optional `.` and digits, and an optional exponent.
  * - Leading and trailing zeros are trimmed before allocating significant digits.
  * - Significant digits past 11,600 fold into a trailing sticky `1`.
  */

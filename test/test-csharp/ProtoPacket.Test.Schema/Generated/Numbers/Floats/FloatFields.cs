@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Numbers.Floats;
 
 /// <summary>
-/// A struct with `f16` &amp; `f128` fields of each kind.
+/// A struct with `f16` and `f128` fields of each kind.
 /// <code>
 /// struct FloatFields {
 ///     // An `f16` field.
@@ -30,7 +30,7 @@ namespace ProtoPacket.Test.Numbers.Floats;
 ///     // A set of `f16` values.
 ///     seven: set&lt;f16&gt;;
 ///
-///     // A map of `f128` keys &amp; `f16` values.
+///     // A map of `f128` keys and `f16` values.
 ///     eight: map&lt;f128, f16&gt;;
 ///
 ///     // A list of plain structs of `f16` values.
@@ -79,7 +79,7 @@ public sealed partial class FloatFields : global::System.IEquatable<global::Prot
     public required global::System.Collections.Generic.SortedSet<global::System.Half> Seven { get; set; }
 
     /// <summary>
-    /// A map of `f128` keys &amp; `f16` values.
+    /// A map of `f128` keys and `f16` values.
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Float128, global::System.Half> Eight { get; set; }
 
@@ -662,7 +662,7 @@ public readonly struct FloatFieldsRef : global::ProtoPacket.Test.Numbers.Floats.
     public global::ProtoPacket.SetRef<global::System.Half, global::System.Half, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Half, global::ProtoPacket.Codecs.F16Codec>> Seven => global::ProtoPacket.Codecs.SetRefCodec<global::System.Half, global::System.Half, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Half, global::ProtoPacket.Codecs.F16Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[69..], 5, 1));
 
     /// <summary>
-    /// A map of `f128` keys &amp; `f16` values.
+    /// A map of `f128` keys and `f16` values.
     /// </summary>
     public global::ProtoPacket.MapRef<global::ProtoPacket.Float128, global::ProtoPacket.Float128, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Float128, global::ProtoPacket.Codecs.F128Codec>, global::System.Half, global::System.Half, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Half, global::ProtoPacket.Codecs.F16Codec>> Eight => global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Float128, global::ProtoPacket.Float128, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Float128, global::ProtoPacket.Codecs.F128Codec>, global::System.Half, global::System.Half, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Half, global::ProtoPacket.Codecs.F16Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[69..], 5, 2));
 
@@ -1166,7 +1166,7 @@ public readonly struct FloatFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<
     public required global::ProtoPacket.BuildSet<global::System.Half, global::ProtoPacket.Codecs.F16Codec> Seven { get; init; }
 
     /// <summary>
-    /// A map of `f128` keys &amp; `f16` values.
+    /// A map of `f128` keys and `f16` values.
     /// </summary>
     public required global::ProtoPacket.BuildMap<global::ProtoPacket.Float128, global::ProtoPacket.Codecs.F128Codec, global::System.Half, global::ProtoPacket.Codecs.F16Codec> Eight { get; init; }
 
@@ -1285,7 +1285,7 @@ public interface IFloatFieldsView
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Half> Seven { get; }
 
     /// <summary>
-    /// A map of `f128` keys &amp; `f16` values.
+    /// A map of `f128` keys and `f16` values.
     /// </summary>
     global::ProtoPacket.IMapView<global::ProtoPacket.Float128, global::ProtoPacket.Float128, global::System.Half> Eight { get; }
 

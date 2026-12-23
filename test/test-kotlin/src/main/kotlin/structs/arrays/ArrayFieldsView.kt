@@ -7,9 +7,9 @@ import io.github.protopacket.types.ByteList
 import structs.nested.PointView
 
 /**
- * The getters of a [ArrayFields], which its ref & its buf share.
+ * The getters of a [ArrayFields], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface ArrayFieldsView : Source<ArrayFields> {
     /** An array of fixed-size elements. */

@@ -1,13 +1,13 @@
 use crate::Language;
 
-/// A dialect of the generated script code: TypeScript, or JavaScript with a declaration file.
+/// A dialect of the generated script code.
 #[must_use]
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
 pub(crate) enum Dialect {
-    /// TypeScript: a `.ts` file for each schema file, with its types & its code.
+    /// TypeScript, with a `.ts` file for each schema file.
     TypeScript,
 
-    /// JavaScript: a `.js` file for each schema file, with its code, & a `.d.ts` file of its types.
+    /// JavaScript, with a `.js` file and a `.d.ts` file for each schema file.
     JavaScript,
 }
 
@@ -22,7 +22,7 @@ impl Dialect {
         }
     }
 
-    /// Gets the extension of the code files & of the paths they import.
+    /// Gets the extension of the code files and of the paths they import.
     pub(crate) const fn extension(self) -> &'static str {
         match self {
             Self::TypeScript => "ts",

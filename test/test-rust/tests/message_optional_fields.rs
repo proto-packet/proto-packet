@@ -12,7 +12,7 @@ use proto_packet_test::messages::optional_fields::{
 use std::collections::BTreeMap;
 use support::{bits, join, le16, uuid};
 
-/// Creates a `GeneralFields` with every field & every value.
+/// Creates a `GeneralFields` with every field and every value.
 fn general() -> GeneralFields {
     GeneralFields::default()
         .with_one(Some(Some(true)))
@@ -48,7 +48,7 @@ fn general_fields() {
     }
 
     // a field is absent, present without a value, or present with a value, where the value is
-    // a presence byte & then the `bool`, which is zero when it is absent
+    // a presence byte and then the `bool`, which is zero when it is absent
     assert!(encode!(&GeneralFields::default()).is_empty());
     assert_eq!(
         encode!(&GeneralFields::default().with_one(Some(None))),
@@ -177,7 +177,7 @@ fn named_fields() {
         );
     }
 
-    // a present message without fields is a presence byte of 1 & then no bytes
+    // a present message without fields is a presence byte of 1 and then no bytes
     assert_eq!(
         encode!(&NamedFields::default().with_one(Some(Some(GeneralFields::default())))),
         join(&[&le16(0), &bits(&[1]), &[1]])
@@ -186,7 +186,7 @@ fn named_fields() {
 
 #[test]
 fn buf_setters() {
-    // a field of a buf is set to no value, to a value, to a value of another length, & removed
+    // a field of a buf is set to no value, to a value, to a value of another length, and removed
     let empty: GeneralFields = GeneralFields::default();
     let mut buf: GeneralFieldsBuf = GeneralFieldsBuf::try_from(&empty).unwrap();
     let test_cases: [Option<Option<String>>; 5] = [

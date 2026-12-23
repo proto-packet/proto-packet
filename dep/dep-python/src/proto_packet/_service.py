@@ -1,4 +1,4 @@
-"""The services of generated code: their formats, their errors & the calls they handle."""
+"""The services of generated code: their formats, their errors and the calls they handle."""
 
 from __future__ import annotations
 
@@ -19,13 +19,13 @@ from proto_packet._packet import (
 
 
 class Format(enum.Enum):
-    """The format of the request & the response of a call, whose value is its name."""
+    """The format of the request and the response of a call, whose value is its name."""
 
     BINARY = "binary"
     """The binary encoding, which is the default."""
 
     JSON = "json"
-    """JSON, as `to_json` writes it & `from_json` reads it."""
+    """JSON, as `to_json` writes it and `from_json` reads it."""
 
     @classmethod
     def from_name(cls, name: str) -> Format | None:
@@ -39,7 +39,7 @@ class Format(enum.Enum):
     def from_media_type(cls, media_type: str) -> Format | None:
         """Gets the format with the `media_type`. (ex: `application/json; charset=utf-8`)
 
-        - The parameters of the media type are ignored, & so is its case.
+        - The parameters of the media type are ignored, and so is its case.
         """
         essence: str = media_type.partition(";")[0].strip()
         if not essence.isascii():
@@ -149,14 +149,14 @@ class Service[C](abc.ABC):
     - The generated code implements this for a wrapper of the class of a service.
     - The wrapper of a `Greeter` is a `GreeterService`.
     - A call has a context of the type `C`, which the transport gives it. (ex: the user who made it)
-    - The request & the response are encoded like any other value, with no length.
+    - The request and the response are encoded like any other value, with no length.
     - They can also be JSON.
     """
 
     __slots__ = ()
 
     NAME: ClassVar[str]
-    """The name of the service, which is its mod path & its type name. (ex: `services.Greeter`)"""
+    """The name of the service, which is its mod path and its type name. (ex: `services.Greeter`)"""
 
     CALLS: ClassVar[tuple[str, ...]]
     """The names of the calls."""
@@ -165,7 +165,7 @@ class Service[C](abc.ABC):
     async def handle(
         self, context: C, call: str, format: Format, request: bytes
     ) -> bytes:
-        """Handles the `call` with its `context` & the `request` in the `format`.
+        """Handles the `call` with its `context` and the `request` in the `format`.
 
         Gets the response in that format.
 
@@ -218,9 +218,9 @@ async def handle_call[C, Q, R](
     format: Format,
     request: bytes,
 ) -> bytes:
-    """Handles a call by the `method` of a service, with its `context` & the `request` in the `format`.
+    """Handles a call by the `method` of a service, with its `context` and the `request` in the `format`.
 
-    - The request is decoded with the `request_codec`, & the response encoded with the other.
+    - The request is decoded with the `request_codec`, and the response encoded with the other.
     """
     decoded: Q = decode_request(request_codec, format, request)
     response: R = await method(context, decoded)

@@ -1,6 +1,6 @@
 rootProject.name = "proto-packet-test"
 
-// The runtime & its Jetty adapter, built from their folder.
+// The runtime and its Jetty adapter, built from their folder.
 includeBuild("../../dep/dep-java")
 
 // The code of the projects of `test-dependencies`, each in a project of its own.

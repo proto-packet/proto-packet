@@ -6,9 +6,9 @@ import io.github.protopacket.Source
 import io.github.protopacket.types.Float128
 
 /**
- * The getters of a [Quads], which its ref & its buf share.
+ * The getters of a [Quads], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface QuadsView : Source<Quads> {
     /** The first value. */

@@ -31,7 +31,7 @@ fn empty() -> KeyOrder {
     )
 }
 
-/// Gets the bytes of a `KeyOrder` with the `map` at the `index`, & every other map empty.
+/// Gets the bytes of a `KeyOrder` with the `map` at the `index`, and every other map empty.
 fn key_order_bytes(index: usize, map: &[u8]) -> Vec<u8> {
     let header: usize = 4 * (MAPS - 1);
     let mut bytes: Vec<u8> = Vec::default();
@@ -47,12 +47,12 @@ fn key_order_bytes(index: usize, map: &[u8]) -> Vec<u8> {
     bytes
 }
 
-/// Gets the bytes of a map with the bytes of its `keys` list & of its `values` array.
+/// Gets the bytes of a map with the bytes of its `keys` list and of its `values` array.
 fn map_bytes(keys: &[u8], values: &[u8]) -> Vec<u8> {
     join(&[&le32(4 + keys.len() as u32), keys, values])
 }
 
-/// Gets the bytes of a list of the variable-size `elements`: the count, the ends & the elements.
+/// Gets the bytes of a list of the variable-size `elements`: the count, the ends and the elements.
 ///
 /// # Note
 /// - The ends count from the start of the end list, which is after the count.
@@ -72,12 +72,12 @@ fn check_key_order(value: &KeyOrder, index: usize, map: &[u8]) {
     assert_eq!(bytes, key_order_bytes(index, map), "{value:?}");
 }
 
-/// Creates a `Labeled` with the `text` & the `number`.
+/// Creates a `Labeled` with the `text` and the `number`.
 fn labeled(text: &str, number: u8) -> Labeled {
     Labeled::new(Label::default().with_text(Some(text.to_string())), number)
 }
 
-/// Gets the bytes of a `Labeled` with the `text` & the `number`: [number][label: header, text]
+/// Gets the bytes of a `Labeled` with the `text` and the `number`: [number][label: header, text]
 fn labeled_bytes(text: &str, number: u8) -> Vec<u8> {
     join(&[&[number], &le16(0), &bits(&[1]), text.as_bytes()])
 }
@@ -139,7 +139,7 @@ fn floats_by_number_with_the_nan_last() {
     let keys: Vec<u8> = join(&[&float(-1.0), &float(0.0), &float(1.0), &le32(0x7FC0_0000)]);
     check_key_order(&value, 2, &map_bytes(&keys, &[1, 2, 3, 4]));
 
-    // the keys in the order of their bytes, & the NaN first
+    // the keys in the order of their bytes, and the NaN first
     let keys: Vec<u8> = join(&[&float(0.0), &float(1.0), &float(-1.0)]);
     assert_eq!(
         MapRef::<Float32, u8>::validate(&map_bytes(&keys, &[2, 3, 1])),
@@ -213,7 +213,7 @@ fn arrays_by_elements() {
 
 #[test]
 fn maps_by_entries() {
-    // a map comes after the maps it extends, & each entry is a key then its value
+    // a map comes after the maps it extends, and each entry is a key then its value
     let value: KeyOrder = empty().with_maps(BTreeMap::from([
         (BTreeMap::from([(2, 0)]), 4),
         (BTreeMap::from([(1, 2)]), 3),
@@ -274,7 +274,7 @@ fn labeled_by_fields() {
 
 #[test]
 fn compare_read_keys() {
-    // a struct is compared to a read struct, & two read structs to each other, a field at a time
+    // a struct is compared to a read struct, and two read structs to each other, a field at a time
     // without decoding them, in the order of the struct
     let pairs: Vec<Pair> = vec![
         Pair::new(None, 0),

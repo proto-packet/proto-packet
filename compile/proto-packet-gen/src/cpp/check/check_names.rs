@@ -107,8 +107,9 @@ impl CppGenerator {
     /// Checks that the types of the `schema_file` don't make the same name or header.
     ///
     /// # Note
-    /// - A header is named by the snake case of its type, so `HTTPServer` & `HttpServer` conflict.
-    /// - A service also makes its dispatcher & its client. (ex: `GreeterService`)
+    /// - A header is named by the snake case of its type, so `HTTPServer` and `HttpServer`
+    ///   conflict.
+    /// - A service also makes its dispatcher and its client. (ex: `GreeterService`)
     /// - A struct, a message or a variant also makes its forms. (ex: `PointRef`)
     /// - A builder is named even for a type that is its own builder, so a change doesn't rename.
     /// - A service can't be named like its context, which is a template parameter of its class.
@@ -139,7 +140,7 @@ impl CppGenerator {
     /// Checks that the members of the `type_dec` don't make the same name.
     ///
     /// # Note
-    /// - A field is a member of the type & a getter of its ref, which can be escaped differently.
+    /// - A field is a member of the type and a getter of its ref, which can be escaped differently.
     /// - A case of a variant is a struct in it, so it can't have the name of the variant.
     /// - A case is a struct in the builder of the variant too, so it can't have its name either.
     /// - A case is in the names of the functions of the forms. (ex: `as_circle`)
@@ -230,8 +231,8 @@ impl CppGenerator {
     /// Checks that the `fields` of the type with the `type_name` don't make the same name.
     ///
     /// # Note
-    /// - Each of the `fields` is its name & its C++ identifier.
-    /// - A field makes its identifier & the getter of its ref.
+    /// - Each of the `fields` is its name and its C++ identifier.
+    /// - A field makes its identifier and the getter of its ref.
     fn check_field_names(
         &self,
         errors: NameErrors<'_>,
@@ -250,8 +251,8 @@ impl CppGenerator {
     /// name.
     ///
     /// # Note
-    /// - Each of the `fields` is a field & its type, without the option of a field of a struct.
-    /// - A field makes its setter, & the setters of the elements of a collection.
+    /// - Each of the `fields` is a field and its type, without the option of a field of a struct.
+    /// - A field makes its setter, and the setters of the elements of a collection.
     fn check_setter_names<'a, F, I>(
         &self,
         errors: NameErrors<'_>,

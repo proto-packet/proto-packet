@@ -4,10 +4,10 @@ use proto_packet_tree::WithDeprecated;
 impl CGenerator {
     //! Constants
 
-    /// The suffixes of the global names of a service, after its C name & a `_`.
+    /// The suffixes of the global names of a service, after its C name and a `_`.
     ///
     /// # Note
-    /// - The info, its calls & the function that calls them are in the source file.
+    /// - The info, its calls and the function that calls them are in the source file.
     pub(crate) const SERVICE_SUFFIXES: [&'static str; 5] =
         ["info", "calls", "call", "service", "handle"];
 }
@@ -15,10 +15,10 @@ impl CGenerator {
 impl CGenerator {
     //! Service Header
 
-    /// Writes the C struct of the `service`, & its functions that call the runtime.
+    /// Writes the C struct of the `service`, and its functions that call the runtime.
     ///
     /// # Note
-    /// - The C struct is an implementation: its state, & the function of each call.
+    /// - The C struct is an implementation, with its state and the function of each call.
     /// - It holds only pointers, so it goes after the other C structs.
     /// - A client makes the calls through a transport of the runtime.
     /// - A service without calls has no client.
@@ -141,7 +141,7 @@ impl CGenerator {
     /// Writes the client of the `service` with the `calls`.
     ///
     /// # Note
-    /// - The client is a C struct of its transport, & it has a function for each call.
+    /// - The client is a C struct of its transport, and it has a function for each call.
     /// - A call is in the format of the transport.
     fn write_client(
         &self,
@@ -215,7 +215,7 @@ impl CGenerator {
         code.push_str("}\n");
     }
 
-    /// Gets the lines of the doc of a part of a client, with the `text` & a deprecated note.
+    /// Gets the lines of the doc of a part of a client, with the `text` and a deprecated note.
     fn client_doc(text: String, is_deprecated: bool) -> Vec<String> {
         let mut lines: Vec<String> = vec![text];
         if is_deprecated {
@@ -229,10 +229,11 @@ impl CGenerator {
 impl CGenerator {
     //! Service Source
 
-    /// Writes the `pp_service_info` of the `service`, with its calls & the function that calls them.
+    /// Writes the `pp_service_info` of the `service`, with its calls and the function that calls
+    /// them.
     ///
     /// # Note
-    /// - A service without calls has neither, & gets `NULL`s.
+    /// - A service without calls has neither, and gets `NULL`s.
     pub(crate) fn write_service_info(
         &self,
         context: &CContext<'_>,
@@ -269,7 +270,7 @@ impl CGenerator {
     }
 
     /// Writes the function that calls the `calls` of an implementation of the service with the C
-    /// `name`, & gets its name.
+    /// `name`, and gets its name.
     ///
     /// # Note
     /// - A call whose function is `NULL` is `NotImplemented`.

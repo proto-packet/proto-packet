@@ -1,4 +1,4 @@
-/// The alphabet of base-64, with `+` & `/`.
+/// The alphabet of base-64, with `+` and `/`.
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 /// Encodes the `bytes` as base-64 text, with its `=` padding.

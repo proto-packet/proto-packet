@@ -61,7 +61,7 @@ void set_array_fields(structs::arrays::ArrayFieldsViewMut view) {
     CHECK_EQ(view.set_five_at(4, 9), Error::IndexOutOfRange);
 }
 
-/// Checks that the `set` function sets the native `value`, its mut & its buf the same way.
+/// Checks that the `set` function sets the native `value`, its mut and its buf the same way.
 ///
 /// # Note
 /// - The `expected` value is the `value` with the fields set.
@@ -84,7 +84,7 @@ void check_view_mut(const T& value, const T& expected, const F& set) {
 
 } // namespace
 
-/// A view mut sets the fixed-size fields of a native struct, of a mut & of a buf.
+/// A view mut sets the fixed-size fields of a native struct, of a mut and of a buf.
 TEST(view_mut_fields) {
     using structs::nested::StructFields;
 
@@ -108,7 +108,7 @@ TEST(view_mut_fields) {
     check_view_mut(enums, enums_expected, &set_enum_fields);
 }
 
-/// A view mut sets the elements of the arrays in the header, & an absent array has none.
+/// A view mut sets the elements of the arrays in the header, and an absent array has none.
 TEST(view_mut_elements) {
     using structs::arrays::ArrayFields;
 
@@ -130,7 +130,7 @@ TEST(view_mut_elements) {
     expected.five = {1, 9, 3, 4};
     check_view_mut(arrays, expected, &set_array_fields);
 
-    // an enum element, & an absent optional array
+    // an enum element, and an absent optional array
     const enums::fields::EnumCollections collections{
         .one = {},
         .two = {Color::Red, Color::Red, Color::Red},
@@ -145,7 +145,7 @@ TEST(view_mut_elements) {
     });
 }
 
-/// A view mut of a native struct checks a value like encoding, & a failed setter changes nothing.
+/// A view mut of a native struct checks a value like encoding, and a failed setter changes nothing.
 TEST(view_mut_errors) {
     using structs::fields::GeneralFields;
     using structs::fields::GeneralFieldsViewMut;
@@ -157,7 +157,7 @@ TEST(view_mut_errors) {
     CHECK_EQ(general_view.set_three(char32_t{0xD800}), Error::InvalidChar);
     CHECK(general == GeneralFields{});
 
-    // a source of a native field that isn't the value is encoded & decoded
+    // a source of a native field that isn't the value is encoded and decoded
     StructFields native;
     StructFieldsViewMut view = native;
     const Point point{.x = 3, .y = 4};

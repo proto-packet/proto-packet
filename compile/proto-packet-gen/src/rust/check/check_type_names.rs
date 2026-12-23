@@ -35,8 +35,8 @@ impl RustGenerator {
     /// Gets the names the `type_dec` makes in the module of its schema file.
     ///
     /// # Note
-    /// - The names are of its types & of its own module.
-    /// - A service also makes its wrapper & its client.
+    /// - The names are of its types and of its own module.
+    /// - A service also makes its wrapper and its client.
     fn type_dec_names(&self, type_dec: &TypeDec) -> Vec<String> {
         let type_name: &str = Self::LANGUAGE.type_name(type_dec);
         let mut names: Vec<String> = self

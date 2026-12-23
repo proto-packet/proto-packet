@@ -84,14 +84,14 @@ impl RustGenerator {
     /// Generates the conversion of the ref to the encoded variant of the runtime.
     ///
     /// # Note
-    /// - The encoded variant has the tag number of its case & the bytes of its value.
+    /// - The encoded variant has the tag number of its case and the bytes of its value.
     fn gen_ref_as_variant(&self) -> Function {
         let signature: Signature = Signature::from("as_variant")
             .with_receiver(Receiver::Borrowed)
             .with_result(format!("{}::VariantRef<'a>", Self::VARIANT));
         Function::from(signature)
             .with_comment(
-                " Gets the encoded variant, with the tag number of its case & the bytes of its value.",
+                " Gets the encoded variant, with the tag number of its case and the bytes of its value.",
             )
             .with_attribute("inline")
             .with_access(Access::Public)
@@ -102,7 +102,7 @@ impl RustGenerator {
             ))
     }
 
-    /// Generates the impl block with the getters & the checks of the cases.
+    /// Generates the impl block with the getters and the checks of the cases.
     ///
     /// # Note
     /// - A getter gives the value when the variant holds its case.

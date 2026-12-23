@@ -25,7 +25,7 @@ class BitsetFields(pp.Struct):
         // A list of bitsets.
         three: []bitset;
 
-        // A map of bitset keys & values.
+        // A map of bitset keys and values.
         four: map<bitset, bitset>;
     }
     ```
@@ -41,7 +41,7 @@ class BitsetFields(pp.Struct):
     """A list of bitsets."""
 
     four: pp.FrozenMap[tuple[bool, ...], tuple[bool, ...]]
-    """A map of bitset keys & values."""
+    """A map of bitset keys and values."""
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
@@ -111,7 +111,7 @@ class BitsetFieldsView(typing.Protocol):
 
 
 class BitsetFieldsViewMut(BitsetFieldsView, typing.Protocol):
-    """The fields of a `BitsetFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `BitsetFields` that are set in place, which its `Mut` and its `Buf` set."""
 
 
 class BitsetFieldsRef(pp.StructRef[BitsetFields]):

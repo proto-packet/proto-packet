@@ -20,7 +20,7 @@ fn two() -> VersionTwo {
         .with_notes(Some(vec!["x".to_string()]))
 }
 
-/// The `VersionOne` with the fields of the `VersionTwo` it has, & no others.
+/// The `VersionOne` with the fields of the `VersionTwo` it has, and no others.
 fn one() -> VersionOne {
     VersionOne::default()
         .with_id(Some(7))
@@ -29,7 +29,7 @@ fn one() -> VersionOne {
 
 #[test]
 fn unknown_fields() {
-    // a message keeps the fields it doesn't have, & writes them back unchanged
+    // a message keeps the fields it doesn't have, and writes them back unchanged
     let bytes: Vec<u8> = encode!(&two());
     let decoded: VersionOne = VersionOne::decode_from_slice(bytes.as_slice()).unwrap();
     assert_eq!(decoded.id(), Some(7));
@@ -75,7 +75,7 @@ fn unknown_fields() {
     assert_ne!(renamed, decoded);
     assert_eq!(renamed.unknown_fields().iter().len(), 3);
 
-    // a field it has is changed, & the others are kept
+    // a field it has is changed, and the others are kept
     let changed: Vec<u8> = encode!(&decoded.with_name(Some("changed".to_string())).with_id(None));
     assert_eq!(
         VersionTwo::decode_from_slice(changed.as_slice()).unwrap(),
@@ -85,7 +85,7 @@ fn unknown_fields() {
 
 #[test]
 fn unknown_fields_without_known_fields() {
-    // a message without fields keeps every field, & writes them back unchanged
+    // a message without fields keeps every field, and writes them back unchanged
     let bytes: Vec<u8> = encode!(&two());
     let decoded: Empty = Empty::decode_from_slice(bytes.as_slice()).unwrap();
     assert_eq!(encode!(&decoded), bytes);

@@ -65,10 +65,10 @@ struct ArrayFields {
     std::optional<std::array<std::vector<std::uint8_t>, 2>> eight;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const ArrayFields& a, const ArrayFields& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const ArrayFields& a, const ArrayFields& b);
 
 /// A view of an encoded `ArrayFields`, whose bytes were checked like decoding.

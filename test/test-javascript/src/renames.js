@@ -62,7 +62,7 @@ export class NodeMut extends NodeRef {
   }
 }
 
-/** A buf of an encoded {@link Node}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Node}, which owns its bytes and sets each field. */
 export class NodeBuf extends NodeMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -142,7 +142,7 @@ export class NodeLinkMut extends NodeLinkRef {
   }
 }
 
-/** A buf of an encoded {@link NodeLink}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link NodeLink}, which owns its bytes and sets each field. */
 export class NodeLinkBuf extends NodeLinkMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -258,7 +258,7 @@ export class CoordsMut extends CoordsRef {
   }
 }
 
-/** A buf of an encoded {@link Coords}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Coords}, which owns its bytes and sets each field. */
 export class CoordsBuf extends CoordsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -267,7 +267,7 @@ export class CoordsBuf extends CoordsMut {
 }
 
 /**
- * A message with a renamed field & a field of a renamed type.
+ * A message with a renamed field and a field of a renamed type.
  *
  * ```pps
  * message Labeled {
@@ -362,7 +362,7 @@ export class LabeledRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link Labeled}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Labeled}, which owns its bytes and sets each field. */
 export class LabeledBuf extends LabeledRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -387,7 +387,7 @@ export class LabeledBuf extends LabeledRef {
 }
 
 /**
- * An enum renamed in Rust, with a renamed case & a reserved tag number.
+ * An enum renamed in Rust, with a renamed case and a reserved tag number.
  *
  * ```pps
  * enum Shade {
@@ -609,7 +609,7 @@ export class CamelMut extends CamelRef {
   }
 }
 
-/** A buf of an encoded {@link Camel}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Camel}, which owns its bytes and sets each field. */
 export class CamelBuf extends CamelMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

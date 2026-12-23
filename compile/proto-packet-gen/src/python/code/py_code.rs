@@ -4,7 +4,8 @@ use crate::python::{PyExpr, PyType};
 ///
 /// # Note
 /// - The code is formatted as `ruff format` formats it, with its default settings.
-/// - A statement is on one line when it fits, & is exploded with a trailing comma when it doesn't.
+/// - A statement is on one line when it fits, and is exploded with a trailing comma when it
+///   doesn't.
 /// - So `ruff format` leaves each statement as it is, even when it would join or split it.
 #[must_use]
 #[derive(Clone, Debug, Default)]
@@ -104,8 +105,8 @@ impl PyCode {
     /// Adds the docstring of the `lines`.
     ///
     /// # Note
-    /// - A docstring of one line ends on that line, & a longer one ends on a line of its own.
-    /// - A backslash & three quotes are escaped, & a tab is written as spaces.
+    /// - A docstring of one line ends on that line, and a longer one ends on a line of its own.
+    /// - A backslash and three quotes are escaped, and a tab is written as spaces.
     /// - A docstring that ends with a quote has a space before its closing quotes.
     pub(crate) fn docstring(&mut self, lines: &[String]) {
         let lines: Vec<String> = lines
@@ -138,10 +139,10 @@ impl PyCode {
 impl PyCode {
     //! Statements
 
-    /// Adds the statement of the `expr`, with the `prefix` before it & the `suffix` after it.
+    /// Adds the statement of the `expr`, with the `prefix` before it and the `suffix` after it.
     ///
     /// # Note
-    /// - The statement is on one line if it fits, & a call is exploded if it doesn't.
+    /// - The statement is on one line if it fits, and a call is exploded if it doesn't.
     /// - An exploded call has each argument on its own line, with a trailing comma.
     pub(crate) fn statement(&mut self, prefix: &str, expr: &PyExpr, suffix: &str) {
         let flat: String = format!("{prefix}{}{suffix}", expr.flat());
@@ -190,11 +191,12 @@ impl PyCode {
         self.statement(") = ", value, "");
     }
 
-    /// Adds the assignment of the `value` to the `target` if the `condition` is true, & of the
+    /// Adds the assignment of the `value` to the `target` if the `condition` is true, and of the
     /// `otherwise` value if it isn't.
     ///
     /// # Note
-    /// - It is a conditional expression if it fits on one line, & an `if` statement if it doesn't.
+    /// - It is a conditional expression if it fits on one line, and an `if` statement if it
+    ///   doesn't.
     pub(crate) fn assign_if(
         &mut self,
         target: &str,
@@ -221,7 +223,7 @@ impl PyCode {
         }
     }
 
-    /// Adds the field with the `name` & the `annotation`, of a class, with an optional `value`.
+    /// Adds the field with the `name` and the `annotation`, of a class, with an optional `value`.
     ///
     /// # Note
     /// - A long annotation is split as `ruff format` splits it. (see [PyType::lines])
@@ -231,11 +233,12 @@ impl PyCode {
         }
     }
 
-    /// Adds the header of a block with the `args` in parentheses, between the `prefix` & `suffix`.
+    /// Adds the header of a block with the `args` in parentheses, between the `prefix` and
+    /// `suffix`.
     ///
     /// # Note
-    /// - The header is on one line if it fits, & has each argument on its own line if it doesn't.
-    /// - So a long `def` has a parameter on each line. (ex: `def f(` & `x: int,` & `) -> int:`)
+    /// - The header is on one line if it fits, and has each argument on its own line if it doesn't.
+    /// - So a long `def` has a parameter on each line. (ex: `def f(` and `x: int,` and `) -> int:`)
     pub(crate) fn header(&mut self, prefix: &str, args: &[String], suffix: &str) {
         let flat: String = format!("{prefix}({}){suffix}", args.join(", "));
         if self.fits(flat.as_str()) {
@@ -254,11 +257,11 @@ impl PyCode {
     /// Adds the header of the method with the `name`, which returns the `returns` type.
     ///
     /// # Note
-    /// - The method has `self`, & then a parameter `value` of the `value` type if it has one.
+    /// - The method has `self`, and then a parameter `value` of the `value` type if it has one.
     /// - The `suffix` ends the header. (ex: `:` or `: ...`)
     /// - The header is split as `ruff format` splits it:
-    /// - The parameters are on their own line, & then each on its own line with a trailing comma.
-    /// - A lone `self` has a trailing comma, & a long return annotation is split after it.
+    /// - The parameters are on their own line, and then each on its own line with a trailing comma.
+    /// - A lone `self` has a trailing comma, and a long return annotation is split after it.
     pub(crate) fn method_header(
         &mut self,
         name: &str,
@@ -273,11 +276,11 @@ impl PyCode {
         self.method_header_params(name, &params, returns, suffix);
     }
 
-    /// Adds the header of the method with the `name` & the `params`, which returns the `returns`
+    /// Adds the header of the method with the `name` and the `params`, which returns the `returns`
     /// type.
     ///
     /// # Note
-    /// - The method has `self`, & then each of the `params` with its name & its type.
+    /// - The method has `self`, and then each of the `params` with its name and its type.
     /// - The header is split like the one of [Self::method_header].
     pub(crate) fn method_header_params(
         &mut self,
@@ -316,11 +319,11 @@ impl PyCode {
         }
     }
 
-    /// Adds the header of the class with the `name` & the `bases`.
+    /// Adds the header of the class with the `name` and the `bases`.
     ///
     /// # Note
     /// - The header is split as `ruff format` splits it:
-    /// - The bases are on their own line, & then each on its own line with a trailing comma.
+    /// - The bases are on their own line, and then each on its own line with a trailing comma.
     pub(crate) fn class_header(&mut self, name: &str, bases: &[String]) {
         let flat: String = bases.join(", ");
         if self.fits(format!("class {name}({flat}):").as_str()) {

@@ -19,7 +19,7 @@ import java.util.Optional;
  */
 final class SchemaCompiler {
 
-    /** The names of the compiler's executable, on Unix & on Windows. */
+    /** The names of the compiler's executable, on Unix and on Windows. */
     private static final List<String> NAMES = List.of("packet", "packet.exe");
 
     /** The command that installs the compiler. */

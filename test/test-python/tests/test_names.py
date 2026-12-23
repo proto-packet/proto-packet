@@ -1,4 +1,4 @@
-"""The names: keywords & names the generated code has are escaped, & `python.name` renames."""
+"""The names: keywords and names the generated code has are escaped, and `python.name` renames."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ class TestNames(unittest.TestCase):
         self.assertEqual(message.unknown_fields, ())
 
     def test_case_names(self) -> None:
-        """An enum case is in upper snake case, & a variant case named like its unrecognized case
+        """An enum case is in upper snake case, and a variant case named like its unrecognized case
         gets a trailing `_`."""
         self.assertEqual(keywords.Weekday.HTTP_DAY, 2)
         self.assertEqual(
@@ -68,7 +68,7 @@ class TestNames(unittest.TestCase):
         self.assertEqual(renames.Amount.from_json('{"Number":3}'), renames.AmountInt(3))
 
     def test_rust_renames(self) -> None:
-        """A `rust.name` doesn't rename in Python, & a mixed-case field is in snake case."""
+        """A `rust.name` doesn't rename in Python, and a mixed-case field is in snake case."""
         self.assertEqual(rust_renames.Coords(1, 2, 3).set_y, 3)
         self.assertEqual(rust_renames.Camel(7).foo_bar, 7)
         self.assertEqual(rust_renames.Camel(7).to_json(), '{"fooBar":7}')
@@ -77,8 +77,8 @@ class TestNames(unittest.TestCase):
         )
 
     def test_form_names(self) -> None:
-        """A case named like a form of its variant gets a trailing `_`, & a struct named like a
-        form of another is renamed in Python, & its setters are properties, so `set_y` is a field."""
+        """A case named like a form of its variant gets a trailing `_`, and a struct named like a
+        form of another is renamed in Python, and its setters are properties, so `set_y` is a field."""
         self.assertEqual(variant_names.FunctionNamesRef_(2).to_json(), '{"Ref":2}')
         self.assertEqual(variant_names.EmptyFormNamesView_().to_json(), '"View"')
         buf = variant_names.FunctionNamesBuf(variant_names.FunctionNamesRef_(2))
@@ -93,7 +93,7 @@ class TestNames(unittest.TestCase):
         self.assertEqual(coords.decode(), rust_renames.Coords(1, 5, 4))
 
     def test_generic_names(self) -> None:
-        """Types & fields named like the generated code's names work as any other."""
+        """Types and fields named like the generated code's names work as any other."""
         value = names.FunctionNames(1, 2, 3, 4, 5)
         self.assertEqual(value.decode_, 2)
         self.assertEqual(names.FunctionNames.decode(value.encode()), value)
@@ -104,7 +104,7 @@ class TestNames(unittest.TestCase):
         self.assertIsNotNone(generic_names)
 
     def test_docs(self) -> None:
-        """A type has its comment & its schema as its docstring, & a deprecated one says so."""
+        """A type has its comment and its schema as its docstring, and a deprecated one says so."""
         doc: str = inspect.getdoc(renames.Point) or ""
         self.assertTrue(
             doc.startswith(

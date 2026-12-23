@@ -21,7 +21,7 @@ struct Map {
     constructor: u8;
 }
 
-// A message with a renamed field & a field of a renamed type.
+// A message with a renamed field and a field of a renamed type.
 message Labeled {
 
     // A field renamed in TypeScript, with a rename in snake case like a name in the schema.
@@ -61,7 +61,8 @@ variant Value {
     Shade: Shade = 2;
 }
 
-// A service renamed in TypeScript, with a renamed call & calls named like members of every object.
+// A service renamed in TypeScript, with a renamed call and calls named like members of every
+// object.
 service Lookup {
     config typescript.name = "Finder";
 

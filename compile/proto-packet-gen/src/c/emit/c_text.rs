@@ -16,10 +16,11 @@ impl CGenerator {
     //!
     //! The code is written as `clang-format` formats it, so formatting leaves it as it is.
 
-    /// Writes the `head`, the `items` & the `tail`, on one line when it fits.
+    /// Writes the `head`, the `items` and the `tail`, on one line when it fits.
     ///
     /// # Note
-    /// - Otherwise each item is on a line of its own, a level in, & the `tail` is on its own line.
+    /// - Otherwise each item is on a line of its own, a level in, and the `tail` is on its own
+    ///   line.
     /// - The last item of a broken `is_braced` list has a comma, which keeps it broken.
     pub(crate) fn write_list(
         &self,
@@ -49,7 +50,7 @@ impl CGenerator {
         code.push_str(&format!("{indent}{tail}\n"));
     }
 
-    /// Writes the `head` of a broken list, & gets the indent the items are a level in from.
+    /// Writes the `head` of a broken list, and gets the indent the items are a level in from.
     ///
     /// # Note
     /// - A long head of a variable is broken before the name, which goes a level in with the items.
@@ -71,7 +72,7 @@ impl CGenerator {
         }
     }
 
-    /// Writes the `declaration` & its `end`, breaking it before its last word when it is long.
+    /// Writes the `declaration` and its `end`, breaking it before its last word when it is long.
     ///
     /// # Note
     /// - The last word is the declarator, which goes a level in on the next line.
@@ -101,7 +102,8 @@ impl CGenerator {
     /// Writes the `statement`, breaking the call in it as `clang-format` does when it is long.
     ///
     /// # Note
-    /// - A call in `PP_TRY` goes on a line of its own when it fits, & else has an argument a line.
+    /// - A call in `PP_TRY` goes on a line of its own when it fits, and else has an argument a
+    ///   line.
     /// - Any other call has an argument a line.
     pub(crate) fn write_statement(&self, code: &mut String, level: usize, statement: &str) {
         let indent: String = Self::INDENT.repeat(level);
@@ -129,7 +131,7 @@ impl CGenerator {
         code.push_str(&format!("{indent}{statement}\n"));
     }
 
-    /// Splits the `call`, which ends with its `)`, into the text before its `(` & its arguments.
+    /// Splits the `call`, which ends with its `)`, into the text before its `(` and its arguments.
     fn split_call(call: &str) -> Option<(&str, Vec<String>)> {
         let (head, rest): (&str, &str) = call.strip_suffix(')')?.split_once('(')?;
         let mut args: Vec<String> = Vec::default();
@@ -154,7 +156,7 @@ impl CGenerator {
     ///
     /// # Note
     /// - A comment of one line is on one line.
-    /// - The text can't end the comment or start another, so `*/` & `/*` get a space.
+    /// - The text can't end the comment or start another, so `*/` and `/*` get a space.
     pub(crate) fn write_doc(&self, code: &mut String, level: usize, lines: &[String]) {
         let indent: String = Self::INDENT.repeat(level);
         let lines: Vec<String> = lines

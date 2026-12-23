@@ -109,12 +109,12 @@ impl TargetWriter {
 impl TargetWriter {
     //! Swap
 
-    /// Swaps the `staging` folder in for the `target` folder, & removes the `target` folder.
+    /// Swaps the `staging` folder in for the `target` folder, and removes the `target` folder.
     ///
     /// # Note
     /// - The entries of the `target` folder with a name that starts with a `.` are kept.
     /// - The `target` folder is moved back if the `staging` folder can't take its place.
-    /// - An old folder left by an earlier swap is removed first, & its dot entries are kept too.
+    /// - An old folder left by an earlier swap is removed first, and its dot entries are kept too.
     fn swap(&self, target: &Path, staging: &Path) -> Result<(), CompileError> {
         let old: PathBuf = self.sibling(target, "old")?;
         self.remove_old(old.as_path(), target)?;

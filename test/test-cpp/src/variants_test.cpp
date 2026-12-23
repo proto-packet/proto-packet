@@ -12,7 +12,7 @@ using boxing::Expression;
 using variants::cases::GeneralCases;
 using variants::cases::IntegerCases;
 
-/// A variant is the tag number of its case & its value.
+/// A variant is the tag number of its case and its value.
 TEST(variant_encoding) {
     const GeneralCases value{GeneralCases::Four{"text"}};
     CHECK_EQ(*proto_packet::encode(value), test::bytes("040074657874"));
@@ -21,7 +21,7 @@ TEST(variant_encoding) {
     CHECK(std::get<GeneralCases::Four>(value.value).value == "text");
 }
 
-/// A variant is created with its first case, & a variant without a case can't be encoded.
+/// A variant is created with its first case, and a variant without a case can't be encoded.
 TEST(variant_default) {
     const GeneralCases value;
     CHECK_EQ(value.value.index(), std::size_t{0});
@@ -31,7 +31,7 @@ TEST(variant_default) {
                 proto_packet::Error::InvalidVariant);
 }
 
-/// A variant keeps the case it doesn't know, & writes it back.
+/// A variant keeps the case it doesn't know, and writes it back.
 TEST(variant_unknown_case) {
     const std::vector<std::uint8_t> bytes = test::bytes("09000102");
     const GeneralCases value = *proto_packet::decode<GeneralCases>(bytes);
@@ -71,7 +71,7 @@ TEST(variant_order) {
     CHECK(unknown < IntegerCases{proto_packet::UnknownCase{.tag = 256, .value = {3}}});
 }
 
-/// A boxed case holds its value, & copies it with the variant.
+/// A boxed case holds its value, and copies it with the variant.
 TEST(variant_boxed_cases) {
     Expression value{Expression::Negate{Expression{Expression::Number{5}}}};
     const Expression copy = value;

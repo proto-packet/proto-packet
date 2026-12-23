@@ -2,7 +2,7 @@ use crate::Error;
 use crate::io::Element;
 use alloc::boxed::Box;
 
-/// A field of an encoded message, as its tag number & the bytes of its value.
+/// A field of an encoded message, as its tag number and the bytes of its value.
 ///
 /// # Note
 /// - A value is stored like an element of a list, so a `bool` is a byte.
@@ -16,7 +16,7 @@ pub struct FieldRef<'a> {
 impl<'a> FieldRef<'a> {
     //! Construction
 
-    /// Creates a new field with the `tag` & the bytes of its `value`.
+    /// Creates a new field with the `tag` and the bytes of its `value`.
     pub const fn new(tag: u16, value: &'a [u8]) -> Self {
         Self { tag, value }
     }

@@ -1,4 +1,4 @@
-//! The timing harness & the interface every format implements for a dataset.
+//! The timing harness and the interface every format implements for a dataset.
 
 use crate::model::Model;
 use std::hint::black_box;
@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 /// A format's code for one dataset.
 ///
 /// # Note
-/// - A measurement a format can't do returns `None`, & its cell of the report is empty.
+/// - A measurement a format can't do returns `None`, and its cell of the report is empty.
 /// - Every measurement returns a number that depends on its work, so the work can't be removed.
 pub trait Codec<M>: Sized
 where
@@ -16,7 +16,7 @@ where
     /// The name of the format.
     const FORMAT: &'static str;
 
-    /// Creates the codec of the `model`. This builds the format's own values & encodes them once.
+    /// Creates the codec of the `model`. This builds the format's own values and encodes them once.
     fn new(model: &M) -> Self;
 
     /// Gets the encoded bytes.
@@ -58,7 +58,7 @@ where
         None
     }
 
-    /// Validates the bytes, & then reads every field in place into the checksum.
+    /// Validates the bytes, and then reads every field in place into the checksum.
     fn read_all(&self) -> Option<u64> {
         None
     }

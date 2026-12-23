@@ -31,7 +31,7 @@ sealed interface Phase : PacketEnum {
         /** The end. */
         @JvmField val END: Phase = Known.END
 
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: EnumCodec<Phase> = EnumCodec(Known.entries.toTypedArray<Phase>(), ::Unrecognized)
 

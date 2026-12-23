@@ -230,7 +230,7 @@ typedef struct pp_microhttpd_headers {
     size_t capacity;
 } pp_microhttpd_headers;
 
-/** Appends the header with the `name` & the `value` to the `pp_microhttpd_headers` of the `state`. */
+/** Appends the header with the `name` and the `value` to the `pp_microhttpd_headers` of the `state`. */
 static enum MHD_Result pp_microhttpd_header(
     void *state,
     enum MHD_ValueKind kind,

@@ -24,10 +24,10 @@ export interface Pair {
   second: number;
 }
 
-/** The codec of {@link Pair}, with its binary & JSON functions. */
+/** The codec of {@link Pair}, with its binary and JSON functions. */
 export declare const Pair: pp.Struct<Pair, PairRef>;
 
-/** The read-only fields of {@link Pair}, which its native value & its forms have. */
+/** The read-only fields of {@link Pair}, which its native value and its forms have. */
 export interface PairView {
   /** The optional field. */
   readonly first?: number | undefined;
@@ -36,7 +36,7 @@ export interface PairView {
   readonly second: number;
 }
 
-/** The fields of {@link Pair}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Pair}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface PairViewMut extends PairView {
   /** The optional field. */
   first?: number | undefined;
@@ -65,14 +65,14 @@ export declare class PairMut extends PairRef {
   set second(value: number);
 }
 
-/** A buf of an encoded {@link Pair}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Pair}, which owns its bytes and sets each field. */
 export declare class PairBuf extends PairMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
 }
 
 /**
- * A key with a message field, which is ordered by its fields & not by its bytes.
+ * A key with a message field, which is ordered by its fields and not by its bytes.
  *
  * ```pps
  * struct Labeled {
@@ -92,10 +92,10 @@ export interface Labeled {
   number: number;
 }
 
-/** The codec of {@link Labeled}, with its binary & JSON functions. */
+/** The codec of {@link Labeled}, with its binary and JSON functions. */
 export declare const Labeled: pp.Struct<Labeled, LabeledRef>;
 
-/** The read-only fields of {@link Labeled}, which its native value & its forms have. */
+/** The read-only fields of {@link Labeled}, which its native value and its forms have. */
 export interface LabeledView {
   /** The message field, which is in the tail. */
   readonly label: LabelView;
@@ -104,7 +104,7 @@ export interface LabeledView {
   readonly number: number;
 }
 
-/** The fields of {@link Labeled}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Labeled}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface LabeledViewMut extends LabeledView {
   /** The field in the header, which comes first in the bytes. */
   number: number;
@@ -127,7 +127,7 @@ export declare class LabeledMut extends LabeledRef {
   set number(value: number);
 }
 
-/** A buf of an encoded {@link Labeled}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Labeled}, which owns its bytes and sets each field. */
 export declare class LabeledBuf extends LabeledMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -205,10 +205,10 @@ export interface KeyOrder {
   labeled: Map<Labeled, number>;
 }
 
-/** The codec of {@link KeyOrder}, with its binary & JSON functions. */
+/** The codec of {@link KeyOrder}, with its binary and JSON functions. */
 export declare const KeyOrder: pp.Struct<KeyOrder, KeyOrderRef>;
 
-/** The read-only fields of {@link KeyOrder}, which its native value & its forms have. */
+/** The read-only fields of {@link KeyOrder}, which its native value and its forms have. */
 export interface KeyOrderView {
   /** Signed integers, by number. */
   readonly signed: pp.MapView<number, number>;
@@ -241,7 +241,7 @@ export interface KeyOrderView {
   readonly labeled: pp.MapView<Labeled, number, LabeledView>;
 }
 
-/** The fields of {@link KeyOrder}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link KeyOrder}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface KeyOrderViewMut extends KeyOrderView {}
 
 /** A ref of an encoded {@link KeyOrder}, which reads each field when it is got. */
@@ -282,7 +282,7 @@ export declare class KeyOrderRef extends pp.PacketRef<KeyOrder> implements KeyOr
 /** A ref of an encoded {@link KeyOrder} in the program's bytes, whose fixed-size fields are set in place. */
 export declare class KeyOrderMut extends KeyOrderRef {}
 
-/** A buf of an encoded {@link KeyOrder}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link KeyOrder}, which owns its bytes and sets each field. */
 export declare class KeyOrderBuf extends KeyOrderMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -320,60 +320,60 @@ export declare class KeyOrderBuf extends KeyOrderMut {
   /** Sets the value of the `key` of the `signed` field. */
   setSignedEntry(key: number, value: number): void;
 
-  /** Removes the entry of the `key` from the `signed` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `signed` field, and gets if it was in the map. */
   removeSignedEntry(key: number): boolean;
 
   /** Sets the value of the `key` of the `chars` field. */
   setCharsEntry(key: string, value: number): void;
 
-  /** Removes the entry of the `key` from the `chars` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `chars` field, and gets if it was in the map. */
   removeCharsEntry(key: string): boolean;
 
   /** Sets the value of the `key` of the `floats` field. */
   setFloatsEntry(key: number, value: number): void;
 
-  /** Removes the entry of the `key` from the `floats` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `floats` field, and gets if it was in the map. */
   removeFloatsEntry(key: number): boolean;
 
   /** Sets the value of the `key` of the `dates` field. */
   setDatesEntry(key: number, value: number): void;
 
-  /** Removes the entry of the `key` from the `dates` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `dates` field, and gets if it was in the map. */
   removeDatesEntry(key: number): boolean;
 
   /** Sets the value of the `key` of the `ids` field. */
   setIdsEntry(key: string, value: number): void;
 
-  /** Removes the entry of the `key` from the `ids` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `ids` field, and gets if it was in the map. */
   removeIdsEntry(key: string): boolean;
 
   /** Sets the value of the `key` of the `lists` field. */
   setListsEntry(key: Uint8Array, value: number): void;
 
-  /** Removes the entry of the `key` from the `lists` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `lists` field, and gets if it was in the map. */
   removeListsEntry(key: Uint8Array): boolean;
 
   /** Sets the value of the `key` of the `arrays` field. */
   setArraysEntry(key: number[], value: number): void;
 
-  /** Removes the entry of the `key` from the `arrays` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `arrays` field, and gets if it was in the map. */
   removeArraysEntry(key: number[]): boolean;
 
   /** Sets the value of the `key` of the `maps` field. */
   setMapsEntry(key: Map<number, number>, value: number): void;
 
-  /** Removes the entry of the `key` from the `maps` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `maps` field, and gets if it was in the map. */
   removeMapsEntry(key: Map<number, number>): boolean;
 
   /** Sets the value of the `key` of the `pairs` field. */
   setPairsEntry(key: Pair, value: number): void;
 
-  /** Removes the entry of the `key` from the `pairs` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `pairs` field, and gets if it was in the map. */
   removePairsEntry(key: Pair): boolean;
 
   /** Sets the value of the `key` of the `labeled` field. */
   setLabeledEntry(key: Labeled, value: number): void;
 
-  /** Removes the entry of the `key` from the `labeled` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `labeled` field, and gets if it was in the map. */
   removeLabeledEntry(key: Labeled): boolean;
 }

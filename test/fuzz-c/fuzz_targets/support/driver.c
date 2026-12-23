@@ -7,7 +7,7 @@
 #include "fuzz.h"
 
 /**
- * Reads the file at the `path` to new memory, & sets its `len`, or gets `NULL`.
+ * Reads the file at the `path` to new memory, and sets its `len`, or gets `NULL`.
  *
  * The memory is of the exact size of the file, so a read past it is caught.
  */

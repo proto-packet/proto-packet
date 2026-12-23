@@ -24,7 +24,7 @@ func None[T any]() Option[T] {
 	return Option[T]{}
 }
 
-// Get gets the value & whether it is present.
+// Get gets the value and whether it is present.
 func (o Option[T]) Get() (T, bool) {
 	if !o.Valid {
 		var zero T
@@ -275,7 +275,7 @@ func appendUUID(text []byte, u UUID) []byte {
 // Date is a date, as the days since 1970-01-01.
 type Date int32
 
-// String gets the ISO 8601 text of the date, with a sign & at least 4 year digits outside 0–9999.
+// String gets the ISO 8601 text of the date, with a sign and at least 4 year digits outside 0–9999.
 func (d Date) String() string {
 	return string(appendDate(nil, d))
 }
@@ -400,7 +400,7 @@ func (b Bitset) Bits() []bool {
 	return bits
 }
 
-// Compare compares the bits from the first, & then the lengths.
+// Compare compares the bits from the first, and then the lengths.
 func (b Bitset) Compare(other Bitset) int {
 	n := min(b.Len(), other.Len())
 	for i := 0; i < n; i++ {
@@ -412,7 +412,7 @@ func (b Bitset) Compare(other Bitset) int {
 	return compareOrdered(b.Len(), other.Len())
 }
 
-// appendBits appends the bits, from the least significant bit of each byte, & the end bit.
+// appendBits appends the bits, from the least significant bit of each byte, and the end bit.
 //
 // With no end bit, the last byte is padded with 0 bits. No bits are no bytes either way.
 func appendBits(buf []byte, bits []bool, marker bool) []byte {

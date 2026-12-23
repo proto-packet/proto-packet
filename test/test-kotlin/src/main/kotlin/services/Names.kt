@@ -5,7 +5,7 @@ package services
 import io.github.protopacket.service.ServiceException
 
 /**
- * A service with calls named like keywords & like the functions of its wrapper.
+ * A service with calls named like keywords and like the functions of its wrapper.
  *
  * ```
  * service Names {

@@ -86,7 +86,7 @@ impl Fork {
 
     /// Sets the element at the `index` of the `branches` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     /// An absent field returns `None` too.
     pub fn set_branches_at(
         &mut self,

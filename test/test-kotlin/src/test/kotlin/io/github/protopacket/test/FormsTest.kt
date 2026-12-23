@@ -12,12 +12,12 @@ import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
 
-/** Tests the views, refs, bufs, muts & builders of the generated types on the test vectors. */
+/** Tests the views, refs, bufs, muts and builders of the generated types on the test vectors. */
 class FormsTest {
 
     /**
-     * Checks each form of each vector: a ref, a buf & a mut of the bytes, & a builder of the value,
-     * have the getters of the value & encode to the bytes.
+     * Checks each form of each vector: a ref, a buf and a mut of the bytes, and a builder of the
+     * value, have the getters of the value and encode to the bytes.
      */
     @TestFactory
     fun vectors(): List<DynamicTest> =
@@ -58,7 +58,7 @@ class FormsTest {
         }
     }
 
-    /** Checks that the [form] has the getters of the [value], & encodes to the [bytes]. */
+    /** Checks that the [form] has the getters of the [value], and encodes to the [bytes]. */
     private fun checkForm(value: Packet, form: Any, bytes: ByteArray) {
         Forms.assertSameValue(value, form, form.javaClass.simpleName)
         assertArrayEquals(bytes, call(form, "encode") as ByteArray)
@@ -67,8 +67,8 @@ class FormsTest {
     }
 
     /**
-     * Checks that a ref, a buf & a mut accept exactly the changes of each vector the native type
-     * decodes: every flipped bit, every shorter prefix & one appended `0` byte.
+     * Checks that a ref, a buf and a mut accept exactly the changes of each vector the native type
+     * decodes: every flipped bit, every shorter prefix and one appended `0` byte.
      */
     @TestFactory
     fun oneEncoding(): List<DynamicTest> =
@@ -111,7 +111,7 @@ class FormsTest {
         }
     }
 
-    /** Gets every flipped bit, every shorter prefix & one appended `0` byte of the [bytes]. */
+    /** Gets every flipped bit, every shorter prefix and one appended `0` byte of the [bytes]. */
     private fun changes(bytes: ByteArray): List<ByteArray> {
         val changes: MutableList<ByteArray> = ArrayList()
         for (offset in bytes.indices) {
@@ -127,7 +127,7 @@ class FormsTest {
     }
 
     /**
-     * Checks each setter of a buf & a mut: for each pair of vectors of a type, each field of the
+     * Checks each setter of a buf and a mut: for each pair of vectors of a type, each field of the
      * first is set to the field of the second, or cleared if it is absent, as a copy of the native
      * value is.
      */

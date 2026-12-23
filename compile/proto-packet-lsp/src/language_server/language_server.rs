@@ -19,15 +19,15 @@ use std::time::Duration;
 /// The ProtoPacket language server.
 ///
 /// # Note
-/// - It reports the errors of the open schema files & of their projects, as the files are edited.
-/// - It formats an open schema file, & outlines its types.
-/// - It finds the declaration of a type & the names that name it, & renames it.
+/// - It reports the errors of the open schema files and of their projects, as the files are edited.
+/// - It formats an open schema file, and outlines its types.
+/// - It finds the declaration of a type and the names that name it, and renames it.
 /// - It completes the names of types.
-/// - It renames a field, a case or a call, & fixes an unknown type.
-/// - It finds the types & the members of the projects of the open files by name.
-/// - It strikes through the names of deprecated types, & colors names by what they name.
-/// - It shows the docs of the built-in types, the keywords & the config names.
-/// - It highlights the names of a type in a file, & folds the bodies, comments & imports.
+/// - It renames a field, a case or a call, and fixes an unknown type.
+/// - It finds the types and the members of the projects of the open files by name.
+/// - It strikes through the names of deprecated types, and colors names by what they name.
+/// - It shows the docs of the built-in types, the keywords and the config names.
+/// - It highlights the names of a type in a file, and folds the bodies, comments and imports.
 /// - It checks the open files again when a schema file changes on disk.
 pub struct LanguageServer {
     pub(super) connection: Connection,
@@ -53,7 +53,7 @@ pub(super) struct OpenFile {
 /// The diagnostics of the file at the `uri`.
 pub(super) type FileDiagnostics = (Uri, Vec<Diagnostic>);
 
-/// The error of a request: its code & its message.
+/// The error of a request.
 pub(super) type RequestError = (ErrorCode, String);
 
 impl LanguageServer {
@@ -104,7 +104,7 @@ impl LanguageServer {
 impl LanguageServer {
     //! Serve
 
-    /// Serves the client on the standard input & output, until the client ends the session.
+    /// Serves the client on the standard input and output, until the client ends the session.
     pub fn serve_stdio() -> Result<(), LspError> {
         let (connection, io_threads): (Connection, IoThreads) = Connection::stdio();
         Self::new(connection).serve()?;
@@ -141,7 +141,7 @@ impl LanguageServer {
         Ok(())
     }
 
-    /// Waits for the next message of the client, checks changed files once idle, & rechecks when
+    /// Waits for the next message of the client, checks changed files once idle, and rechecks when
     /// an unfetched git dependency appears in the cache.
     ///
     /// Returns `None` when the client is gone.
@@ -172,7 +172,7 @@ impl LanguageServer {
         }
     }
 
-    /// Gets the capabilities of the server: the requests it answers.
+    /// Gets the capabilities of the server.
     fn capabilities() -> ServerCapabilities {
         ServerCapabilities {
             text_document_sync: Some(TextDocumentSyncCapability::Kind(TextDocumentSyncKind::FULL)),
@@ -210,7 +210,7 @@ impl LanguageServer {
         }
     }
 
-    /// Checks if the `message` is the request that shuts the server down, & answers it if it is.
+    /// Checks if the `message` is the request that shuts the server down, and answers it if it is.
     fn is_shutdown(&self, message: &Message) -> Result<bool, LspError> {
         match message {
             Message::Request(request) => self

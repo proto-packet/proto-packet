@@ -10,13 +10,13 @@ use core::future::Future;
 /// # Note
 /// - The generated code implements this for a wrapper of the trait of a service.
 /// - The wrapper of a `Greeter` is a `GreeterService<S>`.
-/// - The request & the response are encoded like any other value, with no length.
+/// - The request and the response are encoded like any other value, with no length.
 /// - They can also be in another format.
 pub trait Service: Send + Sync {
     /// The context of a call, which the transport gives it. (ex: the user who made it)
     type Context: Send + Sync;
 
-    /// The name of the service, which is its mod path & its type name. (ex: `services.Greeter`)
+    /// The name of the service, which is its mod path and its type name. (ex: `services.Greeter`)
     const NAME: &'static str;
 
     /// The names of the calls.
@@ -31,7 +31,7 @@ pub trait Service: Send + Sync {
         true
     }
 
-    /// Handles the `call` with its `context` & the `request` in the `format`.
+    /// Handles the `call` with its `context` and the `request` in the `format`.
     ///
     /// Gets the response in that format.
     ///

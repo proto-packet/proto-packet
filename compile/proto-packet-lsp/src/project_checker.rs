@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 /// A checker of projects, which finds the first error across the schema files of a project.
 ///
 /// # Note
-/// - An open schema file is checked with its text in the editor, & any other with its file.
+/// - An open schema file is checked with its text in the editor, and any other with its file.
 /// - No dependency is fetched, so an editor never waits for a network.
 #[must_use]
 pub(crate) struct ProjectChecker {

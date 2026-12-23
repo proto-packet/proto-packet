@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Structs.Plain;
 
 /// <summary>
-/// A struct with a number that is checked &amp; one that isn't.
+/// A struct with a number that is checked and one that isn't.
 /// <code>
 /// struct Weighted {
 ///     // The id.

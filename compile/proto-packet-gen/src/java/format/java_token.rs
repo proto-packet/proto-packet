@@ -1,7 +1,7 @@
 /// A token of a line of Java code.
 ///
 /// # Note
-/// - A word holds the type arguments & the `[]` right after it. (ex: `Codec<List<String>>`)
+/// - A word holds the type arguments and the `[]` right after it. (ex: `Codec<List<String>>`)
 #[derive(Clone, Debug)]
 pub(crate) struct JavaToken {
     /// The kind.
@@ -85,7 +85,7 @@ impl JavaToken {
         Self::is_word_start(c) || c.is_ascii_digit()
     }
 
-    /// Gets the end of the word that starts at the `start`, with its type arguments & its `[]`.
+    /// Gets the end of the word that starts at the `start`, with its type arguments and its `[]`.
     fn word_end(bytes: &[u8], start: usize) -> usize {
         let mut end: usize = start;
         while end < bytes.len() && Self::is_word_part(bytes[end]) {

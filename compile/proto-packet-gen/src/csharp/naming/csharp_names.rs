@@ -29,7 +29,7 @@ impl CSharpGenerator {
     /// The names in a variant, beside the members of every generated class.
     ///
     /// # Note
-    /// - `Unrecognized` is the case of an unknown tag, with the `TagNumber` & `Value` properties.
+    /// - `Unrecognized` is the case of an unknown tag, with the `TagNumber` and `Value` properties.
     /// - A case with a value has the `Value` property, which would hide a case class.
     const VARIANT_MEMBERS: [&str; 3] = ["TagNumber", "Unrecognized", "Value"];
 
@@ -107,10 +107,11 @@ impl CSharpGenerator {
     /// Gets the C# identifiers of the types of the `type_dec`.
     ///
     /// # Note
-    /// - A service has an interface, a dispatcher & a client. (ex: `IGreeter` & `GreeterClient`)
-    /// - An enum has an enum & a codec. (ex: `Color` & `ColorCodec`)
-    /// - A struct, a message or a variant also has its forms. (ex: `PointRef` & `IPointView`)
-    /// - Only a struct has a mutable ref & a mutable view.
+    /// - A service has an interface, a dispatcher and a client. (ex: `IGreeter` and
+    ///   `GreeterClient`)
+    /// - An enum has an enum and a codec. (ex: `Color` and `ColorCodec`)
+    /// - A struct, a message or a variant also has its forms. (ex: `PointRef` and `IPointView`)
+    /// - Only a struct has a mutable ref and a mutable view.
     pub(crate) fn type_dec_idents(&self, type_dec: &TypeDec) -> Vec<String> {
         let type_ident: &str = self.type_ident(type_dec);
         let mut idents: Vec<String> = match type_dec {
@@ -223,7 +224,8 @@ impl CSharpGenerator {
     ///
     /// # Note
     /// - An enum has no members.
-    /// - A service escapes its methods, & no member of `XService` or `XClient` is named like them.
+    /// - A service escapes its methods, and no member of `XService` or `XClient` is named like
+    ///   them.
     pub(crate) fn is_reserved_type_ident(&self, type_dec: &TypeDec) -> bool {
         let ident: &str = self.type_ident(type_dec);
         let members: &[&str] = match type_dec {
@@ -238,7 +240,7 @@ impl CSharpGenerator {
     /// Adds a trailing `_` to the `ident` of a member if it is the `type_ident` or a member name.
     ///
     /// # Note
-    /// - The member names are those of every generated class & the `members`.
+    /// - The member names are those of every generated class and the `members`.
     fn escape(&self, ident: &str, type_ident: &str, members: &[&str]) -> String {
         let is_reserved: bool =
             ident == type_ident || Self::CLASS_MEMBERS.contains(&ident) || members.contains(&ident);

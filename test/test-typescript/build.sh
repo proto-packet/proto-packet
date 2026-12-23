@@ -11,7 +11,7 @@ BENCH_DIR="$ROOT_DIR/test/bench-typescript"
 # Compiler: the one of the caller, or the debug build of this repository
 PACKET="${PACKET:-$ROOT_DIR/compile/target/debug/packet}"
 
-# Runtime: Install, Format, Lint (the strict type check), Build & Test
+# Runtime: Install, Format, Lint (the strict type check), Build and Test
 cd "$DEP_DIR"
 npm ci --no-audit --no-fund --loglevel=error
 npx prettier --write --log-level=warn .
@@ -19,7 +19,7 @@ npx tsc -p tests
 npx tsc
 node --test
 
-# Compile Schema: the test schema, the renames & wide types, & the dependency projects
+# Compile Schema: the test schema, the renames and wide types, and the dependency projects
 "$PACKET" compile --lang typescript "$ROOT_DIR/test/schema" "$TS_DIR/src"
 "$PACKET" compile --lang typescript "$TS_DIR/schema" "$TS_DIR/renames"
 "$PACKET" compile --lang typescript "$ROOT_DIR/test/test-dependencies/core/schema" "$TS_DIR/dependencies/core/src"
@@ -58,7 +58,7 @@ for dir in "$TS_DIR/errors/"*/; do
     fi
 done
 
-# Test Project: Install, Format (the generated code is already formatted), Lint & Test
+# Test Project: Install, Format (the generated code is already formatted), Lint and Test
 cd "$TS_DIR"
 npm ci --no-audit --no-fund --loglevel=error
 npx prettier --check --log-level=warn src renames dependencies/core/src dependencies/cards/src dependencies/game/src
@@ -90,14 +90,14 @@ if output="$(cd "$CHANGED_DIR" && node --input-type=module -e "await import('pro
     exit 1
 fi
 
-# Fuzz Targets: Install, Format, Lint & Run each target over its seeds, which needs no fuzzer
+# Fuzz Targets: Install, Format, Lint and Run each target over its seeds, which needs no fuzzer
 cd "$FUZZ_DIR"
 npm ci --no-audit --no-fund --loglevel=error
 npx prettier --write --log-level=warn .
 npx tsc -p .
 node --test
 
-# Benchmarks: Install, Format & Lint, since a run takes a while
+# Benchmarks: Install, Format and Lint, since a run takes a while
 cd "$BENCH_DIR"
 npm ci --no-audit --no-fund --loglevel=error
 npx prettier --write --log-level=warn .

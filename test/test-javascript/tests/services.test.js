@@ -72,7 +72,7 @@ const greeter = {
 };
 
 /**
- * The service with calls named like keywords & like the members of its class of the tests.
+ * The service with calls named like keywords and like the members of its class of the tests.
  *
  * @implements {Names}
  */
@@ -272,8 +272,8 @@ const UTF8 = new TextEncoder();
 /**
  * A call of a test service that every language checks.
  *
- * - A binary request or response is hex, & a JSON one is its text.
- * - A call that fails has the HTTP `status` of its error, & no `response`.
+ * - A binary request or response is hex, and a JSON one is its text.
+ * - A call that fails has the HTTP `status` of its error, and no `response`.
  *
  * @typedef {{ service: string, call: string, format: string, request: string, response?: string, status?: number }} CallVector
  */
@@ -314,7 +314,7 @@ function callText(format, bytes) {
 }
 
 /**
- * Checks that the `action` fails with a [ServiceError] of the `reason`, & the `message` when given.
+ * Checks that the `action` fails with a [ServiceError] of the `reason`, and the `message` when given.
  *
  * @param {Promise<unknown>} action
  * @param {ServiceErrorReason} reason
@@ -391,7 +391,7 @@ async function rejectsKind(action, kind) {
 }
 
 /**
- * Checks that the `action` fails with a [ClientError] of a service error of the `reason`, & its `message`.
+ * Checks that the `action` fails with a [ClientError] of a service error of the `reason`, and its `message`.
  *
  * @param {Promise<unknown>} action
  * @param {ServiceErrorReason} reason
@@ -451,7 +451,7 @@ async function withNodeServer(handler, action) {
 }
 
 /**
- * Posts nothing to the `path` of the server at the `url` with the `host` header, & gets the status of the response.
+ * Posts nothing to the `path` of the server at the `url` with the `host` header, and gets the status of the response.
  *
  * @param {string} url
  * @param {string} path
@@ -610,7 +610,7 @@ test('a call named like a keyword or a member is a method with its name in the s
     );
   }
 
-  // a renamed service & its renamed call keep their names in the schema
+  // a renamed service and its renamed call keep their names in the schema
   const finder = new FinderService(new TestFinder());
   assert.equal(finder.name, 'renames.Lookup');
   assert.deepEqual(finder.calls, ['get', 'to_string', 'constructor']);
@@ -661,12 +661,12 @@ test('a call is a POST to the path of the call', async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(Point.decode(new Uint8Array(await response.arrayBuffer())), { x: 6, y: 7 });
 
-  // an error is its status, with its reason phrase & its message as the body
+  // an error is its status, with its reason phrase and its message as the body
   response = await post(service, '/services.Greeter/step', Uint8Array.of(1));
   assert.equal(response.status, 400);
   assert.equal(await response.text(), 'Bad Request: expected at least 8 bytes, got 1');
 
-  // a path that isn't a call, & a method other than `POST`
+  // a path that isn't a call, and a method other than `POST`
   for (const path of ['/services.Greeter/missing', '/services.Greeter/farewell', '/services.Names/type', '/']) {
     assert.equal((await post(service, path, new Uint8Array())).status, 404, path);
   }
@@ -749,7 +749,7 @@ test('a call over HTTP is authorized, & gets its context from its authorizer', a
     assert.deepEqual([response.status, found], [status, body], `call: ${call}, key: ${key}`);
   }
 
-  // a call is authorized before its format is checked & its request is read
+  // a call is authorized before its format is checked and its request is read
   for (const path of ['/services.Names/type', '/services.Names/type?fmt=yml']) {
     assert.equal((await postWithKey(handler, path, undefined, Uint8Array.of(1))).status, 401, path);
   }
@@ -814,7 +814,7 @@ test('a client fails with a client error', async () => {
   await rejectsClientReason(transport.call('services.Greeter', 'type', Uint8Array.of(1, 0, 0, 0)), 'NotFound');
   await rejectsClientReason(transport.call('services.Names', 'missing', new Uint8Array()), 'NotFound');
 
-  // a request that can't be encoded, & a response that isn't a value of the type
+  // a request that can't be encoded, and a response that isn't a value of the type
   const client = new GreeterClient(fixedTransport('binary', Uint8Array.of(1, 2, 3)));
   await rejectsKind(client.color(0x10000), 'InvalidRequest');
   await rejectsKind(client.step({ x: 1, y: 2 }), 'InvalidResponse');
@@ -826,7 +826,7 @@ test('a client fails with a client error', async () => {
 test('a client calls a service over HTTP', async () => {
   const fetch = serve();
 
-  // a call goes to the fetch handler, & its headers go with it
+  // a call goes to the fetch handler, and its headers go with it
   const transport = httpTransport('http://localhost/', { fetch });
   const client = new GreeterClient(transport);
   assert.deepEqual(await client.step({ x: 1, y: 2 }), { x: 2, y: 3 });
@@ -841,7 +841,7 @@ test('a client calls a service over HTTP', async () => {
   await rejectsClientReason(step, 'BadRequest', 'expected at least 8 bytes, got 1');
   await rejectsClientReason(transport.call('services.Greeter', 'missing', new Uint8Array()), 'NotFound');
 
-  // a call in JSON, & its error
+  // a call in JSON, and its error
   const json = httpTransport('http://localhost', { fetch, format: 'json' });
   assert.equal(json.format, 'json');
   const jsonClient = new GreeterClient(json);
@@ -851,7 +851,7 @@ test('a client calls a service over HTTP', async () => {
   const jsonStep = json.call('services.Greeter', 'step', UTF8.encode('[1]'));
   await rejectsClientReason(jsonStep, 'BadRequest', 'expected an array of 2 fields, got 1');
 
-  // a status that isn't a reason, & a call that doesn't reach the service
+  // a status that isn't a reason, and a call that doesn't reach the service
   await rejectsKind(transport.call('services.Greeter', 'teapot', new Uint8Array()), 'Transport');
   const unreachable = httpTransport('http://localhost', { fetch: () => Promise.reject(new TypeError('fetch failed')) });
   await rejectsKind(unreachable.call('services.Greeter', 'step', Point.encode({ x: 1, y: 2 })), 'Transport');
@@ -878,7 +878,7 @@ test('a Node server serves a fetch handler', async () => {
     assert.equal(await jsonClient.sum([1, 2, 3]), 6n);
     await rejectsClientReason(jsonClient.greet({}), 'BadRequest');
 
-    // an error is the reason of its status, & a request that isn't read doesn't stop the next calls
+    // an error is the reason of its status, and a request that isn't read doesn't stop the next calls
     await rejectsClientReason(names.new_(1), 'Forbidden');
     await rejectsClientReason(new NamesClient(transport).type(1), 'Unauthorized');
     const step = transport.call('services.Greeter', 'step', Uint8Array.of(1));
@@ -887,7 +887,7 @@ test('a Node server serves a fetch handler', async () => {
     await rejectsKind(transport.call('services.Greeter', 'teapot', new Uint8Array()), 'Transport');
     assert.equal(await names.type(2), 12);
 
-    // the headers of a response, & a method other than `POST`
+    // the headers of a response, and a method other than `POST`
     const response = await fetch(url + '/services.Greeter/step');
     assert.equal(response.status, 405);
     assert.equal(response.headers.get('allow'), 'POST');

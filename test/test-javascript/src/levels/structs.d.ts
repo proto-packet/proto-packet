@@ -17,16 +17,16 @@ export interface Leaf {
   value: number;
 }
 
-/** The codec of {@link Leaf}, with its binary & JSON functions. */
+/** The codec of {@link Leaf}, with its binary and JSON functions. */
 export declare const Leaf: pp.Struct<Leaf, LeafRef>;
 
-/** The read-only fields of {@link Leaf}, which its native value & its forms have. */
+/** The read-only fields of {@link Leaf}, which its native value and its forms have. */
 export interface LeafView {
   /** The value. */
   readonly value: number;
 }
 
-/** The fields of {@link Leaf}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Leaf}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface LeafViewMut extends LeafView {
   /** The value. */
   value: number;
@@ -46,7 +46,7 @@ export declare class LeafMut extends LeafRef {
   set value(value: number);
 }
 
-/** A buf of an encoded {@link Leaf}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Leaf}, which owns its bytes and sets each field. */
 export declare class LeafBuf extends LeafMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -67,16 +67,16 @@ export interface Twig {
   leaf: Leaf;
 }
 
-/** The codec of {@link Twig}, with its binary & JSON functions. */
+/** The codec of {@link Twig}, with its binary and JSON functions. */
 export declare const Twig: pp.Struct<Twig, TwigRef>;
 
-/** The read-only fields of {@link Twig}, which its native value & its forms have. */
+/** The read-only fields of {@link Twig}, which its native value and its forms have. */
 export interface TwigView {
   /** The leaf. */
   readonly leaf: LeafView;
 }
 
-/** The fields of {@link Twig}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Twig}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface TwigViewMut extends TwigView {
   /** The leaf. */
   get leaf(): LeafView;
@@ -97,7 +97,7 @@ export declare class TwigMut extends TwigRef {
   set leaf(value: pp.Build<Leaf>);
 }
 
-/** A buf of an encoded {@link Twig}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Twig}, which owns its bytes and sets each field. */
 export declare class TwigBuf extends TwigMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -118,16 +118,16 @@ export interface Bud {
   leaf?: Leaf | undefined;
 }
 
-/** The codec of {@link Bud}, with its binary & JSON functions. */
+/** The codec of {@link Bud}, with its binary and JSON functions. */
 export declare const Bud: pp.Struct<Bud, BudRef>;
 
-/** The read-only fields of {@link Bud}, which its native value & its forms have. */
+/** The read-only fields of {@link Bud}, which its native value and its forms have. */
 export interface BudView {
   /** The leaf. */
   readonly leaf?: LeafView | undefined;
 }
 
-/** The fields of {@link Bud}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Bud}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface BudViewMut extends BudView {
   /** The leaf. */
   leaf?: LeafView | undefined;
@@ -147,7 +147,7 @@ export declare class BudMut extends BudRef {
   set leaf(value: pp.Build<Leaf> | undefined);
 }
 
-/** A buf of an encoded {@link Bud}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Bud}, which owns its bytes and sets each field. */
 export declare class BudBuf extends BudMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -174,10 +174,10 @@ export interface Pot {
   buds: Bud[];
 }
 
-/** The codec of {@link Pot}, with its binary & JSON functions. */
+/** The codec of {@link Pot}, with its binary and JSON functions. */
 export declare const Pot: pp.Struct<Pot, PotRef>;
 
-/** The read-only fields of {@link Pot}, which its native value & its forms have. */
+/** The read-only fields of {@link Pot}, which its native value and its forms have. */
 export interface PotView {
   /** A struct of one or two levels. */
   readonly bud: BudView;
@@ -186,7 +186,7 @@ export interface PotView {
   readonly buds: pp.ListView<BudView>;
 }
 
-/** The fields of {@link Pot}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Pot}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface PotViewMut extends PotView {
   /** A struct of one or two levels. */
   get bud(): BudView;
@@ -210,7 +210,7 @@ export declare class PotMut extends PotRef {
   set bud(value: pp.Build<Bud>);
 }
 
-/** A buf of an encoded {@link Pot}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Pot}, which owns its bytes and sets each field. */
 export declare class PotBuf extends PotMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -277,10 +277,10 @@ export interface Branch {
   next?: Branch | undefined;
 }
 
-/** The codec of {@link Branch}, with its binary & JSON functions. */
+/** The codec of {@link Branch}, with its binary and JSON functions. */
 export declare const Branch: pp.Struct<Branch, BranchRef>;
 
-/** The read-only fields of {@link Branch}, which its native value & its forms have. */
+/** The read-only fields of {@link Branch}, which its native value and its forms have. */
 export interface BranchView {
   /** A struct of one level, in the header. */
   readonly leaf?: LeafView | undefined;
@@ -304,7 +304,7 @@ export interface BranchView {
   readonly next?: BranchView | undefined;
 }
 
-/** The fields of {@link Branch}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Branch}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface BranchViewMut extends BranchView {
   /** A struct of one level, in the header. */
   leaf?: LeafView | undefined;
@@ -368,7 +368,7 @@ export declare class BranchMut extends BranchRef {
   setPairAt(index: number, value: pp.Build<Bud>): void;
 }
 
-/** A buf of an encoded {@link Branch}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Branch}, which owns its bytes and sets each field. */
 export declare class BranchBuf extends BranchMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -392,6 +392,6 @@ export declare class BranchBuf extends BranchMut {
   /** Sets the value of the `key` of the `labels` field. */
   setLabelsEntry(key: number, value: pp.Build<Bud>): void;
 
-  /** Removes the entry of the `key` from the `labels` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `labels` field, and gets if it was in the map. */
   removeLabelsEntry(key: number): boolean;
 }

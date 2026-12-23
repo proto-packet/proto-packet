@@ -1,7 +1,7 @@
 """The runtime of the Python code that ProtoPacket generates.
 
-- A struct, a message & a variant is a `Packet`, which encodes, decodes & has JSON text.
-- Its encoded bytes are read in place by its `Ref`, & are set by its `Mut` & its `Buf`.
+- A struct, a message and a variant is a `Packet`, which encodes, decodes and has JSON text.
+- Its encoded bytes are read in place by its `Ref`, and are set by its `Mut` and its `Buf`.
 - A wrapper of an implementation of a service is a `Service`, which `asgi_app` serves.
 - An `Authorize` function of `asgi_app` gets the context of each call.
 - A client makes its calls through a `Transport`, such as a `LocalTransport` or an `HttpTransport`.

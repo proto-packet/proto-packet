@@ -119,7 +119,7 @@ func (v *OldPoint) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type OldPointRef []byte
 
-// NewOldPointRef checks the bytes of a struct like its decoding, & views them.
+// NewOldPointRef checks the bytes of a struct like its decoding, and views them.
 func NewOldPointRef(b []byte) (OldPointRef, error) {
 	if err := OldPointRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -170,7 +170,7 @@ type OldPointBuf struct {
 	b []byte
 }
 
-// NewOldPointBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewOldPointBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewOldPointBuf(b []byte) (OldPointBuf, error) {
 	r, err := NewOldPointRef(b)
 	if err != nil {
@@ -228,7 +228,7 @@ func (b *OldPointBuf) SetX(v uint8) error {
 // OldPointMut is a view of the encoded bytes of a [OldPoint], which sets its fixed-size fields in place.
 type OldPointMut []byte
 
-// NewOldPointMut checks the bytes of a struct, & views them to set fields.
+// NewOldPointMut checks the bytes of a struct, and views them to set fields.
 func NewOldPointMut(b []byte) (OldPointMut, error) {
 	if err := OldPointRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -439,7 +439,7 @@ func (v *Holder) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type HolderRef []byte
 
-// NewHolderRef checks the bytes of a struct like its decoding, & views them.
+// NewHolderRef checks the bytes of a struct like its decoding, and views them.
 func NewHolderRef(b []byte) (HolderRef, error) {
 	if err := HolderRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -493,7 +493,7 @@ type HolderBuf struct {
 	b []byte
 }
 
-// NewHolderBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewHolderBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewHolderBuf(b []byte) (HolderBuf, error) {
 	r, err := NewHolderRef(b)
 	if err != nil {
@@ -551,7 +551,7 @@ func (b *HolderBuf) SetPoint(v OldPoint) error {
 // HolderMut is a view of the encoded bytes of a [Holder], which sets its fixed-size fields in place.
 type HolderMut []byte
 
-// NewHolderMut checks the bytes of a struct, & views them to set fields.
+// NewHolderMut checks the bytes of a struct, and views them to set fields.
 func NewHolderMut(b []byte) (HolderMut, error) {
 	if err := HolderRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -859,7 +859,7 @@ func (v *Sizes) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type SizesRef []byte
 
-// NewSizesRef checks the bytes of a struct like its decoding, & views them.
+// NewSizesRef checks the bytes of a struct like its decoding, and views them.
 func NewSizesRef(b []byte) (SizesRef, error) {
 	if err := SizesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -931,7 +931,7 @@ type SizesBuf struct {
 	b []byte
 }
 
-// NewSizesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewSizesBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewSizesBuf(b []byte) (SizesBuf, error) {
 	r, err := NewSizesRef(b)
 	if err != nil {
@@ -1049,7 +1049,7 @@ func (b *SizesBuf) SetOldNamesAt(i int, v string) error {
 // SizesMut is a view of the encoded bytes of a [Sizes], which sets its fixed-size fields in place.
 type SizesMut []byte
 
-// NewSizesMut checks the bytes of a struct, & views them to set fields.
+// NewSizesMut checks the bytes of a struct, and views them to set fields.
 func NewSizesMut(b []byte) (SizesMut, error) {
 	if err := SizesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1422,7 +1422,7 @@ func (v *OldLabel) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type OldLabelRef []byte
 
-// NewOldLabelRef checks the bytes of a message like its decoding, & views them.
+// NewOldLabelRef checks the bytes of a message like its decoding, and views them.
 func NewOldLabelRef(b []byte) (OldLabelRef, error) {
 	if err := OldLabelRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1485,7 +1485,7 @@ type OldLabelBuf struct {
 	b []byte
 }
 
-// NewOldLabelBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewOldLabelBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewOldLabelBuf(b []byte) (OldLabelBuf, error) {
 	r, err := NewOldLabelRef(b)
 	if err != nil {
@@ -1779,7 +1779,7 @@ func (v *Label) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type LabelRef []byte
 
-// NewLabelRef checks the bytes of a message like its decoding, & views them.
+// NewLabelRef checks the bytes of a message like its decoding, and views them.
 func NewLabelRef(b []byte) (LabelRef, error) {
 	if err := LabelRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1851,7 +1851,7 @@ type LabelBuf struct {
 	b []byte
 }
 
-// NewLabelBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewLabelBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewLabelBuf(b []byte) (LabelBuf, error) {
 	r, err := NewLabelRef(b)
 	if err != nil {
@@ -2072,7 +2072,7 @@ func ProtoPacketLayoutLevel() protopacket.Layout {
 	return protopacket.Layout{Size: 2, Absence: protopacket.AbsenceZeroTag}
 }
 
-// A variant with deprecated cases, with a value & without one.
+// A variant with deprecated cases, with a value and without one.
 //
 //	variant Amount {
 //	    // A number.
@@ -2344,7 +2344,7 @@ func DecodeAmountJSON(r *protopacket.JSONReader, dst *Amount) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type AmountRef []byte
 
-// NewAmountRef checks the bytes of a variant like its decoding, & views them.
+// NewAmountRef checks the bytes of a variant like its decoding, and views them.
 func NewAmountRef(b []byte) (AmountRef, error) {
 	if err := AmountRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2433,7 +2433,7 @@ type AmountBuf struct {
 	b []byte
 }
 
-// NewAmountBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewAmountBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewAmountBuf(b []byte) (AmountBuf, error) {
 	r, err := NewAmountRef(b)
 	if err != nil {
@@ -2979,7 +2979,7 @@ func (v *Keyword) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type KeywordRef []byte
 
-// NewKeywordRef checks the bytes of a struct like its decoding, & views them.
+// NewKeywordRef checks the bytes of a struct like its decoding, and views them.
 func NewKeywordRef(b []byte) (KeywordRef, error) {
 	if err := KeywordRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -3033,7 +3033,7 @@ type KeywordBuf struct {
 	b []byte
 }
 
-// NewKeywordBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewKeywordBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewKeywordBuf(b []byte) (KeywordBuf, error) {
 	r, err := NewKeywordRef(b)
 	if err != nil {
@@ -3085,7 +3085,7 @@ func (b *KeywordBuf) SetDeprecated(v bool) error {
 // KeywordMut is a view of the encoded bytes of a [Keyword], which sets its fixed-size fields in place.
 type KeywordMut []byte
 
-// NewKeywordMut checks the bytes of a struct, & views them to set fields.
+// NewKeywordMut checks the bytes of a struct, and views them to set fields.
 func NewKeywordMut(b []byte) (KeywordMut, error) {
 	if err := KeywordRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

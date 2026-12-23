@@ -1,21 +1,21 @@
 use crate::{Reserved, TreeError};
 
-/// An element with reserved tag numbers & names.
+/// An element with reserved tag numbers and names.
 pub trait WithReserved: Sized {
-    /// Gets the tag numbers & the names that the members can't use.
+    /// Gets the tag numbers and the names that the members can't use.
     fn reserved(&self) -> &Reserved;
 
-    /// Sets the `reserved` tag numbers & names.
+    /// Sets the `reserved` tag numbers and names.
     fn set_reserved(&mut self, reserved: Reserved) -> Result<(), TreeError>;
 
-    /// Sets the `reserved` tag numbers & names. Returns the element itself.
+    /// Sets the `reserved` tag numbers and names. Returns the element itself.
     fn with_reserved(mut self, reserved: Reserved) -> Result<Self, TreeError> {
         self.set_reserved(reserved)?;
         Ok(self)
     }
 }
 
-/// Implements [WithReserved] for a type with `type_name`, `reserved` & `$members` fields.
+/// Implements [WithReserved] for a type with `type_name`, `reserved` and `$members` fields.
 macro_rules! impl_with_reserved {
     ($type:ty, $members:ident) => {
         impl $crate::WithReserved for $type {

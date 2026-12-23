@@ -45,7 +45,7 @@ import io.github.protopacket.json.JsonWriter
  *     // The ninth `bool` field, the first bit of the second byte.
  *     nine: bool;
  *
- *     // An optional `bool` field, with its presence bit & its value bit.
+ *     // An optional `bool` field, with its presence bit and its value bit.
  *     ten: option<bool>;
  * }
  * ```
@@ -69,7 +69,7 @@ class ManyBits(
     override val eight: Boolean,
     /** The ninth `bool` field, the first bit of the second byte. */
     override val nine: Boolean,
-    /** An optional `bool` field, with its presence bit & its value bit. */
+    /** An optional `bool` field, with its presence bit and its value bit. */
     override val ten: Boolean? = null,
 ) : Packet, Comparable<ManyBits>, ManyBitsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
@@ -238,7 +238,7 @@ class ManyBits(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<ManyBits> =
             Named.struct(

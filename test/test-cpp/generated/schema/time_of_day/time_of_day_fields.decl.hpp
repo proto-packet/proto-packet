@@ -48,10 +48,10 @@ struct TimeOfDayFields {
     std::vector<::time_of_day::Hours> five;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const TimeOfDayFields& a, const TimeOfDayFields& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const TimeOfDayFields& a, const TimeOfDayFields& b);
 
 /// A view of an encoded `TimeOfDayFields`, whose bytes were checked like decoding.

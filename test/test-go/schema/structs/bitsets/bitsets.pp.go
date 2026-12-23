@@ -18,7 +18,7 @@ import (
 //	    // A list of bitsets.
 //	    three: []bitset;
 //
-//	    // A map of bitset keys & values.
+//	    // A map of bitset keys and values.
 //	    four: map<bitset, bitset>;
 //	}
 type BitsetFields struct {
@@ -31,7 +31,7 @@ type BitsetFields struct {
 	// A list of bitsets.
 	Three []protopacket.Bitset
 
-	// A map of bitset keys & values.
+	// A map of bitset keys and values.
 	Four map[protopacket.Bitset]protopacket.Bitset
 }
 
@@ -339,7 +339,7 @@ func (v *BitsetFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type BitsetFieldsRef []byte
 
-// NewBitsetFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewBitsetFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewBitsetFieldsRef(b []byte) (BitsetFieldsRef, error) {
 	if err := BitsetFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -463,7 +463,7 @@ type BitsetFieldsBuf struct {
 	b []byte
 }
 
-// NewBitsetFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewBitsetFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewBitsetFieldsBuf(b []byte) (BitsetFieldsBuf, error) {
 	r, err := NewBitsetFieldsRef(b)
 	if err != nil {
@@ -659,7 +659,7 @@ func (b *BitsetFieldsBuf) SetFourEntry(k protopacket.Bitset, v protopacket.Bitse
 	return nil
 }
 
-// RemoveFourEntry removes the key from the field `four`, & gets if it was there.
+// RemoveFourEntry removes the key from the field `four`, and gets if it was there.
 func (b *BitsetFieldsBuf) RemoveFourEntry(k protopacket.Bitset) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Bitset(k)
@@ -683,7 +683,7 @@ func (b *BitsetFieldsBuf) RemoveFourEntry(k protopacket.Bitset) (bool, error) {
 // BitsetFieldsMut is a view of the encoded bytes of a [BitsetFields], which sets its fixed-size fields in place.
 type BitsetFieldsMut []byte
 
-// NewBitsetFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewBitsetFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewBitsetFieldsMut(b []byte) (BitsetFieldsMut, error) {
 	if err := BitsetFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -823,7 +823,7 @@ type BitsetFieldsBuilder struct {
 	// A list of bitsets.
 	Three protopacket.Elements[protopacket.Bitset]
 
-	// A map of bitset keys & values.
+	// A map of bitset keys and values.
 	Four protopacket.Entries[protopacket.Bitset, protopacket.Bitset]
 }
 
@@ -1066,7 +1066,7 @@ func (v *BitsetMessage) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type BitsetMessageRef []byte
 
-// NewBitsetMessageRef checks the bytes of a message like its decoding, & views them.
+// NewBitsetMessageRef checks the bytes of a message like its decoding, and views them.
 func NewBitsetMessageRef(b []byte) (BitsetMessageRef, error) {
 	if err := BitsetMessageRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1129,7 +1129,7 @@ type BitsetMessageBuf struct {
 	b []byte
 }
 
-// NewBitsetMessageBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewBitsetMessageBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewBitsetMessageBuf(b []byte) (BitsetMessageBuf, error) {
 	r, err := NewBitsetMessageRef(b)
 	if err != nil {
@@ -1395,7 +1395,7 @@ func DecodeBitsetVariantJSON(r *protopacket.JSONReader, dst *BitsetVariant) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type BitsetVariantRef []byte
 
-// NewBitsetVariantRef checks the bytes of a variant like its decoding, & views them.
+// NewBitsetVariantRef checks the bytes of a variant like its decoding, and views them.
 func NewBitsetVariantRef(b []byte) (BitsetVariantRef, error) {
 	if err := BitsetVariantRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1463,7 +1463,7 @@ type BitsetVariantBuf struct {
 	b []byte
 }
 
-// NewBitsetVariantBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewBitsetVariantBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewBitsetVariantBuf(b []byte) (BitsetVariantBuf, error) {
 	r, err := NewBitsetVariantRef(b)
 	if err != nil {

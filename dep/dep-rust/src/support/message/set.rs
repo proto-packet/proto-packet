@@ -22,7 +22,7 @@ use core::num::NonZeroU16;
 /// - The message would be more than `u32::MAX` bytes, or can't be allocated.
 ///
 /// # Safety
-/// The `bytes` must be a valid message, & the `value` must be of the type of the field.
+/// The `bytes` must be a valid message, and the `value` must be of the type of the field.
 pub unsafe fn set_field_unchecked<S>(
     bytes: &mut Vec<u8>,
     tag: NonZeroU16,
@@ -48,14 +48,14 @@ where
 /// - An absent `value` removes the field.
 /// - A field the message has is set in place.
 /// - The value of a field the message has is written over, or the bytes after it move once.
-/// - A field that is added or removed changes the size of the ends, & of the high tags for one.
+/// - A field that is added or removed changes the size of the ends, and of the high tags for one.
 /// - A field that is added or removed moves the bytes of the message in place.
 ///
 /// # Errors
 /// Returns an error if the message would be more than `u32::MAX` bytes, or can't be allocated.
 ///
 /// # Safety
-/// The `bytes` must be a valid message, & the `value` must be valid for the type of the field.
+/// The `bytes` must be a valid message, and the `value` must be valid for the type of the field.
 pub unsafe fn set_field_value_unchecked(
     bytes: &mut Vec<u8>,
     tag: NonZeroU16,
@@ -100,15 +100,15 @@ pub unsafe fn clear_field_unchecked(bytes: &mut Vec<u8>, tag: NonZeroU16) {
     }
 }
 
-/// Adds the field with the `tag` & the encoded `value` to the encoded message in the `bytes`.
+/// Adds the field with the `tag` and the encoded `value` to the encoded message in the `bytes`.
 ///
 /// # Note
 /// - The field is added in place, at the `index` of its tag.
-/// - The values after the field move by the size of its high tag, an end & the value.
-/// - The values before the field move by the size of its high tag & an end.
+/// - The values after the field move by the size of its high tag, an end and the value.
+/// - The values before the field move by the size of its high tag and an end.
 /// - A tag that is a bit has no size, since it is a bit that is set.
 /// - Each end is written again from the end it had.
-/// - No value is copied twice, & nothing is encoded again.
+/// - No value is copied twice, and nothing is encoded again.
 ///
 /// # Errors
 /// Returns an error if the message would be more than `u32::MAX` bytes, or can't be allocated.
@@ -148,7 +148,7 @@ unsafe fn add_field_unchecked(
     Ok(())
 }
 
-/// Adds the field with the `tag` & the encoded `value` to the empty message of the `bytes`.
+/// Adds the field with the `tag` and the encoded `value` to the empty message of the `bytes`.
 ///
 /// # Errors
 /// Returns an error if the message would be more than `u32::MAX` bytes, or can't be allocated.
@@ -174,13 +174,13 @@ fn add_first_field(bytes: &mut Vec<u8>, tag: u16, value: &[u8]) -> Result<(), Er
 /// Removes the field with the `tag` at the `index` of the encoded message in the `bytes`.
 ///
 /// # Note
-/// - The values after the field move by the size of its high tag, an end & the value.
-/// - The values before the field move by the size of its high tag & an end.
+/// - The values after the field move by the size of its high tag, an end and the value.
+/// - The values before the field move by the size of its high tag and an end.
 /// - Each end is written again from the end it had.
 /// - A message without fields has no bytes.
 ///
 /// # Safety
-/// The `bytes` must be a valid message, & the `index` must be of the field with the `tag`.
+/// The `bytes` must be a valid message, and the `index` must be of the field with the `tag`.
 unsafe fn remove_field_unchecked(bytes: &mut Vec<u8>, index: usize, tag: u16) {
     let count: usize = unsafe { MessageRef::new_unchecked(bytes.as_slice()) }.len();
     debug_assert!(index < count);
@@ -284,10 +284,10 @@ impl Layout {
     /// Writes the ends of the `bytes` once the value at the `start` of the `len` is added.
     ///
     /// # Note
-    /// - The value is added at the `index`, & the end list moves by the `tag_size`.
-    /// - Each new end is an end later than its old end, & the value later after the `index`.
+    /// - The value is added at the `index`, and the end list moves by the `tag_size`.
+    /// - Each new end is an end later than its old end, and the value later after the `index`.
     /// - The new end list starts at or after the old one.
-    /// - So the ends are written from the last, & no old end is written over before it is read.
+    /// - So the ends are written from the last, and no old end is written over before it is read.
     ///
     /// # Safety
     /// The `bytes` must have the room for the end list of the added field.
@@ -314,7 +314,7 @@ impl Layout {
     /// Writes the `tag` of the field added at the `index` of the `bytes`.
     ///
     /// # Note
-    /// - A tag that is a bit is set, & a high tag is added with the count of high tags.
+    /// - A tag that is a bit is set, and a high tag is added with the count of high tags.
     ///
     /// # Safety
     /// The end list must have moved by the size of a high tag already.
@@ -337,7 +337,7 @@ impl Layout {
     /// Removes the `tag` of the field at the `index` of the `bytes`.
     ///
     /// # Note
-    /// - A tag that is a bit is cleared, & a high tag is removed with the count of high tags.
+    /// - A tag that is a bit is cleared, and a high tag is removed with the count of high tags.
     ///
     /// # Safety
     /// The `index` must be of the field with the `tag`.
@@ -355,10 +355,10 @@ impl Layout {
     /// Writes the ends of the `bytes` once the value of the `len` at the `index` is removed.
     ///
     /// # Note
-    /// - The end list moves by the `tag_size`, & loses the end of the field.
-    /// - Each new end is an end earlier than its old end, & the value earlier after the `index`.
+    /// - The end list moves by the `tag_size`, and loses the end of the field.
+    /// - Each new end is an end earlier than its old end, and the value earlier after the `index`.
     /// - The new end list starts at or before the old one.
-    /// - So the ends are written from the first, & no old end is written over before it is read.
+    /// - So the ends are written from the first, and no old end is written over before it is read.
     ///
     /// # Safety
     /// The `index` must be less than the count, which is more than 1.

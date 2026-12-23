@@ -39,7 +39,7 @@ class OptionalTest {
         assertEquals(values, OptionalValues.fromJson(values.toJson()))
     }
 
-    /** Creates the values with empty lists & no options. */
+    /** Creates the values with empty lists and no options. */
     private fun empty(): OptionalValues =
         OptionalValues(
             one = listOf(),

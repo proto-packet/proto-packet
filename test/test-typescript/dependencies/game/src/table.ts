@@ -90,7 +90,7 @@ export interface Seat {
   hand: Card[];
 }
 
-/** The codec of {@link Seat}, with its binary & JSON functions. */
+/** The codec of {@link Seat}, with its binary and JSON functions. */
 export const Seat: pp.Struct<Seat, SeatRef> = pp.struct({
   size: -1,
   fields: ['place', 'path', 'tip?', 'currency', 'hand'],
@@ -173,7 +173,7 @@ export const Seat: pp.Struct<Seat, SeatRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Seat}, which its native value & its forms have. */
+/** The read-only fields of {@link Seat}, which its native value and its forms have. */
 export interface SeatView {
   /** A plain struct. */
   readonly place: PointView;
@@ -191,7 +191,7 @@ export interface SeatView {
   readonly hand: pp.ListView<CardView>;
 }
 
-/** The fields of {@link Seat}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Seat}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface SeatViewMut extends SeatView {
   /** A plain struct. */
   get place(): PointView;
@@ -263,7 +263,7 @@ export class SeatMut extends SeatRef {
   }
 }
 
-/** A buf of an encoded {@link Seat}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Seat}, which owns its bytes and sets each field. */
 export class SeatBuf extends SeatMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -320,7 +320,7 @@ export interface Stake {
   amount: Amount;
 }
 
-/** The codec of {@link Stake}, with its binary & JSON functions. */
+/** The codec of {@link Stake}, with its binary and JSON functions. */
 export const Stake: pp.Struct<Stake, StakeRef> = pp.struct({
   size: 6,
   fields: ['amount'],
@@ -350,13 +350,13 @@ export const Stake: pp.Struct<Stake, StakeRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Stake}, which its native value & its forms have. */
+/** The read-only fields of {@link Stake}, which its native value and its forms have. */
 export interface StakeView {
   /** The amount. */
   readonly amount: AmountView;
 }
 
-/** The fields of {@link Stake}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Stake}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface StakeViewMut extends StakeView {
   /** The amount. */
   get amount(): AmountView;
@@ -386,7 +386,7 @@ export class StakeMut extends StakeRef {
   }
 }
 
-/** A buf of an encoded {@link Stake}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Stake}, which owns its bytes and sets each field. */
 export class StakeBuf extends StakeMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -415,7 +415,7 @@ export interface Segment {
   end: Point;
 }
 
-/** The codec of {@link Segment}, with its binary & JSON functions. */
+/** The codec of {@link Segment}, with its binary and JSON functions. */
 export const Segment: pp.Struct<Segment, SegmentRef> = pp.struct({
   size: 16,
   fields: ['start', 'end'],
@@ -453,7 +453,7 @@ export const Segment: pp.Struct<Segment, SegmentRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Segment}, which its native value & its forms have. */
+/** The read-only fields of {@link Segment}, which its native value and its forms have. */
 export interface SegmentView {
   /** The start. */
   readonly start: PointView;
@@ -462,7 +462,7 @@ export interface SegmentView {
   readonly end: PointView;
 }
 
-/** The fields of {@link Segment}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Segment}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface SegmentViewMut extends SegmentView {
   /** The start. */
   get start(): PointView;
@@ -509,7 +509,7 @@ export class SegmentMut extends SegmentRef {
   }
 }
 
-/** A buf of an encoded {@link Segment}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Segment}, which owns its bytes and sets each field. */
 export class SegmentBuf extends SegmentMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -538,7 +538,7 @@ export interface Chain {
   trail?: Trail | undefined;
 }
 
-/** The codec of {@link Chain}, with its binary & JSON functions. */
+/** The codec of {@link Chain}, with its binary and JSON functions. */
 export const Chain: pp.Struct<Chain, ChainRef> = pp.struct({
   size: -1,
   fields: ['next?', 'trail?'],
@@ -605,7 +605,7 @@ export const Chain: pp.Struct<Chain, ChainRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Chain}, which its native value & its forms have. */
+/** The read-only fields of {@link Chain}, which its native value and its forms have. */
 export interface ChainView {
   /** The next link. */
   readonly next?: ChainView | undefined;
@@ -614,7 +614,7 @@ export interface ChainView {
   readonly trail?: TrailView | undefined;
 }
 
-/** The fields of {@link Chain}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Chain}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface ChainViewMut extends ChainView {}
 
 /** A ref of an encoded {@link Chain}, which reads each field when it is got. */
@@ -639,7 +639,7 @@ export class ChainRef extends pp.PacketRef<Chain> implements ChainView {
 /** A ref of an encoded {@link Chain} in the program's bytes, whose fixed-size fields are set in place. */
 export class ChainMut extends ChainRef {}
 
-/** A buf of an encoded {@link Chain}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Chain}, which owns its bytes and sets each field. */
 export class ChainBuf extends ChainMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -696,7 +696,7 @@ export interface Round {
   payment?: Payment | undefined;
 }
 
-/** The codec of {@link Round}, with its binary & JSON functions. */
+/** The codec of {@link Round}, with its binary and JSON functions. */
 export const Round: pp.Struct<Round, RoundRef> = pp.struct({
   size: -1,
   fields: ['stake?', 'steps', 'currency?', 'payment?'],
@@ -782,7 +782,7 @@ export const Round: pp.Struct<Round, RoundRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Round}, which its native value & its forms have. */
+/** The read-only fields of {@link Round}, which its native value and its forms have. */
 export interface RoundView {
   /** An optional struct, which holds a struct of a dependency. */
   readonly stake?: StakeView | undefined;
@@ -797,7 +797,7 @@ export interface RoundView {
   readonly payment?: PaymentView | undefined;
 }
 
-/** The fields of {@link Round}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Round}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface RoundViewMut extends RoundView {
   /** An optional struct, which holds a struct of a dependency. */
   stake?: StakeView | undefined;
@@ -877,7 +877,7 @@ export class RoundMut extends RoundRef {
   }
 }
 
-/** A buf of an encoded {@link Round}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Round}, which owns its bytes and sets each field. */
 export class RoundBuf extends RoundMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -947,7 +947,7 @@ export interface Table {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link Table}, with its binary & JSON functions. */
+/** The codec of {@link Table}, with its binary and JSON functions. */
 export const Table: pp.Message<Table, TableRef> = pp.message({
   fields: ['seats:1?', 'deck:2?', 'bills:3?', 'payments:4?', 'paid:5?', 'tree:6?', 'boxed:7?'],
   ref: () => TableRef,
@@ -1092,7 +1092,7 @@ export const Table: pp.Message<Table, TableRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link Table}, which its native value & its forms have. */
+/** The read-only fields of {@link Table}, which its native value and its forms have. */
 export interface TableView {
   /** The seats. */
   readonly seats?: pp.ListView<SeatView> | undefined;
@@ -1161,7 +1161,7 @@ export class TableRef extends pp.MessageRef<Table> implements TableView {
   }
 }
 
-/** A buf of an encoded {@link Table}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Table}, which owns its bytes and sets each field. */
 export class TableBuf extends TableRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -1253,13 +1253,13 @@ export class TableBuf extends TableRef {
     this.$edit(4, pp.mapWithEntry(mapCurrencyPayment, key, value));
   }
 
-  /** Removes the entry of the `key` from the `payments` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `payments` field, and gets if it was in the map. */
   removePaymentsEntry(key: Currency): boolean {
     return this.$edit(4, pp.mapWithoutEntry(mapCurrencyPayment, key));
   }
 
   /**
-   * Adds the `value` to the `paid` field, & gets if it wasn't in the set.
+   * Adds the `value` to the `paid` field, and gets if it wasn't in the set.
    *
    * - An absent field gets its first element.
    */
@@ -1267,7 +1267,7 @@ export class TableBuf extends TableRef {
     return this.$edit(5, pp.setWithElement(setBill, value));
   }
 
-  /** Removes the `value` from the `paid` field, & gets if it was in the set. */
+  /** Removes the `value` from the `paid` field, and gets if it was in the set. */
   removePaidElement(value: Bill): boolean {
     return this.$edit(5, pp.setWithoutElement(setBill, value));
   }
@@ -1306,7 +1306,7 @@ export type Move =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link Move}, with its binary & JSON functions. */
+/** The codec of {@link Move}, with its binary and JSON functions. */
 export const Move: pp.Variant<Move, MoveRef, MoveBuf> = pp.variant({
   cases: ['Play:1', 'Pay:2', 'Leave:3'],
   write(w, value, levels) {
@@ -1393,7 +1393,7 @@ export const Move: pp.Variant<Move, MoveRef, MoveBuf> = pp.variant({
   },
 });
 
-/** The read-only cases of {@link Move}, which its native value & its forms have. */
+/** The read-only cases of {@link Move}, which its native value and its forms have. */
 export type MoveView =
   | {
       /** A card is played. */
@@ -1411,7 +1411,7 @@ export type MoveView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Move}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Move}, with its case and the ref of its value. */
 export type MoveRef = pp.VariantRef<Move> &
   (
     | { readonly case: 'Play'; readonly value: CardRef }
@@ -1420,7 +1420,7 @@ export type MoveRef = pp.VariantRef<Move> &
     | pp.UnknownCase
   );
 
-/** A buf of an encoded {@link Move}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Move}, which owns its bytes and is set to a value. */
 export type MoveBuf = pp.VariantBuf<Move> & MoveRef;
 
 /** The class of the refs of {@link Move}. */
@@ -1449,7 +1449,7 @@ export type Phase =
   | 'End'
   | number;
 
-/** The codec of {@link Phase}, with its binary & JSON functions. */
+/** The codec of {@link Phase}, with its binary and JSON functions. */
 export const Phase: pp.Enum<Phase> = pp.enumeration(['Deal:1', 'End:2']);
 
 /**

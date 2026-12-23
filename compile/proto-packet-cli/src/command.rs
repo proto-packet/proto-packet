@@ -20,19 +20,19 @@ use std::path::{Path, PathBuf};
 #[must_use]
 #[derive(Debug, Subcommand)]
 pub enum Command {
-    /// Parses a schema file & prints its syntax tree.
+    /// Parses a schema file and prints its syntax tree.
     Parse {
         /// The schema file.
         file: PathBuf,
     },
 
-    /// Validates a schema file & prints its semantic tree.
+    /// Validates a schema file and prints its semantic tree.
     Validate {
         /// The schema file.
         file: PathBuf,
     },
 
-    /// Generates the code of a schema file & prints its files.
+    /// Generates the code of a schema file and prints its files.
     Gen {
         /// The schema file.
         file: PathBuf,
@@ -46,10 +46,10 @@ pub enum Command {
         lang: Language,
         /// The package of the generated code, for the languages that have one.
         ///
-        /// It is the root package in Java & Kotlin, the root namespace in C# & C++, the prefix of
-        /// the names in C, the import path of the target folder in Go (which needs it) & Python, &
-        /// the npm package of the target folder in JavaScript & TypeScript. Without it, the package
-        /// is the one in the `packages` of the project's config file.
+        /// It is the root package in Java and Kotlin, the root namespace in C# and C++, the prefix
+        /// of the names in C, the import path of the target folder in Go (which needs it) and
+        /// Python, and the npm package of the target folder in JavaScript and TypeScript. Without
+        /// it, the package is the one in the `packages` of the project's config file.
         #[arg(long)]
         package: Option<String>,
         /// Also implements serde for the generated Rust types. (see the runtime's `serde` feature)
@@ -59,10 +59,10 @@ pub enum Command {
         #[arg(long, value_name = "FEATURE")]
         serde_feature: Option<String>,
 
-        /// Generates only the TypeScript types of the JSON, with no codecs & no runtime.
+        /// Generates only the TypeScript types of the JSON, with no codecs and no runtime.
         ///
         /// The type of each schema type is what `JSON.parse` gets from the JSON of its values, for a
-        /// program that reads & sends JSON without the codecs. A service has none.
+        /// program that reads and sends JSON without the codecs. A service has none.
         #[arg(long)]
         json_types: bool,
 
@@ -110,7 +110,8 @@ pub enum Command {
         #[arg(long, value_name = "REF", conflicts_with = "new")]
         against: Option<String>,
 
-        /// Doesn't report a renamed field or case, which only JSON, YAML & the generated code see.
+        /// Doesn't report a renamed field or case, which only JSON, YAML and the generated code
+        /// see.
         #[arg(long)]
         ignore_renames: bool,
     },
@@ -139,10 +140,10 @@ pub enum Command {
         lang: Language,
         /// The package of the generated code, for the languages that have one.
         ///
-        /// It is the root package in Java & Kotlin, the root namespace in C# & C++, the prefix of
-        /// the names in C, the import path of the target folder in Go (which needs it) & Python, &
-        /// the npm package of the target folder in JavaScript & TypeScript. Without it, the package
-        /// is the one in the `packages` of the project's config file.
+        /// It is the root package in Java and Kotlin, the root namespace in C# and C++, the prefix
+        /// of the names in C, the import path of the target folder in Go (which needs it) and
+        /// Python, and the npm package of the target folder in JavaScript and TypeScript. Without
+        /// it, the package is the one in the `packages` of the project's config file.
         #[arg(long)]
         package: Option<String>,
         /// Also implements serde for the generated Rust types. (see the runtime's `serde` feature)
@@ -152,10 +153,10 @@ pub enum Command {
         #[arg(long, value_name = "FEATURE")]
         serde_feature: Option<String>,
 
-        /// Generates only the TypeScript types of the JSON, with no codecs & no runtime.
+        /// Generates only the TypeScript types of the JSON, with no codecs and no runtime.
         ///
         /// The type of each schema type is what `JSON.parse` gets from the JSON of its values, for a
-        /// program that reads & sends JSON without the codecs. A service has none.
+        /// program that reads and sends JSON without the codecs. A service has none.
         #[arg(long)]
         json_types: bool,
 
@@ -164,7 +165,7 @@ pub enum Command {
         deny_warnings: bool,
     },
 
-    /// Runs the language server, which an editor starts to check, format & navigate schema files.
+    /// Runs the language server, which an editor starts to check, format and navigate schema files.
     Lsp,
 }
 

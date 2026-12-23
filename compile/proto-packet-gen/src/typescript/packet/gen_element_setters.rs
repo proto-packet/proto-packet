@@ -24,7 +24,7 @@ impl FileContext<'_> {
     /// Gets the setter of an element of the fixed-size array `field` at the `offset` of a struct, in place.
     ///
     /// # Note
-    /// - An optional array has its `presence`: the offset of its presence bit, & the bit.
+    /// - An optional array has its `presence`, which is the offset of its presence bit and the bit.
     /// - A field that isn't an array, or is an array of `u8`, has none.
     pub(super) fn array_element_setter(
         &mut self,
@@ -114,7 +114,7 @@ impl FileContext<'_> {
                         doc: Self::element_doc(
                             field,
                             format!(
-                                "Adds the `value` to the `{name}` field, & gets if it wasn't in the set."
+                                "Adds the `value` to the `{name}` field, and gets if it wasn't in the set."
                             ),
                             absent,
                         ),
@@ -127,7 +127,7 @@ impl FileContext<'_> {
                         doc: Self::element_doc(
                             field,
                             format!(
-                                "Removes the `value` from the `{name}` field, & gets if it was in the set."
+                                "Removes the `value` from the `{name}` field, and gets if it was in the set."
                             ),
                             Vec::default(),
                         ),
@@ -158,7 +158,7 @@ impl FileContext<'_> {
                         doc: Self::element_doc(
                             field,
                             format!(
-                                "Removes the entry of the `key` from the `{name}` field, & gets if it was in the map."
+                                "Removes the entry of the `key` from the `{name}` field, and gets if it was in the map."
                             ),
                             Vec::default(),
                         ),
@@ -201,7 +201,8 @@ impl FileContext<'_> {
         }
     }
 
-    /// Gets the lines of the doc of an element setter of the `field`: its `summary` & its `notes`.
+    /// Gets the lines of the doc of an element setter of the `field`, from its `summary` and its
+    /// `notes`.
     ///
     /// # Note
     /// - A setter of a deprecated field is deprecated too.

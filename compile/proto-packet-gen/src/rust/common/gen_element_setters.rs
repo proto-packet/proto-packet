@@ -13,7 +13,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The setters set the elements in place.
-    /// - An absent field has no elements, & a set or a map that is absent gets its first one.
+    /// - An absent field has no elements, and a set or a map that is absent gets its first one.
     pub(crate) fn gen_native_element_setters<F>(&self, field: &F) -> Vec<Function>
     where
         F: TypedField,
@@ -72,7 +72,7 @@ impl RustGenerator {
         ))
         .with_comment("")
         .with_comment(
-            " An `index` past the last element returns `None` & leaves the field as it is.",
+            " An `index` past the last element returns `None` and leaves the field as it is.",
         )
         .with_access(Access::Public)
         .with_semi(format!(
@@ -103,7 +103,7 @@ impl RustGenerator {
     /// Generates the setter of an entry of the map `field` of a native type.
     ///
     /// # Note
-    /// - The `key` & the `value` are the Rust types of the map.
+    /// - The `key` and the `value` are the Rust types of the map.
     fn native_entry_setter<F>(&self, field: &F, key: &str, value: &str) -> Function
     where
         F: TypedField,
@@ -133,7 +133,7 @@ impl RustGenerator {
     /// Generates the remover of an entry of the map `field` of a native type.
     ///
     /// # Note
-    /// - The `key` & the `value` are the Rust types of the map.
+    /// - The `key` and the `value` are the Rust types of the map.
     fn native_entry_remover<F>(&self, field: &F, key: &str, value: &str) -> Function
     where
         F: TypedField,
@@ -272,7 +272,7 @@ impl RustGenerator {
     /// Generates the setter of an element of the list or the array `field`.
     ///
     /// # Note
-    /// - The elements have the `tag` type & the `base` Rust type.
+    /// - The elements have the `tag` type and the `base` Rust type.
     /// - The runtime `function` gets the encoding with the element.
     fn rewritten_list_setter<F>(
         &self,
@@ -469,7 +469,7 @@ impl RustGenerator {
         .with_literal(self.rewrite_if_changed(rewrite, call.as_str()))
     }
 
-    /// Generates the start of a rewritten setter with the `signature`, the `doc` & the `errors`.
+    /// Generates the start of a rewritten setter with the `signature`, the `doc` and the `errors`.
     ///
     /// # Note
     /// - The setter returns nothing, or an error.
@@ -483,7 +483,7 @@ impl RustGenerator {
         self.rewritten_start(signature, doc, errors)
     }
 
-    /// Generates the start of a rewritten editor with the `signature`, the `doc` & the `errors`.
+    /// Generates the start of a rewritten editor with the `signature`, the `doc` and the `errors`.
     ///
     /// # Note
     /// - The editor returns if it changed the field, or an error.
@@ -497,7 +497,8 @@ impl RustGenerator {
         self.rewritten_start(signature, doc, errors)
     }
 
-    /// Generates the start of a rewritten function with the `signature`, the `doc` & the `errors`.
+    /// Generates the start of a rewritten function with the `signature`, the `doc` and the
+    /// `errors`.
     fn rewritten_start(&self, signature: Signature, doc: String, errors: Vec<String>) -> Function {
         let mut function: Function = Function::from(signature.with_receiver(Receiver::BorrowedMut))
             .with_comment(doc)

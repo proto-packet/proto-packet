@@ -9,8 +9,8 @@ use std::marker::PhantomData;
 ///
 /// # Note
 /// - A decimal is its text in a text format, so no precision is lost. (ex: `"12.50"`)
-/// - The text has exactly `S` digits after the point, & no point when `S` is 0.
-/// - Text with fewer digits after the point is read too, & so is an integer number.
+/// - The text has exactly `S` digits after the point, and no point when `S` is 0.
+/// - Text with fewer digits after the point is read too, and so is an integer number.
 /// - A decimal is its scaled integer in a binary format.
 /// - A decimal can be the key of a map in a text format.
 macro_rules! impl_serial_fixed {

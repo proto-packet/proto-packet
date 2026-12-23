@@ -6,9 +6,9 @@ import io.github.protopacket.Source
 import structs.empty.EmptyView
 
 /**
- * The getters of a [OddArrays], which its ref & its buf share.
+ * The getters of a [OddArrays], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface OddArraysView : Source<OddArrays> {
     /** An array of arrays of `bool`, which is a byte for each inner array. */

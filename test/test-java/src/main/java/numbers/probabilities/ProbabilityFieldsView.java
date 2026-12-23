@@ -67,7 +67,7 @@ public interface ProbabilityFieldsView extends Source<ProbabilityFields> {
     List<Probability16> six();
 
     /**
-     * A map of <code>p8</code> keys &amp; <code>p32</code> values.
+     * A map of <code>p8</code> keys and <code>p32</code> values.
      *
      * @return the value
      */

@@ -10,7 +10,7 @@ const SECTION = 'protoPacket';
 /** The setting of the path of the compiler. */
 const COMPILER_PATH = 'compilerPath';
 
-/** The names of the compiler's executable, on Unix & on Windows. */
+/** The names of the compiler's executable, on Unix and on Windows. */
 const COMPILERS = ['packet', 'packet.exe'];
 
 /** The command that installs the compiler. */
@@ -61,7 +61,7 @@ async function stop(): Promise<void> {
   await running?.stop();
 }
 
-/** Stops the language server & starts it again. */
+/** Stops the language server and starts it again. */
 async function restart(): Promise<void> {
   await stop();
   await start();
@@ -100,7 +100,7 @@ function isExecutable(file: string): boolean {
   }
 }
 
-/** Says that the compiler isn't found, & how to install it or set its path. */
+/** Says that the compiler isn't found, and how to install it or set its path. */
 async function compilerNotFound(): Promise<void> {
   const setPath: string = 'Set Path';
   const copy: string = 'Copy Install Command';

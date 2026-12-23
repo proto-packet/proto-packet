@@ -67,7 +67,7 @@ fn forms() {
 
 #[test]
 fn bytes() {
-    // the header of an `Entry` with both fields is 14 bytes, & the end counts from the end list
+    // the header of an `Entry` with both fields is 14 bytes, and the end counts from the end list
     // at 10
     let entry_bytes: Vec<u8> = join(&[&le16(0), &bits(&[1, 2]), &le32(5), b"k", &le32(1)]);
     assert_eq!(encode!(&entry("k", 1)), entry_bytes);
@@ -82,7 +82,7 @@ fn bytes() {
             Collections::default().with_one(Some(vec![1, 2])),
             join(&[&le16(0), &bits(&[1]), &le32(1), &le32(2)]),
         ),
-        // a list of messages has its count & an end, since a message is variable-size, & the
+        // a list of messages has its count and an end, since a message is variable-size, and the
         // end counts from the end list
         (
             Collections::default().with_three(Some(vec![entry("k", 1), Entry::default()])),
@@ -129,7 +129,7 @@ fn key_order() {
     sorted.sort();
     assert_eq!(sorted, ordered);
 
-    // a native map & its encoded map have the keys in the same order
+    // a native map and its encoded map have the keys in the same order
     let map: BTreeMap<Entry, Entry> = ordered
         .iter()
         .map(|key: &Entry| (key.clone(), key.clone()))

@@ -422,7 +422,7 @@ func DecodeFruitJSON(r *protopacket.JSONReader, dst *Fruit) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FruitRef []byte
 
-// NewFruitRef checks the bytes of a variant like its decoding, & views them.
+// NewFruitRef checks the bytes of a variant like its decoding, and views them.
 func NewFruitRef(b []byte) (FruitRef, error) {
 	if err := FruitRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -546,7 +546,7 @@ type FruitBuf struct {
 	b []byte
 }
 
-// NewFruitBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewFruitBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewFruitBuf(b []byte) (FruitBuf, error) {
 	r, err := NewFruitRef(b)
 	if err != nil {

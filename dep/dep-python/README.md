@@ -17,7 +17,7 @@ The code of a version of the compiler needs the same version of this package.
 packet compile --lang python schema my_project/schema
 ```
 
-It needs Python 3.12 or later, & has no dependencies.
+It needs Python 3.12 or later, and has no dependencies.
 
 ## Dependencies
 
@@ -39,12 +39,12 @@ assert Point.decode(data) == point
 assert Point.from_json(point.to_json()) == point
 ```
 
-- A struct is a frozen dataclass, & a message is one with keyword fields, `None` when absent.
-- An enum is an `enum.IntEnum`, & a field of one also takes an `int`, a tag number it doesn't know.
-- A variant is a class, & each of its cases is a frozen dataclass that extends it.
-- A message keeps its unknown fields, & a variant its unknown case, & both write them back.
+- A struct is a frozen dataclass, and a message is one with keyword fields, `None` when absent.
+- An enum is an `enum.IntEnum`, and a field of one also takes an `int`, a tag number it doesn't know.
+- A variant is a class, and each of its cases is a frozen dataclass that extends it.
+- A message keeps its unknown fields, and a variant its unknown case, and both write them back.
 - `decode` raises `DecodeError` with its `reason` for anything but the one encoding of a value.
-- `pp.encode`, `pp.decode`, `pp.to_json` & `pp.from_json` take the class, so they also take an enum.
+- `pp.encode`, `pp.decode`, `pp.to_json` and `pp.from_json` take the class, so they also take an enum.
 
 The `support` module is for the generated code only.
 
@@ -60,23 +60,23 @@ decimal.Decimal("12.50")  # a `fixed<10, 2>`
 pp.Probability8(0.5)  # a `p8`, the nearest to a number, with its `bits` of 128
 ```
 
-- An `f16`, an `f32` & an `f64` is a `float`, which is rounded to the nearest of its type when it is written.
+- An `f16`, an `f32` and an `f64` is a `float`, which is rounded to the nearest of its type when it is written.
 - A finite `float` past the largest `f16` or `f32` isn't written as one.
-- An `f128` is a `pp.Float128`, its bits with `from_bits`, `float()`, `str()` & the order of the numbers.
+- An `f128` is a `pp.Float128`, its bits with `from_bits`, `float()`, `str()` and the order of the numbers.
 - A `fixed<P, S>` is a `decimal.Decimal`, which is read with exactly `S` digits after the point.
-- A `decimal.Decimal` or an `int` is written if it has at most `S` digits after the point & `P` in all.
-- A `p8`, a `p16` & a `p32` is a `pp.Probability8`, a `pp.Probability16` & a `pp.Probability32`.
-- A probability is its bits, `float()` is its number, & a number is clamped from 0 to 1.
+- A `decimal.Decimal` or an `int` is written if it has at most `S` digits after the point and `P` in all.
+- A `p8`, a `p16` and a `p32` is a `pp.Probability8`, a `pp.Probability16` and a `pp.Probability32`.
+- A probability is its bits, `float()` is its number, and a number is clamped from 0 to 1.
 - A `bigint` is an `int` of any size.
 
-## Views & Builders
+## Views and Builders
 
 ```python
 from schema.shapes import Point, PointBuf, PointMut, PointRef, PointView
 
 ref = PointRef(
     data
-)  # checks the bytes like `decode`, & then reads a field when it is used
+)  # checks the bytes like `decode`, and then reads a field when it is used
 assert ref.x == 1 and ref.decode() == Point(1, 2)
 
 buf = PointBuf(
@@ -89,20 +89,21 @@ mut = PointMut(bytearray(data))  # sets a fixed-size field in the bytes it is gi
 mut.x = 4
 
 
-def norm(point: PointView) -> int:  # takes a `Point`, its `Ref` & its `Buf`
+def norm(point: PointView) -> int:  # takes a `Point`, its `Ref` and its `Buf`
     return abs(point.x) + abs(point.y)
 ```
 
-- A struct, a message & a variant has a `Ref`, a `Buf` & a `View`, & a struct also has a `Mut` & a `ViewMut`.
-- A `Ref` reads its bytes in place: `bytes` it is made from are kept, & other bytes copied once.
+- A struct, a message and a variant has a `Ref`, a `Buf` and a `View`, and a struct also has a `Mut` and a
+  `ViewMut`.
+- A `Ref` reads its bytes in place: `bytes` it is made from are kept, and other bytes copied once.
 - A field of a `Ref` is its value, but a nested struct, message or variant is its `Ref`.
-- Bytes are a `memoryview`, & a list, a set & a map is a `pp.ListRef`, `pp.SetRef` & `pp.MapRef`.
-- The elements of a set & the keys of a map are decoded, & a lookup searches their order.
-- A message `Ref` has its `unknown_fields`, & a variant `Ref` has its `tag`, its `value` & `as_<case>()`.
-- A `Buf` sets a field in place if its size is the same, & else writes its bytes again.
-- A field of a message is removed by setting it to `None`, & a variant `Buf` has `set_<case>(value)`.
-- A `Ref` got from a `Buf` or a `Mut` is of its bytes then, & isn't kept up to date once it is set.
-- A `View` is a `typing.Protocol` of the fields, & the `View` of a variant is the variant or its `Ref`.
+- Bytes are a `memoryview`, and a list, a set and a map is a `pp.ListRef`, `pp.SetRef` and `pp.MapRef`.
+- The elements of a set and the keys of a map are decoded, and a lookup searches their order.
+- A message `Ref` has its `unknown_fields`, and a variant `Ref` has its `tag`, its `value` and `as_<case>()`.
+- A `Buf` sets a field in place if its size is the same, and else writes its bytes again.
+- A field of a message is removed by setting it to `None`, and a variant `Buf` has `set_<case>(value)`.
+- A `Ref` got from a `Buf` or a `Mut` is of its bytes then, and isn't kept up to date once it is set.
+- A `View` is a `typing.Protocol` of the fields, and the `View` of a variant is the variant or its `Ref`.
 
 ```python
 from schema.shapes import Polygon, PolygonBuf, PolygonMut, PolygonViewMut
@@ -112,21 +113,21 @@ buf.set_names_at(0, "b")  # writes the list again, with its other elements
 assert buf.add_tags_element("red")  # gets if it wasn't in the set
 
 
-def flip(polygon: PolygonViewMut) -> None:  # takes a `PolygonMut` & a `PolygonBuf`
+def flip(polygon: PolygonViewMut) -> None:  # takes a `PolygonMut` and a `PolygonBuf`
     polygon.set_corners_at(0, -1)  # sets an element of a fixed-size array in place
 ```
 
-- A list or an array has `set_<f>_at(index, value)`, & a set has `add_<f>_element(value)`.
-- A set has `remove_<f>_element(value)`, & a map has `set_<f>_entry(key, value)` & `remove_<f>_entry(key)`.
-- An adder & a remover get if they changed the set or the map.
-- A `Mut` sets an element of a fixed-size array of the header in place, & so does a `Buf`.
+- A list or an array has `set_<f>_at(index, value)`, and a set has `add_<f>_element(value)`.
+- A set has `remove_<f>_element(value)`, and a map has `set_<f>_entry(key, value)` and `remove_<f>_entry(key)`.
+- An adder and a remover get if they changed the set or the map.
+- A `Mut` sets an element of a fixed-size array of the header in place, and so does a `Buf`.
 - A `Buf` writes a field of the tail or of a message again, with the element set.
-- An index past the last element raises `IndexError`, & a negative index is from the end.
+- An index past the last element raises `IndexError`, and a negative index is from the end.
 - An absent field has no elements, but an absent set or map gets its first element.
-- A set keeps the order of its elements, & a map the order of its keys.
-- A struct's `ViewMut` is a `typing.Protocol` of what its `Mut` & its `Buf` set in place.
-- It has the setters of the fixed-size fields & the element setters of the fixed-size arrays.
-- A native struct is frozen, so it has no element setters & isn't a `ViewMut`.
+- A set keeps the order of its elements, and a map the order of its keys.
+- A struct's `ViewMut` is a `typing.Protocol` of what its `Mut` and its `Buf` set in place.
+- It has the setters of the fixed-size fields and the element setters of the fixed-size arrays.
+- A native struct is frozen, so it has no element setters and isn't a `ViewMut`.
 
 A builder is any value with the fields of a type, which encodes without the native value:
 
@@ -143,8 +144,8 @@ sides = pp.MappedList(["3", "4"], int)  # a list that is mapped when it is writt
 ```
 
 - There is no builder class: the native value holds references, so it is a builder already.
-- `pp.MappedList`, `pp.MappedSet` & `pp.MappedMap` map a collection of the program as it is written.
-- The elements of a set & the keys of a map are native values, since they are sorted.
+- `pp.MappedList`, `pp.MappedSet` and `pp.MappedMap` map a collection of the program as it is written.
+- The elements of a set and the keys of a map are native values, since they are sorted.
 
 ## Services
 
@@ -162,14 +163,14 @@ app = pp.asgi_app(GreeterService(MyGreeter()))
 ```
 
 - A service is an abstract class with an async method for each call, generic in the context of a call.
-- Its wrapper is a `pp.Service`, whose `handle` takes the context, the name of a call, a `pp.Format` & the request.
+- Its wrapper is a `pp.Service`, whose `handle` takes the context, the name of a call, a `pp.Format` and the request.
 - A call fails with a `pp.ServiceError`, whose `pp.ServiceErrorReason` is an HTTP status.
-- `pp.asgi_app` is an ASGI app: a call is a `POST` to `/{NAME}/{call}`, & the body is the request.
+- `pp.asgi_app` is an ASGI app: a call is a `POST` to `/{NAME}/{call}`, and the body is the request.
 - The format is the `fmt` query parameter, else the `Content-Type`, else binary. (ex: `?fmt=json`)
 - A request has at most `pp.DEFAULT_BODY_LIMIT` bytes, or the `body_limit` given to `asgi_app`.
-- The `authorize` function given to `asgi_app` gets the name of the service & the call, & the ASGI scope.
+- The `authorize` function given to `asgi_app` gets the name of the service and the call, and the ASGI scope.
 - It gets the context of the call, or raises a `pp.ServiceError`. (ex: `UNAUTHORIZED`)
-- A call is authorized before its request is read, & without `authorize` its context is `None`.
+- A call is authorized before its request is read, and without `authorize` its context is `None`.
 
 ```python
 import asyncio
@@ -182,10 +183,10 @@ response = asyncio.run(client.greet(GreetRequest(name="Ada")))
 ```
 
 - A service with calls has a client, with an async method for each call that takes the request.
-- A client makes its calls through a `pp.Transport`, which sends the request & gets the response.
-- The request & the response are in the `format` of the transport, which is binary by default.
-- `pp.LocalTransport` calls a `pp.Service` in this process, with the same context for every call & its `format`.
+- A client makes its calls through a `pp.Transport`, which sends the request and gets the response.
+- The request and the response are in the `format` of the transport, which is binary by default.
+- `pp.LocalTransport` calls a `pp.Service` in this process, with the same context for every call and its `format`.
 - `pp.HttpTransport` posts a call to an `asgi_app`, with `urllib` in a thread.
-- Its `with_header` adds a header, & its `with_format` sets the format. (ex: `pp.Format.JSON`)
+- Its `with_header` adds a header, and its `with_format` sets the format. (ex: `pp.Format.JSON`)
 - A call fails with a `pp.ClientError`, whose `pp.ClientErrorKind` says what went wrong.
 - A `SERVICE` error has the `pp.ServiceError` the service answered with as its `service_error`.

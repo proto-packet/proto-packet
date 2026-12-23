@@ -1,12 +1,12 @@
 /**
- * The text forms of values: UTF-8, base-64, uuids, dates & times of day, & the order of strings.
+ * The text forms of values: UTF-8, base-64, uuids, dates and times of day, and the order of strings.
  *
  * @module
  */
 
 import { invalid, invalidValue } from './error.ts';
 
-/** The decoder of UTF-8, which fails on invalid bytes & keeps a leading byte order mark. */
+/** The decoder of UTF-8, which fails on invalid bytes and keeps a leading byte order mark. */
 const UTF8_DECODER: TextDecoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 /** The encoder of UTF-8. */
@@ -213,9 +213,9 @@ function hexValue(code: number): number {
 /**
  * Parses the `text` of a uuid in any form that Rust's `uuid` crate reads.
  *
- * - The result is lowercase & hyphenated.
+ * - The result is lowercase and hyphenated.
  *
- * - The forms are 32 hex digits, hyphenated, braced & hyphenated, or `urn:uuid:` & hyphenated.
+ * - The forms are 32 hex digits, hyphenated, braced and hyphenated, or `urn:uuid:` and hyphenated.
  * - The hex digits are in either case.
  * - Returns `undefined` when the `text` isn't a uuid.
  */
@@ -262,7 +262,7 @@ function hyphenatedHex(text: string): string {
 /**
  * Gets the ISO 8601 calendar date of the `days` since 1970-01-01. (ex: `2026-11-22`)
  *
- * - A year before 0 or after 9999 has a sign & at least 4 digits. (ex: `-0001-01-01`)
+ * - A year before 0 or after 9999 has a sign and at least 4 digits. (ex: `-0001-01-01`)
  * - The calendar is the proleptic Gregorian calendar.
  */
 export function dateText(days: number): string {
@@ -277,7 +277,7 @@ export function dateText(days: number): string {
 /**
  * Gets the days since 1970-01-01 of the ISO 8601 calendar date `text`.
  *
- * - A year has at least 4 digits & no leading zero past those.
+ * - A year has at least 4 digits and no leading zero past those.
  * - A year has a sign when it isn't from 0 to 9999.
  * - Returns `undefined` when the `text` isn't a calendar day in the range of a `date`.
  */
@@ -318,7 +318,7 @@ export function parseDate(text: string): number | undefined {
   return days >= -2147483648 && days <= 2147483647 ? days : undefined;
 }
 
-/** Checks if the `text` is only ASCII digits, & at least one. */
+/** Checks if the `text` is only ASCII digits, and at least one. */
 function isDigits(text: string): boolean {
   if (text.length === 0) {
     return false;
@@ -340,7 +340,7 @@ function daysInMonth(year: number, month: number): number {
   return month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31;
 }
 
-/** Gets the days since 1970-01-01 of the `year`, the `month` & the `day`, by Howard Hinnant. */
+/** Gets the days since 1970-01-01 of the `year`, the `month` and the `day`, by Howard Hinnant. */
 function daysFromCivil(year: number, month: number, day: number): number {
   const y: number = month <= 2 ? year - 1 : year;
   const era: number = Math.floor(y / 400);
@@ -350,7 +350,7 @@ function daysFromCivil(year: number, month: number, day: number): number {
   return era * 146_097 + dayOfEra - 719_468;
 }
 
-/** Gets the year, the month & the day of the `days` since 1970-01-01, by Howard Hinnant. */
+/** Gets the year, the month and the day of the `days` since 1970-01-01, by Howard Hinnant. */
 function civilFromDays(days: number): [number, number, number] {
   const z: number = days + 719_468;
   const era: number = Math.floor(z / 146_097);
@@ -369,7 +369,7 @@ function civilFromDays(days: number): [number, number, number] {
 /**
  * Gets the ISO 8601 text of the time of day of the `nanos` since midnight. (ex: `13:45:00.5`)
  *
- * - The fraction of a second has no trailing zeros, & is left out when it is 0.
+ * - The fraction of a second has no trailing zeros, and is left out when it is 0.
  */
 export function timeOfDayText(nanos: number): string {
   const seconds: number = Math.floor(nanos / 1_000_000_000);
@@ -390,7 +390,7 @@ function two(value: number): string {
 /**
  * Gets the nanoseconds since midnight of the ISO 8601 time of day `text`. (ex: `13:45:00.5`)
  *
- * - The hour, the minute & the second have 2 digits, & the fraction has 1 to 9 digits.
+ * - The hour, the minute and the second have 2 digits, and the fraction has 1 to 9 digits.
  * - Returns `undefined` when the `text` isn't a time of day.
  */
 export function parseTimeOfDay(text: string): number | undefined {
@@ -416,7 +416,7 @@ export function parseTimeOfDay(text: string): number | undefined {
 }
 
 /**
- * Compares the strings `a` & `b` by their UTF-8 bytes, which is the order of their code points.
+ * Compares the strings `a` and `b` by their UTF-8 bytes, which is the order of their code points.
  *
  * - The UTF-16 order of JavaScript differs where a surrogate pair is compared to a unit above it.
  */

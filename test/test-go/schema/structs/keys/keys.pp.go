@@ -158,7 +158,7 @@ func (v *Pair) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type PairRef []byte
 
-// NewPairRef checks the bytes of a struct like its decoding, & views them.
+// NewPairRef checks the bytes of a struct like its decoding, and views them.
 func NewPairRef(b []byte) (PairRef, error) {
 	if err := PairRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -225,7 +225,7 @@ type PairBuf struct {
 	b []byte
 }
 
-// NewPairBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewPairBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewPairBuf(b []byte) (PairBuf, error) {
 	r, err := NewPairRef(b)
 	if err != nil {
@@ -300,7 +300,7 @@ func (b *PairBuf) SetSecond(v uint16) error {
 // PairMut is a view of the encoded bytes of a [Pair], which sets its fixed-size fields in place.
 type PairMut []byte
 
-// NewPairMut checks the bytes of a struct, & views them to set fields.
+// NewPairMut checks the bytes of a struct, and views them to set fields.
 func NewPairMut(b []byte) (PairMut, error) {
 	if err := PairRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -433,7 +433,7 @@ func ProtoPacketLayoutPair() protopacket.Layout {
 	return protopacket.Layout{Size: 4, Absence: protopacket.AbsencePresenceByte}
 }
 
-// A key with a message field, which is ordered by its fields & not by its bytes.
+// A key with a message field, which is ordered by its fields and not by its bytes.
 //
 //	struct Labeled {
 //	    // The message field, which is in the tail.
@@ -568,7 +568,7 @@ func (v *Labeled) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type LabeledRef []byte
 
-// NewLabeledRef checks the bytes of a struct like its decoding, & views them.
+// NewLabeledRef checks the bytes of a struct like its decoding, and views them.
 func NewLabeledRef(b []byte) (LabeledRef, error) {
 	if err := LabeledRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -627,7 +627,7 @@ type LabeledBuf struct {
 	b []byte
 }
 
-// NewLabeledBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewLabeledBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewLabeledBuf(b []byte) (LabeledBuf, error) {
 	r, err := NewLabeledRef(b)
 	if err != nil {
@@ -701,7 +701,7 @@ func (b *LabeledBuf) SetNumber(v uint8) error {
 // LabeledMut is a view of the encoded bytes of a [Labeled], which sets its fixed-size fields in place.
 type LabeledMut []byte
 
-// NewLabeledMut checks the bytes of a struct, & views them to set fields.
+// NewLabeledMut checks the bytes of a struct, and views them to set fields.
 func NewLabeledMut(b []byte) (LabeledMut, error) {
 	if err := LabeledRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2040,7 +2040,7 @@ func (v *KeyOrder) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type KeyOrderRef []byte
 
-// NewKeyOrderRef checks the bytes of a struct like its decoding, & views them.
+// NewKeyOrderRef checks the bytes of a struct like its decoding, and views them.
 func NewKeyOrderRef(b []byte) (KeyOrderRef, error) {
 	if err := KeyOrderRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2467,7 +2467,7 @@ type KeyOrderBuf struct {
 	b []byte
 }
 
-// NewKeyOrderBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewKeyOrderBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewKeyOrderBuf(b []byte) (KeyOrderBuf, error) {
 	r, err := NewKeyOrderRef(b)
 	if err != nil {
@@ -2888,7 +2888,7 @@ func (b *KeyOrderBuf) SetSignedEntry(k int32, v uint8) error {
 	return nil
 }
 
-// RemoveSignedEntry removes the key from the field `signed`, & gets if it was there.
+// RemoveSignedEntry removes the key from the field `signed`, and gets if it was there.
 func (b *KeyOrderBuf) RemoveSignedEntry(k int32) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Int32(k)
@@ -2936,7 +2936,7 @@ func (b *KeyOrderBuf) SetCharsEntry(k rune, v uint8) error {
 	return nil
 }
 
-// RemoveCharsEntry removes the key from the field `chars`, & gets if it was there.
+// RemoveCharsEntry removes the key from the field `chars`, and gets if it was there.
 func (b *KeyOrderBuf) RemoveCharsEntry(k rune) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Char(k)
@@ -2984,7 +2984,7 @@ func (b *KeyOrderBuf) SetFloatsEntry(k float32, v uint8) error {
 	return nil
 }
 
-// RemoveFloatsEntry removes the key from the field `floats`, & gets if it was there.
+// RemoveFloatsEntry removes the key from the field `floats`, and gets if it was there.
 func (b *KeyOrderBuf) RemoveFloatsEntry(k float32) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Float32(k)
@@ -3032,7 +3032,7 @@ func (b *KeyOrderBuf) SetDatesEntry(k protopacket.Date, v uint8) error {
 	return nil
 }
 
-// RemoveDatesEntry removes the key from the field `dates`, & gets if it was there.
+// RemoveDatesEntry removes the key from the field `dates`, and gets if it was there.
 func (b *KeyOrderBuf) RemoveDatesEntry(k protopacket.Date) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Int32(int32(k))
@@ -3080,7 +3080,7 @@ func (b *KeyOrderBuf) SetIdsEntry(k protopacket.UUID, v uint8) error {
 	return nil
 }
 
-// RemoveIdsEntry removes the key from the field `ids`, & gets if it was there.
+// RemoveIdsEntry removes the key from the field `ids`, and gets if it was there.
 func (b *KeyOrderBuf) RemoveIdsEntry(k protopacket.UUID) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.UUID(k)
@@ -3128,7 +3128,7 @@ func (b *KeyOrderBuf) SetListsEntry(k []byte, v uint8) error {
 	return nil
 }
 
-// RemoveListsEntry removes the key from the field `lists`, & gets if it was there.
+// RemoveListsEntry removes the key from the field `lists`, and gets if it was there.
 func (b *KeyOrderBuf) RemoveListsEntry(k []byte) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Bytes(k)
@@ -3189,7 +3189,7 @@ func (b *KeyOrderBuf) SetArraysEntry(k [2]uint16, v uint8) error {
 	return nil
 }
 
-// RemoveArraysEntry removes the key from the field `arrays`, & gets if it was there.
+// RemoveArraysEntry removes the key from the field `arrays`, and gets if it was there.
 func (b *KeyOrderBuf) RemoveArraysEntry(k [2]uint16) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	for i0 := range k {
@@ -3294,7 +3294,7 @@ func (b *KeyOrderBuf) SetMapsEntry(k map[uint8]uint8, v uint8) error {
 	return nil
 }
 
-// RemoveMapsEntry removes the key from the field `maps`, & gets if it was there.
+// RemoveMapsEntry removes the key from the field `maps`, and gets if it was there.
 func (b *KeyOrderBuf) RemoveMapsEntry(k map[uint8]uint8) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	ents0, ok0 := protopacket.SortedEntries(k, protopacket.Compare[uint8])
@@ -3390,7 +3390,7 @@ func (b *KeyOrderBuf) SetPairsEntry(k Pair, v uint8) error {
 	return nil
 }
 
-// RemovePairsEntry removes the key from the field `pairs`, & gets if it was there.
+// RemovePairsEntry removes the key from the field `pairs`, and gets if it was there.
 func (b *KeyOrderBuf) RemovePairsEntry(k Pair) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	k.EncodePacket(e)
@@ -3446,7 +3446,7 @@ func (b *KeyOrderBuf) SetLabeledEntry(k Labeled, v uint8) error {
 	return nil
 }
 
-// RemoveLabeledEntry removes the key from the field `labeled`, & gets if it was there.
+// RemoveLabeledEntry removes the key from the field `labeled`, and gets if it was there.
 func (b *KeyOrderBuf) RemoveLabeledEntry(k Labeled) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	k.EncodePacket(e)
@@ -3474,7 +3474,7 @@ func (b *KeyOrderBuf) RemoveLabeledEntry(k Labeled) (bool, error) {
 // KeyOrderMut is a view of the encoded bytes of a [KeyOrder], which sets its fixed-size fields in place.
 type KeyOrderMut []byte
 
-// NewKeyOrderMut checks the bytes of a struct, & views them to set fields.
+// NewKeyOrderMut checks the bytes of a struct, and views them to set fields.
 func NewKeyOrderMut(b []byte) (KeyOrderMut, error) {
 	if err := KeyOrderRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

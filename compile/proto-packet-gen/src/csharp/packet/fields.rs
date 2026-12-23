@@ -100,7 +100,7 @@ impl CSharpGenerator {
     /// Creates the `AreEqual` function of the codec of a struct or a message with the `fields`.
     ///
     /// # Note
-    /// - The type has the C# `type_path`, & a message compares its unknown fields last.
+    /// - The type has the C# `type_path`, and a message compares its unknown fields last.
     pub(crate) fn fields_are_equal(
         &self,
         context: &CSharpContext,
@@ -132,7 +132,7 @@ impl CSharpGenerator {
     /// Creates the `Hash` function of the codec of a struct or a message with the `fields`.
     ///
     /// # Note
-    /// - The type has the C# `type_path`, & a message hashes its unknown fields last.
+    /// - The type has the C# `type_path`, and a message hashes its unknown fields last.
     pub(crate) fn fields_hash(
         &self,
         context: &CSharpContext,
@@ -158,7 +158,7 @@ impl CSharpGenerator {
     /// Creates the `WriteJson` function of the codec of a struct or a message with the `fields`.
     ///
     /// # Note
-    /// - The type has the C# `type_path`, & a message writes its unknown fields last.
+    /// - The type has the C# `type_path`, and a message writes its unknown fields last.
     /// - An absent field isn't written.
     pub(crate) fn fields_write_json(
         &self,
@@ -290,7 +290,7 @@ impl CSharpGenerator {
     /// Adds the statement that returns the new value of the C# `type_path` with the `fields`.
     ///
     /// # Note
-    /// - The `values` are the C# values of the fields, & the `extra` are other members to set.
+    /// - The `values` are the C# values of the fields, and the `extra` are other members to set.
     pub(crate) fn add_new_value(
         &self,
         function: &mut Function,

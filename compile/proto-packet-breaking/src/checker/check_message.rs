@@ -44,7 +44,8 @@ impl BreakingChecker {
         }
     }
 
-    /// Adds the breaking change of the `old` field of the message with the `name` & its `new` one.
+    /// Adds the breaking change of the `old` field of the message with the `name` and its `new`
+    /// one.
     fn check_message_field(
         &self,
         name: &QualifiedName,

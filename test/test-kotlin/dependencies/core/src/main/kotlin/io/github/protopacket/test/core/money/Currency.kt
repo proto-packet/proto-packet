@@ -31,7 +31,7 @@ sealed interface Currency : PacketEnum {
         /** The euro. */
         @JvmField val EURO: Currency = Known.EURO
 
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: EnumCodec<Currency> =
             EnumCodec(Known.entries.toTypedArray<Currency>(), ::Unrecognized)

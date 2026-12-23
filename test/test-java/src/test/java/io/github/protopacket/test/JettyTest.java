@@ -80,7 +80,7 @@ class JettyTest {
      * Starts a server on a free port.
      *
      * <ul>
-     *   <li>The names service has its authorizer, & the greeter has none.
+     *   <li>The names service has its authorizer, and the greeter has none.
      *   <li>The failing greeter is in the {@code /failing} context.
      * </ul>
      */
@@ -172,7 +172,7 @@ class JettyTest {
         assertEquals(ServiceErrorReason.BAD_REQUEST, serviceError.reason());
         assertEquals("not enough bytes", serviceError.getMessage());
 
-        // a call the service doesn't have, & a service the server doesn't have
+        // a call the service doesn't have, and a service the server doesn't have
         assertEquals(
                 ServiceErrorReason.NOT_FOUND,
                 reason(() -> transport.call("services.Greeter", "missing", new byte[0])));

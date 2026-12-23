@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 /// The generated file of a type, which imports the types its code names.
 ///
 /// # Note
-/// - A type is named by its simple name when the name is free in the file, & imported if needed.
+/// - A type is named by its simple name when the name is free in the file, and imported if needed.
 /// - A name is free unless a nested type, a type of the package or another named type has it.
 /// - A type of a default package, like `kotlin.collections`, is named without an import.
 /// - Any other type is named by its full name.

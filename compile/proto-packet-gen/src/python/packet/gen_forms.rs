@@ -24,12 +24,11 @@ struct FormField {
 impl PythonGenerator {
     //! Gen Forms
 
-    /// Adds the forms of the struct of the `plan` to the `sections`: `View`, `ViewMut`, `Ref`, `Mut`
-    /// & `Buf`.
+    /// Adds the forms of the struct of the `plan` to the `sections`.
     ///
     /// # Note
-    /// - The `Mut` sets the fields in whole bytes & the bits, & the `Buf` sets the tail too.
-    /// - The `Mut` sets an element of an array in whole bytes, & the `Buf` of the tail too.
+    /// - The `Mut` sets the fields in whole bytes and the bits, and the `Buf` sets the tail too.
+    /// - The `Mut` sets an element of an array in whole bytes, and the `Buf` of the tail too.
     pub(crate) fn gen_struct_forms(
         &self,
         context: &ModuleContext<'_>,
@@ -61,7 +60,7 @@ impl PythonGenerator {
             format!("{class}ViewMut"),
             &[format!("{class}View"), "typing.Protocol".to_string()],
             format!(
-                "The fields of a `{class}` that are set in place, which its `Mut` & its `Buf` set."
+                "The fields of a `{class}` that are set in place, which its `Mut` and its `Buf` set."
             ),
             type_dec,
             |code: &mut PyCode| {
@@ -103,7 +102,7 @@ impl PythonGenerator {
         ));
     }
 
-    /// Adds the forms of the `message` to the `sections`: its `View`, `Ref` & `Buf`.
+    /// Adds the forms of the `message` to the `sections`.
     pub(crate) fn gen_message_forms(
         &self,
         context: &ModuleContext<'_>,
@@ -148,11 +147,11 @@ impl PythonGenerator {
         ));
     }
 
-    /// Adds the forms of the `variant` to the `sections`: its `View`, `Ref` & `Buf`.
+    /// Adds the forms of the `variant` to the `sections`.
     ///
     /// # Note
     /// - The `View` is a type alias, since the classes of the cases have no common fields.
-    /// - A case with a value has a getter, & each case has a setter.
+    /// - A case with a value has a getter, and each case has a setter.
     pub(crate) fn gen_variant_forms(
         &self,
         context: &ModuleContext<'_>,
@@ -229,7 +228,8 @@ impl PythonGenerator {
         code.dedent();
     }
 
-    /// Gets the `View` of the type with the `class` & the `fields`: a protocol of their getters.
+    /// Gets the `View` of the type with the `class` and the `fields`, which is a protocol of their
+    /// getters.
     fn view_class(&self, class: &str, fields: &[&FormField], type_dec: &TypeDec) -> PyCode {
         self.form_class(
             format!("{class}View"),
@@ -246,7 +246,8 @@ impl PythonGenerator {
         )
     }
 
-    /// Adds the getter & the setter of each of the `fields` to the `code`, as members of a protocol.
+    /// Adds the getter and the setter of each of the `fields` to the `code`, as members of a
+    /// protocol.
     fn add_protocol_setters(&self, code: &mut PyCode, fields: &[&FormField]) {
         let none: PyType = PyType::name("None");
         for field in fields {
@@ -259,12 +260,13 @@ impl PythonGenerator {
         }
     }
 
-    /// Gets the class of a form with the `name`, the `bases` & the `docs`, whose members the
+    /// Gets the class of a form with the `name`, the `bases` and the `docs`, whose members the
     /// `body` adds.
     ///
     /// # Note
     /// - A form of a deprecated type is deprecated too.
-    /// - A form has no slots of its own, but a `View` & a `ViewMut` are protocols, which have none.
+    /// - A form has no slots of its own, but a `View` and a `ViewMut` are protocols, which have
+    ///   none.
     fn form_class<F>(
         &self,
         name: String,
@@ -308,7 +310,7 @@ impl PythonGenerator {
         code.dedent();
     }
 
-    /// Adds the getter & the setter of each of the `fields` to the `code`.
+    /// Adds the getter and the setter of each of the `fields` to the `code`.
     fn add_setters(&self, code: &mut PyCode, fields: &[&FormField]) {
         for field in fields {
             code.blank();

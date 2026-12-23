@@ -14,7 +14,7 @@ class QuadsRef;
 class QuadsView;
 class FloatFieldsBuf;
 
-/// A struct with `f16` & `f128` fields of each kind.
+/// A struct with `f16` and `f128` fields of each kind.
 ///
 /// ```pps
 /// struct FloatFields {
@@ -39,7 +39,7 @@ class FloatFieldsBuf;
 ///     // A set of `f16` values.
 ///     seven: set<f16>;
 ///
-///     // A map of `f128` keys & `f16` values.
+///     // A map of `f128` keys and `f16` values.
 ///     eight: map<f128, f16>;
 ///
 ///     // A list of plain structs of `f16` values.
@@ -71,7 +71,7 @@ struct FloatFields {
     /// A set of `f16` values.
     proto_packet::Set<proto_packet::Float16> seven;
 
-    /// A map of `f128` keys & `f16` values.
+    /// A map of `f128` keys and `f16` values.
     proto_packet::Map<proto_packet::Float128, proto_packet::Float16> eight;
 
     /// A list of plain structs of `f16` values.
@@ -81,10 +81,10 @@ struct FloatFields {
     std::vector<::numbers::floats::Quads> ten;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const FloatFields& a, const FloatFields& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const FloatFields& a, const FloatFields& b);
 
 /// A view of an encoded `FloatFields`, whose bytes were checked like decoding.
@@ -129,7 +129,7 @@ public:
     /// A set of `f16` values.
     proto_packet::SetRef<proto_packet::codec::F16> seven() const noexcept;
 
-    /// A map of `f128` keys & `f16` values.
+    /// A map of `f128` keys and `f16` values.
     proto_packet::MapRef<proto_packet::codec::F128, proto_packet::codec::F16> eight() const noexcept;
 
     /// A list of plain structs of `f16` values.
@@ -368,7 +368,7 @@ public:
     /// A set of `f16` values.
     proto_packet::SetView<proto_packet::codec::F16> seven() const noexcept;
 
-    /// A map of `f128` keys & `f16` values.
+    /// A map of `f128` keys and `f16` values.
     proto_packet::MapView<proto_packet::codec::F128, proto_packet::codec::F16> eight() const noexcept;
 
     /// A list of plain structs of `f16` values.
@@ -458,7 +458,7 @@ struct FloatFieldsBuilder {
     /// A set of `f16` values.
     proto_packet::build::Set<proto_packet::Float16> seven;
 
-    /// A map of `f128` keys & `f16` values.
+    /// A map of `f128` keys and `f16` values.
     proto_packet::build::Map<proto_packet::Float128, proto_packet::Float16> eight;
 
     /// A list of plain structs of `f16` values.

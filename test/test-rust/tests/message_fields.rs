@@ -74,7 +74,7 @@ fn general_fields() {
         );
     }
 
-    // a message without fields is no bytes, & one with a field is [high count][bits][value]
+    // a message without fields is no bytes, and one with a field is [high count][bits][value]
     assert!(encode!(&GeneralFields::default()).is_empty());
     assert_eq!(
         encode!(&GeneralFields::default().with_one(Some(true))),
@@ -84,10 +84,10 @@ fn general_fields() {
 
 #[test]
 fn strings_of_every_length() {
-    // a string is checked & copied a few bytes at a time, in ways picked by its length
+    // a string is checked and copied a few bytes at a time, in ways picked by its length
     let text: String = ('a'..='z').cycle().take(80).collect();
 
-    // characters of each size, & sequences that are too long, surrogates, too large or cut off
+    // characters of each size, and sequences that are too long, surrogates, too large or cut off
     let sequences: [(&[u8], bool); 10] = [
         ("é".as_bytes(), true),
         ("中".as_bytes(), true),
@@ -111,7 +111,7 @@ fn strings_of_every_length() {
             "len: {len}"
         );
 
-        // a byte that isn't ASCII is found wherever it is, & the string is still checked as UTF-8
+        // a byte that isn't ASCII is found wherever it is, and the string is still checked as UTF-8
         let start: usize = bytes.len() - len;
         for at in start..bytes.len() {
             for byte in [0x80, 0xC3, 0xFF] {
@@ -240,7 +240,7 @@ fn named_fields() {
 
 #[test]
 fn every_set_of_integer_fields() {
-    // a getter finds its field wherever it is among the fields that are present, & a decode
+    // a getter finds its field wherever it is among the fields that are present, and a decode
     // reads the same fields, in one pass or by their tags
     for mask in 0..1u32 << INTEGER_FIELDS {
         let native: IntegerFields = integers(mask);

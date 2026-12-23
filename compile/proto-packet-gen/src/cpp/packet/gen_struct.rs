@@ -309,7 +309,7 @@ impl CppGenerator {
     /// Gets the body of the `measure` function of a struct, or of its builder if `is_source`.
     ///
     /// # Note
-    /// - The size starts as the bits & the end list, & each field adds its own size.
+    /// - The size starts as the bits and the end list, and each field adds its own size.
     /// - A `bool` field is a bit, so it adds nothing.
     /// - A struct of only bits has the size of its layout.
     /// - A builder's field is any source of its value. (see `proto_packet::codec::measure_source`)
@@ -443,7 +443,7 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A presence bit is set when its field is present.
-    /// - The bit of a `bool` field is its value, & 0 when an optional one is absent.
+    /// - The bit of a `bool` field is its value, and 0 when an optional one is absent.
     fn bit_terms(&self, layout: &StructLayout, members: &[StructMember<'_>]) -> Vec<Vec<String>> {
         layout
             .bits()
@@ -472,7 +472,7 @@ impl CppGenerator {
     /// Gets the body of the function that reads a struct.
     ///
     /// # Note
-    /// - A fixed-size struct is read at the pointer `p`, & any other from its `bytes`.
+    /// - A fixed-size struct is read at the pointer `p`, and any other from its `bytes`.
     /// - The unused bits of the last byte of the bits are zeros.
     fn struct_read(
         &self,
@@ -561,7 +561,7 @@ impl CppGenerator {
     /// Gets the body of the function that checks the bytes of a struct, as reading them does.
     ///
     /// # Note
-    /// - A fixed-size struct is checked at the pointer `p`, & any other in its `bytes`.
+    /// - A fixed-size struct is checked at the pointer `p`, and any other in its `bytes`.
     fn struct_validate(
         &self,
         layout: &StructLayout,
@@ -668,7 +668,7 @@ impl CppGenerator {
     /// Gets the body of the `write_json` function of a struct.
     ///
     /// # Note
-    /// - The fields are in their declared order, & an absent optional field is left out.
+    /// - The fields are in their declared order, and an absent optional field is left out.
     /// - The first field written has no comma before it, which is known unless it is optional.
     fn struct_write_json(&self, members: &[StructMember<'_>]) -> Block {
         let mut block: Block = Block::default().with_semi("out.put('{')");
@@ -694,7 +694,7 @@ impl CppGenerator {
                     member.codec
                 )));
                 block.add_literal(format!("if (value.{ident}) {{"));
-                block.add_statement(Indented(field));
+                block.add_statement(Indented::new(field));
                 block.add_literal("}");
             } else {
                 field.add_statement(Check::new(format!(

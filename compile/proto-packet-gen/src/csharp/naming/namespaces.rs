@@ -9,7 +9,7 @@ use std::collections::btree_map::Entry;
 /// The C# namespaces of the schema files of a project and its direct dependencies.
 ///
 /// # Note
-/// - The package is the root namespace, & each mod name adds a segment in pascal case.
+/// - The package is the root namespace, and each mod name adds a segment in pascal case.
 /// - A segment named like a type in its namespace or in the one around it gets a trailing `_`.
 #[must_use]
 #[derive(Clone, Debug)]
@@ -180,10 +180,10 @@ impl CSharpGenerator {
         names.join(".")
     }
 
-    /// Adds the folder & the segment of the module with the `mod_names` to the `children`.
+    /// Adds the folder and the segment of the module with the `mod_names` to the `children`.
     ///
     /// # Note
-    /// - The `children` are the modules by their parent & by each of their folder & segment.
+    /// - The `children` are the modules by their parent and by each of their folder and segment.
     /// - The schema file with the `mod_path` is in the module.
     ///
     /// # Errors

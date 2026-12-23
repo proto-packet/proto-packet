@@ -15,10 +15,10 @@ use proto_packet_tree::{
 impl CSharpGenerator {
     //! Variant
 
-    /// Generates the class, the codec & the forms of the `variant` with the linked `name`.
+    /// Generates the class, the codec and the forms of the `variant` with the linked `name`.
     ///
     /// # Note
-    /// - The class is abstract, & each case is a class in it.
+    /// - The class is abstract, and each case is a class in it.
     pub(crate) fn gen_variant(
         &self,
         context: &CSharpContext,
@@ -119,7 +119,7 @@ impl CSharpGenerator {
         class
     }
 
-    /// Creates the class of a case that the variant with the C# `type_path` & the `cases` doesn't
+    /// Creates the class of a case that the variant with the C# `type_path` and the `cases` doesn't
     /// know.
     fn unrecognized_class(&self, type_path: &str, cases: &[VariantCaseContext]) -> Class {
         Class::from("Unrecognized")
@@ -171,7 +171,7 @@ impl CSharpGenerator {
             ))
     }
 
-    /// Generates the codec of a variant with the `cases` & the `names`.
+    /// Generates the codec of a variant with the `cases` and the `names`.
     fn gen_variant_codec(
         &self,
         context: &CSharpContext,

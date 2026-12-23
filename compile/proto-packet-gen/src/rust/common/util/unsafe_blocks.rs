@@ -5,7 +5,7 @@ use code_gen::rust::{Function, UnsafeBlock};
 impl RustGenerator {
     //! Unsafe Blocks
 
-    /// Adds the unsafe `statements` to the `function`, as one unsafe block & an empty line.
+    /// Adds the unsafe `statements` to the `function`, as one unsafe block and an empty line.
     ///
     /// # Note
     /// - The `support` module is imported before the block when the statements use it.
@@ -18,7 +18,7 @@ impl RustGenerator {
     /// # Note
     /// - The `statements` fn makes the statements with the `support` path it is given.
     /// - A single statement is one line with the full path of the `support` module.
-    /// - A run of statements is a block, & the `support` module is imported when they use it.
+    /// - A run of statements is a block, and the `support` module is imported when they use it.
     pub(crate) fn add_unsafe_run<S>(&self, function: &mut Function, statements: S)
     where
         S: Fn(&str) -> Vec<String>,

@@ -21,7 +21,7 @@ class BitsetFieldsBuf;
 ///     // A list of bitsets.
 ///     three: []bitset;
 ///
-///     // A map of bitset keys & values.
+///     // A map of bitset keys and values.
 ///     four: map<bitset, bitset>;
 /// }
 /// ```
@@ -35,14 +35,14 @@ struct BitsetFields {
     /// A list of bitsets.
     std::vector<proto_packet::Bitset> three;
 
-    /// A map of bitset keys & values.
+    /// A map of bitset keys and values.
     proto_packet::Map<proto_packet::Bitset, proto_packet::Bitset> four;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const BitsetFields& a, const BitsetFields& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const BitsetFields& a, const BitsetFields& b);
 
 /// A view of an encoded `BitsetFields`, whose bytes were checked like decoding.
@@ -75,7 +75,7 @@ public:
     /// A list of bitsets.
     proto_packet::ListRef<proto_packet::codec::BitsetCodec> three() const noexcept;
 
-    /// A map of bitset keys & values.
+    /// A map of bitset keys and values.
     proto_packet::MapRef<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec> four() const noexcept;
 
 private:
@@ -234,7 +234,7 @@ public:
     /// A list of bitsets.
     proto_packet::ListView<proto_packet::codec::BitsetCodec> three() const noexcept;
 
-    /// A map of bitset keys & values.
+    /// A map of bitset keys and values.
     proto_packet::MapView<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec> four() const noexcept;
 
 private:
@@ -281,7 +281,7 @@ struct BitsetFieldsBuilder {
     /// A list of bitsets.
     proto_packet::build::List<proto_packet::build::List<bool>> three;
 
-    /// A map of bitset keys & values.
+    /// A map of bitset keys and values.
     proto_packet::build::Map<proto_packet::build::List<bool>, proto_packet::build::List<bool>> four;
 };
 

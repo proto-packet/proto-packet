@@ -66,7 +66,7 @@ export class LeafMut extends LeafRef {
   }
 }
 
-/** A buf of an encoded {@link Leaf}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Leaf}, which owns its bytes and sets each field. */
 export class LeafBuf extends LeafMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -135,7 +135,7 @@ export class TwigMut extends TwigRef {
   }
 }
 
-/** A buf of an encoded {@link Twig}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Twig}, which owns its bytes and sets each field. */
 export class TwigBuf extends TwigMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -217,7 +217,7 @@ export class BudMut extends BudRef {
   }
 }
 
-/** A buf of an encoded {@link Bud}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Bud}, which owns its bytes and sets each field. */
 export class BudBuf extends BudMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -302,7 +302,7 @@ export class PotMut extends PotRef {
   }
 }
 
-/** A buf of an encoded {@link Pot}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Pot}, which owns its bytes and sets each field. */
 export class PotBuf extends PotMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -568,7 +568,7 @@ export class BranchMut extends BranchRef {
   }
 }
 
-/** A buf of an encoded {@link Branch}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Branch}, which owns its bytes and sets each field. */
 export class BranchBuf extends BranchMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

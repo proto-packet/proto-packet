@@ -81,7 +81,7 @@ public interface FloatFieldsView extends Source<FloatFields> {
     Set<Float16> seven();
 
     /**
-     * A map of <code>f128</code> keys &amp; <code>f16</code> values.
+     * A map of <code>f128</code> keys and <code>f16</code> values.
      *
      * @return the value
      */

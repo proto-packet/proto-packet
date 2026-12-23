@@ -348,7 +348,7 @@ func DecodeGeneralCasesJSON(r *protopacket.JSONReader, dst *GeneralCases) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type GeneralCasesRef []byte
 
-// NewGeneralCasesRef checks the bytes of a variant like its decoding, & views them.
+// NewGeneralCasesRef checks the bytes of a variant like its decoding, and views them.
 func NewGeneralCasesRef(b []byte) (GeneralCasesRef, error) {
 	if err := GeneralCasesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -458,7 +458,7 @@ type GeneralCasesBuf struct {
 	b []byte
 }
 
-// NewGeneralCasesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewGeneralCasesBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewGeneralCasesBuf(b []byte) (GeneralCasesBuf, error) {
 	r, err := NewGeneralCasesRef(b)
 	if err != nil {
@@ -1336,7 +1336,7 @@ func DecodeIntegerCasesJSON(r *protopacket.JSONReader, dst *IntegerCases) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type IntegerCasesRef []byte
 
-// NewIntegerCasesRef checks the bytes of a variant like its decoding, & views them.
+// NewIntegerCasesRef checks the bytes of a variant like its decoding, and views them.
 func NewIntegerCasesRef(b []byte) (IntegerCasesRef, error) {
 	if err := IntegerCasesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1512,7 +1512,7 @@ type IntegerCasesBuf struct {
 	b []byte
 }
 
-// NewIntegerCasesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewIntegerCasesBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewIntegerCasesBuf(b []byte) (IntegerCasesBuf, error) {
 	r, err := NewIntegerCasesRef(b)
 	if err != nil {
@@ -2052,7 +2052,7 @@ func DecodeFloatCasesJSON(r *protopacket.JSONReader, dst *FloatCases) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FloatCasesRef []byte
 
-// NewFloatCasesRef checks the bytes of a variant like its decoding, & views them.
+// NewFloatCasesRef checks the bytes of a variant like its decoding, and views them.
 func NewFloatCasesRef(b []byte) (FloatCasesRef, error) {
 	if err := FloatCasesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2138,7 +2138,7 @@ type FloatCasesBuf struct {
 	b []byte
 }
 
-// NewFloatCasesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewFloatCasesBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewFloatCasesBuf(b []byte) (FloatCasesBuf, error) {
 	r, err := NewFloatCasesRef(b)
 	if err != nil {
@@ -2670,7 +2670,7 @@ func DecodeTimeCasesJSON(r *protopacket.JSONReader, dst *TimeCases) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type TimeCasesRef []byte
 
-// NewTimeCasesRef checks the bytes of a variant like its decoding, & views them.
+// NewTimeCasesRef checks the bytes of a variant like its decoding, and views them.
 func NewTimeCasesRef(b []byte) (TimeCasesRef, error) {
 	if err := TimeCasesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2786,7 +2786,7 @@ type TimeCasesBuf struct {
 	b []byte
 }
 
-// NewTimeCasesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewTimeCasesBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewTimeCasesBuf(b []byte) (TimeCasesBuf, error) {
 	r, err := NewTimeCasesRef(b)
 	if err != nil {
@@ -3436,7 +3436,7 @@ func DecodeListCasesJSON(r *protopacket.JSONReader, dst *ListCases) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ListCasesRef []byte
 
-// NewListCasesRef checks the bytes of a variant like its decoding, & views them.
+// NewListCasesRef checks the bytes of a variant like its decoding, and views them.
 func NewListCasesRef(b []byte) (ListCasesRef, error) {
 	if err := ListCasesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -3572,7 +3572,7 @@ type ListCasesBuf struct {
 	b []byte
 }
 
-// NewListCasesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewListCasesBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewListCasesBuf(b []byte) (ListCasesBuf, error) {
 	r, err := NewListCasesRef(b)
 	if err != nil {
@@ -4066,7 +4066,7 @@ func DecodeNamedCasesJSON(r *protopacket.JSONReader, dst *NamedCases) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type NamedCasesRef []byte
 
-// NewNamedCasesRef checks the bytes of a variant like its decoding, & views them.
+// NewNamedCasesRef checks the bytes of a variant like its decoding, and views them.
 func NewNamedCasesRef(b []byte) (NamedCasesRef, error) {
 	if err := NamedCasesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -4134,7 +4134,7 @@ type NamedCasesBuf struct {
 	b []byte
 }
 
-// NewNamedCasesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewNamedCasesBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewNamedCasesBuf(b []byte) (NamedCasesBuf, error) {
 	r, err := NewNamedCasesRef(b)
 	if err != nil {

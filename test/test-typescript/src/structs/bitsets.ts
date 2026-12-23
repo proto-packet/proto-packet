@@ -19,7 +19,7 @@ const mapBitsetBitset = pp.map(pp.bitset, pp.bitset);
  *     // A list of bitsets.
  *     three: []bitset;
  *
- *     // A map of bitset keys & values.
+ *     // A map of bitset keys and values.
  *     four: map<bitset, bitset>;
  * }
  * ```
@@ -34,11 +34,11 @@ export interface BitsetFields {
   /** A list of bitsets. */
   three: boolean[][];
 
-  /** A map of bitset keys & values. */
+  /** A map of bitset keys and values. */
   four: Map<boolean[], boolean[]>;
 }
 
-/** The codec of {@link BitsetFields}, with its binary & JSON functions. */
+/** The codec of {@link BitsetFields}, with its binary and JSON functions. */
 export const BitsetFields: pp.Struct<BitsetFields, BitsetFieldsRef> = pp.struct({
   size: -1,
   fields: ['one', 'two?', 'three', 'four'],
@@ -118,7 +118,7 @@ export const BitsetFields: pp.Struct<BitsetFields, BitsetFieldsRef> = pp.struct(
   },
 });
 
-/** The read-only fields of {@link BitsetFields}, which its native value & its forms have. */
+/** The read-only fields of {@link BitsetFields}, which its native value and its forms have. */
 export interface BitsetFieldsView {
   /** A bitset field. */
   readonly one: pp.ListView<boolean>;
@@ -129,11 +129,11 @@ export interface BitsetFieldsView {
   /** A list of bitsets. */
   readonly three: pp.ListView<pp.ListView<boolean>>;
 
-  /** A map of bitset keys & values. */
+  /** A map of bitset keys and values. */
   readonly four: pp.MapView<boolean[], pp.ListView<boolean>, pp.ListView<boolean>>;
 }
 
-/** The fields of {@link BitsetFields}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link BitsetFields}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface BitsetFieldsViewMut extends BitsetFieldsView {}
 
 /** A ref of an encoded {@link BitsetFields}, which reads each field when it is got. */
@@ -159,7 +159,7 @@ export class BitsetFieldsRef extends pp.PacketRef<BitsetFields> implements Bitse
     return listBitset.view(this.$r, this.$r.end(this.$start + 1, 1), this.$r.end(this.$start + 1, 2));
   }
 
-  /** A map of bitset keys & values. */
+  /** A map of bitset keys and values. */
   get four(): pp.MapView<boolean[], pp.ListView<boolean>, pp.ListView<boolean>> {
     return mapBitsetBitset.view(this.$r, this.$r.end(this.$start + 1, 2), this.$end);
   }
@@ -168,7 +168,7 @@ export class BitsetFieldsRef extends pp.PacketRef<BitsetFields> implements Bitse
 /** A ref of an encoded {@link BitsetFields} in the program's bytes, whose fixed-size fields are set in place. */
 export class BitsetFieldsMut extends BitsetFieldsRef {}
 
-/** A buf of an encoded {@link BitsetFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link BitsetFields}, which owns its bytes and sets each field. */
 export class BitsetFieldsBuf extends BitsetFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -221,7 +221,7 @@ export class BitsetFieldsBuf extends BitsetFieldsMut {
     this.$editTail(1, 3, 3, pp.mapWithEntry(mapBitsetBitset, key, value));
   }
 
-  /** Removes the entry of the `key` from the `four` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `four` field, and gets if it was in the map. */
   removeFourEntry(key: boolean[]): boolean {
     return this.$editTail(1, 3, 3, pp.mapWithoutEntry(mapBitsetBitset, key));
   }
@@ -245,7 +245,7 @@ export interface BitsetMessage {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link BitsetMessage}, with its binary & JSON functions. */
+/** The codec of {@link BitsetMessage}, with its binary and JSON functions. */
 export const BitsetMessage: pp.Message<BitsetMessage, BitsetMessageRef> = pp.message({
   fields: ['one:1?'],
   ref: () => BitsetMessageRef,
@@ -298,7 +298,7 @@ export const BitsetMessage: pp.Message<BitsetMessage, BitsetMessageRef> = pp.mes
   },
 });
 
-/** The read-only fields of {@link BitsetMessage}, which its native value & its forms have. */
+/** The read-only fields of {@link BitsetMessage}, which its native value and its forms have. */
 export interface BitsetMessageView {
   /** A bitset field. */
   readonly one?: pp.ListView<boolean> | undefined;
@@ -319,7 +319,7 @@ export class BitsetMessageRef extends pp.MessageRef<BitsetMessage> implements Bi
   }
 }
 
-/** A buf of an encoded {@link BitsetMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link BitsetMessage}, which owns its bytes and sets each field. */
 export class BitsetMessageBuf extends BitsetMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -353,7 +353,7 @@ export type BitsetVariant =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link BitsetVariant}, with its binary & JSON functions. */
+/** The codec of {@link BitsetVariant}, with its binary and JSON functions. */
 export const BitsetVariant: pp.Variant<BitsetVariant, BitsetVariantRef, BitsetVariantBuf> = pp.variant({
   cases: ['Bits:1'],
   write(w, value, levels) {
@@ -409,7 +409,7 @@ export const BitsetVariant: pp.Variant<BitsetVariant, BitsetVariantRef, BitsetVa
   },
 });
 
-/** The read-only cases of {@link BitsetVariant}, which its native value & its forms have. */
+/** The read-only cases of {@link BitsetVariant}, which its native value and its forms have. */
 export type BitsetVariantView =
   | {
       /** A bitset case. */
@@ -418,10 +418,10 @@ export type BitsetVariantView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link BitsetVariant}, with its case & the ref of its value. */
+/** A ref of an encoded {@link BitsetVariant}, with its case and the ref of its value. */
 export type BitsetVariantRef = pp.VariantRef<BitsetVariant> & BitsetVariantView;
 
-/** A buf of an encoded {@link BitsetVariant}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link BitsetVariant}, which owns its bytes and is set to a value. */
 export type BitsetVariantBuf = pp.VariantBuf<BitsetVariant> & BitsetVariantView;
 
 /** The class of the refs of {@link BitsetVariant}. */

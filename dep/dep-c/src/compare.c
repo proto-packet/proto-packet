@@ -2,10 +2,10 @@
 
 #include <stdlib.h>
 
-/** Gets -1, 0 or 1 for the order of `a` & `b`. */
+/** Gets -1, 0 or 1 for the order of `a` and `b`. */
 #define PP_ORDER(a, b) ((a) < (b) ? -1 : (a) > (b) ? 1 : 0)
 
-/** Gets the order of the `a` & the `b` floats, with every NaN the same & after every number. */
+/** Gets the order of the `a` and the `b` floats, with every NaN the same and after every number. */
 static int pp_compare_floats(double a, double b) {
     bool a_nan = a != a;
     bool b_nan = b != b;
@@ -15,7 +15,7 @@ static int pp_compare_floats(double a, double b) {
     return PP_ORDER(a, b);
 }
 
-/** Gets the order of the `a_len` & the `b_len` bytes, where a prefix is first. */
+/** Gets the order of the `a_len` and the `b_len` bytes, where a prefix is first. */
 static int pp_compare_bytes(const void *a, size_t a_len, const void *b, size_t b_len) {
     size_t len = a_len < b_len ? a_len : b_len;
     int order = len == 0 ? 0 : memcmp(a, b, len);
@@ -237,7 +237,7 @@ static pp_error pp_compare_encoded(
     return error;
 }
 
-/** Compares the `count` elements at the `a` & at the `b`, `stride` bytes apart. */
+/** Compares the `count` elements at the `a` and at the `b`, `stride` bytes apart. */
 static pp_error pp_compare_elements(
     const pp_type *element,
     const uint8_t *a,
@@ -400,7 +400,7 @@ typedef union pp_scalar {
     uint64_t u64;
 } pp_scalar;
 
-/** Compares the `count` valid encoded elements of the arrays or the lists `a` & `b`. */
+/** Compares the `count` valid encoded elements of the arrays or the lists `a` and `b`. */
 static int pp_compare_slice_elements(
     const pp_type *element,
     pp_bytes a,
@@ -419,7 +419,7 @@ static int pp_compare_slice_elements(
     return 0;
 }
 
-/** Compares the valid encoded lists or sets `a` & `b` of the `element` type. */
+/** Compares the valid encoded lists or sets `a` and `b` of the `element` type. */
 static int pp_compare_slice_lists(const pp_type *element, pp_bytes a, pp_bytes b) {
     size_t a_count = 0;
     size_t b_count = 0;
@@ -437,7 +437,7 @@ static int pp_compare_slice_lists(const pp_type *element, pp_bytes a, pp_bytes b
     return PP_ORDER(a_count, b_count);
 }
 
-/** Compares the valid encoded maps `a` & `b` of the `type`. */
+/** Compares the valid encoded maps `a` and `b` of the `type`. */
 static int pp_compare_slice_maps(const pp_type *type, pp_bytes a, pp_bytes b) {
     const pp_map_info *info = PP_INFO(pp_map_info, type);
     pp_bytes a_values;
@@ -465,7 +465,7 @@ static int pp_compare_slice_maps(const pp_type *type, pp_bytes a, pp_bytes b) {
     return PP_ORDER(a_count, b_count);
 }
 
-/** Compares the valid encoded structs `a` & `b` of the `type`, field by field. */
+/** Compares the valid encoded structs `a` and `b` of the `type`, field by field. */
 static int pp_compare_slice_structs(const pp_type *type, pp_bytes a, pp_bytes b) {
     const pp_struct_info *info = PP_INFO(pp_struct_info, type);
     for (size_t i = 0; i < info->count; i++) {

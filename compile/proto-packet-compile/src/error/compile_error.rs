@@ -32,7 +32,7 @@ pub enum CompileError {
         error: io::Error,
     },
 
-    /// The source folder has a symbolic link to a folder, & following it could make a loop.
+    /// The source folder has a symbolic link to a folder, and following it could make a loop.
     LinkedFolder {
         /// The path of the link.
         path: PathBuf,
@@ -205,7 +205,7 @@ pub enum CompileError {
         error: Box<GenError>,
     },
 
-    /// The project has warnings, & the warnings are denied.
+    /// The project has warnings, and the warnings are denied.
     Warnings {
         /// The warnings of each schema file with warnings, which are never empty.
         warnings: Vec<FileWarnings>,
@@ -437,7 +437,8 @@ impl CompileError {
     /// Creates the report of the error.
     ///
     /// # Note
-    /// - A parse or validate error reports its first cause, & denied warnings their first warning.
+    /// - A parse or validate error reports its first cause, and denied warnings their first
+    ///   warning.
     ///
     /// # Panics
     /// Panics if a parse or validate error isn't from its source.
@@ -530,7 +531,7 @@ impl CompileError {
         }
     }
 
-    /// Creates the report of the error with the `path` & the `cause`.
+    /// Creates the report of the error with the `path` and the `cause`.
     fn path_report(&self, path: &Path, cause: Option<String>) -> Report {
         let mut properties: Properties =
             Properties::default().with_property("path", path.display().to_string());

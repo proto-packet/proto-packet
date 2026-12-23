@@ -9,7 +9,7 @@ static const char pp_format_param[] = "fmt=";
 /**
  * Finds the call of the `path` of the service of the `info`, or gets `NULL`.
  *
- * The path of a call is a `/`, the name of the service, a `/` & the name of the call.
+ * The path of a call is a `/`, the name of the service, a `/` and the name of the call.
  */
 static const char *pp_path_call(const pp_service_info *info, const char *path) {
     size_t name_len = strlen(info->name);
@@ -26,7 +26,7 @@ static const char *pp_path_call(const pp_service_info *info, const char *path) {
     return NULL;
 }
 
-/** Finds the value of the `fmt` parameter of the `query`, & its `len`. */
+/** Finds the value of the `fmt` parameter of the `query`, and its `len`. */
 static bool pp_find_format_param(const char *query, const char **value, size_t *len) {
     const size_t start_len = sizeof pp_format_param - 1;
     const char *param = query;
@@ -69,7 +69,7 @@ static bool pp_find_format(const pp_http_request *request, pp_format *format) {
     return pp_format_from_media_type(content_type, media_type_len, format);
 }
 
-/** Checks if the `a` & the `b` are the same text, ignoring the case of ASCII letters. */
+/** Checks if the `a` and the `b` are the same text, ignoring the case of ASCII letters. */
 static bool pp_is_same_name(const char *a, const char *b) {
     for (; *a != '\0' && *b != '\0'; a++, b++) {
         if (pp_ascii_lower(*a) != pp_ascii_lower(*b)) {
@@ -93,7 +93,7 @@ const char *pp_http_find_header(const pp_http_request *request, const char *name
 }
 
 /**
- * Authorizes the `call` of the `service` with the `authorizer`, & gets its `context`.
+ * Authorizes the `call` of the `service` with the `authorizer`, and gets its `context`.
  *
  * Without an authorizer, or its function, the context is `NULL`.
  */
@@ -116,7 +116,7 @@ static pp_error pp_http_authorize(
     return authorizer->authorize(authorizer->state, service, call, request, arena, context, error);
 }
 
-/** Handles the call of the `request`, & sets the body of the `response` when it succeeds. */
+/** Handles the call of the `request`, and sets the body of the `response` when it succeeds. */
 static pp_error pp_http_call(
     const pp_service *service,
     const pp_http_authorizer *authorizer,
@@ -173,11 +173,12 @@ static void pp_http_text(pp_http_response *response, uint16_t status, const char
 }
 
 /**
- * Sets the `response` of a call that failed with the `result`, & gets the error of the response.
+ * Sets the `response` of a call that failed with the `result`, and gets the error of the response.
  *
- * - A service error is its status, with its reason phrase & its message as the body.
+ * - A service error is its status, with its reason phrase and its message as the body.
  * - Another error is an internal server error, without its text.
- * - The body of a message is in the `arena`, & with no memory left it is an internal server error.
+ * - The body of a message is in the `arena`, and with no memory left it is an internal server
+ *   error.
  */
 static pp_error pp_http_error(
     pp_error result,

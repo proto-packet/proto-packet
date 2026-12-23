@@ -1,4 +1,4 @@
-"""What the tests share: the test vectors & the check that a value has one encoding."""
+"""What the tests share: the test vectors and the check that a value has one encoding."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ RENAMES: dict[str, str] = {"renames.NodeRef": "renames.NodeLink"}
 
 @dataclass(frozen=True)
 class Vector:
-    """A test vector: a value of a type, as its JSON & its bytes."""
+    """A test vector: a value of a type, as its JSON and its bytes."""
 
     type_name: str
     """The name of the type in the schema. (ex: `structs.fields.Point`)"""
@@ -59,7 +59,7 @@ def vectors() -> list[Vector]:
 
 @dataclass(frozen=True)
 class InvalidVector:
-    """An invalid test vector: bytes of a type, & the reason they fail to decode."""
+    """An invalid test vector: bytes of a type, and the reason they fail to decode."""
 
     type_name: str
     """The name of the type in the schema. (ex: `numbers.floats.FloatCase`)"""
@@ -94,7 +94,7 @@ def invalid_vectors() -> list[InvalidVector]:
 
 
 def changes(data: bytes) -> list[bytes]:
-    """Gets each change of the `data`: every flipped bit, every shorter prefix & a `0` appended."""
+    """Gets each change of the `data`: every flipped bit, every shorter prefix and a `0` appended."""
     result: list[bytes] = []
     for offset in range(len(data)):
         for bit in range(8):
@@ -118,8 +118,8 @@ def check_one_encoding(test: unittest.TestCase, cls: type[Any], data: bytes) -> 
 
 
 def check_codec(test: unittest.TestCase, value: Any, data: bytes, text: str) -> None:
-    """Checks the `value` encodes to the `data` & is written as the JSON `text`, & both read back
-    to it."""
+    """Checks the `value` encodes to the `data` and is written as the JSON `text`, and both read
+    back to it."""
     cls: type[Any] = type(value)
     test.assertEqual(pp.encode(cls, value), data)
     test.assertEqual(pp.decode(cls, data), value)

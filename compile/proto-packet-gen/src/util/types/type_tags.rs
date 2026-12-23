@@ -1,6 +1,6 @@
 use proto_packet_tree::{IntegerType, QualifiedName, TypeTag};
 
-/// Checks if the `type_tag` is `u8`, whose lists & arrays are bytes.
+/// Checks if the `type_tag` is `u8`, whose lists and arrays are bytes.
 #[must_use]
 pub(crate) const fn is_byte(type_tag: &TypeTag) -> bool {
     matches!(type_tag, TypeTag::Integer(IntegerType::UnsignedInt8))

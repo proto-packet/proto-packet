@@ -4,7 +4,7 @@ use crate::types::fixed::impl_fixed::impl_fixed;
 ///
 /// # Note
 /// - It is the type of a `fixed<P, S>` of more than 18 digits.
-/// - So `P` is from 19 to 38, & `S` is from 0 to `P`.
+/// - So `P` is from 19 to 38, and `S` is from 0 to `P`.
 /// - The scaled integer has at most `P` digits, so it is from `-(10^P - 1)` to `10^P - 1`.
 /// - It is ordered by number.
 #[must_use]

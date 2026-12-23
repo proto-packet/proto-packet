@@ -10,21 +10,22 @@
 
 namespace proto_packet {
 
-/// A transport of the calls of a client, which sends a call to its service & gets its response.
+/// A transport of the calls of a client, which sends a call to its service and gets its response.
 ///
 /// # Note
 /// - The generated client of a `Greeter` is a `GreeterClient`, which makes its calls through one.
-/// - The request & the response are in the format of the transport.
+/// - The request and the response are in the format of the transport.
 class Transport {
 public:
     virtual ~Transport() = default;
 
-    /// Gets the format of the requests & the responses, which is binary unless the transport says.
+    /// Gets the format of the requests and the responses, which is binary unless the transport
+    /// says.
     virtual Format format() const noexcept {
         return Format::Binary;
     }
 
-    /// Calls the `call` of the `service` with the `request`. (ex: `services.Greeter` & `greet`)
+    /// Calls the `call` of the `service` with the `request`. (ex: `services.Greeter` and `greet`)
     ///
     /// Gets the response.
     ///

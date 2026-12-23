@@ -9,7 +9,7 @@ namespace messages::tags {
 class UnorderedTagsBuf;
 
 /// A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
-/// & the names of removed fields reserved.
+/// and the names of removed fields reserved.
 ///
 /// ```pps
 /// message UnorderedTags {
@@ -40,10 +40,10 @@ struct UnorderedTags {
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const UnorderedTags& a, const UnorderedTags& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const UnorderedTags& a, const UnorderedTags& b);
 
 /// A view of an encoded `UnorderedTags`, whose bytes were checked like decoding.

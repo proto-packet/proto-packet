@@ -136,7 +136,7 @@ impl KotlinGenerator {
                 let interface: Interface = self.gen_struct_view_mut(file, type_dec, &fields);
                 let summary: Vec<String> = vec![
                     format!(
-                        " The setters of the fixed-size fields of a [{native}], which its mut & its \
+                        " The setters of the fixed-size fields of a [{native}], which its mut and its \
                          buf share."
                     ),
                     "".to_string(),
@@ -325,7 +325,8 @@ impl KotlinGenerator {
     /// Generates the setter of the `field` of a buf or a mut.
     ///
     /// # Note
-    /// - A field in the header is set in place, & a field in the tail rewrites the bytes after it.
+    /// - A field in the header is set in place, and a field in the tail rewrites the bytes after
+    ///   it.
     /// - A mut has no setters of the tail.
     /// - An optional field is cleared by `null`.
     fn gen_struct_setter(
@@ -507,7 +508,7 @@ impl KotlinGenerator {
     ///
     /// # Note
     /// - An element of an array in the header is set in place.
-    /// - A field in the tail is written again, & a mut has no setters of the tail.
+    /// - A field in the tail is written again, and a mut has no setters of the tail.
     fn gen_struct_element_setters(
         &self,
         file: &KotlinFile,
@@ -566,7 +567,7 @@ impl KotlinGenerator {
     /// Generates the setter of an element of the array `field` in the header, which sets it in place.
     ///
     /// # Note
-    /// - The array is at the `offset` & has the `size`.
+    /// - The array is at the `offset` and has the `size`.
     fn gen_header_element_setter(
         &self,
         file: &KotlinFile,

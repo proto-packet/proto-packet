@@ -38,7 +38,7 @@ fn bitsets() {
     );
     assert_eq!(format!("{:?}", bits(&[true, false])), "[true, false]");
 
-    // a bitset is ordered by its first bit that differs, & then by its length
+    // a bitset is ordered by its first bit that differs, and then by its length
     let test_cases: [(&[bool], &[bool]); 3] = [
         (&[], &[false]),
         (&[false, true], &[true]),
@@ -55,7 +55,7 @@ fn bitsets() {
 
 #[test]
 fn encoding() {
-    // a bitset is its bits & then a 1 bit, & no bits are no bytes
+    // a bitset is its bits and then a 1 bit, and no bits are no bytes
     let test_cases: [(&[bool], &[u8]); 6] = [
         (&[], &[]),
         (&[true], &[0b11]),
@@ -70,7 +70,7 @@ fn encoding() {
         assert_eq!(encoded.decode(), bits(value), "{value:?}");
     }
 
-    // the last byte has the 1 bit, & a bitset without bits has no bytes
+    // the last byte has the 1 bit, and a bitset without bits has no bytes
     let invalid: [&[u8]; 3] = [&[0], &[0xFF, 0], &[1]];
     for bytes in invalid {
         assert_eq!(
@@ -152,7 +152,7 @@ fn serde() {
     assert_eq!(json, r#"{"one":[true,false]}"#);
     assert_eq!(serde_json::from_str::<BitsetMessage>(&json).unwrap(), value);
 
-    // & its encoding in a binary format
+    // and its encoding in a binary format
     let bytes: Vec<u8> = postcard::to_allocvec(&value).unwrap();
     assert_eq!(
         postcard::from_bytes::<BitsetMessage>(&bytes).unwrap(),

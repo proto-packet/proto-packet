@@ -14,7 +14,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The view is like that of a struct or a message.
-    /// - It has a getter or a check for each case & a `case` function.
+    /// - It has a getter or a check for each case and a `case` function.
     pub(crate) fn gen_variant_view(&self, context: &VariantContext, block: &mut Block) {
         let checks: Vec<Function> = self.gen_view_case_checks(context);
         self.gen_view(context, checks, block);

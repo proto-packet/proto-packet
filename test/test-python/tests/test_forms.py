@@ -1,4 +1,4 @@
-"""The forms of the bytes of each vector: its `Ref`, its `Buf`, its `Mut` & a builder of it."""
+"""The forms of the bytes of each vector: its `Ref`, its `Buf`, its `Mut` and a builder of it."""
 
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ class TestForms(unittest.TestCase):
     """The forms of the bytes of each vector."""
 
     def test_refs(self) -> None:
-        """A `Ref` reads each field of a vector like it decodes, & is its bytes."""
+        """A `Ref` reads each field of a vector like it decodes, and is its bytes."""
         for vector in vectors():
             with self.subTest(vector.type_name, json=vector.json):
                 cls: type[Any] = vector.type()
@@ -60,7 +60,7 @@ class TestForms(unittest.TestCase):
                 self.assertEqual(pp.encode(cls, ref), vector.data)
 
     def test_bufs(self) -> None:
-        """A `Buf` is made from the bytes, the native value & the `Ref` of a vector alike."""
+        """A `Buf` is made from the bytes, the native value and the `Ref` of a vector alike."""
         for vector in vectors():
             with self.subTest(vector.type_name, json=vector.json):
                 cls: type[Any] = vector.type()
@@ -76,7 +76,7 @@ class TestForms(unittest.TestCase):
                     check_read(self, native, buf, vector.type_name)
 
     def test_builders(self) -> None:
-        """A builder of the fields of a vector, with mapped lists, sets & maps, encodes to it."""
+        """A builder of the fields of a vector, with mapped lists, sets and maps, encodes to it."""
         for vector in vectors():
             with self.subTest(vector.type_name, json=vector.json):
                 cls: type[Any] = vector.type()
@@ -85,7 +85,7 @@ class TestForms(unittest.TestCase):
                 self.assertEqual(vector.form("Buf")(value).encode(), vector.data)
 
     def test_one_encoding(self) -> None:
-        """A `Ref`, a `Buf` & a `Mut` are made from each change of a vector iff it decodes."""
+        """A `Ref`, a `Buf` and a `Mut` are made from each change of a vector iff it decodes."""
         for vector in vectors():
             with self.subTest(vector.type_name, json=vector.json):
                 cls: type[Any] = vector.type()
@@ -185,7 +185,7 @@ class TestForms(unittest.TestCase):
                         check_read(self, native, mut, name)
 
     def test_mut_needs_bytes_that_change(self) -> None:
-        """A `Mut` isn't made from bytes that can't change, & doesn't set the tail."""
+        """A `Mut` isn't made from bytes that can't change, and doesn't set the tail."""
         data: bytes = fields.GeneralFields(True, ID, "c", "text").encode()
         with self.assertRaises(TypeError):
             fields.GeneralFieldsMut(data)

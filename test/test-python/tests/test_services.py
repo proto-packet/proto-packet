@@ -1,4 +1,4 @@
-"""The services: their calls in each format, their errors, the shared vectors, the HTTP app & the clients."""
+"""The services: their calls in each format, their errors, the shared vectors, the HTTP app and the clients."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ REASONS: list[tuple[pp.ServiceErrorReason, int, str]] = [
     (pp.ServiceErrorReason.SERVICE_UNAVAILABLE, 503, "Service Unavailable"),
     (pp.ServiceErrorReason.GATEWAY_TIMEOUT, 504, "Gateway Timeout"),
 ]
-"""Each reason of an error, with its HTTP status code & its reason phrase."""
+"""Each reason of an error, with its HTTP status code and its reason phrase."""
 
 
 class TestGreeter(Greeter[None]):
@@ -76,7 +76,7 @@ class TestGreeter(Greeter[None]):
 
 
 class TestNames(Names[None]):
-    """The service with calls named like keywords & like functions of the tests."""
+    """The service with calls named like keywords and like functions of the tests."""
 
     async def type(self, context: None, request: int) -> int:
         return request + 1
@@ -139,7 +139,7 @@ async def number_keys(service: str, call: str, scope: Mapping[str, Any]) -> int:
 
 
 class TestCommands(keywords.Commands[None]):
-    """The service with calls named like Python keywords & like names its class uses."""
+    """The service with calls named like Python keywords and like names its class uses."""
 
     async def ping(self, context: None, request: int) -> int:
         return request
@@ -234,9 +234,9 @@ def post(
     content_type: bytes | None = None,
     authorization: bytes | None = None,
 ) -> Response:
-    """Sends the `body` to the `target` of the `app`, which is a path & an optional query.
+    """Sends the `body` to the `target` of the `app`, which is a path and an optional query.
 
-    - The body is sent in two parts, the first byte & the rest.
+    - The body is sent in two parts, the first byte and the rest.
     """
     path, _, query = target.partition("?")
     headers: list[tuple[bytes, bytes]] = []
@@ -353,7 +353,7 @@ class TestServices(unittest.TestCase):
         return service_error
 
     def test_names(self) -> None:
-        """The name of a service & its calls are their names in the schema, in order."""
+        """The name of a service and its calls are their names in the schema, in order."""
         self.assertEqual(GreeterService.NAME, "services.Greeter")
         self.assertEqual(GreeterService.CALLS, ("greet", "step", "color", "sum"))
         self.assertEqual(NamesService.NAME, "services.Names")
@@ -362,7 +362,7 @@ class TestServices(unittest.TestCase):
         self.assertEqual(SilentService.CALLS, ())
 
     def test_calls(self) -> None:
-        """A call decodes its request, & encodes its response, which are of any type."""
+        """A call decodes its request, and encodes its response, which are of any type."""
         service = GreeterService(TestGreeter())
         request: bytes = GreetRequest(name="Ada").encode()
         response: bytes = handle(service, "greet", request)
@@ -379,7 +379,7 @@ class TestServices(unittest.TestCase):
         self.assertEqual(handle(service, "sum", request), (6).to_bytes(8, "little"))
 
     def test_messages(self) -> None:
-        """The request & the response of a call are like any other message."""
+        """The request and the response of a call are like any other message."""
         check_codec(self, GreetRequest(), b"", "{}")
         data: bytes = bytes.fromhex("00000100000000000000416461")
         check_codec(self, GreetRequest(name="Ada"), data, '{"name":"Ada"}')
@@ -389,7 +389,7 @@ class TestServices(unittest.TestCase):
         check_codec(self, GreetResponse(greeting="Hello, Ada!"), data, text)
 
     def test_error_reasons(self) -> None:
-        """Each reason is an HTTP status, which it is shown as & answered with."""
+        """Each reason is an HTTP status, which it is shown as and answered with."""
         self.assertEqual(
             [reason for reason, _, _ in REASONS], list(pp.ServiceErrorReason)
         )
@@ -413,7 +413,7 @@ class TestServices(unittest.TestCase):
                 self.assertIsNone(response.error)
 
     def test_errors(self) -> None:
-        """A call that isn't one, a request that isn't valid & a call that fails are errors."""
+        """A call that isn't one, a request that isn't valid and a call that fails are errors."""
         service = GreeterService(TestGreeter())
         not_found = pp.ServiceErrorReason.NOT_FOUND
         bad_request = pp.ServiceErrorReason.BAD_REQUEST
@@ -445,7 +445,7 @@ class TestServices(unittest.TestCase):
         self.check_error(SilentService(TestSilent()), "anything", b"", not_found)
 
     def test_json_calls(self) -> None:
-        """A JSON request & response are the JSON of their types."""
+        """A JSON request and response are the JSON of their types."""
         service = GreeterService(TestGreeter())
         test_cases: list[tuple[str, str, str]] = [
             ("greet", '{"name":"Ada"}', '{"greeting":"Hello, Ada!"}'),
@@ -496,7 +496,7 @@ class TestServices(unittest.TestCase):
     def test_python_names(self) -> None:
         """A call named like a keyword or a name its class uses gets a trailing `_`.
 
-        - A renamed service & call keep their names in the schema.
+        - A renamed service and call keep their names in the schema.
         """
         service = keywords.CommandsService(TestCommands())
         self.assertEqual(service.NAME, "keywords.Commands")
@@ -536,7 +536,7 @@ class TestServices(unittest.TestCase):
         self.check_error(finder, "find", point, pp.ServiceErrorReason.NOT_FOUND)
 
     def test_docs(self) -> None:
-        """A call has its comment as its docstring, & a deprecated service or call says so."""
+        """A call has its comment as its docstring, and a deprecated service or call says so."""
         doc: str = inspect.getdoc(deprecated.Pinger.old_ping) or ""
         self.assertEqual(doc, "An old ping. Use a ping instead.\n\nDeprecated.")
         doc = inspect.getdoc(deprecated.OldGreeterService) or ""
@@ -571,14 +571,14 @@ class TestServices(unittest.TestCase):
                     self.assertEqual(status, vector["status"])
 
     def test_routes(self) -> None:
-        """A call is a `POST` to its path, & any other request is an error."""
+        """A call is a `POST` to its path, and any other request is an error."""
         app: App = pp.asgi_app(GreeterService(TestGreeter()))
         response: Response = post(app, "/services.Greeter/step", Point(5, 6).encode())
         self.assertEqual(response.status, 200)
         self.assertEqual(Point.decode(response.body), Point(6, 7))
         self.assertEqual(response.headers[b"content-length"], b"8")
 
-        # an error is its status, with its reason phrase & its message as the body
+        # an error is its status, with its reason phrase and its message as the body
         response = post(app, "/services.Greeter/step", b"\x01")
         self.assertEqual(response.status, 400)
         self.assertEqual(
@@ -608,7 +608,7 @@ class TestServices(unittest.TestCase):
         self.assertIsInstance(response.error, KeyError)
 
     def test_route_authorization(self) -> None:
-        """The context of a call is from its authorizer, which gets the service & the call."""
+        """The context of a call is from its authorizer, which gets the service and the call."""
         app: App = pp.asgi_app(NamesService(AddingNames()), authorize=number_keys)
         test_cases: list[tuple[str, bytes | None, int, bytes]] = [
             ("type", b"10", 200, le32(11)),
@@ -625,7 +625,7 @@ class TestServices(unittest.TestCase):
                 self.assertEqual((response.status, response.body), (status, body))
                 self.assertIsNone(response.error)
 
-        # a call is authorized before its format is checked & its request is read
+        # a call is authorized before its format is checked and its request is read
         for target in ["/services.Names/type", "/services.Names/type?fmt=yml"]:
             with self.subTest(target=target):
                 response = post(app, target, b"\x01")
@@ -700,7 +700,7 @@ class TestServices(unittest.TestCase):
         self.assertEqual(response.status, 400)
 
     def test_lifespan(self) -> None:
-        """The startup & the shutdown of a server are completed."""
+        """The startup and the shutdown of a server are completed."""
         app: App = pp.asgi_app(SilentService(TestSilent()))
         events: list[dict[str, Any]] = [
             {"type": "lifespan.startup"},
@@ -724,7 +724,7 @@ class TestServices(unittest.TestCase):
         )
 
     def test_clients(self) -> None:
-        """A client makes each call through its transport, with a request & a response of any type."""
+        """A client makes each call through its transport, with a request and a response of any type."""
         transport = pp.LocalTransport(GreeterService(TestGreeter()), None)
         client = GreeterClient(transport)
         response: GreetResponse = asyncio.run(client.greet(GreetRequest(name="Ada")))
@@ -767,7 +767,7 @@ class TestServices(unittest.TestCase):
         self.check_client_error(client.step(Point(1, 2)), invalid_response)
 
     def test_client_errors(self) -> None:
-        """A request or a response that isn't valid, & a call of another service, are errors."""
+        """A request or a response that isn't valid, and a call of another service, are errors."""
         # a local transport gives every call the same context
         transport = pp.LocalTransport(NamesService(AddingNames()), 10)
         self.assertEqual(asyncio.run(NamesClient(transport).type(1)), 11)
@@ -792,7 +792,7 @@ class TestServices(unittest.TestCase):
         self.check_client_error(client.step(Point(1, 2)), invalid_response)
 
     def test_http_clients(self) -> None:
-        """An HTTP transport posts each call to the ASGI app of its service, with its headers & in its format."""
+        """An HTTP transport posts each call to the ASGI app of its service, with its headers and in its format."""
         names: App = pp.asgi_app(NamesService(AddingNames()), authorize=number_keys)
         greeter: App = pp.asgi_app(GreeterService(TestGreeter()))
         server = serve({"services.Names": names, "services.Greeter": greeter})
@@ -800,7 +800,7 @@ class TestServices(unittest.TestCase):
         self.addCleanup(server.shutdown)
         transport = pp.HttpTransport(f"http://127.0.0.1:{server.server_port}/")
 
-        # a call goes to the app, & its headers go with it
+        # a call goes to the app, and its headers go with it
         client = GreeterClient(transport)
         self.assertEqual(asyncio.run(client.step(Point(1, 2))), Point(2, 3))
         self.assertEqual(asyncio.run(client.sum((1, 2, 3))), 6)
@@ -820,7 +820,7 @@ class TestServices(unittest.TestCase):
             transport.call("services.Greeter", "missing", b""), not_found
         )
 
-        # a call in JSON, & its error
+        # a call in JSON, and its error
         json_transport = transport.with_format(pp.Format.JSON)
         client = GreeterClient(json_transport)
         self.assertEqual(asyncio.run(client.step(Point(1, 2))), Point(2, 3))

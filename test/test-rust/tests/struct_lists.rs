@@ -88,7 +88,7 @@ fn forms() {
 
 #[test]
 fn bytes() {
-    // [bits: seven][ends: 7] & then the eight lists, so the header is 29 bytes, & the ends
+    // [bits: seven][ends: 7] and then the eight lists, so the header is 29 bytes, and the ends
     // count from the end list at 1
     assert_eq!(encode!(&empty()), join(&[&[0], &[28, 0, 0, 0].repeat(7)]));
 
@@ -106,23 +106,23 @@ fn bytes() {
         &[1, 0, 0, 0, 2, 0, 0, 0],
         // two: a `bool` is a bit in a list, which is stored like a bitset
         &[0b101],
-        // three: the count, the end of the first string from the ends, & the strings
+        // three: the count, the end of the first string from the ends, and the strings
         &le32(2),
         &le32(5),
         b"a",
         // four: a fixed-size struct
         &[1, 0, 0, 0, 2, 0, 0, 0],
-        // five: one variable-size struct has a count & no ends
+        // five: one variable-size struct has a count and no ends
         &le32(1),
         &UUID_BYTES,
         b"x",
-        // six: the count, the end of the first list from the ends, & the lists
+        // six: the count, the end of the first list from the ends, and the lists
         &le32(2),
         &le32(6),
         &[1, 2],
         // seven
         &[5, 0],
-        // eight: elements of no size have a count & ends
+        // eight: elements of no size have a count and ends
         &le32(2),
         &le32(4),
     ]);
@@ -163,7 +163,7 @@ fn fixed_size_elements() {
 
 #[test]
 fn bool_elements() {
-    // a list of `bool` is stored like a bitset: the bits, & then a 1 bit
+    // a list of `bool` is stored like a bitset: the bits, and then a 1 bit
     let test_cases: &[(&[u8], Option<&[bool]>)] = &[
         (&[], Some(&[])),
         (&[0b11], Some(&[true])),
@@ -184,7 +184,7 @@ fn bool_elements() {
         assert_eq!(decoded.as_deref(), *expected, "bytes: {bytes:?}");
     }
 
-    // a list is written as the bits of its elements, & each element is read from its bit
+    // a list is written as the bits of its elements, and each element is read from its bit
     let bools: Vec<bool> = (0..10)
         .map(|index: usize| index.is_multiple_of(3))
         .collect();
@@ -199,7 +199,8 @@ fn bool_elements() {
     assert_eq!(list.get(10), None);
     assert_eq!(list.decode(), bools);
 
-    // by their bytes, [true] is [0b11] & [false, false] is [0b100], unlike in the order of the type
+    // by their bytes, [true] is [0b11] and [false, false] is [0b100], unlike in the order of the
+    // type
     let (one, two): (Vec<bool>, Vec<bool>) = (vec![true], vec![false, false]);
     assert_eq!(one.cmp(&two), Ordering::Greater);
     assert_eq!(one.cmp_element_bytes(&two), Ordering::Less);
@@ -221,7 +222,7 @@ fn variable_size_elements() {
         (&[0, 0, 0, 0], None),
         // shorter than the count
         (&[1, 0, 0], None),
-        // shorter than the count & the ends
+        // shorter than the count and the ends
         (&[2, 0, 0, 0], None),
         (&[3, 0, 0, 0, 12, 0, 0, 0], None),
         // an end before the elements
@@ -327,7 +328,7 @@ fn setters() {
         .with_eight(Vec::default());
     assert_eq!(buf.as_bytes(), encode!(&expected));
 
-    // a buf sets one element of a list, & a `bool` element is one bit of it
+    // a buf sets one element of a list, and a `bool` element is one bit of it
     buf.set_two_at(1, &true).unwrap();
     assert_eq!(buf.as_ref().two().decode(), [true, true]);
     assert!(buf.set_two_at(2, &true).is_err());

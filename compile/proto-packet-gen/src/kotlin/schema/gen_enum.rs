@@ -90,7 +90,7 @@ impl KotlinGenerator {
         Ok(interface)
     }
 
-    /// Adds the docs of the `case` to the `item`, & its annotation if it is deprecated.
+    /// Adds the docs of the `case` to the `item`, and its annotation if it is deprecated.
     fn add_case_docs<I>(&self, file: &KotlinFile, item: &mut I, case: &EnumCase)
     where
         I: WithComments + WithAnnotations,

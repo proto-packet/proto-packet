@@ -20,17 +20,17 @@ const mapUuidArray2F32 = pp.map(pp.uuid, array2F32);
 const mapU32Empty = pp.map(pp.u32, () => Empty);
 
 /**
- * A struct with map fields of each kind of key & value.
+ * A struct with map fields of each kind of key and value.
  *
  * ```pps
  * struct MapFields {
- *     // A map of fixed-size keys & values.
+ *     // A map of fixed-size keys and values.
  *     one: map<u32, u64>;
  *
- *     // A map of variable-size keys & values.
+ *     // A map of variable-size keys and values.
  *     two: map<string, string>;
  *
- *     // A map of struct keys & values.
+ *     // A map of struct keys and values.
  *     three: map<structs.nested.Point, structs.types.SpecialTypes>;
  *
  *     // A map of lists.
@@ -196,7 +196,7 @@ export class MapFieldsRef extends pp.PacketRef {
 /** A ref of an encoded {@link MapFields} in the program's bytes, whose fixed-size fields are set in place. */
 export class MapFieldsMut extends MapFieldsRef {}
 
-/** A buf of an encoded {@link MapFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link MapFields}, which owns its bytes and sets each field. */
 export class MapFieldsBuf extends MapFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

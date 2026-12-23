@@ -12,7 +12,7 @@ impl CContext<'_> {
     /// # Note
     /// - An enum is a `uint16_t`, so it isn't in the order.
     /// - A pointer to a C struct doesn't need it, but a pointer to an array needs its elements.
-    /// - The entry of a map comes after the types of its key & its value.
+    /// - The entry of a map comes after the types of its key and its value.
     pub(crate) fn definition_order(&self) -> Vec<CNode> {
         let nodes: Vec<CNode> = self.nodes();
         let index_of: BTreeMap<&CNode, usize> = nodes

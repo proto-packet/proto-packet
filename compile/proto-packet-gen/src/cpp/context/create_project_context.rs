@@ -63,10 +63,10 @@ impl CppGenerator {
 impl CppGenerator {
     //! Deprecated
 
-    /// Gets the deprecated types of the `project`, & the types whose code uses one.
+    /// Gets the deprecated types of the `project`, and the types whose code uses one.
     ///
     /// # Note
-    /// - The code of a type uses the type, its members & the types it names.
+    /// - The code of a type uses the type, its members and the types it names.
     /// - It uses the cases of an enum it names too, since a default value is a case.
     fn deprecated_types(&self, project: &LinkedProject) -> Deprecated {
         let types: BTreeSet<QualifiedName> = project
@@ -104,8 +104,8 @@ impl CppGenerator {
     /// Gets the name of each type of the `project` that is its own builder, with the `layout`.
     ///
     /// # Note
-    /// - A plain struct holds only fixed-size numbers, enums & self-built types.
-    /// - It may hold them in arrays & options.
+    /// - A plain struct holds only fixed-size numbers, enums and self-built types.
+    /// - It may hold them in arrays and options.
     /// - A plain struct holds nothing in a box, so it is cheap to copy.
     /// - A variant without cases can only be a case it doesn't know.
     fn self_built_types(
@@ -252,7 +252,7 @@ impl CppGenerator {
     ///
     /// # Note
     /// - The initializer of the value of a variant needs each type its cases hold to be complete.
-    /// - That is each type they hold through other types too, & through boxes & collections.
+    /// - That is each type they hold through other types too, and through boxes and collections.
     /// - A type that leads back to the variant by value can't be included before it.
     /// - A type leads back through the included types too, so no headers include each other.
     fn variant_includes(
@@ -312,7 +312,7 @@ impl CppGenerator {
         held
     }
 
-    /// Checks if the type `from` leads to `to`, by the types held by value & the `includes`.
+    /// Checks if the type `from` leads to `to`, by the types held by value and the `includes`.
     fn leads_to(
         &self,
         project: &LinkedProject,

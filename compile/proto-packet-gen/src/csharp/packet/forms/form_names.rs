@@ -1,10 +1,10 @@
 use crate::csharp::{CSharpContext, CSharpGenerator};
 use proto_packet_tree::QualifiedNameRef;
 
-/// The C# names of a struct, a message or a variant & its forms.
+/// The C# names of a struct, a message or a variant and its forms.
 ///
 /// # Note
-/// - An identifier is declared, & a path refers to a type from anywhere.
+/// - An identifier is declared, and a path refers to a type from anywhere.
 #[must_use]
 #[derive(Clone, Debug)]
 pub(crate) struct FormNames {
@@ -27,7 +27,7 @@ pub(crate) struct FormNames {
 impl CSharpGenerator {
     //! Form Names
 
-    /// Gets the names of the type with the linked `name` & the C# `type_ident`.
+    /// Gets the names of the type with the linked `name` and the C# `type_ident`.
     pub(crate) fn form_names(
         &self,
         context: &CSharpContext,
@@ -128,7 +128,8 @@ impl FormNames {
         self.view_mut_path.as_str()
     }
 
-    /// Gets the generic arguments of the type, its ref & its codec. (ex: `<Point, PointRef, ...>`)
+    /// Gets the generic arguments of the type, its ref and its codec. (ex:
+    /// `<Point, PointRef, ...>`)
     pub(crate) fn ref_generics(&self) -> String {
         format!(
             "<{}, {}, {}>",

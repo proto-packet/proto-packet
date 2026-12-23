@@ -185,7 +185,7 @@ export class SeatMut extends SeatRef {
   }
 }
 
-/** A buf of an encoded {@link Seat}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Seat}, which owns its bytes and sets each field. */
 export class SeatBuf extends SeatMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -278,7 +278,7 @@ export class StakeMut extends StakeRef {
   }
 }
 
-/** A buf of an encoded {@link Stake}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Stake}, which owns its bytes and sets each field. */
 export class StakeBuf extends StakeMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -370,7 +370,7 @@ export class SegmentMut extends SegmentRef {
   }
 }
 
-/** A buf of an encoded {@link Segment}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Segment}, which owns its bytes and sets each field. */
 export class SegmentBuf extends SegmentMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -477,7 +477,7 @@ export class ChainRef extends pp.PacketRef {
 /** A ref of an encoded {@link Chain} in the program's bytes, whose fixed-size fields are set in place. */
 export class ChainMut extends ChainRef {}
 
-/** A buf of an encoded {@link Chain}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Chain}, which owns its bytes and sets each field. */
 export class ChainBuf extends ChainMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -663,7 +663,7 @@ export class RoundMut extends RoundRef {
   }
 }
 
-/** A buf of an encoded {@link Round}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Round}, which owns its bytes and sets each field. */
 export class RoundBuf extends RoundMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -886,7 +886,7 @@ export class TableRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link Table}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Table}, which owns its bytes and sets each field. */
 export class TableBuf extends TableRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

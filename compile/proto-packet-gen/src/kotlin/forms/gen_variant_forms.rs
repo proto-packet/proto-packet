@@ -255,7 +255,7 @@ impl KotlinGenerator {
         Ok(code)
     }
 
-    /// Gets the getters of the tag number & the `cases` of a variant, for the `form`.
+    /// Gets the getters of the tag number and the `cases` of a variant, for the `form`.
     fn variant_getters(
         &self,
         file: &KotlinFile,

@@ -31,7 +31,7 @@ export interface Halves {
   b: number;
 }
 
-/** The codec of {@link Halves}, with its binary & JSON functions. */
+/** The codec of {@link Halves}, with its binary and JSON functions. */
 export const Halves: pp.Struct<Halves, HalvesRef> = pp.struct({
   size: 4,
   fields: ['a', 'b'],
@@ -66,7 +66,7 @@ export const Halves: pp.Struct<Halves, HalvesRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Halves}, which its native value & its forms have. */
+/** The read-only fields of {@link Halves}, which its native value and its forms have. */
 export interface HalvesView {
   /** The first value. */
   readonly a: number;
@@ -75,7 +75,7 @@ export interface HalvesView {
   readonly b: number;
 }
 
-/** The fields of {@link Halves}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Halves}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface HalvesViewMut extends HalvesView {
   /** The first value. */
   a: number;
@@ -120,7 +120,7 @@ export class HalvesMut extends HalvesRef {
   }
 }
 
-/** A buf of an encoded {@link Halves}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Halves}, which owns its bytes and sets each field. */
 export class HalvesBuf extends HalvesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -149,7 +149,7 @@ export interface Quads {
   b: pp.Float128;
 }
 
-/** The codec of {@link Quads}, with its binary & JSON functions. */
+/** The codec of {@link Quads}, with its binary and JSON functions. */
 export const Quads: pp.Struct<Quads, QuadsRef> = pp.struct({
   size: 32,
   fields: ['a', 'b'],
@@ -184,7 +184,7 @@ export const Quads: pp.Struct<Quads, QuadsRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Quads}, which its native value & its forms have. */
+/** The read-only fields of {@link Quads}, which its native value and its forms have. */
 export interface QuadsView {
   /** The first value. */
   readonly a: pp.Float128;
@@ -193,7 +193,7 @@ export interface QuadsView {
   readonly b: pp.Float128;
 }
 
-/** The fields of {@link Quads}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Quads}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface QuadsViewMut extends QuadsView {
   /** The first value. */
   a: pp.Float128;
@@ -238,7 +238,7 @@ export class QuadsMut extends QuadsRef {
   }
 }
 
-/** A buf of an encoded {@link Quads}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Quads}, which owns its bytes and sets each field. */
 export class QuadsBuf extends QuadsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -247,7 +247,7 @@ export class QuadsBuf extends QuadsMut {
 }
 
 /**
- * A struct with `f16` & `f128` fields of each kind.
+ * A struct with `f16` and `f128` fields of each kind.
  *
  * ```pps
  * struct FloatFields {
@@ -272,7 +272,7 @@ export class QuadsBuf extends QuadsMut {
  *     // A set of `f16` values.
  *     seven: set<f16>;
  *
- *     // A map of `f128` keys & `f16` values.
+ *     // A map of `f128` keys and `f16` values.
  *     eight: map<f128, f16>;
  *
  *     // A list of plain structs of `f16` values.
@@ -305,7 +305,7 @@ export interface FloatFields {
   /** A set of `f16` values. */
   seven: Set<number>;
 
-  /** A map of `f128` keys & `f16` values. */
+  /** A map of `f128` keys and `f16` values. */
   eight: Map<pp.Float128, number>;
 
   /** A list of plain structs of `f16` values. */
@@ -315,7 +315,7 @@ export interface FloatFields {
   ten: Quads[];
 }
 
-/** The codec of {@link FloatFields}, with its binary & JSON functions. */
+/** The codec of {@link FloatFields}, with its binary and JSON functions. */
 export const FloatFields: pp.Struct<FloatFields, FloatFieldsRef> = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three?', 'four?', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
@@ -454,7 +454,7 @@ export const FloatFields: pp.Struct<FloatFields, FloatFieldsRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link FloatFields}, which its native value & its forms have. */
+/** The read-only fields of {@link FloatFields}, which its native value and its forms have. */
 export interface FloatFieldsView {
   /** An `f16` field. */
   readonly one: number;
@@ -477,7 +477,7 @@ export interface FloatFieldsView {
   /** A set of `f16` values. */
   readonly seven: pp.SetView<number>;
 
-  /** A map of `f128` keys & `f16` values. */
+  /** A map of `f128` keys and `f16` values. */
   readonly eight: pp.MapView<pp.Float128, number>;
 
   /** A list of plain structs of `f16` values. */
@@ -487,7 +487,7 @@ export interface FloatFieldsView {
   readonly ten: pp.ListView<QuadsView>;
 }
 
-/** The fields of {@link FloatFields}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link FloatFields}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface FloatFieldsViewMut extends FloatFieldsView {
   /** An `f16` field. */
   one: number;
@@ -547,7 +547,7 @@ export class FloatFieldsRef extends pp.PacketRef<FloatFields> implements FloatFi
     return setF16.view(this.$r, this.$r.end(this.$start + 69, 0), this.$r.end(this.$start + 69, 1));
   }
 
-  /** A map of `f128` keys & `f16` values. */
+  /** A map of `f128` keys and `f16` values. */
   get eight(): pp.MapView<pp.Float128, number> {
     return mapF128F16.view(this.$r, this.$r.end(this.$start + 69, 1), this.$r.end(this.$start + 69, 2));
   }
@@ -615,7 +615,7 @@ export class FloatFieldsMut extends FloatFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link FloatFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FloatFields}, which owns its bytes and sets each field. */
 export class FloatFieldsBuf extends FloatFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -671,12 +671,12 @@ export class FloatFieldsBuf extends FloatFieldsMut {
     this.$editTail(69, 4, 0, pp.listWithElement(listF16, index, value));
   }
 
-  /** Adds the `value` to the `seven` field, & gets if it wasn't in the set. */
+  /** Adds the `value` to the `seven` field, and gets if it wasn't in the set. */
   addSevenElement(value: number): boolean {
     return this.$editTail(69, 4, 1, pp.setWithElement(setF16, value));
   }
 
-  /** Removes the `value` from the `seven` field, & gets if it was in the set. */
+  /** Removes the `value` from the `seven` field, and gets if it was in the set. */
   removeSevenElement(value: number): boolean {
     return this.$editTail(69, 4, 1, pp.setWithoutElement(setF16, value));
   }
@@ -686,7 +686,7 @@ export class FloatFieldsBuf extends FloatFieldsMut {
     this.$editTail(69, 4, 2, pp.mapWithEntry(mapF128F16, key, value));
   }
 
-  /** Removes the entry of the `key` from the `eight` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `eight` field, and gets if it was in the map. */
   removeEightEntry(key: pp.Float128): boolean {
     return this.$editTail(69, 4, 2, pp.mapWithoutEntry(mapF128F16, key));
   }
@@ -711,7 +711,7 @@ export class FloatFieldsBuf extends FloatFieldsMut {
 }
 
 /**
- * A message with `f16` & `f128` fields.
+ * A message with `f16` and `f128` fields.
  *
  * ```pps
  * message FloatMessage {
@@ -740,7 +740,7 @@ export interface FloatMessage {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link FloatMessage}, with its binary & JSON functions. */
+/** The codec of {@link FloatMessage}, with its binary and JSON functions. */
 export const FloatMessage: pp.Message<FloatMessage, FloatMessageRef> = pp.message({
   fields: ['one:1?', 'two:2?', 'three:3?'],
   ref: () => FloatMessageRef,
@@ -825,7 +825,7 @@ export const FloatMessage: pp.Message<FloatMessage, FloatMessageRef> = pp.messag
   },
 });
 
-/** The read-only fields of {@link FloatMessage}, which its native value & its forms have. */
+/** The read-only fields of {@link FloatMessage}, which its native value and its forms have. */
 export interface FloatMessageView {
   /** An `f16` field. */
   readonly one?: number | undefined;
@@ -862,7 +862,7 @@ export class FloatMessageRef extends pp.MessageRef<FloatMessage> implements Floa
   }
 }
 
-/** A buf of an encoded {@link FloatMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FloatMessage}, which owns its bytes and sets each field. */
 export class FloatMessageBuf extends FloatMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -905,7 +905,7 @@ export class FloatMessageBuf extends FloatMessageRef {
 }
 
 /**
- * A variant with `f16` & `f128` cases.
+ * A variant with `f16` and `f128` cases.
  *
  * ```pps
  * variant FloatCase {
@@ -930,7 +930,7 @@ export type FloatCase =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link FloatCase}, with its binary & JSON functions. */
+/** The codec of {@link FloatCase}, with its binary and JSON functions. */
 export const FloatCase: pp.Variant<FloatCase, FloatCaseRef, FloatCaseBuf> = pp.variant({
   cases: ['Half:1', 'Quad:2'],
   write(w, value, levels) {
@@ -1001,7 +1001,7 @@ export const FloatCase: pp.Variant<FloatCase, FloatCaseRef, FloatCaseBuf> = pp.v
   },
 });
 
-/** The read-only cases of {@link FloatCase}, which its native value & its forms have. */
+/** The read-only cases of {@link FloatCase}, which its native value and its forms have. */
 export type FloatCaseView =
   | {
       /** An `f16` case. */
@@ -1015,10 +1015,10 @@ export type FloatCaseView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link FloatCase}, with its case & the ref of its value. */
+/** A ref of an encoded {@link FloatCase}, with its case and the ref of its value. */
 export type FloatCaseRef = pp.VariantRef<FloatCase> & FloatCaseView;
 
-/** A buf of an encoded {@link FloatCase}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link FloatCase}, which owns its bytes and is set to a value. */
 export type FloatCaseBuf = pp.VariantBuf<FloatCase> & FloatCaseView;
 
 /** The class of the refs of {@link FloatCase}. */

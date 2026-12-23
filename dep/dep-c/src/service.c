@@ -124,7 +124,7 @@ const char *pp_reason_text(pp_service_error_reason reason) {
 
 const char *pp_reason_phrase(pp_service_error_reason reason) {
     const char *text = pp_reason_text(reason);
-    // the text is the 3 digits of the status code & a space, & then the phrase
+    // the text is the 3 digits of the status code and a space, and then the phrase
     return text == NULL ? NULL : text + 4;
 }
 
@@ -179,7 +179,7 @@ pp_error pp_write_service_error(
 
 /* Calls */
 
-/** Finds the index of the call with the `name` of the `info`, & gets whether there is one. */
+/** Finds the index of the call with the `name` of the `info`, and gets whether there is one. */
 static bool pp_find_call(const pp_service_info *info, const char *name, size_t *index) {
     for (size_t i = 0; i < info->count; i++) {
         if (strcmp(info->calls[i].name, name) == 0) {
@@ -225,7 +225,7 @@ pp_error pp_format_encode(
  * Gets the `error` of decoding a request or encoding a response as a failed call.
  *
  * - An error of the value is the `reason`, with the text of the error as the message.
- * - The arena being out of memory is not, since the request & the response can be fine.
+ * - The arena being out of memory is not, since the request and the response can be fine.
  */
 static pp_error pp_call_error(
     pp_error error,

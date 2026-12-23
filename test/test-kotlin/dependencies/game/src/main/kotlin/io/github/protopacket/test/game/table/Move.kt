@@ -46,7 +46,7 @@ sealed interface Move : Packet, Comparable<Move>, MoveView {
     override fun compareTo(other: Move): Int = Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<Move> =
             Named.variant(

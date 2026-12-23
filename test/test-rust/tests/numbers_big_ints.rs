@@ -18,7 +18,7 @@ fn int(text: &str) -> BigInt {
     text.parse().unwrap()
 }
 
-/// The integers at the edges of their bytes, & a large one.
+/// The integers at the edges of their bytes, and a large one.
 fn edges() -> [BigInt; 9] {
     [
         BigInt::from(0),
@@ -35,7 +35,7 @@ fn edges() -> [BigInt; 9] {
 
 #[test]
 fn encoding() {
-    // a `bigint` is its fewest little-endian two's complement bytes, & 0 has none
+    // a `bigint` is its fewest little-endian two's complement bytes, and 0 has none
     let test_cases: &[(BigInt, &[u8])] = &[
         (BigInt::from(0), &[]),
         (BigInt::from(1), &[0x01]),
@@ -88,7 +88,7 @@ fn encoding() {
 
 #[test]
 fn integers() {
-    // the primitive integers, & back when they fit
+    // the primitive integers, and back when they fit
     assert_eq!(BigInt::from(i128::MIN).to_i128(), Some(i128::MIN));
     assert_eq!(BigInt::from(u128::MAX).to_u128(), Some(u128::MAX));
     assert_eq!(BigInt::from(u128::MAX).to_i128(), None);
@@ -269,7 +269,7 @@ fn validation() {
 
 #[test]
 fn serde() {
-    // a `bigint` is its decimal text, & it is a text key
+    // a `bigint` is its decimal text, and it is a text key
     let message: BigIntMessage = BigIntMessage::default()
         .with_one(Some(BigInt::from(-129)))
         .with_two(Some(vec![BigInt::new(), BigInt::from(u128::MAX)]))

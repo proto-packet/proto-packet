@@ -60,9 +60,9 @@ for project in "$TEST_DIR/errors/"*/; do
     fi
 done
 
-# Runtime: format, compile with every lint as an error, check the docs & test
+# Runtime: format, compile with every lint as an error, check the docs and test
 "$DEP_DIR/gradlew" --quiet --project-dir "$DEP_DIR" format build javadoc
 
 # Tests: format the tests, check that the formatter leaves the generated code as it is, compile
-# them with every lint as an error, check the docs of the generated code & run the tests
+# them with every lint as an error, check the docs of the generated code and run the tests
 "$TEST_DIR/gradlew" --quiet --project-dir "$TEST_DIR" format checkFormat build javadoc

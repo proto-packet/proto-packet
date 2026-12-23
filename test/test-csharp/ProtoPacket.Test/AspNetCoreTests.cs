@@ -50,7 +50,7 @@ public class AspNetCoreTests
             Assert.Equal(new Point { X = 2, Y = 3 }, await client.StepAsync(point, none));
             Assert.Equal(6UL, await client.SumAsync([1, 2, 3], none));
 
-            // an error of the call, & a request that isn't valid, with its detail
+            // an error of the call, and a request that isn't valid, with its detail
             Task<GreetResponse> nameless = client.GreetAsync(new GreetRequest(), none);
             Assert.Equal(ServiceErrorReason.BadRequest, await Reason(nameless));
             byte[] brace = "{"u8.ToArray();
@@ -60,7 +60,7 @@ public class AspNetCoreTests
             Assert.NotNull(error.Detail);
         }
 
-        // a call the router doesn't have, & another method
+        // a call the router doesn't have, and another method
         byte[] empty = [];
         Task<byte[]> missing = transport.CallAsync("services.Greeter", "missing", empty, none);
         Assert.Equal(ServiceErrorReason.NotFound, await Reason(missing));
@@ -90,7 +90,7 @@ public class AspNetCoreTests
         });
         using HttpClient http = new HttpClient();
 
-        // an exception that isn't a service exception is a 500 without its message, & is logged
+        // an exception that isn't a service exception is a 500 without its message, and is logged
         HttpTransport transport = new HttpTransport(http, new Uri(app.Urls.First()));
         NamesClient client = new NamesClient(transport);
         Task<uint> broken = client.SelfAsync(1, CancellationToken.None);

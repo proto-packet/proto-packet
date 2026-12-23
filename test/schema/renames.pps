@@ -40,7 +40,7 @@ struct Coords {
     };
 }
 
-// A message with a renamed field & a field of a renamed type.
+// A message with a renamed field and a field of a renamed type.
 message Labeled {
 
     // A field renamed in Rust.
@@ -52,7 +52,7 @@ message Labeled {
     link: NodeRef = 2;
 }
 
-// An enum renamed in Rust, with a renamed case & a reserved tag number.
+// An enum renamed in Rust, with a renamed case and a reserved tag number.
 enum Shade {
     config rust.name = "Tone";
 

@@ -7,7 +7,7 @@ import (
 
 // JSONWriter appends compact JSON text to a buffer, in the form of the Rust runtime.
 //
-// The first error is kept & returned by Finish, & the writes after it are of no use.
+// The first error is kept and returned by Finish, and the writes after it are of no use.
 type JSONWriter struct {
 	buf    []byte
 	err    error
@@ -20,7 +20,7 @@ func NewJSONWriter(buf []byte) JSONWriter {
 	return JSONWriter{buf: buf, levels: MaxLevels}
 }
 
-// Finish gets the buffer, or the original buffer & the first error.
+// Finish gets the buffer, or the original buffer and the first error.
 func (w *JSONWriter) Finish(original []byte) ([]byte, error) {
 	if w.err != nil {
 		return original, w.err
@@ -341,7 +341,7 @@ func (w *JSONWriter) Variant(v Variant) {
 	v.EncodeJSON(w)
 }
 
-// UnknownFields writes the unknown fields of a message, as their tags & their base-64 bytes.
+// UnknownFields writes the unknown fields of a message, as their tags and their base-64 bytes.
 func (w *JSONWriter) UnknownFields(fields UnknownFields) {
 	for _, field := range fields {
 		w.KeyUint(uint64(field.Tag))

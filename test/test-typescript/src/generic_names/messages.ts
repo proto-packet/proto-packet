@@ -20,7 +20,7 @@ export interface A {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link A}, with its binary & JSON functions. */
+/** The codec of {@link A}, with its binary and JSON functions. */
 export const A: pp.Message<A, ARef> = pp.message({
   fields: ['one:1?'],
   ref: () => ARef,
@@ -73,7 +73,7 @@ export const A: pp.Message<A, ARef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link A}, which its native value & its forms have. */
+/** The read-only fields of {@link A}, which its native value and its forms have. */
 export interface AView {
   /** A field. */
   readonly one?: number | undefined;
@@ -94,7 +94,7 @@ export class ARef extends pp.MessageRef<A> implements AView {
   }
 }
 
-/** A buf of an encoded {@link A}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link A}, which owns its bytes and sets each field. */
 export class ABuf extends ARef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

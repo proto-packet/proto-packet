@@ -1,4 +1,4 @@
-"""The types of generated code: structs, messages, enums & variants."""
+"""The types of generated code: structs, messages, enums and variants."""
 
 from __future__ import annotations
 
@@ -453,7 +453,7 @@ class EnumCodec[E: enum.IntEnum](Codec[E | int]):
 
 
 class Field:
-    """A field of a struct or a message, for its JSON & its order."""
+    """A field of a struct or a message, for its JSON and its order."""
 
     __slots__ = (
         "at",
@@ -576,7 +576,7 @@ def _key_of(fields: tuple[Field, ...], v: object) -> tuple[Any, ...]:
 class PacketCodec[T](Codec[T]):
     """A struct, a message or a variant, whose bytes its `Ref` class reads in place.
 
-    - A type that is `counted` needs one of its levels, & gives one less to its values.
+    - A type that is `counted` needs one of its levels, and gives one less to its values.
     - Only a type that can run out of levels counts them. (see `Uncounted`)
     """
 
@@ -605,9 +605,9 @@ class PacketCodec[T](Codec[T]):
 
 
 class StructCodec[T](PacketCodec[T]):
-    """A struct: its fields in whole bytes, its bits, its end list & its variable-size fields.
+    """A struct: its fields in whole bytes, its bits, its end list and its variable-size fields.
 
-    - Its JSON is an object of its fields, & a reader also takes an array of them.
+    - Its JSON is an object of its fields, and a reader also takes an array of them.
     - A variable-size struct has its end list at `ends`.
     """
 
@@ -678,10 +678,10 @@ class StructCodec[T](PacketCodec[T]):
 
 
 class MessageCodec[M: Message](PacketCodec[M]):
-    """A message: its tags, its end list & its fields, or no bytes when it has no fields.
+    """A message: its tags, its end list and its fields, or no bytes when it has no fields.
 
-    - Its JSON is an object of its known fields, & then of its unknown fields by tag.
-    - An unknown field is the text of its tag & the base-64 of its value.
+    - Its JSON is an object of its known fields, and then of its unknown fields by tag.
+    - An unknown field is the text of its tag and the base-64 of its value.
     - A value to encode without unknown fields needn't have them. (ex: a builder)
     """
 
@@ -824,11 +824,12 @@ class Case:
 
 
 class VariantCodec[V](PacketCodec[V]):
-    """A variant: the `u16` of the tag number of its case, & the value of the case.
+    """A variant: the `u16` of the tag number of its case, and the value of the case.
 
-    - A case it doesn't know is kept as its tag number & its encoded value.
-    - Its JSON is an object of the name of its case & its value, or the name of a case without one.
-    - An unknown case is the text of its tag & the base-64 of its value.
+    - A case it doesn't know is kept as its tag number and its encoded value.
+    - Its JSON is an object of the name of its case and its value, or the name of a case without
+      one.
+    - An unknown case is the text of its tag and the base-64 of its value.
     """
 
     __slots__ = ("_by_class", "_by_name", "_by_tag", "_unrecognized")
@@ -906,7 +907,7 @@ class VariantCodec[V](PacketCodec[V]):
         check_len(out, start)
 
     def _unrecognized_parts(self, v: V) -> tuple[int, bytes]:
-        """Gets the tag number & the encoded value of a case the variant doesn't know."""
+        """Gets the tag number and the encoded value of a case the variant doesn't know."""
         if type(v) is not self._unrecognized:
             raise TypeError(
                 f"`{type(v).__qualname__}` isn't a case of `{self._cls.__qualname__}`"
@@ -984,7 +985,7 @@ def _tag(field: tuple[int, bytes]) -> int:
 
 
 def message_fields(b: Buffer, s: int, e: int) -> list[tuple[int, int, int]]:
-    """Gets the tag, the start & the end of each field of the message from `s` to `e`."""
+    """Gets the tag, the start and the end of each field of the message from `s` to `e`."""
     if s == e:
         return []
     if e - s < 10:
@@ -1038,7 +1039,7 @@ _U32: Final = struct.Struct("<I")
 
 
 class MessageWriter:
-    """A writer of a message, which writes its tags & its end list before its fields."""
+    """A writer of a message, which writes its tags and its end list before its fields."""
 
     __slots__ = ("_ends", "_ends_at", "_out", "_start")
 
@@ -1094,7 +1095,7 @@ def empty(s: int, e: int) -> Any:
 
 
 def bit(bits: int, presence: int, value: int) -> bool | None:
-    """Gets the optional `bool` of the `presence` bit & the `value` bit."""
+    """Gets the optional `bool` of the `presence` bit and the `value` bit."""
     if bits & presence:
         return bits & value != 0
     if bits & value:
@@ -1103,10 +1104,10 @@ def bit(bits: int, presence: int, value: int) -> bool | None:
 
 
 def tail(t: int, e: int, ends: tuple[int, ...]) -> list[int]:
-    """Gets where each entry of the tail of a struct starts, & where the last ends.
+    """Gets where each entry of the tail of a struct starts, and where the last ends.
 
-    - The end list starts at `t`, & the struct ends at `e`.
-    - An end is from the start of the end list, & is at least the end before it.
+    - The end list starts at `t`, and the struct ends at `e`.
+    - An end is from the start of the end list, and is at least the end before it.
     """
     if not ends:
         return [t, e]

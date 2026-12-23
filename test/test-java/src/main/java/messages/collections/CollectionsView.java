@@ -115,7 +115,7 @@ public interface CollectionsView extends Source<Collections> {
     boolean hasSeven();
 
     /**
-     * A map of message keys &amp; values.
+     * A map of message keys and values.
      *
      * @return the value, if it is present
      */

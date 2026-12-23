@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Structs.Keys;
 
 /// <summary>
-/// A key with a message field, which is ordered by its fields &amp; not by its bytes.
+/// A key with a message field, which is ordered by its fields and not by its bytes.
 /// <code>
 /// struct Labeled {
 ///     // The message field, which is in the tail.

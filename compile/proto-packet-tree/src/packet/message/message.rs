@@ -62,7 +62,7 @@ impl Message {
     /// Maps the type tag of each field with the `map` function.
     ///
     /// # Note
-    /// - The `map` function gets the name of the type, the name of the field & its type tag.
+    /// - The `map` function gets the name of the type, the name of the field and its type tag.
     ///
     /// # Errors
     /// Returns the first error of the `map` function.

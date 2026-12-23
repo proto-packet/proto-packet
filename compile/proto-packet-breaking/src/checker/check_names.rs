@@ -4,7 +4,7 @@ use proto_packet_tree::{QualifiedName, WithCaseName, WithFieldName};
 impl BreakingChecker {
     //! Names
 
-    /// Adds the renamed field of the `old` field of the type with the `name` & its `new` field.
+    /// Adds the renamed field of the `old` field of the type with the `name` and its `new` field.
     ///
     /// # Note
     /// - A rename is only breaking when renames are.
@@ -26,7 +26,7 @@ impl BreakingChecker {
         }
     }
 
-    /// Adds the renamed case of the `old` case of the type with the `name` & its `new` case.
+    /// Adds the renamed case of the `old` case of the type with the `name` and its `new` case.
     pub(crate) fn check_case_name<C>(
         &self,
         name: &QualifiedName,

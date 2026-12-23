@@ -242,7 +242,8 @@ static void pp_read_view(const pp_type *type, pp_bytes value, uint8_t *view) {
 }
 
 /**
- * Reads the view of an option of the `type` to the `view` of the `size`: its presence & its value.
+ * Reads the view of an option of the `type` to the `view` of the `size`: its presence and its
+ * value.
  *
  * The `slice` is the bytes of the value, without the presence.
  */

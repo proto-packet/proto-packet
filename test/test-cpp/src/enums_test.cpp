@@ -22,7 +22,7 @@ TEST(enum_encoding) {
     CHECK(!proto_packet::EnumCases<Color>::from_name("Yellow", color));
 }
 
-/// An enum keeps the tag number it doesn't know, & writes it back.
+/// An enum keeps the tag number it doesn't know, and writes it back.
 TEST(enum_unknown_tag) {
     const auto alpha = static_cast<Color>(ColorTwo::Alpha);
     CHECK(proto_packet::EnumCases<Color>::name(alpha).empty());
@@ -30,7 +30,7 @@ TEST(enum_unknown_tag) {
              std::string_view("Alpha"));
 }
 
-/// An enum field starts at the first case, & a tag number it doesn't know is a number in JSON.
+/// An enum field starts at the first case, and a tag number it doesn't know is a number in JSON.
 TEST(enum_fields) {
     enums::fields::EnumFields fields;
     CHECK(fields.one == Color::Red);
@@ -44,7 +44,7 @@ TEST(enum_fields) {
     CHECK(*proto_packet::decode<enums::fields::EnumFields>(*proto_packet::encode(fields)) ==
           fields);
 
-    // an enum has no tag number 0, & no name it doesn't know
+    // an enum has no tag number 0, and no name it doesn't know
     fields.one = static_cast<Color>(0);
     CHECK_ERROR(proto_packet::encode(fields), proto_packet::Error::InvalidEnum);
     CHECK_ERROR(proto_packet::from_json<enums::fields::EnumFields>(

@@ -31,7 +31,7 @@ import java.util.SortedMap
  *     // A list of enums.
  *     two: []enums.colors.Color = 2;
  *
- *     // A map of enum keys & values.
+ *     // A map of enum keys and values.
  *     three: map<enums.colors.Color, enums.colors.Level> = 3;
  * }
  * ```
@@ -42,7 +42,7 @@ private constructor(
     override val one: Color?,
     /** A list of enums. */
     override val two: List<Color>?,
-    /** A map of enum keys & values. */
+    /** A map of enum keys and values. */
     override val three: SortedMap<Color, Level>?,
     /**
      * The fields the message doesn't know, which it writes back.
@@ -181,7 +181,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<EnumMessage> =
             Named.message(

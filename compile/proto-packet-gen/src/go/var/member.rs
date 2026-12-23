@@ -114,7 +114,7 @@ impl GoFile<'_> {
         }
     }
 
-    /// Gets an expression that compares the members at the places `a` & `b`.
+    /// Gets an expression that compares the members at the places `a` and `b`.
     pub(crate) fn compare_member(
         &self,
         is_boxed: bool,

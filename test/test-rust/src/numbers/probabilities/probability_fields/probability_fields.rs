@@ -21,7 +21,7 @@
 ///     // An array of `p16` values.
 ///     six: [3]p16;
 ///
-///     // A map of `p8` keys & `p32` values.
+///     // A map of `p8` keys and `p32` values.
 ///     seven: map<p8, p32>;
 ///
 ///     // A list of plain structs of probabilities.
@@ -215,7 +215,7 @@ impl ProbabilityFields {
 
     /// Sets the element at the `index` of the `five` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_five_at(
         &mut self,
         index: usize,
@@ -250,7 +250,7 @@ impl ProbabilityFields {
 
     /// Sets the element at the `index` of the `six` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_six_at(
         &mut self,
         index: usize,
@@ -343,7 +343,7 @@ impl ProbabilityFields {
 
     /// Sets the element at the `index` of the `eight` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_eight_at(
         &mut self,
         index: usize,

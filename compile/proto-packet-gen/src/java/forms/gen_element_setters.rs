@@ -103,7 +103,7 @@ impl JavaGenerator {
         function
     }
 
-    /// Gets the signature & the doc comment of the setter of an element of the `field`.
+    /// Gets the signature and the doc comment of the setter of an element of the `field`.
     ///
     /// # Note
     /// - The elements have the `base` type.
@@ -294,7 +294,7 @@ impl JavaGenerator {
         function
     }
 
-    /// Creates the public element setter with the `name`, the `params` & the `result`.
+    /// Creates the public element setter with the `name`, the `params` and the `result`.
     fn gen_element_setter_start(
         &self,
         name: &str,
@@ -314,7 +314,8 @@ impl JavaGenerator {
     /// Adds the statements that set the `field` of a native type to the copy the `call` gets.
     ///
     /// # Note
-    /// - The `call` has `{}` where the stored value goes, & gets the same value if it is unchanged.
+    /// - The `call` has `{}` where the stored value goes, and gets the same value if it is
+    ///   unchanged.
     /// - The function returns if the value changed.
     fn add_native_edit(
         &self,

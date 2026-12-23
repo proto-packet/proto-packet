@@ -5,7 +5,7 @@ use crate::{
 use lex::lexer::Span;
 use lex::parser::Parser;
 
-/// A parsed type declaration with a body of members. (ex: a struct & its fields)
+/// A parsed type declaration with a body of members. (ex: a struct and its fields)
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Debug)]
 pub struct TypeBodyTree<M> {
@@ -64,7 +64,7 @@ where
     /// Parses a type declaration.
     ///
     /// # Note
-    /// - An error in a member is added to the `errors`, & the parser goes on after the member.
+    /// - An error in a member is added to the `errors`, and the parser goes on after the member.
     pub fn parse(
         p: &mut Parser<'_, Kind>,
         errors: &mut Vec<ParseError>,

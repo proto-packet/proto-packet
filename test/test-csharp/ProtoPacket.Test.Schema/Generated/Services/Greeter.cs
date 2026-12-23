@@ -11,13 +11,13 @@ namespace ProtoPacket.Test.Services;
 /// service Greeter {
 ///     reserved farewell;
 ///
-///     // Greets the name. (a message request &amp; response)
+///     // Greets the name. (a message request and response)
 ///     greet: services.GreetRequest returns services.GreetResponse;
 ///
-///     // Moves the point by one in both coordinates. (a struct request &amp; response)
+///     // Moves the point by one in both coordinates. (a struct request and response)
 ///     step: structs.nested.Point returns structs.nested.Point;
 ///
-///     // Gets the color with the tag number. (a number request &amp; an optional enum response)
+///     // Gets the color with the tag number. (a number request and an optional enum response)
 ///     color: u16 returns option&lt;enums.colors.Color&gt;;
 ///
 ///     // Adds the numbers. (a list request)
@@ -28,17 +28,17 @@ namespace ProtoPacket.Test.Services;
 public interface IGreeter<TContext>
 {
     /// <summary>
-    /// Greets the name. (a message request &amp; response)
+    /// Greets the name. (a message request and response)
     /// </summary>
     global::System.Threading.Tasks.Task<global::ProtoPacket.Test.Services.GreetResponse> GreetAsync(TContext context, global::ProtoPacket.Test.Services.GreetRequest request, global::System.Threading.CancellationToken cancellationToken);
 
     /// <summary>
-    /// Moves the point by one in both coordinates. (a struct request &amp; response)
+    /// Moves the point by one in both coordinates. (a struct request and response)
     /// </summary>
     global::System.Threading.Tasks.Task<global::ProtoPacket.Test.Structs.Nested.Point> StepAsync(TContext context, global::ProtoPacket.Test.Structs.Nested.Point request, global::System.Threading.CancellationToken cancellationToken);
 
     /// <summary>
-    /// Gets the color with the tag number. (a number request &amp; an optional enum response)
+    /// Gets the color with the tag number. (a number request and an optional enum response)
     /// </summary>
     global::System.Threading.Tasks.Task<global::ProtoPacket.Test.Enums.Colors.Color?> ColorAsync(TContext context, ushort request, global::System.Threading.CancellationToken cancellationToken);
 

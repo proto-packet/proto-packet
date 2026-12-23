@@ -13,7 +13,7 @@ const CONFIG_MODS: [&str; 1] = ["rust"];
 /// Gets the schema file of the `source`, or the codes of the errors of one that isn't valid.
 ///
 /// # Note
-/// - A schema file has the comments above its types & their members, but no positions.
+/// - A schema file has the comments above its types and their members, but no positions.
 /// - `None` is a `source` that can't be parsed.
 fn schema(source: &str) -> Option<Result<SchemaFile, Vec<&'static str>>> {
     let tree: SchemaFileTree = SchemaFileTree::parse_source(source).ok()?;

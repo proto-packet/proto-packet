@@ -118,7 +118,7 @@ export class VectorMut extends VectorRef {
   }
 }
 
-/** A buf of an encoded {@link Vector}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Vector}, which owns its bytes and sets each field. */
 export class VectorBuf extends VectorMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -127,7 +127,7 @@ export class VectorBuf extends VectorMut {
 }
 
 /**
- * A struct of plain structs & an array of them.
+ * A struct of plain structs and an array of them.
  *
  * ```pps
  * struct Triangle {
@@ -214,7 +214,7 @@ export class TriangleMut extends TriangleRef {
   }
 }
 
-/** A buf of an encoded {@link Triangle}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Triangle}, which owns its bytes and sets each field. */
 export class TriangleBuf extends TriangleMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -223,7 +223,7 @@ export class TriangleBuf extends TriangleMut {
 }
 
 /**
- * A struct with a number that is checked & one that isn't.
+ * A struct with a number that is checked and one that isn't.
  *
  * ```pps
  * struct Weighted {
@@ -302,7 +302,7 @@ export class WeightedMut extends WeightedRef {
   }
 }
 
-/** A buf of an encoded {@link Weighted}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Weighted}, which owns its bytes and sets each field. */
 export class WeightedBuf extends WeightedMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -414,7 +414,7 @@ export class GlyphMut extends GlyphRef {
   }
 }
 
-/** A buf of an encoded {@link Glyph}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Glyph}, which owns its bytes and sets each field. */
 export class GlyphBuf extends GlyphMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -503,7 +503,7 @@ export class LettersMut extends LettersRef {
   }
 }
 
-/** A buf of an encoded {@link Letters}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Letters}, which owns its bytes and sets each field. */
 export class LettersBuf extends LettersMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -592,7 +592,7 @@ export class WideMut extends WideRef {
   }
 }
 
-/** A buf of an encoded {@link Wide}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Wide}, which owns its bytes and sets each field. */
 export class WideBuf extends WideMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -679,7 +679,7 @@ export class PaddedMut extends PaddedRef {
   }
 }
 
-/** A buf of an encoded {@link Padded}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Padded}, which owns its bytes and sets each field. */
 export class PaddedBuf extends PaddedMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -868,7 +868,7 @@ export class PlainListsRef extends pp.PacketRef {
 /** A ref of an encoded {@link PlainLists} in the program's bytes, whose fixed-size fields are set in place. */
 export class PlainListsMut extends PlainListsRef {}
 
-/** A buf of an encoded {@link PlainLists}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link PlainLists}, which owns its bytes and sets each field. */
 export class PlainListsBuf extends PlainListsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

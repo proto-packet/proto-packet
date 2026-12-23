@@ -30,10 +30,10 @@ export interface Vector {
   z: number;
 }
 
-/** The codec of {@link Vector}, with its binary & JSON functions. */
+/** The codec of {@link Vector}, with its binary and JSON functions. */
 export declare const Vector: pp.Struct<Vector, VectorRef>;
 
-/** The read-only fields of {@link Vector}, which its native value & its forms have. */
+/** The read-only fields of {@link Vector}, which its native value and its forms have. */
 export interface VectorView {
   /** The `x` coordinate. */
   readonly x: number;
@@ -45,7 +45,7 @@ export interface VectorView {
   readonly z: number;
 }
 
-/** The fields of {@link Vector}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Vector}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface VectorViewMut extends VectorView {
   /** The `x` coordinate. */
   x: number;
@@ -83,14 +83,14 @@ export declare class VectorMut extends VectorRef {
   set z(value: number);
 }
 
-/** A buf of an encoded {@link Vector}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Vector}, which owns its bytes and sets each field. */
 export declare class VectorBuf extends VectorMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
 }
 
 /**
- * A struct of plain structs & an array of them.
+ * A struct of plain structs and an array of them.
  *
  * ```pps
  * struct Triangle {
@@ -110,10 +110,10 @@ export interface Triangle {
   normal: Vector;
 }
 
-/** The codec of {@link Triangle}, with its binary & JSON functions. */
+/** The codec of {@link Triangle}, with its binary and JSON functions. */
 export declare const Triangle: pp.Struct<Triangle, TriangleRef>;
 
-/** The read-only fields of {@link Triangle}, which its native value & its forms have. */
+/** The read-only fields of {@link Triangle}, which its native value and its forms have. */
 export interface TriangleView {
   /** The corners. */
   readonly corners: pp.ListView<VectorView>;
@@ -122,7 +122,7 @@ export interface TriangleView {
   readonly normal: VectorView;
 }
 
-/** The fields of {@link Triangle}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Triangle}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface TriangleViewMut extends TriangleView {
   /** The corners. */
   get corners(): pp.ListView<VectorView>;
@@ -160,14 +160,14 @@ export declare class TriangleMut extends TriangleRef {
   setCornersAt(index: number, value: pp.Build<Vector>): void;
 }
 
-/** A buf of an encoded {@link Triangle}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Triangle}, which owns its bytes and sets each field. */
 export declare class TriangleBuf extends TriangleMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
 }
 
 /**
- * A struct with a number that is checked & one that isn't.
+ * A struct with a number that is checked and one that isn't.
  *
  * ```pps
  * struct Weighted {
@@ -187,10 +187,10 @@ export interface Weighted {
   weight: number;
 }
 
-/** The codec of {@link Weighted}, with its binary & JSON functions. */
+/** The codec of {@link Weighted}, with its binary and JSON functions. */
 export declare const Weighted: pp.Struct<Weighted, WeightedRef>;
 
-/** The read-only fields of {@link Weighted}, which its native value & its forms have. */
+/** The read-only fields of {@link Weighted}, which its native value and its forms have. */
 export interface WeightedView {
   /** The id. */
   readonly id: number;
@@ -199,7 +199,7 @@ export interface WeightedView {
   readonly weight: number;
 }
 
-/** The fields of {@link Weighted}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Weighted}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface WeightedViewMut extends WeightedView {
   /** The id. */
   id: number;
@@ -228,7 +228,7 @@ export declare class WeightedMut extends WeightedRef {
   set weight(value: number);
 }
 
-/** A buf of an encoded {@link Weighted}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Weighted}, which owns its bytes and sets each field. */
 export declare class WeightedBuf extends WeightedMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -261,10 +261,10 @@ export interface Glyph {
   id: string;
 }
 
-/** The codec of {@link Glyph}, with its binary & JSON functions. */
+/** The codec of {@link Glyph}, with its binary and JSON functions. */
 export declare const Glyph: pp.Struct<Glyph, GlyphRef>;
 
-/** The read-only fields of {@link Glyph}, which its native value & its forms have. */
+/** The read-only fields of {@link Glyph}, which its native value and its forms have. */
 export interface GlyphView {
   /** The character. */
   readonly character: string;
@@ -276,7 +276,7 @@ export interface GlyphView {
   readonly id: string;
 }
 
-/** The fields of {@link Glyph}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Glyph}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface GlyphViewMut extends GlyphView {
   /** The character. */
   character: string;
@@ -314,7 +314,7 @@ export declare class GlyphMut extends GlyphRef {
   set id(value: string);
 }
 
-/** A buf of an encoded {@link Glyph}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Glyph}, which owns its bytes and sets each field. */
 export declare class GlyphBuf extends GlyphMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -341,10 +341,10 @@ export interface Letters {
   second: string;
 }
 
-/** The codec of {@link Letters}, with its binary & JSON functions. */
+/** The codec of {@link Letters}, with its binary and JSON functions. */
 export declare const Letters: pp.Struct<Letters, LettersRef>;
 
-/** The read-only fields of {@link Letters}, which its native value & its forms have. */
+/** The read-only fields of {@link Letters}, which its native value and its forms have. */
 export interface LettersView {
   /** The first letter. */
   readonly first: string;
@@ -353,7 +353,7 @@ export interface LettersView {
   readonly second: string;
 }
 
-/** The fields of {@link Letters}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Letters}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface LettersViewMut extends LettersView {
   /** The first letter. */
   first: string;
@@ -382,7 +382,7 @@ export declare class LettersMut extends LettersRef {
   set second(value: string);
 }
 
-/** A buf of an encoded {@link Letters}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Letters}, which owns its bytes and sets each field. */
 export declare class LettersBuf extends LettersMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -409,10 +409,10 @@ export interface Wide {
   y: number;
 }
 
-/** The codec of {@link Wide}, with its binary & JSON functions. */
+/** The codec of {@link Wide}, with its binary and JSON functions. */
 export declare const Wide: pp.Struct<Wide, WideRef>;
 
-/** The read-only fields of {@link Wide}, which its native value & its forms have. */
+/** The read-only fields of {@link Wide}, which its native value and its forms have. */
 export interface WideView {
   /** The `x` coordinate. */
   readonly x: number;
@@ -421,7 +421,7 @@ export interface WideView {
   readonly y: number;
 }
 
-/** The fields of {@link Wide}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Wide}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface WideViewMut extends WideView {
   /** The `x` coordinate. */
   x: number;
@@ -450,7 +450,7 @@ export declare class WideMut extends WideRef {
   set y(value: number);
 }
 
-/** A buf of an encoded {@link Wide}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Wide}, which owns its bytes and sets each field. */
 export declare class WideBuf extends WideMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -477,10 +477,10 @@ export interface Padded {
   large: number;
 }
 
-/** The codec of {@link Padded}, with its binary & JSON functions. */
+/** The codec of {@link Padded}, with its binary and JSON functions. */
 export declare const Padded: pp.Struct<Padded, PaddedRef>;
 
-/** The read-only fields of {@link Padded}, which its native value & its forms have. */
+/** The read-only fields of {@link Padded}, which its native value and its forms have. */
 export interface PaddedView {
   /** The small field. */
   readonly small: number;
@@ -489,7 +489,7 @@ export interface PaddedView {
   readonly large: number;
 }
 
-/** The fields of {@link Padded}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Padded}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface PaddedViewMut extends PaddedView {
   /** The small field. */
   small: number;
@@ -518,7 +518,7 @@ export declare class PaddedMut extends PaddedRef {
   set large(value: number);
 }
 
-/** A buf of an encoded {@link Padded}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Padded}, which owns its bytes and sets each field. */
 export declare class PaddedBuf extends PaddedMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -581,10 +581,10 @@ export interface PlainLists {
   eight: string[];
 }
 
-/** The codec of {@link PlainLists}, with its binary & JSON functions. */
+/** The codec of {@link PlainLists}, with its binary and JSON functions. */
 export declare const PlainLists: pp.Struct<PlainLists, PlainListsRef>;
 
-/** The read-only fields of {@link PlainLists}, which its native value & its forms have. */
+/** The read-only fields of {@link PlainLists}, which its native value and its forms have. */
 export interface PlainListsView {
   /** A list of structs of numbers that are always valid. */
   readonly one: pp.ListView<PointView>;
@@ -611,7 +611,7 @@ export interface PlainListsView {
   readonly eight: pp.ListView<string>;
 }
 
-/** The fields of {@link PlainLists}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link PlainLists}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface PlainListsViewMut extends PlainListsView {}
 
 /** A ref of an encoded {@link PlainLists}, which reads each field when it is got. */
@@ -646,7 +646,7 @@ export declare class PlainListsRef extends pp.PacketRef<PlainLists> implements P
 /** A ref of an encoded {@link PlainLists} in the program's bytes, whose fixed-size fields are set in place. */
 export declare class PlainListsMut extends PlainListsRef {}
 
-/** A buf of an encoded {@link PlainLists}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link PlainLists}, which owns its bytes and sets each field. */
 export declare class PlainListsBuf extends PlainListsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);

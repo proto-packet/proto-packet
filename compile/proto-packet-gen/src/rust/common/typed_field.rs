@@ -5,7 +5,7 @@ use proto_packet_tree::TypeTag;
 
 /// A field of a struct or a message, or a case of a variant, as the generated code holds it.
 pub(crate) trait TypedField {
-    /// Gets what the generator knows about every field & case.
+    /// Gets what the generator knows about every field and case.
     fn member(&self) -> &MemberContext;
 
     /// Gets the word for the kind of the field in a comment. (ex: `field`)

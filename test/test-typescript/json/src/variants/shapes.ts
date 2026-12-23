@@ -5,7 +5,7 @@ import type { Point } from '../structs/nested.ts';
 /** A variant without cases. */
 export type Empty = object & { [tag: number]: string };
 
-/** A shape, with the tag number & the name of a removed case reserved. */
+/** A shape, with the tag number and the name of a removed case reserved. */
 export type Shape =
   | {
       /** A circle with its radius. */

@@ -31,7 +31,7 @@ import java.util.SortedMap
  *     // A list of bitsets.
  *     three: []bitset;
  *
- *     // A map of bitset keys & values.
+ *     // A map of bitset keys and values.
  *     four: map<bitset, bitset>;
  * }
  * ```
@@ -44,7 +44,7 @@ private constructor(
     override val two: Bitset?,
     /** A list of bitsets. */
     override val three: List<Bitset>,
-    /** A map of bitset keys & values. */
+    /** A map of bitset keys and values. */
     override val four: SortedMap<Bitset, Bitset>,
     unit: Unit,
 ) : Packet, Comparable<BitsetFields>, BitsetFieldsView {
@@ -153,7 +153,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<BitsetFields> =
             Named.struct(

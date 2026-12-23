@@ -85,7 +85,7 @@ impl<'a> MoveRef<'a> {
         unsafe { super::MoveBuf::new_unchecked(self.bytes.to_vec()) }
     }
 
-    /// Gets the encoded variant, with the tag number of its case & the bytes of its value.
+    /// Gets the encoded variant, with the tag number of its case and the bytes of its value.
     #[inline]
     pub const fn as_variant(&self) -> proto_packet::variant::VariantRef<'a> {
         unsafe { proto_packet::variant::VariantRef::new_unchecked(self.bytes) }
@@ -222,7 +222,7 @@ unsafe impl proto_packet::io::Source for MoveRef<'_> {
 #[must_use]
 #[derive(Copy, Clone, Debug)]
 pub enum MoveRefCase<'a> {
-    /// An unrecognized case, with its tag number & the bytes of its value.
+    /// An unrecognized case, with its tag number and the bytes of its value.
     Unrecognized {
         tag_number: std::num::NonZeroU16,
         value: &'a [u8],

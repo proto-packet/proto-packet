@@ -522,7 +522,7 @@ func (v *ArrayFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ArrayFieldsRef []byte
 
-// NewArrayFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewArrayFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewArrayFieldsRef(b []byte) (ArrayFieldsRef, error) {
 	if err := ArrayFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -659,7 +659,7 @@ type ArrayFieldsBuf struct {
 	b []byte
 }
 
-// NewArrayFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewArrayFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewArrayFieldsBuf(b []byte) (ArrayFieldsBuf, error) {
 	r, err := NewArrayFieldsRef(b)
 	if err != nil {
@@ -973,7 +973,7 @@ func (b *ArrayFieldsBuf) SetEightAt(i int, v []byte) error {
 // ArrayFieldsMut is a view of the encoded bytes of a [ArrayFields], which sets its fixed-size fields in place.
 type ArrayFieldsMut []byte
 
-// NewArrayFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewArrayFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewArrayFieldsMut(b []byte) (ArrayFieldsMut, error) {
 	if err := ArrayFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

@@ -98,7 +98,7 @@ impl ProjectLinker {
     /// Gets the type tag of each field or each case of the `type_dec` that a value of it has.
     ///
     /// # Note
-    /// - Every field of a message is optional, & an enum & a service have no fields.
+    /// - Every field of a message is optional, and an enum and a service have no fields.
     /// - A variant has one of its cases, so all of them are here.
     /// - A case without a value holds no type.
     fn required_type_tags<'a>(&self, type_dec: &'a TypeDec) -> Vec<&'a TypeTag> {
@@ -153,7 +153,7 @@ impl ProjectLinker {
     /// # Note
     /// - A struct ends when every type its required fields hold ends.
     /// - A variant ends when one of its cases does, or when a case holds no type of the project.
-    /// - A message, an enum & a service always end.
+    /// - A message, an enum and a service always end.
     fn is_ending(&self, type_dec: &TypeDec, held: &[usize], is_ending: &[bool]) -> bool {
         match type_dec {
             TypeDec::Struct(_) => held.iter().all(|index: &usize| is_ending[*index]),
@@ -168,8 +168,8 @@ impl ProjectLinker {
     /// Finds a loop of the `types` that aren't `is_passing`, where a type holds its `held` types.
     ///
     /// # Note
-    /// - Returns the mod path of the first type of the loop & the name of each type of the loop.
-    /// - Each type of the loop holds the next, & the first type is also the last.
+    /// - Returns the mod path of the first type of the loop and the name of each type of the loop.
+    /// - Each type of the loop holds the next, and the first type is also the last.
     fn find_loop(
         &self,
         types: &[ProjectType<'_>],
@@ -220,7 +220,7 @@ impl ProjectLinker {
     /// Walks from the first index that isn't `is_passing` to a loop of such indexes.
     ///
     /// # Note
-    /// - Returns the indexes of the loop in order, & the first index is also the last.
+    /// - Returns the indexes of the loop in order, and the first index is also the last.
     /// - Each index that isn't passing holds one that isn't, so the walk always reaches a loop.
     fn walk_loop(&self, held: &[Vec<usize>], is_passing: &[bool]) -> Option<Vec<usize>> {
         let mut path: Vec<usize> = vec![is_passing.iter().position(|passing: &bool| !*passing)?];

@@ -27,7 +27,7 @@ export const INVALID: unknown[] = [
   // @ts-expect-error
   { name: 1, clear_name: 2, other: 3 } satisfies ClearNames,
 
-  // Empty types: a value that isn't an object, & a field
+  // Empty types: a value that isn't an object, and a field
   // @ts-expect-error
   1 satisfies Empty,
   // @ts-expect-error
@@ -39,7 +39,7 @@ export const INVALID: unknown[] = [
   // @ts-expect-error
   { one: null } satisfies FloatMessage,
 
-  // Numbers: a wide number that isn't text, & text that isn't the name of a float
+  // Numbers: a wide number that isn't text, and text that isn't the name of a float
   // @ts-expect-error
   { a: 1, b: 2 } satisfies Quads,
   // @ts-expect-error
@@ -55,7 +55,7 @@ export const INVALID: unknown[] = [
   // @ts-expect-error
   { Int: 1 } satisfies Value,
 
-  // Enums: a case that isn't declared, & the text of a tag number
+  // Enums: a case that isn't declared, and the text of a tag number
   // @ts-expect-error
   'Purple' satisfies Color,
   // @ts-expect-error
@@ -75,7 +75,7 @@ export const INVALID: unknown[] = [
   // @ts-expect-error
   'Pause' satisfies Signal,
 
-  // Collections: a set, a map & bytes in the form of another
+  // Collections: a set, a map and bytes in the form of another
   // @ts-expect-error
   { byte_set: 'AQI=' } satisfies Partial<JsonFields>,
   // @ts-expect-error

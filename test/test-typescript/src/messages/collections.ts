@@ -40,7 +40,7 @@ export interface Entry {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link Entry}, with its binary & JSON functions. */
+/** The codec of {@link Entry}, with its binary and JSON functions. */
 export const Entry: pp.Message<Entry, EntryRef> = pp.message({
   fields: ['key:1?', 'value:2?'],
   ref: () => EntryRef,
@@ -107,7 +107,7 @@ export const Entry: pp.Message<Entry, EntryRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link Entry}, which its native value & its forms have. */
+/** The read-only fields of {@link Entry}, which its native value and its forms have. */
 export interface EntryView {
   /** The key. */
   readonly key?: string | undefined;
@@ -136,7 +136,7 @@ export class EntryRef extends pp.MessageRef<Entry> implements EntryView {
   }
 }
 
-/** A buf of an encoded {@link Entry}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Entry}, which owns its bytes and sets each field. */
 export class EntryBuf extends EntryRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -161,7 +161,7 @@ export class EntryBuf extends EntryRef {
 }
 
 /**
- * A message with list, array, map & set fields.
+ * A message with list, array, map and set fields.
  *
  * ```pps
  * message Collections {
@@ -186,7 +186,7 @@ export class EntryBuf extends EntryRef {
  *     // A map.
  *     seven: map<string, u32> = 7;
  *
- *     // A map of message keys & values.
+ *     // A map of message keys and values.
  *     eight: map<messages.collections.Entry, messages.collections.Entry> = 8;
  *
  *     // A boxed array of messages.
@@ -219,7 +219,7 @@ export interface Collections {
   /** A map. */
   seven?: Map<string, number> | undefined;
 
-  /** A map of message keys & values. */
+  /** A map of message keys and values. */
   eight?: Map<Entry, Entry> | undefined;
 
   /** A boxed array of messages. */
@@ -232,7 +232,7 @@ export interface Collections {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link Collections}, with its binary & JSON functions. */
+/** The codec of {@link Collections}, with its binary and JSON functions. */
 export const Collections: pp.Message<Collections, CollectionsRef> = pp.message({
   fields: [
     'one:1?',
@@ -433,7 +433,7 @@ export const Collections: pp.Message<Collections, CollectionsRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link Collections}, which its native value & its forms have. */
+/** The read-only fields of {@link Collections}, which its native value and its forms have. */
 export interface CollectionsView {
   /** A list of fixed-size elements. */
   readonly one?: pp.ListView<number> | undefined;
@@ -456,7 +456,7 @@ export interface CollectionsView {
   /** A map. */
   readonly seven?: pp.MapView<string, number> | undefined;
 
-  /** A map of message keys & values. */
+  /** A map of message keys and values. */
   readonly eight?: pp.MapView<Entry, EntryView, EntryView> | undefined;
 
   /** A boxed array of messages. */
@@ -510,7 +510,7 @@ export class CollectionsRef extends pp.MessageRef<Collections> implements Collec
     return this.$get(7, mapStringU32);
   }
 
-  /** A map of message keys & values. */
+  /** A map of message keys and values. */
   get eight(): pp.MapView<Entry, EntryRef, EntryRef> | undefined {
     return this.$get(8, mapEntryEntry);
   }
@@ -526,7 +526,7 @@ export class CollectionsRef extends pp.MessageRef<Collections> implements Collec
   }
 }
 
-/** A buf of an encoded {@link Collections}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Collections}, which owns its bytes and sets each field. */
 export class CollectionsBuf extends CollectionsRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -682,7 +682,7 @@ export class CollectionsBuf extends CollectionsRef {
     this.$edit(7, pp.mapWithEntry(mapStringU32, key, value));
   }
 
-  /** Removes the entry of the `key` from the `seven` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `seven` field, and gets if it was in the map. */
   removeSevenEntry(key: string): boolean {
     return this.$edit(7, pp.mapWithoutEntry(mapStringU32, key));
   }
@@ -696,7 +696,7 @@ export class CollectionsBuf extends CollectionsRef {
     this.$edit(8, pp.mapWithEntry(mapEntryEntry, key, value));
   }
 
-  /** Removes the entry of the `key` from the `eight` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `eight` field, and gets if it was in the map. */
   removeEightEntry(key: Entry): boolean {
     return this.$edit(8, pp.mapWithoutEntry(mapEntryEntry, key));
   }
@@ -712,7 +712,7 @@ export class CollectionsBuf extends CollectionsRef {
   }
 
   /**
-   * Adds the `value` to the `ten` field, & gets if it wasn't in the set.
+   * Adds the `value` to the `ten` field, and gets if it wasn't in the set.
    *
    * - An absent field gets its first element.
    */
@@ -720,7 +720,7 @@ export class CollectionsBuf extends CollectionsRef {
     return this.$edit(10, pp.setWithElement(setEntry, value));
   }
 
-  /** Removes the `value` from the `ten` field, & gets if it was in the set. */
+  /** Removes the `value` from the `ten` field, and gets if it was in the set. */
   removeTenElement(value: Entry): boolean {
     return this.$edit(10, pp.setWithoutElement(setEntry, value));
   }

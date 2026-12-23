@@ -24,7 +24,7 @@ for project in core cards game; do
     "$PACKET" compile --lang go "$LINKED_DIR/$project/schema" "$GO_DIR/dependencies/$project"
 done
 
-# Format: the runtime, the generated code & the tests are formatted
+# Format: the runtime, the generated code and the tests are formatted
 unformatted="$(gofmt -l "$DEP_DIR" "$GO_DIR")"
 if [[ -n "$unformatted" ]]; then
     echo "expected gofmt to change no file:" >&2
@@ -32,18 +32,18 @@ if [[ -n "$unformatted" ]]; then
     exit 1
 fi
 
-# Lint: the runtime, the generated code & the tests
+# Lint: the runtime, the generated code and the tests
 (cd "$DEP_DIR" && go vet ./...)
 (cd "$GO_DIR" && go vet ./...)
 
-# Test: the runtime & the test project
+# Test: the runtime and the test project
 (cd "$DEP_DIR" && go test ./...)
 (cd "$GO_DIR" && go test ./...)
 
 # Names: the names project is compiled into a module of its own
 # - The module's code uses each name the project should make.
 # - So it only builds when the generated code has them.
-# - Its test checks that a service renamed in Go, & its client, keep the names of the schema.
+# - Its test checks that a service renamed in Go, and its client, keep the names of the schema.
 work="$(mktemp -d)"
 "$PACKET" compile --lang go --package example.com/names/gen "$GO_DIR/names" "$work/gen"
 cat >"$work/go.mod" <<EOF

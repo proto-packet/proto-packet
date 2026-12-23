@@ -24,14 +24,14 @@ static void test_plain(void) {
     CHECK(len == 12);
 }
 
-/** An empty struct has no bytes, & is an empty JSON object. */
+/** An empty struct has no bytes, and is an empty JSON object. */
 static void test_empty(void) {
     test_structs_empty_Empty empty = {0};
     support_check_encodings(&test_structs_empty_Empty_type, &empty, "", "{}");
     support_check_decode_error(&test_structs_empty_Empty_type, "00", PP_ERROR_TOO_LONG);
 }
 
-/** An optional field is absent or present, & an absent one isn't in the JSON. */
+/** An optional field is absent or present, and an absent one isn't in the JSON. */
 static void test_optional_fields(void) {
     test_levels_structs_Bud bud = {{false, {0}}};
     support_check_encodings(&test_levels_structs_Bud_type, &bud, "0000000000", "{}");
@@ -77,7 +77,7 @@ static void test_optional_fields(void) {
     );
 }
 
-/** A required field must be in the JSON, once, & a field the reader doesn't know is skipped. */
+/** A required field must be in the JSON, once, and a field the reader doesn't know is skipped. */
 static void test_json_fields(void) {
     const pp_type *type = &test_structs_nested_Point_type;
     support_check_json(type, "{\"y\":2,\"x\":1}", "{\"x\":1,\"y\":2}");
@@ -93,7 +93,7 @@ static void test_json_fields(void) {
     support_check_json_error(type, "\"x\"", PP_ERROR_JSON_VALUE);
 }
 
-/** A set is in increasing order with no repeated elements, & JSON is sorted as it is read. */
+/** A set is in increasing order with no repeated elements, and JSON is sorted as it is read. */
 static void test_sets(void) {
     uint32_t elements[] = {3, 1, 2};
     test_structs_sets_SetFields fields = {0};
@@ -144,7 +144,7 @@ static void test_maps(void) {
     support_check_json_error(pairs, "[[{\"x\":1,\"y\":2}]]", PP_ERROR_JSON_VALUE);
 }
 
-/** A bitset is its bits & a marker bit, & a list of `bool` values in JSON. */
+/** A bitset is its bits and a marker bit, and a list of `bool` values in JSON. */
 static void test_bitsets(void) {
     uint8_t bits[] = {0xFF, 0x05};
     pp_bitset bitset = {bits, 10};
@@ -175,7 +175,7 @@ static void test_bitsets(void) {
     support_check_json_error(&pp_bitset_type, "[1]", PP_ERROR_JSON_VALUE);
 }
 
-/** A time of day is less than a day, & `HH:MM:SS` with a fraction of up to 9 digits in JSON. */
+/** A time of day is less than a day, and `HH:MM:SS` with a fraction of up to 9 digits in JSON. */
 static void test_times_of_day(void) {
     pp_timeofday time = 3723000000000U + 500000000U;
     support_check_encodings(&pp_timeofday_type, &time, "0013e5f162030000", "\"01:02:03.5\"");
@@ -195,7 +195,7 @@ static void test_times_of_day(void) {
     support_check_json_error(&pp_timeofday_type, "\"01:02:03.0123456789\"", PP_ERROR_JSON_VALUE);
 }
 
-/** A date is days since 1970-01-01, & an ISO 8601 date in JSON, with a sign past 4 digits. */
+/** A date is days since 1970-01-01, and an ISO 8601 date in JSON, with a sign past 4 digits. */
 static void test_dates(void) {
     pp_date date = 19782;
     support_check_encodings(&pp_date_type, &date, "464d0000", "\"2024-02-29\"");

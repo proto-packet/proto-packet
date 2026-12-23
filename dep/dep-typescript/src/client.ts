@@ -1,9 +1,9 @@
 /**
- * The clients of services: the transports of their calls & their errors.
+ * The clients of services: the transports of their calls and their errors.
  *
- * - The generated client of a service encodes the request of each call, & decodes its response.
- * - A transport sends the encoded request to the service, & gets the encoded response back.
- * - A request & a response are in the format of the transport, which is binary by default.
+ * - The generated client of a service encodes the request of each call, and decodes its response.
+ * - A transport sends the encoded request to the service, and gets the encoded response back.
+ * - A request and a response are in the format of the transport, which is binary by default.
  *
  * @module
  */
@@ -27,7 +27,7 @@ import { decode, encode } from './types.ts';
 export type ClientErrorKind = 'InvalidRequest' | 'Transport' | 'Service' | 'InvalidResponse';
 
 /**
- * An error of a call of a client, with its kind & the error it comes from as its cause.
+ * An error of a call of a client, with its kind and the error it comes from as its cause.
  *
  * - The cause of a `Service` error is the {@link ServiceError} the service answered with.
  */
@@ -66,16 +66,16 @@ function clientErrorMessage(kind: ClientErrorKind, cause: unknown): string {
 }
 
 /**
- * A transport of the calls of a client, which sends a call to its service & gets its response.
+ * A transport of the calls of a client, which sends a call to its service and gets its response.
  *
- * - The request & the response are in the format of the transport.
+ * - The request and the response are in the format of the transport.
  */
 export interface Transport {
-  /** The format of the requests & the responses, which is binary when it isn't given. */
+  /** The format of the requests and the responses, which is binary when it isn't given. */
   readonly format?: Format | undefined;
 
   /**
-   * Calls the `call` of the `service` with the `request`, & gets the response. (ex: `services.Greeter` & `greet`)
+   * Calls the `call` of the `service` with the `request`, and gets the response. (ex: `services.Greeter` and `greet`)
    *
    * - `Transport`: the call didn't reach the service, or its response didn't come back.
    * - `Service`: the service answered with an error.
@@ -98,7 +98,7 @@ export class LocalTransport<C = void> implements Transport {
   /** The context of every call. */
   private readonly context: C;
 
-  /** The format of the requests & the responses. */
+  /** The format of the requests and the responses. */
   readonly format: Format;
 
   /** Creates a new transport of the `service` with the `context` of its calls, in the `format`. */

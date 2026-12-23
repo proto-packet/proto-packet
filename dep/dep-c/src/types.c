@@ -1,6 +1,8 @@
 #include "pp_internal.h"
 
-/** Defines the type `pp_<name>_type` of a scalar of the `kind`, the C `type` & the `fixed_size`. */
+/**
+ * Defines the type `pp_<name>_type` of a scalar of the `kind`, the C `type` and the `fixed_size`.
+ */
 #define PP_SCALAR(name, kind, type, fixed_size)                                                    \
     const pp_type pp_##name##_type =                                                               \
         {kind, sizeof(type), _Alignof(type), fixed_size, #name, NULL, NULL}

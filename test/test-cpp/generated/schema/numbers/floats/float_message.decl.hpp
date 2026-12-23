@@ -8,7 +8,7 @@ namespace numbers::floats {
 
 class FloatMessageBuf;
 
-/// A message with `f16` & `f128` fields.
+/// A message with `f16` and `f128` fields.
 ///
 /// ```pps
 /// message FloatMessage {
@@ -36,10 +36,10 @@ struct FloatMessage {
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const FloatMessage& a, const FloatMessage& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const FloatMessage& a, const FloatMessage& b);
 
 /// A view of an encoded `FloatMessage`, whose bytes were checked like decoding.

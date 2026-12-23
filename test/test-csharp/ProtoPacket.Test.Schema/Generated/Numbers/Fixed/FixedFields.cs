@@ -33,7 +33,7 @@ namespace ProtoPacket.Test.Numbers.Fixed;
 ///     // A set of decimals.
 ///     eight: set&lt;fixed&lt;5, 0&gt;&gt;;
 ///
-///     // A map of decimal keys &amp; values.
+///     // A map of decimal keys and values.
 ///     nine: map&lt;fixed&lt;10, 2&gt;, fixed&lt;20, 5&gt;&gt;;
 ///
 ///     // A list of plain structs of decimals.
@@ -84,7 +84,7 @@ public sealed partial class FixedFields : global::System.IEquatable<global::Prot
     public required global::System.Collections.Generic.SortedSet<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>> Eight { get; set; }
 
     /// <summary>
-    /// A map of decimal keys &amp; values.
+    /// A map of decimal keys and values.
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>> Nine { get; set; }
 
@@ -667,7 +667,7 @@ public readonly struct FixedFieldsRef : global::ProtoPacket.Test.Numbers.Fixed.I
     public global::ProtoPacket.SetRef<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>>> Eight => global::ProtoPacket.Codecs.SetRefCodec<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[89..], 4, 1));
 
     /// <summary>
-    /// A map of decimal keys &amp; values.
+    /// A map of decimal keys and values.
     /// </summary>
     public global::ProtoPacket.MapRef<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>, global::ProtoPacket.Codecs.Fixed128Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>>> Nine => global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>, global::ProtoPacket.Codecs.Fixed128Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[89..], 4, 2));
 
@@ -1151,7 +1151,7 @@ public readonly struct FixedFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<
     public required global::ProtoPacket.BuildSet<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>> Eight { get; init; }
 
     /// <summary>
-    /// A map of decimal keys &amp; values.
+    /// A map of decimal keys and values.
     /// </summary>
     public required global::ProtoPacket.BuildMap<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>, global::ProtoPacket.Codecs.Fixed128Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>> Nine { get; init; }
 
@@ -1268,7 +1268,7 @@ public interface IFixedFieldsView
     global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>> Eight { get; }
 
     /// <summary>
-    /// A map of decimal keys &amp; values.
+    /// A map of decimal keys and values.
     /// </summary>
     global::ProtoPacket.IMapView<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>> Nine { get; }
 

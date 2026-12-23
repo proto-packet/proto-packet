@@ -389,7 +389,7 @@ class SeatView(typing.Protocol):
 
 
 class SeatViewMut(SeatView, typing.Protocol):
-    """The fields of a `Seat` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Seat` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def place(self) -> _shapes.PointView: ...
@@ -514,7 +514,7 @@ class StakeView(typing.Protocol):
 
 
 class StakeViewMut(StakeView, typing.Protocol):
-    """The fields of a `Stake` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Stake` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def amount(self) -> _money.AmountView: ...
@@ -566,7 +566,7 @@ class SegmentView(typing.Protocol):
 
 
 class SegmentViewMut(SegmentView, typing.Protocol):
-    """The fields of a `Segment` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Segment` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def start(self) -> _shapes.PointView: ...
@@ -638,7 +638,7 @@ class ChainView(typing.Protocol):
 
 
 class ChainViewMut(ChainView, typing.Protocol):
-    """The fields of a `Chain` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Chain` that are set in place, which its `Mut` and its `Buf` set."""
 
 
 class ChainRef(pp.StructRef[Chain]):
@@ -704,7 +704,7 @@ class RoundView(typing.Protocol):
 
 
 class RoundViewMut(RoundView, typing.Protocol):
-    """The fields of a `Round` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Round` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def stake(self) -> StakeView | None: ...

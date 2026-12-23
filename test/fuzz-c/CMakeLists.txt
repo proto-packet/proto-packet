@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(proto_packet_fuzz LANGUAGES C)
 
-# libFuzzer: used when the compiler has it, & otherwise a driver runs each input file once
+# libFuzzer: used when the compiler has it, and otherwise a driver runs each input file once
 include(CheckCSourceCompiles)
 set(CMAKE_REQUIRED_FLAGS -fsanitize=fuzzer)
 check_c_source_compiles(
@@ -20,7 +20,7 @@ if(PP_LIBFUZZER AND NOT PP_HAS_LIBFUZZER)
     message(FATAL_ERROR "the compiler has no libFuzzer, like Apple's clang: set CC to LLVM's clang")
 endif()
 
-# Sanitizers: AddressSanitizer & UndefinedBehaviorSanitizer, & the coverage of libFuzzer
+# Sanitizers: AddressSanitizer and UndefinedBehaviorSanitizer, and the coverage of libFuzzer
 add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
 add_link_options(-fsanitize=address,undefined)
 if(PP_LIBFUZZER)
@@ -30,7 +30,7 @@ endif()
 # Runtime: without the HTTP transport
 add_subdirectory(../../dep/dep-c proto_packet EXCLUDE_FROM_ALL)
 
-# Support: the generated code of the test schema, & the checks of the C tests
+# Support: the generated code of the test schema, and the checks of the C tests
 add_library(
     fuzz_support
     STATIC

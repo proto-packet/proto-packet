@@ -30,7 +30,7 @@ pub trait Encode {
     /// Encodes the value to the end of the `target`. Returns the encoded length.
     ///
     /// # Note
-    /// - The `target` is filled with zeros first, & then the value is encoded over them.
+    /// - The `target` is filled with zeros first, and then the value is encoded over them.
     ///
     /// # Errors
     /// Returns an error if the value can't be encoded.

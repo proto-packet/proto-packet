@@ -20,7 +20,7 @@ private val RENAMES: Map<String, String> = mapOf("renames.NodeRef" to "renames.N
 /** Gets the generated class of the type with the schema [name]. */
 fun typeOf(name: String): Class<*> = Class.forName(RENAMES.getOrDefault(name, name))
 
-/** A test vector: a value of the [type], as its [json] text & the [hex] text of its encoding. */
+/** A test vector: a value of the [type], as its [json] text and the [hex] text of its encoding. */
 data class Vector(val type: String, val json: String, val hex: String) {
 
     /** Gets the encoding. */

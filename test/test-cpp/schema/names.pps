@@ -1,4 +1,4 @@
-// A struct with fields named like C++ keywords & names of the standard library.
+// A struct with fields named like C++ keywords and names of the standard library.
 struct Keywords {
     // A field named like a keyword.
     class: u8;
@@ -26,7 +26,7 @@ struct Renamed {
     y: u32;
 }
 
-// A message with a field named like its unknown fields & a field named like a keyword.
+// A message with a field named like its unknown fields and a field named like a keyword.
 message Fields {
     // A field named like the unknown fields.
     unknown_fields: u8 = 1;
@@ -75,7 +75,8 @@ struct Context {
     value: u32;
 }
 
-// A service with calls named like C++ keywords, like the members of its dispatcher & its client, & like its context.
+// A service with calls named like C++ keywords, like the members of its dispatcher and its client,
+// and like its context.
 service Members {
     // A call named like a keyword.
     delete: u32 returns u32;

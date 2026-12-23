@@ -24,10 +24,10 @@ export interface Card {
   price: Amount;
 }
 
-/** The codec of {@link Card}, with its binary & JSON functions. */
+/** The codec of {@link Card}, with its binary and JSON functions. */
 export declare const Card: pp.Struct<Card, CardRef>;
 
-/** The read-only fields of {@link Card}, which its native value & its forms have. */
+/** The read-only fields of {@link Card}, which its native value and its forms have. */
 export interface CardView {
   /** The rank. */
   readonly rank: number;
@@ -36,7 +36,7 @@ export interface CardView {
   readonly price: AmountView;
 }
 
-/** The fields of {@link Card}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Card}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface CardViewMut extends CardView {
   /** The rank. */
   rank: number;
@@ -66,7 +66,7 @@ export declare class CardMut extends CardRef {
   set price(value: pp.Build<Amount>);
 }
 
-/** A buf of an encoded {@link Card}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Card}, which owns its bytes and sets each field. */
 export declare class CardBuf extends CardMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -96,10 +96,10 @@ export interface Deck {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link Deck}, with its binary & JSON functions. */
+/** The codec of {@link Deck}, with its binary and JSON functions. */
 export declare const Deck: pp.Message<Deck, DeckRef>;
 
-/** The read-only fields of {@link Deck}, which its native value & its forms have. */
+/** The read-only fields of {@link Deck}, which its native value and its forms have. */
 export interface DeckView {
   /** The cards. */
   readonly cards?: pp.ListView<CardView> | undefined;
@@ -122,7 +122,7 @@ export declare class DeckRef extends pp.MessageRef<Deck> implements DeckView {
   get prices(): pp.MapView<Currency, AmountRef> | undefined;
 }
 
-/** A buf of an encoded {@link Deck}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Deck}, which owns its bytes and sets each field. */
 export declare class DeckBuf extends DeckRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -148,6 +148,6 @@ export declare class DeckBuf extends DeckRef {
    */
   setPricesEntry(key: Currency, value: pp.Build<Amount>): void;
 
-  /** Removes the entry of the `key` from the `prices` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `prices` field, and gets if it was in the map. */
   removePricesEntry(key: Currency): boolean;
 }

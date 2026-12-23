@@ -17,7 +17,7 @@ import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
 
 /**
- * A variant with deprecated cases, with a value & without one.
+ * A variant with deprecated cases, with a value and without one.
  *
  * ```
  * variant Amount {
@@ -48,7 +48,7 @@ sealed interface Amount : Packet, Comparable<Amount>, AmountView {
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<Amount> =
             Named.variant(

@@ -1,4 +1,4 @@
-"""The codecs of `f16`, `f128`, `fixed<P, S>`, the probabilities & `bigint`."""
+"""The codecs of `f16`, `f128`, `fixed<P, S>`, the probabilities and `bigint`."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ class Float16Codec(FloatCodec):
     """An `f16`, which is a `float` rounded to the nearest `f16` when it is written.
 
     - Its JSON is a number: the shortest decimal that reads back to the same `f16`.
-    - A JSON number is read as the nearest `f16`, & one past the largest is rejected.
+    - A JSON number is read as the nearest `f16`, and one past the largest is rejected.
     """
 
     __slots__ = ()
@@ -245,7 +245,7 @@ class FixedCodec(Codec[decimal.Decimal]):
 class ProbabilityCodec[P: _Probability](Codec[P]):
     """A `p8`, a `p16` or a `p32`, as its `pp.Probability8`, `pp.Probability16` or `pp.Probability32`.
 
-    - It is its bits, & every bit pattern is a probability.
+    - It is its bits, and every bit pattern is a probability.
     - Its JSON is the number nearest to it, which is read back as it. (ex: `0.2`)
     - A JSON number from 0 to 1 is read as the nearest probability.
     """
@@ -300,8 +300,8 @@ class ProbabilityCodec[P: _Probability](Codec[P]):
 class BigIntCodec(Codec[int]):
     """A `bigint`, as an `int` of any size: its fewest little-endian two's complement bytes.
 
-    - 0 has no bytes, & more bytes than the fewest fail to decode.
-    - Its JSON is its decimal text, & an integer number is read too. (ex: `"-129"`)
+    - 0 has no bytes, and more bytes than the fewest fail to decode.
+    - Its JSON is its decimal text, and an integer number is read too. (ex: `"-129"`)
     """
 
     __slots__ = ()

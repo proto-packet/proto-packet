@@ -8,7 +8,7 @@ type NamedLevels<'a> = dyn Fn(&QualifiedName) -> TypeLevels + 'a;
 /// The levels of the types of a linked project.
 ///
 /// # Note
-/// - A struct, a message or a variant is a level, & a value in it is a level below it.
+/// - A struct, a message or a variant is a level, and a value in it is a level below it.
 /// - A collection, an optional value or an enum isn't a level.
 /// - A type in a loop holds itself, so its values have no most levels.
 /// - A type that holds a type with no most levels has none either.
@@ -31,7 +31,7 @@ impl ProjectLevels {
     /// The levels of a type whose values have no most levels.
     const NO_MOST: TypeLevels = TypeLevels::new(None, 0);
 
-    /// The levels of a value that isn't a struct, a message or a variant & can't hold one.
+    /// The levels of a value that isn't a struct, a message or a variant and can't hold one.
     const NO_LEVELS: TypeLevels = TypeLevels::new(Some(0), 0);
 }
 
@@ -81,7 +81,7 @@ impl ProjectLevels {
             .collect()
     }
 
-    /// Gets the least & the most levels of each of the `type_decs`, without counting them.
+    /// Gets the least and the most levels of each of the `type_decs`, without counting them.
     ///
     /// # Note
     /// - The `held` indexes of a type are the types it holds, by the `index_of` names.
@@ -105,12 +105,12 @@ impl ProjectLevels {
         levels
     }
 
-    /// Gets the least & the most levels of the `type_dec`.
+    /// Gets the least and the most levels of the `type_dec`.
     ///
     /// # Note
     /// - The `named` fn gets the levels of a type by its name.
     /// - The least levels of a struct come from its required fields.
-    /// - A message can have no fields, & a variant can hold an unrecognized case.
+    /// - A message can have no fields, and a variant can hold an unrecognized case.
     /// - A value of a message or a variant can be one level.
     fn type_dec_levels(type_dec: &TypeDec, named: &NamedLevels<'_>) -> TypeLevels {
         if matches!(type_dec, TypeDec::Enum(_) | TypeDec::Service(_)) {
@@ -136,7 +136,7 @@ impl ProjectLevels {
     /// # Note
     /// - The `named` fn gets the levels of a type by its name.
     /// - An array always has elements.
-    /// - A list, a set or a map can be empty & an option can be absent, so it can have no levels.
+    /// - A list, a set or a map can be empty and an option can be absent, so it can have no levels.
     /// - A type tag counts its levels when a type it holds does.
     fn type_tag_levels(type_tag: &TypeTag, named: &NamedLevels<'_>) -> TypeLevels {
         match type_tag {

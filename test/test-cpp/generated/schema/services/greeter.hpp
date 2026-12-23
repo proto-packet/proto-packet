@@ -17,13 +17,13 @@ namespace services {
 /// service Greeter {
 ///     reserved farewell;
 ///
-///     // Greets the name. (a message request & response)
+///     // Greets the name. (a message request and response)
 ///     greet: services.GreetRequest returns services.GreetResponse;
 ///
-///     // Moves the point by one in both coordinates. (a struct request & response)
+///     // Moves the point by one in both coordinates. (a struct request and response)
 ///     step: structs.nested.Point returns structs.nested.Point;
 ///
-///     // Gets the color with the tag number. (a number request & an optional enum response)
+///     // Gets the color with the tag number. (a number request and an optional enum response)
 ///     color: u16 returns option<enums.colors.Color>;
 ///
 ///     // Adds the numbers. (a list request)
@@ -35,13 +35,13 @@ class Greeter {
 public:
     virtual ~Greeter() = default;
 
-    /// Greets the name. (a message request & response)
+    /// Greets the name. (a message request and response)
     virtual proto_packet::ServiceResult<::services::GreetResponse> greet(const Context& context, ::services::GreetRequest request) = 0;
 
-    /// Moves the point by one in both coordinates. (a struct request & response)
+    /// Moves the point by one in both coordinates. (a struct request and response)
     virtual proto_packet::ServiceResult<::structs::nested::Point> step(const Context& context, ::structs::nested::Point request) = 0;
 
-    /// Gets the color with the tag number. (a number request & an optional enum response)
+    /// Gets the color with the tag number. (a number request and an optional enum response)
     virtual proto_packet::ServiceResult<std::optional<::enums::colors::Color>> color(const Context& context, std::uint16_t request) = 0;
 
     /// Adds the numbers. (a list request)
