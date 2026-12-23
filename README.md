@@ -20,8 +20,9 @@ packet compile --lang java --package com.example.model schema model/src/main/jav
   target folder in Go, which needs it.
 - `--json-types` generates only the TypeScript types of the JSON, with no codecs & no runtime. (see
   the README of `proto-packet-cli`)
-- Only the Rust runtime is published yet, as the `proto-packet` crate, whose version must be the
-  compiler's.
+- Only the Rust runtime is published yet, as the `proto-packet` crate. The README of every other runtime
+  says how to install it from this repository.
+- The version of a runtime must be the compiler's.
 
 ## Dependencies
 

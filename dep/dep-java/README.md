@@ -2,7 +2,14 @@
 
 This library provides the dependencies for generated ProtoPacket code in Java & Kotlin.
 
+It isn't on Maven Central yet. Gradle builds it from a checkout of the
+[repository](https://github.com/proto-packet/proto-packet) at the tag `v0.4.0`.
+
 ```kotlin
+// settings.gradle.kts
+includeBuild("path/to/proto-packet/dep/dep-java")
+
+// build.gradle.kts
 implementation("io.github.protopacket:proto-packet:0.4.0")
 ```
 
