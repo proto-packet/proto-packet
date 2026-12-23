@@ -59,6 +59,13 @@ pub enum Command {
         #[arg(long, value_name = "FEATURE")]
         serde_feature: Option<String>,
 
+        /// Generates only the TypeScript types of the JSON, with no codecs & no runtime.
+        ///
+        /// The type of each schema type is what `JSON.parse` gets from the JSON of its values, for a
+        /// program that reads & sends JSON without the codecs. A service has none.
+        #[arg(long)]
+        json_types: bool,
+
         /// Reports the warnings as errors, so the command fails when there are any.
         #[arg(long)]
         deny_warnings: bool,
@@ -81,6 +88,10 @@ pub enum Command {
         /// Gates the generated Rust serde impls behind a Cargo feature. (ex: `serde`)
         #[arg(long, value_name = "FEATURE")]
         serde_feature: Option<String>,
+
+        /// Checks the generation of only the TypeScript types of the JSON.
+        #[arg(long)]
+        json_types: bool,
 
         /// Reports the warnings as errors, so the command fails when there are any.
         #[arg(long)]
@@ -141,6 +152,13 @@ pub enum Command {
         #[arg(long, value_name = "FEATURE")]
         serde_feature: Option<String>,
 
+        /// Generates only the TypeScript types of the JSON, with no codecs & no runtime.
+        ///
+        /// The type of each schema type is what `JSON.parse` gets from the JSON of its values, for a
+        /// program that reads & sends JSON without the codecs. A service has none.
+        #[arg(long)]
+        json_types: bool,
+
         /// Reports the warnings as errors, so the command fails when there are any.
         #[arg(long)]
         deny_warnings: bool,
@@ -148,6 +166,25 @@ pub enum Command {
 
     /// Runs the language server, which an editor starts to check, format & navigate schema files.
     Lsp,
+}
+
+/// The options of the generator of a command.
+#[derive(Copy, Clone, Debug)]
+struct GeneratorOptions<'a> {
+    /// The `--lang`.
+    language: Language,
+
+    /// The `--package`.
+    package: Option<&'a str>,
+
+    /// The `--serde` flag.
+    serde: bool,
+
+    /// The `--serde-feature`.
+    serde_feature: Option<&'a str>,
+
+    /// The `--json-types` flag.
+    json_types: bool,
 }
 
 impl Command {
@@ -218,17 +255,18 @@ impl Command {
         })
     }
 
-    /// Gets the language, the package, the serde flag, and the serde feature of the command.
+    /// Gets the options of the generator of the command.
     ///
     /// # Note
     /// - A command without a language generates Rust code. (ex: `check`)
-    fn generator_options(&self) -> (Language, Option<&str>, bool, Option<&str>) {
+    fn generator_options(&self) -> GeneratorOptions<'_> {
         match self {
             Self::Gen {
                 lang,
                 package,
                 serde,
                 serde_feature,
+                json_types,
                 ..
             }
             | Self::Check {
@@ -236,6 +274,7 @@ impl Command {
                 package,
                 serde,
                 serde_feature,
+                json_types,
                 ..
             }
             | Self::Compile {
@@ -243,9 +282,22 @@ impl Command {
                 package,
                 serde,
                 serde_feature,
+                json_types,
                 ..
-            } => (*lang, package.as_deref(), *serde, serde_feature.as_deref()),
-            _ => (Language::Rust, None, false, None),
+            } => GeneratorOptions {
+                language: *lang,
+                package: package.as_deref(),
+                serde: *serde,
+                serde_feature: serde_feature.as_deref(),
+                json_types: *json_types,
+            },
+            _ => GeneratorOptions {
+                language: Language::Rust,
+                package: None,
+                serde: false,
+                serde_feature: None,
+                json_types: false,
+            },
         }
     }
 
@@ -255,22 +307,21 @@ impl Command {
     /// - Without a `--package`, the package is the one in the config file of the `root` folder.
     ///
     /// # Errors
-    /// - A `--package`, `--serde`, or `--serde-feature` the language doesn't use, or a `--package` it needs.
+    /// - A `--package`, `--serde`, `--serde-feature`, or `--json-types` the language doesn't use.
+    /// - A `--package` the language needs.
     /// - A `--package` or `--serde-feature` the language can't use. (ex: `app::std` in C++)
     pub(crate) fn generator(&self, root: Option<&Path>) -> Result<Box<dyn Generator>, Vec<Report>> {
-        let (language, package, serde, serde_feature): (
-            Language,
-            Option<&str>,
-            bool,
-            Option<&str>,
-        ) = self.generator_options();
-        let package: Option<String> = match package {
+        let options: GeneratorOptions<'_> = self.generator_options();
+        let language: Language = options.language;
+        let package: Option<String> = match options.package {
             Some(package) => Some(package.to_string()),
             None => self.config_package(language, root)?,
         };
-        self.check_generator_options(language, package.as_deref(), serde, serde_feature)
-            .map_err(|error: CliError| vec![error.report()])?;
-        let serde_feature: Option<String> = serde_feature.map(str::to_string);
+        self.check_generator_options(GeneratorOptions {
+            package: package.as_deref(),
+            ..options
+        })
+        .map_err(|error: CliError| vec![error.report()])?;
         Ok(match language {
             Language::C => Box::new(CGenerator::default().with_package(package)),
             Language::Cpp => Box::new(CppGenerator::default().with_package(package)),
@@ -282,10 +333,14 @@ impl Command {
             Language::Python => Box::new(PythonGenerator::default().with_package(package)),
             Language::Rust => Box::new(
                 RustGenerator::default()
-                    .with_serde(serde)
-                    .with_serde_feature(serde_feature),
+                    .with_serde(options.serde)
+                    .with_serde_feature(options.serde_feature.map(str::to_string)),
             ),
-            Language::TypeScript => Box::new(TypeScriptGenerator::default().with_package(package)),
+            Language::TypeScript => Box::new(
+                TypeScriptGenerator::default()
+                    .with_package(package)
+                    .with_json_types(options.json_types),
+            ),
         })
     }
 
@@ -306,14 +361,15 @@ impl Command {
         }))
     }
 
-    /// Checks that the `language` uses the options and that their values are valid.
-    fn check_generator_options(
-        &self,
-        language: Language,
-        package: Option<&str>,
-        serde: bool,
-        serde_feature: Option<&str>,
-    ) -> Result<(), CliError> {
+    /// Checks that the language of the `options` uses them and that their values are valid.
+    fn check_generator_options(&self, options: GeneratorOptions<'_>) -> Result<(), CliError> {
+        let GeneratorOptions {
+            language,
+            package,
+            serde,
+            serde_feature,
+            json_types,
+        } = options;
         if package.is_some() && !language.has_package() {
             return Err(CliError::UnusedOption {
                 language,
@@ -350,6 +406,12 @@ impl Command {
                     message: "it isn't a valid Cargo feature name",
                 });
             }
+        }
+        if json_types && language != Language::TypeScript {
+            return Err(CliError::UnusedOption {
+                language,
+                option: "json-types",
+            });
         }
         Ok(())
     }

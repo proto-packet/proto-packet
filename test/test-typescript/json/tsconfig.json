@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "paths": {
+      "proto-packet-test-cards/*": ["./dependencies/cards/*.ts"],
+      "proto-packet-test-core/*": ["./dependencies/core/*.ts"]
+    }
+  },
+  "include": ["."]
+}

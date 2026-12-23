@@ -18,11 +18,15 @@ impl ScriptGenerator {
     /// - So do the methods of the elements of its lists, arrays, sets & maps. (ex: `setNamesAt`)
     /// - The cases of an enum or a variant are strings of one type, so their names differ.
     /// - The calls of a service are methods of one interface, so their names differ.
+    /// - The members of the JSON types have their schema names, which differ already.
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
         self.check_dependencies(project)?;
         for (mod_path, schema_file) in project.schema_files() {
             let errors: NameErrors<'_> = NameErrors::new(self.language(), mod_path);
             self.check_type_names(errors, schema_file)?;
+            if self.is_json_types() {
+                continue;
+            }
             for type_dec in schema_file.type_decs() {
                 self.check_member_names(errors, type_dec)?;
             }

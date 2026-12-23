@@ -18,6 +18,8 @@ packet compile --lang java --package com.example.model schema model/src/main/jav
 - `--package` is the root package in Java, Kotlin & Python, the root namespace in C# & C++, the
   prefix of the names in C, the npm package in JavaScript & TypeScript, & the import path of the
   target folder in Go, which needs it.
+- `--json-types` generates only the TypeScript types of the JSON, with no codecs & no runtime. (see
+  the README of `proto-packet-cli`)
 - Only the Rust runtime is published yet, as the `proto-packet` crate, whose version must be the
   compiler's.
 

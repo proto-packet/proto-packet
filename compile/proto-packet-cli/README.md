@@ -30,6 +30,7 @@ cargo install proto-packet-cli
 - `--package` sets the root package in Java, Kotlin, and Python, the root namespace in C# and C++, the name prefix in C, the npm package in JavaScript and TypeScript, and the import path of the target folder in Go. Without it, the package is the one in the `packet.yml` file.
 - `--root` sets the project root folder for `gen`.
 - `--serde` implements serde for generated Rust types, and `--serde-feature` gates those impls behind a Cargo feature.
+- `--json-types` generates only the TypeScript types of the JSON, with no codecs and no runtime.
 - `--deny-warnings` makes `compile`, `check`, and `gen` fail on any warning, and `compile` writes nothing.
 - `--ignore-renames` stops `breaking` from reporting a renamed field or case.
 - `--check` makes `fmt` change nothing and fail on any schema file that isn't formatted.
@@ -80,6 +81,63 @@ A `git` dependency is fetched with your own `git`, so it has your logins.
 - A tag that was moved isn't fetched again until its folder is deleted.
 - The `path` dependencies of a project from git must be in its repository.
 - The language server fetches nothing, so run `packet check` after a new `git` dependency is added.
+
+## JSON Types
+
+`compile --lang typescript --json-types` generates a type for the JSON of each struct, message, enum, and variant. It is for a program that reads and sends JSON without the codecs.
+
+```text
+// A shape.
+variant Shape {
+    Circle: u32 = 1;
+    Empty = 2;
+}
+
+// A drawing.
+message Drawing {
+    drawing_id: u64 = 1;
+    shapes: []Shape = 2;
+}
+```
+
+```ts
+/** A shape. */
+export type Shape = { Circle: number } | 'Empty' | (object & { [tag: number]: string });
+
+/** A drawing. */
+export interface Drawing {
+  drawing_id?: string;
+  shapes?: Shape[];
+}
+```
+
+Each type is what `JSON.parse` returns for the JSON that the runtimes write.
+
+| Schema                                                                   | JSON type                                                  |
+|--------------------------------------------------------------------------|------------------------------------------------------------|
+| `bool`                                                                   | `boolean`                                                  |
+| Integers up to 32 bits, and probabilities                                | `number`                                                   |
+| Wider integers, `bigint`, `fixed`, and `f128`                            | `string`, since a parser would round a number              |
+| `f16`, `f32`, and `f64`                                                  | `number`, or `'NaN'`, `'Infinity'`, or `'-Infinity'`       |
+| `char`, `string`, and `uuid`                                             | `string`                                                   |
+| `date` and `timeofday`                                                   | `string`, in ISO 8601                                      |
+| `nanotime`, `microtime`, `millitime`, and `duration`                     | `string`, of the integer                                   |
+| `[]u8` and `[N]u8`                                                       | `string`, in base-64                                       |
+| Any other list or array, and every set                                   | An array                                                   |
+| `map` with a key that is an integer, text, a time, a decimal, or an enum | An object                                                  |
+| `map` with any other key                                                 | An array of `[key, value]`                                 |
+| An optional field, or a field of a message                               | A property that is left out when it is absent              |
+| A struct or a message without fields                                     | An empty object                                            |
+| Any other `option`                                                       | `null` when it is absent                                   |
+| An `option` of an `option`                                               | An array of zero or one values                             |
+| An enum                                                                  | The name of the case, or the tag number of an unknown case |
+| A variant                                                                | `{ Case: value }`, or the name of a case without a value   |
+| An unknown case of a variant                                             | Its bytes in base-64 by its tag number                     |
+
+- The fields and the cases have their schema names, even when a `typescript.name` renames them.
+- An unknown field of a message is a property with its tag number, which isn't in the type.
+- A service has no JSON type, so a schema file with only services generates no file.
+- The types of a dependency are imported from its package, whose files must be JSON types too.
 
 ## Generated Code
 

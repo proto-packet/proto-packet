@@ -1,6 +1,7 @@
 use crate::typescript::{Dialect, FileContext};
 use crate::{
     ConfigChecker, GenError, GeneratedFileQueue, Language, ProjectLayout, StructDependencies,
+    value_type_decs,
 };
 use proto_packet_tree::{LinkedProject, ModPathRef, SchemaFile};
 use std::path::PathBuf;
@@ -12,11 +13,13 @@ use std::path::PathBuf;
 /// - The codec has the code of the type, & the runtime package `proto-packet` has the rest.
 /// - A service is an interface, & a class that dispatches its calls to an implementation.
 /// - A service with calls has a client, which makes its calls through a transport.
+/// - The JSON types are only a type of the JSON of each type, with none of that.
 #[must_use]
 #[derive(Clone, Debug)]
 pub(crate) struct ScriptGenerator {
     dialect: Dialect,
     package: Option<String>,
+    json_types: bool,
 }
 
 impl ScriptGenerator {
@@ -27,6 +30,7 @@ impl ScriptGenerator {
         Self {
             dialect,
             package: None,
+            json_types: false,
         }
     }
 }
@@ -87,6 +91,27 @@ impl ScriptGenerator {
 }
 
 impl ScriptGenerator {
+    //! JSON Types
+
+    /// Checks if only the types of the JSON are generated, with no code.
+    #[must_use]
+    pub(crate) const fn is_json_types(&self) -> bool {
+        self.json_types
+    }
+
+    /// Sets if only the types of the JSON are generated. Returns the generator itself.
+    ///
+    /// # Note
+    /// - The dialect must have its types in its code files.
+    pub(crate) const fn with_json_types(mut self, json_types: bool) -> Self {
+        debug_assert!(!json_types || self.dialect.is_typed());
+
+        self.json_types = json_types;
+        self
+    }
+}
+
+impl ScriptGenerator {
     //! Properties
 
     /// Gets the dialect.
@@ -122,7 +147,7 @@ impl ScriptGenerator {
         let layout: ProjectLayout = ProjectLayout::new(project);
         let dependencies: StructDependencies = StructDependencies::new(project);
         for (mod_path, schema_file) in project.schema_files() {
-            if Self::has_types(schema_file) {
+            if self.has_types(schema_file) {
                 let context: FileContext<'_> = FileContext::new(
                     self,
                     project,
@@ -145,7 +170,7 @@ impl ScriptGenerator {
         mod_path: ModPathRef<'_>,
         schema_file: &SchemaFile,
     ) -> Vec<PathBuf> {
-        if Self::has_types(schema_file) {
+        if self.has_types(schema_file) {
             self.file_paths(mod_path)
         } else {
             Vec::default()
@@ -153,7 +178,14 @@ impl ScriptGenerator {
     }
 
     /// Checks if the `schema_file` has a type, which each has code.
-    fn has_types(schema_file: &SchemaFile) -> bool {
-        !schema_file.type_decs().is_empty()
+    ///
+    /// # Note
+    /// - A service has no JSON type, so a schema file with only services has none.
+    fn has_types(&self, schema_file: &SchemaFile) -> bool {
+        if self.json_types {
+            value_type_decs(schema_file).next().is_some()
+        } else {
+            !schema_file.type_decs().is_empty()
+        }
     }
 }

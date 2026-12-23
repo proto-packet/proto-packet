@@ -7,5 +7,6 @@ mod form_types;
 
 mod codecs;
 mod gen_file;
+mod json_types;
 mod native_types;
 mod values;

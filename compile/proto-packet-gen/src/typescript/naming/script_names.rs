@@ -48,8 +48,11 @@ impl ScriptGenerator {
     /// - A struct, a message or a variant has its forms too. (ex: `PointRef`)
     /// - A service is an interface with its name, the class that dispatches its calls & its client.
     /// - The name of the client is taken even when a service without calls has none.
+    /// - The JSON types have only the name of each type that has values.
     pub(crate) fn type_dec_names(&self, type_dec: &TypeDec) -> Vec<String> {
         match type_dec {
+            TypeDec::Service(_) if self.is_json_types() => Vec::default(),
+            _ if self.is_json_types() => vec![self.type_name(type_dec)],
             TypeDec::Service(service) => vec![
                 self.type_name(service),
                 self.service_class_name(service),

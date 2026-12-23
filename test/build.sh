@@ -127,6 +127,7 @@ check_file_error CLI_INVALID_OPTION gen --lang typescript --package ../evil "$wo
 check_file_error CLI_INVALID_OPTION gen --lang javascript --package ../evil "$work/source/a.pps"
 check_file_error CLI_INVALID_OPTION gen --lang rust --serde-feature 'bad"quote' "$work/source/a.pps"
 check_file_error CLI_UNUSED_OPTION gen --lang go --package example.com/p --serde-feature serde "$work/source/a.pps"
+check_file_error CLI_UNUSED_OPTION gen --lang javascript --json-types "$work/source/a.pps"
 
 # Packages: the package is the one in the config file, unless the command has one
 printf 'packages:\n  go: example.com/p\n  java: com.example\n' >"$work/source/packet.yml"

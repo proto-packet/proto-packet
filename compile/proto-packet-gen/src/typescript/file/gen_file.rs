@@ -1,5 +1,5 @@
 use crate::typescript::{Dialect, FileContext, Import, ScriptCode, ScriptExpr};
-use crate::{Docs, GeneratedFile};
+use crate::{Docs, GeneratedFile, value_type_decs};
 use proto_packet_tree::{QualifiedName, TypeDec, WithTypeName};
 
 /// The code of a type declaration.
@@ -80,7 +80,36 @@ impl FileContext<'_> {
     /// # Note
     /// - In TypeScript, the file has the types & the codecs.
     /// - In JavaScript, the `.js` file has the codecs & the `.d.ts` file the types.
-    pub(crate) fn gen_files(mut self) -> Vec<GeneratedFile> {
+    /// - In the JSON types, the file has only the types of the JSON.
+    pub(crate) fn gen_files(self) -> Vec<GeneratedFile> {
+        if self.generator.is_json_types() {
+            vec![self.gen_json_types_file()]
+        } else {
+            self.gen_code_files()
+        }
+    }
+
+    /// Generates the file of the types of the JSON.
+    fn gen_json_types_file(mut self) -> GeneratedFile {
+        let mut types: ScriptCode = ScriptCode::default();
+        for (index, type_dec) in value_type_decs(self.schema_file).enumerate() {
+            if index > 0 {
+                types.blank();
+            }
+            self.gen_json_type(&mut types, type_dec);
+        }
+        let mut code: ScriptCode = ScriptCode::default();
+        if !self.imports.is_empty() {
+            self.gen_imports(&mut code, true, true);
+            code.blank();
+        }
+        let types: String = types.into();
+        code.lines(types.as_str());
+        self.file(self.generator.code_path(self.mod_path), code.into())
+    }
+
+    /// Generates the files of the types & the codecs.
+    fn gen_code_files(mut self) -> Vec<GeneratedFile> {
         let types: Vec<TypeCode> = self
             .schema_file
             .type_decs()
