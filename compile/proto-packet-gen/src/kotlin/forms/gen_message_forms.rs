@@ -1,8 +1,5 @@
-use crate::jvm::Form;
-use crate::kotlin::{
-    CodecConstants, FormNames, Getter, KotlinField, KotlinFile, KotlinGenerator, Locals, Rewrite,
-    StoredField,
-};
+use crate::jvm::{CodecConstants, Form, JvmCodecs, JvmField, JvmFile, JvmNames};
+use crate::kotlin::{FormNames, Getter, KotlinGenerator, Locals, Rewrite, StoredField};
 use crate::{Docs, GenError};
 use code_gen::kotlin::{
     Access, Class, Function, IfStatement, Interface, Object, Property, Var, WithAccess,
@@ -20,7 +17,7 @@ impl KotlinGenerator {
     /// Generates the code of the `form` of the `message`.
     pub(crate) fn gen_message_form(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         message: &Message,
@@ -30,12 +27,12 @@ impl KotlinGenerator {
         let constants: CodecConstants = CodecConstants::default();
         let viewers: CodecConstants = CodecConstants::with_suffix("VIEWER");
         let encoders: CodecConstants = CodecConstants::with_suffix("ENCODER");
-        let kotlin_fields: Vec<KotlinField<'_>> =
+        let kotlin_fields: Vec<JvmField<'_>> =
             self.message_fields(file.context(), mod_path, message)?;
         let fields: Vec<StoredField<'_>> = kotlin_fields
             .into_iter()
             .zip(message.fields())
-            .map(|(field, schema_field): (KotlinField, &MessageField)| {
+            .map(|(field, schema_field): (JvmField, &MessageField)| {
                 let hint: String = self.field_hint(field.name.as_str());
                 StoredField {
                     kind: self.form_kind(file, &encoders, hint.as_str(), field.type_tag, form),
@@ -117,7 +114,7 @@ impl KotlinGenerator {
     }
 
     /// Generates the constant of the sorted tag numbers of the `fields`.
-    fn gen_tag_numbers(&self, file: &KotlinFile, fields: &[StoredField]) -> Property {
+    fn gen_tag_numbers(&self, file: &JvmFile<'_>, fields: &[StoredField]) -> Property {
         let mut tag_numbers: Vec<u16> = fields
             .iter()
             .map(|field: &StoredField| field.field.tag_number.expect("a message field"))
@@ -136,7 +133,7 @@ impl KotlinGenerator {
     /// Gets the getters of the `fields` and the unknown fields of a message, for the `form`.
     fn message_getters(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         viewers: &CodecConstants,
         names: &FormNames,
         fields: &[StoredField],
@@ -202,7 +199,7 @@ impl KotlinGenerator {
     /// Generates the setter of the `field` of a buf, which a `null` clears.
     fn gen_message_setter(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         names: &FormNames,
         field: &StoredField,
     ) -> Function {
@@ -241,7 +238,7 @@ impl KotlinGenerator {
     /// Gets how a buf of a message writes the `field` again with one element changed.
     fn message_rewrite(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         names: &FormNames,
         field: &StoredField,
     ) -> Rewrite {
@@ -265,7 +262,7 @@ impl KotlinGenerator {
     /// Generates the class of the builder of a message.
     fn gen_message_builder(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         encoders: &CodecConstants,
         fields: &[StoredField],

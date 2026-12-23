@@ -1,12 +1,9 @@
 mod c_text;
-mod gen_codecs;
+mod codecs;
+mod forms;
 mod gen_definitions;
 mod gen_descriptors;
-mod gen_element_setters;
-mod gen_forms;
 mod gen_functions;
 mod gen_header;
 mod gen_services;
 mod gen_source;
-mod gen_view_muts;
-mod gen_views;

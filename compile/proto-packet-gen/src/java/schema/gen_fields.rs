@@ -1,5 +1,6 @@
 use crate::Docs;
-use crate::java::{JavaField, JavaFile, JavaGenerator, Primitive};
+use crate::java::{JavaGenerator, Primitive};
+use crate::jvm::{JvmField, JvmFile, JvmTypes};
 use code_gen::WithStatements;
 use code_gen::java::{
     Access, Field, Function, Signature, Var, WithAccess, WithComments, WithResult, WithVarParams,
@@ -8,7 +9,7 @@ use code_gen::java::{
 /// A field of a struct or a message, with how it is stored.
 pub(crate) struct StoredField<'a> {
     /// The field.
-    pub(crate) field: JavaField<'a>,
+    pub(crate) field: JvmField<'a>,
 
     /// The docs.
     pub(crate) docs: Docs,
@@ -46,7 +47,7 @@ impl JavaGenerator {
     //! Fields
 
     /// Gets the Java fields that store the `field`.
-    pub(crate) fn gen_stored_fields(&self, file: &JavaFile, field: &StoredField) -> Vec<Field> {
+    pub(crate) fn gen_stored_fields(&self, file: &JvmFile<'_>, field: &StoredField) -> Vec<Field> {
         let java_type: String = match field.primitive() {
             Some(primitive) => primitive.stored().to_string(),
             None => self.ref_type(file, field.field.type_tag),
@@ -68,7 +69,7 @@ impl JavaGenerator {
     /// Generates the functions of the `field` of the type with the `noun`. (ex: `struct`)
     pub(crate) fn gen_field_functions(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         noun: &str,
     ) -> Vec<Function> {
@@ -102,7 +103,7 @@ impl JavaGenerator {
     }
 
     /// Generates the getter of the `field`.
-    fn gen_getter(&self, file: &JavaFile, field: &StoredField) -> Function {
+    fn gen_getter(&self, file: &JvmFile<'_>, field: &StoredField) -> Function {
         let value_type: String = self.value_type(file, field.field.type_tag);
         let stored: String = field.stored("this");
         let (result, statement, returns): (String, String, &str) = if !field.field.is_optional {
@@ -191,7 +192,7 @@ impl JavaGenerator {
     }
 
     /// Generates the setter of the `field`.
-    fn gen_setter(&self, file: &JavaFile, field: &StoredField) -> Function {
+    fn gen_setter(&self, file: &JvmFile<'_>, field: &StoredField) -> Function {
         let name: String = field.field.name.clone();
         let value_type: String = self.param_type(file, field.field.type_tag);
         let mut function: Function = Function::from(
@@ -209,7 +210,7 @@ impl JavaGenerator {
     /// Adds the statements that set the `field` of `this` to the `value` to the `target`.
     pub(crate) fn add_set_statements<S>(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         target: &mut S,
         field: &StoredField,
         value: &str,
@@ -232,7 +233,7 @@ impl JavaGenerator {
     }
 
     /// Generates the function that sets the `field` and returns the type with the `noun`.
-    fn gen_wither(&self, file: &JavaFile, field: &StoredField, noun: &str) -> Function {
+    fn gen_wither(&self, file: &JvmFile<'_>, field: &StoredField, noun: &str) -> Function {
         let name: String = field.field.name.clone();
         let value_type: String = self.param_type(file, field.field.type_tag);
         let mut function: Function = Function::from(
@@ -264,7 +265,12 @@ impl JavaGenerator {
     }
 
     /// Generates the function that clears the `field` and returns the type with the `noun`.
-    pub(crate) fn gen_without(&self, file: &JavaFile, field: &StoredField, noun: &str) -> Function {
+    pub(crate) fn gen_without(
+        &self,
+        file: &JvmFile<'_>,
+        field: &StoredField,
+        noun: &str,
+    ) -> Function {
         let mut function: Function =
             self.gen_public_function(field.field.function("without").as_str(), file.type_name());
         function.add_comment(format!(" Clears {}.", self.doc_name(field)));

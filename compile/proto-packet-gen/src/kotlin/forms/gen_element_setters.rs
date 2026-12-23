@@ -1,4 +1,5 @@
-use crate::kotlin::{KotlinFile, KotlinGenerator, Locals, StoredField};
+use crate::jvm::{JvmCodecs, JvmFile, JvmTypes};
+use crate::kotlin::{KotlinGenerator, Locals, StoredField};
 use code_gen::WithStatements;
 use code_gen::kotlin::{Function, Signature, Var, WithComments, WithResult, WithVarParams};
 use proto_packet_tree::TypeTag;
@@ -24,7 +25,7 @@ impl KotlinGenerator {
     /// - The setters write the whole field again, as the `rewrite` says.
     pub(crate) fn gen_element_setters(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         rewrite: &Rewrite,
     ) -> Vec<Function> {
@@ -56,7 +57,7 @@ impl KotlinGenerator {
     /// Generates the setter of an element of the list or the array `field`.
     fn gen_list_element_setter(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         base: &TypeTag,
         rewrite: &Rewrite,
@@ -86,7 +87,7 @@ impl KotlinGenerator {
     /// - The elements have the `base` type.
     pub(crate) fn gen_at_setter_start(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         base: &TypeTag,
     ) -> Function {
@@ -105,7 +106,7 @@ impl KotlinGenerator {
     /// - The elements have the `base` type.
     pub(crate) fn at_setter_signature(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         base: &TypeTag,
     ) -> (Signature, Vec<String>) {
@@ -135,7 +136,7 @@ impl KotlinGenerator {
     /// Generates the adder or the remover of an element of the set `field`.
     fn gen_set_editor(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         base: &TypeTag,
         is_adder: bool,
@@ -181,7 +182,7 @@ impl KotlinGenerator {
     /// Generates the setter of an entry of the map `field`.
     fn gen_map_entry_setter(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         key: &TypeTag,
         value_tag: &TypeTag,
@@ -213,7 +214,7 @@ impl KotlinGenerator {
     /// Generates the remover of an entry of the map `field`.
     fn gen_map_entry_remover(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         field: &StoredField,
         key: &TypeTag,
         value_tag: &TypeTag,
@@ -248,7 +249,7 @@ impl KotlinGenerator {
     ///   returns if it changed.
     fn add_rewrite(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         function: &mut Function,
         rewrite: &Rewrite,
         call: &str,

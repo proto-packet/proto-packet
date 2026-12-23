@@ -1,7 +1,5 @@
-use crate::java::{
-    CodecConstants, JavaField, JavaFile, JavaGenerator, Locals, StoredField, ValueKind,
-};
-use crate::jvm::Form;
+use crate::java::{JavaGenerator, Locals, StoredField, ValueKind};
+use crate::jvm::{CodecConstants, Form, JvmField, JvmFile, JvmNames};
 use crate::{
     Docs, FieldLayout, FieldPresence, GenError, StructBit, StructLayout, upper_snake_case,
 };
@@ -34,7 +32,7 @@ impl JavaGenerator {
     /// Generates the class of the `structure`.
     pub(crate) fn gen_struct(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         structure: &Struct,
@@ -47,7 +45,7 @@ impl JavaGenerator {
             mod_path,
             structure,
             &layout,
-            |field: &JavaField<'_>| {
+            |field: &JvmField<'_>| {
                 let hint: String = upper_snake_case(field.camel());
                 self.value_kind(file, &constants, hint.as_str(), field.type_tag)
             },
@@ -115,23 +113,23 @@ impl JavaGenerator {
     /// gives.
     pub(crate) fn laid_fields<'a, F>(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         structure: &'a Struct,
         layout: &StructLayout,
         kind: F,
     ) -> Result<Vec<LaidField<'a>>, GenError>
     where
-        F: Fn(&JavaField<'a>) -> ValueKind,
+        F: Fn(&JvmField<'a>) -> ValueKind,
     {
-        let java_fields: Vec<JavaField<'a>> =
+        let java_fields: Vec<JvmField<'a>> =
             self.struct_fields(file.context(), mod_path, structure)?;
         Ok(java_fields
             .into_iter()
             .zip(structure.fields())
             .enumerate()
             .map(
-                |(index, (field, schema_field)): (usize, (JavaField<'a>, &'a StructField))| {
+                |(index, (field, schema_field)): (usize, (JvmField<'a>, &'a StructField))| {
                     LaidField {
                         kind: kind(&field),
                         stored: StoredField {
@@ -147,7 +145,11 @@ impl JavaGenerator {
     }
 
     /// Generates the public constructor of the required `fields`, and the private one to decode.
-    fn gen_struct_constructors(&self, file: &JavaFile, fields: &[LaidField]) -> Vec<Constructor> {
+    fn gen_struct_constructors(
+        &self,
+        file: &JvmFile<'_>,
+        fields: &[LaidField],
+    ) -> Vec<Constructor> {
         let required: Vec<&LaidField> = fields
             .iter()
             .filter(|field: &&LaidField| !field.stored.field.is_optional)
@@ -189,7 +191,7 @@ impl JavaGenerator {
     /// Generates the `encodeTo` function of a struct.
     pub(crate) fn gen_struct_encode(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         layout: &StructLayout,
         fields: &[LaidField],
@@ -281,7 +283,7 @@ impl JavaGenerator {
     /// Generates the static `decode` function of a struct.
     fn gen_struct_decode(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         layout: &StructLayout,
         fields: &[LaidField],
@@ -384,7 +386,7 @@ impl JavaGenerator {
     /// Adds the statements that decode the tail fields of a struct to the `function`.
     fn add_struct_tail_decode(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         layout: &StructLayout,
         fields: &[LaidField],
@@ -468,7 +470,7 @@ impl JavaGenerator {
     /// Generates the `writeJson` function of a struct or a message.
     pub(crate) fn gen_fields_write_json<'a, I>(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: I,
         extra: Option<String>,
@@ -504,7 +506,7 @@ impl JavaGenerator {
     /// Generates the `writeJson` function of a struct.
     fn gen_struct_write_json(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[LaidField],
     ) -> Function {
@@ -524,7 +526,7 @@ impl JavaGenerator {
     /// - A `null` is an absent value, unless the type of a value is optional.
     pub(crate) fn gen_optional_json_case(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         field: &StoredField,
         kind: &ValueKind,
@@ -573,7 +575,7 @@ impl JavaGenerator {
     /// - A `null` is an absent optional value, even when the type of a value is optional.
     fn gen_struct_read_json_array(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[LaidField],
     ) -> IfStatement {
@@ -620,7 +622,7 @@ impl JavaGenerator {
     /// - A struct is read from a JSON object by field name, or from a JSON array of its fields.
     fn gen_struct_read_json(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[LaidField],
     ) -> Function {
@@ -706,7 +708,7 @@ impl JavaGenerator {
     /// - An absent value is before a present one.
     fn gen_struct_compare(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[(StoredField, ValueKind)],
     ) -> Function {

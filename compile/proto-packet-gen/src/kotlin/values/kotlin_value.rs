@@ -1,7 +1,6 @@
-use crate::jvm::NamedKind;
-use crate::kotlin::{KotlinFile, KotlinGenerator, KotlinTime, Primitive};
+use crate::jvm::{CodecConstants, JvmCodecs, JvmFile, NamedKind};
+use crate::kotlin::{KotlinGenerator, KotlinTime, Primitive};
 use proto_packet_tree::{GeneralType, IntegerType, TypeTag};
-use std::cell::RefCell;
 
 /// How the generated code reads, writes, compares and shows a value of a type.
 #[derive(Clone, Debug)]
@@ -31,79 +30,6 @@ pub(crate) enum ValueKind {
     Codec(String),
 }
 
-/// A codec that is created once, in a constant of a generated type.
-#[derive(Clone, Debug)]
-pub(crate) struct CodecConstant {
-    /// The name of the constant.
-    pub(crate) name: String,
-
-    /// The Kotlin type of the constant.
-    pub(crate) kotlin_type: String,
-
-    /// The expression that creates the codec.
-    pub(crate) init: String,
-}
-
-/// The codec constants of a generated type.
-#[derive(Debug, Default)]
-pub(crate) struct CodecConstants {
-    constants: RefCell<Vec<CodecConstant>>,
-
-    /// The suffix of the names, if it isn't `CODEC`. (ex: `VIEWER`)
-    suffix: Option<&'static str>,
-}
-
-impl CodecConstants {
-    //! Construction
-
-    /// Creates the constants of another kind than codecs, whose names have the `suffix`.
-    pub(crate) fn with_suffix(suffix: &'static str) -> Self {
-        Self {
-            constants: RefCell::default(),
-            suffix: Some(suffix),
-        }
-    }
-}
-
-impl CodecConstants {
-    //! Constants
-
-    /// Gets the name of the constant that holds the codec created by the `init`.
-    ///
-    /// # Note
-    /// - A new constant is named after the `hint`. (ex: `POINTS_CODEC`)
-    pub(crate) fn add(&self, hint: &str, kotlin_type: String, init: String) -> String {
-        let suffix: &str = self.suffix.unwrap_or("CODEC");
-        let mut constants: std::cell::RefMut<'_, Vec<CodecConstant>> = self.constants.borrow_mut();
-        if let Some(constant) = constants.iter().find(|c: &&CodecConstant| c.init == init) {
-            return constant.name.clone();
-        }
-        let mut name: String = format!("{hint}_{suffix}");
-        if constants.iter().any(|c: &CodecConstant| c.name == name) {
-            name = format!("{hint}_{suffix}_{}", constants.len());
-        }
-        constants.push(CodecConstant {
-            name: name.clone(),
-            kotlin_type,
-            init,
-        });
-        name
-    }
-
-    /// Checks if a constant has the `name`.
-    pub(crate) fn contains(&self, name: &str) -> bool {
-        self.constants
-            .borrow()
-            .iter()
-            .any(|constant: &CodecConstant| constant.name == name)
-    }
-
-    /// Gets the constants.
-    pub(crate) fn constants(&self) -> Vec<CodecConstant> {
-        self.constants.borrow().clone()
-    }
-}
-
 impl KotlinGenerator {
     //! Value Kinds
 
@@ -113,7 +39,7 @@ impl KotlinGenerator {
     /// - A codec that isn't a constant is added to the `constants`, named after the `hint`.
     pub(crate) fn value_kind(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         constants: &CodecConstants,
         hint: &str,
         type_tag: &TypeTag,
@@ -142,32 +68,10 @@ impl KotlinGenerator {
         }
     }
 
-    /// Gets the expression of the codec of a value of the `type_tag`.
-    ///
-    /// # Note
-    /// - A codec that isn't a constant is added to the `constants`, named after the `hint`.
-    pub(crate) fn value_codec(
-        &self,
-        file: &KotlinFile,
-        constants: &CodecConstants,
-        hint: &str,
-        type_tag: &TypeTag,
-    ) -> String {
-        if self.is_constant_codec(type_tag) {
-            return self.codec(file, type_tag);
-        }
-        let kotlin_type: String = format!(
-            "{}<{}>",
-            file.rt("codec.Codec"),
-            self.ref_type(file, type_tag)
-        );
-        constants.add(hint, kotlin_type, self.codec(file, type_tag))
-    }
-
     /// Gets the codec of a value of the `kind`.
     pub(crate) fn kind_codec(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         type_tag: &TypeTag,
     ) -> String {
@@ -216,7 +120,7 @@ impl KotlinGenerator {
     /// - The `levels` are the levels left for the value.
     pub(crate) fn decode_value(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         slice: [&str; 4],
     ) -> String {
@@ -245,7 +149,7 @@ impl KotlinGenerator {
     /// Gets the statement that writes the JSON of the stored `value` to the `writer`.
     pub(crate) fn write_json_value(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         type_tag: &TypeTag,
         value: &str,
@@ -269,7 +173,7 @@ impl KotlinGenerator {
     /// Gets the expression that reads the stored value from the JSON of the `reader`.
     pub(crate) fn read_json_value(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         type_tag: &TypeTag,
         reader: &str,
@@ -295,7 +199,7 @@ impl KotlinGenerator {
     /// Gets the expression that compares the stored values `a` and `b`.
     pub(crate) fn compare_values(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         type_tag: &TypeTag,
         a: &str,
@@ -329,7 +233,7 @@ impl KotlinGenerator {
     /// Gets the expression that checks if the non-null stored values `a` and `b` are equal.
     pub(crate) fn equal_values(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         a: &str,
         b: &str,
@@ -353,7 +257,7 @@ impl KotlinGenerator {
     /// Gets the statement that appends the text of the non-null stored `value` to the `text`.
     pub(crate) fn format_value(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         kind: &ValueKind,
         value: &str,
         text: &str,

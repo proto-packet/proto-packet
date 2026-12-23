@@ -1,4 +1,5 @@
-use crate::java::{JavaFile, JavaGenerator, Locals};
+use crate::java::{JavaGenerator, Locals};
+use crate::jvm::{JvmFile, JvmGenerator, JvmNames};
 use crate::{Docs, GenError};
 use code_gen::WithStatements;
 use code_gen::java::{
@@ -18,7 +19,7 @@ impl JavaGenerator {
     /// - Its nested `Unrecognized` record keeps a tag number it doesn't know.
     pub(crate) fn gen_enum(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         enumeration: &SchemaEnum,
@@ -110,7 +111,7 @@ impl JavaGenerator {
     /// Generates the enum of the known cases.
     fn gen_known_enum(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         enumeration: &SchemaEnum,
         names: &[String],
@@ -168,7 +169,7 @@ impl JavaGenerator {
     }
 
     /// Generates the record of a tag number the enum doesn't know.
-    fn gen_unrecognized_enum_case(&self, file: &JavaFile, locals: &Locals) -> Record {
+    fn gen_unrecognized_enum_case(&self, file: &JvmFile<'_>, locals: &Locals) -> Record {
         let writer: &str = locals.writer.as_str();
         let tag_number: String = file.local("tagNumber");
         Record::from(Self::UNRECOGNIZED)

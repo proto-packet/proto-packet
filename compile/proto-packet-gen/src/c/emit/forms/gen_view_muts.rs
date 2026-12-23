@@ -1,4 +1,4 @@
-use super::gen_forms::{CInline, CStatement};
+use super::{CInline, CStatement};
 use crate::FieldLayout;
 use crate::c::{CContext, CGenerator, CMember, CType};
 

@@ -1,7 +1,5 @@
-use crate::jvm::Form;
-use crate::kotlin::{
-    CodecConstants, KotlinField, KotlinFile, KotlinGenerator, Locals, StoredField,
-};
+use crate::jvm::{CodecConstants, Form, JvmField, JvmFile, JvmNames, JvmTypes};
+use crate::kotlin::{KotlinGenerator, Locals, StoredField};
 use crate::{Docs, FieldLayout, FieldPresence, GenError, StructBit, StructLayout};
 use code_gen::kotlin::{
     Class, Function, IfStatement, Object, Var, VarInit, WhenCase, WhenStatement, WhileLoop,
@@ -16,7 +14,7 @@ impl KotlinGenerator {
     /// Generates the class of the `structure`.
     pub(crate) fn gen_struct(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         structure: &Struct,
@@ -24,12 +22,12 @@ impl KotlinGenerator {
         let locals: Locals = Locals::new(file);
         let constants: CodecConstants = CodecConstants::default();
         let layout: StructLayout = StructLayout::new(file.context().layout(), structure);
-        let kotlin_fields: Vec<KotlinField<'_>> =
+        let kotlin_fields: Vec<JvmField<'_>> =
             self.struct_fields(file.context(), mod_path, structure)?;
         let fields: Vec<StoredField<'_>> = kotlin_fields
             .into_iter()
             .zip(structure.fields())
-            .map(|(field, schema_field): (KotlinField<'_>, &StructField)| {
+            .map(|(field, schema_field): (JvmField<'_>, &StructField)| {
                 let hint: String = self.field_hint(field.name.as_str());
                 StoredField {
                     kind: self.value_kind(file, &constants, hint.as_str(), field.type_tag),
@@ -120,7 +118,7 @@ impl KotlinGenerator {
     /// Generates the `encodeTo` function of a struct.
     pub(crate) fn gen_struct_encode(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         layout: &StructLayout,
         fields: &[(&StoredField, FieldLayout, FieldPresence)],
@@ -214,7 +212,7 @@ impl KotlinGenerator {
     /// Generates the static `decode` function of a struct.
     fn gen_struct_decode(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         layout: &StructLayout,
         fields: &[(&StoredField, FieldLayout, FieldPresence)],
@@ -316,7 +314,7 @@ impl KotlinGenerator {
     /// - A private primary constructor takes a marker after the values.
     pub(crate) fn constructor_args(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         values: Vec<String>,
         has_marker: bool,
     ) -> String {
@@ -330,7 +328,7 @@ impl KotlinGenerator {
     /// Adds the statements that decode the tail fields of a struct to the `function`.
     fn add_struct_tail_decode(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         layout: &StructLayout,
         fields: &[(&StoredField, FieldLayout, FieldPresence)],
@@ -442,7 +440,7 @@ impl KotlinGenerator {
     /// Generates the `writeJson` function of a struct or a message.
     pub(crate) fn gen_fields_write_json(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[StoredField],
         extra: Option<String>,
@@ -480,7 +478,7 @@ impl KotlinGenerator {
     /// - A field read before is an error, even if it was `null`.
     pub(crate) fn gen_field_json_case(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         field: &StoredField,
         local: &str,
@@ -516,7 +514,7 @@ impl KotlinGenerator {
     /// - A `null` is an absent optional value, even when the type of a value is optional.
     fn gen_struct_read_json_array(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[StoredField],
         local_names: &[String],
@@ -555,7 +553,7 @@ impl KotlinGenerator {
     /// - A struct is read from a JSON object by field name, or from a JSON array of its fields.
     fn gen_struct_read_json(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[StoredField],
         has_marker: bool,
@@ -660,7 +658,7 @@ impl KotlinGenerator {
     /// - An absent value is before a present one.
     fn gen_struct_compare(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[StoredField],
     ) -> Function {

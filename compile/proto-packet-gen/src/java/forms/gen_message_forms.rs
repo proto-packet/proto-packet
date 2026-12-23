@@ -1,8 +1,7 @@
 use crate::java::{
-    CodecConstants, FieldGetters, Getter, JavaField, JavaFile, JavaGenerator, Locals, Primitive,
-    Rewrite, StoredField, ValueKind,
+    FieldGetters, Getter, JavaGenerator, Locals, Primitive, Rewrite, StoredField, ValueKind,
 };
-use crate::jvm::Form;
+use crate::jvm::{CodecConstants, Form, JvmCodecs, JvmField, JvmFile, JvmNames};
 use crate::{Docs, GenError};
 use code_gen::WithStatements;
 use code_gen::java::{
@@ -18,7 +17,7 @@ impl JavaGenerator {
     /// Generates the code of the `form` of the `message`.
     pub(crate) fn gen_message_form(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         message: &Message,
@@ -30,7 +29,7 @@ impl JavaGenerator {
             .into_iter()
             .zip(message.fields())
             .map(
-                |(field, schema_field): (JavaField<'_>, &MessageField)| StoredField {
+                |(field, schema_field): (JvmField<'_>, &MessageField)| StoredField {
                     field,
                     docs: Docs::of_member(schema_field),
                 },
@@ -110,7 +109,7 @@ impl JavaGenerator {
     }
 
     /// Gets the getter of the unknown fields of a message, without its code.
-    fn unknown_fields_getter(&self, file: &JavaFile) -> Getter {
+    fn unknown_fields_getter(&self, file: &JvmFile<'_>) -> Getter {
         let unknown_type: String = self.unknown_fields_type(file);
         Getter::new(Self::UNKNOWN_FIELDS, unknown_type.clone(), unknown_type)
             .with_comment(" Gets the fields the message doesn't know, which it writes back.")
@@ -143,7 +142,7 @@ impl JavaGenerator {
     /// Gets the getters of a ref of a message, which find the fields in its bytes.
     fn message_ref_getters(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         viewers: &CodecConstants,
         fields: &[StoredField],
     ) -> Vec<Getter> {
@@ -202,14 +201,14 @@ impl JavaGenerator {
     /// - A present field of the same size is set in place, and any other change rewrites the bytes.
     fn gen_message_setters(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         encoders: &CodecConstants,
         field: &StoredField,
     ) -> Vec<Function> {
         let locals: Locals = Locals::new(file);
         let writer: &str = locals.writer.as_str();
         let messages: String = file.rt("codec.Messages");
-        let java_field: &JavaField = &field.field;
+        let java_field: &JvmField<'_> = &field.field;
         let name: &str = java_field.name.as_str();
         let tag_number: u16 = java_field.tag_number.expect("a message field");
         let hint: String = self.field_hint(field);
@@ -250,7 +249,7 @@ impl JavaGenerator {
     }
 
     /// Gets how a buf of a message writes the `field` again with one element changed.
-    fn message_rewrite(&self, file: &JavaFile, field: &StoredField) -> Rewrite {
+    fn message_rewrite(&self, file: &JvmFile<'_>, field: &StoredField) -> Rewrite {
         let messages: String = file.rt("codec.Messages");
         let writer: String = Locals::new(file).writer;
         let tag_number: u16 = field.field.tag_number.expect("a message field");
@@ -269,7 +268,7 @@ impl JavaGenerator {
     /// Generates the class of the builder of a message.
     fn gen_message_builder(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         fields: &[StoredField],
     ) -> Class {

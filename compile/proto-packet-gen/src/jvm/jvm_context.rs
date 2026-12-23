@@ -1,59 +1,9 @@
-use crate::jvm::JvmGenerator;
+use crate::jvm::{JvmGenerator, NamedKind, NamedType};
 use crate::{GenError, ProjectLayout, StructDependencies};
 use proto_packet_tree::{
-    LinkedProject, ModPath, QualifiedName, SchemaFile, TypeDec, WithDeprecated, WithTypeName,
+    LinkedProject, ModPath, QualifiedName, SchemaFile, WithDeprecated, WithTypeName,
 };
 use std::collections::{BTreeMap, BTreeSet};
-
-/// The kind of a named type.
-#[derive(Copy, Clone, Eq, PartialEq, Debug)]
-pub(crate) enum NamedKind {
-    Struct,
-    Message,
-    Enum,
-    Variant,
-    Service,
-}
-
-impl NamedKind {
-    //! Construction
-
-    /// Gets the kind of the `type_dec`.
-    pub(crate) const fn of(type_dec: &TypeDec) -> Self {
-        match type_dec {
-            TypeDec::Struct(_) => Self::Struct,
-            TypeDec::Message(_) => Self::Message,
-            TypeDec::Enum(_) => Self::Enum,
-            TypeDec::Variant(_) => Self::Variant,
-            TypeDec::Service(_) => Self::Service,
-        }
-    }
-}
-
-/// A named type of the project or of a dependency it lists.
-#[derive(Clone, Debug)]
-pub(crate) struct NamedType {
-    /// The package.
-    pub(crate) package: String,
-
-    /// The name in the language.
-    pub(crate) name: String,
-
-    /// The kind.
-    pub(crate) kind: NamedKind,
-
-    /// Whether the type is deprecated.
-    pub(crate) is_deprecated: bool,
-}
-
-impl NamedType {
-    //! Properties
-
-    /// Gets the full name. (ex: `structs.fields.Point`)
-    pub(crate) fn full_name(&self) -> String {
-        format!("{}.{}", self.package, self.name)
-    }
-}
 
 /// What the generated code of a project needs to know of the whole project.
 pub(crate) struct JvmContext {

@@ -1,4 +1,4 @@
-use super::gen_forms::CInline;
+use super::CInline;
 use crate::SchemaWriter;
 use crate::c::{CContext, CGenerator, CType};
 

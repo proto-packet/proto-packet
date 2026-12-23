@@ -1,5 +1,5 @@
-use crate::java::{CodecConstants, JavaFile, JavaGenerator, Locals, Primitive, ValueKind};
-use crate::jvm::Form;
+use crate::java::{JavaGenerator, Locals, Primitive, ValueKind};
+use crate::jvm::{CodecConstants, Form, JvmFile, JvmNames};
 use crate::{Docs, GenError};
 use code_gen::java::{
     Access, Constructor, Function, IfStatement, Interface, Modifier, Record, Signature, SwitchCase,
@@ -51,7 +51,7 @@ impl JavaGenerator {
     /// Generates the interface of the `variant`, with a record for each case.
     pub(crate) fn gen_variant(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         variant: &Variant,
@@ -119,7 +119,7 @@ impl JavaGenerator {
     /// - A codec that isn't a constant is a constant of the record of its case.
     pub(crate) fn java_cases<'a>(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         variant: &'a Variant,
@@ -160,7 +160,7 @@ impl JavaGenerator {
     }
 
     /// Gets the value of the value type of a case of the `stored` value.
-    pub(crate) fn case_value(&self, file: &JavaFile, kind: &ValueKind, stored: &str) -> String {
+    pub(crate) fn case_value(&self, file: &JvmFile<'_>, kind: &ValueKind, stored: &str) -> String {
         match kind {
             ValueKind::Primitive(primitive) => primitive.to_value(file, stored),
             _ => stored.to_string(),
@@ -172,7 +172,7 @@ impl JavaGenerator {
     //! Variant: Cases
 
     /// Generates the record of the `case`.
-    fn gen_case_record(&self, file: &JavaFile, locals: &Locals, case: &JavaCase) -> Record {
+    fn gen_case_record(&self, file: &JvmFile<'_>, locals: &Locals, case: &JavaCase) -> Record {
         let writer: &str = locals.writer.as_str();
         let tag_number: u16 = case.tag_number();
         let mut record: Record = Record::from(case.name.as_str()).with_implements(file.type_name());
@@ -236,7 +236,7 @@ impl JavaGenerator {
     /// Generates the compact constructor of the record of the `case`, if its value needs one.
     fn gen_case_constructor(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         case: &JavaCase,
         type_tag: &TypeTag,
@@ -266,7 +266,7 @@ impl JavaGenerator {
     /// Generates the `equals`, `hashCode` and `toString` functions of the record of the `case`.
     fn gen_case_object_functions(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         case: &JavaCase,
         kind: &ValueKind,
@@ -319,7 +319,7 @@ impl JavaGenerator {
     /// Generates the record of the cases the variant doesn't know.
     fn gen_unrecognized_case(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         cases: &[JavaCase],
     ) -> Record {
@@ -389,7 +389,7 @@ impl JavaGenerator {
     /// - So the tag numbers are compared by their bytes, and then the values of the same case.
     fn gen_variant_compare(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         cases: &[JavaCase],
     ) -> Function {
@@ -440,7 +440,12 @@ impl JavaGenerator {
     //! Variant: Decoding
 
     /// Generates the static `decode` function of a variant.
-    fn gen_variant_decode(&self, file: &JavaFile, locals: &Locals, cases: &[JavaCase]) -> Function {
+    fn gen_variant_decode(
+        &self,
+        file: &JvmFile<'_>,
+        locals: &Locals,
+        cases: &[JavaCase],
+    ) -> Function {
         let bytes: &str = locals.bytes.as_str();
         let end: &str = locals.end.as_str();
         let read: String = file.rt("codec.Read");
@@ -504,7 +509,7 @@ impl JavaGenerator {
     /// - A case is also read by its tag number and the base-64 of its bytes.
     fn gen_variant_read_json(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         cases: &[JavaCase],
     ) -> Function {

@@ -1,8 +1,7 @@
 use crate::java::{
-    CodecConstants, FieldGetters, Getter, JavaField, JavaFile, JavaGenerator, LaidField, Locals,
-    Primitive, Rewrite, ValueKind,
+    FieldGetters, Getter, JavaGenerator, LaidField, Locals, Primitive, Rewrite, ValueKind,
 };
-use crate::jvm::Form;
+use crate::jvm::{CodecConstants, Form, JvmCodecs, JvmField, JvmFile};
 use crate::{FieldLayout, FieldPresence, GenError, StructLayout};
 use code_gen::WithStatements;
 use code_gen::java::{
@@ -49,7 +48,7 @@ impl JavaGenerator {
     /// Generates the code of the `form` of the `structure`.
     pub(crate) fn gen_struct_form(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         structure: &Struct,
@@ -65,7 +64,7 @@ impl JavaGenerator {
             mod_path,
             structure,
             &layout,
-            |field: &JavaField<'_>| {
+            |field: &JvmField<'_>| {
                 let hint: String = crate::upper_snake_case(field.camel());
                 if form == Form::Builder {
                     self.builder_kind(file, &encoders, hint.as_str(), field.type_tag)
@@ -167,7 +166,7 @@ impl JavaGenerator {
     /// Gets the getters of a ref of a struct, which read the fields from its bytes.
     fn struct_ref_getters(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         viewers: &CodecConstants,
         fields: &[LaidField],
     ) -> Vec<Getter> {
@@ -254,7 +253,7 @@ impl JavaGenerator {
     }
 
     /// Gets the getters of a buf or a mut of a struct, which get the values from a ref.
-    fn struct_delegate_getters(&self, file: &JavaFile, fields: &[LaidField]) -> Vec<Getter> {
+    fn struct_delegate_getters(&self, file: &JvmFile<'_>, fields: &[LaidField]) -> Vec<Getter> {
         fields
             .iter()
             .flat_map(|field: &LaidField| self.field_getters(file, &field.stored, false).into_vec())
@@ -273,7 +272,7 @@ impl JavaGenerator {
     /// - A mut has no setters of the tail.
     fn gen_struct_setters(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         encoders: &CodecConstants,
         field: &LaidField,
         bytes: Bytes,
@@ -281,7 +280,7 @@ impl JavaGenerator {
         let locals: Locals = Locals::new(file);
         let structs: String = file.rt("codec.Structs");
         let writer: &str = locals.writer.as_str();
-        let java_field: &JavaField = &field.stored.field;
+        let java_field: &JvmField<'_> = &field.stored.field;
         let name: &str = java_field.name.as_str();
         let hint: String = self.field_hint(&field.stored);
         let kind: ValueKind = self.builder_kind(file, encoders, hint.as_str(), java_field.type_tag);
@@ -403,7 +402,7 @@ impl JavaGenerator {
     /// - A field in the header is set by a view mut, so its setter takes the native type too.
     /// - A struct has a setter of any form and one of the native type.
     /// - An array of structs has one setter of the native type, since both would erase the same.
-    fn struct_setter_params(&self, file: &JavaFile, field: &LaidField) -> Vec<String> {
+    fn struct_setter_params(&self, file: &JvmFile<'_>, field: &LaidField) -> Vec<String> {
         let type_tag: &TypeTag = field.stored.field.type_tag;
         let builder: String = self.builder_param_type(file, type_tag);
         let native: String = self.param_type(file, type_tag);
@@ -427,7 +426,7 @@ impl JavaGenerator {
     /// - A field in the tail is written again, and a mut has no setters of the tail.
     fn gen_struct_element_setters(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &LaidField,
         bytes: Bytes,
     ) -> Vec<Function> {
@@ -446,7 +445,7 @@ impl JavaGenerator {
     }
 
     /// Gets how a buf of a struct writes the `field` in the tail again with one element changed.
-    fn struct_rewrite(&self, file: &JavaFile, field: &LaidField) -> Rewrite {
+    fn struct_rewrite(&self, file: &JvmFile<'_>, field: &LaidField) -> Rewrite {
         let FieldLayout::Tail { ends, count, index } = field.layout else {
             unreachable!("the field is in the tail");
         };
@@ -481,7 +480,7 @@ impl JavaGenerator {
     /// - The array is at the `offset` and has the `size`.
     fn gen_header_element_setter(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         field: &LaidField,
         bytes: Bytes,
         offset: usize,
@@ -535,7 +534,7 @@ impl JavaGenerator {
     /// - A setter takes the native type of the field.
     fn gen_struct_view_mut(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         fields: &[LaidField],
     ) -> Interface {
@@ -554,8 +553,8 @@ impl JavaGenerator {
     }
 
     /// Gets the signatures of the setters of the `field` in the header, in a view mut.
-    fn view_mut_signatures(&self, file: &JavaFile, field: &LaidField) -> Vec<SignatureDec> {
-        let java_field: &JavaField = &field.stored.field;
+    fn view_mut_signatures(&self, file: &JvmFile<'_>, field: &LaidField) -> Vec<SignatureDec> {
+        let java_field: &JvmField<'_> = &field.stored.field;
         let name: &str = java_field.name.as_str();
         let doc_name: String = self.doc_name(&field.stored);
         let param_type: String = self.param_type(file, java_field.type_tag);
@@ -598,7 +597,7 @@ impl JavaGenerator {
     /// Generates the class of the mut of a struct.
     fn gen_struct_mut(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         encoders: &CodecConstants,
         fields: &[LaidField],
@@ -672,7 +671,7 @@ impl JavaGenerator {
     /// Generates the class of the builder of a struct.
     fn gen_struct_builder(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         encoders: &CodecConstants,
         layout: &StructLayout,

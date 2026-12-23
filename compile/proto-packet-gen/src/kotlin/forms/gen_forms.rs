@@ -1,5 +1,7 @@
-use crate::jvm::{Form, JvmContext, JvmGenerator};
-use crate::kotlin::{CodecConstants, KotlinFile, KotlinGenerator, Locals, StoredField, ValueKind};
+use crate::jvm::{
+    CodecConstants, Form, JvmCodecs, JvmContext, JvmFile, JvmGenerator, JvmNames, JvmTypes,
+};
+use crate::kotlin::{KotlinGenerator, Locals, StoredField, ValueKind};
 use crate::{Docs, FieldLayout, FieldPresence, GenError};
 use code_gen::kotlin::{
     Access, Class, Function, Interface, Modifier, Object, Property, Signature, SignatureDec, Var,
@@ -77,7 +79,7 @@ impl Getter {
     pub(crate) fn with_types(
         mut self,
         generator: &KotlinGenerator,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         form: Form,
         type_tag: &TypeTag,
         suffix: &str,
@@ -152,13 +154,13 @@ impl KotlinGenerator {
         context: &'a JvmContext,
         mod_path: &ModPath,
         type_dec: &TypeDec,
-    ) -> Result<Vec<(KotlinFile<'a>, String)>, GenError> {
+    ) -> Result<Vec<(JvmFile<'a>, String)>, GenError> {
         let package: String = self.package_name(mod_path.to_ref());
         let type_name: String = self.type_name(type_dec);
-        let mut files: Vec<(KotlinFile<'a>, String)> = Vec::default();
+        let mut files: Vec<(JvmFile<'a>, String)> = Vec::default();
         for form in Form::of(type_dec) {
-            let mut file: KotlinFile<'a> =
-                KotlinFile::new(context, package.clone(), form.name(type_name.as_str()));
+            let mut file: JvmFile<'a> =
+                JvmFile::new::<Self>(context, package.clone(), form.name(type_name.as_str()));
             if !matches!(form, Form::View | Form::ViewMut) {
                 file.add_nested(Self::COMPANION);
             }
@@ -188,12 +190,12 @@ impl KotlinGenerator {
     }
 
     /// Gets the name of the native type of a form in the `file`.
-    pub(crate) fn native_name(&self, file: &KotlinFile, type_dec: &TypeDec) -> String {
+    pub(crate) fn native_name(&self, file: &JvmFile<'_>, type_dec: &TypeDec) -> String {
         file.name(format!("{}.{}", file.package(), self.type_name(type_dec)).as_str())
     }
 
     /// Gets the name of the `form` of the type of a form in the `file`.
-    pub(crate) fn form_name(&self, file: &KotlinFile, type_dec: &TypeDec, form: Form) -> String {
+    pub(crate) fn form_name(&self, file: &JvmFile<'_>, type_dec: &TypeDec, form: Form) -> String {
         let name: String = form.name(self.type_name(type_dec).as_str());
         file.name(format!("{}.{name}", file.package()).as_str())
     }
@@ -207,7 +209,7 @@ impl KotlinGenerator {
     /// - A view or a ref encodes no value, so it has no kinds and its file imports no encoders.
     pub(crate) fn form_kind(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         encoders: &CodecConstants,
         hint: &str,
         type_tag: &TypeTag,
@@ -226,7 +228,7 @@ impl KotlinGenerator {
     /// # Note
     /// - A reference to the companion of the ref would load the ref with the native type.
     /// - The ref of a type that holds itself would then see the codec of the type before it is set.
-    pub(crate) fn validator(&self, file: &KotlinFile, type_dec: &TypeDec) -> String {
+    pub(crate) fn validator(&self, file: &JvmFile<'_>, type_dec: &TypeDec) -> String {
         let locals: Locals = Locals::new(file);
         let args: String = [
             locals.bytes.as_str(),
@@ -249,7 +251,7 @@ impl KotlinGenerator {
     /// - A form whose code names a deprecated element has the warnings suppressed.
     pub(crate) fn form_code<I>(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         mut item: I,
         type_dec: &TypeDec,
         summary: &[String],
@@ -283,7 +285,7 @@ impl KotlinGenerator {
     /// Generates the view interface of the type with the `native` name, with the `getters`.
     pub(crate) fn gen_view_interface(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         native: &str,
         getters: &[Getter],
     ) -> Interface {
@@ -334,7 +336,7 @@ impl KotlinGenerator {
     ///
     /// # Note
     /// - A buf or a mut delegates to a ref of its bytes. (ex: `asRef().x`)
-    fn gen_getters<C>(&self, file: &KotlinFile, getters: &[Getter], class: &mut C, delegate: bool)
+    fn gen_getters<C>(&self, file: &JvmFile<'_>, getters: &[Getter], class: &mut C, delegate: bool)
     where
         C: WithProperties + WithFunctions,
     {
@@ -378,7 +380,7 @@ impl KotlinGenerator {
     /// - A ref has the getters and the `validate` function, and a mut delegates to a ref.
     pub(crate) fn gen_range_class(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         names: &FormNames,
         getters: &[Getter],
@@ -489,7 +491,7 @@ impl KotlinGenerator {
     /// Generates the `asRef` function of a buf or a mut.
     fn gen_as_ref(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         names: &FormNames,
         is_range: bool,
@@ -515,7 +517,7 @@ impl KotlinGenerator {
     /// - A ref copies itself to a buf.
     fn gen_bytes_functions(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         native: &str,
         names: &FormNames,
@@ -581,7 +583,7 @@ impl KotlinGenerator {
     /// Generates the class of a buf, without its setters, and its companion object.
     pub(crate) fn gen_buf_class(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         names: &FormNames,
         getters: &[Getter],
@@ -653,7 +655,7 @@ impl KotlinGenerator {
     /// Adds the functions of a buf that decode and encode its bytes to its `class`.
     pub(crate) fn add_buf_functions(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         names: &FormNames,
         class: &mut Class,
@@ -665,7 +667,7 @@ impl KotlinGenerator {
     }
 
     /// Gets the statement that creates a new `writer`.
-    pub(crate) fn new_writer(&self, file: &KotlinFile, writer: &str) -> VarInit {
+    pub(crate) fn new_writer(&self, file: &JvmFile<'_>, writer: &str) -> VarInit {
         let kotlin_writer: String = file.rt("Writer");
         VarInit::from((
             Var::from((writer, kotlin_writer.as_str())),
@@ -684,7 +686,7 @@ impl KotlinGenerator {
     }
 
     /// Generates the `encode` function of a builder.
-    pub(crate) fn gen_builder_encode(&self, file: &KotlinFile) -> Function {
+    pub(crate) fn gen_builder_encode(&self, file: &JvmFile<'_>) -> Function {
         let locals: Locals = Locals::new(file);
         let writer: &str = locals.writer.as_str();
         Function::from(Signature::from("encode").with_result(file.kt("ByteArray")))

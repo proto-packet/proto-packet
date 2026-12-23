@@ -1,5 +1,6 @@
 use crate::Docs;
-use crate::kotlin::{CodecConstants, KotlinField, KotlinFile, KotlinGenerator, Locals, ValueKind};
+use crate::jvm::{CodecConstants, JvmCodecs, JvmField, JvmFile, JvmNames, JvmTypes};
+use crate::kotlin::{KotlinGenerator, Locals, ValueKind};
 use crate::upper_snake_case;
 use code_gen::kotlin::{
     Access, Class, Constructor, Function, IfStatement, Modifier, Property, Signature, Var,
@@ -11,7 +12,7 @@ use proto_packet_tree::TypeTag;
 /// A field of a struct or a message, with how it is stored.
 pub(crate) struct StoredField<'a> {
     /// The field.
-    pub(crate) field: KotlinField<'a>,
+    pub(crate) field: JvmField<'a>,
 
     /// The docs.
     pub(crate) docs: Docs,
@@ -64,7 +65,7 @@ impl KotlinGenerator {
     }
 
     /// Gets the type of the property of the `field`.
-    pub(crate) fn property_type(&self, file: &KotlinFile, field: &StoredField) -> String {
+    pub(crate) fn property_type(&self, file: &JvmFile<'_>, field: &StoredField) -> String {
         let kotlin_type: String = self.ref_type(file, field.type_tag());
         if field.is_optional() {
             format!("{kotlin_type}?")
@@ -74,7 +75,7 @@ impl KotlinGenerator {
     }
 
     /// Gets the type of the parameter the `field` is created from.
-    fn field_param_type(&self, file: &KotlinFile, field: &StoredField) -> String {
+    fn field_param_type(&self, file: &JvmFile<'_>, field: &StoredField) -> String {
         let kotlin_type: String = self.param_type(file, field.type_tag());
         if field.is_optional() {
             format!("{kotlin_type}?")
@@ -84,8 +85,12 @@ impl KotlinGenerator {
     }
 
     /// Gets the type of the unknown fields.
-    pub(crate) fn unknown_fields_type(&self, file: &KotlinFile) -> String {
-        format!("{}<{}>", self.kt_list(file), file.rt("types.UnknownField"))
+    pub(crate) fn unknown_fields_type(&self, file: &JvmFile<'_>) -> String {
+        format!(
+            "{}<{}>",
+            self.collection(file, "List"),
+            file.rt("types.UnknownField")
+        )
     }
 
     /// Gets the stored value of the `field` of the `param`.
@@ -94,7 +99,7 @@ impl KotlinGenerator {
     /// - The codec of an element or of a key that isn't a constant is added to the `constants`.
     fn field_stored_value(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         constants: &CodecConstants,
         field: &StoredField,
         param: &str,
@@ -127,7 +132,7 @@ impl KotlinGenerator {
     /// - The properties override the getters of the view interface.
     pub(crate) fn gen_fields_class(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         constants: &CodecConstants,
         fields: &[StoredField],
         unknown: Option<&UnknownFields>,
@@ -171,7 +176,7 @@ impl KotlinGenerator {
     /// Generates the public constructor that converts the `fields` to their stored values.
     fn gen_converting_constructor(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         constants: &CodecConstants,
         fields: &[StoredField],
         unknown: Option<&UnknownFields>,
@@ -220,7 +225,7 @@ impl KotlinGenerator {
     /// Generates the `copy` function of the `fields` and the `unknown` fields.
     fn gen_copy(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         fields: &[StoredField],
         unknown: Option<&UnknownFields>,
         noun: &str,
@@ -256,7 +261,7 @@ impl KotlinGenerator {
     /// Gets the checks of the `equals` function of the `fields`.
     pub(crate) fn field_equal_checks(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[StoredField],
     ) -> Vec<String> {
@@ -299,7 +304,7 @@ impl KotlinGenerator {
     /// Gets the parts of the `toString` function of the `fields`.
     pub(crate) fn field_text_parts(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[StoredField],
     ) -> Vec<(String, Block)> {

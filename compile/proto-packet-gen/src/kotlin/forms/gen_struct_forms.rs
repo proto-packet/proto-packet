@@ -1,7 +1,7 @@
-use crate::jvm::Form;
+use crate::jvm::{CodecConstants, Form, JvmCodecs, JvmField, JvmFile, JvmNames};
 use crate::kotlin::{
-    CodecConstants, FormNames, Getter, KotlinField, KotlinFile, KotlinGenerator, LaidField, Locals,
-    Primitive, Rewrite, StoredField, ValueKind,
+    FormNames, Getter, KotlinGenerator, LaidField, Locals, Primitive, Rewrite, StoredField,
+    ValueKind,
 };
 use crate::{Docs, FieldLayout, FieldPresence, GenError, StructLayout};
 use code_gen::kotlin::{
@@ -56,7 +56,7 @@ impl KotlinGenerator {
     /// Generates the code of the `form` of the `structure`.
     pub(crate) fn gen_struct_form(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         structure: &Struct,
@@ -67,14 +67,14 @@ impl KotlinGenerator {
         let constants: CodecConstants = CodecConstants::default();
         let viewers: CodecConstants = CodecConstants::with_suffix("VIEWER");
         let encoders: CodecConstants = CodecConstants::with_suffix("ENCODER");
-        let kotlin_fields: Vec<KotlinField<'_>> =
+        let kotlin_fields: Vec<JvmField<'_>> =
             self.struct_fields(file.context(), mod_path, structure)?;
         let fields: Vec<LaidField<'_>> = kotlin_fields
             .into_iter()
             .zip(structure.fields())
             .enumerate()
             .map(
-                |(index, (field, schema_field)): (usize, (KotlinField, &StructField))| {
+                |(index, (field, schema_field)): (usize, (JvmField, &StructField))| {
                     let hint: String = self.field_hint(field.name.as_str());
                     let field_layout: FieldLayout = layout.fields()[index];
                     let is_set: bool =
@@ -224,7 +224,7 @@ impl KotlinGenerator {
     /// Gets the getters of the `fields` of a struct, with what the `form` uses of them.
     fn struct_getters(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         viewers: &CodecConstants,
         names: &FormNames,
         fields: &[LaidField],
@@ -249,7 +249,7 @@ impl KotlinGenerator {
     /// Gets the expression of the value of the `field` in a ref.
     fn struct_value(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         viewers: &CodecConstants,
         names: &FormNames,
         field: &LaidField,
@@ -331,7 +331,7 @@ impl KotlinGenerator {
     /// - An optional field is cleared by `null`.
     fn gen_struct_setter(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         field: &LaidField,
         bytes: Bytes,
     ) -> Option<Function> {
@@ -447,7 +447,7 @@ impl KotlinGenerator {
     }
 
     /// Gets the type of the parameter of the setter of the `field`, which is nullable if optional.
-    fn struct_setter_param(&self, file: &KotlinFile, field: &StoredField) -> String {
+    fn struct_setter_param(&self, file: &JvmFile<'_>, field: &StoredField) -> String {
         let param_type: String = self.builder_type(file, field.type_tag());
         if field.is_optional() {
             format!("{param_type}?")
@@ -478,7 +478,7 @@ impl KotlinGenerator {
     /// Gets the statement that sets the `primitive` `value` in the `bytes` at the `offset`.
     fn put_primitive(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         primitive: Primitive,
         bytes: &str,
         offset: &str,
@@ -511,7 +511,7 @@ impl KotlinGenerator {
     /// - A field in the tail is written again, and a mut has no setters of the tail.
     fn gen_struct_element_setters(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         field: &LaidField,
         bytes: Bytes,
     ) -> Vec<Function> {
@@ -533,7 +533,7 @@ impl KotlinGenerator {
     }
 
     /// Gets how a buf of a struct writes the `field` in the tail again with one element changed.
-    fn struct_rewrite(&self, file: &KotlinFile, names: &FormNames, field: &LaidField) -> Rewrite {
+    fn struct_rewrite(&self, file: &JvmFile<'_>, names: &FormNames, field: &LaidField) -> Rewrite {
         let FieldLayout::Tail { ends, count, index } = field.layout else {
             unreachable!("the field is in the tail");
         };
@@ -570,7 +570,7 @@ impl KotlinGenerator {
     /// - The array is at the `offset` and has the `size`.
     fn gen_header_element_setter(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         field: &LaidField,
         bytes: Bytes,
         offset: usize,
@@ -625,7 +625,7 @@ impl KotlinGenerator {
     /// - It has the setters of the fields in the header, which every form can set in place.
     fn gen_struct_view_mut(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         fields: &[LaidField],
     ) -> Interface {
@@ -671,7 +671,7 @@ impl KotlinGenerator {
     /// Generates the class of the builder of a struct.
     fn gen_struct_builder(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         encoders: &CodecConstants,
         layout: &StructLayout,
@@ -705,7 +705,7 @@ impl KotlinGenerator {
     ///
     /// # Note
     /// - An optional field is absent by default.
-    pub(crate) fn gen_builder_property(&self, file: &KotlinFile, field: &StoredField) -> Property {
+    pub(crate) fn gen_builder_property(&self, file: &JvmFile<'_>, field: &StoredField) -> Property {
         let builder_type: String = self.builder_type(file, field.type_tag());
         let mut property: Property = if field.is_optional() {
             Property::from(Var::from((field.name(), format!("{builder_type}?"))))

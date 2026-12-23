@@ -1,7 +1,5 @@
-use crate::jvm::{Form, JvmGenerator};
-use crate::kotlin::{
-    CodecConstants, FormNames, Getter, KotlinFile, KotlinGenerator, Locals, ValueKind,
-};
+use crate::jvm::{CodecConstants, Form, JvmCodecs, JvmFile, JvmGenerator, JvmNames, JvmTypes};
+use crate::kotlin::{FormNames, Getter, KotlinGenerator, Locals, ValueKind};
 use crate::{Docs, GenError, camel_case, escape, upper_snake_case};
 use code_gen::WithStatements;
 use code_gen::kotlin::{
@@ -90,7 +88,7 @@ impl KotlinGenerator {
     ///
     /// # Note
     /// - An optional value is nullable, like the value of the case in the variant.
-    fn case_param_type(&self, file: &KotlinFile, type_tag: &TypeTag) -> String {
+    fn case_param_type(&self, file: &JvmFile<'_>, type_tag: &TypeTag) -> String {
         match type_tag {
             TypeTag::Option { base } => format!("{}?", self.builder_type(file, base)),
             _ => self.builder_type(file, type_tag),
@@ -116,7 +114,7 @@ impl KotlinGenerator {
     /// - An optional value is an `Optional`, so an absent value isn't another case.
     pub(crate) fn gen_variant_view_functions(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         variant: &Variant,
@@ -156,7 +154,7 @@ impl KotlinGenerator {
     /// Generates the code of the `form` of the `variant`.
     pub(crate) fn gen_variant_form(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         variant: &Variant,
@@ -258,7 +256,7 @@ impl KotlinGenerator {
     /// Gets the getters of the tag number and the `cases` of a variant, for the `form`.
     fn variant_getters(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         viewers: &CodecConstants,
         names: &FormNames,
         cases: &[FormCase],
@@ -316,7 +314,7 @@ impl KotlinGenerator {
     /// Generates the class of the builder of a variant, with a factory of each case.
     fn gen_variant_builder(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         encoders: &CodecConstants,
         cases: &[FormCase],

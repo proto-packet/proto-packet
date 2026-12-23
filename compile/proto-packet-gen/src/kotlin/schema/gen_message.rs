@@ -1,7 +1,5 @@
-use crate::jvm::Form;
-use crate::kotlin::{
-    CodecConstants, KotlinField, KotlinFile, KotlinGenerator, Locals, StoredField, UnknownFields,
-};
+use crate::jvm::{CodecConstants, Form, JvmField, JvmFile, JvmNames, JvmTypes};
+use crate::kotlin::{KotlinGenerator, Locals, StoredField, UnknownFields};
 use crate::{Docs, GenError};
 use code_gen::kotlin::{
     Access, Class, Function, IfStatement, Object, Property, Signature, Var, VarInit, WhenCase,
@@ -23,19 +21,19 @@ impl KotlinGenerator {
     /// Generates the class of the `message`.
     pub(crate) fn gen_message(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         message: &Message,
     ) -> Result<Class, GenError> {
         let locals: Locals = Locals::new(file);
         let constants: CodecConstants = CodecConstants::default();
-        let kotlin_fields: Vec<KotlinField<'_>> =
+        let kotlin_fields: Vec<JvmField<'_>> =
             self.message_fields(file.context(), mod_path, message)?;
         let fields: Vec<StoredField<'_>> = kotlin_fields
             .into_iter()
             .zip(message.fields())
-            .map(|(field, schema_field): (KotlinField<'_>, &MessageField)| {
+            .map(|(field, schema_field): (JvmField<'_>, &MessageField)| {
                 let hint: String = self.field_hint(field.name.as_str());
                 StoredField {
                     kind: self.value_kind(file, &constants, hint.as_str(), field.type_tag),
@@ -134,7 +132,7 @@ impl KotlinGenerator {
     }
 
     /// Generates the function that creates a copy of the message without its unknown fields.
-    fn gen_drop_unknown_fields(&self, file: &KotlinFile, fields: &[StoredField]) -> Function {
+    fn gen_drop_unknown_fields(&self, file: &JvmFile<'_>, fields: &[StoredField]) -> Function {
         let mut values: Vec<String> = fields
             .iter()
             .map(|field: &StoredField| field.stored("this"))
@@ -159,7 +157,7 @@ impl KotlinGenerator {
     /// - The known fields and the unknown fields are written in the order of their tag numbers.
     pub(crate) fn gen_message_encode(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[StoredField],
     ) -> Function {
@@ -280,7 +278,7 @@ impl KotlinGenerator {
     /// Generates the static `decode` function of a message.
     fn gen_message_decode(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[StoredField],
     ) -> Function {
@@ -353,7 +351,7 @@ impl KotlinGenerator {
     }
 
     /// Creates the mutable local of the value of the `field`, which starts as `null`.
-    fn nullable_local(&self, file: &KotlinFile, field: &StoredField, local: &str) -> VarInit {
+    fn nullable_local(&self, file: &JvmFile<'_>, field: &StoredField, local: &str) -> VarInit {
         let kotlin_type: String = format!("{}?", self.ref_type(file, field.type_tag()));
         VarInit::from((Var::from((local, kotlin_type)), "null")).with_mutable()
     }
@@ -368,7 +366,7 @@ impl KotlinGenerator {
     /// - A field is read by its name, or by its tag number and the base-64 of its bytes.
     fn gen_message_read_json(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         fields: &[StoredField],
     ) -> Function {

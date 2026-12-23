@@ -1,5 +1,5 @@
-use crate::java::{CodecConstants, Getter, JavaCase, JavaFile, JavaGenerator, Locals, ValueKind};
-use crate::jvm::{Form, JvmGenerator};
+use crate::java::{Getter, JavaCase, JavaGenerator, Locals, ValueKind};
+use crate::jvm::{CodecConstants, Form, JvmCodecs, JvmFile, JvmGenerator, JvmNames, JvmTypes};
 use crate::{Docs, GenError, camel_case, escape};
 use code_gen::WithStatements;
 use code_gen::java::{
@@ -50,7 +50,7 @@ impl JavaGenerator {
     /// Generates the code of the `form` of the `variant`.
     pub(crate) fn gen_variant_form(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         variant: &Variant,
@@ -111,7 +111,7 @@ impl JavaGenerator {
     /// - The getters of a view interface have no code, and a ref reads the values with `viewers`.
     fn variant_getters(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         cases: &[JavaCase],
         viewers: Option<&CodecConstants>,
     ) -> Vec<Getter> {
@@ -180,7 +180,7 @@ impl JavaGenerator {
     /// Generates the default getters of the cases of the native interface of a variant.
     pub(crate) fn gen_native_case_getters(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         cases: &[JavaCase],
     ) -> Vec<Function> {
@@ -218,7 +218,12 @@ impl JavaGenerator {
     //! Variant Bufs
 
     /// Generates the setter of the `case` of a buf of a variant, which rewrites the bytes.
-    fn gen_variant_setter(&self, file: &JavaFile, type_dec: &TypeDec, case: &JavaCase) -> Function {
+    fn gen_variant_setter(
+        &self,
+        file: &JvmFile<'_>,
+        type_dec: &TypeDec,
+        case: &JavaCase,
+    ) -> Function {
         let locals: Locals = Locals::new(file);
         let value: &str = locals.value.as_str();
         let builder: String = self.form_name(file, type_dec, Form::Builder);
@@ -262,7 +267,7 @@ impl JavaGenerator {
     /// Generates the class of the builder of a variant, with a factory of each case.
     fn gen_variant_builder(
         &self,
-        file: &JavaFile,
+        file: &JvmFile<'_>,
         type_dec: &TypeDec,
         cases: &[JavaCase],
     ) -> Class {

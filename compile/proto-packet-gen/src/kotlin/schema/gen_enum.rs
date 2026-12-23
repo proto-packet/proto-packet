@@ -1,4 +1,5 @@
-use crate::kotlin::{KotlinFile, KotlinGenerator, Locals};
+use crate::jvm::{JvmFile, JvmGenerator, JvmNames};
+use crate::kotlin::{KotlinGenerator, Locals};
 use crate::{Docs, GenError};
 use code_gen::WithStatements;
 use code_gen::kotlin::{
@@ -21,7 +22,7 @@ impl KotlinGenerator {
     /// - It has no function bodies, which would initialize it before its `Known` enum.
     pub(crate) fn gen_enum(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         mod_path: &ModPath,
         type_dec: &TypeDec,
         enumeration: &SchemaEnum,
@@ -91,7 +92,7 @@ impl KotlinGenerator {
     }
 
     /// Adds the docs of the `case` to the `item`, and its annotation if it is deprecated.
-    fn add_case_docs<I>(&self, file: &KotlinFile, item: &mut I, case: &EnumCase)
+    fn add_case_docs<I>(&self, file: &JvmFile<'_>, item: &mut I, case: &EnumCase)
     where
         I: WithComments + WithAnnotations,
     {
@@ -102,7 +103,7 @@ impl KotlinGenerator {
     /// Generates the enum of the known cases.
     fn gen_known_enum(
         &self,
-        file: &KotlinFile,
+        file: &JvmFile<'_>,
         locals: &Locals,
         enumeration: &SchemaEnum,
         names: &[String],
@@ -148,7 +149,7 @@ impl KotlinGenerator {
     }
 
     /// Generates the class of a tag number the enum doesn't know.
-    fn gen_unrecognized_enum_case(&self, file: &KotlinFile, locals: &Locals) -> Class {
+    fn gen_unrecognized_enum_case(&self, file: &JvmFile<'_>, locals: &Locals) -> Class {
         let writer: &str = locals.writer.as_str();
         let other: &str = locals.other.as_str();
         let tag_number: &str = locals.tag_number.as_str();
