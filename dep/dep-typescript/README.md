@@ -180,6 +180,9 @@ const transport: pp.Transport = pp.httpTransport('https://example.com/api', { he
 const response: GreetResponse = await new GreeterClient(transport).greet({ name: 'Ada' });
 ```
 
+A client has a getter for each sub-service of its service, which is a client with the same transport.
+(ex: `await shop.carts.getCart(request)`)
+
 A failed call is a `pp.ClientError`, whose `kind` is `InvalidRequest`, `Transport`, `Service` or `InvalidResponse`.
 The `serviceError` of a `Service` error is the `pp.ServiceError` the service answered with, from the status of its response.
 The HTTP transport sends each call with the global `fetch`, or with its `fetch` option, such as a fetch handler.

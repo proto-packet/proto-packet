@@ -1,12 +1,13 @@
 use crate::c::{CCall, CMember, CMemberName, CType, CTypeDec};
 use crate::{
-    Docs, GenError, Language, ProjectLayout, TypeLayout, escape, is_c_family_reserved, named_types,
-    snake_case, used_types, value_type_decs,
+    Docs, GenError, Language, ProjectLayout, ServiceClients, TypeLayout, escape,
+    is_c_family_reserved, named_types, snake_case, used_types, value_type_decs,
 };
 use proto_packet_tree::{
     DependencyFile, EnumCase, FloatType, GeneralType, IntegerType, LinkedProject, MessageField,
-    ModNameRef, ModPath, ProbabilityType, QualifiedName, ServiceCall, StructField, TimeType,
-    TypeDec, TypeTag, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeTag,
+    ModNameRef, ModPath, ProbabilityType, QualifiedName, ServiceCall, StructField, SubService,
+    TimeType, TypeDec, TypeTag, VariantCase, WithCallName, WithCaseName, WithFieldName,
+    WithTypeTag,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -16,6 +17,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(crate) struct CContext<'a> {
     project: &'a LinkedProject,
     layout: ProjectLayout,
+    clients: ServiceClients,
     prefix: String,
     type_decs: Vec<CTypeDec<'a>>,
     services: Vec<CTypeDec<'a>>,
@@ -104,6 +106,7 @@ impl<'a> CContext<'a> {
         let mut context: Self = Self {
             project,
             layout: ProjectLayout::new(project),
+            clients: ServiceClients::new(project),
             prefix,
             type_decs,
             services,
@@ -156,7 +159,21 @@ impl<'a> CContext<'a> {
     }
 
     /// Collects the direct dependency types used by the project, and the headers that declare them.
+    ///
+    /// # Note
+    /// - The headers also declare the clients of the sub-services of the project.
     fn collect_used_dependencies(&mut self, mount_packages: &BTreeMap<&str, &str>) {
+        for service in &self.services {
+            for sub_service in self.sub_services(service.type_dec) {
+                let name: &QualifiedName = sub_service.service_name();
+                if self.dependency_names.contains(name.value())
+                    && let Some(mount) = name.mod_path().and_then(|m| m.mod_names().next())
+                {
+                    let header: String = format!("{}.h", mount_packages[mount.value()]);
+                    self.dependency_headers.insert(header);
+                }
+            }
+        }
         for type_dec in self.type_decs.iter().chain(&self.services) {
             for type_tag in used_types(type_dec.type_dec) {
                 for name in named_types(type_tag) {
@@ -394,6 +411,14 @@ impl<'a> CContext<'a> {
                 docs: Docs::of_member(call),
             })
             .collect()
+    }
+
+    /// Gets the sub-services with a client of the `type_dec`, which are none unless it is a service.
+    pub(crate) fn sub_services(&self, type_dec: &'a TypeDec) -> Vec<&'a SubService> {
+        match type_dec {
+            TypeDec::Service(service) => self.clients.sub_services(service),
+            _ => Vec::default(),
+        }
     }
 
     /// Gets the C member of the `ident`, with a `_` after a reserved name or one of the `members`.

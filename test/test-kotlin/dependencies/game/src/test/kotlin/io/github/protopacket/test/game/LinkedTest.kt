@@ -5,6 +5,8 @@ import io.github.protopacket.service.Format
 import io.github.protopacket.service.LocalTransport
 import io.github.protopacket.test.cards.deck.Card
 import io.github.protopacket.test.cards.deck.Deck
+import io.github.protopacket.test.cards.deck.Shuffler
+import io.github.protopacket.test.cards.deck.ShufflerService
 import io.github.protopacket.test.core.money.Amount
 import io.github.protopacket.test.core.money.Bill
 import io.github.protopacket.test.core.money.BillBuilder
@@ -13,6 +15,7 @@ import io.github.protopacket.test.core.money.Payment
 import io.github.protopacket.test.core.shapes.Point
 import io.github.protopacket.test.core.shapes.Stride
 import io.github.protopacket.test.core.shapes.Tree
+import io.github.protopacket.test.game.table.CasinoClient
 import io.github.protopacket.test.game.table.Dealer
 import io.github.protopacket.test.game.table.DealerClient
 import io.github.protopacket.test.game.table.DealerService
@@ -234,6 +237,23 @@ class LinkedTest {
         override fun deal(context: Void?, request: Deck): Card = request.cards!!.first()
 
         override fun pay(context: Void?, request: Bill): Payment = Payment.Cash(request.amount!!)
+    }
+
+    /** The shuffler of the tests, which leaves a deck as it is. */
+    private class TestShuffler : Shuffler<Void?> {
+
+        override fun shuffle(context: Void?, request: Deck): Deck = request
+    }
+
+    @Test
+    fun subServices() {
+        val dealer = LocalTransport(DealerService(TestDealer()), null)
+        assertEquals(Payment.Cash(dollars(5)), CasinoClient(dealer).dealer().pay(bill(5)))
+
+        // a sub-service of a dependency
+        val shuffler = LocalTransport(ShufflerService(TestShuffler()), null)
+        val deck = Deck(cards = listOf(Card(1.toByte(), dollars(2))))
+        assertEquals(deck, CasinoClient(shuffler).shuffler().shuffle(deck))
     }
 
     @Test

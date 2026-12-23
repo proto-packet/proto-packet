@@ -1,0 +1,6 @@
+// A deprecated service.
+deprecated service OldItems {
+
+    // Gets the price of the item.
+    price: u32 returns u64;
+}

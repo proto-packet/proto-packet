@@ -1,4 +1,4 @@
-use crate::{Import, TreeError, TypeDec, TypeNameRef, TypeTag, WithTypeName};
+use crate::{Import, QualifiedName, TreeError, TypeDec, TypeNameRef, TypeTag, WithTypeName};
 
 /// A schema file.
 ///
@@ -85,6 +85,25 @@ impl SchemaFile {
     {
         for type_dec in &mut self.type_decs {
             type_dec.try_map_type_tags(&mut map)?;
+        }
+        Ok(())
+    }
+
+    /// Maps the name of the service of each sub-service of the type declarations with the `map`
+    /// function.
+    ///
+    /// # Note
+    /// - The `map` function gets the name of the type, the name of the sub-service and the name of
+    ///   its service.
+    ///
+    /// # Errors
+    /// Returns the first error of the `map` function.
+    pub fn try_map_sub_services<E, F>(&mut self, mut map: F) -> Result<(), E>
+    where
+        F: FnMut(TypeNameRef<'_>, &str, &QualifiedName) -> Result<QualifiedName, E>,
+    {
+        for type_dec in &mut self.type_decs {
+            type_dec.try_map_sub_services(&mut map)?;
         }
         Ok(())
     }

@@ -9,7 +9,12 @@ pub trait MemberTree {
     /// Gets the `deprecated` keyword.
     fn deprecated(&self) -> Option<Span>;
 
-    /// Gets the tag number, which a struct field and a call don't have.
+    /// Checks if the member is a sub-service of a service.
+    fn is_sub_service(&self) -> bool {
+        false
+    }
+
+    /// Gets the tag number, which a struct field, a call and a sub-service don't have.
     fn tag_number(&self) -> Option<Span>;
 
     /// Gets the type tags. (ex: the request and the response of a call)

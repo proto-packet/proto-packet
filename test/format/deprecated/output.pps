@@ -11,4 +11,5 @@ enum Level {
 
 deprecated service S {
     deprecated call: u8 returns u8;
+    deprecated other: Other;
 }

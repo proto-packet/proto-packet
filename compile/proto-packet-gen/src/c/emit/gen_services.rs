@@ -1,5 +1,5 @@
 use crate::c::{CCall, CContext, CGenerator, CTypeDec};
-use proto_packet_tree::WithDeprecated;
+use proto_packet_tree::{SubService, WithCallName, WithDeprecated};
 
 impl CGenerator {
     //! Constants
@@ -21,7 +21,7 @@ impl CGenerator {
     /// - The C struct is an implementation, with its state and the function of each call.
     /// - It holds only pointers, so it goes after the other C structs.
     /// - A client makes the calls through a transport of the runtime.
-    /// - A service without calls has no client.
+    /// - A service without calls has no client, unless one of its sub-services has one.
     pub(crate) fn write_service(
         &self,
         context: &CContext<'_>,
@@ -44,7 +44,7 @@ impl CGenerator {
         self.write_declaration(code, 0, info.as_str(), ";");
         self.write_service_function(name, code);
         self.write_handle_function(name, code);
-        if !calls.is_empty() {
+        if !calls.is_empty() || !context.sub_services(service.type_dec).is_empty() {
             self.write_client(context, service, &calls, code);
         }
     }
@@ -138,10 +138,18 @@ impl CGenerator {
         format!("{}_{}", Self::client_name(name), call.member)
     }
 
+    /// Gets the name of the function that gets the client of the `sub_service` of the service with
+    /// the C `name`.
+    pub(crate) fn sub_service_function_name(name: &str, sub_service: &SubService) -> String {
+        let ident: &str = Self::LANGUAGE.call_name(sub_service);
+        format!("{}_{ident}", Self::client_name(name))
+    }
+
     /// Writes the client of the `service` with the `calls`.
     ///
     /// # Note
-    /// - The client is a C struct of its transport, and it has a function for each call.
+    /// - The client is a C struct of its transport.
+    /// - It has a function for each sub-service and each call.
     /// - A call is in the format of the transport.
     fn write_client(
         &self,
@@ -165,9 +173,45 @@ impl CGenerator {
         code.push_str(&format!("typedef struct {client} {{\n"));
         code.push_str(&format!("{}pp_transport transport;\n", Self::INDENT));
         code.push_str(&format!("}} {client};\n"));
+        for sub_service in context.sub_services(service.type_dec) {
+            self.write_sub_service_function(context, name, sub_service, code);
+        }
         for (index, call) in calls.iter().enumerate() {
             self.write_client_function(context, name, index, call, code);
         }
+    }
+
+    /// Writes the function that gets the client of the `sub_service` of the service with the C
+    /// `name`.
+    ///
+    /// # Note
+    /// - The client of the sub-service has the same transport.
+    fn write_sub_service_function(
+        &self,
+        context: &CContext<'_>,
+        name: &str,
+        sub_service: &SubService,
+        code: &mut String,
+    ) {
+        let doc: String = format!(
+            "Gets the client of the `{}` sub-service.",
+            sub_service.call_name()
+        );
+        code.push('\n');
+        self.write_doc(code, 0, &Self::client_doc(doc, sub_service.is_deprecated()));
+        let result: String =
+            Self::client_name(context.type_name(sub_service.service_name().value()));
+        let function: String = Self::sub_service_function_name(name, sub_service);
+        let param: String = format!("const {} *client", Self::client_name(name));
+        self.write_function_head(code, result.as_str(), function.as_str(), &[param]);
+        for line in [
+            format!("{result} sub_client;"),
+            "sub_client.transport = client->transport;".to_string(),
+            "return sub_client;".to_string(),
+        ] {
+            code.push_str(&format!("{}{line}\n", Self::INDENT));
+        }
+        code.push_str("}\n");
     }
 
     /// Writes the function that makes the `call` with the `index` of the service with the C `name`.
@@ -194,12 +238,7 @@ impl CGenerator {
             ],
         );
         let function: String = Self::client_function_name(name, call);
-        let mut head: String = format!("static inline pp_error {function}(");
-        if head.chars().count() > Self::LINE_LEN {
-            code.push_str("static inline pp_error\n");
-            head = format!("{function}(");
-        }
-        self.write_list(code, 0, head.as_str(), &params, ") {", false);
+        self.write_function_head(code, "pp_error", function.as_str(), &params);
         let args: Vec<String> = Self::params(
             "&client->transport",
             &[
@@ -213,6 +252,26 @@ impl CGenerator {
         );
         self.write_list(code, 1, "return pp_client_call(", &args, ");", false);
         code.push_str("}\n");
+    }
+
+    /// Writes the head of the inline `function` of a client with the `params`, which returns the
+    /// `result`.
+    ///
+    /// # Note
+    /// - The `result` is on a line of its own when the name of the function doesn't fit after it.
+    fn write_function_head(
+        &self,
+        code: &mut String,
+        result: &str,
+        function: &str,
+        params: &[String],
+    ) {
+        let mut head: String = format!("static inline {result} {function}(");
+        if head.chars().count() > Self::LINE_LEN {
+            code.push_str(&format!("static inline {result}\n"));
+            head = format!("{function}(");
+        }
+        self.write_list(code, 0, head.as_str(), params, ") {", false);
     }
 
     /// Gets the lines of the doc of a part of a client, with the `text` and a deprecated note.

@@ -122,6 +122,21 @@ fn calls_and_reserved_names() {
 }
 
 #[test]
+fn sub_services() {
+    let mut client: LspClient = LspClient::start();
+    let text: &str = "import canvas.Canvas;\n\nservice Gallery {\n    canvas: Canvas;\n}\n";
+    client.open_with("colors.pps", text);
+    let expected: &[(&str, &str, &[&str])] = &[
+        ("canvas", "namespace", &[]),
+        ("Canvas", "interface", &[]),
+        ("Gallery", "interface", &["declaration"]),
+        ("canvas", "property", &["declaration"]),
+        ("Canvas", "interface", &[]),
+    ];
+    assert_eq!(name_tokens(&mut client, "colors.pps"), owned(expected));
+}
+
+#[test]
 fn deprecated() {
     // a deprecated type is deprecated where it is declared and where it is named
     let mut client: LspClient = LspClient::start();

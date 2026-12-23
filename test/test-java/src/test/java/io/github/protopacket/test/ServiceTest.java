@@ -43,6 +43,13 @@ import services.SilentService;
 
 import structs.nested.Point;
 
+import sub_services.Carts;
+import sub_services.CartsService;
+import sub_services.Items;
+import sub_services.ItemsService;
+import sub_services.ShopClient;
+import sub_services.SubNamesClient;
+
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -110,6 +117,24 @@ class ServiceTest {
         @Override
         public int new_(Void context, int request) {
             return request + 4;
+        }
+    }
+
+    /** The items of the tests, whose prices are 100 times their numbers. */
+    static final class TestItems implements Items<Void> {
+
+        @Override
+        public long price(Void context, int request) {
+            return Integer.toUnsignedLong(request) * 100;
+        }
+    }
+
+    /** The carts of the tests, which have one more item than their numbers. */
+    static final class TestCarts implements Carts<Void> {
+
+        @Override
+        public int count(Void context, int request) {
+            return request + 1;
         }
     }
 
@@ -740,6 +765,34 @@ class ServiceTest {
         assertEquals(3, names.self(1));
         assertEquals(4, names.handle(1));
         assertEquals(5, names.new_(1));
+    }
+
+    @Test
+    void subServiceClients() throws Exception {
+        LocalTransport<Void> items =
+                new LocalTransport<>(new ItemsService<>(new TestItems()), null);
+        ShopClient shop = new ShopClient(items);
+        assertEquals(300, shop.items().price(3));
+        assertEquals(400, shop.carts().items().price(4));
+        assertEquals(ServiceErrorReason.NOT_FOUND, clientReason(() -> shop.carts().count(5)));
+
+        // a service with calls and a sub-service
+        CartsService<Void> carts = new CartsService<>(new TestCarts());
+        assertEquals(6, new ShopClient(new LocalTransport<>(carts, null)).carts().count(5));
+
+        // a sub-service of another schema file
+        GreeterService<Void> greeter = new GreeterService<>(new TestGreeter());
+        ShopClient greeters = new ShopClient(new LocalTransport<>(greeter, null));
+        assertEquals(6, greeters.greeter().sum(IntList.of(1, 2, 3)));
+
+        // sub-services named like the members of a client and like keywords
+        SubNamesClient names = new SubNamesClient(items);
+        assertEquals(100, names.transport().price(1));
+        assertEquals(200, names.new_().price(2));
+        assertEquals(300, names.type().price(3));
+        assertEquals(400, names.self().price(4));
+        assertEquals(500, names.property().price(5));
+        assertEquals(600, names.goods().price(6));
     }
 
     @Test

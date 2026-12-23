@@ -20,6 +20,7 @@ import (
 	"github.com/proto-packet/proto-packet/test/test-go/schema/enums/colors"
 	"github.com/proto-packet/proto-packet/test/test-go/schema/services"
 	"github.com/proto-packet/proto-packet/test/test-go/schema/structs/nested"
+	subservices "github.com/proto-packet/proto-packet/test/test-go/schema/sub_services"
 )
 
 // testGreeter is the greeter of the tests.
@@ -90,6 +91,20 @@ func (testNames) Handle(_ context.Context, request uint32) (uint32, error) {
 
 func (testNames) New(_ context.Context, request uint32) (uint32, error) {
 	return request + 4, nil
+}
+
+// testItems is the service whose prices are 100 times the numbers of its items.
+type testItems struct{}
+
+func (testItems) Price(_ context.Context, request uint32) (uint64, error) {
+	return uint64(request) * 100, nil
+}
+
+// testCarts is the service whose carts have one more item than their numbers.
+type testCarts struct{}
+
+func (testCarts) Count(_ context.Context, request uint32) (uint32, error) {
+	return request + 1, nil
 }
 
 // testSilent is the service without calls.
@@ -710,6 +725,47 @@ func TestServiceRouteAuthorization(t *testing.T) {
 	status, _ := postWithKey(handler, "/services.Names/type", "10", []byte{1})
 	if status != http.StatusBadRequest {
 		t.Errorf("authorized: %d", status)
+	}
+}
+
+// TestSubServiceClients checks the clients of sub-services, which have the transport of their client.
+func TestSubServiceClients(t *testing.T) {
+	ctx := context.Background()
+	items := protopacket.NewLocalTransport(subservices.NewItemsService(testItems{}))
+	shop := subservices.NewShopClient(items)
+	names := subservices.NewSubNamesClient(items)
+	for _, c := range []struct {
+		name   string
+		client *subservices.ItemsClient
+	}{
+		{"items", shop.Items()},
+		{"carts.items", shop.Carts().Items()},
+		{"transport", names.Transport()},
+		{"new", names.New()},
+		{"type", names.Type()},
+		{"self", names.Self()},
+		{"property", names.Property()},
+		{"goods", names.Goods()},
+	} {
+		if price, err := c.client.Price(ctx, 3); err != nil || price != 300 {
+			t.Errorf("%s: %d, %v", c.name, price, err)
+		}
+	}
+	_, err := shop.Carts().Count(ctx, 5)
+	checkClientReason(t, "count", err, protopacket.ReasonNotFound)
+
+	// a service with calls and a sub-service
+	carts := protopacket.NewLocalTransport(subservices.NewCartsService(testCarts{}))
+	count, err := subservices.NewShopClient(carts).Carts().Count(ctx, 5)
+	if err != nil || count != 6 {
+		t.Errorf("count: %d, %v", count, err)
+	}
+
+	// a sub-service of another schema file
+	greeter := protopacket.NewLocalTransport(services.NewGreeterService(testGreeter{}))
+	sum, err := subservices.NewShopClient(greeter).Greeter().Sum(ctx, []uint32{1, 2, 3})
+	if err != nil || sum != 6 {
+		t.Errorf("sum: %d, %v", sum, err)
 	}
 }
 

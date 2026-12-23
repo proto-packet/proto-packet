@@ -9,8 +9,8 @@ use code_gen::kotlin::{
     WithResult, WithSupertypes, WithVarParams,
 };
 use proto_packet_tree::{
-    ModPath, QualifiedName, Service, ServiceCall, TypeDec, WithCallName, WithDeprecated,
-    WithTypeName,
+    ModPath, QualifiedName, Service, ServiceCall, SubService, TypeDec, WithCallName,
+    WithDeprecated, WithTypeName,
 };
 
 impl KotlinGenerator {
@@ -275,6 +275,9 @@ impl KotlinGenerator {
                 .with_comment(" The transport of the calls.")
                 .with_access(Access::Private),
             );
+        for sub_service in file.context().clients().sub_services(service) {
+            class.add_function(self.gen_client_sub_service(file, sub_service, &transport));
+        }
         for call in calls {
             class.add_function(call);
         }
@@ -294,6 +297,32 @@ impl KotlinGenerator {
             class.add_annotation(format!("{}(\"DEPRECATION\")", file.kt("Suppress")));
         }
         Ok(class)
+    }
+
+    /// Generates the function of the client that gets the client of the `sub_service`.
+    ///
+    /// # Note
+    /// - The client of the sub-service has the same transport.
+    /// - It is a function, since a property named like a package would hide the package.
+    fn gen_client_sub_service(
+        &self,
+        file: &JvmFile<'_>,
+        sub_service: &SubService,
+        transport: &str,
+    ) -> Function {
+        let client: String = file.client(sub_service.service_name());
+        let mut function: Function = Function::from(
+            Signature::from(self.call_name(sub_service)).with_result(client.as_str()),
+        )
+        .with_comment(format!(
+            " Gets the client of the `{}` sub-service.",
+            sub_service.call_name()
+        ))
+        .with_literal(format!("return {client}(this.{transport})"));
+        if sub_service.is_deprecated() {
+            self.add_deprecated(file, &mut function);
+        }
+        function
     }
 
     /// Generates the function of the client that makes the `call` of the service with the `name`.

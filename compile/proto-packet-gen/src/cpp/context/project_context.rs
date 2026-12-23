@@ -1,5 +1,5 @@
 use crate::cpp::{Deprecated, VariantIncludes};
-use crate::{ProjectLayout, ProjectLevels};
+use crate::{ProjectLayout, ProjectLevels, ServiceClients};
 use proto_packet_tree::{ModPathRef, QualifiedName, QualifiedNameRef, TypeTag};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -14,6 +14,7 @@ pub(crate) struct ProjectContext {
     variant_includes: BTreeMap<QualifiedName, VariantIncludes>,
     first_cases: BTreeMap<QualifiedName, String>,
     self_built: BTreeSet<QualifiedName>,
+    clients: ServiceClients,
     dependency_packages: BTreeMap<String, String>,
     deprecated: Deprecated,
 }
@@ -21,7 +22,7 @@ pub(crate) struct ProjectContext {
 impl ProjectContext {
     //! Construction
 
-    /// Creates a new [ProjectContext], without deprecated types.
+    /// Creates a new [ProjectContext], without deprecated types and clients of services.
     pub(crate) fn new(
         layout: ProjectLayout,
         levels: ProjectLevels,
@@ -39,6 +40,7 @@ impl ProjectContext {
             variant_includes,
             first_cases,
             self_built,
+            clients: ServiceClients::default(),
             dependency_packages: BTreeMap::default(),
             deprecated: Deprecated::default(),
         }
@@ -54,6 +56,12 @@ impl ProjectContext {
         dependency_packages: BTreeMap<String, String>,
     ) -> Self {
         self.dependency_packages = dependency_packages;
+        self
+    }
+
+    /// Sets the services with a client. Returns the context itself.
+    pub(crate) fn with_clients(mut self, clients: ServiceClients) -> Self {
+        self.clients = clients;
         self
     }
 
@@ -75,6 +83,11 @@ impl ProjectContext {
     /// Gets the levels of the types.
     pub(crate) fn levels(&self) -> &ProjectLevels {
         &self.levels
+    }
+
+    /// Gets the services with a client.
+    pub(crate) const fn clients(&self) -> &ServiceClients {
+        &self.clients
     }
 
     /// Gets the C++ name of the type with the linked `name`.

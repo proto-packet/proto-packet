@@ -9,6 +9,8 @@ import io.github.protopacket.service.Format;
 import io.github.protopacket.service.LocalTransport;
 import io.github.protopacket.test.cards.deck.Card;
 import io.github.protopacket.test.cards.deck.Deck;
+import io.github.protopacket.test.cards.deck.Shuffler;
+import io.github.protopacket.test.cards.deck.ShufflerService;
 import io.github.protopacket.test.core.money.Amount;
 import io.github.protopacket.test.core.money.Bill;
 import io.github.protopacket.test.core.money.BillBuilder;
@@ -17,6 +19,7 @@ import io.github.protopacket.test.core.money.Payment;
 import io.github.protopacket.test.core.shapes.Point;
 import io.github.protopacket.test.core.shapes.Stride;
 import io.github.protopacket.test.core.shapes.Tree;
+import io.github.protopacket.test.game.table.CasinoClient;
 import io.github.protopacket.test.game.table.Dealer;
 import io.github.protopacket.test.game.table.DealerClient;
 import io.github.protopacket.test.game.table.DealerService;
@@ -215,6 +218,28 @@ class LinkedTest {
         public Payment pay(Void context, Bill request) {
             return new Payment.Cash(request.amount().orElseThrow());
         }
+    }
+
+    /** The shuffler of the tests, which leaves a deck as it is. */
+    private static final class TestShuffler implements Shuffler<Void> {
+
+        @Override
+        public Deck shuffle(Void context, Deck request) {
+            return request;
+        }
+    }
+
+    @Test
+    void subServices() throws Exception {
+        LocalTransport<Void> dealer =
+                new LocalTransport<>(new DealerService<>(new TestDealer()), null);
+        assertEquals(new Payment.Cash(dollars(5)), new CasinoClient(dealer).dealer().pay(bill(5)));
+
+        // a sub-service of a dependency
+        LocalTransport<Void> shuffler =
+                new LocalTransport<>(new ShufflerService<>(new TestShuffler()), null);
+        Deck deck = new Deck().withCards(List.of(new Card((byte) 1, dollars(2))));
+        assertEquals(deck, new CasinoClient(shuffler).shuffler().shuffle(deck));
     }
 
     @Test

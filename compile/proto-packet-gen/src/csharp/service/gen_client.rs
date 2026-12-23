@@ -4,13 +4,18 @@ use code_gen::csharp::{
     Access, Class, Constructor, Function, Modifier, Property, Signature, WithAccess, WithComments,
     WithConstructors, WithFunctions, WithModifiers, WithProperties, WithVarParams,
 };
-use proto_packet_tree::{QualifiedNameRef, Service, ServiceCall, WithCallName, WithDeprecated};
+use proto_packet_tree::{
+    QualifiedNameRef, Service, ServiceCall, SubService, WithCallName, WithDeprecated,
+};
 
 impl CSharpGenerator {
     //! Constants
 
     /// The comment of a deprecated client or method.
     const DEPRECATED: &str = " <para>Deprecated.</para>";
+
+    /// The property of a client with its transport.
+    pub(crate) const TRANSPORT: &str = "Transport";
 }
 
 impl CSharpGenerator {
@@ -21,7 +26,7 @@ impl CSharpGenerator {
     /// # Note
     /// - The client makes each call through a transport of the runtime, in the format of the transport.
     /// - Its methods are named like those of the interface with the C# `interface_ident`.
-    /// - No method is named like a member of the client, since each ends with `Async`.
+    /// - No method is named like the transport, since each ends with `Async`.
     pub(crate) fn gen_service_client(
         &self,
         context: &CSharpContext,
@@ -51,17 +56,53 @@ impl CSharpGenerator {
                     .with_access(Access::Public)
                     .with_param(("transport", transport.as_str()))
                     .with_semi("global::System.ArgumentNullException.ThrowIfNull(transport)")
-                    .with_semi("Transport = transport"),
+                    .with_semi(format!("{} = transport", Self::TRANSPORT)),
             )
             .with_property(
-                Property::from(("Transport", transport.as_str()))
+                Property::from((Self::TRANSPORT, transport.as_str()))
                     .with_comment(" Gets the transport of the calls.")
                     .with_access(Access::Public),
             );
+        for sub_service in context.clients().sub_services(service) {
+            client.add_property(self.gen_client_sub_service(
+                context,
+                sub_service,
+                client_ident.as_str(),
+            ));
+        }
         for call in service.calls() {
             client.add_function(self.gen_client_call(context, name, call, interface_ident));
         }
         client
+    }
+
+    /// Generates the property of the client with the `client_ident` that gets the client of the
+    /// `sub_service`.
+    ///
+    /// # Note
+    /// - The client of the sub-service has the same transport.
+    fn gen_client_sub_service(
+        &self,
+        context: &CSharpContext,
+        sub_service: &SubService,
+        client_ident: &str,
+    ) -> Property {
+        let name: QualifiedNameRef<'_> = sub_service.service_name().to_ref();
+        let client: String =
+            context.path_beside(name, self.client_ident(context.type_ident(name)).as_str());
+        let ident: String = self.sub_service_ident(sub_service, client_ident);
+        let mut property: Property =
+            Property::from((ident, client.as_str())).with_comment(format!(
+                " Gets the client of the <c>{}</c> sub-service.",
+                sub_service.call_name()
+            ));
+        if sub_service.is_deprecated() {
+            property.add_comment(Self::DEPRECATED);
+            self.add_obsolete(&mut property, true);
+        }
+        property
+            .with_access(Access::Public)
+            .with_expression(format!("new {client}({})", Self::TRANSPORT))
     }
 
     /// Generates the method of the client that makes the `call` of the service with the `name`.
@@ -94,10 +135,11 @@ impl CSharpGenerator {
             self.add_obsolete(&mut function, true);
         }
         function.with_access(Access::Public).with_semi(format!(
-            "return {}.ClientCalls.CallAsync<{}>(Transport, \"{name}\", \"{}\", request, \
+            "return {}.ClientCalls.CallAsync<{}>({}, \"{name}\", \"{}\", request, \
                  cancellationToken)",
             Self::SERVICES,
             types.join(", "),
+            Self::TRANSPORT,
             call.call_name()
         ))
     }

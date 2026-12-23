@@ -183,6 +183,8 @@ response = asyncio.run(client.greet(GreetRequest(name="Ada")))
 ```
 
 - A service with calls has a client, with an async method for each call that takes the request.
+- A client has a property for each sub-service of its service, which is a client with the same transport.
+  (ex: `await shop.carts.get_cart(request)`)
 - A client makes its calls through a `pp.Transport`, which sends the request and gets the response.
 - The request and the response are in the `format` of the transport, which is binary by default.
 - `pp.LocalTransport` calls a `pp.Service` in this process, with the same context for every call and its `format`.

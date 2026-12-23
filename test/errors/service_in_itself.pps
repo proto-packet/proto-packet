@@ -1,0 +1,7 @@
+// error: L_SERVICE_LOOP
+
+// A service that is a sub-service of itself.
+service Bad {
+    call: u8 returns u8;
+    bad: Bad;
+}

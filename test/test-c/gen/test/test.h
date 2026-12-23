@@ -65843,6 +65843,392 @@ static inline pp_error test_services_Silent_handle(
     return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
 }
 
+/**
+ * The items of a shop.
+ *
+ * ```pps
+ * service Items {
+ *     // Gets the price of the item.
+ *     price: u32 returns u64;
+ * }
+ * ```
+ */
+typedef struct test_sub_services_Items {
+    /** The state of the implementation, which each call gets. */
+    void *state;
+
+    /** Gets the price of the item. */
+    pp_error (*price)(
+        void *state,
+        void *context,
+        const uint32_t *request,
+        pp_arena *arena,
+        uint64_t *response,
+        pp_service_error *error
+    );
+} test_sub_services_Items;
+
+extern const pp_service_info test_sub_services_Items_info;
+
+static inline pp_service test_sub_services_Items_service(const test_sub_services_Items *service) {
+    pp_service result = {&test_sub_services_Items_info, service};
+    return result;
+}
+
+static inline pp_error test_sub_services_Items_handle(
+    const test_sub_services_Items *service,
+    void *context,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+) {
+    pp_service runtime = {&test_sub_services_Items_info, service};
+    return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
+}
+
+/** A client of `sub_services.Items`, which makes its calls through a transport. */
+typedef struct test_sub_services_ItemsClient {
+    pp_transport transport;
+} test_sub_services_ItemsClient;
+
+/** Makes the `price` call. */
+static inline pp_error test_sub_services_ItemsClient_price(
+    const test_sub_services_ItemsClient *client,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint64_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_sub_services_Items_info,
+        0,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
+/**
+ * The carts of a shop. (a service with calls and a sub-service)
+ *
+ * ```pps
+ * service Carts {
+ *     // The items of the carts.
+ *     items: sub_services.Items;
+ *
+ *     // Counts the items of the cart.
+ *     count: u32 returns u32;
+ * }
+ * ```
+ */
+typedef struct test_sub_services_Carts {
+    /** The state of the implementation, which each call gets. */
+    void *state;
+
+    /** Counts the items of the cart. */
+    pp_error (*count)(
+        void *state,
+        void *context,
+        const uint32_t *request,
+        pp_arena *arena,
+        uint32_t *response,
+        pp_service_error *error
+    );
+} test_sub_services_Carts;
+
+extern const pp_service_info test_sub_services_Carts_info;
+
+static inline pp_service test_sub_services_Carts_service(const test_sub_services_Carts *service) {
+    pp_service result = {&test_sub_services_Carts_info, service};
+    return result;
+}
+
+static inline pp_error test_sub_services_Carts_handle(
+    const test_sub_services_Carts *service,
+    void *context,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+) {
+    pp_service runtime = {&test_sub_services_Carts_info, service};
+    return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
+}
+
+/** A client of `sub_services.Carts`, which makes its calls through a transport. */
+typedef struct test_sub_services_CartsClient {
+    pp_transport transport;
+} test_sub_services_CartsClient;
+
+/** Gets the client of the `items` sub-service. */
+static inline test_sub_services_ItemsClient test_sub_services_CartsClient_items(
+    const test_sub_services_CartsClient *client
+) {
+    test_sub_services_ItemsClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
+/** Makes the `count` call. */
+static inline pp_error test_sub_services_CartsClient_count(
+    const test_sub_services_CartsClient *client,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint32_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_sub_services_Carts_info,
+        0,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
+/**
+ * A shop. (a service with only sub-services, some of another schema file)
+ *
+ * ```pps
+ * service Shop {
+ *     reserved orders;
+ *
+ *     // The carts.
+ *     carts: sub_services.Carts;
+ *
+ *     // The items, which the carts have too.
+ *     items: sub_services.Items;
+ *
+ *     // The greeter of the shop.
+ *     greeter: services.Greeter;
+ *
+ *     // The names, of a service with another name here.
+ *     names: services.Names;
+ *
+ *     // A service without calls, so it has no client.
+ *     silent: services.Silent;
+ *
+ *     // The old items. Use the items instead.
+ *     deprecated old_items: sub_services.Items;
+ * }
+ * ```
+ */
+typedef struct test_sub_services_Shop {
+    /** The state of the implementation, which each call gets. */
+    void *state;
+} test_sub_services_Shop;
+
+extern const pp_service_info test_sub_services_Shop_info;
+
+static inline pp_service test_sub_services_Shop_service(const test_sub_services_Shop *service) {
+    pp_service result = {&test_sub_services_Shop_info, service};
+    return result;
+}
+
+static inline pp_error test_sub_services_Shop_handle(
+    const test_sub_services_Shop *service,
+    void *context,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+) {
+    pp_service runtime = {&test_sub_services_Shop_info, service};
+    return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
+}
+
+/** A client of `sub_services.Shop`, which makes its calls through a transport. */
+typedef struct test_sub_services_ShopClient {
+    pp_transport transport;
+} test_sub_services_ShopClient;
+
+/** Gets the client of the `carts` sub-service. */
+static inline test_sub_services_CartsClient test_sub_services_ShopClient_carts(
+    const test_sub_services_ShopClient *client
+) {
+    test_sub_services_CartsClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
+/** Gets the client of the `items` sub-service. */
+static inline test_sub_services_ItemsClient test_sub_services_ShopClient_items(
+    const test_sub_services_ShopClient *client
+) {
+    test_sub_services_ItemsClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
+/** Gets the client of the `greeter` sub-service. */
+static inline test_services_GreeterClient test_sub_services_ShopClient_greeter(
+    const test_sub_services_ShopClient *client
+) {
+    test_services_GreeterClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
+/** Gets the client of the `names` sub-service. */
+static inline test_services_NamesClient test_sub_services_ShopClient_names(
+    const test_sub_services_ShopClient *client
+) {
+    test_services_NamesClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
+/**
+ * Gets the client of the `old_items` sub-service.
+ *
+ * @deprecated
+ */
+static inline test_sub_services_ItemsClient test_sub_services_ShopClient_old_items(
+    const test_sub_services_ShopClient *client
+) {
+    test_sub_services_ItemsClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
+/**
+ * A service with sub-services named like the members of a client and like keywords.
+ *
+ * ```pps
+ * service SubNames {
+ *     // A sub-service named like the transport of a client.
+ *     transport: sub_services.Items;
+ *
+ *     // A sub-service named like the constructor of a client.
+ *     new: sub_services.Items;
+ *
+ *     // A sub-service named like a keyword.
+ *     type: sub_services.Items;
+ *
+ *     // A sub-service named like a keyword that can't be raw.
+ *     self: sub_services.Items;
+ *
+ *     // A sub-service named like the decorator of a property.
+ *     property: sub_services.Items;
+ *
+ *     // A sub-service with another name in every language.
+ *     renamed: sub_services.Items {
+ *         config rust.name = "goods";
+ *         config c.name = "goods";
+ *         config cpp.name = "goods";
+ *         config csharp.name = "goods";
+ *         config go.name = "goods";
+ *         config java.name = "goods";
+ *         config javascript.name = "goods";
+ *         config kotlin.name = "goods";
+ *         config python.name = "goods";
+ *         config typescript.name = "goods";
+ *     };
+ * }
+ * ```
+ */
+typedef struct test_sub_services_SubNames {
+    /** The state of the implementation, which each call gets. */
+    void *state;
+} test_sub_services_SubNames;
+
+extern const pp_service_info test_sub_services_SubNames_info;
+
+static inline pp_service test_sub_services_SubNames_service(
+    const test_sub_services_SubNames *service
+) {
+    pp_service result = {&test_sub_services_SubNames_info, service};
+    return result;
+}
+
+static inline pp_error test_sub_services_SubNames_handle(
+    const test_sub_services_SubNames *service,
+    void *context,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+) {
+    pp_service runtime = {&test_sub_services_SubNames_info, service};
+    return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
+}
+
+/** A client of `sub_services.SubNames`, which makes its calls through a transport. */
+typedef struct test_sub_services_SubNamesClient {
+    pp_transport transport;
+} test_sub_services_SubNamesClient;
+
+/** Gets the client of the `transport` sub-service. */
+static inline test_sub_services_ItemsClient test_sub_services_SubNamesClient_transport(
+    const test_sub_services_SubNamesClient *client
+) {
+    test_sub_services_ItemsClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
+/** Gets the client of the `new` sub-service. */
+static inline test_sub_services_ItemsClient test_sub_services_SubNamesClient_new(
+    const test_sub_services_SubNamesClient *client
+) {
+    test_sub_services_ItemsClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
+/** Gets the client of the `type` sub-service. */
+static inline test_sub_services_ItemsClient test_sub_services_SubNamesClient_type(
+    const test_sub_services_SubNamesClient *client
+) {
+    test_sub_services_ItemsClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
+/** Gets the client of the `self` sub-service. */
+static inline test_sub_services_ItemsClient test_sub_services_SubNamesClient_self(
+    const test_sub_services_SubNamesClient *client
+) {
+    test_sub_services_ItemsClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
+/** Gets the client of the `property` sub-service. */
+static inline test_sub_services_ItemsClient test_sub_services_SubNamesClient_property(
+    const test_sub_services_SubNamesClient *client
+) {
+    test_sub_services_ItemsClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
+/** Gets the client of the `renamed` sub-service. */
+static inline test_sub_services_ItemsClient test_sub_services_SubNamesClient_goods(
+    const test_sub_services_SubNamesClient *client
+) {
+    test_sub_services_ItemsClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
 #ifdef __cplusplus
 }
 #endif

@@ -5,13 +5,16 @@ use proto_packet_tree::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-/// A named type of a type tag that can't be linked.
+/// A name of a type or a service that can't be linked.
 enum Unlinked {
-    /// The type isn't declared.
+    /// The name isn't declared.
     Unresolved(QualifiedName),
 
-    /// The type is a service.
+    /// The name is of a service, where a type has to be.
     Service(QualifiedName),
+
+    /// The name is of a type, where a service has to be.
+    Type(QualifiedName),
 }
 
 impl ProjectLinker {
@@ -22,8 +25,9 @@ impl ProjectLinker {
     /// # Note
     /// - The `declared` names are of every type of the project, and whether the type is a service.
     /// - The imports are taken, since every named type gets its mod path.
-    /// - Only the type tags of the fields, the cases and the calls are set, so no name changes.
-    /// - An import is used when a type tag names its type without a mod path.
+    /// - Only the type tags of the fields, the cases and the calls and the services of the
+    ///   sub-services are set, so no name changes.
+    /// - An import is used when a member names its type or its service without a mod path.
     pub(crate) fn link_schema_file(
         &self,
         declared: &BTreeMap<QualifiedName, bool>,
@@ -38,6 +42,14 @@ impl ProjectLinker {
         schema_file.try_map_type_tags(
             |type_name: TypeNameRef<'_>, member_name: &str, type_tag: &TypeTag| {
                 self.link_type_tag(declared, &names, &mut used, type_tag)
+                    .map_err(|unlinked: Unlinked| {
+                        self.member_error(mod_path, type_name, member_name, unlinked)
+                    })
+            },
+        )?;
+        schema_file.try_map_sub_services(
+            |type_name: TypeNameRef<'_>, member_name: &str, service_name: &QualifiedName| {
+                self.link_sub_service(declared, &names, &mut used, service_name)
                     .map_err(|unlinked: Unlinked| {
                         self.member_error(mod_path, type_name, member_name, unlinked)
                     })
@@ -64,7 +76,7 @@ impl ProjectLinker {
             .collect()
     }
 
-    /// Checks that each of the `imports` names a `declared` type that isn't a service.
+    /// Checks that each of the `imports` names a `declared` type or service.
     fn check_imports(
         &self,
         declared: &BTreeMap<QualifiedName, bool>,
@@ -72,21 +84,27 @@ impl ProjectLinker {
         imports: &[Import],
     ) -> Result<(), LinkError> {
         for import in imports {
-            self.check_declared(declared, import.qualified_name().into_owned())
-                .map_err(|unlinked: Unlinked| self.import_error(mod_path, unlinked))?;
+            if !declared.contains_key(import.qualified_name().value()) {
+                return Err(LinkError::UnresolvedImport {
+                    mod_path: mod_path.clone(),
+                    qualified_name: import.qualified_name().into_owned(),
+                });
+            }
         }
         Ok(())
     }
 
-    /// Checks that the `name` is a `declared` type that isn't a service.
+    /// Checks that the `name` is a `declared` service with `is_service`, or a type otherwise.
     fn check_declared(
         &self,
         declared: &BTreeMap<QualifiedName, bool>,
         name: QualifiedName,
+        is_service: bool,
     ) -> Result<QualifiedName, Unlinked> {
         match declared.get(&name).copied() {
-            Some(false) => Ok(name),
+            Some(is_declared_service) if is_declared_service == is_service => Ok(name),
             Some(true) => Err(Unlinked::Service(name)),
+            Some(false) => Err(Unlinked::Type(name)),
             None => Err(Unlinked::Unresolved(name)),
         }
     }
@@ -120,22 +138,7 @@ impl ProjectLinker {
             .collect()
     }
 
-    /// Creates the error of the `unlinked` import of the schema file with the `mod_path`.
-    fn import_error(&self, mod_path: &ModPath, unlinked: Unlinked) -> LinkError {
-        let mod_path: ModPath = mod_path.clone();
-        match unlinked {
-            Unlinked::Unresolved(qualified_name) => LinkError::UnresolvedImport {
-                mod_path,
-                qualified_name,
-            },
-            Unlinked::Service(qualified_name) => LinkError::ImportedService {
-                mod_path,
-                qualified_name,
-            },
-        }
-    }
-
-    /// Creates the error of the member with the `member_name` and the `unlinked` type.
+    /// Creates the error of the member with the `member_name` and the `unlinked` name.
     ///
     /// # Note
     /// - The member is of the type with the `type_name`.
@@ -162,6 +165,12 @@ impl ProjectLinker {
                 member_name,
                 qualified_name,
             },
+            Unlinked::Type(qualified_name) => LinkError::TypeAsService {
+                mod_path,
+                type_name,
+                member_name,
+                qualified_name,
+            },
         }
     }
 
@@ -183,7 +192,9 @@ impl ProjectLinker {
                 let resolved: QualifiedName = self
                     .resolve(names, used, name)
                     .ok_or_else(|| Unlinked::Unresolved(name.clone()))?;
-                Ok(TypeTag::Named(self.check_declared(declared, resolved)?))
+                Ok(TypeTag::Named(
+                    self.check_declared(declared, resolved, false)?,
+                ))
             }
             TypeTag::List { base } => Ok(link(base)?.to_list()),
             TypeTag::Array { len, base } => Ok(link(base)?.to_array(*len)),
@@ -197,6 +208,24 @@ impl ProjectLinker {
             | TypeTag::Probability(_)
             | TypeTag::Time(_) => Ok(type_tag.clone()),
         }
+    }
+
+    /// Links the `service_name` of a sub-service, by giving it its mod path.
+    ///
+    /// # Note
+    /// - Fails if the name isn't `declared` or is of a type.
+    /// - A local name is added to the `used` names.
+    fn link_sub_service(
+        &self,
+        declared: &BTreeMap<QualifiedName, bool>,
+        names: &BTreeMap<TypeName, QualifiedName>,
+        used: &mut BTreeSet<TypeName>,
+        service_name: &QualifiedName,
+    ) -> Result<QualifiedName, Unlinked> {
+        let resolved: QualifiedName = self
+            .resolve(names, used, service_name)
+            .ok_or_else(|| Unlinked::Unresolved(service_name.clone()))?;
+        self.check_declared(declared, resolved, true)
     }
 
     /// Resolves the `name` to a name with a mod path, with the local `names` of the schema file.

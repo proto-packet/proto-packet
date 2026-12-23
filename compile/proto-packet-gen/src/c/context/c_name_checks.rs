@@ -1,8 +1,8 @@
 use crate::c::{CCall, CContext, CGenerator, CMember, CType, CTypeDec};
 use crate::{GenError, NameErrors};
 use proto_packet_tree::{
-    CaseNameRef, EnumCase, MessageField, QualifiedName, StructField, TypeDec, TypeNameRef,
-    VariantCase, WithCaseName, WithFieldName, WithTypeName,
+    CaseNameRef, EnumCase, MessageField, QualifiedName, StructField, SubService, TypeDec,
+    TypeNameRef, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeName,
 };
 use std::collections::BTreeMap;
 
@@ -75,7 +75,8 @@ impl CContext<'_> {
     /// Gets the global names the `type_dec` makes, with those of its forms.
     ///
     /// # Note
-    /// - A service also makes its client, and the client's functions when it has calls.
+    /// - A service also makes its client, and the client's functions when it has calls or
+    ///   sub-services.
     fn type_dec_global_names(&self, type_dec: &CTypeDec<'_>) -> Vec<String> {
         let name: &str = self.type_dec_name(type_dec);
         let suffixes: &[&str] = match type_dec.type_dec {
@@ -104,6 +105,9 @@ impl CContext<'_> {
         }
         if let TypeDec::Service(_) = type_dec.type_dec {
             names.push(CGenerator::client_name(name));
+            for sub_service in self.sub_services(type_dec.type_dec) {
+                names.push(CGenerator::sub_service_function_name(name, sub_service));
+            }
             for call in self.calls(type_dec.type_dec) {
                 names.push(CGenerator::client_function_name(name, &call));
             }
@@ -179,7 +183,13 @@ impl CContext<'_> {
                 type_name,
                 self.calls(type_dec.type_dec)
                     .into_iter()
-                    .map(|call: CCall<'_>| (call.name, call.member)),
+                    .map(|call: CCall<'_>| (call.name, call.member))
+                    .chain(self.sub_services(type_dec.type_dec).into_iter().map(
+                        |sub_service: &SubService| {
+                            let ident: &str = CGenerator::LANGUAGE.call_name(sub_service);
+                            (sub_service.call_name(), ident.to_string())
+                        },
+                    )),
             ),
         }
     }

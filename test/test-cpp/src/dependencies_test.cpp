@@ -15,6 +15,7 @@
 #include <test/core/shapes/stride.hpp>
 #include <test/core/shapes/trail.hpp>
 #include <test/core/shapes/tree.hpp>
+#include <test/game/table/casino.hpp>
 #include <test/game/table/chain.hpp>
 #include <test/game/table/dealer.hpp>
 #include <test/game/table/move.hpp>
@@ -29,6 +30,7 @@ namespace {
 
 using test::cards::deck::Card;
 using test::cards::deck::Deck;
+using test::cards::deck::ShufflerService;
 using test::core::money::Amount;
 using test::core::money::Bill;
 using test::core::money::BillBuilder;
@@ -38,6 +40,7 @@ using test::core::shapes::Point;
 using test::core::shapes::Stride;
 using test::core::shapes::Trail;
 using test::core::shapes::Tree;
+using test::game::table::CasinoClient;
 using test::game::table::Chain;
 using test::game::table::ChainRef;
 using test::game::table::Dealer;
@@ -126,6 +129,14 @@ public:
             return proto_packet::ServiceErrorReason::BadRequest;
         }
         return Payment{Payment::Cash{.value = *request.amount}};
+    }
+};
+
+/// The shuffler of the tests, which leaves a deck as it is.
+class TestShuffler final : public test::cards::deck::Shuffler<> {
+public:
+    proto_packet::ServiceResult<Deck> shuffle(const std::monostate&, Deck request) override {
+        return request;
     }
 };
 
@@ -292,6 +303,22 @@ TEST(dependencies_empty_list_at_last_level) {
     const Chain too_deep_trail =
         make_chain(64, Chain{.next = std::nullopt, .trail = Trail{.points = {}}});
     CHECK_ERROR(proto_packet::encode(too_deep_trail), proto_packet::Error::NestedTooDeep);
+}
+
+TEST(dependencies_sub_services) {
+    TestDealer dealer;
+    const DealerService dealer_service(dealer);
+    const proto_packet::LocalTransport dealer_transport(dealer_service, std::monostate{});
+    const Payment paid = *CasinoClient(dealer_transport).dealer().pay(bill_of(5));
+    CHECK(paid == Payment{Payment::Cash{.value = dollars(5)}});
+
+    // a sub-service of a dependency
+    TestShuffler shuffler;
+    const ShufflerService shuffler_service(shuffler);
+    const proto_packet::LocalTransport shuffler_transport(shuffler_service, std::monostate{});
+    Deck deck;
+    deck.cards = {Card{.rank = 1, .price = dollars(2)}};
+    CHECK(*CasinoClient(shuffler_transport).shuffler().shuffle(deck) == deck);
 }
 
 TEST(dependencies_services) {

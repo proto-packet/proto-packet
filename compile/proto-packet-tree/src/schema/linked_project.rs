@@ -9,6 +9,8 @@ use std::ops::Deref;
 /// - The project or one of its dependencies declares each named type.
 /// - Every dependency is a linked project.
 /// - No named type is a service.
+/// - Every sub-service is a service that the project or one of its dependencies declares.
+/// - No service is a sub-service of itself.
 /// - No type holds itself without a `box`.
 /// - Every type has at least one finite value.
 #[must_use]

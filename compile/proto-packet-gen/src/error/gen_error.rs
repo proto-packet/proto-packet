@@ -184,7 +184,7 @@ pub enum GenError {
         name: String,
     },
 
-    /// Two calls of a service make the same function in the generated code.
+    /// Two calls or sub-services of a service make the same function in the generated code.
     ///
     /// (ex: `get` renamed to `find` and `find` both make `find` in Rust)
     CallNameConflict {
@@ -197,10 +197,10 @@ pub enum GenError {
         /// The name of the service.
         type_name: TypeName,
 
-        /// The name of the first call.
+        /// The name of the first call or sub-service.
         first: CallName,
 
-        /// The name of the second call.
+        /// The name of the second call or sub-service.
         second: CallName,
 
         /// The name of the function in the generated code.
@@ -460,7 +460,7 @@ impl Display for GenError {
                 ..
             } => write!(
                 f,
-                "the calls `{first}` & `{second}` of `{type_name}` both make `{name}` in {language}"
+                "the members `{first}` & `{second}` of `{type_name}` both make `{name}` in {language}"
             ),
             Self::ImportLoop { mod_paths, .. } => {
                 let names: Vec<String> = mod_paths

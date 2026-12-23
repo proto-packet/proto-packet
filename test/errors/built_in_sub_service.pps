@@ -1,0 +1,6 @@
+// error: V_INVALID_SUB_SERVICE
+
+// A sub-service that is a built-in type.
+service Bad {
+    number: u8;
+}

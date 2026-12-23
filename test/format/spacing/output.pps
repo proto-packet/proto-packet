@@ -18,7 +18,10 @@ struct Empty {}
 // A service.
 service Greeter {
     greet: Point returns option<Color>;
+    names: Names;
 }
+
+service Names {}
 
 message M {
     a: u8 = 1;

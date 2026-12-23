@@ -1,16 +1,16 @@
 //! Tests of the types of a project with the types of its dependencies.
 
-use cards::deck::{Card, Deck, DeckRef};
+use cards::deck::{Card, Deck, DeckRef, Shuffler, ShufflerService};
 use core::money::{Amount, Bill, BillBuilder, Currency, Payment};
 use core::shapes::{Point, Stride, Trail, Tree};
 use proto_packet::io::{Element, ListRef, MAX_NESTED_LEVELS, Source};
 use proto_packet::service::{Format, LocalTransport, ServiceError};
 use proto_packet::{Error, message};
 use proto_packet_test_game::table::{
-    Chain, ChainBuf, ChainRef, ChainView, Dealer, DealerClient, DealerService, Move, MoveBuf,
-    MoveRef, MoveView, Round, RoundBuf, RoundRef, RoundView, Seat, SeatBuf, SeatBuilder, SeatMut,
-    SeatRef, SeatView, Segment, SegmentBuf, SegmentRef, SegmentView, Stake, Table, TableBuf,
-    TableBuilder, TableRef, TableView,
+    CasinoClient, Chain, ChainBuf, ChainRef, ChainView, Dealer, DealerClient, DealerService, Move,
+    MoveBuf, MoveRef, MoveView, Round, RoundBuf, RoundRef, RoundView, Seat, SeatBuf, SeatBuilder,
+    SeatMut, SeatRef, SeatView, Segment, SegmentBuf, SegmentRef, SegmentView, Stake, Table,
+    TableBuf, TableBuilder, TableRef, TableView,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -211,6 +211,17 @@ impl Dealer for TestDealer {
     }
 }
 
+/// The shuffler of the tests, which leaves a deck as it is.
+struct TestShuffler;
+
+impl Shuffler for TestShuffler {
+    type Context = ();
+
+    async fn shuffle(&self, _context: &(), request: Deck) -> Result<Deck, ServiceError> {
+        Ok(request)
+    }
+}
+
 /// Runs a `future` that never waits.
 fn run<F>(future: F) -> F::Output
 where
@@ -316,4 +327,18 @@ fn services() {
             Payment::Cash(dollars(5))
         );
     }
+}
+
+#[test]
+fn sub_services() {
+    let dealer = LocalTransport::new(DealerService::new(TestDealer), ());
+    let casino: CasinoClient<_> = CasinoClient::new(dealer);
+    let paid: Payment = run(casino.dealer().pay(&bill(5))).unwrap();
+    assert_eq!(paid, Payment::Cash(dollars(5)));
+
+    // a sub-service of a dependency
+    let shuffler = LocalTransport::new(ShufflerService::new(TestShuffler), ());
+    let casino: CasinoClient<_> = CasinoClient::new(shuffler);
+    let deck: Deck = Deck::default().with_cards(Some(vec![Card::new(1, dollars(2))]));
+    assert_eq!(run(casino.shuffler().shuffle(&deck)).unwrap(), deck);
 }

@@ -57,6 +57,20 @@ fn declaration_name() {
 }
 
 #[test]
+fn sub_service() {
+    // the service of a sub-service, in its import and in the sub-service
+    let mut client: LspClient = LspClient::start();
+    let text: &str = "import canvas.Canvas;\n\nservice Gallery {\n    wall: Canvas;\n}\n";
+    client.open_with("colors.pps", text);
+    let canvas: Location = declaration(&client, "canvas.pps", "Canvas");
+    for needle in ["Canvas;\n\n", "Canvas;\n}"] {
+        let position: TextDocumentPositionParams = client.at("colors.pps", needle, 1);
+        let found: Option<Location> = definition(&mut client, position);
+        assert_eq!(found.as_ref(), Some(&canvas), "needle: {needle:?}");
+    }
+}
+
+#[test]
 fn file_with_errors() {
     // a file that can't be parsed whole still has names
     let mut client: LspClient = LspClient::start();

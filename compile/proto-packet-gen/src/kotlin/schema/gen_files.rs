@@ -77,7 +77,7 @@ impl JvmFileGenerator for KotlinGenerator {
                     self.gen_file(mod_path, &file, code),
                     self.gen_file(mod_path, &class_file, class_code),
                 ];
-                if !service.calls().is_empty() {
+                if context.clients().has_client(service) {
                     let mut client_file: JvmFile<'_> =
                         JvmFile::new::<Self>(context, package, self.service_client_name(service));
                     client_file.add_nested(Self::COMPANION);

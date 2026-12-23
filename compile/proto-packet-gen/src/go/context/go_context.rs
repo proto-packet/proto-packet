@@ -1,5 +1,5 @@
 use crate::go::GoNames;
-use crate::{Language, ProjectLayout, is_byte};
+use crate::{Language, ProjectLayout, ServiceClients, is_byte};
 use proto_packet_tree::{
     DependencyFile, GeneralType, LinkedProject, ModNameRef, ModPath, ModPathRef, QualifiedName,
     QualifiedNameRef, TypeDec, TypeTag, WithTypeName, WithTypeTag,
@@ -48,6 +48,7 @@ pub(crate) struct GoContext<'a> {
     package: String,
     named: BTreeMap<QualifiedName, GoNamed>,
     builders: BTreeSet<QualifiedName>,
+    clients: ServiceClients,
 }
 
 impl<'a> GoContext<'a> {
@@ -84,6 +85,7 @@ impl<'a> GoContext<'a> {
             layout: ProjectLayout::new(project),
             package: package.trim_end_matches('/').to_string(),
             builders: Self::builders(project),
+            clients: ServiceClients::new(project),
             named,
         }
     }
@@ -155,6 +157,11 @@ impl GoContext<'_> {
     /// Gets the layout of the project.
     pub(crate) fn layout(&self) -> &ProjectLayout {
         &self.layout
+    }
+
+    /// Gets the services with a client.
+    pub(crate) const fn clients(&self) -> &ServiceClients {
+        &self.clients
     }
 
     /// Gets the named type with the linked `name`.

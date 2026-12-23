@@ -13,3 +13,12 @@ enum C {
 variant D {
     One: u8 = 1;
 }
+
+service S {
+    f: F;
+    g: F;
+}
+
+service F {}
+
+service G {}

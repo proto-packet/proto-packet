@@ -1,6 +1,8 @@
-// error: L_IMPORTED_SERVICE
+// error: L_SERVICE_AS_TYPE
 
-// An import of a service, which is not a type.
+// An imported service used as the type of a field.
 import b.Greeter;
 
-struct A {}
+struct A {
+    greeter: Greeter;
+}

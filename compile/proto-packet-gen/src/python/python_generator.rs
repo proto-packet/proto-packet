@@ -1,6 +1,5 @@
-use crate::{
-    ConfigChecker, GenError, GeneratedFileQueue, Generator, Language, ProjectLayout, ProjectLevels,
-};
+use crate::python::ProjectContext;
+use crate::{ConfigChecker, GenError, GeneratedFileQueue, Generator, Language};
 use proto_packet_tree::{LinkedProject, ModPathRef, SchemaFile};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -69,20 +68,12 @@ impl Generator for PythonGenerator {
         queue: &GeneratedFileQueue,
     ) -> Result<(), GenError> {
         self.check(project)?;
-        let layout: ProjectLayout = ProjectLayout::new(project);
-        let levels: ProjectLevels = ProjectLevels::new(project);
+        let context: ProjectContext<'_> = ProjectContext::new(project);
         let mut packages: BTreeSet<Vec<String>> = self.packages(project);
         for (mod_path, schema_file) in project.schema_files() {
             let names: Vec<String> = self.mod_file_names(mod_path.to_ref());
             let is_package: bool = packages.remove(&names);
-            queue.push(self.gen_module(
-                project,
-                &layout,
-                &levels,
-                mod_path,
-                schema_file,
-                is_package,
-            ));
+            queue.push(self.gen_module(&context, mod_path, schema_file, is_package));
         }
         for names in packages {
             queue.push(self.gen_package(&names));

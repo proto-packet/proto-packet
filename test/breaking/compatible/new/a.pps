@@ -40,8 +40,11 @@ variant Shape {
     None = 3;
 }
 
-// A service with an added call.
+// A service with an added call and an added sub-service.
 service Greeter {
+
+    // The wavers.
+    wavers: Waver;
 
     // Greets.
     greet: Label returns Label;
@@ -49,6 +52,9 @@ service Greeter {
     // Waves.
     wave: u8 returns u8;
 }
+
+// An added service.
+service Waver {}
 
 // An added type.
 struct Extra {}

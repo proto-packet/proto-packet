@@ -1,0 +1,76 @@
+import services.Greeter;
+import services.Names as NameCalls;
+import services.Silent;
+
+// The items of a shop.
+service Items {
+
+    // Gets the price of the item.
+    price: u32 returns u64;
+}
+
+// The carts of a shop. (a service with calls and a sub-service)
+service Carts {
+
+    // Counts the items of the cart.
+    count: u32 returns u32;
+
+    // The items of the carts.
+    items: Items;
+}
+
+// A shop. (a service with only sub-services, some of another schema file)
+service Shop {
+    reserved orders;
+
+    // The carts.
+    carts: Carts;
+
+    // The items, which the carts have too.
+    items: Items;
+
+    // The greeter of the shop.
+    greeter: Greeter;
+
+    // The names, of a service with another name here.
+    names: NameCalls;
+
+    // A service without calls, so it has no client.
+    silent: Silent;
+
+    // The old items. Use the items instead.
+    deprecated old_items: Items;
+}
+
+// A service with sub-services named like the members of a client and like keywords.
+service SubNames {
+
+    // A sub-service named like the transport of a client.
+    transport: Items;
+
+    // A sub-service named like the constructor of a client.
+    new: Items;
+
+    // A sub-service named like a keyword.
+    type: Items;
+
+    // A sub-service named like a keyword that can't be raw.
+    self: Items;
+
+    // A sub-service named like the decorator of a property.
+    property: Items;
+
+    // A sub-service with another name in every language.
+    renamed: Items {
+        config rust.name = "goods";
+        config c.name = "goods";
+        config cpp.name = "goods";
+        config csharp.name = "goods";
+        config go.name = "goods";
+        config java.name = "goods";
+        config javascript.name = "goods";
+        config kotlin.name = "goods";
+        config python.name = "goods";
+        config typescript.name = "goods";
+    };
+}

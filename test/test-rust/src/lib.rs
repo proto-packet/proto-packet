@@ -13,5 +13,6 @@ pub mod numbers;
 pub mod renames;
 pub mod services;
 pub mod structs;
+pub mod sub_services;
 pub mod time_of_day;
 pub mod variants;

@@ -1,0 +1,9 @@
+// error: V_DUPLICATE_CALL_NAME
+
+// A service with a call and a sub-service of the same name.
+service Bad {
+    items: u8 returns u8;
+    items: Items;
+}
+
+service Items {}

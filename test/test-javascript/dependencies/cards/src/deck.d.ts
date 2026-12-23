@@ -151,3 +151,44 @@ export declare class DeckBuf extends DeckRef {
   /** Removes the entry of the `key` from the `prices` field, and gets if it was in the map. */
   removePricesEntry(key: Currency): boolean;
 }
+
+/**
+ * A shuffler of decks.
+ *
+ * ```pps
+ * service Shuffler {
+ *     // Shuffles a deck.
+ *     shuffle: deck.Deck returns deck.Deck;
+ * }
+ * ```
+ *
+ * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
+ */
+export interface Shuffler<C = void> {
+  /** Shuffles a deck. */
+  shuffle(context: C, request: Deck): Promise<Deck>;
+}
+
+/** An implementation of {@link Shuffler} as a runtime service. */
+export declare class ShufflerService<C = void> implements pp.Service<C> {
+  readonly name: string;
+
+  readonly calls: readonly string[];
+
+  /** The implementation of the service. */
+  readonly service: Shuffler<C>;
+
+  /** Creates a new {@link ShufflerService}. */
+  constructor(service: Shuffler<C>);
+
+  handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+}
+
+/** A client of {@link Shuffler}, which makes its calls through a transport. */
+export declare class ShufflerClient {
+  /** Creates a new {@link ShufflerClient}. */
+  constructor(transport: pp.Transport);
+
+  /** Makes the `shuffle` call. */
+  shuffle(request: Deck): Promise<Deck>;
+}

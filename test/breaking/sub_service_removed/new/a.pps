@@ -1,0 +1,5 @@
+// error: B_SUB_SERVICE_REMOVED
+
+service S {}
+
+service Items {}

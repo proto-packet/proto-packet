@@ -1,6 +1,6 @@
 use crate::{
-    Config, Enum, Message, Service, Struct, TypeNameRef, TypeTag, Variant, WithComments,
-    WithConfig, WithDeprecated, WithTypeName,
+    Config, Enum, Message, QualifiedName, Service, Struct, TypeNameRef, TypeTag, Variant,
+    WithComments, WithConfig, WithDeprecated, WithTypeName,
 };
 
 /// A type declaration.
@@ -89,6 +89,29 @@ impl TypeDec {
             Self::Enum(_) => Ok(()),
             Self::Variant(variant) => variant.try_map_type_tags(map),
             Self::Service(service) => service.try_map_type_tags(map),
+        }
+    }
+}
+
+impl TypeDec {
+    //! Sub-Services
+
+    /// Maps the name of the service of each sub-service with the `map` function.
+    ///
+    /// # Note
+    /// - Only a service has sub-services.
+    /// - The `map` function gets the name of the type, the name of the sub-service and the name of
+    ///   its service.
+    ///
+    /// # Errors
+    /// Returns the first error of the `map` function.
+    pub fn try_map_sub_services<E, F>(&mut self, map: F) -> Result<(), E>
+    where
+        F: FnMut(TypeNameRef<'_>, &str, &QualifiedName) -> Result<QualifiedName, E>,
+    {
+        match self {
+            Self::Struct(_) | Self::Message(_) | Self::Enum(_) | Self::Variant(_) => Ok(()),
+            Self::Service(service) => service.try_map_sub_services(map),
         }
     }
 }

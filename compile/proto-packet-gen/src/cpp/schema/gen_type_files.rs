@@ -132,6 +132,7 @@ impl CppGenerator {
     ///
     /// # Note
     /// - It includes the headers of the types of the calls, for the functions of their codecs.
+    /// - It includes the headers of the services of the sub-services, for their clients.
     fn gen_service_file(
         &self,
         cx: &ProjectContext,
@@ -153,6 +154,14 @@ impl CppGenerator {
                 dep_checks.insert(dep.clone());
             } else {
                 quoted_includes.push(self.include(cx, name, dep.to_ref(), Self::EXTENSION));
+            }
+        }
+        for sub_service in cx.clients().sub_services(service) {
+            let dep: QualifiedNameRef<'_> = sub_service.service_name().to_ref();
+            if cx.is_dependency(dep) {
+                angle_includes.push(self.dependency_include(cx, dep, Self::EXTENSION));
+            } else {
+                quoted_includes.push(self.include(cx, name, dep, Self::EXTENSION));
             }
         }
         let mut header: Header = Header::default()

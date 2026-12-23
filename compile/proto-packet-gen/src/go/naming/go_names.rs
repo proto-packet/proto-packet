@@ -4,7 +4,7 @@ use crate::go::{
 };
 use crate::{ESCAPE, Language, escape, pascal_case};
 use proto_packet_tree::{
-    MessageField, ModNameRef, ModPathRef, ServiceCall, StructField, TypeTag, WithCaseName,
+    MessageField, ModNameRef, ModPathRef, StructField, TypeTag, WithCallName, WithCaseName,
     WithConfig, WithFieldName, WithTypeName,
 };
 
@@ -242,11 +242,15 @@ impl GoNames {
 impl GoNames {
     //! Services
 
-    /// Gets the Go name of the method of the `call`.
+    /// Gets the Go name of the method of the `call` or the sub-service.
     ///
     /// # Note
-    /// - A method is on the interface of the service alone, so no other method's name is reserved.
-    pub(crate) fn call_name(&self, call: &ServiceCall) -> String {
+    /// - A method is on the interface or the client of the service alone, so no other method's name
+    ///   is reserved.
+    pub(crate) fn call_name<C>(&self, call: &C) -> String
+    where
+        C: WithCallName + WithConfig,
+    {
         pascal_case(Self::LANGUAGE.call_name(call))
     }
 

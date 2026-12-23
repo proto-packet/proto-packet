@@ -1,6 +1,6 @@
 use proto_packet_tree::{
     Config, ConfigName, ConfigValue, Enum, EnumCase, Message, MessageField, Reserved, Service,
-    ServiceCall, Struct, StructField, TagRange, TypeDec, TypeTag, Variant, VariantCase,
+    ServiceCall, Struct, StructField, SubService, TagRange, TypeDec, TypeTag, Variant, VariantCase,
     WithCallName, WithCaseName, WithComments, WithConfig, WithDeprecated, WithFieldName,
     WithReserved, WithTypeName, WithTypeTag,
 };
@@ -79,11 +79,20 @@ impl SchemaWriter {
     }
 
     /// Gets the schema text of the `service`.
+    ///
+    /// # Note
+    /// - The sub-services go before the calls.
     pub fn service_text(&self, service: &Service) -> String {
         let members: Vec<String> = service
-            .calls()
+            .sub_services()
             .iter()
-            .map(|call: &ServiceCall| self.call_text(call))
+            .map(|sub_service: &SubService| self.sub_service_text(sub_service))
+            .chain(
+                service
+                    .calls()
+                    .iter()
+                    .map(|call: &ServiceCall| self.call_text(call)),
+            )
             .collect();
         self.type_dec_text("service", service, Some(service.reserved()), &members)
     }
@@ -169,6 +178,16 @@ impl SchemaWriter {
         let response: String = self.type_tag_text(call.response());
         let head: String = format!("{}: {request} returns {response}", call.call_name());
         self.member_text(call, head.as_str())
+    }
+
+    /// Gets the schema text of the `sub_service`.
+    fn sub_service_text(&self, sub_service: &SubService) -> String {
+        let head: String = format!(
+            "{}: {}",
+            sub_service.call_name(),
+            sub_service.service_name()
+        );
+        self.member_text(sub_service, head.as_str())
     }
 
     /// Gets the schema text of the `member` with the `head`, between its comments and its config.

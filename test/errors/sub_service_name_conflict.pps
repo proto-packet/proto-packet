@@ -1,0 +1,13 @@
+// error: G_CALL_NAME_CONFLICT
+
+// A call and a sub-service with the same name in Rust.
+service Bad {
+    find: u32 returns u32;
+    items: Items {
+        config rust.name = "find";
+    };
+}
+
+service Items {
+    price: u32 returns u32;
+}

@@ -1,0 +1,10 @@
+// warning: W_DEPRECATED
+
+import b.OldItems;
+
+// A service with a deprecated service as a sub-service.
+service Shop {
+
+    // The items.
+    items: OldItems;
+}

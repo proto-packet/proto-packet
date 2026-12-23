@@ -1,5 +1,5 @@
 use crate::typescript::{ClientCode, FileContext, ScriptCode, ScriptExpr};
-use proto_packet_tree::{Service, ServiceCall, WithCallName, WithDeprecated};
+use proto_packet_tree::{Service, ServiceCall, SubService, WithCallName, WithDeprecated};
 
 impl FileContext<'_> {
     //! Service Clients
@@ -8,14 +8,14 @@ impl FileContext<'_> {
     ///
     /// # Note
     /// - The client makes each call through a transport of the runtime, in the format of the transport.
-    /// - Its transport is a private field, so no call can be named like it.
-    /// - A service without calls has no client.
+    /// - Its transport is a private field, so no call or sub-service can be named like it.
+    /// - A service without calls has no client, unless one of its sub-services has one.
     pub(crate) fn gen_service_client(
         &mut self,
         name: &str,
         service: &Service,
     ) -> Option<ClientCode> {
-        if service.calls().is_empty() {
+        if !self.clients().has_client(service) {
             return None;
         }
         let client_name: String = self.generator().service_client_name(service);
@@ -35,6 +35,10 @@ impl FileContext<'_> {
         class.open(format!("constructor(transport{annotation}) {{"));
         class.line("this.#transport = transport;");
         class.close("}");
+        for sub_service in self.clients().sub_services(service) {
+            class.blank();
+            self.gen_client_sub_service(&mut class, sub_service);
+        }
         for call in service.calls() {
             class.blank();
             self.gen_client_call(&mut class, service, call);
@@ -69,6 +73,22 @@ impl FileContext<'_> {
         format!("Creates a new {{@link {client_name}}}.")
     }
 
+    /// Gets the lines of the doc comment of the getter of the client of the `sub_service`.
+    ///
+    /// # Note
+    /// - The getter is deprecated when its sub-service is.
+    fn client_sub_service_doc(sub_service: &SubService) -> Vec<String> {
+        let mut doc: Vec<String> = vec![format!(
+            "Gets the client of the `{}` sub-service.",
+            sub_service.call_name()
+        )];
+        if sub_service.is_deprecated() {
+            doc.push(String::default());
+            doc.push("@deprecated".to_string());
+        }
+        doc
+    }
+
     /// Gets the lines of the doc comment of the method of the client that makes the `call`.
     ///
     /// # Note
@@ -80,6 +100,20 @@ impl FileContext<'_> {
             doc.push("@deprecated".to_string());
         }
         doc
+    }
+
+    /// Writes the getter of the client that gets the client of the `sub_service`.
+    ///
+    /// # Note
+    /// - The client of the sub-service has the same transport.
+    fn gen_client_sub_service(&mut self, code: &mut ScriptCode, sub_service: &SubService) {
+        code.doc(Self::client_sub_service_doc(sub_service).as_slice());
+        let getter: String = self.generator().call_name(sub_service);
+        let client: String = self.named_client(sub_service.service_name().to_ref());
+        let result: String = self.annotation(format!(": {client}").as_str());
+        code.open(format!("get {getter}(){result} {{"));
+        code.line(format!("return new {client}(this.#transport);"));
+        code.close("}");
     }
 
     /// Writes the method of the client of the `service` that makes the `call`.
@@ -136,6 +170,13 @@ impl FileContext<'_> {
         code.open(format!("export declare class {client_name} {{"));
         code.doc(&[Self::client_constructor_doc(client_name)]);
         code.line("constructor(transport: pp.Transport);");
+        for sub_service in self.clients().sub_services(service) {
+            code.blank();
+            code.doc(Self::client_sub_service_doc(sub_service).as_slice());
+            let getter: String = self.generator().call_name(sub_service);
+            let client: String = self.named_client(sub_service.service_name().to_ref());
+            code.line(format!("get {getter}(): {client};"));
+        }
         for call in service.calls() {
             code.blank();
             code.doc(Self::client_call_doc(call).as_slice());

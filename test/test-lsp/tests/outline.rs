@@ -140,3 +140,21 @@ fn services() {
         [("draw", SymbolKind::METHOD, Some("Shape returns u8"))]
     );
 }
+
+#[test]
+fn sub_services() {
+    let mut client: LspClient = LspClient::start();
+    client.open_with(
+        "canvas.pps",
+        "service Gallery {\n    size: u8 returns u8;\n    canvas: Canvas;\n}\n\nservice Canvas {}\n",
+    );
+    let symbols: Vec<DocumentSymbol> = outline(&mut client, "canvas.pps");
+    let members: &[DocumentSymbol] = symbols[0].children.as_deref().expect("members");
+    assert_eq!(
+        parts(members),
+        [
+            ("size", SymbolKind::METHOD, Some("u8 returns u8")),
+            ("canvas", SymbolKind::PROPERTY, Some("Canvas")),
+        ]
+    );
+}

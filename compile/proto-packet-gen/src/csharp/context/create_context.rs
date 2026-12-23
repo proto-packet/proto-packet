@@ -1,5 +1,5 @@
 use crate::csharp::{CSharpContext, CSharpGenerator, Namespaces};
-use crate::{GenError, ProjectLayout, StructDependencies};
+use crate::{GenError, ProjectLayout, ServiceClients, StructDependencies};
 use proto_packet_tree::{LinkedProject, QualifiedName, TypeDec};
 use std::collections::BTreeMap;
 
@@ -26,6 +26,7 @@ impl CSharpGenerator {
             type_idents,
             ProjectLayout::new(project),
             StructDependencies::new(project),
+            ServiceClients::new(project),
         ))
     }
 }

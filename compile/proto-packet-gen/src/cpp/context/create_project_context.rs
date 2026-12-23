@@ -1,7 +1,8 @@
 use crate::cpp::{CppGenerator, Deprecated, ProjectContext, VariantIncludes};
 use crate::{
-    GenError, ProjectLayout, ProjectLevels, fixed_point_names, has_deprecated_member, member_types,
-    named_type_by_value, named_types, used_types,
+    GenError, ProjectLayout, ProjectLevels, ServiceClients, fixed_point_names,
+    has_deprecated_member, member_types, named_type_by_value, named_types, used_services,
+    used_types,
 };
 use proto_packet_tree::{
     GeneralType, LinkedProject, ModPath, QualifiedName, StructField, TypeDec, TypeTag, Variant,
@@ -43,6 +44,7 @@ impl CppGenerator {
             self.first_cases(project),
             self_built,
         )
+        .with_clients(ServiceClients::new(project))
         .with_dependency_packages(dependency_packages)
         .with_deprecated(self.deprecated_types(project)))
     }
@@ -90,6 +92,7 @@ impl CppGenerator {
                     || used_types(type_dec)
                         .into_iter()
                         .flat_map(named_types)
+                        .chain(used_services(type_dec))
                         .any(is_used)
             })
             .map(|(name, _): (QualifiedName, &TypeDec)| name)

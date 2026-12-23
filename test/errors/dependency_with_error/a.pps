@@ -1,2 +1,2 @@
-// error: L_IMPORTED_SERVICE
+// error: L_SERVICE_AS_TYPE
 struct A {}

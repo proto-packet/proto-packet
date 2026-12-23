@@ -13,6 +13,7 @@ using ProtoPacket.Services;
 using ProtoPacket.Test.Enums.Colors;
 using ProtoPacket.Test.Services;
 using ProtoPacket.Test.Structs.Nested;
+using ProtoPacket.Test.SubServices;
 using Xunit;
 
 namespace ProtoPacket.Test.Tests;
@@ -436,6 +437,36 @@ public class ServiceTests
     }
 
     [Fact]
+    public async Task CallsClientsOfSubServices()
+    {
+        CancellationToken none = CancellationToken.None;
+        LocalTransport items = new LocalTransport(new ItemsService<NoContext>(new TestItems()));
+        ShopClient shop = new ShopClient(items);
+        Assert.Same(items, shop.Carts.Items.Transport);
+        Assert.Equal(300UL, await shop.Items.PriceAsync(3, none));
+        Assert.Equal(400UL, await shop.Carts.Items.PriceAsync(4, none));
+        ServiceErrorReason reason = await ClientReason(shop.Carts.CountAsync(5, none));
+        Assert.Equal(ServiceErrorReason.NotFound, reason);
+
+        // a service with calls and a sub-service
+        shop = new ShopClient(new LocalTransport(new CartsService<NoContext>(new TestCarts())));
+        Assert.Equal(6U, await shop.Carts.CountAsync(5, none));
+
+        // a sub-service of another schema file
+        shop = new ShopClient(new LocalTransport(new GreeterService<NoContext>(new TestGreeter())));
+        Assert.Equal(6UL, await shop.Greeter.SumAsync([1, 2, 3], none));
+
+        // sub-services named like the members of a client and like keywords
+        SubNamesClient names = new SubNamesClient(items);
+        Assert.Equal(100UL, await names.Transport_.PriceAsync(1, none));
+        Assert.Equal(200UL, await names.New.PriceAsync(2, none));
+        Assert.Equal(300UL, await names.Type.PriceAsync(3, none));
+        Assert.Equal(400UL, await names.Self.PriceAsync(4, none));
+        Assert.Equal(500UL, await names.Property.PriceAsync(5, none));
+        Assert.Equal(600UL, await names.Goods.PriceAsync(6, none));
+    }
+
+    [Fact]
     public async Task CallsJsonClients()
     {
         GreeterService<NoContext> service = new GreeterService<NoContext>(new TestGreeter());
@@ -676,6 +707,30 @@ public class ServiceTests
             NoContext context, uint request, CancellationToken cancellationToken)
         {
             return Task.FromResult(request + 4);
+        }
+    }
+
+    /// <summary>
+    /// The items of the tests, whose prices are 100 times their numbers.
+    /// </summary>
+    private sealed class TestItems : IItems<NoContext>
+    {
+        public Task<ulong> PriceAsync(
+            NoContext context, uint request, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(request * 100UL);
+        }
+    }
+
+    /// <summary>
+    /// The carts of the tests, which have one more item than their numbers.
+    /// </summary>
+    private sealed class TestCarts : ICarts<NoContext>
+    {
+        public Task<uint> CountAsync(
+            NoContext context, uint request, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(request + 1);
         }
     }
 

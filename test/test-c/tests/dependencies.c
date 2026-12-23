@@ -211,6 +211,49 @@ static pp_error dealer_pay(
     return PP_OK;
 }
 
+/** Leaves the deck as it is. */
+static pp_error shuffler_shuffle(
+    void *state,
+    void *context,
+    const test_cards_deck_Deck *request,
+    pp_arena *arena,
+    test_cards_deck_Deck *response,
+    pp_service_error *error
+) {
+    (void)state;
+    (void)context;
+    (void)arena;
+    (void)error;
+    *response = *request;
+    return PP_OK;
+}
+
+static void test_dependency_sub_services(void) {
+    test_cards_deck_Shuffler shuffler = {.state = NULL, .shuffle = shuffler_shuffle};
+    pp_local_transport local = {
+        .service = test_cards_deck_Shuffler_service(&shuffler),
+        .context = NULL,
+        .format = PP_FORMAT_BINARY,
+    };
+    test_game_table_CasinoClient casino = {.transport = pp_local_transport_get(&local)};
+    test_cards_deck_ShufflerClient client = test_game_table_CasinoClient_shuffler(&casino);
+    pp_arena arena;
+    pp_arena_init(&arena);
+
+    test_cards_deck_Card card = {.rank = 1, .price = dollars(2)};
+    test_cards_deck_Deck deck = {0};
+    deck.cards.present = true;
+    deck.cards.value.data = &card;
+    deck.cards.value.len = 1;
+    test_cards_deck_Deck shuffled = {0};
+    pp_client_error err = {0};
+    CHECK_OK(test_cards_deck_ShufflerClient_shuffle(&client, &deck, &arena, &shuffled, &err));
+    int order = 1;
+    CHECK_OK(test_cards_deck_Deck_compare(&deck, &shuffled, &order));
+    CHECK(order == 0);
+    pp_arena_free(&arena);
+}
+
 static void test_dependency_services(void) {
     test_game_table_Dealer dealer = {
         .state = NULL,
@@ -256,6 +299,7 @@ const test_case dependency_tests[] = {
     {"optionals", test_dependency_optionals},
     {"messages_and_variants", test_dependency_messages_and_variants},
     {"services", test_dependency_services},
+    {"sub_services", test_dependency_sub_services},
 };
 
 const size_t dependency_test_count = sizeof(dependency_tests) / sizeof(dependency_tests[0]);

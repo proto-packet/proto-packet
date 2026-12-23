@@ -26982,6 +26982,76 @@ const pp_service_info test_services_Names_info = {
 
 const pp_service_info test_services_Silent_info = {"services.Silent", 0, NULL, NULL};
 
+static pp_error test_sub_services_Items_call(
+    const void *implementation,
+    void *context,
+    size_t index,
+    const void *request,
+    pp_arena *arena,
+    void *response,
+    pp_service_error *error
+) {
+    const test_sub_services_Items *service = implementation;
+    switch (index) {
+        case 0:
+            if (service->price == NULL) {
+                break;
+            }
+            return service->price(service->state, context, request, arena, response, error);
+        default:
+            break;
+    }
+    return pp_service_fail(error, PP_REASON_NOT_IMPLEMENTED, NULL);
+}
+
+static const pp_service_call test_sub_services_Items_calls[] = {
+    {"price", &pp_u32_type, &pp_u64_type},
+};
+
+const pp_service_info test_sub_services_Items_info = {
+    "sub_services.Items",
+    1,
+    test_sub_services_Items_calls,
+    test_sub_services_Items_call,
+};
+
+static pp_error test_sub_services_Carts_call(
+    const void *implementation,
+    void *context,
+    size_t index,
+    const void *request,
+    pp_arena *arena,
+    void *response,
+    pp_service_error *error
+) {
+    const test_sub_services_Carts *service = implementation;
+    switch (index) {
+        case 0:
+            if (service->count == NULL) {
+                break;
+            }
+            return service->count(service->state, context, request, arena, response, error);
+        default:
+            break;
+    }
+    return pp_service_fail(error, PP_REASON_NOT_IMPLEMENTED, NULL);
+}
+
+static const pp_service_call test_sub_services_Carts_calls[] = {
+    {"count", &pp_u32_type, &pp_u32_type},
+};
+
+const pp_service_info test_sub_services_Carts_info = {
+    "sub_services.Carts",
+    1,
+    test_sub_services_Carts_calls,
+    test_sub_services_Carts_call,
+};
+
+const pp_service_info test_sub_services_Shop_info = {"sub_services.Shop", 0, NULL, NULL};
+
+const pp_service_info test_sub_services_SubNames_info = {"sub_services.SubNames", 0, NULL, NULL};
+
 const pp_type *const test_packet_types[] = {
     &test_boxing_Color_type,
     &test_boxing_Point_type,

@@ -1,22 +1,34 @@
+use crate::service::ServiceMember;
 use crate::{SchemaFileValidator, ValidateError, ValidateMember};
 use lex::lexer::Span;
-use proto_packet_parse::{ServiceCallTree, ServiceTree};
-use proto_packet_tree::{CallName, Service, ServiceCall, TreeError, TypeName};
+use proto_packet_parse::{MemberTree, ServiceMemberTree, ServiceTree};
+use proto_packet_tree::{CallName, Service, TreeError, TypeName};
 
-impl ValidateMember for ServiceCallTree {
+impl ValidateMember for ServiceMemberTree {
     type TypeDec = Service;
-    type Member = ServiceCall;
+    type Member = ServiceMember;
 
     fn new_type_dec(type_name: TypeName) -> Service {
         Service::new(type_name)
     }
 
-    fn validate(&self, validator: &SchemaFileValidator<'_>) -> Result<ServiceCall, ValidateError> {
-        validator.validate_service_call(self)
+    fn validate(
+        &self,
+        validator: &SchemaFileValidator<'_>,
+    ) -> Result<ServiceMember, ValidateError> {
+        match self {
+            Self::Call(call) => Ok(ServiceMember::Call(validator.validate_service_call(call)?)),
+            Self::SubService(sub_service) => Ok(ServiceMember::SubService(
+                validator.validate_sub_service(sub_service)?,
+            )),
+        }
     }
 
-    fn add_member(service: &mut Service, call: ServiceCall) -> Result<(), TreeError> {
-        service.add_call(call)
+    fn add_member(service: &mut Service, member: ServiceMember) -> Result<(), TreeError> {
+        match member {
+            ServiceMember::Call(call) => service.add_call(call),
+            ServiceMember::SubService(sub_service) => service.add_sub_service(sub_service),
+        }
     }
 
     fn validate_reserved(
@@ -39,17 +51,15 @@ impl ValidateMember for ServiceCallTree {
         tree: &ServiceTree,
         index: usize,
     ) -> ValidateError {
-        let call_name: Span = tree.members[index].call_name;
+        let name: Span = tree.members[index].member_name();
         match error {
-            TreeError::ReservedName { .. } => {
-                validator.reserved_error(error, call_name, &tree.reserved)
-            }
+            TreeError::ReservedName { .. } => validator.reserved_error(error, name, &tree.reserved),
             _ => validator.duplicate_error(
                 error,
-                call_name,
+                name,
                 tree.members[..index]
                     .iter()
-                    .map(|earlier: &ServiceCallTree| earlier.call_name),
+                    .map(ServiceMemberTree::member_name),
             ),
         }
     }

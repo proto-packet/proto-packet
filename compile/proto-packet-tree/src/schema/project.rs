@@ -175,7 +175,13 @@ impl Project {
         let to_mounted = |_: TypeNameRef<'_>, _: &str, type_tag: &TypeTag| {
             Ok::<TypeTag, Infallible>(type_tag.to_mounted(mount))
         };
-        match schema_file.try_map_type_tags(to_mounted) {
+        let to_mounted_service = |_: TypeNameRef<'_>, _: &str, service_name: &QualifiedName| {
+            Ok::<QualifiedName, Infallible>(service_name.to_mounted(mount))
+        };
+        match schema_file
+            .try_map_type_tags(to_mounted)
+            .and_then(|()| schema_file.try_map_sub_services(to_mounted_service))
+        {
             Ok(()) => {}
             Err(never) => match never {},
         }

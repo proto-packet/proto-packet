@@ -105,7 +105,10 @@ impl ScriptGenerator {
     ///
     /// # Note
     /// - The name is the name of the service, or its rename, with `Client`. (ex: `GreeterClient`)
-    pub(crate) fn service_client_name(&self, service: &Service) -> String {
+    pub(crate) fn service_client_name<S>(&self, service: &S) -> String
+    where
+        S: WithConfig + WithTypeName,
+    {
         format!("{}Client", self.language().type_name(service))
     }
 
@@ -164,9 +167,10 @@ impl ScriptGenerator {
         self.language().case_name(case)
     }
 
-    /// Gets the name in the code of the `call`, which is a method of the interface of its service.
+    /// Gets the name in the code of the `call` or the sub-service of a service.
     ///
     /// # Note
+    /// - A call is a method of the interface, and a sub-service is a getter of the client.
     /// - The name is the camel case of the name in the schema, or of its rename.
     /// - A name of a member every object has gets a trailing `_`, like a field. (ex: `toString_`)
     /// - So does `new`, which would declare a constructor in an interface. (`new_`)

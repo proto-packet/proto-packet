@@ -19,7 +19,8 @@ use std::path::Path;
 /// - A struct is a struct, a message a class, an enum and a variant an enum, a service an
 ///   interface.
 /// - A mod path is a namespace, and a built-in type is a type of the default library.
-/// - A field is a property, a case an enum member, a call a method, and a config name a decorator.
+/// - A field or a sub-service is a property, a case an enum member, a call a method, and a config
+///   name a decorator.
 /// - A declaration has the `declaration` modifier.
 /// - A deprecated type or member has the `deprecated` modifier wherever it is named.
 /// - Keywords, comments, strings and numbers are tokens too, so an editor needs no grammar of them.
@@ -186,7 +187,12 @@ impl SemanticTokenizer<'_> {
         self.add_config(file, type_dec.config(), found);
         let member_kind: TokenKind = self.member_kind(type_dec);
         for member in type_dec.members() {
-            self.add_member(file, member, member_kind, found);
+            let kind: TokenKind = if member.is_sub_service() {
+                TokenKind::Property
+            } else {
+                member_kind
+            };
+            self.add_member(file, member, kind, found);
         }
         for item in type_dec
             .reserved()
@@ -343,6 +349,9 @@ impl SemanticTokenizer<'_> {
     }
 
     /// Gets the token kind of the members of the `type_dec`.
+    ///
+    /// # Note
+    /// - A sub-service is a property, and not a method like a call.
     const fn member_kind(&self, type_dec: &TypeDecTree) -> TokenKind {
         match type_dec {
             TypeDecTree::Struct(_) | TypeDecTree::Message(_) => TokenKind::Property,

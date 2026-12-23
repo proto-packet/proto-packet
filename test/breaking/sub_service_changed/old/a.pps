@@ -1,0 +1,7 @@
+service S {
+    items: Items;
+}
+
+service Items {}
+
+service Carts {}

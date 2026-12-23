@@ -314,6 +314,8 @@ pp_error result = app_GreeterClient_greet(&client, &request, &arena, &response, 
 ```
 
 - The encoded request, the response and its decoded value are in the arena the call gets.
+- A client has a function for each sub-service of its service, which gets a client with the same
+  transport. (ex: `app_ShopClient_carts(&shop)`)
 - A call that fails returns `PP_ERROR_CLIENT`, and sets the `pp_client_error`: its kind, its cause,
   and the `pp_service_error` when the service answered with one.
 - The kinds are `PP_CLIENT_INVALID_REQUEST`, `PP_CLIENT_TRANSPORT`, `PP_CLIENT_SERVICE` and

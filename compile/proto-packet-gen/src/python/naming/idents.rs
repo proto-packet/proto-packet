@@ -108,4 +108,13 @@ impl PythonGenerator {
             || Self::RESERVED_CALLS.contains(&name.as_str());
         escape(name.as_str(), is_reserved)
     }
+
+    /// Gets the Python identifier of the property of the sub-service with the `name` in Python.
+    ///
+    /// # Note
+    /// - A property would hide the decorator of the properties after it. (`property`)
+    pub(crate) fn sub_service_ident(&self, name: &str) -> String {
+        let ident: String = self.call_ident(name);
+        escape(ident.as_str(), ident == "property")
+    }
 }

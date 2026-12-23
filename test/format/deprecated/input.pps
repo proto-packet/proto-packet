@@ -4,4 +4,4 @@ deprecated   struct  Old{
 deprecated: bool;
 }
 enum Level { Low = 1;  deprecated   Medium = 2; }
-deprecated service S{ deprecated call: u8 returns u8; }
+deprecated service S{ deprecated call: u8 returns u8;deprecated other :Other; }

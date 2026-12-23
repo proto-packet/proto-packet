@@ -5110,3 +5110,65 @@ func (c *DealerClient) Pay(ctx context.Context, request money.Bill) (money.Payme
 		},
 	)
 }
+
+// A service with a sub-service of a dependency.
+//
+//	service Casino {
+//	    // The dealer.
+//	    dealer: table.Dealer;
+//
+//	    // The shuffler of the dependency.
+//	    shuffler: cards.deck.Shuffler;
+//	}
+type Casino interface {
+}
+
+// CasinoService is an implementation of [Casino] as a [protopacket.Service].
+type CasinoService struct {
+	impl Casino
+}
+
+// NewCasinoService creates a new [CasinoService].
+func NewCasinoService(impl Casino) *CasinoService {
+	return &CasinoService{impl: impl}
+}
+
+// Name gets the name of the service.
+func (s *CasinoService) Name() string {
+	return "table.Casino"
+}
+
+// Calls gets the names of the calls.
+func (s *CasinoService) Calls() []string {
+	return nil
+}
+
+// Handle handles the call with the request in the format. Gets the response in that format.
+func (s *CasinoService) Handle(
+	ctx context.Context,
+	call string,
+	format protopacket.Format,
+	request []byte,
+) ([]byte, error) {
+	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
+}
+
+// CasinoClient is a client of [Casino], which makes its calls through a transport in its format.
+type CasinoClient struct {
+	transport protopacket.Transport
+}
+
+// NewCasinoClient creates a new [CasinoClient].
+func NewCasinoClient(transport protopacket.Transport) *CasinoClient {
+	return &CasinoClient{transport: transport}
+}
+
+// Dealer gets the client of the sub-service `dealer`.
+func (c *CasinoClient) Dealer() *DealerClient {
+	return NewDealerClient(c.transport)
+}
+
+// Shuffler gets the client of the sub-service `shuffler`.
+func (c *CasinoClient) Shuffler() *deck.ShufflerClient {
+	return deck.NewShufflerClient(c.transport)
+}

@@ -127,6 +127,8 @@ transport, which is binary unless it says. A call that fails throws a `ClientExc
 `Kind`: `INVALID_REQUEST`, `TRANSPORT`, `SERVICE` (with the `ServiceException`) or
 `INVALID_RESPONSE`.
 
+- A client has a function for each sub-service of its service, which gets a client with the same
+  transport. (ex: `shop.carts().getCart(request)`)
 - A `LocalTransport` calls a `Service<C>` in the same process, with the same context every call.
 - An `HttpTransport` posts a call to its `/{name}/{call}` with an `HttpClient`, and a status that is
   a `ServiceErrorReason` is a `SERVICE` error with the message from the body.

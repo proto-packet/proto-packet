@@ -1,5 +1,6 @@
 import cards.deck.Card;
 import cards.deck.Deck;
+import cards.deck.Shuffler;
 import core.money.Amount;
 import core.money.Bill;
 import core.money.Currency;
@@ -127,4 +128,14 @@ service Dealer {
 
     // Pays a bill.
     pay: Bill returns Payment;
+}
+
+// A service with a sub-service of a dependency.
+service Casino {
+
+    // The dealer.
+    dealer: Dealer;
+
+    // The shuffler of the dependency.
+    shuffler: Shuffler;
 }

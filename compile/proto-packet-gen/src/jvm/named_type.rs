@@ -9,6 +9,9 @@ pub(crate) struct NamedType {
     /// The name in the language.
     pub(crate) name: String,
 
+    /// The name of the client, if the type is a service.
+    pub(crate) client_name: Option<String>,
+
     /// The kind.
     pub(crate) kind: NamedKind,
 

@@ -191,6 +191,29 @@ static const test_services_Names keywords = {
     .new_ = keywords_new,
 };
 
+/** Gets 100 times the number of the item. */
+static pp_error items_price(
+    void *state,
+    void *context,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint64_t *response,
+    pp_service_error *error
+) {
+    (void)state;
+    (void)context;
+    (void)arena;
+    (void)error;
+    *response = (uint64_t)*request * 100;
+    return PP_OK;
+}
+
+/** The items of the tests. */
+static const test_sub_services_Items items = {.state = NULL, .price = items_price};
+
+/** The carts of the tests, which have one more item than their numbers. */
+static const test_sub_services_Carts carts = {.state = NULL, .count = keywords_type};
+
 /** The service without calls of the tests. */
 static const test_services_Silent silent = {NULL};
 
@@ -1358,6 +1381,59 @@ static void services_check_client_reason(
     }
 }
 
+/** Checks that the `client` gets the price of an item. */
+static void services_check_items(test_sub_services_ItemsClient client) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_client_error error;
+    uint32_t item = 3;
+    uint64_t price = 0;
+    CHECK_OK(test_sub_services_ItemsClient_price(&client, &item, &arena, &price, &error));
+    CHECK(price == 300);
+    pp_arena_free(&arena);
+}
+
+/** The client of a sub-service has the transport of its client. */
+static void test_sub_service_clients(void) {
+    pp_local_transport local = {test_sub_services_Items_service(&items), NULL, PP_FORMAT_BINARY};
+    test_sub_services_ShopClient shop = {pp_local_transport_get(&local)};
+    test_sub_services_CartsClient carts_client = test_sub_services_ShopClient_carts(&shop);
+    services_check_items(test_sub_services_ShopClient_items(&shop));
+    services_check_items(test_sub_services_CartsClient_items(&carts_client));
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_client_error error;
+    uint32_t cart = 5;
+    uint32_t count = 0;
+    pp_error result =
+        test_sub_services_CartsClient_count(&carts_client, &cart, &arena, &count, &error);
+    services_check_client_reason(result, &error, PP_REASON_NOT_FOUND);
+
+    // a service with calls and a sub-service
+    pp_local_transport other = {test_sub_services_Carts_service(&carts), NULL, PP_FORMAT_BINARY};
+    test_sub_services_ShopClient other_shop = {pp_local_transport_get(&other)};
+    carts_client = test_sub_services_ShopClient_carts(&other_shop);
+    CHECK_OK(test_sub_services_CartsClient_count(&carts_client, &cart, &arena, &count, &error));
+    CHECK(count == 6);
+
+    // a sub-service of another schema file
+    pp_local_transport names = {test_services_Names_service(&keywords), NULL, PP_FORMAT_BINARY};
+    test_sub_services_ShopClient names_shop = {pp_local_transport_get(&names)};
+    test_services_NamesClient names_client = test_sub_services_ShopClient_names(&names_shop);
+    CHECK_OK(test_services_NamesClient_handle(&names_client, &cart, &arena, &count, &error));
+    CHECK(count == 8);
+    pp_arena_free(&arena);
+
+    // sub-services named like the members of a client and like keywords
+    test_sub_services_SubNamesClient sub_names = {pp_local_transport_get(&local)};
+    services_check_items(test_sub_services_SubNamesClient_transport(&sub_names));
+    services_check_items(test_sub_services_SubNamesClient_new(&sub_names));
+    services_check_items(test_sub_services_SubNamesClient_type(&sub_names));
+    services_check_items(test_sub_services_SubNamesClient_self(&sub_names));
+    services_check_items(test_sub_services_SubNamesClient_property(&sub_names));
+    services_check_items(test_sub_services_SubNamesClient_goods(&sub_names));
+}
+
 /** A client makes each call through its transport, and gets its response or its error. */
 static void test_clients(void) {
     pp_local_transport local = {test_services_Greeter_service(&greeter), NULL, PP_FORMAT_BINARY};
@@ -2061,6 +2137,7 @@ const test_case service_tests[] = {
     {"error_reasons", test_error_reasons},
     {"other_errors", test_other_errors},
     {"clients", test_clients},
+    {"sub_service_clients", test_sub_service_clients},
     {"json_clients", test_json_clients},
     {"client_errors", test_client_errors},
     {"http_clients", test_http_clients},

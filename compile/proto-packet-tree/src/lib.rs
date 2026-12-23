@@ -24,6 +24,7 @@ impl_with_comments!(Service);
 impl_with_comments!(ServiceCall);
 impl_with_comments!(Struct);
 impl_with_comments!(StructField);
+impl_with_comments!(SubService);
 impl_with_comments!(Variant);
 impl_with_comments!(VariantCase);
 
@@ -35,6 +36,7 @@ impl_with_config!(Service);
 impl_with_config!(ServiceCall);
 impl_with_config!(Struct);
 impl_with_config!(StructField);
+impl_with_config!(SubService);
 impl_with_config!(Variant);
 impl_with_config!(VariantCase);
 
@@ -46,6 +48,7 @@ impl_with_deprecated!(Service);
 impl_with_deprecated!(ServiceCall);
 impl_with_deprecated!(Struct);
 impl_with_deprecated!(StructField);
+impl_with_deprecated!(SubService);
 impl_with_deprecated!(Variant);
 impl_with_deprecated!(VariantCase);
 

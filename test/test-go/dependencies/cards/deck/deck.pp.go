@@ -3,6 +3,7 @@
 package deck
 
 import (
+	"context"
 	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
 	"github.com/proto-packet/proto-packet/test/test-go/dependencies/core/money"
 )
@@ -1145,4 +1146,106 @@ func DeckBuilderOf(v *Deck) DeckBuilder {
 // ProtoPacketLayoutDeck is how [Deck] is stored, for projects that depend on it.
 func ProtoPacketLayoutDeck() protopacket.Layout {
 	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
+}
+
+// A shuffler of decks.
+//
+//	service Shuffler {
+//	    // Shuffles a deck.
+//	    shuffle: deck.Deck returns deck.Deck;
+//	}
+type Shuffler interface {
+	// Shuffle handles the call `shuffle`.
+	//
+	// Shuffles a deck.
+	Shuffle(ctx context.Context, request Deck) (Deck, error)
+}
+
+// ShufflerService is an implementation of [Shuffler] as a [protopacket.Service].
+type ShufflerService struct {
+	impl Shuffler
+}
+
+// NewShufflerService creates a new [ShufflerService].
+func NewShufflerService(impl Shuffler) *ShufflerService {
+	return &ShufflerService{impl: impl}
+}
+
+// Name gets the name of the service.
+func (s *ShufflerService) Name() string {
+	return "deck.Shuffler"
+}
+
+// Calls gets the names of the calls.
+func (s *ShufflerService) Calls() []string {
+	return []string{"shuffle"}
+}
+
+// Handle handles the call with the request in the format. Gets the response in that format.
+func (s *ShufflerService) Handle(
+	ctx context.Context,
+	call string,
+	format protopacket.Format,
+	request []byte,
+) ([]byte, error) {
+	switch call {
+	case "shuffle":
+		var req Deck
+		err := protopacket.DecodeRequest(format, request, func(b []byte) error {
+			if err := req.DecodePacket(b, protopacket.MaxLevels); err != nil {
+				return err
+			}
+			return nil
+		}, func(r *protopacket.JSONReader) {
+			req.DecodeJSON(r)
+		})
+		if err != nil {
+			return nil, err
+		}
+		resp, err := s.impl.Shuffle(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return protopacket.EncodeResponse(format, func(e *protopacket.Encoder) {
+			resp.EncodePacket(e)
+		}, func(w *protopacket.JSONWriter) {
+			resp.EncodeJSON(w)
+		})
+	}
+	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
+}
+
+// ShufflerClient is a client of [Shuffler], which makes its calls through a transport in its format.
+type ShufflerClient struct {
+	transport protopacket.Transport
+}
+
+// NewShufflerClient creates a new [ShufflerClient].
+func NewShufflerClient(transport protopacket.Transport) *ShufflerClient {
+	return &ShufflerClient{transport: transport}
+}
+
+// Shuffle makes the call `shuffle`.
+func (c *ShufflerClient) Shuffle(ctx context.Context, request Deck) (Deck, error) {
+	return protopacket.MakeCall(
+		ctx,
+		c.transport,
+		"deck.Shuffler",
+		"shuffle",
+		func(e *protopacket.Encoder) {
+			request.EncodePacket(e)
+		},
+		func(w *protopacket.JSONWriter) {
+			request.EncodeJSON(w)
+		},
+		func(b []byte, resp *Deck) error {
+			if err := resp.DecodePacket(b, protopacket.MaxLevels); err != nil {
+				return err
+			}
+			return nil
+		},
+		func(r *protopacket.JSONReader, resp *Deck) {
+			resp.DecodeJSON(r)
+		},
+	)
 }

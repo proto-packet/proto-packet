@@ -128,6 +128,8 @@ client := services.NewGreeterClient(packethttp.NewTransport("https://example.com
 response, err := client.Greet(ctx, request)
 ```
 
+- A client has a method for each sub-service of its service, which gets a client with the same transport.
+  (ex: `shop.Carts().GetCart(ctx, request)`)
 - `protopacket.NewLocalTransport` calls a service in this process, with the `ctx` of each call.
 - `packethttp.NewTransport` calls the services that `packethttp` serves, with `http.DefaultClient`.
 - `NewTransportWithClient` calls with another `*http.Client`, and `WithHeader` adds a header to every call.

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LocalTransport, mapList, PacketError, ServiceError } from 'proto-packet';
+import { ShufflerService } from 'proto-packet-test-cards/deck';
 import {
+  CasinoClient,
   DealerClient,
   DealerService,
   Move,
@@ -81,6 +83,13 @@ function makeTable() {
     boxed: { rank: 5, price: dollars(6) },
   };
 }
+
+/** @type {import('proto-packet-test-cards/deck').Shuffler} */
+const shuffler = {
+  async shuffle(_context, request) {
+    return request;
+  },
+};
 
 /** @type {import('proto-packet-test-game/table').Dealer} */
 const dealer = {
@@ -255,4 +264,12 @@ test('services with types of dependencies work over LocalTransport', async () =>
     assert.deepEqual(await client.deal({ cards: [card] }), card);
     assert.deepEqual(await client.pay(bill(5)), { case: 'Cash', value: dollars(5) });
   }
+});
+
+test('a client has the client of a sub-service of a dependency', async () => {
+  const dealers = new CasinoClient(new LocalTransport(new DealerService(dealer), undefined));
+  assert.deepEqual(await dealers.dealer.pay(bill(5)), { case: 'Cash', value: dollars(5) });
+  const shufflers = new CasinoClient(new LocalTransport(new ShufflerService(shuffler), undefined));
+  const deck = { cards: [{ rank: 1, price: dollars(2) }] };
+  assert.deepEqual(await shufflers.shuffler.shuffle(deck), deck);
 });

@@ -1,0 +1,11 @@
+// error: G_IMPORT_LOOP
+import b.B;
+
+// A service with a sub-service of a file that uses this file.
+service A {
+    b: B;
+}
+
+service C {
+    call: u8 returns u8;
+}

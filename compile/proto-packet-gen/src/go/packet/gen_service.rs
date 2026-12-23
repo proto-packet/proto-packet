@@ -1,7 +1,8 @@
 use crate::go::packet::gen_members::{DEPRECATED, doc_lines};
 use crate::go::{Dec, GoCode, GoFile, GoNames};
 use proto_packet_tree::{
-    QualifiedName, Service, ServiceCall, TypeTag, WithCallName, WithDeprecated, WithTypeName,
+    QualifiedName, QualifiedNameRef, Service, ServiceCall, SubService, TypeTag, WithCallName,
+    WithDeprecated, WithTypeName,
 };
 
 impl GoFile<'_> {
@@ -11,7 +12,7 @@ impl GoFile<'_> {
     ///
     /// # Note
     /// - The wrapper serves an implementation, and the client makes the calls through a transport.
-    /// - A service without calls has no client.
+    /// - A service without calls has no client, unless one of its sub-services has one.
     pub(crate) fn gen_service(&self, code: &mut GoCode, service: &Service) {
         let type_name: String = GoNames.type_name(service);
         let wrapper: String = GoNames.service_wrapper_name(type_name.as_str());
@@ -19,7 +20,7 @@ impl GoFile<'_> {
         self.gen_service_wrapper(code, type_name.as_str(), wrapper.as_str(), service);
         self.gen_service_names(code, wrapper.as_str(), service);
         self.gen_service_handle(code, wrapper.as_str(), service);
-        if !service.calls().is_empty() {
+        if self.context().clients().has_client(service) {
             self.gen_service_client(code, type_name.as_str(), service);
         }
     }
@@ -227,11 +228,39 @@ impl GoFile<'_> {
         );
         code.line(format!("return &{client}{{transport: transport}}").as_str());
         code.close();
+        for sub_service in self.context().clients().sub_services(service) {
+            self.gen_client_sub_service(code, client.as_str(), sub_service);
+        }
         let name: QualifiedName =
             QualifiedName::from_parts(self.mod_path().to_ref(), service.type_name());
         for call in service.calls() {
             self.gen_client_call(code, client.as_str(), &name, call);
         }
+    }
+
+    /// Writes the method of the client that gets the client of the `sub_service`.
+    ///
+    /// # Note
+    /// - The client of the sub-service has the same transport.
+    fn gen_client_sub_service(&self, code: &mut GoCode, client: &str, sub_service: &SubService) {
+        let method: String = GoNames.call_name(sub_service);
+        let service: QualifiedNameRef<'_> = sub_service.service_name().to_ref();
+        let type_name: &str = self.context().named(service).name.as_str();
+        let result: String = self.qualify(service, GoNames.service_client_name(type_name).as_str());
+        let constructor: String = GoNames.service_client_constructor_name(type_name);
+        let constructor: String = self.qualify(service, constructor.as_str());
+        code.blank();
+        code.line(
+            format!(
+                "// {method} gets the client of the sub-service `{}`.",
+                sub_service.call_name()
+            )
+            .as_str(),
+        );
+        self.gen_deprecated(code, sub_service.is_deprecated());
+        code.open(format!("func (c *{client}) {method}() *{result} {{").as_str());
+        code.line(format!("return {constructor}(c.transport)").as_str());
+        code.close();
     }
 
     /// Writes the method of the client that makes the `call` of the service with the `name`.

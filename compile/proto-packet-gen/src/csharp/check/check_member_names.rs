@@ -1,8 +1,8 @@
 use crate::csharp::CSharpGenerator;
-use crate::{GenError, NameErrors};
+use crate::{GenError, NameErrors, service_names};
 use proto_packet_tree::{
-    CaseNameRef, EnumCase, FieldNameRef, MessageField, ServiceCall, StructField, TypeDec,
-    TypeNameRef, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeName,
+    CaseNameRef, EnumCase, FieldNameRef, MessageField, ServiceCall, StructField, SubService,
+    TypeDec, TypeNameRef, VariantCase, WithCaseName, WithFieldName, WithTypeName,
 };
 
 impl CSharpGenerator {
@@ -71,11 +71,16 @@ impl CSharpGenerator {
             }
             TypeDec::Service(service) => {
                 let interface_ident: String = self.interface_ident(type_ident);
+                let client_ident: String = self.client_ident(type_ident);
                 errors.check_calls(
                     type_name,
-                    service.calls().iter().map(|call: &ServiceCall| {
-                        (call.call_name(), self.call_ident(call, &interface_ident))
-                    }),
+                    service_names(
+                        service,
+                        |call: &ServiceCall| self.call_ident(call, &interface_ident),
+                        |sub_service: &SubService| {
+                            self.sub_service_ident(sub_service, &client_ident)
+                        },
+                    ),
                 )
             }
         }

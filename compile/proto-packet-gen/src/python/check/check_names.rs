@@ -1,9 +1,9 @@
 use crate::python::PythonGenerator;
-use crate::{GenError, NameErrors};
+use crate::{GenError, NameErrors, service_names};
 use proto_packet_tree::{
     DependencyFile, EnumCase, FieldNameRef, LinkedProject, MessageField, ModNameRef, ModPath,
-    QualifiedName, SchemaFile, ServiceCall, StructField, TypeDec, TypeNameRef, TypeTag,
-    VariantCase, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
+    QualifiedName, SchemaFile, ServiceCall, StructField, SubService, TypeDec, TypeNameRef, TypeTag,
+    VariantCase, WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
 };
 use std::collections::BTreeMap;
 
@@ -145,10 +145,11 @@ impl PythonGenerator {
             ),
             TypeDec::Service(service) => errors.check_calls(
                 type_name,
-                service
-                    .calls()
-                    .iter()
-                    .map(|call: &ServiceCall| (call.call_name(), self.call_method(call))),
+                service_names(
+                    service,
+                    |call: &ServiceCall| self.call_method(call),
+                    |sub_service: &SubService| self.sub_service_property(sub_service),
+                ),
             ),
         }
     }

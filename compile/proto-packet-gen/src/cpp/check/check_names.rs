@@ -1,9 +1,9 @@
 use crate::cpp::CppGenerator;
-use crate::{GenError, NameErrors, snake_case};
+use crate::{GenError, NameErrors, service_names, snake_case};
 use proto_packet_tree::{
     DependencyFile, EnumCase, FieldNameRef, LinkedProject, MessageField, ModNameRef, ModPath,
-    QualifiedName, SchemaFile, ServiceCall, StructField, TypeDec, TypeNameRef, TypeTag,
-    VariantCase, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
+    QualifiedName, SchemaFile, ServiceCall, StructField, SubService, TypeDec, TypeNameRef, TypeTag,
+    VariantCase, WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
 };
 use std::collections::BTreeMap;
 
@@ -220,10 +220,11 @@ impl CppGenerator {
             }
             TypeDec::Service(service) => errors.check_calls(
                 type_name,
-                service
-                    .calls()
-                    .iter()
-                    .map(|call: &ServiceCall| (call.call_name(), self.call_ident(call))),
+                service_names(
+                    service,
+                    |call: &ServiceCall| self.call_ident(call),
+                    |sub_service: &SubService| self.call_ident(sub_service),
+                ),
             ),
         }
     }

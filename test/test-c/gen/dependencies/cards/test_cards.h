@@ -757,6 +757,77 @@ static inline pp_error test_cards_deck_DeckBuf_remove_prices_entry(
     return pp_buf_remove_entry(&test_cards_deck_Deck_type, buf, 2, &key, removed);
 }
 
+/**
+ * A shuffler of decks.
+ *
+ * ```pps
+ * service Shuffler {
+ *     // Shuffles a deck.
+ *     shuffle: deck.Deck returns deck.Deck;
+ * }
+ * ```
+ */
+typedef struct test_cards_deck_Shuffler {
+    /** The state of the implementation, which each call gets. */
+    void *state;
+
+    /** Shuffles a deck. */
+    pp_error (*shuffle)(
+        void *state,
+        void *context,
+        const test_cards_deck_Deck *request,
+        pp_arena *arena,
+        test_cards_deck_Deck *response,
+        pp_service_error *error
+    );
+} test_cards_deck_Shuffler;
+
+extern const pp_service_info test_cards_deck_Shuffler_info;
+
+static inline pp_service test_cards_deck_Shuffler_service(const test_cards_deck_Shuffler *service) {
+    pp_service result = {&test_cards_deck_Shuffler_info, service};
+    return result;
+}
+
+static inline pp_error test_cards_deck_Shuffler_handle(
+    const test_cards_deck_Shuffler *service,
+    void *context,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+) {
+    pp_service runtime = {&test_cards_deck_Shuffler_info, service};
+    return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
+}
+
+/** A client of `deck.Shuffler`, which makes its calls through a transport. */
+typedef struct test_cards_deck_ShufflerClient {
+    pp_transport transport;
+} test_cards_deck_ShufflerClient;
+
+/** Makes the `shuffle` call. */
+static inline pp_error test_cards_deck_ShufflerClient_shuffle(
+    const test_cards_deck_ShufflerClient *client,
+    const test_cards_deck_Deck *request,
+    pp_arena *arena,
+    test_cards_deck_Deck *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_cards_deck_Shuffler_info,
+        0,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
 #ifdef __cplusplus
 }
 #endif

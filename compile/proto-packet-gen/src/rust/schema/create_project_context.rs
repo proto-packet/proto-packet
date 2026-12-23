@@ -1,5 +1,7 @@
 use crate::rust::{PlainStruct, ProjectContext, RustGenerator};
-use crate::{ProjectLayout, ProjectLevels, StructOrder, fixed_point_names, member_types};
+use crate::{
+    ProjectLayout, ProjectLevels, ServiceClients, StructOrder, fixed_point_names, member_types,
+};
 use proto_packet_tree::{
     LinkedProject, QualifiedName, StructField, TypeDec, TypeTag, WithConfig, WithFieldName,
     WithTypeName, WithTypeTag,
@@ -29,6 +31,7 @@ impl RustGenerator {
             borrowed_builders,
         )
         .with_dependency_types(dependency_types)
+        .with_clients(ServiceClients::new(project))
     }
 
     /// Gets the name of each type of the `project` whose native type is `Copy`.

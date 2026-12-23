@@ -351,6 +351,39 @@ const pp_type test_cards_Option_Map_test_core_money_Currency_test_core_money_Amo
     NULL,
 };
 
+static pp_error test_cards_deck_Shuffler_call(
+    const void *implementation,
+    void *context,
+    size_t index,
+    const void *request,
+    pp_arena *arena,
+    void *response,
+    pp_service_error *error
+) {
+    const test_cards_deck_Shuffler *service = implementation;
+    switch (index) {
+        case 0:
+            if (service->shuffle == NULL) {
+                break;
+            }
+            return service->shuffle(service->state, context, request, arena, response, error);
+        default:
+            break;
+    }
+    return pp_service_fail(error, PP_REASON_NOT_IMPLEMENTED, NULL);
+}
+
+static const pp_service_call test_cards_deck_Shuffler_calls[] = {
+    {"shuffle", &test_cards_deck_Deck_type, &test_cards_deck_Deck_type},
+};
+
+const pp_service_info test_cards_deck_Shuffler_info = {
+    "deck.Shuffler",
+    1,
+    test_cards_deck_Shuffler_calls,
+    test_cards_deck_Shuffler_call,
+};
+
 const pp_type *const test_cards_packet_types[] = {
     &test_cards_deck_Card_type,
     &test_cards_deck_Deck_type,

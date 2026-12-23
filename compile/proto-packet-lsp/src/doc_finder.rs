@@ -107,11 +107,11 @@ impl DocFinder<'_> {
             ),
             ServiceTree::KEYWORD => (
                 "service",
-                "A list of calls, each with a request and a response.",
+                "A list of calls and sub-services. A call has a request and a response.",
             ),
             TypeDecTree::DEPRECATED_KEYWORD => (
                 "deprecated",
-                "A type, a field, a case or a call that shouldn't be used anymore.",
+                "A type or a member of a type that shouldn't be used anymore.",
             ),
             ConfigTree::KEYWORD => (
                 "config name = value;",

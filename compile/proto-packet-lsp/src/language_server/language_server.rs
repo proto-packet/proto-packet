@@ -23,7 +23,7 @@ use std::time::Duration;
 /// - It formats an open schema file, and outlines its types.
 /// - It finds the declaration of a type and the names that name it, and renames it.
 /// - It completes the names of types.
-/// - It renames a field, a case or a call, and fixes an unknown type.
+/// - It renames a field, a case, a call or a sub-service, and fixes an unknown type.
 /// - It finds the types and the members of the projects of the open files by name.
 /// - It strikes through the names of deprecated types, and colors names by what they name.
 /// - It shows the docs of the built-in types, the keywords and the config names.

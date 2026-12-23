@@ -6,7 +6,8 @@ use code_gen::rust::{
     WithGenerics, WithReceiver, WithResult, WithStructFields, WithVarParams,
 };
 use proto_packet_tree::{
-    GeneralType, QualifiedNameRef, Service, ServiceCall, TypeTag, WithCallName, WithDeprecated,
+    GeneralType, QualifiedNameRef, Service, ServiceCall, SubService, TypeTag, WithCallName,
+    WithDeprecated,
 };
 
 impl RustGenerator {
@@ -21,13 +22,19 @@ impl RustGenerator {
         project_context: &ProjectContext,
         name: QualifiedNameRef<'_>,
         service: &Service,
-    ) -> (RustStruct, ImplBlock, ImplBlock, ImplBlock) {
-        (
-            self.gen_client_dec(service),
+    ) -> (RustStruct, Vec<ImplBlock>) {
+        let mut impl_blocks: Vec<ImplBlock> = vec![
             self.gen_client_construction(service),
             self.gen_client_properties(service),
-            self.gen_client_calls(project_context, name, service),
-        )
+        ];
+        let sub_services: Vec<&SubService> = project_context.clients().sub_services(service);
+        if !sub_services.is_empty() {
+            impl_blocks.push(self.gen_client_sub_services(project_context, service, &sub_services));
+        }
+        if !service.calls().is_empty() {
+            impl_blocks.push(self.gen_client_calls(project_context, name, service));
+        }
+        (self.gen_client_dec(service), impl_blocks)
     }
 
     /// Gets the Rust identifier of the client of the `service`. (ex: `GreeterClient`)
@@ -99,6 +106,52 @@ impl RustGenerator {
             .with_comment(" Properties")
             .with_function(transport)
             .with_function(into_transport)
+    }
+
+    /// Generates the impl block with a function for each of the `sub_services` of the `service`.
+    fn gen_client_sub_services(
+        &self,
+        project_context: &ProjectContext,
+        service: &Service,
+        sub_services: &[&SubService],
+    ) -> ImplBlock {
+        let mut block: ImplBlock =
+            ImplBlock::from(format!("{}<T>", self.service_client_ident(service)))
+                .with_generic("T")
+                .with_comment(" Sub-Services");
+        for sub_service in sub_services {
+            block.add_function(self.gen_client_sub_service(project_context, sub_service));
+        }
+        block
+    }
+
+    /// Generates the function of the client that gets the client of the `sub_service`.
+    ///
+    /// # Note
+    /// - The client of the sub-service borrows the transport.
+    /// - The function isn't `must_use`, since the client is.
+    fn gen_client_sub_service(
+        &self,
+        project_context: &ProjectContext,
+        sub_service: &SubService,
+    ) -> Function {
+        let name: QualifiedNameRef<'_> = sub_service.service_name().to_ref();
+        let client: String = self.service_client_type_ident(project_context.type_rust_name(name));
+        let path: String = self.rust_type_path(project_context, name, client.as_str());
+        let function: Function = Function::from(
+            Signature::from(self.call_ident(sub_service))
+                .with_receiver(Receiver::Borrowed)
+                .with_result(format!("{path}<&T>")),
+        )
+        .with_comment(format!(
+            " Gets the client of the `{}` sub-service.",
+            sub_service.call_name()
+        ))
+        .with_attribute("inline")
+        .with_access(Access::Public)
+        .with_const(true)
+        .with_literal(format!("{path}::{}(&self.transport)", Self::CONSTRUCTOR));
+        self.with_deprecated(function, sub_service.is_deprecated())
     }
 
     /// Generates the impl block with a function for each call of the `service` with the `name`.

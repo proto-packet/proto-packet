@@ -1,5 +1,5 @@
 use crate::typescript::ScriptGenerator;
-use crate::{ProjectLayout, StructDependencies, pascal_case, value_type_decs};
+use crate::{ProjectLayout, ServiceClients, StructDependencies, pascal_case, value_type_decs};
 use proto_packet_tree::{
     LinkedProject, ModPathRef, QualifiedName, QualifiedNameRef, SchemaFile, TypeDec, TypeTag,
     WithTypeName,
@@ -20,6 +20,7 @@ pub(crate) struct FileContext<'a> {
     pub(super) project: &'a LinkedProject,
     pub(super) layout: &'a ProjectLayout,
     pub(super) dependencies: &'a StructDependencies,
+    pub(super) clients: &'a ServiceClients,
     pub(super) mod_path: ModPathRef<'a>,
     pub(super) schema_file: &'a SchemaFile,
     pub(super) local_names: BTreeMap<&'a str, String>,
@@ -53,6 +54,7 @@ impl<'a> FileContext<'a> {
         project: &'a LinkedProject,
         layout: &'a ProjectLayout,
         dependencies: &'a StructDependencies,
+        clients: &'a ServiceClients,
         mod_path: ModPathRef<'a>,
         schema_file: &'a SchemaFile,
     ) -> Self {
@@ -69,6 +71,7 @@ impl<'a> FileContext<'a> {
             project,
             layout,
             dependencies,
+            clients,
             mod_path,
             schema_file,
             local_names,
@@ -93,6 +96,11 @@ impl<'a> FileContext<'a> {
     /// Gets the layout of the project.
     pub(crate) const fn layout(&self) -> &'a ProjectLayout {
         self.layout
+    }
+
+    /// Gets the services with a client.
+    pub(crate) const fn clients(&self) -> &'a ServiceClients {
+        self.clients
     }
 
     /// Gets the mod path of the schema file.
@@ -179,6 +187,28 @@ impl FileContext<'_> {
             .generator
             .module_import_path(self.project, self.mod_path, mod_path);
         self.import_symbol(key.as_str(), path, mod_path, form_name, false, true)
+    }
+
+    /// Gets the name in this module of the client of the service with the `name`.
+    ///
+    /// # Note
+    /// - The client of a service of another module is imported.
+    pub(crate) fn named_client(&mut self, name: QualifiedNameRef<'_>) -> String {
+        let client_name: String = match self.project.type_dec_with_name(name) {
+            Some(type_dec) => self.generator.service_client_name(type_dec),
+            None => format!("{}Client", name.type_name().value()),
+        };
+        let Some(mod_path) = name.mod_path() else {
+            return client_name;
+        };
+        if mod_path.value() == self.mod_path.value() {
+            return client_name;
+        }
+        let key: String = format!("{}#Client", name.value());
+        let path: String = self
+            .generator
+            .module_import_path(self.project, self.mod_path, mod_path);
+        self.import_symbol(key.as_str(), path, mod_path, client_name, true, true)
     }
 
     /// Imports the `exported` name from `path`, recording whether its value and type are used.

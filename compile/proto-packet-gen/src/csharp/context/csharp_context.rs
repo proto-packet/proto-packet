@@ -1,5 +1,5 @@
 use crate::csharp::Namespaces;
-use crate::{ProjectLayout, StructDependencies};
+use crate::{ProjectLayout, ServiceClients, StructDependencies};
 use proto_packet_tree::{ModPathRef, QualifiedName, QualifiedNameRef};
 use std::collections::BTreeMap;
 
@@ -11,6 +11,7 @@ pub(crate) struct CSharpContext {
     type_idents: BTreeMap<QualifiedName, String>,
     layout: ProjectLayout,
     struct_dependencies: StructDependencies,
+    clients: ServiceClients,
 }
 
 impl CSharpContext {
@@ -25,12 +26,14 @@ impl CSharpContext {
         type_idents: BTreeMap<QualifiedName, String>,
         layout: ProjectLayout,
         struct_dependencies: StructDependencies,
+        clients: ServiceClients,
     ) -> Self {
         Self {
             namespaces,
             type_idents,
             layout,
             struct_dependencies,
+            clients,
         }
     }
 }
@@ -48,6 +51,11 @@ impl CSharpContext {
         &self.struct_dependencies
     }
 
+    /// Gets the services with a client.
+    pub(crate) const fn clients(&self) -> &ServiceClients {
+        &self.clients
+    }
+
     /// Gets the namespace of the schema file with the `mod_path`.
     pub(crate) fn namespace(&self, mod_path: ModPathRef<'_>) -> String {
         self.namespaces.namespace(mod_path)
@@ -55,11 +63,14 @@ impl CSharpContext {
 
     /// Gets the C# path of the type with the linked `name`. (ex: `global::App.Shapes.Point`)
     pub(crate) fn type_path(&self, name: QualifiedNameRef<'_>) -> String {
-        let ident: &str = self
-            .type_idents
+        self.path_beside(name, self.type_ident(name))
+    }
+
+    /// Gets the C# identifier of the type with the linked `name`.
+    pub(crate) fn type_ident<'a>(&'a self, name: QualifiedNameRef<'a>) -> &'a str {
+        self.type_idents
             .get(name.value())
-            .map_or_else(|| name.type_name().value(), String::as_str);
-        self.path_beside(name, ident)
+            .map_or_else(|| name.type_name().value(), String::as_str)
     }
 
     /// Gets the C# path of the type with the C# `ident`, in the namespace of the linked `name`.
@@ -77,10 +88,6 @@ impl CSharpContext {
 
     /// Gets the C# path of the view interface of the type with the linked `name`.
     pub(crate) fn view_path(&self, name: QualifiedNameRef<'_>) -> String {
-        let ident: &str = self
-            .type_idents
-            .get(name.value())
-            .map_or_else(|| name.type_name().value(), String::as_str);
-        self.path_beside(name, format!("I{ident}View").as_str())
+        self.path_beside(name, format!("I{}View", self.type_ident(name)).as_str())
     }
 }

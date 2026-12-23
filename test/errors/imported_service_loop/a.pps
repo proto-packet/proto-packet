@@ -1,0 +1,8 @@
+// error: L_SERVICE_LOOP
+
+import b.Carts;
+
+// A service of another file with it as a sub-service.
+service Shop {
+    carts: Carts;
+}

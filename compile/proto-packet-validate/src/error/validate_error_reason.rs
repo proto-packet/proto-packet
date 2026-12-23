@@ -32,6 +32,9 @@ pub enum ValidateErrorReason {
     /// A `box` is on a type that isn't a named type or an array. (ex: `box u8`)
     InvalidBox,
 
+    /// A member of a service has no `returns`, and its type isn't a service. (ex: `ping: u8;`)
+    InvalidSubService,
+
     /// No generator reads the config. (ex: `java.name` before Java is generated)
     UnknownConfig {
         /// The config name.
@@ -63,6 +66,7 @@ impl ValidateErrorReason {
             Self::InvalidFixed => "V_INVALID_FIXED",
             Self::InvalidTagNumber => "V_INVALID_TAG_NUMBER",
             Self::InvalidBox => "V_INVALID_BOX",
+            Self::InvalidSubService => "V_INVALID_SUB_SERVICE",
             Self::UnknownConfig { .. } => "V_UNKNOWN_CONFIG",
             Self::InvalidConfigValue => "V_INVALID_CONFIG_VALUE",
             Self::InvalidReserved => "V_INVALID_RESERVED",
@@ -114,6 +118,9 @@ impl Display for ValidateErrorReason {
                 u16::MAX
             ),
             Self::InvalidBox => f.write_str("only a named type or an array can be a `box`"),
+            Self::InvalidSubService => {
+                f.write_str("a member of a service without `returns` must be a service")
+            }
             Self::UnknownConfig { config_name } => write!(f, "unknown config `{config_name}`"),
             Self::InvalidConfigValue => f.write_str(
                 "a config value is `true`, `false` or a string, with `\\\"` & `\\\\` escapes",

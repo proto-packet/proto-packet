@@ -27,10 +27,11 @@ impl<'a> GoFile<'a> {
         mod_path: &'a ModPath,
         schema_file: &SchemaFile,
     ) -> Self {
-        let imports: Vec<ModPath> = imported_mod_paths(mod_path.to_ref(), schema_file)
-            .into_iter()
-            .map(ModPathRef::into_owned)
-            .collect();
+        let imports: Vec<ModPath> =
+            imported_mod_paths(mod_path.to_ref(), schema_file, context.clients())
+                .into_iter()
+                .map(ModPathRef::into_owned)
+                .collect();
         let folders: Vec<Vec<String>> = imports
             .iter()
             .map(|import: &ModPath| GoNames.package_folders(import.to_ref()))

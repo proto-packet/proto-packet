@@ -29,6 +29,10 @@
 #include "services/names.hpp"
 #include "services/silent.hpp"
 #include "structs/nested/point.hpp"
+#include "sub_services/carts.hpp"
+#include "sub_services/items.hpp"
+#include "sub_services/shop.hpp"
+#include "sub_services/sub_names.hpp"
 #include "test.hpp"
 
 using app::model::names::Context;
@@ -57,6 +61,10 @@ using services::GreetResponse;
 using services::NamesClient;
 using services::NamesService;
 using services::SilentService;
+using sub_services::CartsService;
+using sub_services::ItemsService;
+using sub_services::ShopClient;
+using sub_services::SubNamesClient;
 
 // `Point` is a global type of CoreFoundation, which httplib includes on macOS.
 using NestedPoint = structs::nested::Point;
@@ -125,6 +133,22 @@ public:
 
     ServiceResult<std::uint32_t> new_(const std::monostate&, std::uint32_t request) override {
         return request + 4;
+    }
+};
+
+/// The items of the tests, whose prices are 100 times their numbers.
+class TestItems final : public sub_services::Items<> {
+public:
+    ServiceResult<std::uint64_t> price(const std::monostate&, std::uint32_t request) override {
+        return std::uint64_t{request} * 100;
+    }
+};
+
+/// The carts of the tests, which have one more item than their numbers.
+class TestCarts final : public sub_services::Carts<> {
+public:
+    ServiceResult<std::uint32_t> count(const std::monostate&, std::uint32_t request) override {
+        return request + 1;
     }
 };
 
@@ -792,6 +816,38 @@ TEST(clients) {
     CHECK_EQ(value_of(members_client.service(1)), 6U);
     CHECK(value_of(members_client.context(Context{.value = 1})) == (Context{.value = 7}));
     CHECK_EQ(value_of(members_client.transport(1)), 8U);
+}
+
+/// The client of a sub-service refers to the transport of its client.
+TEST(sub_service_clients) {
+    TestItems items;
+    const ItemsService items_service(items);
+    const LocalTransport items_transport(items_service, std::monostate());
+    const ShopClient shop(items_transport);
+    CHECK_EQ(value_of(shop.items().price(3)), std::uint64_t{300});
+    CHECK_EQ(value_of(shop.carts().items().price(4)), std::uint64_t{400});
+    CHECK_EQ(reason_of(shop.carts().count(5)), ServiceErrorReason::NotFound);
+
+    // a service with calls and a sub-service
+    TestCarts carts;
+    const CartsService carts_service(carts);
+    const LocalTransport carts_transport(carts_service, std::monostate());
+    CHECK_EQ(value_of(ShopClient(carts_transport).carts().count(5)), 6U);
+
+    // a sub-service of another schema file
+    TestGreeter greeter;
+    const GreeterService greeter_service(greeter);
+    const LocalTransport greeter_transport(greeter_service, std::monostate());
+    CHECK_EQ(value_of(ShopClient(greeter_transport).greeter().sum({1, 2, 3})), std::uint64_t{6});
+
+    // sub-services named like the members of a client and like keywords
+    const SubNamesClient names(items_transport);
+    CHECK_EQ(value_of(names.transport().price(1)), std::uint64_t{100});
+    CHECK_EQ(value_of(names.new_().price(2)), std::uint64_t{200});
+    CHECK_EQ(value_of(names.type().price(3)), std::uint64_t{300});
+    CHECK_EQ(value_of(names.self().price(4)), std::uint64_t{400});
+    CHECK_EQ(value_of(names.property().price(5)), std::uint64_t{500});
+    CHECK_EQ(value_of(names.goods().price(6)), std::uint64_t{600});
 }
 
 /// A client makes its calls in the format of its transport.

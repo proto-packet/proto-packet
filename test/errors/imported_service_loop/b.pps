@@ -1,0 +1,6 @@
+import a.Shop;
+
+// A service of another file with it as a sub-service.
+service Carts {
+    shop: Shop;
+}
