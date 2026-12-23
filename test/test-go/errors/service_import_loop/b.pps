@@ -1,0 +1,6 @@
+import a.C;
+
+// A service with a sub-service of a file that uses this file.
+service B {
+    c: C;
+}

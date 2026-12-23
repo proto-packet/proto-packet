@@ -58,15 +58,27 @@ impl RustGenerator {
     }
 
     /// Gets the Rust path of the `form` of the type with the linked `name`.
-    ///
-    /// # Note
-    /// - The module of a schema file is the path of its mod names from the root of the crate.
-    /// - A type of a dependency is in the crate with the name of its mod. (ex: `::core::money`)
     pub(crate) fn rust_form_path(
         &self,
         project_context: &ProjectContext,
         name: QualifiedNameRef<'_>,
         form: Form,
+    ) -> String {
+        let ident: String = self.form_type_ident(project_context.type_rust_name(name), form);
+        self.rust_type_path(project_context, name, ident.as_str())
+    }
+
+    /// Gets the Rust path of the type with the `ident` that is made from the type with the linked
+    /// `name`.
+    ///
+    /// # Note
+    /// - The module of a schema file is the path of its mod names from the root of the crate.
+    /// - A type of a dependency is in the crate with the name of its mod. (ex: `::core::money`)
+    pub(crate) fn rust_type_path(
+        &self,
+        project_context: &ProjectContext,
+        name: QualifiedNameRef<'_>,
+        ident: &str,
     ) -> String {
         let mut path: String = if project_context.is_dependency_type(name) {
             String::default()
@@ -80,7 +92,7 @@ impl RustGenerator {
             }
         }
         path.push_str("::");
-        path.push_str(&self.form_type_ident(project_context.type_rust_name(name), form));
+        path.push_str(ident);
         path
     }
 

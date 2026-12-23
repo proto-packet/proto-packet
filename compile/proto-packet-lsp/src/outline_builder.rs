@@ -37,12 +37,22 @@ impl OutlineBuilder<'_> {
         let members: Vec<DocumentSymbol> = type_dec
             .members()
             .into_iter()
-            .map(|member: &dyn MemberTree| self.member(member, member_kind))
+            .map(|member: &dyn MemberTree| {
+                let kind: SymbolKind = if member.is_sub_service() {
+                    SymbolKind::PROPERTY
+                } else {
+                    member_kind
+                };
+                self.member(member, kind)
+            })
             .collect();
         self.symbol(type_dec.type_name(), None, kind, span, Some(members))
     }
 
     /// Gets the symbol kind of the `type_dec`, and the symbol kind of its members.
+    ///
+    /// # Note
+    /// - A sub-service is a property, and not a method like a call.
     const fn kinds(&self, type_dec: &TypeDecTree) -> (SymbolKind, SymbolKind) {
         match type_dec {
             TypeDecTree::Struct(_) => (SymbolKind::STRUCT, SymbolKind::FIELD),
@@ -69,6 +79,7 @@ impl OutlineBuilder<'_> {
     ///
     /// # Note
     /// - The types of a call are its request and its response. (ex: `A returns B`)
+    /// - The type of a sub-service is its service. (ex: `Carts`)
     fn member_detail(&self, member: &dyn MemberTree) -> String {
         let returns: String = format!(" {} ", ServiceCallTree::RETURNS_KEYWORD);
         let mut parts: Vec<String> = Vec::default();

@@ -1,0 +1,8 @@
+// error: L_TYPE_AS_SERVICE
+
+// A service with a sub-service that is a struct.
+service Bad {
+    point: Point;
+}
+
+struct Point {}

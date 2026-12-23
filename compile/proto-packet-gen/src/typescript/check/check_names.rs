@@ -1,9 +1,9 @@
 use crate::typescript::ScriptGenerator;
-use crate::{GenError, NameErrors};
+use crate::{GenError, NameErrors, service_names};
 use proto_packet_tree::{
     CaseNameRef, DependencyFile, FieldNameRef, LinkedProject, MessageField, ModNameRef, ModPath,
-    QualifiedName, SchemaFile, ServiceCall, StructField, TypeDec, TypeNameRef, TypeTag,
-    WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
+    QualifiedName, SchemaFile, ServiceCall, StructField, SubService, TypeDec, TypeNameRef, TypeTag,
+    WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
 };
 use std::collections::BTreeMap;
 
@@ -18,6 +18,7 @@ impl ScriptGenerator {
     /// - So do the methods of the elements of its lists, arrays, sets and maps. (ex: `setNamesAt`)
     /// - The cases of an enum or a variant are strings of one type, so their names differ.
     /// - The calls of a service are methods of one interface, so their names differ.
+    /// - The sub-services of a service are getters of its client, so their names differ too.
     /// - The members of the JSON types have their schema names, which differ already.
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
         self.check_dependencies(project)?;
@@ -144,10 +145,11 @@ impl ScriptGenerator {
             }
             TypeDec::Service(service) => errors.check_calls(
                 type_name,
-                service
-                    .calls()
-                    .iter()
-                    .map(|call: &ServiceCall| (call.call_name(), self.call_name(call))),
+                service_names(
+                    service,
+                    |call: &ServiceCall| self.call_name(call),
+                    |sub_service: &SubService| self.call_name(sub_service),
+                ),
             ),
         }
     }

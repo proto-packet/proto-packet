@@ -1,5 +1,5 @@
 use crate::{BreakingChange, BreakingChecker};
-use proto_packet_tree::{QualifiedName, Service, ServiceCall, WithCallName};
+use proto_packet_tree::{QualifiedName, Service, ServiceCall, SubService, WithCallName};
 
 impl BreakingChecker {
     //! Services
@@ -30,10 +30,45 @@ impl BreakingChecker {
                 }),
             }
         }
+        if self.is_renames_breaking() {
+            self.check_sub_services(name, old, new, changes);
+        }
     }
 
     /// Checks if the `old` call and the `new` one have the same request and response types.
     fn is_same_call(&self, old: &ServiceCall, new: &ServiceCall) -> bool {
         old.request() == new.request() && old.response() == new.response()
+    }
+
+    /// Adds the changed sub-services from the `old` service with the `name` to the `new` one.
+    ///
+    /// # Note
+    /// - A sub-service is only in the generated code, so it is only breaking when renames are.
+    fn check_sub_services(
+        &self,
+        name: &QualifiedName,
+        old: &Service,
+        new: &Service,
+        changes: &mut Vec<BreakingChange>,
+    ) {
+        for sub_service in old.sub_services() {
+            let new_sub_service: Option<&SubService> =
+                new.sub_service_with_name(sub_service.call_name().value());
+            match new_sub_service {
+                Some(new_sub_service)
+                    if new_sub_service.service_name() != sub_service.service_name() =>
+                {
+                    changes.push(BreakingChange::SubServiceChanged {
+                        name: name.clone(),
+                        call_name: sub_service.call_name().into_owned(),
+                    });
+                }
+                Some(_) => {}
+                None => changes.push(BreakingChange::SubServiceRemoved {
+                    name: name.clone(),
+                    call_name: sub_service.call_name().into_owned(),
+                }),
+            }
+        }
     }
 }

@@ -1,8 +1,8 @@
 use crate::{LinkWarning, ProjectLinker};
 use proto_packet_tree::{
-    MessageField, ModPath, Project, QualifiedName, ServiceCall, StructField, TypeDec, TypeTag,
-    VariantCase, WithCallName, WithCaseName, WithDeprecated, WithFieldName, WithTypeName,
-    WithTypeTag,
+    MessageField, ModPath, Project, QualifiedName, Service, ServiceCall, StructField, SubService,
+    TypeDec, TypeTag, VariantCase, WithCallName, WithCaseName, WithDeprecated, WithFieldName,
+    WithTypeName, WithTypeTag,
 };
 use std::collections::BTreeSet;
 
@@ -42,11 +42,7 @@ impl ProjectLinker {
         if type_dec.is_deprecated() {
             return;
         }
-        for (member_name, type_tags) in self.used_type_tags(type_dec) {
-            let mut names: BTreeSet<&QualifiedName> = BTreeSet::default();
-            for type_tag in type_tags {
-                self.add_named_types(type_tag, &mut names);
-            }
+        for (member_name, names) in self.used_names(type_dec) {
             let used: Vec<&QualifiedName> = names
                 .into_iter()
                 .filter(|name: &&QualifiedName| deprecated.contains(*name))
@@ -62,7 +58,48 @@ impl ProjectLinker {
         }
     }
 
+    /// Gets the name of each member of the `type_dec` that isn't deprecated, and the names of the
+    /// types and the services it uses.
+    fn used_names<'a>(&self, type_dec: &'a TypeDec) -> Vec<(String, BTreeSet<&'a QualifiedName>)> {
+        let mut used: Vec<(String, BTreeSet<&'a QualifiedName>)> = self
+            .used_type_tags(type_dec)
+            .into_iter()
+            .map(|(member_name, type_tags): (String, Vec<&TypeTag>)| {
+                let mut names: BTreeSet<&QualifiedName> = BTreeSet::default();
+                for type_tag in type_tags {
+                    self.add_named_types(type_tag, &mut names);
+                }
+                (member_name, names)
+            })
+            .collect();
+        if let TypeDec::Service(service) = type_dec {
+            used.extend(self.used_services(service));
+        }
+        used
+    }
+
+    /// Gets the name of each sub-service of the `service` that isn't deprecated, and the name of
+    /// its service.
+    fn used_services<'a>(
+        &self,
+        service: &'a Service,
+    ) -> impl Iterator<Item = (String, BTreeSet<&'a QualifiedName>)> {
+        service
+            .sub_services()
+            .iter()
+            .filter(|sub_service: &&SubService| !sub_service.is_deprecated())
+            .map(|sub_service: &SubService| {
+                (
+                    sub_service.call_name().to_string(),
+                    BTreeSet::from([sub_service.service_name()]),
+                )
+            })
+    }
+
     /// Gets the name and the type tags of each member of the `type_dec` that isn't deprecated.
+    ///
+    /// # Note
+    /// - A sub-service names a service, so it has no type tags.
     fn used_type_tags<'a>(&self, type_dec: &'a TypeDec) -> Vec<(String, Vec<&'a TypeTag>)> {
         match type_dec {
             TypeDec::Struct(structure) => self

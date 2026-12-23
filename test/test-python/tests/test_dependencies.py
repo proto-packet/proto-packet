@@ -7,7 +7,7 @@ import dataclasses
 import unittest
 
 import proto_packet as pp
-from proto_packet_test_cards.deck import Card, Deck
+from proto_packet_test_cards.deck import Card, Deck, Shuffler, ShufflerService
 from proto_packet_test_core.money import (
     Amount,
     Bill,
@@ -18,6 +18,7 @@ from proto_packet_test_core.money import (
 )
 from proto_packet_test_core.shapes import Point, Stride, Trail, Tree
 from proto_packet_test_game.table import (
+    CasinoClient,
     Chain,
     ChainRef,
     Dealer,
@@ -95,6 +96,13 @@ class TestDealer(Dealer[None]):
     async def pay(self, context: None, request: Bill) -> Payment:
         assert request.amount is not None
         return PaymentCash(request.amount)
+
+
+class TestShuffler(Shuffler[None]):
+    """The shuffler of the tests, which leaves a deck as it is."""
+
+    async def shuffle(self, context: None, request: Deck) -> Deck:
+        return request
 
 
 class TestDependencies(unittest.TestCase):
@@ -252,6 +260,17 @@ class TestDependencies(unittest.TestCase):
         with self.assertRaises(pp.EncodeError) as err:
             too_deep_trail.encode()
         self.assertEqual(err.exception.reason, pp.Reason.NESTED_TOO_DEEP)
+
+    def test_sub_services(self) -> None:
+        casino = CasinoClient(pp.LocalTransport(DealerService(TestDealer()), None))
+        self.assertEqual(
+            asyncio.run(casino.dealer.pay(bill(5))), PaymentCash(dollars(5))
+        )
+
+        # a sub-service of a dependency
+        casino = CasinoClient(pp.LocalTransport(ShufflerService(TestShuffler()), None))
+        deck = Deck(cards=(Card(1, dollars(2)),))
+        self.assertEqual(asyncio.run(casino.shuffler.shuffle(deck)), deck)
 
     def test_services(self) -> None:
         service = DealerService(TestDealer())

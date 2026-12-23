@@ -243,7 +243,8 @@ impl Language {
         self.element_name(case, case.case_name().value())
     }
 
-    /// Gets the name in the code of the language of the `call`, before it is converted.
+    /// Gets the name in the code of the language of the `call` or the sub-service, before it is
+    /// converted.
     ///
     /// # Note
     /// - It is the [Self::name_config] of the `call`, or its name in the schema.

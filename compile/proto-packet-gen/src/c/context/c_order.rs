@@ -1,7 +1,7 @@
 use crate::c::CType;
 use crate::c::{CContext, CNode, CTypeDec};
 use crate::post_order;
-use proto_packet_tree::TypeDec;
+use proto_packet_tree::{SubService, TypeDec};
 use std::collections::BTreeMap;
 
 impl CContext<'_> {
@@ -32,6 +32,31 @@ impl CContext<'_> {
         post_order(&held)
             .into_iter()
             .map(|index: usize| nodes[index].clone())
+            .collect()
+    }
+
+    /// Gets the services in an order where each comes after its sub-services.
+    pub(crate) fn service_order(&self) -> Vec<&CTypeDec<'_>> {
+        let services: &[CTypeDec<'_>] = self.services();
+        let index_of: BTreeMap<String, usize> = services
+            .iter()
+            .enumerate()
+            .map(|(index, service): (usize, &CTypeDec<'_>)| (service.schema_name(), index))
+            .collect();
+        let held: Vec<Vec<usize>> = services
+            .iter()
+            .map(|service: &CTypeDec<'_>| {
+                self.sub_services(service.type_dec)
+                    .into_iter()
+                    .filter_map(|sub_service: &SubService| {
+                        index_of.get(sub_service.service_name().value()).copied()
+                    })
+                    .collect()
+            })
+            .collect();
+        post_order(&held)
+            .into_iter()
+            .map(|index: usize| &services[index])
             .collect()
     }
 

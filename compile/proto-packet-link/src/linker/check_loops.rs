@@ -1,6 +1,6 @@
 use crate::{LinkError, ProjectLinker};
 use proto_packet_tree::{
-    ModPath, Project, QualifiedName, TypeDec, TypeTag, VariantCase, WithTypeTag,
+    ModPath, Project, QualifiedName, SubService, TypeDec, TypeTag, VariantCase, WithTypeTag,
 };
 use std::collections::BTreeMap;
 
@@ -21,19 +21,43 @@ impl ProjectLinker {
     //! - A list, a set or a map can be empty, so it isn't part of a loop.
     //! - An option has the place of its base type even when it is absent, so it holds its base.
     //! - A type of a dependency can't hold a type of the project, so it isn't part of a loop.
+    //! - A loop of services has no end, since each one has the next as a sub-service.
 
-    /// Checks the loops of types in the linked `project`.
+    /// Checks the loops of services and of types in the linked `project`.
     pub(crate) fn check_loops(&self, project: &Project) -> Result<(), LinkError> {
         let types: Vec<ProjectType<'_>> = self.project_types(project);
+        self.check_service_loop(&types)?;
         self.check_type_loop(&types)?;
         self.check_required_loop(&types)
+    }
+
+    /// Checks that no service of the `types` is a sub-service of itself.
+    fn check_service_loop(&self, types: &[ProjectType<'_>]) -> Result<(), LinkError> {
+        let sub_services: Vec<Vec<usize>> = self.indexes(types, |type_dec: &TypeDec| {
+            let TypeDec::Service(service) = type_dec else {
+                return Vec::default();
+            };
+            service
+                .sub_services()
+                .iter()
+                .map(SubService::service_name)
+                .collect()
+        });
+        let is_ending: Vec<bool> = self.passing(types, &sub_services, Self::is_every_held);
+        match self.find_loop(types, &sub_services, &is_ending) {
+            Some((mod_path, qualified_names)) => Err(LinkError::ServiceLoop {
+                mod_path,
+                qualified_names,
+            }),
+            None => Ok(()),
+        }
     }
 
     /// Checks that no type of the `types` holds itself without a `box`.
     fn check_type_loop(&self, types: &[ProjectType<'_>]) -> Result<(), LinkError> {
         let unboxed: Vec<Vec<usize>> =
             self.held_indexes(types, Self::unboxed_type_tags, Self::held_name);
-        let is_sized: Vec<bool> = self.passing(types, &unboxed, Self::is_sized);
+        let is_sized: Vec<bool> = self.passing(types, &unboxed, Self::is_every_held);
         match self.find_loop(types, &unboxed, &is_sized) {
             Some((mod_path, qualified_names)) => Err(LinkError::TypeLoop {
                 mod_path,
@@ -143,9 +167,13 @@ impl ProjectLinker {
         is_passing
     }
 
-    /// Checks if a value of the `type_dec` has a size, when the `held` types that are `is_sized` do.
-    fn is_sized(&self, _type_dec: &TypeDec, held: &[usize], is_sized: &[bool]) -> bool {
-        held.iter().all(|index: &usize| is_sized[*index])
+    /// Checks if each of the `held` types `is_passing`.
+    ///
+    /// # Note
+    /// - A value of a type has a size when each type it holds in its place has one.
+    /// - A service is in no loop when none of its sub-services is.
+    fn is_every_held(&self, _type_dec: &TypeDec, held: &[usize], is_passing: &[bool]) -> bool {
+        held.iter().all(|index: &usize| is_passing[*index])
     }
 
     /// Checks if a value of the `type_dec` can end, when the `held` types that are `is_ending` can.
@@ -198,6 +226,20 @@ impl ProjectLinker {
         followed: for<'a> fn(&Self, &'a TypeDec) -> Vec<&'a TypeTag>,
         name: for<'a> fn(&Self, &'a TypeTag) -> Option<&'a QualifiedName>,
     ) -> Vec<Vec<usize>> {
+        self.indexes(types, |type_dec: &TypeDec| {
+            followed(self, type_dec)
+                .into_iter()
+                .filter_map(|type_tag: &TypeTag| name(self, type_tag))
+                .collect()
+        })
+    }
+
+    /// Gets the indexes of the types with the names the `names` fn gets from each of the `types`.
+    fn indexes(
+        &self,
+        types: &[ProjectType<'_>],
+        names: impl for<'a> Fn(&'a TypeDec) -> Vec<&'a QualifiedName>,
+    ) -> Vec<Vec<usize>> {
         let index_of: BTreeMap<&str, usize> = types
             .iter()
             .enumerate()
@@ -208,9 +250,8 @@ impl ProjectLinker {
         types
             .iter()
             .map(|project_type: &ProjectType<'_>| {
-                followed(self, project_type.type_dec)
+                names(project_type.type_dec)
                     .into_iter()
-                    .filter_map(|type_tag: &TypeTag| name(self, type_tag))
                     .filter_map(|name: &QualifiedName| index_of.get(name.value()).copied())
                     .collect()
             })

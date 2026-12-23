@@ -7,7 +7,8 @@ use std::path::Path;
 
 /// A completer of the type names of a schema file.
 ///
-/// A type name is completed in an import, and in the type of a field, a case or a call.
+/// A type name is completed in an import, and in the type of a field, a case, a call or a
+/// sub-service.
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct TypeCompleter<'a> {
     index: &'a ProjectIndex,

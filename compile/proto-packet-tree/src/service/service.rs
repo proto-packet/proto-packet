@@ -1,13 +1,13 @@
 use crate::{
-    Config, Reserved, ServiceCall, TreeError, TypeName, TypeNameRef, TypeTag, WithCallName,
-    WithReserved, WithTypeName,
+    CallNameRef, Config, QualifiedName, Reserved, ServiceCall, SubService, TreeError, TypeName,
+    TypeNameRef, TypeTag, WithCallName, WithReserved, WithTypeName,
 };
 
 /// A service.
 ///
 /// # Contract
-/// - No two calls have the same name.
-/// - No call has a reserved name.
+/// - No two calls or sub-services have the same name.
+/// - No call or sub-service has a reserved name.
 /// - No tag number is reserved, since a call has none.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
@@ -18,6 +18,7 @@ pub struct Service {
     reserved: Reserved,
     type_name: TypeName,
     calls: Vec<ServiceCall>,
+    sub_services: Vec<SubService>,
 }
 
 impl Service {
@@ -32,6 +33,7 @@ impl Service {
             reserved: Reserved::default(),
             type_name,
             calls: Vec::default(),
+            sub_services: Vec::default(),
         }
     }
 }
@@ -74,16 +76,77 @@ impl Service {
 
     /// Adds the `call`.
     pub fn add_call(&mut self, call: ServiceCall) -> Result<(), TreeError> {
-        if self.call_with_name(&call.call_name()).is_some() {
-            return Err(TreeError::DuplicateCallName {
-                type_name: self.type_name.clone(),
-                call_name: call.call_name().into_owned(),
-            });
-        }
-        self.reserved
-            .allows_name(&self.type_name, &call.call_name())?;
+        self.can_add_name(call.call_name())?;
         self.calls.push(call);
         Ok(())
+    }
+}
+
+impl Service {
+    //! Sub-Services
+
+    /// Gets the sub-services.
+    pub fn sub_services(&self) -> &[SubService] {
+        self.sub_services.as_slice()
+    }
+
+    /// Gets the sub-service with the `name`.
+    pub fn sub_service_with_name(&self, name: &str) -> Option<&SubService> {
+        self.sub_services
+            .iter()
+            .find(|sub_service: &&SubService| sub_service.call_name() == name)
+    }
+
+    /// Maps the name of the service of each sub-service with the `map` function.
+    ///
+    /// # Note
+    /// - The `map` function gets the name of the service, the name of the sub-service and the name
+    ///   of its service.
+    ///
+    /// # Errors
+    /// Returns the first error of the `map` function.
+    pub fn try_map_sub_services<E, F>(&mut self, mut map: F) -> Result<(), E>
+    where
+        F: FnMut(TypeNameRef<'_>, &str, &QualifiedName) -> Result<QualifiedName, E>,
+    {
+        for sub_service in &mut self.sub_services {
+            sub_service.service_name = map(
+                self.type_name.to_ref(),
+                &sub_service.call_name(),
+                &sub_service.service_name,
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Adds the `sub_service`.
+    pub fn add_sub_service(&mut self, sub_service: SubService) -> Result<(), TreeError> {
+        self.can_add_name(sub_service.call_name())?;
+        self.sub_services.push(sub_service);
+        Ok(())
+    }
+}
+
+impl Service {
+    //! Names
+
+    /// Gets the name of each call, and then of each sub-service.
+    fn names(&self) -> impl Iterator<Item = CallNameRef<'_>> {
+        self.calls
+            .iter()
+            .map(ServiceCall::call_name)
+            .chain(self.sub_services.iter().map(SubService::call_name))
+    }
+
+    /// Checks if a call or a sub-service with the `name` can be added.
+    fn can_add_name(&self, name: CallNameRef<'_>) -> Result<(), TreeError> {
+        if self.names().any(|other: CallNameRef<'_>| other == name) {
+            return Err(TreeError::DuplicateCallName {
+                type_name: self.type_name.clone(),
+                call_name: name.into_owned(),
+            });
+        }
+        self.reserved.allows_name(&self.type_name, &name)
     }
 }
 
@@ -105,8 +168,8 @@ impl WithReserved for Service {
                 tag_range: *tag_range,
             });
         }
-        for call in &self.calls {
-            reserved.allows_name(&self.type_name, &call.call_name())?;
+        for name in self.names() {
+            reserved.allows_name(&self.type_name, &name)?;
         }
         self.reserved = reserved;
         Ok(())

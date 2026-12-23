@@ -1,6 +1,8 @@
 use crate::escape;
 use crate::python::{ModuleContext, ModuleSections, PyCode, PyExpr, PyType, PythonGenerator};
-use proto_packet_tree::{Service, ServiceCall, TypeDec, TypeTag, WithCallName, WithTypeName};
+use proto_packet_tree::{
+    Service, ServiceCall, SubService, TypeDec, TypeTag, WithCallName, WithTypeName,
+};
 
 /// The plan of a call of a service.
 #[derive(Debug)]
@@ -35,7 +37,7 @@ impl PythonGenerator {
     /// - It is generic in the type of the context of a call, which each method gets.
     /// - A wrapper of an implementation is a service of the runtime, so a transport can serve it.
     /// - A client makes the calls through a transport of the runtime.
-    /// - A service without calls has no client.
+    /// - A service without calls has no client, unless one of its sub-services has one.
     pub(crate) fn gen_service(
         &self,
         context: &ModuleContext<'_>,
@@ -57,7 +59,7 @@ impl PythonGenerator {
         sections
             .classes
             .push(self.service_wrapper_class(service, &class, &param, &name, &calls));
-        if !calls.is_empty() {
+        if context.clients().has_client(service) {
             sections
                 .classes
                 .push(self.service_client_class(context, service, &class, &name, &calls));
@@ -298,12 +300,46 @@ impl PythonGenerator {
         code.blank();
         code.line("transport: pp.Transport");
         code.docstring(&["The transport of the calls.".to_string()]);
+        for sub_service in context.clients().sub_services(service) {
+            code.blank();
+            self.gen_client_sub_service(&mut code, context, sub_service);
+        }
         for call in calls {
             code.blank();
             self.gen_client_call(&mut code, context, name, call);
         }
         code.dedent();
         code
+    }
+
+    /// Adds the property of the client that gets the client of the `sub_service`.
+    ///
+    /// # Note
+    /// - The client of the sub-service has the same transport.
+    /// - A deprecated sub-service has a deprecated property.
+    fn gen_client_sub_service(
+        &self,
+        code: &mut PyCode,
+        context: &ModuleContext<'_>,
+        sub_service: &SubService,
+    ) {
+        let client: String = context.client_ref(sub_service.service_name());
+        code.line("@property");
+        code.method_header(
+            self.sub_service_property(sub_service).as_str(),
+            None,
+            &PyType::name(client.as_str()),
+            ":",
+        );
+        code.indent();
+        let docs: String = format!(
+            "Gets the client of the `{}` sub-service.",
+            sub_service.call_name()
+        );
+        self.add_made_class_docs(code, docs, sub_service);
+        let value: PyExpr = PyExpr::call(client.as_str(), vec![PyExpr::atom("self.transport")]);
+        code.statement("return ", &value, "");
+        code.dedent();
     }
 
     /// Adds the async method of the client that makes the `call` of the service with the `name`.

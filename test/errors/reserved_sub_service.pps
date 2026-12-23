@@ -1,0 +1,10 @@
+// error: V_RESERVED_NAME
+
+// A sub-service with a reserved name.
+service Bad {
+    reserved items;
+
+    items: Items;
+}
+
+service Items {}

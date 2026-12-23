@@ -42,7 +42,7 @@ impl CSharpGenerator {
     /// - The dispatcher is a service of the runtime that calls an implementation of the interface.
     /// - Both are generic over the context of a call, which the transport gives it.
     /// - The client makes the calls through a transport of the runtime. (ex: `GreeterClient`)
-    /// - A service without calls has no client.
+    /// - A service without calls has no client, unless one of its sub-services has one.
     pub(crate) fn gen_service(
         &self,
         context: &CSharpContext,
@@ -60,7 +60,7 @@ impl CSharpGenerator {
             self.with_obsolete(interface, is_deprecated).to_code(),
             self.with_obsolete(dispatcher, is_deprecated).to_code(),
         ];
-        if !service.calls().is_empty() {
+        if context.clients().has_client(service) {
             let client: Class =
                 self.gen_service_client(context, name, service, interface_ident.as_str());
             types.push(self.with_obsolete(client, is_deprecated).to_code());

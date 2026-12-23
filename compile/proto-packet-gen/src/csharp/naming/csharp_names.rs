@@ -1,7 +1,7 @@
 use crate::csharp::CSharpGenerator;
 use crate::{escape, pascal_case};
 use proto_packet_tree::{
-    ServiceCall, TypeDec, WithCaseName, WithConfig, WithFieldName, WithTypeName,
+    ServiceCall, SubService, TypeDec, WithCaseName, WithConfig, WithFieldName, WithTypeName,
 };
 
 impl CSharpGenerator {
@@ -218,6 +218,17 @@ impl CSharpGenerator {
     pub(crate) fn call_ident(&self, call: &ServiceCall, interface_ident: &str) -> String {
         let ident: String = format!("{}Async", pascal_case(Self::LANGUAGE.call_name(call)));
         self.escape(ident.as_str(), interface_ident, &[])
+    }
+
+    /// Gets the C# property of the `sub_service` in the client of its service.
+    ///
+    /// # Note
+    /// - The `csharp.name` config replaces the name, which is then in pascal case.
+    /// - The property is in the client with the C# `client_ident`.
+    /// - A property with the name of its client or of the transport gets a trailing `_`.
+    pub(crate) fn sub_service_ident(&self, sub_service: &SubService, client_ident: &str) -> String {
+        let ident: String = pascal_case(Self::LANGUAGE.call_name(sub_service));
+        self.escape(ident.as_str(), client_ident, &[Self::TRANSPORT])
     }
 
     /// Checks if the class of the `type_dec` would be named like one of its members.

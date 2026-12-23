@@ -2,7 +2,7 @@ use crate::naming::{validate_lowercase_start, validate_name};
 use custom_string::custom_string;
 
 custom_string!(
-    #[doc = "The name of a call of a service."],
+    #[doc = "The name of a call or a sub-service of a service."],
     CallName,
     validate_call_name
 );

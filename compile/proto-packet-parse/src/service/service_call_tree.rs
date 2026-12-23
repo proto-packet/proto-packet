@@ -1,9 +1,5 @@
-use crate::{
-    ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, ParseMember, TypeTagTree, expect,
-    expect_keyword, parse_deprecated,
-};
+use crate::{ConfigTree, MemberTree, TypeTagTree};
 use lex::lexer::Span;
-use lex::parser::Parser;
 
 /// A parsed call of a service. (ex: `greet: GreetRequest returns GreetResponse;`)
 #[must_use]
@@ -54,29 +50,5 @@ impl MemberTree for ServiceCallTree {
 
     fn config(&self) -> &[ConfigTree] {
         self.config.as_slice()
-    }
-}
-
-impl ParseMember for ServiceCallTree {
-    const TYPE_KEYWORD: &'static str = "service";
-
-    fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
-        let comments: Vec<Span> = p.leading_comments();
-        let deprecated: Option<Span> = parse_deprecated(p)?;
-        let call_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedCallName)?;
-        expect(p, Kind::Colon, ParseErrorReason::ExpectedColon)?;
-        let request: TypeTagTree = TypeTagTree::parse(p)?;
-        expect_keyword(p, Self::RETURNS_KEYWORD, ParseErrorReason::ExpectedReturns)?;
-        let response: TypeTagTree = TypeTagTree::parse(p)?;
-        let config: Vec<ConfigTree> = ConfigTree::parse_block(p)?;
-        expect(p, Kind::Semi, ParseErrorReason::ExpectedSemicolon)?;
-        Ok(Self {
-            comments,
-            deprecated,
-            call_name,
-            request,
-            response,
-            config,
-        })
     }
 }

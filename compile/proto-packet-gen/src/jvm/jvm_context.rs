@@ -1,7 +1,7 @@
 use crate::jvm::{JvmGenerator, NamedKind, NamedType};
-use crate::{GenError, ProjectLayout, StructDependencies};
+use crate::{GenError, ProjectLayout, ServiceClients, StructDependencies};
 use proto_packet_tree::{
-    LinkedProject, ModPath, QualifiedName, SchemaFile, WithDeprecated, WithTypeName,
+    LinkedProject, ModPath, QualifiedName, SchemaFile, TypeDec, WithDeprecated, WithTypeName,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -12,6 +12,9 @@ pub(crate) struct JvmContext {
 
     /// The types of the dependencies that the layout of each struct depends on.
     struct_dependencies: StructDependencies,
+
+    /// The services with a client.
+    clients: ServiceClients,
 
     /// The named types, by their qualified names.
     named: BTreeMap<QualifiedName, NamedType>,
@@ -40,6 +43,7 @@ impl JvmContext {
         let mut context: Self = Self {
             layout: ProjectLayout::new(project),
             struct_dependencies: StructDependencies::new(project),
+            clients: ServiceClients::new(project),
             named: BTreeMap::default(),
             package_types: BTreeMap::default(),
             package_roots: G::PACKAGE_ROOTS
@@ -76,6 +80,10 @@ impl JvmContext {
             let named_type: NamedType = NamedType {
                 package: package.clone(),
                 name: generator.type_dec_name(type_dec),
+                client_name: match type_dec {
+                    TypeDec::Service(service) => Some(generator.service_client_name(service)),
+                    _ => None,
+                },
                 kind: NamedKind::of(type_dec),
                 is_deprecated: type_dec.is_deprecated(),
             };
@@ -98,6 +106,11 @@ impl JvmContext {
     /// Gets the types of the dependencies that the layout of each struct depends on.
     pub(crate) const fn struct_dependencies(&self) -> &StructDependencies {
         &self.struct_dependencies
+    }
+
+    /// Gets the services with a client.
+    pub(crate) const fn clients(&self) -> &ServiceClients {
+        &self.clients
     }
 
     /// Gets the named type with the `name`.

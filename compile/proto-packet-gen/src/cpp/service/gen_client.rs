@@ -1,6 +1,8 @@
 use crate::cpp::{CppGenerator, FunctionDef, Indented, ProjectContext};
 use code_gen::{Block, Statement, WithStatements};
-use proto_packet_tree::{QualifiedNameRef, Service, ServiceCall, WithCallName, WithDeprecated};
+use proto_packet_tree::{
+    QualifiedNameRef, Service, ServiceCall, SubService, WithCallName, WithDeprecated,
+};
 
 impl CppGenerator {
     //! Constants
@@ -38,6 +40,9 @@ impl CppGenerator {
             ))
             .with_literal(format!("    : {}(transport) {{}}", Self::TRANSPORT));
         let mut public: Vec<Box<dyn Statement>> = vec![Box::new(constructor)];
+        for sub_service in cx.clients().sub_services(service) {
+            public.push(Box::new(self.client_sub_service(cx, sub_service)));
+        }
         for call in service.calls() {
             public.push(Box::new(self.client_call(cx, name, call)));
         }
@@ -62,6 +67,35 @@ impl CppGenerator {
                 Self::TRANSPORT
             ))))
             .with_literal("};")
+    }
+
+    /// Gets the function of the client that gets the client of the `sub_service`.
+    ///
+    /// # Note
+    /// - The client of the sub-service refers to the same transport.
+    fn client_sub_service(&self, cx: &ProjectContext, sub_service: &SubService) -> Block {
+        let mut block: Block = Block::default().with_literal(format!(
+            "/// Gets the client of the `{}` sub-service.",
+            sub_service.call_name()
+        ));
+        if sub_service.is_deprecated() {
+            block.add_literal("///");
+            block.add_literal("/// @deprecated");
+        }
+        let name: QualifiedNameRef<'_> = sub_service.service_name().to_ref();
+        let client: String = self.client_name(self.qualified_name(cx, name).as_str());
+        let body: Block =
+            Block::default().with_semi(format!("return {client}({})", Self::TRANSPORT));
+        let head: String = format!(
+            "{}{client} {}",
+            self.deprecated(sub_service.is_deprecated()),
+            self.call_ident(sub_service)
+        );
+        block.with_statement(
+            FunctionDef::new(head)
+                .with_tail(" const noexcept")
+                .with_body(body),
+        )
     }
 
     /// Gets the function of the client that makes the `call` of the service with the linked `name`.

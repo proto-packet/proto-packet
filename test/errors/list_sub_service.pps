@@ -1,0 +1,8 @@
+// error: P_EXPECTED_RETURNS
+
+// A sub-service that is a list of a service.
+service Bad {
+    items: []Items;
+}
+
+service Items {}

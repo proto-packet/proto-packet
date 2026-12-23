@@ -1,0 +1,6 @@
+// error: L_UNRESOLVED_TYPE
+
+// A sub-service that isn't declared.
+service Bad {
+    items: Items;
+}

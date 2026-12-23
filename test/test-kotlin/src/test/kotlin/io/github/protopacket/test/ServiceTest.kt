@@ -41,6 +41,12 @@ import services.NamesService
 import services.Silent
 import services.SilentService
 import structs.nested.Point
+import sub_services.Carts
+import sub_services.CartsService
+import sub_services.Items
+import sub_services.ItemsService
+import sub_services.ShopClient
+import sub_services.SubNamesClient
 
 /** The greeter of the tests. */
 open class TestGreeter : Greeter<Void?> {
@@ -71,6 +77,18 @@ class TestNames : Names<Void?> {
     override fun handle(context: Void?, request: Int): Int = request + 3
 
     override fun new(context: Void?, request: Int): Int = request + 4
+}
+
+/** The items of the tests, whose prices are 100 times their numbers. */
+class TestItems : Items<Void?> {
+
+    override fun price(context: Void?, request: Int): Long = request.toUInt().toLong() * 100
+}
+
+/** The carts of the tests, which have one more item than their numbers. */
+class TestCarts : Carts<Void?> {
+
+    override fun count(context: Void?, request: Int): Int = request + 1
 }
 
 /** The service without calls of the tests. */
@@ -609,6 +627,32 @@ class ServiceTest {
         assertEquals(3, names.self(1))
         assertEquals(4, names.handle(1))
         assertEquals(5, names.new(1))
+    }
+
+    @Test
+    fun subServiceClients() {
+        val items = LocalTransport(ItemsService(TestItems()), null)
+        val shop = ShopClient(items)
+        assertEquals(300L, shop.items().price(3))
+        assertEquals(400L, shop.carts().items().price(4))
+        assertEquals(ServiceErrorReason.NOT_FOUND, clientReason { shop.carts().count(5) })
+
+        // a service with calls and a sub-service
+        val carts = ShopClient(LocalTransport(CartsService(TestCarts()), null))
+        assertEquals(6, carts.carts().count(5))
+
+        // a sub-service of another schema file
+        val greeters = ShopClient(LocalTransport(GreeterService(TestGreeter()), null))
+        assertEquals(6L, greeters.greeter().sum(IntList.of(1, 2, 3)))
+
+        // sub-services named like the members of a client and like keywords
+        val names = SubNamesClient(items)
+        assertEquals(100L, names.transport().price(1))
+        assertEquals(200L, names.new().price(2))
+        assertEquals(300L, names.type().price(3))
+        assertEquals(400L, names.self().price(4))
+        assertEquals(500L, names.property().price(5))
+        assertEquals(600L, names.goods().price(6))
     }
 
     @Test

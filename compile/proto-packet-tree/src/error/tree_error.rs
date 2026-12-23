@@ -33,12 +33,12 @@ pub enum TreeError {
         case_name: CaseName,
     },
 
-    /// There was a duplicate call name.
+    /// There was a duplicate name of a call or a sub-service.
     DuplicateCallName {
         /// The name of the service.
         type_name: TypeName,
 
-        /// The name of the call.
+        /// The name of the call or the sub-service.
         call_name: CallName,
     },
 

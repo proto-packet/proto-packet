@@ -31,6 +31,15 @@ from proto_packet_test.services import (
     SilentService,
 )
 from proto_packet_test.structs.nested import Point
+from proto_packet_test.sub_services import (
+    Carts,
+    CartsService,
+    Items,
+    ItemsClient,
+    ItemsService,
+    ShopClient,
+    SubNamesClient,
+)
 from tests.support import check_codec, le32
 
 VECTORS: Path = Path(__file__).parents[2] / "vectors" / "services.jsonl"
@@ -89,6 +98,20 @@ class TestNames(Names[None]):
 
     async def new(self, context: None, request: int) -> int:
         return request + 4
+
+
+class TestItems(Items[None]):
+    """The items of the tests, whose prices are 100 times their numbers."""
+
+    async def price(self, context: None, request: int) -> int:
+        return request * 100
+
+
+class TestCarts(Carts[None]):
+    """The carts of the tests, which have one more item than their numbers."""
+
+    async def count(self, context: None, request: int) -> int:
+        return request + 1
 
 
 class TestSilent(Silent[None]):
@@ -744,6 +767,37 @@ class TestServices(unittest.TestCase):
         self.assertEqual(asyncio.run(names.self(1)), 3)
         self.assertEqual(asyncio.run(names.handle(1)), 4)
         self.assertEqual(asyncio.run(names.new(1)), 5)
+
+    def test_sub_service_clients(self) -> None:
+        """A client has the client of each sub-service, with its own transport."""
+        items = pp.LocalTransport(ItemsService(TestItems()), None)
+        shop = ShopClient(items)
+        names = SubNamesClient(items)
+        clients: list[ItemsClient] = [
+            shop.items,
+            shop.carts.items,
+            names.transport_,
+            names.new,
+            names.type,
+            names.self,
+            names.property_,
+            names.goods,
+        ]
+        for client in clients:
+            self.assertIs(client.transport, items)
+            self.assertEqual(asyncio.run(client.price(3)), 300)
+        self.check_client_reason(shop.carts.count(5), pp.ServiceErrorReason.NOT_FOUND)
+
+        # a service with calls and a sub-service
+        shop = ShopClient(pp.LocalTransport(CartsService(TestCarts()), None))
+        self.assertEqual(asyncio.run(shop.carts.count(5)), 6)
+
+        # a sub-service of another schema file
+        shop = ShopClient(pp.LocalTransport(GreeterService(TestGreeter()), None))
+        self.assertEqual(asyncio.run(shop.greeter.sum((1, 2, 3))), 6)
+
+        # a sub-service without calls has no client
+        self.assertFalse(hasattr(shop, "silent"))
 
     def test_json_clients(self) -> None:
         """A client makes each call in the format of its transport."""

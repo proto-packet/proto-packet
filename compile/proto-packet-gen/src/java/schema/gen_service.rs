@@ -9,8 +9,8 @@ use code_gen::java::{
     WithVarParams,
 };
 use proto_packet_tree::{
-    ModPath, QualifiedName, Service, ServiceCall, TypeDec, WithCallName, WithDeprecated,
-    WithTypeName,
+    ModPath, QualifiedName, Service, ServiceCall, SubService, TypeDec, WithCallName,
+    WithDeprecated, WithTypeName,
 };
 
 impl JavaGenerator {
@@ -311,6 +311,9 @@ impl JavaGenerator {
                     file.util("Objects")
                 )),
         );
+        for sub_service in file.context().clients().sub_services(service) {
+            class.add_function(self.gen_client_sub_service(file, sub_service, &transport));
+        }
         for call in calls {
             class.add_function(call);
         }
@@ -320,6 +323,34 @@ impl JavaGenerator {
             self.add_suppress_deprecation(&mut class);
         }
         Ok(class)
+    }
+
+    /// Generates the function of the client that gets the client of the `sub_service`.
+    ///
+    /// # Note
+    /// - The client of the sub-service has the same transport.
+    fn gen_client_sub_service(
+        &self,
+        file: &JvmFile<'_>,
+        sub_service: &SubService,
+        transport: &str,
+    ) -> Function {
+        let client: String = file.client(sub_service.service_name());
+        let mut function: Function = Function::from(
+            Signature::from(self.call_name(sub_service)).with_result(client.as_str()),
+        )
+        .with_access(Access::Public)
+        .with_comment(format!(
+            " Gets the client of the <code>{}</code> sub-service.",
+            sub_service.call_name()
+        ))
+        .with_comment("")
+        .with_comment(" @return the client of the sub-service")
+        .with_semi(format!("return new {client}(this.{transport})"));
+        if sub_service.is_deprecated() {
+            self.add_deprecated(&mut function);
+        }
+        function
     }
 
     /// Generates the function of the client that makes the `call` of the service with the `name`.

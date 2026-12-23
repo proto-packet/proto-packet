@@ -18,7 +18,7 @@ impl CppGenerator {
     /// - Its dispatcher holds an implementation as a service of the runtime, which a transport serves.
     /// - Both are templates of the type of the context of a call, which is `std::monostate` by default.
     /// - Its client makes the calls through a transport of the runtime.
-    /// - A service without calls has no client.
+    /// - A service without calls has no client, unless one of its sub-services has one.
     pub(crate) fn gen_service(
         &self,
         cx: &ProjectContext,
@@ -30,7 +30,7 @@ impl CppGenerator {
             .with_statement(self.service_class(cx, type_dec, service))
             .with_empty_line()
             .with_statement(self.dispatcher_class(cx, name, service));
-        if !service.calls().is_empty() {
+        if cx.clients().has_client(service) {
             block.add_empty_line();
             block.add_statement(self.client_class(cx, name, service));
         }

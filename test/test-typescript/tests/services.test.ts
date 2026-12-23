@@ -59,6 +59,15 @@ import {
   SilentService,
 } from '../src/services.ts';
 import { Point } from '../src/structs/nested.ts';
+import {
+  type Carts,
+  CartsService,
+  type Items,
+  ItemsClient,
+  ItemsService,
+  ShopClient,
+  SubNamesClient,
+} from '../src/sub_services.ts';
 import { bytes, checkOneEncoding, hex } from './support.ts';
 
 /** The greeter of the tests. */
@@ -98,6 +107,20 @@ class TestNames implements Names {
     return request + 4;
   }
 }
+
+/** The items of the tests, whose prices are 100 times their numbers. */
+const testItems: Items = {
+  async price(_context: void, request: number): Promise<bigint> {
+    return BigInt(request) * 100n;
+  },
+};
+
+/** The carts of the tests, which have one more item than their numbers. */
+const testCarts: Carts = {
+  async count(_context: void, request: number): Promise<number> {
+    return request + 1;
+  },
+};
 
 /** The service without calls of the tests. */
 const silent: Silent = {};
@@ -659,6 +682,38 @@ test('a client makes its calls through a transport', async (): Promise<void> => 
 
   // a service without calls has no client
   assert.equal('SilentClient' in (await import('../src/services.ts')), false);
+});
+
+test('a client has the clients of its sub-services', async (): Promise<void> => {
+  const items: LocalTransport = new LocalTransport(new ItemsService(testItems), undefined);
+  const shop: ShopClient = new ShopClient(items);
+  const names: SubNamesClient = new SubNamesClient(items);
+  const clients: ItemsClient[] = [
+    shop.items,
+    shop.carts.items,
+    names.transport,
+    names.new_,
+    names.type,
+    names.self,
+    names.property,
+    names.goods,
+  ];
+  for (const client of clients) {
+    assert.ok(client instanceof ItemsClient);
+    assert.equal(await client.price(3), 300n);
+  }
+  await rejectsClientReason(shop.carts.count(5), 'NotFound');
+
+  // a service with calls and a sub-service
+  const carts: ShopClient = new ShopClient(new LocalTransport(new CartsService(testCarts), undefined));
+  assert.equal(await carts.carts.count(5), 6);
+
+  // a sub-service of another schema file
+  const greeters: ShopClient = new ShopClient(new LocalTransport(new GreeterService(greeter), undefined));
+  assert.equal(await greeters.greeter.sum([1, 2, 3]), 6n);
+
+  // a sub-service without calls has no client
+  assert.equal('silent' in shop, false);
 });
 
 test('a client makes its calls in the format of its transport', async (): Promise<void> => {

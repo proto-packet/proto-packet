@@ -25,8 +25,7 @@ impl SymbolFinder<'_> {
     ///
     /// # Note
     /// - An empty query matches every symbol.
-    /// - A type is in its mod path, and a field, a case or a call in the qualified name of its
-    ///   type.
+    /// - A type is in its mod path, and a member of a type in the qualified name of its type.
     pub(crate) fn find(&self, query: &str) -> Vec<WorkspaceSymbol> {
         let query: Vec<char> = query.to_lowercase().chars().collect();
         let mut found: Vec<WorkspaceSymbol> = Vec::default();

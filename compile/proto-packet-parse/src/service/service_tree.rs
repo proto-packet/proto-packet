@@ -1,4 +1,4 @@
-use crate::{ServiceCallTree, TypeBodyTree};
+use crate::{ServiceMemberTree, TypeBodyTree};
 
 /// A parsed service.
-pub type ServiceTree = TypeBodyTree<ServiceCallTree>;
+pub type ServiceTree = TypeBodyTree<ServiceMemberTree>;

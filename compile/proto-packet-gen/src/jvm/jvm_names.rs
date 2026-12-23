@@ -1,9 +1,11 @@
 use crate::jvm::{JvmContext, JvmField, JvmGenerator};
-use crate::{GenError, NameErrors, camel_case, escape, pascal_case, upper_snake_case};
+use crate::{
+    GenError, NameErrors, camel_case, escape, pascal_case, service_names, upper_snake_case,
+};
 use proto_packet_tree::{
     CallNameRef, CaseNameRef, EnumCase, LinkedProject, Message, MessageField, ModPath, Service,
-    ServiceCall, Struct, StructField, TypeDec, TypeNameRef, TypeTag, VariantCase, WithCallName,
-    WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
+    ServiceCall, Struct, StructField, SubService, TypeDec, TypeNameRef, TypeTag, VariantCase,
+    WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
 };
 
 /// The names of the members of the types a JVM generator makes.
@@ -206,23 +208,32 @@ pub(crate) trait JvmNames: JvmGenerator {
     /// Gets the names of the functions of the calls of the `service`. (ex: `oldPing`)
     ///
     /// # Note
-    /// - A function named like a keyword or a function of every JVM object gets a trailing `_`.
+    /// - The client has a function for each sub-service too, so no two can have the same name.
     fn call_names(&self, mod_path: &ModPath, service: &Service) -> Result<Vec<String>, GenError> {
-        let names: Vec<(CallNameRef<'_>, String)> = service
+        let names: Vec<(CallNameRef<'_>, String)> = service_names(
+            service,
+            |call: &ServiceCall| self.call_name(call),
+            |sub_service: &SubService| self.call_name(sub_service),
+        );
+        NameErrors::new(self.language(), mod_path).check_calls(service.type_name(), names)?;
+        Ok(service
             .calls()
             .iter()
-            .map(|call: &ServiceCall| {
-                let name: String = camel_case(self.language().call_name(call));
-                let is_reserved: bool = self.is_keyword(name.as_str())
-                    || Self::OBJECT_FUNCTION_NAMES.contains(&name.as_str());
-                (call.call_name(), escape(name.as_str(), is_reserved))
-            })
-            .collect();
-        NameErrors::new(self.language(), mod_path)
-            .check_calls(service.type_name(), names.iter().cloned())?;
-        Ok(names
-            .into_iter()
-            .map(|(_, name): (CallNameRef<'_>, String)| name)
+            .map(|call: &ServiceCall| self.call_name(call))
             .collect())
+    }
+
+    /// Gets the name of the function of the `call` or the sub-service.
+    ///
+    /// # Note
+    /// - A function named like a keyword or a function of every JVM object gets a trailing `_`.
+    fn call_name<C>(&self, call: &C) -> String
+    where
+        C: WithCallName + WithConfig,
+    {
+        let name: String = camel_case(self.language().call_name(call));
+        let is_reserved: bool =
+            self.is_keyword(name.as_str()) || Self::OBJECT_FUNCTION_NAMES.contains(&name.as_str());
+        escape(name.as_str(), is_reserved)
     }
 }

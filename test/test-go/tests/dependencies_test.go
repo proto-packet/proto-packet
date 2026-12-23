@@ -363,6 +363,29 @@ func (testDealer) Pay(_ context.Context, request money.Bill) (money.Payment, err
 	return &money.PaymentCash{Value: request.Amount.Value}, nil
 }
 
+type testShuffler struct{}
+
+func (testShuffler) Shuffle(_ context.Context, request deck.Deck) (deck.Deck, error) {
+	return request, nil
+}
+
+func TestDependencySubServices(t *testing.T) {
+	ctx := context.Background()
+	dealer := protopacket.NewLocalTransport(table.NewDealerService(testDealer{}))
+	paid, err := table.NewCasinoClient(dealer).Dealer().Pay(ctx, billOf(5, "bill 5"))
+	if err != nil || !reflect.DeepEqual(paid, &money.PaymentCash{Value: dollars(5)}) {
+		t.Errorf("pay: %+v, %v", paid, err)
+	}
+
+	// a sub-service of a dependency
+	shuffler := protopacket.NewLocalTransport(deck.NewShufflerService(testShuffler{}))
+	cards := deck.Deck{Cards: protopacket.Some([]deck.Card{{Rank: 1, Price: dollars(2)}})}
+	shuffled, err := table.NewCasinoClient(shuffler).Shuffler().Shuffle(ctx, cards)
+	if err != nil || !reflect.DeepEqual(shuffled, cards) {
+		t.Errorf("shuffle: %+v, %v", shuffled, err)
+	}
+}
+
 func TestDependencyServices(t *testing.T) {
 	service := table.NewDealerService(testDealer{})
 	for _, format := range []protopacket.Format{protopacket.FormatBinary, protopacket.FormatJSON} {

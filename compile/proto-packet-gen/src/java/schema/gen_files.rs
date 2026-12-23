@@ -70,7 +70,7 @@ impl JvmFileGenerator for JavaGenerator {
                     self.gen_file(mod_path, &file, code),
                     self.gen_file(mod_path, &class_file, class_code),
                 ];
-                if !service.calls().is_empty() {
+                if context.clients().has_client(service) {
                     let client_file: JvmFile<'_> =
                         JvmFile::new::<Self>(context, package, self.service_client_name(service));
                     let client_code: String = self

@@ -6,7 +6,8 @@ use proto_packet_tree::{CallName, CaseName, FieldName};
 /// A renamer of the fields, cases and calls of the types of a schema file.
 ///
 /// # Note
-/// - A field, a case or a call is only named where it is declared, so a rename is one edit.
+/// - A field, a case, a call or a sub-service is only named where it is declared, so a rename is one
+///   edit.
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct MemberRenamer<'a> {
     file: &'a IndexedFile,
@@ -106,12 +107,12 @@ impl MemberRenamer<'_> {
             .any(|other: Span| other != name && other.text(self.file.source()) == new_name)
     }
 
-    /// Gets the word for a member of the `type_dec` in a message. (ex: `field`)
+    /// Gets the words for a member of the `type_dec` in a message. (ex: `field`)
     const fn noun(&self, type_dec: &TypeDecTree) -> &'static str {
         match type_dec {
             TypeDecTree::Struct(_) | TypeDecTree::Message(_) => "field",
             TypeDecTree::Enum(_) | TypeDecTree::Variant(_) => "case",
-            TypeDecTree::Service(_) => "call",
+            TypeDecTree::Service(_) => "call or a sub-service",
         }
     }
 }

@@ -129,10 +129,11 @@ impl NameErrors<'_> {
         }
     }
 
-    /// Checks that no two calls of the service with the `type_name` make the same name.
+    /// Checks that no two calls or sub-services of the service with the `type_name` make the same
+    /// name.
     ///
     /// # Note
-    /// - Each of the `names` is a name, with the name of the call that makes it.
+    /// - Each of the `names` is a name, with the name of the call or the sub-service that makes it.
     pub(crate) fn check_calls<'c, I>(
         &self,
         type_name: TypeNameRef<'_>,

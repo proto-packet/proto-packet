@@ -87,6 +87,32 @@ fn members() {
 }
 
 #[test]
+fn sub_services() {
+    // a sub-service is renamed where it is declared, and its service is renamed like any type
+    let mut client: LspClient = LspClient::start();
+    let text: &str = "service Gallery {\n    size: u8 returns u8;\n    canvas: Canvas;\n}\n\nservice Canvas {}\n";
+    client.open_with("canvas.pps", text);
+    let renamed: BTreeMap<String, String> = rename(&mut client, "canvas.pps", "canvas:", "wall");
+    let expected: String = text.replace("canvas:", "wall:");
+    assert_eq!(
+        renamed,
+        BTreeMap::from([("canvas.pps".to_string(), expected)])
+    );
+    let renamed: BTreeMap<String, String> = rename(&mut client, "canvas.pps", "Canvas;", "Wall");
+    let expected: String = text.replace("Canvas", "Wall");
+    assert_eq!(
+        renamed,
+        BTreeMap::from([("canvas.pps".to_string(), expected)])
+    );
+    let (_, error): (i64, String) =
+        client.request_error::<Rename>(params(&client, "canvas.pps", "canvas:", "size"));
+    assert!(
+        error.contains("`size` already names a call or a sub-service of `Gallery`"),
+        "{error}"
+    );
+}
+
+#[test]
 fn errors() {
     let mut client: LspClient = LspClient::start();
     client.open("shapes.pps");

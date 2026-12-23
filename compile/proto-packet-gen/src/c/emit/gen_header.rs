@@ -13,6 +13,7 @@ impl CGenerator {
     /// - The C structs are defined in an order where each comes after the ones it holds.
     /// - The C structs of the forms and the views come after them, since a view can be a C value.
     /// - The services go last, since they need the types of their calls.
+    /// - Each service is after its sub-services, since its client gets their clients.
     pub(crate) fn gen_header(&self, context: &CContext<'_>) -> GeneratedFile {
         let guard: String = self.include_guard();
         let mut code: String = format!("#ifndef {guard}\n#define {guard}\n\n");
@@ -34,7 +35,7 @@ impl CGenerator {
         for type_dec in context.type_decs() {
             self.write_functions(context, type_dec, &mut code);
         }
-        for service in context.services() {
+        for service in context.service_order() {
             self.write_service(context, service, &mut code);
         }
         code.push_str("\n#ifdef __cplusplus\n}\n#endif\n\n#endif\n");

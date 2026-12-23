@@ -17,7 +17,7 @@ pub enum LinkWarning {
         local_name: TypeName,
     },
 
-    /// A field, a case or a call names a deprecated type.
+    /// A field, a case, a call or a sub-service names a deprecated type.
     ///
     /// # Note
     /// - A deprecated type or member can name a deprecated type, since it goes with it.

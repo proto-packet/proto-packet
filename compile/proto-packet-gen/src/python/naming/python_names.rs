@@ -1,8 +1,8 @@
 use crate::python::PythonGenerator;
 use crate::{escape, snake_case, upper_snake_case};
 use proto_packet_tree::{
-    ModNameRef, ModPathRef, Service, ServiceCall, TypeTag, Variant, VariantCase, WithCaseName,
-    WithConfig, WithFieldName, WithTypeName,
+    ModNameRef, ModPathRef, Service, ServiceCall, SubService, TypeTag, Variant, VariantCase,
+    WithCaseName, WithConfig, WithFieldName, WithTypeName,
 };
 
 impl PythonGenerator {
@@ -88,13 +88,21 @@ impl PythonGenerator {
     }
 
     /// Gets the class name of the client of the `service`. (ex: `GreeterClient`)
-    pub(crate) fn service_client_name(&self, service: &Service) -> String {
+    pub(crate) fn service_client_name<S>(&self, service: &S) -> String
+    where
+        S: WithConfig + WithTypeName,
+    {
         self.ident(format!("{}Client", Self::LANGUAGE.type_name(service)).as_str())
     }
 
     /// Gets the name of the method of the `call`. (ex: `get_point`)
     pub(crate) fn call_method(&self, call: &ServiceCall) -> String {
         self.call_ident(Self::LANGUAGE.call_name(call))
+    }
+
+    /// Gets the name of the property of the `sub_service` in the client. (ex: `carts`)
+    pub(crate) fn sub_service_property(&self, sub_service: &SubService) -> String {
+        self.sub_service_ident(Self::LANGUAGE.call_name(sub_service))
     }
 
     /// Gets the name of the file or the folder of the module with the `mod_name`.

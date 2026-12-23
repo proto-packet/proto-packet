@@ -1,6 +1,6 @@
 use crate::rust::{RustGenerator, TypedField};
 use crate::{escape, snake_case};
-use proto_packet_tree::{ServiceCall, TypeTag};
+use proto_packet_tree::{TypeTag, WithCallName, WithConfig};
 
 impl RustGenerator {
     //! Member Naming
@@ -177,11 +177,14 @@ impl RustGenerator {
 impl RustGenerator {
     //! Call Naming
 
-    /// Gets the Rust identifier of the function of the `call`.
+    /// Gets the Rust identifier of the function of the `call` or the sub-service.
     ///
     /// # Note
     /// - A call named like a client method or blanket trait method gets a trailing `_`.
-    pub(crate) fn call_ident(&self, call: &ServiceCall) -> String {
+    pub(crate) fn call_ident<C>(&self, call: &C) -> String
+    where
+        C: WithCallName + WithConfig,
+    {
         let name: &str = Self::LANGUAGE.call_name(call);
         if name == Self::CONSTRUCTOR
             || matches!(name, "into" | "try_into" | "transport" | "into_transport")

@@ -1,9 +1,9 @@
 use crate::go::{GoFile, GoGenerator, GoNames};
-use crate::{GenError, NameErrors};
+use crate::{GenError, NameErrors, service_names};
 use proto_packet_tree::{
     CaseNameRef, DependencyFile, EnumCase, FieldNameRef, LinkedProject, MessageField, ModNameRef,
-    ModPath, QualifiedName, SchemaFile, ServiceCall, StructField, TypeDec, TypeNameRef, TypeTag,
-    VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeName, WithTypeTag,
+    ModPath, QualifiedName, SchemaFile, ServiceCall, StructField, SubService, TypeDec, TypeNameRef,
+    TypeTag, VariantCase, WithCaseName, WithFieldName, WithTypeName, WithTypeTag,
 };
 use std::collections::BTreeMap;
 
@@ -165,10 +165,11 @@ impl GoGenerator {
             }
             TypeDec::Service(service) => errors.check_calls(
                 type_name,
-                service
-                    .calls()
-                    .iter()
-                    .map(|call: &ServiceCall| (call.call_name(), GoNames.call_name(call))),
+                service_names(
+                    service,
+                    |call: &ServiceCall| GoNames.call_name(call),
+                    |sub_service: &SubService| GoNames.call_name(sub_service),
+                ),
             ),
         }
     }

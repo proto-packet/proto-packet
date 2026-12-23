@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import abc
 import dataclasses
 import struct
 import typing
@@ -55,6 +56,74 @@ class Deck(pp.Message):
     """The price of each currency."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
+
+
+class Shuffler[C](abc.ABC):
+    """A shuffler of decks.
+
+    ```pps
+    service Shuffler {
+        // Shuffles a deck.
+        shuffle: deck.Deck returns deck.Deck;
+    }
+    ```
+    """
+
+    __slots__ = ()
+
+    @abc.abstractmethod
+    async def shuffle(self, context: C, request: Deck) -> Deck:
+        """Shuffles a deck."""
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class ShufflerService[C](pp.Service[C]):
+    """An implementation of `Shuffler` as a runtime service."""
+
+    NAME = "deck.Shuffler"
+    CALLS = ("shuffle",)
+
+    service: Shuffler[C]
+    """The implementation of the service."""
+
+    async def handle(
+        self,
+        context: C,
+        call: str,
+        format: pp.Format,
+        request: bytes,
+    ) -> bytes:
+        match call:
+            case "shuffle":
+                return await pps.handle_call(
+                    self.service.shuffle,
+                    _Deck,
+                    _Deck,
+                    context,
+                    format,
+                    request,
+                )
+            case _:
+                raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class ShufflerClient:
+    """A client of `Shuffler`, which makes its calls through a transport."""
+
+    transport: pp.Transport
+    """The transport of the calls."""
+
+    async def shuffle(self, request: Deck) -> Deck:
+        """Makes the `shuffle` call."""
+        return await pps.make_call(
+            self.transport,
+            "deck.Shuffler",
+            "shuffle",
+            _Deck,
+            _Deck,
+            request,
+        )
 
 
 class CardView(typing.Protocol):

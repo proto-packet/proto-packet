@@ -229,3 +229,50 @@ export class DeckBuf extends DeckRef {
     return this.$edit(2, pp.mapWithoutEntry(mapCurrencyAmount, key));
   }
 }
+
+/** An implementation of {@link Shuffler} as a runtime service. */
+export class ShufflerService {
+  name = 'deck.Shuffler';
+
+  calls = ['shuffle'];
+
+  /** The implementation of the service. */
+  service;
+
+  /** Creates a new {@link ShufflerService}. */
+  constructor(service) {
+    this.service = service;
+  }
+
+  async handle(context, call, format, request) {
+    switch (call) {
+      case 'shuffle': {
+        const response = await this.service.shuffle(context, pp.decodeRequest(Deck, format, request));
+        return pp.encodeResponse(Deck, format, response);
+      }
+      default:
+        throw new pp.ServiceError('NotFound');
+    }
+  }
+}
+
+/** A client of {@link Shuffler}, which makes its calls through a transport. */
+export class ShufflerClient {
+  #transport;
+
+  /** Creates a new {@link ShufflerClient}. */
+  constructor(transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `shuffle` call. */
+  async shuffle(request) {
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'deck.Shuffler',
+      'shuffle',
+      pp.encodeClientRequest(Deck, format, request),
+    );
+    return pp.decodeClientResponse(Deck, format, response);
+  }
+}

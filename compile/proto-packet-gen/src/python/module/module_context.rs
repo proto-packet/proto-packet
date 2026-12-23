@@ -1,5 +1,5 @@
-use crate::python::{PyExpr, PythonGenerator};
-use crate::{Language, ProjectLayout, ProjectLevels, TypeLevels, import_aliases};
+use crate::python::{ProjectContext, PyExpr, PythonGenerator};
+use crate::{Language, ProjectLayout, ServiceClients, TypeLevels, import_aliases};
 use proto_packet_tree::{
     LinkedProject, ModNameRef, ModPath, ModPathRef, QualifiedName, SchemaFile, TypeDec, TypeTag,
     WithTypeName,
@@ -23,9 +23,7 @@ pub(crate) struct PyImport {
 #[derive(Debug)]
 pub(crate) struct ModuleContext<'a> {
     generator: &'a PythonGenerator,
-    project: &'a LinkedProject,
-    layout: &'a ProjectLayout,
-    levels: &'a ProjectLevels,
+    context: &'a ProjectContext<'a>,
     mod_path: &'a ModPath,
     aliases: BTreeMap<String, String>,
     imports: Vec<PyImport>,
@@ -37,17 +35,15 @@ impl<'a> ModuleContext<'a> {
     /// Creates the context of the module of the schema file with the `mod_path`.
     ///
     /// # Note
-    /// - The `layout` and the `levels` are those of the types of the `project`.
-    /// - The `imported` mod paths are of the other modules whose types the module uses.
+    /// - The `imported` mod paths are of the other modules whose types or clients the module uses.
     /// - An imported module is named by its last name, or by its whole path when two share it.
     pub(crate) fn new(
         generator: &'a PythonGenerator,
-        project: &'a LinkedProject,
-        layout: &'a ProjectLayout,
-        levels: &'a ProjectLevels,
+        context: &'a ProjectContext<'a>,
         mod_path: &'a ModPath,
         imported: &[ModPathRef<'_>],
     ) -> Self {
+        let project: &LinkedProject = context.project();
         let file_names: Vec<Vec<String>> = imported
             .iter()
             .map(|mod_path: &ModPathRef<'_>| generator.mod_file_names(*mod_path))
@@ -87,9 +83,7 @@ impl<'a> ModuleContext<'a> {
         }
         Self {
             generator,
-            project,
-            layout,
-            levels,
+            context,
             mod_path,
             aliases,
             imports,
@@ -102,7 +96,12 @@ impl<'a> ModuleContext<'a> {
 
     /// Gets the layout of the project.
     pub(crate) fn layout(&self) -> &'a ProjectLayout {
-        self.layout
+        self.context.layout()
+    }
+
+    /// Gets the services with a client.
+    pub(crate) fn clients(&self) -> &'a ServiceClients {
+        self.context.clients()
     }
 
     /// Gets the mod path of the module.
@@ -112,7 +111,8 @@ impl<'a> ModuleContext<'a> {
 
     /// Gets the schema file of the module.
     pub(crate) fn schema_file(&self) -> &'a SchemaFile {
-        self.project
+        self.context
+            .project()
             .schema_file_with_mod_path(self.mod_path.value())
             .expect("the module must be in the project")
     }
@@ -125,18 +125,18 @@ impl<'a> ModuleContext<'a> {
     /// Checks if the type with the `name` is declared by a dependency.
     #[must_use]
     pub(crate) fn is_dependency(&self, name: &QualifiedName) -> bool {
-        self.project.type_mount(name.to_ref()).is_some()
+        self.context.project().type_mount(name.to_ref()).is_some()
     }
 
     /// Gets the levels of the named type with the `name`.
     pub(crate) fn named_levels(&self, name: &QualifiedName) -> TypeLevels {
-        self.levels.named_levels(name.to_ref())
+        self.context.levels().named_levels(name.to_ref())
     }
 
     /// Checks if the `type_tag` is an enum.
     #[must_use]
     pub(crate) fn is_enum(&self, type_tag: &TypeTag) -> bool {
-        self.layout.is_enum(type_tag)
+        self.layout().is_enum(type_tag)
     }
 }
 
@@ -150,12 +150,12 @@ impl ModuleContext<'_> {
     {
         let name: QualifiedName =
             QualifiedName::from_parts(self.mod_path.to_ref(), type_dec.type_name());
-        self.levels.named_levels(name.to_ref())
+        self.context.levels().named_levels(name.to_ref())
     }
 
     /// Gets the levels of a value of the `type_tag`.
     pub(crate) fn type_levels(&self, type_tag: &TypeTag) -> TypeLevels {
-        self.levels.type_levels(type_tag)
+        self.context.levels().type_levels(type_tag)
     }
 }
 
@@ -164,7 +164,8 @@ impl<'a> ModuleContext<'a> {
 
     /// Gets the type declaration with the `name`.
     pub(crate) fn type_dec(&self, name: &QualifiedName) -> &'a TypeDec {
-        self.project
+        self.context
+            .project()
             .type_dec_with_name(name.to_ref())
             .expect("the project must be linked")
     }
@@ -186,6 +187,15 @@ impl<'a> ModuleContext<'a> {
         match self.alias(name) {
             Some(alias) => format!("{alias}.{class_name}"),
             None => class_name,
+        }
+    }
+
+    /// Gets the client class of the service with the `name`. (ex: `CartsClient`)
+    pub(crate) fn client_ref(&self, name: &QualifiedName) -> String {
+        let client_name: String = self.generator.service_client_name(self.type_dec(name));
+        match self.alias(name) {
+            Some(alias) => format!("{alias}.{client_name}"),
+            None => client_name,
         }
     }
 
@@ -214,7 +224,7 @@ impl<'a> ModuleContext<'a> {
                 vec![class, PyExpr::atom("None"), PyExpr::atom("is_variant=True")],
             ),
             TypeDec::Struct(_) | TypeDec::Message(_) | TypeDec::Service(_) => {
-                let size: Option<usize> = self.layout.fixed_size(name.to_ref());
+                let size: Option<usize> = self.layout().fixed_size(name.to_ref());
                 let size: String = size.map_or("None".to_string(), |size| size.to_string());
                 PyExpr::call("pps.Lazy", vec![class, PyExpr::atom(size)])
             }

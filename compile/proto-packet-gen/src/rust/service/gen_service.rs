@@ -7,7 +7,9 @@ use code_gen::rust::{
     WithReceiver, WithResult, WithStructFields, WithTraitFunctions, WithTypeDecs, WithVarParams,
 };
 use code_gen::{Block, Literal, WithStatements};
-use proto_packet_tree::{QualifiedNameRef, Service, ServiceCall, WithCallName, WithDeprecated};
+use proto_packet_tree::{
+    QualifiedNameRef, Service, ServiceCall, SubService, WithCallName, WithDeprecated,
+};
 
 impl RustGenerator {
     //! Services
@@ -19,7 +21,7 @@ impl RustGenerator {
     ///   context.
     /// - A wrapper of an implementation is a service of the runtime, so a transport can serve it.
     /// - A client makes the calls through a transport of the runtime.
-    /// - A service without calls has no client.
+    /// - A service without calls has no client, unless one of its sub-services has one.
     pub(crate) fn gen_service(
         &self,
         project_context: &ProjectContext,
@@ -36,17 +38,15 @@ impl RustGenerator {
         block.add_statement(self.gen_service_wrapper_properties(service));
         block.add_empty_line();
         block.add_statement(self.gen_service_runtime_impl(project_context, name, service));
-        if !service.calls().is_empty() {
-            let (client, construction, properties, calls) =
+        if project_context.clients().has_client(service) {
+            let (client, impl_blocks): (RustStruct, Vec<ImplBlock>) =
                 self.gen_service_client(project_context, name, service);
             block.add_empty_line();
             block.add_statement(client);
-            block.add_empty_line();
-            block.add_statement(construction);
-            block.add_empty_line();
-            block.add_statement(properties);
-            block.add_empty_line();
-            block.add_statement(calls);
+            for impl_block in impl_blocks {
+                block.add_empty_line();
+                block.add_statement(impl_block);
+            }
         }
         vec![(Form::Native, block)]
     }
@@ -73,12 +73,18 @@ impl RustGenerator {
     /// Generates the start of the file of the `service`.
     ///
     /// # Note
-    /// - The calls are linted as snake case, since they are functions.
+    /// - The calls and the sub-services are linted as snake case, since they are functions.
     fn gen_service_lints(&self, service: &Service) -> Block {
         let calls: Vec<&str> = service
             .calls()
             .iter()
             .map(|call: &ServiceCall| Self::LANGUAGE.call_name(call))
+            .chain(
+                service
+                    .sub_services()
+                    .iter()
+                    .map(|sub_service: &SubService| Self::LANGUAGE.call_name(sub_service)),
+            )
             .collect();
         self.gen_lints(&[Self::LANGUAGE.type_name(service)], &calls)
     }

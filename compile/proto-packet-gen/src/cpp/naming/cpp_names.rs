@@ -1,7 +1,7 @@
 use crate::cpp::CppGenerator;
 use crate::{escape, is_c_family_reserved, is_listed, snake_case};
 use proto_packet_tree::{
-    ModNameRef, ModPathRef, ServiceCall, TypeTag, WithCaseName, WithConfig, WithFieldName,
+    ModNameRef, ModPathRef, TypeTag, WithCallName, WithCaseName, WithConfig, WithFieldName,
 };
 use std::path::PathBuf;
 
@@ -67,8 +67,11 @@ impl CppGenerator {
         self.ident(Self::LANGUAGE.case_name(case))
     }
 
-    /// Gets the C++ identifier of the function of the `call` of a service.
-    pub(crate) fn call_ident(&self, call: &ServiceCall) -> String {
+    /// Gets the C++ identifier of the function of the `call` or the sub-service of a service.
+    pub(crate) fn call_ident<C>(&self, call: &C) -> String
+    where
+        C: WithCallName + WithConfig,
+    {
         self.ident(Self::LANGUAGE.call_name(call))
     }
 

@@ -1,5 +1,5 @@
 use crate::rust::{Form, ModFile, ProjectContext, RustGenerator};
-use crate::{GeneratedFile, GeneratedFileQueue, has_deprecated_member, used_types};
+use crate::{GeneratedFile, GeneratedFileQueue, has_deprecated_member, used_services, used_types};
 use code_gen::{Block, Statement};
 use proto_packet_tree::{
     LinkedProject, QualifiedName, QualifiedNameRef, TypeDec, TypeTag, WithDeprecated, WithTypeName,
@@ -116,6 +116,9 @@ impl RustGenerator {
             || used_types(type_dec)
                 .into_iter()
                 .any(|tag: &TypeTag| tag_uses_deprecated(deprecated_types, tag))
+            || used_services(type_dec)
+                .into_iter()
+                .any(|name: &QualifiedName| deprecated_types.contains(name))
     }
 
     /// Generates the code and the module identifier of each file of the `type_dec` with the `name`.

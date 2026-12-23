@@ -259,6 +259,8 @@ A call of a client fails with a `proto_packet::ClientError`, whose kind is why:
 | `Service`         | The service answered with an error, which is its `service_error`. |
 | `InvalidResponse` | Its response can't be decoded.                                    |
 
+- A client has a function for each sub-service of its service, which gets a client of the same transport. (ex:
+  `shop.carts().get_cart(request)`)
 - A transport has a `format`, which is binary unless the transport says.
 - A `proto_packet::LocalTransport` calls a service in this process, with the same context for every call.
 - A local transport takes a format after the context, and is binary without one.

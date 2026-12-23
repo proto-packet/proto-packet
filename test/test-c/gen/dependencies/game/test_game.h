@@ -3280,6 +3280,69 @@ static inline pp_error test_game_table_DealerClient_pay(
     );
 }
 
+/**
+ * A service with a sub-service of a dependency.
+ *
+ * ```pps
+ * service Casino {
+ *     // The dealer.
+ *     dealer: table.Dealer;
+ *
+ *     // The shuffler of the dependency.
+ *     shuffler: cards.deck.Shuffler;
+ * }
+ * ```
+ */
+typedef struct test_game_table_Casino {
+    /** The state of the implementation, which each call gets. */
+    void *state;
+} test_game_table_Casino;
+
+extern const pp_service_info test_game_table_Casino_info;
+
+static inline pp_service test_game_table_Casino_service(const test_game_table_Casino *service) {
+    pp_service result = {&test_game_table_Casino_info, service};
+    return result;
+}
+
+static inline pp_error test_game_table_Casino_handle(
+    const test_game_table_Casino *service,
+    void *context,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+) {
+    pp_service runtime = {&test_game_table_Casino_info, service};
+    return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
+}
+
+/** A client of `table.Casino`, which makes its calls through a transport. */
+typedef struct test_game_table_CasinoClient {
+    pp_transport transport;
+} test_game_table_CasinoClient;
+
+/** Gets the client of the `dealer` sub-service. */
+static inline test_game_table_DealerClient test_game_table_CasinoClient_dealer(
+    const test_game_table_CasinoClient *client
+) {
+    test_game_table_DealerClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
+/** Gets the client of the `shuffler` sub-service. */
+static inline test_cards_deck_ShufflerClient test_game_table_CasinoClient_shuffler(
+    const test_game_table_CasinoClient *client
+) {
+    test_cards_deck_ShufflerClient sub_client;
+    sub_client.transport = client->transport;
+    return sub_client;
+}
+
 #ifdef __cplusplus
 }
 #endif

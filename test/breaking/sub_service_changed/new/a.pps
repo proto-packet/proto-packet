@@ -1,0 +1,9 @@
+// error: B_SUB_SERVICE_CHANGED
+
+service S {
+    items: Carts;
+}
+
+service Items {}
+
+service Carts {}

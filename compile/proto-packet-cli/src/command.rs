@@ -111,7 +111,7 @@ pub enum Command {
         against: Option<String>,
 
         /// Doesn't report a renamed field or case, which only JSON, YAML and the generated code
-        /// see.
+        /// see, or a removed or changed sub-service, which only the generated code sees.
         #[arg(long)]
         ignore_renames: bool,
     },

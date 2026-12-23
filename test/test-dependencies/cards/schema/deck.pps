@@ -20,3 +20,10 @@ message Deck {
     // The price of each currency.
     prices: map<Currency, Amount> = 2;
 }
+
+// A shuffler of decks.
+service Shuffler {
+
+    // Shuffles a deck.
+    shuffle: Deck returns Deck;
+}

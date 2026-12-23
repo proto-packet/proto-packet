@@ -1,6 +1,6 @@
 use crate::csharp::{CSharpContext, CSharpGenerator};
 use crate::{GenError, GeneratedFile, GeneratedFileQueue, has_deprecated_member};
-use crate::{named_types, used_types};
+use crate::{named_types, used_services, used_types};
 use proto_packet_tree::{
     LinkedProject, QualifiedName, QualifiedNameRef, TypeDec, TypeTag, WithDeprecated, WithTypeName,
 };
@@ -76,6 +76,7 @@ impl CSharpGenerator {
         let names_deprecated: bool = used_types(type_dec)
             .into_iter()
             .flat_map(|type_tag: &TypeTag| named_types(type_tag))
+            .chain(used_services(type_dec))
             .chain(context.struct_dependencies().types(name))
             .any(|name: &QualifiedName| deprecated.contains(name));
         if names_deprecated || has_deprecated_member(type_dec) {

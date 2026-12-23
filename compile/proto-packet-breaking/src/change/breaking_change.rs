@@ -170,6 +170,24 @@ pub enum BreakingChange {
         /// The name of the call.
         call_name: CallName,
     },
+
+    /// A sub-service of a service is removed.
+    SubServiceRemoved {
+        /// The name of the service.
+        name: QualifiedName,
+
+        /// The name of the sub-service.
+        call_name: CallName,
+    },
+
+    /// A sub-service of a service is a different service.
+    SubServiceChanged {
+        /// The name of the service.
+        name: QualifiedName,
+
+        /// The name of the sub-service.
+        call_name: CallName,
+    },
 }
 
 impl BreakingChange {
@@ -194,6 +212,8 @@ impl BreakingChange {
             Self::CaseTypeChanged { .. } => "B_CASE_TYPE_CHANGED",
             Self::CallRemoved { .. } => "B_CALL_REMOVED",
             Self::CallTypeChanged { .. } => "B_CALL_TYPE_CHANGED",
+            Self::SubServiceRemoved { .. } => "B_SUB_SERVICE_REMOVED",
+            Self::SubServiceChanged { .. } => "B_SUB_SERVICE_CHANGED",
         }
     }
 
@@ -214,7 +234,9 @@ impl BreakingChange {
             | Self::CaseRenamed { name, .. }
             | Self::CaseTypeChanged { name, .. }
             | Self::CallRemoved { name, .. }
-            | Self::CallTypeChanged { name, .. } => name,
+            | Self::CallTypeChanged { name, .. }
+            | Self::SubServiceRemoved { name, .. }
+            | Self::SubServiceChanged { name, .. } => name,
         }
     }
 }
@@ -287,6 +309,15 @@ impl Display for BreakingChange {
                 f,
                 "the call `{name}.{call_name}` has a different request or response type"
             ),
+            Self::SubServiceRemoved { name, call_name } => {
+                write!(f, "the sub-service `{name}.{call_name}` was removed")
+            }
+            Self::SubServiceChanged { name, call_name } => {
+                write!(
+                    f,
+                    "the sub-service `{name}.{call_name}` is a different service"
+                )
+            }
         }
     }
 }

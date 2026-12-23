@@ -20,6 +20,9 @@ use proto_packet_test::services::{
     Names, NamesClient, NamesService, Silent, SilentService,
 };
 use proto_packet_test::structs::nested::Point;
+use proto_packet_test::sub_services::{
+    Carts, CartsClient, CartsService, Items, ItemsClient, ItemsService, ShopClient, SubNamesClient,
+};
 use std::net::SocketAddr;
 use std::num::NonZeroU16;
 use std::sync::Arc;
@@ -76,6 +79,30 @@ impl Names for TestNames {
 
     async fn new_(&self, _context: &(), request: u32) -> Result<u32, ServiceError> {
         Ok(request + 4)
+    }
+}
+
+/// The items of the tests, whose prices are 100 times their numbers.
+#[derive(Debug, Default)]
+struct TestItems;
+
+impl Items for TestItems {
+    type Context = ();
+
+    async fn price(&self, _context: &(), request: u32) -> Result<u64, ServiceError> {
+        Ok(u64::from(request) * 100)
+    }
+}
+
+/// The carts of the tests, which have one more item than their numbers.
+#[derive(Debug, Default)]
+struct TestCarts;
+
+impl Carts for TestCarts {
+    type Context = ();
+
+    async fn count(&self, _context: &(), request: u32) -> Result<u32, ServiceError> {
+        Ok(request + 1)
     }
 }
 
@@ -699,6 +726,41 @@ fn clients() {
     assert_eq!(run(client.self_(1)).unwrap(), 3);
     assert_eq!(run(client.handle(1)).unwrap(), 4);
     assert_eq!(run(client.new_(1)).unwrap(), 5);
+}
+
+#[test]
+fn sub_service_clients() {
+    // the client of a sub-service has the transport of its client
+    let items = LocalTransport::new(ItemsService::new(TestItems), ());
+    let shop: ShopClient<_> = ShopClient::new(&items);
+    assert_eq!(run(shop.items().price(3)).unwrap(), 300);
+    let carts: CartsClient<_> = shop.carts();
+    let nested: ItemsClient<_> = carts.items();
+    assert_eq!(run(nested.price(4)).unwrap(), 400);
+    let not_found: ServiceErrorReason = ServiceErrorReason::NotFound;
+    assert_eq!(client_reason(run(carts.count(5))), Err(not_found));
+
+    // a service with calls and a sub-service
+    let shop: ShopClient<_> =
+        ShopClient::new(LocalTransport::new(CartsService::new(TestCarts), ()));
+    assert_eq!(run(shop.carts().count(5)).unwrap(), 6);
+
+    // a sub-service of another schema file
+    let shop: ShopClient<_> =
+        ShopClient::new(LocalTransport::new(GreeterService::new(TestGreeter), ()));
+    assert_eq!(run(shop.greeter().sum(&[1, 2, 3])).unwrap(), 6);
+    let shop: ShopClient<_> =
+        ShopClient::new(LocalTransport::new(NamesService::new(TestNames), ()));
+    assert_eq!(run(shop.names().handle(1)).unwrap(), 4);
+
+    // sub-services named like the members of a client and like keywords
+    let names: SubNamesClient<_> = SubNamesClient::new(&items);
+    assert_eq!(run(names.transport_().price(1)).unwrap(), 100);
+    assert_eq!(run(names.new_().price(2)).unwrap(), 200);
+    assert_eq!(run(names.r#type().price(3)).unwrap(), 300);
+    assert_eq!(run(names.self_().price(4)).unwrap(), 400);
+    assert_eq!(run(names.property().price(5)).unwrap(), 500);
+    assert_eq!(run(names.goods().price(6)).unwrap(), 600);
 }
 
 #[test]

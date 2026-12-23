@@ -89,7 +89,8 @@ impl IndexedFile {
 
     /// Gets each name that names a type.
     ///
-    /// A name is the name of an import, or a name in the type of a field, a case or a call.
+    /// A name is the name of an import, or a name in the type of a field, a case, a call or a
+    /// sub-service.
     pub(crate) fn names(&self) -> Vec<&NameTree> {
         names(&self.tree)
     }
@@ -237,7 +238,8 @@ fn mod_path(root: &Path, path: &Path) -> Option<String> {
 
 /// Gets each name in the `tree` that names a type.
 ///
-/// A name is the name of an import, or a name in the type of a field, a case or a call.
+/// A name is the name of an import, or a name in the type of a field, a case, a call or a
+/// sub-service.
 fn names(tree: &SchemaFileTree) -> Vec<&NameTree> {
     let mut names: Vec<&NameTree> = tree
         .imports

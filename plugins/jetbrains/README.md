@@ -12,9 +12,9 @@ plugin stays as it is.
   its bodies, its runs of comments and its imports.
 - It goes to the declaration of a type with `Navigate | Declaration`, shows the declaration when a
   type name is hovered, finds the usages of a type, and renames a type in its whole project.
-- It completes the names of types and imports, renames a field, a case or a call, fixes an unknown
-  type, an unused import or a missing tag number with `Show Context Actions`, organizes the imports
-  of a file, and finds a type or a member with `Navigate | Symbol`.
+- It completes the names of types and imports, renames a field, a case, a call or a sub-service,
+  fixes an unknown type, an unused import or a missing tag number with `Show Context Actions`,
+  organizes the imports of a file, and finds a type or a member with `Navigate | Symbol`.
 - It strikes through the names of deprecated types, and shows the layout of a struct on hover.
 - It shows the docs of a built-in type, a keyword or a config name on hover, completes the keywords
   and the config names, and highlights the names of the type at the cursor.

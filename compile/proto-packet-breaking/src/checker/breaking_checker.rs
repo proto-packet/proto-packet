@@ -7,8 +7,9 @@ use proto_packet_tree::{
 ///
 /// # Note
 /// - A change is breaking when the data one version writes isn't read the same way by the other.
-/// - A type, a message field, a case or a call that is added isn't breaking.
+/// - A type, a message field, a case, a call or a sub-service that is added isn't breaking.
 /// - A renamed field or case is breaking unless renames are ignored.
+/// - A removed or changed sub-service is ignored with the renames.
 /// - A name isn't in the binary data, but it is in the JSON and YAML data and in the generated
 ///   code.
 #[must_use]

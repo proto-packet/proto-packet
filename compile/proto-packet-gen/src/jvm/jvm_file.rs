@@ -176,6 +176,22 @@ impl JvmFile<'_> {
         self.name(format!("{}.{}", named.package, form.name(named.name.as_str())).as_str())
     }
 
+    /// Gets the name the code of the file uses for the client of the service with the `name`.
+    ///
+    /// # Panics
+    /// Panics if the type with the `name` isn't a service.
+    pub(crate) fn client(&self, name: &QualifiedName) -> String {
+        let named: &NamedType = self.context.named(name);
+        if named.is_deprecated {
+            self.uses_deprecated.set(true);
+        }
+        let client_name: &str = named
+            .client_name
+            .as_deref()
+            .expect("a sub-service of a linked project is a service");
+        self.name(format!("{}.{client_name}", named.package).as_str())
+    }
+
     /// Gets the name of the runtime type with the `path` from the runtime package.
     pub(crate) fn rt(&self, path: &str) -> String {
         self.name(format!("{}.{path}", Self::RUNTIME).as_str())

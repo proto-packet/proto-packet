@@ -201,6 +201,27 @@ public class LinkedTests
             Task.FromResult<Payment>(new Payment.Cash(request.Amount!));
     }
 
+    private sealed class TestShuffler : IShuffler<NoContext>
+    {
+        public Task<Deck> ShuffleAsync(NoContext context, Deck request, CancellationToken cancellationToken) =>
+            Task.FromResult(request);
+    }
+
+    [Fact]
+    public async Task SubServices()
+    {
+        CancellationToken none = CancellationToken.None;
+        CasinoClient casino = new CasinoClient(
+            new LocalTransport(new DealerService<NoContext>(new TestDealer())));
+        Assert.Equal(new Payment.Cash(Dollars(5)), await casino.Dealer.PayAsync(BillOf(5), none));
+
+        // a sub-service of a dependency
+        casino = new CasinoClient(
+            new LocalTransport(new ShufflerService<NoContext>(new TestShuffler())));
+        Deck deck = new Deck { Cards = [new Card { Rank = 1, Price = Dollars(2) }] };
+        Assert.Equal(deck, await casino.Shuffler.ShuffleAsync(deck, none));
+    }
+
     [Fact]
     public async Task Services()
     {

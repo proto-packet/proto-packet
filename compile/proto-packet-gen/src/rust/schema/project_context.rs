@@ -1,5 +1,5 @@
 use crate::rust::PlainStruct;
-use crate::{ProjectLayout, ProjectLevels};
+use crate::{ProjectLayout, ProjectLevels, ServiceClients};
 use proto_packet_tree::{QualifiedName, QualifiedNameRef};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -15,13 +15,14 @@ pub(crate) struct ProjectContext {
     plain_structs: BTreeMap<QualifiedName, PlainStruct>,
     borrowed_builders: BTreeSet<QualifiedName>,
     dependency_types: BTreeSet<QualifiedName>,
+    clients: ServiceClients,
 }
 
 impl ProjectContext {
     //! Construction
 
-    /// Creates a new [ProjectContext].
-    pub(crate) const fn new(
+    /// Creates a new [ProjectContext], without clients of services.
+    pub(crate) fn new(
         type_names: BTreeMap<QualifiedName, String>,
         layout: ProjectLayout,
         levels: ProjectLevels,
@@ -38,13 +39,20 @@ impl ProjectContext {
             from_types,
             plain_structs,
             borrowed_builders,
-            dependency_types: BTreeSet::new(),
+            dependency_types: BTreeSet::default(),
+            clients: ServiceClients::default(),
         }
     }
 
     /// Sets the names of the types of the dependencies. Returns the context itself.
     pub(crate) fn with_dependency_types(mut self, names: BTreeSet<QualifiedName>) -> Self {
         self.dependency_types = names;
+        self
+    }
+
+    /// Sets the services with a client. Returns the context itself.
+    pub(crate) fn with_clients(mut self, clients: ServiceClients) -> Self {
+        self.clients = clients;
         self
     }
 }
@@ -75,6 +83,11 @@ impl ProjectContext {
     /// Gets the levels of the types.
     pub(crate) fn levels(&self) -> &ProjectLevels {
         &self.levels
+    }
+
+    /// Gets the services with a client.
+    pub(crate) const fn clients(&self) -> &ServiceClients {
+        &self.clients
     }
 
     /// Gets the names of the structs and the enums with a `Copy` Rust type.

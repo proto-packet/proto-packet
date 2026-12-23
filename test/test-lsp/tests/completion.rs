@@ -87,6 +87,20 @@ fn types() {
 }
 
 #[test]
+fn sub_service() {
+    // a service of another file adds its import
+    let mut client: LspClient = LspClient::start();
+    let text: &str = "service Gallery {\n    canvas: \n}\n";
+    client.open_with("colors.pps", text);
+    let items: Vec<CompletionItem> = complete(&mut client, "colors.pps", "canvas: ", 8);
+    let completed: String = completed(text, &items, "Canvas");
+    assert_eq!(
+        completed,
+        "import canvas.Canvas;\n\nservice Gallery {\n    canvas: Canvas\n}\n"
+    );
+}
+
+#[test]
 fn type_in_a_type() {
     // a type inside another type can't be boxed
     let mut client: LspClient = LspClient::start();

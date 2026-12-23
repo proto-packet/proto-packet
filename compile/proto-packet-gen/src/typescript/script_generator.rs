@@ -1,7 +1,7 @@
 use crate::typescript::{Dialect, FileContext};
 use crate::{
-    ConfigChecker, GenError, GeneratedFileQueue, Language, ProjectLayout, StructDependencies,
-    value_type_decs,
+    ConfigChecker, GenError, GeneratedFileQueue, Language, ProjectLayout, ServiceClients,
+    StructDependencies, value_type_decs,
 };
 use proto_packet_tree::{LinkedProject, ModPathRef, SchemaFile};
 use std::path::PathBuf;
@@ -13,6 +13,7 @@ use std::path::PathBuf;
 /// - The codec has the code of the type, and the runtime package `proto-packet` has the rest.
 /// - A service is an interface, and a class that dispatches its calls to an implementation.
 /// - A service with calls has a client, which makes its calls through a transport.
+/// - A client gets the clients of the sub-services of its service.
 /// - The JSON types are only a type of the JSON of each type, with none of that.
 #[must_use]
 #[derive(Clone, Debug)]
@@ -146,6 +147,7 @@ impl ScriptGenerator {
         self.check(project)?;
         let layout: ProjectLayout = ProjectLayout::new(project);
         let dependencies: StructDependencies = StructDependencies::new(project);
+        let clients: ServiceClients = ServiceClients::new(project);
         for (mod_path, schema_file) in project.schema_files() {
             if self.has_types(schema_file) {
                 let context: FileContext<'_> = FileContext::new(
@@ -153,6 +155,7 @@ impl ScriptGenerator {
                     project,
                     &layout,
                     &dependencies,
+                    &clients,
                     mod_path.to_ref(),
                     schema_file,
                 );

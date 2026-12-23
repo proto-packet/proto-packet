@@ -45,7 +45,8 @@ impl LanguageServer {
     /// - A built-in type, a type the project doesn't declare and an import alias have no range.
     /// - A type of a dependency has none either, since other projects can name it.
     /// - So they can't be renamed.
-    /// - A field, a case or a call is renamed where it is declared. (see [MemberRenamer])
+    /// - A field, a case, a call or a sub-service is renamed where it is declared. (see
+    ///   [MemberRenamer])
     pub(super) fn prepare_rename(
         &self,
         params: TextDocumentPositionParams,

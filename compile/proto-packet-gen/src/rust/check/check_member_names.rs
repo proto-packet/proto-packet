@@ -1,8 +1,8 @@
 use crate::rust::RustGenerator;
-use crate::{FieldLayout, GenError, NameErrors, ProjectLayout, StructLayout};
+use crate::{FieldLayout, GenError, NameErrors, ProjectLayout, StructLayout, service_names};
 use proto_packet_tree::{
-    FieldNameRef, Message, MessageField, ModPath, ServiceCall, Struct, StructField, TypeDec,
-    TypeNameRef, TypeTag, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName,
+    FieldNameRef, Message, MessageField, ModPath, ServiceCall, Struct, StructField, SubService,
+    TypeDec, TypeNameRef, TypeTag, WithCaseName, WithConfig, WithFieldName, WithTypeName,
     WithTypeTag,
 };
 
@@ -46,10 +46,11 @@ impl RustGenerator {
             }
             TypeDec::Service(service) => errors.check_calls(
                 type_name,
-                service
-                    .calls()
-                    .iter()
-                    .map(|call: &ServiceCall| (call.call_name(), self.call_ident(call))),
+                service_names(
+                    service,
+                    |call: &ServiceCall| self.call_ident(call),
+                    |sub_service: &SubService| self.call_ident(sub_service),
+                ),
             ),
         }
     }

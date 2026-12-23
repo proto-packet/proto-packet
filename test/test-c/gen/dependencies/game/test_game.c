@@ -1596,6 +1596,8 @@ const pp_service_info test_game_table_Dealer_info = {
     test_game_table_Dealer_call,
 };
 
+const pp_service_info test_game_table_Casino_info = {"table.Casino", 0, NULL, NULL};
+
 const pp_type *const test_game_packet_types[] = {
     &test_game_table_Seat_type,
     &test_game_table_Stake_type,

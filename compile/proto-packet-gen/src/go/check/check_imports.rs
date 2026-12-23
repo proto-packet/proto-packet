@@ -1,6 +1,5 @@
-use crate::GenError;
 use crate::go::GoGenerator;
-use crate::imported_mod_paths;
+use crate::{GenError, ServiceClients, imported_mod_paths};
 use proto_packet_tree::{LinkedProject, ModPath, ModPathRef};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -13,13 +12,15 @@ impl GoGenerator {
     /// # Note
     /// - A loop starts with its smallest mod path, and the smallest loop of each start is found.
     pub(crate) fn check_imports(&self, project: &LinkedProject) -> Result<(), GenError> {
+        let clients: ServiceClients = ServiceClients::new(project);
         let imports: BTreeMap<&ModPath, BTreeSet<ModPath>> = project
             .schema_files()
             .map(|(mod_path, schema_file)| {
-                let imports: BTreeSet<ModPath> = imported_mod_paths(mod_path.to_ref(), schema_file)
-                    .into_iter()
-                    .map(ModPathRef::into_owned)
-                    .collect();
+                let imports: BTreeSet<ModPath> =
+                    imported_mod_paths(mod_path.to_ref(), schema_file, &clients)
+                        .into_iter()
+                        .map(ModPathRef::into_owned)
+                        .collect();
                 (mod_path, imports)
             })
             .collect();

@@ -1,6 +1,6 @@
 use proto_packet_tree::{
-    LinkedProject, MessageField, QualifiedName, SchemaFile, ServiceCall, StructField, TypeDec,
-    TypeTag, VariantCase, WithDeprecated, WithTypeTag,
+    LinkedProject, MessageField, QualifiedName, SchemaFile, ServiceCall, StructField, SubService,
+    TypeDec, TypeTag, VariantCase, WithDeprecated, WithTypeTag,
 };
 use std::collections::BTreeSet;
 
@@ -50,7 +50,24 @@ pub(crate) fn used_types(type_dec: &TypeDec) -> Vec<&TypeTag> {
     }
 }
 
-/// Checks if a field, a case or a call of the `type_dec` is deprecated.
+/// Gets the names of the services of the sub-services of the `type_dec`.
+///
+/// # Note
+/// - Only a service has sub-services.
+pub(crate) fn used_services(type_dec: &TypeDec) -> Vec<&QualifiedName> {
+    match type_dec {
+        TypeDec::Service(service) => service
+            .sub_services()
+            .iter()
+            .map(SubService::service_name)
+            .collect(),
+        TypeDec::Struct(_) | TypeDec::Message(_) | TypeDec::Enum(_) | TypeDec::Variant(_) => {
+            Vec::default()
+        }
+    }
+}
+
+/// Checks if a field, a case, a call or a sub-service of the `type_dec` is deprecated.
 pub(crate) fn has_deprecated_member(type_dec: &TypeDec) -> bool {
     match type_dec {
         TypeDec::Struct(structure) => structure.fields().iter().any(WithDeprecated::is_deprecated),
@@ -60,7 +77,13 @@ pub(crate) fn has_deprecated_member(type_dec: &TypeDec) -> bool {
             .iter()
             .any(WithDeprecated::is_deprecated),
         TypeDec::Variant(variant) => variant.cases().iter().any(WithDeprecated::is_deprecated),
-        TypeDec::Service(service) => service.calls().iter().any(WithDeprecated::is_deprecated),
+        TypeDec::Service(service) => {
+            service.calls().iter().any(WithDeprecated::is_deprecated)
+                || service
+                    .sub_services()
+                    .iter()
+                    .any(WithDeprecated::is_deprecated)
+        }
     }
 }
 

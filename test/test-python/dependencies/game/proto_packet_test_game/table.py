@@ -369,6 +369,61 @@ class DealerClient:
         )
 
 
+class Casino[C]:
+    """A service with a sub-service of a dependency.
+
+    ```pps
+    service Casino {
+        // The dealer.
+        dealer: table.Dealer;
+
+        // The shuffler of the dependency.
+        shuffler: cards.deck.Shuffler;
+    }
+    ```
+    """
+
+    __slots__ = ()
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class CasinoService[C](pp.Service[C]):
+    """An implementation of `Casino` as a runtime service."""
+
+    NAME = "table.Casino"
+    CALLS = ()
+
+    service: Casino[C]
+    """The implementation of the service."""
+
+    async def handle(
+        self,
+        context: C,
+        call: str,
+        format: pp.Format,
+        request: bytes,
+    ) -> bytes:
+        raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class CasinoClient:
+    """A client of `Casino`, which makes its calls through a transport."""
+
+    transport: pp.Transport
+    """The transport of the calls."""
+
+    @property
+    def dealer(self) -> DealerClient:
+        """Gets the client of the `dealer` sub-service."""
+        return DealerClient(self.transport)
+
+    @property
+    def shuffler(self) -> _deck.ShufflerClient:
+        """Gets the client of the `shuffler` sub-service."""
+        return _deck.ShufflerClient(self.transport)
+
+
 class SeatView(typing.Protocol):
     """The fields of a `Seat`, which any value that encodes as one has. (ex: its `Ref`)"""
 

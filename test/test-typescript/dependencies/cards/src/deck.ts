@@ -297,3 +297,67 @@ export class DeckBuf extends DeckRef {
     return this.$edit(2, pp.mapWithoutEntry(mapCurrencyAmount, key));
   }
 }
+
+/**
+ * A shuffler of decks.
+ *
+ * ```pps
+ * service Shuffler {
+ *     // Shuffles a deck.
+ *     shuffle: deck.Deck returns deck.Deck;
+ * }
+ * ```
+ *
+ * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
+ */
+export interface Shuffler<C = void> {
+  /** Shuffles a deck. */
+  shuffle(context: C, request: Deck): Promise<Deck>;
+}
+
+/** An implementation of {@link Shuffler} as a runtime service. */
+export class ShufflerService<C = void> implements pp.Service<C> {
+  readonly name: string = 'deck.Shuffler';
+
+  readonly calls: readonly string[] = ['shuffle'];
+
+  /** The implementation of the service. */
+  readonly service: Shuffler<C>;
+
+  /** Creates a new {@link ShufflerService}. */
+  constructor(service: Shuffler<C>) {
+    this.service = service;
+  }
+
+  async handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array> {
+    switch (call) {
+      case 'shuffle': {
+        const response = await this.service.shuffle(context, pp.decodeRequest(Deck, format, request));
+        return pp.encodeResponse(Deck, format, response);
+      }
+      default:
+        throw new pp.ServiceError('NotFound');
+    }
+  }
+}
+
+/** A client of {@link Shuffler}, which makes its calls through a transport. */
+export class ShufflerClient {
+  readonly #transport: pp.Transport;
+
+  /** Creates a new {@link ShufflerClient}. */
+  constructor(transport: pp.Transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `shuffle` call. */
+  async shuffle(request: Deck): Promise<Deck> {
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'deck.Shuffler',
+      'shuffle',
+      pp.encodeClientRequest(Deck, format, request),
+    );
+    return pp.decodeClientResponse(Deck, format, response);
+  }
+}

@@ -1,6 +1,8 @@
-use crate::python::{ModuleContext, ModuleSections, PyCode, PyExpr, PyImport, PythonGenerator};
-use crate::{GeneratedFile, ProjectLayout, ProjectLevels, TypeLevels, imported_types};
-use proto_packet_tree::{LinkedProject, ModPath, ModPathRef, QualifiedName, SchemaFile, TypeDec};
+use crate::python::{
+    ModuleContext, ModuleSections, ProjectContext, PyCode, PyExpr, PyImport, PythonGenerator,
+};
+use crate::{GeneratedFile, TypeLevels, imported_mod_paths, imported_types};
+use proto_packet_tree::{ModPath, ModPathRef, QualifiedName, SchemaFile, TypeDec};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
@@ -25,26 +27,21 @@ impl PythonGenerator {
     /// Generates the module of the `schema_file` with the `mod_path`.
     ///
     /// # Note
-    /// - The `layout` and the `levels` are those of the types of the `project`.
     /// - A module is a package when other modules are in it, so its code is its `__init__.py`.
     pub(crate) fn gen_module(
         &self,
-        project: &LinkedProject,
-        layout: &ProjectLayout,
-        levels: &ProjectLevels,
+        project: &ProjectContext<'_>,
         mod_path: &ModPath,
         schema_file: &SchemaFile,
         is_package: bool,
     ) -> GeneratedFile {
         let path: PathBuf = self.module_path(mod_path.to_ref(), is_package);
         let types: BTreeSet<&QualifiedName> = imported_types(mod_path.to_ref(), schema_file);
-        let mod_paths: BTreeSet<ModPathRef<'_>> = types
-            .iter()
-            .filter_map(|name: &&QualifiedName| name.mod_path())
-            .collect();
-        let mods: Vec<ModPathRef<'_>> = mod_paths.into_iter().collect();
-        let context: ModuleContext<'_> =
-            ModuleContext::new(self, project, layout, levels, mod_path, &mods);
+        let mods: Vec<ModPathRef<'_>> =
+            imported_mod_paths(mod_path.to_ref(), schema_file, project.clients())
+                .into_iter()
+                .collect();
+        let context: ModuleContext<'_> = ModuleContext::new(self, project, mod_path, &mods);
         let mut sections: ModuleSections = ModuleSections::default();
         for type_dec in schema_file.type_decs() {
             self.gen_type_dec(&context, &mut sections, type_dec);

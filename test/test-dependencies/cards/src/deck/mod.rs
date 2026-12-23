@@ -2,7 +2,9 @@
 
 pub use card::*;
 pub use deck::*;
+pub use shuffler::*;
 
 mod card;
 #[allow(clippy::module_inception)]
 mod deck;
+mod shuffler;

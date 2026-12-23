@@ -1,8 +1,8 @@
 use crate::{GenError, Language};
 use custom_string::ValidationError;
 use proto_packet_tree::{
-    CallName, CaseName, Config, ConfigName, FieldName, ModNameRef, ModPath, Project, ServiceCall,
-    TypeDec, TypeName, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName,
+    CallName, CaseName, Config, ConfigName, FieldName, ModNameRef, ModPath, Project, TypeDec,
+    TypeName, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName,
 };
 
 /// Validates a name of a kind. (ex: a type name)
@@ -34,7 +34,7 @@ impl ConfigChecker {
     /// Validates a case name.
     const CASE_NAME: NameValidator = CaseName::validate;
 
-    /// Validates a call name.
+    /// Validates the name of a call or a sub-service.
     const CALL_NAME: NameValidator = CallName::validate;
 }
 
@@ -93,6 +93,11 @@ impl ConfigChecker {
             }
             TypeDec::Service(service) => {
                 config.extend(self.members_config(service.calls(), call_name, Self::CALL_NAME));
+                config.extend(self.members_config(
+                    service.sub_services(),
+                    call_name,
+                    Self::CALL_NAME,
+                ));
             }
         }
         config
@@ -196,7 +201,10 @@ where
     case.case_name().value()
 }
 
-/// Gets the name of the `call`.
-fn call_name(call: &ServiceCall) -> &str {
+/// Gets the name of the `call` or the sub-service.
+fn call_name<C>(call: &C) -> &str
+where
+    C: WithCallName,
+{
     call.call_name().value()
 }

@@ -14,8 +14,7 @@ impl CompileError {
     pub(crate) fn link_span(&self, source: &str, error: &LinkError) -> Option<Span> {
         let tree: SchemaFileTree = SchemaFileTree::parse_source(source).ok()?;
         match error {
-            LinkError::UnresolvedImport { qualified_name, .. }
-            | LinkError::ImportedService { qualified_name, .. } => {
+            LinkError::UnresolvedImport { qualified_name, .. } => {
                 import_span(&tree, source, qualified_name)
             }
             LinkError::UnresolvedType {
@@ -29,8 +28,17 @@ impl CompileError {
                 member_name,
                 qualified_name,
                 ..
+            }
+            | LinkError::TypeAsService {
+                type_name,
+                member_name,
+                qualified_name,
+                ..
             } => member_type_span(&tree, source, type_name, member_name, qualified_name),
-            LinkError::TypeLoop {
+            LinkError::ServiceLoop {
+                qualified_names, ..
+            }
+            | LinkError::TypeLoop {
                 qualified_names, ..
             }
             | LinkError::RequiredLoop {

@@ -1,0 +1,10 @@
+// error: L_SERVICE_LOOP
+
+// Two services that are sub-services of each other.
+service Shop {
+    carts: Carts;
+}
+
+service Carts {
+    shop: Shop;
+}

@@ -210,6 +210,8 @@ GreeterClient client = new GreeterClient(transport);
 GreetResponse response = await client.GreetAsync(request, cancellationToken);
 ```
 
+- A client has a property for each sub-service of its service, which is a client with the same transport.
+  (ex: `shop.Carts.GetCartAsync(request, cancellationToken)`)
 - A call fails with a `ClientException`, whose `ClientErrorKind` is one of:
   - `InvalidRequest`: the request can't be encoded;
   - `Transport`: the call didn't reach the service, or its response didn't come back;

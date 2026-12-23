@@ -34,6 +34,7 @@ import {
   SilentService,
 } from '../src/services.js';
 import { Point } from '../src/structs/nested.js';
+import { CartsService, ItemsClient, ItemsService, ShopClient, SubNamesClient } from '../src/sub_services.js';
 import { bytes, checkOneEncoding, hex } from './support.js';
 
 /** @typedef {import('proto-packet').ClientErrorKind} ClientErrorKind */
@@ -754,6 +755,60 @@ test('a call over HTTP is authorized, & gets its context from its authorizer', a
     assert.equal((await postWithKey(handler, path, undefined, Uint8Array.of(1))).status, 401, path);
   }
   assert.equal((await postWithKey(handler, '/services.Names/type', '10', Uint8Array.of(1))).status, 400);
+});
+
+/**
+ * The items of the tests, whose prices are 100 times their numbers.
+ *
+ * @type {import('../src/sub_services.js').Items}
+ */
+const testItems = {
+  async price(_context, request) {
+    return BigInt(request) * 100n;
+  },
+};
+
+/**
+ * The carts of the tests, which have one more item than their numbers.
+ *
+ * @type {import('../src/sub_services.js').Carts}
+ */
+const testCarts = {
+  async count(_context, request) {
+    return request + 1;
+  },
+};
+
+test('a client has the clients of its sub-services', async () => {
+  const items = new LocalTransport(new ItemsService(testItems), undefined);
+  const shop = new ShopClient(items);
+  const names = new SubNamesClient(items);
+  const clients = [
+    shop.items,
+    shop.carts.items,
+    names.transport,
+    names.new_,
+    names.type,
+    names.self,
+    names.property,
+    names.goods,
+  ];
+  for (const client of clients) {
+    assert.ok(client instanceof ItemsClient);
+    assert.equal(await client.price(3), 300n);
+  }
+  await rejectsClientReason(shop.carts.count(5), 'NotFound');
+
+  // a service with calls and a sub-service
+  const carts = new ShopClient(new LocalTransport(new CartsService(testCarts), undefined));
+  assert.equal(await carts.carts.count(5), 6);
+
+  // a sub-service of another schema file
+  const greeters = new ShopClient(new LocalTransport(new GreeterService(greeter), undefined));
+  assert.equal(await greeters.greeter.sum([1, 2, 3]), 6n);
+
+  // a sub-service without calls has no client
+  assert.equal('silent' in shop, false);
 });
 
 test('a client makes its calls through a transport', async () => {
