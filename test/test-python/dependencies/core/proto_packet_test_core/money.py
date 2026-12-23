@@ -129,7 +129,7 @@ class AmountView(typing.Protocol):
 
 
 class AmountViewMut(AmountView, typing.Protocol):
-    """The fields of a `Amount` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Amount` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def units(self) -> int: ...

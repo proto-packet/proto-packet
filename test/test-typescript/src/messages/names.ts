@@ -62,7 +62,7 @@ export interface FunctionNames {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link FunctionNames}, with its binary & JSON functions. */
+/** The codec of {@link FunctionNames}, with its binary and JSON functions. */
 export const FunctionNames: pp.Message<FunctionNames, FunctionNamesRef> = pp.message({
   fields: [
     'default:1?',
@@ -231,7 +231,7 @@ export const FunctionNames: pp.Message<FunctionNames, FunctionNamesRef> = pp.mes
   },
 });
 
-/** The read-only fields of {@link FunctionNames}, which its native value & its forms have. */
+/** The read-only fields of {@link FunctionNames}, which its native value and its forms have. */
 export interface FunctionNamesView {
   /** A field named like the function that creates a native message. */
   readonly default?: number | undefined;
@@ -308,7 +308,7 @@ export class FunctionNamesRef extends pp.MessageRef<FunctionNames> implements Fu
   }
 }
 
-/** A buf of an encoded {@link FunctionNames}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FunctionNames}, which owns its bytes and sets each field. */
 export class FunctionNamesBuf extends FunctionNamesRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -404,7 +404,7 @@ export interface ClearNames {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link ClearNames}, with its binary & JSON functions. */
+/** The codec of {@link ClearNames}, with its binary and JSON functions. */
 export const ClearNames: pp.Message<ClearNames, ClearNamesRef> = pp.message({
   fields: ['name:1?', 'clear_name:2?'],
   ref: () => ClearNamesRef,
@@ -471,7 +471,7 @@ export const ClearNames: pp.Message<ClearNames, ClearNamesRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link ClearNames}, which its native value & its forms have. */
+/** The read-only fields of {@link ClearNames}, which its native value and its forms have. */
 export interface ClearNamesView {
   /** A field without a clear function, since a buf sets it from its value. */
   readonly name?: number | undefined;
@@ -500,7 +500,7 @@ export class ClearNamesRef extends pp.MessageRef<ClearNames> implements ClearNam
   }
 }
 
-/** A buf of an encoded {@link ClearNames}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link ClearNames}, which owns its bytes and sets each field. */
 export class ClearNamesBuf extends ClearNamesRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

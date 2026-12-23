@@ -43,7 +43,7 @@ class Vector(pp.Struct):
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class Triangle(pp.Struct):
-    """A struct of plain structs & an array of them.
+    """A struct of plain structs and an array of them.
 
     ```pps
     struct Triangle {
@@ -65,7 +65,7 @@ class Triangle(pp.Struct):
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class Weighted(pp.Struct):
-    """A struct with a number that is checked & one that isn't.
+    """A struct with a number that is checked and one that isn't.
 
     ```pps
     struct Weighted {
@@ -251,7 +251,7 @@ class VectorView(typing.Protocol):
 
 
 class VectorViewMut(VectorView, typing.Protocol):
-    """The fields of a `Vector` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Vector` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def x(self) -> float: ...
@@ -343,7 +343,7 @@ class TriangleView(typing.Protocol):
 
 
 class TriangleViewMut(TriangleView, typing.Protocol):
-    """The fields of a `Triangle` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Triangle` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def corners(self) -> pp.ListView[VectorView]: ...
@@ -421,7 +421,7 @@ class WeightedView(typing.Protocol):
 
 
 class WeightedViewMut(WeightedView, typing.Protocol):
-    """The fields of a `Weighted` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Weighted` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def id(self) -> int: ...
@@ -496,7 +496,7 @@ class GlyphView(typing.Protocol):
 
 
 class GlyphViewMut(GlyphView, typing.Protocol):
-    """The fields of a `Glyph` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Glyph` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def character(self) -> str: ...
@@ -588,7 +588,7 @@ class LettersView(typing.Protocol):
 
 
 class LettersViewMut(LettersView, typing.Protocol):
-    """The fields of a `Letters` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Letters` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def first(self) -> str: ...
@@ -660,7 +660,7 @@ class WideView(typing.Protocol):
 
 
 class WideViewMut(WideView, typing.Protocol):
-    """The fields of a `Wide` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Wide` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def x(self) -> float: ...
@@ -732,7 +732,7 @@ class PaddedView(typing.Protocol):
 
 
 class PaddedViewMut(PaddedView, typing.Protocol):
-    """The fields of a `Padded` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Padded` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def small(self) -> int: ...
@@ -822,7 +822,7 @@ class PlainListsView(typing.Protocol):
 
 
 class PlainListsViewMut(PlainListsView, typing.Protocol):
-    """The fields of a `PlainLists` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `PlainLists` that are set in place, which its `Mut` and its `Buf` set."""
 
 
 class PlainListsRef(pp.StructRef[PlainLists]):

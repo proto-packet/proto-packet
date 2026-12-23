@@ -86,10 +86,10 @@ struct PlainLists {
     std::vector<char32_t> eight;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const PlainLists& a, const PlainLists& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const PlainLists& a, const PlainLists& b);
 
 /// A view of an encoded `PlainLists`, whose bytes were checked like decoding.

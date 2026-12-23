@@ -191,7 +191,7 @@ class OptionalValuesView(typing.Protocol):
 
 
 class OptionalValuesViewMut(OptionalValuesView, typing.Protocol):
-    """The fields of a `OptionalValues` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `OptionalValues` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def four(self) -> pp.Some[int | None] | None: ...

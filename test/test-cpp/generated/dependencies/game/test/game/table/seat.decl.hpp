@@ -56,10 +56,10 @@ struct Seat {
     std::vector<::test::cards::deck::Card> hand;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Seat& a, const Seat& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Seat& a, const Seat& b);
 
 /// A view of an encoded `Seat`, whose bytes were checked like decoding.

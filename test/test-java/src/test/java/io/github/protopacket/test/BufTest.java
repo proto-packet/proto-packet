@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Tests the setters of the bufs of messages, which add, remove & resize fields. */
+/** Tests the setters of the bufs of messages, which add, remove and resize fields. */
 class BufTest {
 
     /**
@@ -71,8 +71,8 @@ class BufTest {
 
     @Test
     void integerFields() throws Exception {
-        // a field that is added or removed moves the others in place, & the buf stays the encoding
-        // of the native message
+        // a field that is added or removed moves the others in place, and the buf stays the
+        // encoding of the native message
         Steps steps = new Steps(7);
         for (int run = 0; run < 20; run++) {
             IntegerFields value = new IntegerFields();

@@ -103,7 +103,7 @@ export class PricesMut extends PricesRef {
   }
 }
 
-/** A buf of an encoded {@link Prices}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Prices}, which owns its bytes and sets each field. */
 export class PricesBuf extends PricesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -140,7 +140,7 @@ export class PricesBuf extends PricesMut {
  *     // A set of decimals.
  *     eight: set<fixed<5, 0>>;
  *
- *     // A map of decimal keys & values.
+ *     // A map of decimal keys and values.
  *     nine: map<fixed<10, 2>, fixed<20, 5>>;
  *
  *     // A list of plain structs of decimals.
@@ -373,7 +373,7 @@ export class FixedFieldsMut extends FixedFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link FixedFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FixedFields}, which owns its bytes and sets each field. */
 export class FixedFieldsBuf extends FixedFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -556,7 +556,7 @@ export class FixedMessageRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link FixedMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FixedMessage}, which owns its bytes and sets each field. */
 export class FixedMessageBuf extends FixedMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

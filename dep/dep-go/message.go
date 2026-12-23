@@ -92,7 +92,7 @@ func (w *MessageWriter) Field(tag uint16) {
 	w.value()
 }
 
-// End writes the unknown fields after the last present field, & checks the length.
+// End writes the unknown fields after the last present field, and checks the length.
 func (w *MessageWriter) End() {
 	for w.next < len(w.unknown) {
 		w.value()
@@ -157,7 +157,7 @@ func NewMessageReader(b []byte, levels int) (MessageReader, error) {
 	return r, nil
 }
 
-// Next reads the next field, & gets false at the end or when the message isn't valid.
+// Next reads the next field, and gets false at the end or when the message isn't valid.
 func (r *MessageReader) Next() bool {
 	if r.index == r.count || r.err != nil {
 		return false
@@ -239,7 +239,7 @@ func MessageField(b []byte, tag uint16) ([]byte, bool) {
 
 // ReadUnknownFields gets the fields of a checked message whose tags aren't known.
 //
-// The known tags are in increasing order, & the values are the bytes of the message.
+// The known tags are in increasing order, and the values are the bytes of the message.
 func ReadUnknownFields(b []byte, known ...uint16) UnknownFields {
 	var fields UnknownFields
 	r, _ := NewMessageReader(b, MaxLevels)

@@ -11,7 +11,7 @@ impl CSharpGenerator {
     /// Creates the class of a struct, a message or a variant with the C# `type_ident`.
     ///
     /// # Note
-    /// - The class is equatable & comparable with the class with the C# `type_path`.
+    /// - The class is equatable and comparable with the class with the C# `type_path`.
     pub(crate) fn packet_class(&self, type_path: &str, type_ident: &str) -> Class {
         Class::from(type_ident)
             .with_access(Access::Public)
@@ -20,10 +20,10 @@ impl CSharpGenerator {
             .with_base_type(format!("global::System.IComparable<{type_path}>"))
     }
 
-    /// Adds the functions of every struct, message & variant to the `class`.
+    /// Adds the functions of every struct, message and variant to the `class`.
     ///
     /// # Note
-    /// - The class has the C# `type_path`, & its codec has the C# `codec_path`.
+    /// - The class has the C# `type_path`, and its codec has the C# `codec_path`.
     pub(crate) fn add_class_members(&self, class: &mut Class, type_path: &str, codec_path: &str) {
         let generics: String = format!("<{type_path}, {codec_path}>");
         for function in self.encoding_functions(type_path, generics.as_str()) {
@@ -37,7 +37,7 @@ impl CSharpGenerator {
         }
     }
 
-    /// Creates the functions that encode & decode the type with the C# `type_path`.
+    /// Creates the functions that encode and decode the type with the C# `type_path`.
     ///
     /// # Note
     /// - The `generics` are the type arguments of the functions of the runtime.
@@ -190,7 +190,7 @@ impl CSharpGenerator {
             .collect()
     }
 
-    /// Creates the public function of a class with the `name`, the `result` & the `params`.
+    /// Creates the public function of a class with the `name`, the `result` and the `params`.
     fn class_function(
         &self,
         name: &str,

@@ -1,4 +1,4 @@
-"""The reading & the writing of JSON text."""
+"""The reading and the writing of JSON text."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Any, NoReturn
 from proto_packet._errors import JsonError
 
 MAX_NESTED_LEVELS: int = 64
-"""The most levels a value nests: a struct, a message & a variant is each a level."""
+"""The most levels a value nests: a struct, a message and a variant is each a level."""
 
 MAX_JSON_DEPTH: int = 128
 """The most nested JSON objects or arrays accepted while parsing."""

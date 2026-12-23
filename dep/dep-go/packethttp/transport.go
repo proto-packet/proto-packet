@@ -45,7 +45,7 @@ type Transport struct {
 	// header is the header of every call.
 	header http.Header
 
-	// format is the format of the requests & the responses.
+	// format is the format of the requests and the responses.
 	format protopacket.Format
 
 	// maxResponseBytes is the maximum response body size in bytes.
@@ -109,7 +109,7 @@ func (t *Transport) WithMaxResponseBytes(limit int64) *Transport {
 	}
 }
 
-// Format gets the format of the requests & the responses.
+// Format gets the format of the requests and the responses.
 func (t *Transport) Format() protopacket.Format {
 	return t.format
 }
@@ -206,7 +206,7 @@ func isSafeSegment(segment string) bool {
 	return true
 }
 
-// statusError gets the error of a response with the status & the body, which isn't a success.
+// statusError gets the error of a response with the status and the body, which isn't a success.
 func statusError(status int, body []byte) error {
 	reason, ok := protopacket.ReasonFromStatusCode(status)
 	if !ok {

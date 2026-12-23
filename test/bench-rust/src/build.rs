@@ -8,8 +8,8 @@ use crate::pp::Encode;
 use proto_packet::build::{List, Map};
 use std::hint::black_box;
 
-/// Measures building the native value of the `model` with the `build` function, & building it
-/// & encoding it.
+/// Measures building the native value of the `model` with the `build` function, and building it
+/// and encoding it.
 fn measure<M, N>(
     harness: &Harness,
     name: &'static str,
@@ -145,7 +145,7 @@ fn measure_small_new(harness: &Harness, model: &model::Small, rows: &mut Vec<(St
 }
 
 /// Measures a generated builder: the `encode` function builds it from the data of the `model`
-/// & encodes it to the target, with no native value. The `expected` bytes are those of the
+/// and encodes it to the target, with no native value. The `expected` bytes are those of the
 /// native value.
 fn measure_builder<M>(
     harness: &Harness,
@@ -375,7 +375,7 @@ mod struct_builders {
     }
 }
 
-/// Measures the parts of the builder of the log: collecting the builders of the entries, &
+/// Measures the parts of the builder of the log: collecting the builders of the entries, and
 /// encoding the builders that are already collected.
 fn measure_log_parts(harness: &Harness, model: &model::Log<10_000>, rows: &mut Vec<(String, f64)>) {
     use crate::pp_message::log::{LogBuilder, LogEntryBuilder};
@@ -430,7 +430,7 @@ fn measure_log_parts(harness: &Harness, model: &model::Log<10_000>, rows: &mut V
 }
 
 /// Measures the builder of a message with 32 fields that has 2 of them: when the code gives
-/// the 2 fields, & when all 32 are options that are known at run time.
+/// the 2 fields, and when all 32 are options that are known at run time.
 fn measure_sparse(harness: &Harness, rows: &mut Vec<(String, f64)>) {
     use crate::pp_message::wide::{Wide, WideBuilder};
 
@@ -617,7 +617,7 @@ fn measure_sparse(harness: &Harness, rows: &mut Vec<(String, f64)>) {
     ));
 }
 
-/// Measures the two passes of a `builder` that is already made: its length, & its length with
+/// Measures the two passes of a `builder` that is already made: its length, and its length with
 /// its write.
 fn measure_passes<B>(
     harness: &Harness,
@@ -644,7 +644,7 @@ fn measure_passes<B>(
     ));
 }
 
-/// Measures the parts of the struct builders of the order & the log.
+/// Measures the parts of the struct builders of the order and the log.
 fn measure_struct_parts(
     harness: &Harness,
     order: &model::Order<20>,

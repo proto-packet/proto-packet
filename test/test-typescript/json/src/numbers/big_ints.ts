@@ -17,7 +17,7 @@ export interface BigIntFields {
   /** A set of `bigint` values. */
   five: string[];
 
-  /** A map of `bigint` keys & values. */
+  /** A map of `bigint` keys and values. */
   six: { [key: string]: string };
 }
 

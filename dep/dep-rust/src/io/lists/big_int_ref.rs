@@ -9,7 +9,7 @@ use core::fmt::{Debug, Display, Formatter};
 ///
 /// # Note
 /// - A `bigint` is its fewest little-endian two's complement bytes.
-/// - So 0 has no bytes, & the last byte is only `0x00` or `0xFF` when it holds the sign.
+/// - So 0 has no bytes, and the last byte is only `0x00` or `0xFF` when it holds the sign.
 /// - The bytes of each integer are one encoding, so equal integers have equal bytes.
 /// - It is ordered by number.
 #[must_use]

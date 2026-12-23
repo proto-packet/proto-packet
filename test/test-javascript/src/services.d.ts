@@ -22,10 +22,10 @@ export interface GreetRequest {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link GreetRequest}, with its binary & JSON functions. */
+/** The codec of {@link GreetRequest}, with its binary and JSON functions. */
 export declare const GreetRequest: pp.Message<GreetRequest, GreetRequestRef>;
 
-/** The read-only fields of {@link GreetRequest}, which its native value & its forms have. */
+/** The read-only fields of {@link GreetRequest}, which its native value and its forms have. */
 export interface GreetRequestView {
   /** The name to greet. */
   readonly name?: string | undefined;
@@ -42,7 +42,7 @@ export declare class GreetRequestRef extends pp.MessageRef<GreetRequest> impleme
   get name(): string | undefined;
 }
 
-/** A buf of an encoded {@link GreetRequest}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link GreetRequest}, which owns its bytes and sets each field. */
 export declare class GreetRequestBuf extends GreetRequestRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -69,10 +69,10 @@ export interface GreetResponse {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link GreetResponse}, with its binary & JSON functions. */
+/** The codec of {@link GreetResponse}, with its binary and JSON functions. */
 export declare const GreetResponse: pp.Message<GreetResponse, GreetResponseRef>;
 
-/** The read-only fields of {@link GreetResponse}, which its native value & its forms have. */
+/** The read-only fields of {@link GreetResponse}, which its native value and its forms have. */
 export interface GreetResponseView {
   /** The greeting. */
   readonly greeting?: string | undefined;
@@ -89,7 +89,7 @@ export declare class GreetResponseRef extends pp.MessageRef<GreetResponse> imple
   get greeting(): string | undefined;
 }
 
-/** A buf of an encoded {@link GreetResponse}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link GreetResponse}, which owns its bytes and sets each field. */
 export declare class GreetResponseBuf extends GreetResponseRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -105,13 +105,13 @@ export declare class GreetResponseBuf extends GreetResponseRef {
  * service Greeter {
  *     reserved farewell;
  *
- *     // Greets the name. (a message request & response)
+ *     // Greets the name. (a message request and response)
  *     greet: services.GreetRequest returns services.GreetResponse;
  *
- *     // Moves the point by one in both coordinates. (a struct request & response)
+ *     // Moves the point by one in both coordinates. (a struct request and response)
  *     step: structs.nested.Point returns structs.nested.Point;
  *
- *     // Gets the color with the tag number. (a number request & an optional enum response)
+ *     // Gets the color with the tag number. (a number request and an optional enum response)
  *     color: u16 returns option<enums.colors.Color>;
  *
  *     // Adds the numbers. (a list request)
@@ -122,13 +122,13 @@ export declare class GreetResponseBuf extends GreetResponseRef {
  * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
  */
 export interface Greeter<C = void> {
-  /** Greets the name. (a message request & response) */
+  /** Greets the name. (a message request and response) */
   greet(context: C, request: GreetRequest): Promise<GreetResponse>;
 
-  /** Moves the point by one in both coordinates. (a struct request & response) */
+  /** Moves the point by one in both coordinates. (a struct request and response) */
   step(context: C, request: Point): Promise<Point>;
 
-  /** Gets the color with the tag number. (a number request & an optional enum response) */
+  /** Gets the color with the tag number. (a number request and an optional enum response) */
   color(context: C, request: number): Promise<Color | null>;
 
   /** Adds the numbers. (a list request) */
@@ -169,7 +169,7 @@ export declare class GreeterClient {
 }
 
 /**
- * A service with calls named like keywords & like the functions of its wrapper.
+ * A service with calls named like keywords and like the functions of its wrapper.
  *
  * ```pps
  * service Names {

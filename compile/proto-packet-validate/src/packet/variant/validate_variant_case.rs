@@ -22,7 +22,7 @@ impl SchemaFileValidator<'_> {
         Ok(case)
     }
 
-    /// Validates the type tag & the `box` of the value of a variant case.
+    /// Validates the type tag and the `box` of the value of a variant case.
     ///
     /// # Note
     /// - A case without a type has no value, so it isn't boxed.

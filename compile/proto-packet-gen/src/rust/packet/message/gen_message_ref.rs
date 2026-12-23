@@ -46,7 +46,7 @@ impl RustGenerator {
     /// Generates the impl block with the validation, for the buf too.
     ///
     /// # Note
-    /// - The tag, the end & the value of a field are checked together, in one pass.
+    /// - The tag, the end and the value of a field are checked together, in one pass.
     /// - A field with a tag number the message has is checked as its type.
     /// - A field with an unknown tag number isn't checked, since its type isn't known.
     fn gen_message_validation(&self, context: &MessageContext) -> ImplBlock {

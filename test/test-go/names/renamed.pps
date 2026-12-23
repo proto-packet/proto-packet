@@ -13,7 +13,7 @@ variant Shape {
     Unrecognized: u8 = 2;
 }
 
-// A struct with fields renamed in Go & fields named like its methods.
+// A struct with fields renamed in Go and fields named like its methods.
 struct Point {
 
     // A field renamed in Go.
@@ -28,7 +28,7 @@ struct Point {
     encode_json: u8;
 }
 
-// A service renamed in Go, with a renamed call & calls named like the methods of its wrapper.
+// A service renamed in Go, with a renamed call and calls named like the methods of its wrapper.
 service Lookup {
     config go.name = "Finder";
 

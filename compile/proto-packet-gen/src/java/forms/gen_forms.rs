@@ -33,7 +33,7 @@ pub(crate) struct Getter {
 impl Getter {
     //! Construction
 
-    /// Creates the getter with the `name`, the `result` in a ref & the `view_type`.
+    /// Creates the getter with the `name`, the `result` in a ref and the `view_type`.
     pub(crate) fn new<S>(name: S, ref_type: String, view_type: String) -> Self
     where
         S: Into<String>,
@@ -207,10 +207,10 @@ impl JavaGenerator {
 impl JavaGenerator {
     //! Refs
 
-    /// Generates the class of a ref, with the `getters` & the `validate` function.
+    /// Generates the class of a ref, with the `getters` and the `validate` function.
     ///
     /// # Note
-    /// - The `constants` are the codecs the validate function uses, & the `viewers` the getters.
+    /// - The `constants` are the codecs the validate function uses, and the `viewers` the getters.
     pub(crate) fn gen_ref_class(
         &self,
         file: &JavaFile,
@@ -375,7 +375,7 @@ impl JavaGenerator {
         ))
     }
 
-    /// Generates the functions of a form of the bytes in the `range` that decode & encode them.
+    /// Generates the functions of a form of the bytes in the `range` that decode and encode them.
     ///
     /// # Note
     /// - The `range` is the bytes of a ref or a mut, or the whole array of a buf.
@@ -452,7 +452,7 @@ impl JavaGenerator {
 }
 
 impl JavaGenerator {
-    //! Bufs & Muts
+    //! Bufs and Muts
 
     /// Generates the getters of a buf or a mut, which get the values from a ref of its bytes.
     pub(crate) fn gen_delegate_getters(&self, getters: &[Getter]) -> Vec<Function> {
@@ -556,7 +556,8 @@ impl JavaGenerator {
         class
     }
 
-    /// Adds the `decode`, `encode`, `encodedLength` & `encodeTo` functions of a buf to its `class`.
+    /// Adds the `decode`, `encode`, `encodedLength` and `encodeTo` functions of a buf to its
+    /// `class`.
     pub(crate) fn add_buf_functions(&self, file: &JavaFile, type_dec: &TypeDec, class: &mut Class) {
         let native: String = self.native_name(file, type_dec);
         for function in self.gen_view_functions(file, type_dec, &native, "this.bytes", false) {
@@ -570,7 +571,7 @@ impl JavaGenerator {
         format!("{java_writer} {writer} = new {java_writer}()")
     }
 
-    /// Creates the public function with the `name` & the parameter `value` of the `param_type`.
+    /// Creates the public function with the `name` and the parameter `value` of the `param_type`.
     pub(crate) fn gen_setter_signature(
         &self,
         name: &str,

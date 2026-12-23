@@ -1,4 +1,4 @@
-//! Checks any bytes as the JSON of each generated struct, message & variant.
+//! Checks any bytes as the JSON of each generated struct, message and variant.
 
 #![no_main]
 
@@ -9,7 +9,7 @@ use libfuzzer_sys::fuzz_target;
 /// # Note
 /// - The native type is the only form that is read from JSON.
 /// - A value that is read must read back the same from its own JSON.
-/// - A value that is read & can be encoded must decode back the same.
+/// - A value that is read and can be encoded must decode back the same.
 macro_rules! check_type {
     ($bytes:expr, $native:ty, $ref:ty, $view:ty) => {{
         if let Ok(value) = serde_json::from_slice::<$native>($bytes) {

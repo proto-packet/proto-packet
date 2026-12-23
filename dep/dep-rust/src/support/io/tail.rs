@@ -40,7 +40,7 @@ pub const fn check_absent_entry(entry: &[u8]) -> Result<(), Error> {
 /// - The `count` of ends of the struct are at the `ends` offset.
 ///
 /// # Safety
-/// The tail must be valid, & the `index` must be at most the `count`.
+/// The tail must be valid, and the `index` must be at most the `count`.
 #[inline]
 #[must_use]
 pub unsafe fn read_tail_unchecked(bytes: &[u8], ends: usize, count: usize, index: usize) -> &[u8] {
@@ -60,7 +60,7 @@ pub unsafe fn read_tail_unchecked(bytes: &[u8], ends: usize, count: usize, index
 /// - The entry of an absent optional variant is empty.
 ///
 /// # Safety
-/// The tail must be valid, & the `index` must be at most the `count`.
+/// The tail must be valid, and the `index` must be at most the `count`.
 #[inline]
 #[must_use]
 pub unsafe fn read_optional_tail_unchecked(
@@ -80,7 +80,7 @@ pub unsafe fn read_optional_tail_unchecked(
 /// - The struct gets shorter or keeps its length, so nothing is allocated.
 ///
 /// # Safety
-/// - The tail must be valid, & the `index` must be at most the `count`.
+/// - The tail must be valid, and the `index` must be at most the `count`.
 /// - The field at the `index` must be optional.
 pub unsafe fn clear_tail_unchecked(bytes: &mut Vec<u8>, ends: usize, count: usize, index: usize) {
     let result: Result<(), Error> = unsafe { set_tail_unchecked(bytes, ends, count, index, &[]) };
@@ -93,7 +93,7 @@ pub unsafe fn clear_tail_unchecked(bytes: &mut Vec<u8>, ends: usize, count: usiz
 /// - The `count` of ends of the struct are at the `ends` offset.
 /// - A `value` as long as the entry was is written over it.
 /// - A `value` of another length changes the length of the `bytes`.
-/// - A change of length moves the bytes after the entry once, & changes the ends after it.
+/// - A change of length moves the bytes after the entry once, and changes the ends after it.
 /// - The bytes are reserved before anything changes, so an error leaves them as they were.
 /// - A message has the same tail after its high tags, so its setters use this too.
 ///
@@ -101,7 +101,7 @@ pub unsafe fn clear_tail_unchecked(bytes: &mut Vec<u8>, ends: usize, count: usiz
 /// Returns an error if the struct would be more than `u32::MAX` bytes, or can't be allocated.
 ///
 /// # Safety
-/// - The tail must be valid, & the `index` must be at most the `count`.
+/// - The tail must be valid, and the `index` must be at most the `count`.
 /// - The `value` must be a valid entry for the field at the `index`.
 pub unsafe fn set_tail_unchecked(
     bytes: &mut Vec<u8>,
@@ -152,7 +152,8 @@ pub unsafe fn set_tail_unchecked(
     Ok(())
 }
 
-/// Sets the entry of the optional field at the `index` of the tail to the `value`, & marks it present.
+/// Sets the entry of the optional field at the `index` of the tail to the `value`, and marks it
+/// present.
 ///
 /// # Note
 /// - The presence bit of the field is the `bit` of the byte at the `offset`.
@@ -162,9 +163,9 @@ pub unsafe fn set_tail_unchecked(
 /// Returns an error if the struct would be more than `u32::MAX` bytes, or can't be allocated.
 ///
 /// # Safety
-/// - The tail must be valid, & the `index` must be at most the `count`.
+/// - The tail must be valid, and the `index` must be at most the `count`.
 /// - The `value` must be a valid entry for the field at the `index`.
-/// - The byte at the `offset` must be in the header, & the `bit` must be less than 8.
+/// - The byte at the `offset` must be in the header, and the `bit` must be less than 8.
 pub unsafe fn set_present_tail_unchecked(
     bytes: &mut Vec<u8>,
     ends: usize,
@@ -179,7 +180,7 @@ pub unsafe fn set_present_tail_unchecked(
     Ok(())
 }
 
-/// Writes the `value` of the `len`, & gives its bytes to the `set` function.
+/// Writes the `value` of the `len`, and gives its bytes to the `set` function.
 ///
 /// # Note
 /// - A value that already is its encoding is given as it is. (see [Source::source_bytes])

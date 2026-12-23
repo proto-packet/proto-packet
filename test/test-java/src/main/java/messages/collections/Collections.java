@@ -32,7 +32,7 @@ import java.util.SortedMap;
 import java.util.SortedSet;
 
 /**
- * A message with list, array, map &amp; set fields.
+ * A message with list, array, map and set fields.
  *
  * <pre>{@code
  * message Collections {
@@ -57,7 +57,7 @@ import java.util.SortedSet;
  *     // A map.
  *     seven: map<string, u32> = 7;
  *
- *     // A map of message keys & values.
+ *     // A map of message keys and values.
  *     eight: map<messages.collections.Entry, messages.collections.Entry> = 8;
  *
  *     // A boxed array of messages.
@@ -579,7 +579,7 @@ public final class Collections implements Packet, Comparable<Collections>, Colle
     }
 
     /**
-     * A map of message keys &amp; values.
+     * A map of message keys and values.
      *
      * @return the value, if it is present
      */

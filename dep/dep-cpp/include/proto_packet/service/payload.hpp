@@ -77,10 +77,11 @@ ServiceResult<std::vector<std::uint8_t>> encode_response(Format format,
     return result;
 }
 
-/// Handles a call with the `context` & the `request` in the `format`, with the `call` of the `service`.
+/// Handles a call with the `context` and the `request` in the `format`, with the `call` of the
+/// `service`.
 ///
 /// # Note
-/// - The request is a value of the codec `Q`, & the response is a value of the codec `R`.
+/// - The request is a value of the codec `Q`, and the response is a value of the codec `R`.
 ///
 /// # Errors
 /// - `BadRequest`: the `request` isn't a value of its type.
@@ -104,8 +105,8 @@ handle_call(const Context& context, Format format, Bytes request, S& service,
 /// Makes the `call` of the `service` with the `request` through the `transport`. Gets the response.
 ///
 /// # Note
-/// - The request is a value of the codec `Q`, & the response is a value of the codec `R`.
-/// - The request & the response are in the format of the `transport`.
+/// - The request is a value of the codec `Q`, and the response is a value of the codec `R`.
+/// - The request and the response are in the format of the `transport`.
 ///
 /// # Errors
 /// - `InvalidRequest`: the `request` can't be encoded.

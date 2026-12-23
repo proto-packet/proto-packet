@@ -23,7 +23,7 @@ export interface SpecialTypes {
   two: string;
 }
 
-/** The codec of {@link SpecialTypes}, with its binary & JSON functions. */
+/** The codec of {@link SpecialTypes}, with its binary and JSON functions. */
 export const SpecialTypes: pp.Struct<SpecialTypes, SpecialTypesRef> = pp.struct({
   size: -1,
   fields: ['one', 'two'],
@@ -61,7 +61,7 @@ export const SpecialTypes: pp.Struct<SpecialTypes, SpecialTypesRef> = pp.struct(
   },
 });
 
-/** The read-only fields of {@link SpecialTypes}, which its native value & its forms have. */
+/** The read-only fields of {@link SpecialTypes}, which its native value and its forms have. */
 export interface SpecialTypesView {
   /** A `uuid` field. */
   readonly one: string;
@@ -70,7 +70,7 @@ export interface SpecialTypesView {
   readonly two: string;
 }
 
-/** The fields of {@link SpecialTypes}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link SpecialTypes}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface SpecialTypesViewMut extends SpecialTypesView {
   /** A `uuid` field. */
   one: string;
@@ -104,7 +104,7 @@ export class SpecialTypesMut extends SpecialTypesRef {
   }
 }
 
-/** A buf of an encoded {@link SpecialTypes}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link SpecialTypes}, which owns its bytes and sets each field. */
 export class SpecialTypesBuf extends SpecialTypesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

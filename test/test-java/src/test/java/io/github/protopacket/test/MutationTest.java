@@ -97,7 +97,7 @@ class MutationTest {
     }
 
     /**
-     * Changes a few random bytes of the {@code bytes}, & maybe cuts or extends them.
+     * Changes a few random bytes of the {@code bytes}, and maybe cuts or extends them.
      *
      * @param random the random numbers
      * @param bytes the bytes

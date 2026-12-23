@@ -19,7 +19,7 @@ pub(crate) struct KotlinField<'a> {
     /// The type of a value, which is the base type of an optional struct field.
     pub(crate) type_tag: &'a TypeTag,
 
-    /// Whether the field can be absent: an optional struct field or a message field.
+    /// Whether the field can be absent, like an optional struct field or a message field.
     pub(crate) is_optional: bool,
 
     /// The tag number of a message field.
@@ -134,7 +134,7 @@ impl KotlinGenerator {
         }
     }
 
-    /// Escapes the properties of the `fields` that would conflict, & checks the rest don't.
+    /// Escapes the properties of the `fields` that would conflict, and checks the rest don't.
     ///
     /// # Note
     /// - A property named like a keyword, a function of the type or a package gets a trailing `_`.

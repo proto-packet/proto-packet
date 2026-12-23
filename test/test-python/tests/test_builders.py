@@ -1,4 +1,4 @@
-"""The builders: values with the fields of a type, whose lists, sets & maps are mapped when they
+"""The builders: values with the fields of a type, whose lists, sets and maps are mapped when they
 are encoded."""
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ class TestBuilders(unittest.TestCase):
     """The builders."""
 
     def check_builder(self, cls: type[Any], value: Any, native: Any) -> None:
-        """Checks the builder `value` encodes like the `native` value, & so does its `Buf`."""
+        """Checks the builder `value` encodes like the `native` value, and so does its `Buf`."""
         data: bytes = pp.encode(cls, native)
         self.assertEqual(pp.encode(cls, value), data)
         module: Any = importlib.import_module(cls.__module__)
@@ -76,7 +76,7 @@ class TestBuilders(unittest.TestCase):
         )
         self.check_builder(Collections, empty, Collections(one=(), two=(), three=()))
 
-        # each kind of element, & a list of lists that maps each element to a list
+        # each kind of element, and a list of lists that maps each element to a list
         fields: lists.ListFields = lists.ListFields(
             (1, 2, 2**32 - 1),
             (True, False),
@@ -126,7 +126,7 @@ class TestBuilders(unittest.TestCase):
         self.check_builder(shapes.ShapeTwo, polygon, shapes.ShapeTwoPolygon((3, 4)))
 
     def test_variants(self) -> None:
-        """A case of a variant is its own builder, & its value is any value of its view."""
+        """A case of a variant is its own builder, and its value is any value of its view."""
         self.check_builder(shapes.Shape, shapes.ShapeCircle(0), shapes.ShapeCircle(0))
         square: Any = shapes.ShapeSquare(loose(PointRef(Point(1, 2).encode())))
         self.check_builder(shapes.Shape, square, shapes.ShapeSquare(Point(1, 2)))
@@ -162,7 +162,7 @@ class TestBuilders(unittest.TestCase):
         )
 
     def test_sources_of_values(self) -> None:
-        """An optional value holds the builder of its value, & a mapped map or set is sorted."""
+        """An optional value holds the builder of its value, and a mapped map or set is sorted."""
         value: Any = message_builder(
             optional_fields.ListFields,
             one=pp.Some(memoryview(b"\x01\x02\x03")),
@@ -205,7 +205,7 @@ class TestBuilders(unittest.TestCase):
                 pp.encode(cases.ListCases, case)
             self.assertEqual(context.exception.reason, reason)
 
-        # a mapped map maps each entry once, & finds a value by its key
+        # a mapped map maps each entry once, and finds a value by its key
         mapped: pp.MappedMap[str, str, int] = pp.MappedMap(
             ["b", "a"], lambda key: (key, ord(key))
         )

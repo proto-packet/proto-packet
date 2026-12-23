@@ -3,7 +3,7 @@ use crate::serial::{Bytes, Serial, serialize_bytes};
 use crate::types::Bitset;
 use serde::{Deserialize, Deserializer, Serializer, de, ser};
 
-/// A bitset is a list of `bool` values in a text format, & its encoding in a binary one.
+/// A bitset is a list of `bool` values in a text format, and its encoding in a binary one.
 impl Serial for Bitset {
     fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where

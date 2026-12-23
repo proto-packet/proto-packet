@@ -1,6 +1,6 @@
 #include "tests.h"
 
-/** A case is its tag & its value, & a case without a value is its name in JSON. */
+/** A case is its tag and its value, and a case without a value is its name in JSON. */
 static void test_cases(void) {
     test_variants_empty_cases_Value value = {test_variants_empty_cases_Value_None, {0}};
     support_check_encodings(&test_variants_empty_cases_Value_type, &value, "0100", "\"None\"");
@@ -27,7 +27,7 @@ static void test_cases(void) {
     support_check_decode_error(&test_variants_empty_cases_Value_type, "010000", PP_ERROR_TOO_LONG);
 }
 
-/** A case the code doesn't know keeps its bytes, & writes them back as they are. */
+/** A case the code doesn't know keeps its bytes, and writes them back as they are. */
 static void test_unknown_cases(void) {
     uint8_t bytes[] = {0xAA, 0xBB};
     test_variants_empty_cases_Value value = {7, {0}};
@@ -43,7 +43,7 @@ static void test_unknown_cases(void) {
     support_check_encodings(&test_variants_empty_cases_Value_type, &value, "0700", "{\"7\":\"\"}");
 }
 
-/** A case is read by its name or its tag number, & a variant has one case. */
+/** A case is read by its name or its tag number, and a variant has one case. */
 static void test_json(void) {
     const pp_type *type = &test_variants_empty_cases_Value_type;
     support_check_json(type, "{\"None\":null}", "\"None\"");
@@ -62,7 +62,7 @@ static void test_json(void) {
     support_check_json_error(type, "1", PP_ERROR_JSON_VALUE);
 }
 
-/** A case is a C member in snake case, & its tag is a constant of the variant. */
+/** A case is a C member in snake case, and its tag is a constant of the variant. */
 static void test_names(void) {
     test_variants_cases_IntegerCases value = {test_variants_cases_IntegerCases_Ten, {0}};
     value.ten.low = UINT64_MAX;

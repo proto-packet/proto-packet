@@ -9,7 +9,7 @@ impl GoFile<'_> {
     ///
     /// # Note
     /// - The length of a fixed-size value is checked unless it is `checked` already.
-    /// - A set & the keys of a map are decoded, to check their order like the decoding does.
+    /// - A set and the keys of a map are decoded, to check their order like the decoding does.
     pub(crate) fn validate(
         &self,
         code: &mut GoCode,
@@ -211,7 +211,7 @@ impl GoFile<'_> {
         }
     }
 
-    /// Writes the check of the exact `src` bytes of a map of the `key` & `value` types.
+    /// Writes the check of the exact `src` bytes of a map of the `key` and `value` types.
     ///
     /// # Note
     /// - The keys are a list, which is decoded to check its order.

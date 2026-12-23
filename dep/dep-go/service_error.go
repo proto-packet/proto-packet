@@ -129,7 +129,7 @@ func (r ServiceErrorReason) ReasonPhrase() string {
 	}
 }
 
-// String gets the status code & the reason phrase. (ex: 404 Not Found)
+// String gets the status code and the reason phrase. (ex: 404 Not Found)
 func (r ServiceErrorReason) String() string {
 	return strconv.Itoa(r.StatusCode()) + " " + r.ReasonPhrase()
 }
@@ -143,7 +143,7 @@ type ServiceError struct {
 	Message Option[string]
 }
 
-// Error gets the text of the error: the reason, & the message after it when there is one.
+// Error gets the text of the error: the reason, and the message after it when there is one.
 func (e *ServiceError) Error() string {
 	if message, ok := e.Message.Get(); ok {
 		return e.Reason.String() + ": " + message

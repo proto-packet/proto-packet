@@ -147,7 +147,7 @@ impl LanguageServer {
     /// Handles the `notification` of the client.
     ///
     /// # Note
-    /// - An open file is kept until it is closed, & any change makes the files stale.
+    /// - An open file is kept until it is closed, and any change makes the files stale.
     /// - So does a change of a schema file on disk.
     /// - Any other notification is ignored, as the protocol allows.
     fn notified(&mut self, notification: Notification) -> Result<(), LspError> {

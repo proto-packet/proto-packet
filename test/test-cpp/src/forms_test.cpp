@@ -60,7 +60,7 @@ namespace {
 
 constexpr std::uint32_t u32_max = std::numeric_limits<std::uint32_t>::max();
 
-/// Checks that the `builder` of a `T` & a buf of it encode to the bytes of the `native` value.
+/// Checks that the `builder` of a `T` and a buf of it encode to the bytes of the `native` value.
 template <typename T, typename B>
 void check_builder(const B& builder, const T& native) {
     const std::vector<std::uint8_t> bytes = test::encoded(native);
@@ -77,7 +77,7 @@ proto_packet::Uuid uuid() {
     return id;
 }
 
-/// Gets an entry with the `key` & the `value`.
+/// Gets an entry with the `key` and the `value`.
 messages::collections::Entry new_entry(std::string key, std::uint32_t value) {
     messages::collections::Entry result;
     result.key = std::move(key);
@@ -167,10 +167,10 @@ std::optional<T> narrow(std::optional<std::uint64_t> value, F map = {}) {
     return static_cast<T>(map(*value));
 }
 
-/// Sets a field of the `buf` & the `member` of its native value to the `value`.
+/// Sets a field of the `buf` and the `member` of its native value to the `value`.
 ///
 /// # Note
-/// - The `set` & the `clear` functions are the buf's.
+/// - The `set` and the `clear` functions are the buf's.
 template <typename B, typename S, typename V>
 void set_both(B& buf, S set, void (B::*clear)(), std::optional<V>& member,
               const std::optional<V>& value) {
@@ -216,7 +216,7 @@ TEST(builder_message_tags) {
     check_builder(EdgeTagsBuilder{.min = std::nullopt, .max = 0}, edges);
 }
 
-/// A builder holds the builders of its nested types, & a boxed one by reference.
+/// A builder holds the builders of its nested types, and a boxed one by reference.
 TEST(builder_message_nested) {
     using messages::nested::LabelBuilder;
     using messages::nested::MessageFields;
@@ -340,7 +340,7 @@ TEST(builder_message_collections) {
     check_builder(enum_builder, enum_native);
 }
 
-/// A builder of a struct holds its fields, & a plain struct is its own builder.
+/// A builder of a struct holds its fields, and a plain struct is its own builder.
 TEST(builder_structs) {
     using structs::nested::StructFields;
     using structs::nested::StructFieldsBuilder;
@@ -391,7 +391,7 @@ TEST(builder_structs) {
         });
 }
 
-/// A builder of a struct holds ranges of the sources of its lists, & can hold a list of itself.
+/// A builder of a struct holds ranges of the sources of its lists, and can hold a list of itself.
 TEST(builder_struct_lists) {
     using structs::lists::ListFields;
     using structs::lists::ListFieldsBuilder;
@@ -853,7 +853,7 @@ TEST(builder_mapped) {
     CHECK_ERROR(proto_packet::build::encoded_len<ListCases>(reversed), Error::InvalidMap);
 }
 
-/// The keys of a map & the elements of a set of a builder must each be before the next.
+/// The keys of a map and the elements of a set of a builder must each be before the next.
 TEST(builder_order) {
     using variants::cases::ListCases;
     using variants::cases::ListCasesBuilder;
@@ -899,7 +899,7 @@ TEST(builder_options) {
     check_builder(builder, native);
 }
 
-/// A field that is set or cleared moves the others in place, & the buf stays the encoding.
+/// A field that is set or cleared moves the others in place, and the buf stays the encoding.
 TEST(buf_integer_fields) {
     using messages::fields::IntegerFields;
     using messages::fields::IntegerFieldsBuf;
@@ -1169,7 +1169,7 @@ TEST(mut_fixed_fields) {
     CHECK_ERROR(IntegerFieldsMut::from_bytes(fewer), Error::TooShort);
 }
 
-/// A ref reads the fields of the bytes when they are got, & finds the keys of its maps & sets.
+/// A ref reads the fields of the bytes when they are got, and finds the keys of its maps and sets.
 TEST(ref_lookups) {
     using messages::versions::VersionOne;
     using messages::versions::VersionOneRef;

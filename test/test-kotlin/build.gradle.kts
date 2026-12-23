@@ -70,7 +70,7 @@ tasks.test {
     systemProperty("serviceVectors", file("../vectors/services.jsonl").absolutePath)
 }
 
-// Formats the generated code & the tests in the Kotlin coding conventions style.
+// Formats the generated code and the tests in the Kotlin coding conventions style.
 tasks.register<JavaExec>("format") {
     classpath = ktfmt
     mainClass = "com.facebook.ktfmt.cli.Main"

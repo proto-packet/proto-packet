@@ -1,7 +1,7 @@
 /**
  * The Node `http` server of a fetch handler, at `proto-packet/node`.
  *
- * - It is apart from the rest of the runtime, which works in browsers & other runtimes too.
+ * - It is apart from the rest of the runtime, which works in browsers and other runtimes too.
  *
  * @module
  */
@@ -29,7 +29,7 @@ export function nodeListener(
   };
 }
 
-/** Serves the Node `request` with the fetch `handler`, & writes its answer to the Node `response`. */
+/** Serves the Node `request` with the fetch `handler`, and writes its answer to the Node `response`. */
 async function serve(
   handler: (request: Request) => Promise<Response>,
   request: IncomingMessage,
@@ -66,7 +66,7 @@ async function handle(handler: (request: Request) => Promise<Response>, request:
  * Converts the Node `request` to a fetch request.
  *
  * - Its scheme is `https` on a TLS socket.
- * - A path isn't read as a URL, even when it starts with `//`, & an absolute URL is the URL.
+ * - A path isn't read as a URL, even when it starts with `//`, and an absolute URL is the URL.
  * - A request of a method other than `GET` or `HEAD` has its body as a stream.
  */
 function toFetchRequest(request: IncomingMessage): Request {

@@ -92,8 +92,8 @@ impl GoFile<'_> {
     /// Writes the encoding of an optional value of the `base` type, in its `slot`.
     ///
     /// # Note
-    /// - An enum is its tag or 0, & a variant is itself or no bytes.
-    /// - Any other value has a presence byte before it, & an absent value is zeros or no bytes.
+    /// - An enum is its tag or 0, and a variant is itself or no bytes.
+    /// - Any other value has a presence byte before it, and an absent value is zeros or no bytes.
     pub(crate) fn encode_option(&self, code: &mut GoCode, base: &TypeTag, slot: &Slot) {
         let present: String = slot.present();
         let value: String = slot.value();
@@ -129,7 +129,7 @@ impl GoFile<'_> {
     /// Writes the encoding of a list or a set of the `base` type.
     ///
     /// # Note
-    /// - A set is written in its order, & fails with equal elements.
+    /// - A set is written in its order, and fails with equal elements.
     fn encode_list(&self, code: &mut GoCode, base: &TypeTag, value: &str, is_set: bool) {
         if !is_set {
             let element = |index: &str| format!("{value}[{index}]");
@@ -165,8 +165,9 @@ impl GoFile<'_> {
     /// Writes the encoding of the `count` of elements of the `base` type, as a list.
     ///
     /// # Note
-    /// - A list of `bool` values is a bitset, & a list of fixed-size values is the values.
-    /// - Any other list is its count, the end list & the values, which an empty list doesn't have.
+    /// - A list of `bool` values is a bitset, and a list of fixed-size values is the values.
+    /// - Any other list is its count, the end list and the values, which an empty list doesn't
+    ///   have.
     /// - The `slice` is the slice of the elements, when they are in order.
     fn encode_elements(
         &self,
@@ -219,8 +220,8 @@ impl GoFile<'_> {
     /// Writes the encoding of an array of the `len` of the `base` type.
     ///
     /// # Note
-    /// - An array of `bool` values is 8 to a byte, & an array of fixed-size values is the values.
-    /// - Any other array is the end list & the values.
+    /// - An array of `bool` values is 8 to a byte, and an array of fixed-size values is the values.
+    /// - Any other array is the end list and the values.
     fn encode_array(&self, code: &mut GoCode, base: &TypeTag, len: u32, value: &str) {
         let n: usize = code.temp();
         let element: String = format!("{value}[i{n}]");
@@ -248,11 +249,11 @@ impl GoFile<'_> {
         }
     }
 
-    /// Writes the encoding of a map of the `key` & `value` types.
+    /// Writes the encoding of a map of the `key` and `value` types.
     ///
     /// # Note
-    /// - A map is the end of its keys, its keys as a list & its values as an array.
-    /// - The entries are written in key order, & fail with equal keys.
+    /// - A map is the end of its keys, its keys as a list and its values as an array.
+    /// - The entries are written in key order, and fail with equal keys.
     fn encode_map(&self, code: &mut GoCode, key: &TypeTag, value: &TypeTag, map: &str) {
         let n: usize = code.temp();
         let compare: String = self.compare_fn(key, 0);

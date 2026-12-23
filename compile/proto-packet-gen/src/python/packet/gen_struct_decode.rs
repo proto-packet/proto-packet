@@ -7,7 +7,7 @@ impl PythonGenerator {
     /// Adds the body of the `decode` method of the struct of the `plan`.
     ///
     /// # Note
-    /// - The segments are unpacked into local variables, & then the fields are made from them.
+    /// - The segments are unpacked into local variables, and then the fields are made from them.
     pub(crate) fn gen_struct_decode(&self, code: &mut PyCode, plan: &StructPlan<'_>) {
         if plan.levels.is_counted() {
             code.line("pps.check_level(levels)");

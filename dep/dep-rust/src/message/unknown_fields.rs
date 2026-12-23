@@ -18,7 +18,7 @@ impl UnknownFields {
     /// Creates the fields of the `message` whose tag number isn't one of the `known_tags`.
     ///
     /// # Note
-    /// - A message mostly has no unknown fields, so the function is cold & isn't inlined.
+    /// - A message mostly has no unknown fields, so the function is cold and isn't inlined.
     /// - A decoder calls it only for a message with more fields than the ones it decoded.
     ///
     /// # Safety
@@ -61,7 +61,7 @@ impl UnknownFields {
         self.fields.len() - low
     }
 
-    /// Gets the tag number & the bytes of the value of each field.
+    /// Gets the tag number and the bytes of the value of each field.
     pub(crate) const fn as_slice(&self) -> &[(u16, Vec<u8>)] {
         self.fields.as_slice()
     }

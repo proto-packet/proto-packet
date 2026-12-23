@@ -158,7 +158,7 @@ where
     }
 
     fn cmp_element_bytes(&self, other: &Self) -> Ordering {
-        // an array of bits is written to compare, & an array of elements of no size is no bytes
+        // an array of bits is written to compare, and an array of elements of no size is no bytes
         let order: Option<Ordering> = match T::SIZE {
             _ if T::IS_BIT => None,
             Some(0) => Some(Ordering::Equal),

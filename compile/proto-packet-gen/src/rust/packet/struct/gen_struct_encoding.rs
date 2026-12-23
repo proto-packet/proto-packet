@@ -10,7 +10,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The `value` gives what the getter of a field returns.
-    /// - The statements are unsafe calls, & the `support` module is the local one.
+    /// - The statements are unsafe calls, and the `support` module is the local one.
     /// - Every byte of the bits is encoded whole, so the `target` is never read.
     /// - An absent field is encoded as zeros, with its presence bit as 0.
     pub(crate) fn encode_statements<F>(
@@ -86,7 +86,7 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the unsafe call that reads the bit at the `offset` & the `bit` of the `bytes`.
+    /// Gets the unsafe call that reads the bit at the `offset` and the `bit` of the `bytes`.
     ///
     /// # Note
     /// - The `support` is the path of the runtime `support` module.
@@ -94,7 +94,7 @@ impl RustGenerator {
         format!("{support}::decode_bool_bit_unchecked({bytes}, {offset}, {bit})")
     }
 
-    /// Gets the unsafe call that writes the `is_set` bit at the `offset` & `bit` of the `bytes`.
+    /// Gets the unsafe call that writes the `is_set` bit at the `offset` and `bit` of the `bytes`.
     ///
     /// # Note
     /// - The `support` is the path of the runtime `support` module.
@@ -169,10 +169,12 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the unsafe call that sets the presence bit at the `offset` & the `bit` of the `bytes`.
+    /// Gets the unsafe call that sets the presence bit at the `offset` and the `bit` of the
+    /// `bytes`.
     ///
     /// # Note
-    /// - The `value` is the optional value of the field, & the `support` is the path of the module.
+    /// - The `value` is the optional value of the field, and the `support` is the path of the
+    ///   module.
     pub(crate) fn presence_bit_write(
         &self,
         bytes: &str,

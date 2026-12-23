@@ -45,7 +45,7 @@ class ManyBits(pp.Struct):
         // The ninth `bool` field, the first bit of the second byte.
         nine: bool;
 
-        // An optional `bool` field, with its presence bit & its value bit.
+        // An optional `bool` field, with its presence bit and its value bit.
         ten: option<bool>;
     }
     ```
@@ -79,12 +79,12 @@ class ManyBits(pp.Struct):
     """The ninth `bool` field, the first bit of the second byte."""
 
     ten: bool | None
-    """An optional `bool` field, with its presence bit & its value bit."""
+    """An optional `bool` field, with its presence bit and its value bit."""
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class Flags(pp.Struct):
-    """A fixed-size struct with bits of its own, & a presence bit.
+    """A fixed-size struct with bits of its own, and a presence bit.
 
     ```pps
     struct Flags {
@@ -190,7 +190,7 @@ class TextHolder(pp.Struct):
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class OddArrays(pp.Struct):
-    """A struct with arrays of `bool` & of elements of no size.
+    """A struct with arrays of `bool` and of elements of no size.
 
     ```pps
     struct OddArrays {
@@ -251,7 +251,7 @@ class ManyBitsView(typing.Protocol):
 
 
 class ManyBitsViewMut(ManyBitsView, typing.Protocol):
-    """The fields of a `ManyBits` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `ManyBits` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> bool: ...
@@ -483,7 +483,7 @@ class FlagsView(typing.Protocol):
 
 
 class FlagsViewMut(FlagsView, typing.Protocol):
-    """The fields of a `Flags` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Flags` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def set(self) -> bool: ...
@@ -558,7 +558,7 @@ class FlagHolderView(typing.Protocol):
 
 
 class FlagHolderViewMut(FlagHolderView, typing.Protocol):
-    """The fields of a `FlagHolder` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `FlagHolder` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def first(self) -> int: ...
@@ -653,7 +653,7 @@ class TextsView(typing.Protocol):
 
 
 class TextsViewMut(TextsView, typing.Protocol):
-    """The fields of a `Texts` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Texts` that are set in place, which its `Mut` and its `Buf` set."""
 
 
 class TextsRef(pp.StructRef[Texts]):
@@ -730,7 +730,7 @@ class TextHolderView(typing.Protocol):
 
 
 class TextHolderViewMut(TextHolderView, typing.Protocol):
-    """The fields of a `TextHolder` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `TextHolder` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def id(self) -> int: ...
@@ -813,7 +813,7 @@ class OddArraysView(typing.Protocol):
 
 
 class OddArraysViewMut(OddArraysView, typing.Protocol):
-    """The fields of a `OddArrays` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `OddArrays` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def flags(self) -> pp.ListView[pp.ListView[bool]]: ...

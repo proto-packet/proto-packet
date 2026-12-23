@@ -11,7 +11,7 @@ use code_gen::{Block, WithStatements};
 impl CSharpGenerator {
     //! Variant Forms
 
-    /// Generates the ref of a variant with the `names` & the `cases`.
+    /// Generates the ref of a variant with the `names` and the `cases`.
     pub(super) fn gen_variant_ref(
         &self,
         context: &CSharpContext,
@@ -77,7 +77,7 @@ impl CSharpGenerator {
         result
     }
 
-    /// Generates the buffer of a variant with the `names` & the `cases`.
+    /// Generates the buffer of a variant with the `names` and the `cases`.
     pub(super) fn gen_variant_buf(
         &self,
         context: &CSharpContext,
@@ -131,10 +131,10 @@ impl CSharpGenerator {
 impl CSharpGenerator {
     //! Variant Builder
 
-    /// Generates the builder of a variant with the `names` & the `cases`.
+    /// Generates the builder of a variant with the `names` and the `cases`.
     ///
     /// # Note
-    /// - The builder is abstract, & each case is a class in it, like the native variant.
+    /// - The builder is abstract, and each case is a class in it, like the native variant.
     pub(super) fn gen_variant_builder(
         &self,
         context: &CSharpContext,
@@ -288,7 +288,7 @@ impl CSharpGenerator {
         class
     }
 
-    /// Creates the class of the builder of a case that the variant with the `names` & the `cases`
+    /// Creates the class of the builder of a case that the variant with the `names` and the `cases`
     /// doesn't know.
     fn builder_unrecognized_class(&self, names: &FormNames, cases: &[VariantCaseContext]) -> Class {
         let memory: &str = CSharpContext::MEMORY;

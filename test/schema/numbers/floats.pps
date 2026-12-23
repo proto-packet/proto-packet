@@ -18,7 +18,7 @@ struct Quads {
     b: f128;
 }
 
-// A struct with `f16` & `f128` fields of each kind.
+// A struct with `f16` and `f128` fields of each kind.
 struct FloatFields {
 
     // An `f16` field.
@@ -42,7 +42,7 @@ struct FloatFields {
     // A set of `f16` values.
     seven: set<f16>;
 
-    // A map of `f128` keys & `f16` values.
+    // A map of `f128` keys and `f16` values.
     eight: map<f128, f16>;
 
     // A list of plain structs of `f16` values.
@@ -52,7 +52,7 @@ struct FloatFields {
     ten: []Quads;
 }
 
-// A message with `f16` & `f128` fields.
+// A message with `f16` and `f128` fields.
 message FloatMessage {
 
     // An `f16` field.
@@ -65,7 +65,7 @@ message FloatMessage {
     three: []f128 = 3;
 }
 
-// A variant with `f16` & `f128` cases.
+// A variant with `f16` and `f128` cases.
 variant FloatCase {
 
     // An `f16` case.

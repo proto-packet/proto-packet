@@ -114,7 +114,7 @@ impl KotlinTime {
     /// Gets the statement that writes the JSON of the `value` to the `writer`.
     ///
     /// # Note
-    /// - A date & a time of day are their text, & any other time is its number as text.
+    /// - A date and a time of day are their text, and any other time is its number as text.
     pub(crate) fn write_json(self, writer: &str, value: &str) -> String {
         match self {
             Self::Date | Self::TimeOfDay => format!("{writer}.value({value}.toString())"),

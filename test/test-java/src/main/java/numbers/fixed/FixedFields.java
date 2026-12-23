@@ -54,7 +54,7 @@ import java.util.SortedSet;
  *     // A set of decimals.
  *     eight: set<fixed<5, 0>>;
  *
- *     // A map of decimal keys & values.
+ *     // A map of decimal keys and values.
  *     nine: map<fixed<10, 2>, fixed<20, 5>>;
  *
  *     // A list of plain structs of decimals.
@@ -439,7 +439,7 @@ public final class FixedFields
     }
 
     /**
-     * A map of decimal keys &amp; values.
+     * A map of decimal keys and values.
      *
      * @return the value
      */

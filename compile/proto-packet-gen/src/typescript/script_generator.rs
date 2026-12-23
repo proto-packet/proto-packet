@@ -6,12 +6,12 @@ use crate::{
 use proto_packet_tree::{LinkedProject, ModPathRef, SchemaFile};
 use std::path::PathBuf;
 
-/// A generator of script code, shared by the TypeScript & the JavaScript generators.
+/// A generator of script code, shared by the TypeScript and the JavaScript generators.
 ///
 /// # Note
-/// - Each schema file is a module, with a type & a codec of the same name for each type.
-/// - The codec has the code of the type, & the runtime package `proto-packet` has the rest.
-/// - A service is an interface, & a class that dispatches its calls to an implementation.
+/// - Each schema file is a module, with a type and a codec of the same name for each type.
+/// - The codec has the code of the type, and the runtime package `proto-packet` has the rest.
+/// - A service is an interface, and a class that dispatches its calls to an implementation.
 /// - A service with calls has a client, which makes its calls through a transport.
 /// - The JSON types are only a type of the JSON of each type, with none of that.
 #[must_use]

@@ -1,9 +1,9 @@
 /**
- * The edits of the lists, arrays, sets & maps of a buf, which set one element or one entry of a field.
+ * The edits of the lists, arrays, sets and maps of a buf, which set one element or one entry of a field.
  *
  * - An edit gets the encoding of a field with one element changed, from the encoding of the field.
- * - The other elements are copied as they are encoded, & never decoded.
- * - The elements of a set & the keys of a map are found by a binary search, since they are in order.
+ * - The other elements are copied as they are encoded, and never decoded.
+ * - The elements of a set and the keys of a map are found by a binary search, since they are in order.
  * - A field is of a value that nothing holds, so a new element has a level less than the most.
  *
  * @module
@@ -87,9 +87,9 @@ function readerOf(bytes: Uint8Array | undefined): Reader {
 }
 
 /**
- * Encodes the `key` of a map or the element of a set with the `codec`, to find it & to write it.
+ * Encodes the `key` of a map or the element of a set with the `codec`, to find it and to write it.
  *
- * - Gets the encoding & the value it decodes to, which is native even when the `key` is a builder.
+ * - Gets the encoding and the value it decodes to, which is native even when the `key` is a builder.
  */
 function encodeKey<T>(codec: Codec<T>, key: Built<T>): [Item<T>, T] {
   const w: Writer = new Writer(codec.size > 0 ? codec.size : 16);
@@ -123,7 +123,7 @@ function written<T>(codec: Codec<T>, items: Item<T>[], isArray: boolean, capacit
   return w.finish();
 }
 
-/** Writes the `keys` & the `values` of the codecs as a map. */
+/** Writes the `keys` and the `values` of the codecs as a map. */
 function writtenMap<K, V>(
   codecs: [Codec<K>, Codec<V>],
   keys: Item<K>[],
@@ -151,7 +151,7 @@ function checkIndex(index: number, count: number): void {
 /**
  * Gets the edit of a list or an array of the `codec`, which sets the element at the `index` to the `value`.
  *
- * - An `index` past the last element fails with `IndexOutOfRange`, & so does any `index` of an absent array.
+ * - An `index` past the last element fails with `IndexOutOfRange`, and so does any `index` of an absent array.
  * - An absent list is empty.
  */
 export function listWithElement<T>(codec: Codec<T[], unknown>, index: number, value: Built<T>): Edit {
@@ -209,7 +209,7 @@ export function setWithElement<T>(codec: Codec<Set<T>, unknown>, value: Built<T>
 /**
  * Gets the edit of a set of the `codec`, which removes the `value`.
  *
- * - A `value` that isn't in the set leaves it as it is, & so does one that isn't a value of the type.
+ * - A `value` that isn't in the set leaves it as it is, and so does one that isn't a value of the type.
  */
 export function setWithoutElement<T>(codec: Codec<Set<T>, unknown>, value: Built<T>): Edit {
   return (bytes: Uint8Array | undefined): Uint8Array | undefined => {
@@ -225,7 +225,7 @@ export function setWithoutElement<T>(codec: Codec<Set<T>, unknown>, value: Built
   };
 }
 
-/** The codecs, the keys & the values of a map. */
+/** The codecs, the keys and the values of a map. */
 type Entries<K, V> = [[Codec<K>, Codec<V>], EncodedList<K>, EncodedList<V>];
 
 /** Gets the entries of a map of the `codec` from its `bytes`, which are absent when empty. */
@@ -268,7 +268,7 @@ export function mapWithEntry<K, V>(codec: Codec<Map<K, V>, unknown>, key: K, val
 /**
  * Gets the edit of a map of the `codec`, which removes the entry of the `key`.
  *
- * - A `key` that isn't in the map leaves it as it is, & so does one that isn't a value of the type.
+ * - A `key` that isn't in the map leaves it as it is, and so does one that isn't a value of the type.
  */
 export function mapWithoutEntry<K, V>(codec: Codec<Map<K, V>, unknown>, key: K): Edit {
   return (bytes: Uint8Array | undefined): Uint8Array | undefined => {

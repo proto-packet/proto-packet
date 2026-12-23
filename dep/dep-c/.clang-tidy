@@ -1,12 +1,12 @@
-# The checks of the runtime, the generated code & the tests.
+# The checks of the runtime, the generated code and the tests.
 #
-# - Easily swappable parameters: the functions take a value & its length, like the Rust runtime.
+# - Easily swappable parameters: the functions take a value and its length, like the Rust runtime.
 # - Include cleaner: the sources include the internal header, which includes the public one.
-# - No recursion: a value is read & written by recursion, which the levels limit.
-# - Magic numbers & identifier length: the format has its numbers, & the readers short names.
+# - No recursion: a value is read and written by recursion, which the levels limit.
+# - Magic numbers and identifier length: the format has its numbers, and the readers short names.
 # - Implicit bool conversion: a comparison in C is an `int`.
-# - Math parentheses & cognitive complexity: the codec switches on each kind of type.
-# - Unsafe buffer handling: the `_s` functions of C11 are optional, & most libraries lack them.
+# - Math parentheses and cognitive complexity: the codec switches on each kind of type.
+# - Unsafe buffer handling: the `_s` functions of C11 are optional, and most libraries lack them.
 Checks: >
   -*,
   bugprone-*,

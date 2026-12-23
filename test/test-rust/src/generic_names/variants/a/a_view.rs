@@ -159,7 +159,7 @@ impl<'a> AView<'a> {
 #[must_use]
 #[derive(Copy, Clone, Debug)]
 pub enum AViewCase<'a> {
-    /// An unrecognized case, with its tag number & the bytes of its value.
+    /// An unrecognized case, with its tag number and the bytes of its value.
     Unrecognized {
         tag_number: std::num::NonZeroU16,
         value: &'a [u8],

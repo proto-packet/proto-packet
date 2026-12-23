@@ -1,6 +1,6 @@
-//! FlatBuffers, with the `flatbuffers` crate & the code `flatc` generates.
+//! FlatBuffers, with the `flatbuffers` crate and the code `flatc` generates.
 //!
-//! The records are tables, & the points of the mesh are structs. A value is built straight from
+//! The records are tables, and the points of the mesh are structs. A value is built straight from
 //! the data of the benchmark with a builder that is reused. `decode` is the object API.
 
 use crate::fb_gen::bench as fb;
@@ -330,7 +330,7 @@ fn one_order(order: fb::Order<'_>) -> u64 {
 /// Defines the codec of a dataset.
 ///
 /// # Note
-/// - `validate` & `read all` run the verifier. `read all trusted` & `read one` skip it.
+/// - `validate` and `read all` run the verifier. `read all trusted` and `read one` skip it.
 /// - `decode` unpacks to the owned types of the object API, after the verifier. `decode
 ///   trusted` skips the verifier.
 macro_rules! fb_codec {

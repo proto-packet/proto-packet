@@ -9,9 +9,10 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 /// The context of the code of a schema file, while it is generated.
 ///
 /// # Note
-/// - It holds the names of the module: its types, its imports & the codecs of its composite types.
-/// - The names of its types include the interface, the class & the client of each service, & the forms.
-/// - An imported type has its own name, or its mod path & its name when that is taken.
+/// - It holds the names of the module, with those of its imports and its codecs.
+/// - The names of its types include the interface, the class and the client of each service, and
+///   the forms.
+/// - An imported type has its own name, or its mod path and its name when that is taken.
 #[must_use]
 #[derive(Debug)]
 pub(crate) struct FileContext<'a> {
@@ -103,15 +104,15 @@ impl<'a> FileContext<'a> {
 impl FileContext<'_> {
     //! Names
 
-    /// Gets the name in this module of the type with the `name`, & imports it from another.
+    /// Gets the name in this module of the type with the `name`, and imports it from another.
     ///
     /// # Note
-    /// - A linked name has a mod path & a type, so a name without either is taken as it is.
+    /// - A linked name has a mod path and a type, so a name without either is taken as it is.
     pub(crate) fn named(&mut self, name: QualifiedNameRef<'_>) -> String {
         self.named_with_usage(name, true, true)
     }
 
-    /// Gets the name in this module of the type with the `name`, & imports only its type.
+    /// Gets the name in this module of the type with the `name`, and imports only its type.
     ///
     /// # Note
     /// - Used for the JSON types, which have no values.
@@ -127,7 +128,7 @@ impl FileContext<'_> {
         self.named_with_usage(name, true, false)
     }
 
-    /// Gets the name in this module of the type with the `name`, marking value & type usage.
+    /// Gets the name in this module of the type with the `name`, marking value and type usage.
     fn named_with_usage(
         &mut self,
         name: QualifiedNameRef<'_>,
@@ -180,7 +181,7 @@ impl FileContext<'_> {
         self.import_symbol(key.as_str(), path, mod_path, form_name, false, true)
     }
 
-    /// Imports the `exported` name from `path`, recording whether its value & type are used.
+    /// Imports the `exported` name from `path`, recording whether its value and type are used.
     fn import_symbol(
         &mut self,
         key: &str,
@@ -218,7 +219,7 @@ impl FileContext<'_> {
     /// Gets the name of the imported type with the `type_name` from the module with the `mod_path`.
     ///
     /// # Note
-    /// - The name is the type name, or the mod path & the type name in Pascal case if it's taken.
+    /// - The name is the type name, or the mod path and the type name in Pascal case if it's taken.
     fn import_alias(&mut self, mod_path: ModPathRef<'_>, type_name: &str) -> String {
         let mut alias: String = type_name.to_string();
         if self.names.contains(alias.as_str()) {

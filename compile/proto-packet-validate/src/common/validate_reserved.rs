@@ -44,7 +44,7 @@ impl SchemaFileValidator<'_> {
         }
     }
 
-    /// Validates the name at the `span` & adds it to the `reserved` items after the `earlier`.
+    /// Validates the name at the `span` and adds it to the `reserved` items after the `earlier`.
     fn validate_reserved_name<N>(
         &self,
         span: Span,
@@ -67,7 +67,7 @@ impl SchemaFileValidator<'_> {
             })
     }
 
-    /// Validates the tag numbers of the `item` & adds them to the `reserved` after the `earlier`.
+    /// Validates the tag numbers of the `item` and adds them to the `reserved` after the `earlier`.
     fn validate_reserved_tags(
         &self,
         item: &ReservedItemTree,
@@ -154,7 +154,8 @@ impl SchemaFileValidator<'_> {
     /// Creates the error of the tree `error` of setting the reserved `trees` of a type.
     ///
     /// # Note
-    /// - A tag number a service can't reserve is at its item, & any other error at the `type_name`.
+    /// - A tag number a service can't reserve is at its item, and any other error at the
+    ///   `type_name`.
     pub(crate) fn set_reserved_error(
         &self,
         error: TreeError,

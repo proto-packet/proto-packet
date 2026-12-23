@@ -4,7 +4,7 @@ use std::ops::Range;
 
 /// The reports of the errors at a span.
 pub trait SpanReport {
-    /// Converts the span to the report of an error, with the `message` & the `label` under it.
+    /// Converts the span to the report of an error, with the `message` and the `label` under it.
     ///
     /// # Panics
     /// Panics if the span is not valid in the `source`.

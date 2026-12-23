@@ -18,19 +18,19 @@
  */
 size_t pp_float_text(double value, bool is_f32, char *text);
 
-/** Writes the decimal text of the `value`, & gets its length. */
+/** Writes the decimal text of the `value`, and gets its length. */
 size_t pp_u64_text(uint64_t value, char *text);
 
-/** Writes the decimal text of the `value`, & gets its length. */
+/** Writes the decimal text of the `value`, and gets its length. */
 size_t pp_i64_text(int64_t value, char *text);
 
-/** Writes the decimal text of the `value`, & gets its length. */
+/** Writes the decimal text of the `value`, and gets its length. */
 size_t pp_u128_text(pp_u128 value, char *text);
 
-/** Writes the decimal text of the `value`, & gets its length. */
+/** Writes the decimal text of the `value`, and gets its length. */
 size_t pp_i128_text(pp_i128 value, char *text);
 
-/** Parses the decimal `text` as Rust's `u64::from_str` does: a `+` & leading zeros are fine. */
+/** Parses the decimal `text` as Rust's `u64::from_str` does: a `+` and leading zeros are fine. */
 bool pp_parse_u64(const char *text, size_t len, uint64_t *value);
 
 /** Parses the decimal `text` as Rust's `i64::from_str` does. */
@@ -51,11 +51,11 @@ void pp_base64_encode(const uint8_t *bytes, size_t len, char *text);
 /**
  * Decodes the base-64 `text` to the `bytes`, which have room for 3 bytes per 4 characters.
  *
- * Fails unless the `text` is padded, & the unused bits are zeros.
+ * Fails unless the `text` is padded, and the unused bits are zeros.
  */
 bool pp_base64_decode(const char *text, size_t len, uint8_t *bytes, size_t *bytes_len);
 
-/** Writes the ISO 8601 calendar date of the `date`, & gets its length. */
+/** Writes the ISO 8601 calendar date of the `date`, and gets its length. */
 size_t pp_date_text(pp_date date, char *text);
 
 /** Parses an ISO 8601 calendar date. (ex: `2024-02-29` or `+12345-01-01`) */
@@ -67,7 +67,7 @@ size_t pp_time_of_day_text(pp_timeofday time, char *text);
 /** Parses the `HH:MM:SS` text of a time of day, with a fraction of 1 to 9 digits. */
 bool pp_parse_time_of_day(const char *text, size_t len, pp_timeofday *time);
 
-/** Writes the hyphenated lowercase text of the `uuid`, & gets its length. */
+/** Writes the hyphenated lowercase text of the `uuid`, and gets its length. */
 size_t pp_uuid_text(const pp_uuid *uuid, char *text);
 
 /** Parses a UUID as Rust's `uuid` crate does: simple, hyphenated, braced or a URN. */

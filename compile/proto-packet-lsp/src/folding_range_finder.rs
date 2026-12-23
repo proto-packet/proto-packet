@@ -20,7 +20,7 @@ pub(crate) struct FoldingRangeFinder<'a> {
 impl<'a> FoldingRangeFinder<'a> {
     //! Construction
 
-    /// Creates a new [FoldingRangeFinder] of the schema file with the `source` & its `lines`.
+    /// Creates a new [FoldingRangeFinder] of the schema file with the `source` and its `lines`.
     ///
     /// # Note
     /// - A client whose folding `is_line_folding_only` folds whole lines. (ex: VS Code)
@@ -87,7 +87,7 @@ impl FoldingRangeFinder<'_> {
         ranges
     }
 
-    /// Gets the range of the body between the `open` & the `close` braces.
+    /// Gets the range of the body between the `open` and the `close` braces.
     fn body(&self, open: Span, close: Span) -> Option<FoldingRange> {
         let start: Position = self.position(open.end());
         let end: Position = self.position(close.offset());

@@ -17,7 +17,7 @@ impl JavaGenerator {
     /// Gets the statement that checks the value of the `type_tag` in the `bytes`, if it needs one.
     ///
     /// # Note
-    /// - A value of a known size is checked at the `start`, & the caller checks the size.
+    /// - A value of a known size is checked at the `start`, and the caller checks the size.
     /// - A codec that isn't a constant is added to the `constants`, named after the `hint`.
     pub(crate) fn validate_value(
         &self,

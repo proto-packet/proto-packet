@@ -137,7 +137,7 @@ impl CppGenerator {
     /// Gets the C++ struct of the `message`.
     ///
     /// # Note
-    /// - Each field is optional, & the struct keeps the fields it doesn't know.
+    /// - Each field is optional, and the struct keeps the fields it doesn't know.
     fn message_class(&self, cx: &ProjectContext, type_dec: &TypeDec, message: &Message) -> Class {
         let name: String = self.deprecated_name(Self::LANGUAGE.type_name(type_dec), type_dec);
         let mut class: Class = Class::from(name).with_struct(true);
@@ -207,7 +207,7 @@ impl CppGenerator {
             let ident: &str = member.ident.as_str();
             let value: String = format!("*value.{ident}");
             block.add_literal(format!("if (value.{ident}) {{"));
-            block.add_statement(Indented(
+            block.add_statement(Indented::new(
                 Block::default()
                     .with_semi("std::size_t field_len = 0")
                     .with_statement(Check::new(self.measure_call(
@@ -295,7 +295,7 @@ impl CppGenerator {
     /// Gets the body of the `compare` function of a message, with its `members` by tag.
     ///
     /// # Note
-    /// - The messages are compared from the lengths & the values of their fields, as in Rust.
+    /// - The messages are compared from the lengths and the values of their fields, as in Rust.
     /// - A field that can't be measured is in a message that is written to compare it.
     /// - Two messages that can't be written are compared by their fields.
     fn message_compare(&self, members: &[MessageMember<'_>]) -> Block {
@@ -350,7 +350,7 @@ impl CppGenerator {
         let lens: String = format!("std::optional<FieldLens<{}>>", members.len());
         Block::default()
             .with_literal("const auto lens = [](const Value& value) {")
-            .with_statement(Indented(Block::default().with_semi(format!(
+            .with_statement(Indented::new(Block::default().with_semi(format!(
                 "return field_lens<{}>({})",
                 codecs.join(", "),
                 fields("value")
@@ -433,7 +433,7 @@ impl CppGenerator {
         for member in members {
             let ident: &str = member.ident.as_str();
             block.add_literal(format!("if (value.{ident}) {{"));
-            block.add_statement(Indented(
+            block.add_statement(Indented::new(
                 Block::default()
                     .with_semi("out.comma(first)")
                     .with_semi(format!("out.key(\"{}\")", member.name))
@@ -456,7 +456,7 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A field is by its name, or by its tag number with its encoded value in base 64.
-    /// - A tag number the message doesn't know is kept, & any other name is skipped.
+    /// - A tag number the message doesn't know is kept, and any other name is skipped.
     fn message_read_json(&self, members: &[MessageMember<'_>], levels: CodecLevels) -> Block {
         let arg: &str = levels.arg();
         let mut block: Block = levels.enter();

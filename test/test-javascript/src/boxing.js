@@ -103,7 +103,7 @@ export class PointMut extends PointRef {
   }
 }
 
-/** A buf of an encoded {@link Point}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Point}, which owns its bytes and sets each field. */
 export class PointBuf extends PointMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -287,7 +287,7 @@ export class BoxedFieldsMut extends BoxedFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link BoxedFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link BoxedFields}, which owns its bytes and sets each field. */
 export class BoxedFieldsBuf extends BoxedFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -368,7 +368,7 @@ export class BoxedPointMut extends BoxedPointRef {
   }
 }
 
-/** A buf of an encoded {@link BoxedPoint}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link BoxedPoint}, which owns its bytes and sets each field. */
 export class BoxedPointBuf extends BoxedPointMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -433,7 +433,7 @@ export class BoxedPointsRef extends pp.PacketRef {
 /** A ref of an encoded {@link BoxedPoints} in the program's bytes, whose fixed-size fields are set in place. */
 export class BoxedPointsMut extends BoxedPointsRef {}
 
-/** A buf of an encoded {@link BoxedPoints}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link BoxedPoints}, which owns its bytes and sets each field. */
 export class BoxedPointsBuf extends BoxedPointsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -543,7 +543,7 @@ export class NodeMut extends NodeRef {
   }
 }
 
-/** A buf of an encoded {@link Node}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Node}, which owns its bytes and sets each field. */
 export class NodeBuf extends NodeMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -649,7 +649,7 @@ export class ForkMut extends ForkRef {
   }
 }
 
-/** A buf of an encoded {@link Fork}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Fork}, which owns its bytes and sets each field. */
 export class ForkBuf extends ForkMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -788,7 +788,7 @@ export class BoxedMessageRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link BoxedMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link BoxedMessage}, which owns its bytes and sets each field. */
 export class BoxedMessageBuf extends BoxedMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -939,7 +939,7 @@ export class TreeRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link Tree}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Tree}, which owns its bytes and sets each field. */
 export class TreeBuf extends TreeRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -1263,7 +1263,7 @@ export class LargeStructMut extends LargeStructRef {
   }
 }
 
-/** A buf of an encoded {@link LargeStruct}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link LargeStruct}, which owns its bytes and sets each field. */
 export class LargeStructBuf extends LargeStructMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -1344,7 +1344,7 @@ export class LargeMessageRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link LargeMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link LargeMessage}, which owns its bytes and sets each field. */
 export class LargeMessageBuf extends LargeMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -1597,7 +1597,7 @@ export class LinkMut extends LinkRef {
   }
 }
 
-/** A buf of an encoded {@link Link}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Link}, which owns its bytes and sets each field. */
 export class LinkBuf extends LinkMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

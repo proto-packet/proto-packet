@@ -30,7 +30,7 @@ const (
 
 // decimal is a decimal number, its digits times 10^exp.
 //
-// The digits are ASCII, with no leading & no trailing zeros, so 0 has no digits.
+// The digits are ASCII, with no leading and no trailing zeros, so 0 has no digits.
 type decimal struct {
 	negative bool
 	digits   string
@@ -46,8 +46,8 @@ func newDecimal(negative bool, digits string, exp int64) decimal {
 
 // parseDecimal parses the text of a number. (ex: -1.25e-3)
 //
-// The text is an optional '-', digits, an optional '.' & digits, & an optional exponent.
-// The exponent is an 'e' or an 'E', an optional sign & digits.
+// The text is an optional '-', digits, an optional '.' and digits, and an optional exponent.
+// The exponent is an 'e' or an 'E', an optional sign and digits.
 // Leading and trailing zeros are trimmed on the input slices before allocation.
 // Significant digits past decimalMaxDigits are folded into a trailing sticky '1'.
 func parseDecimal(text string) (decimal, bool) {
@@ -169,8 +169,8 @@ func (d decimal) sciExp() int64 {
 // text gets the text of the number, laid out like the text of an f64 in JSON.
 //
 //   - A number with its first digit from 1e-5 to 1e15 has no exponent. (ex: 0.00125)
-//   - A whole number of those ends with .0, & so does 0. (ex: 1200.0)
-//   - Any other number has one digit before the point & an exponent. (ex: 1.5e+16)
+//   - A whole number of those ends with .0, and so does 0. (ex: 1200.0)
+//   - Any other number has one digit before the point and an exponent. (ex: 1.5e+16)
 func (d decimal) text() string {
 	sign := ""
 	if d.negative {
@@ -206,7 +206,8 @@ func pow10(n int64) *big.Int {
 	return new(big.Int).Exp(big.NewInt(10), big.NewInt(n), nil)
 }
 
-// shortest gets the shortest decimal of the float of the significand & the exponent of its lowest bit.
+// shortest gets the shortest decimal of the float of the significand and the exponent of its lowest
+// bit.
 func (f Float128) shortest(significand *big.Int, bitExp int) decimal {
 	negative := f.isNegative()
 	if significand.Sign() == 0 {

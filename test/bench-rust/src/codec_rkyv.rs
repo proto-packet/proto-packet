@@ -159,7 +159,7 @@ fn one_order<const N: usize>(order: &ArchivedOrder<N>) -> u64 {
 /// Defines the codec of a dataset.
 ///
 /// # Note
-/// - `validate` & `read all` check the bytes with `bytecheck`. `read all trusted` & `read one`
+/// - `validate` and `read all` check the bytes with `bytecheck`. `read all trusted` and `read one`
 ///   skip that.
 /// - `decode` deserializes to the owned values, after the check. `decode trusted` skips it.
 macro_rules! rkyv_codec {

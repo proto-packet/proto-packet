@@ -22,7 +22,7 @@ fn point() {
     assert_eq!(check_serde(&value), r#"{"x":1,"y":2}"#);
     assert_eq!(yaml(&value), "x: 1\ny: 2\n");
 
-    // the fields are by name, in any order, & a name the struct doesn't have is skipped
+    // the fields are by name, in any order, and a name the struct doesn't have is skipped
     let test_cases: &[(&str, Option<Point>)] = &[
         (r#"{"y":2,"x":1}"#, Some(value)),
         (r#"{"x":1,"z":3,"y":2}"#, Some(value)),
@@ -95,7 +95,7 @@ fn floats() {
 
 #[test]
 fn times() {
-    // a date is its calendar date, & the other times are the text of their integer
+    // a date is its calendar date, and the other times are the text of their integer
     let value: TimeFields = TimeFields::new(
         Nanotime::new(i64::MAX),
         Microtime::new(-2),
@@ -260,7 +260,7 @@ fn sets() {
 
 #[test]
 fn optional_fields() {
-    // an absent field is left out of a text format, & a `null` field is absent
+    // an absent field is left out of a text format, and a `null` field is absent
     let value: OptionalIntegerFields = OptionalIntegerFields::new(
         None,
         Some(2),
@@ -326,7 +326,7 @@ fn boxed() {
 
 #[test]
 fn optional_values() {
-    // an absent value is `null`, & a map with optional keys is a list of its entries in a text
+    // an absent value is `null`, and a map with optional keys is a list of its entries in a text
     // format
     let value: OptionalValues = OptionalValues::new(
         vec![Some(1), None],

@@ -81,7 +81,7 @@ impl PythonGenerator {
     ///
     /// # Note
     /// - A codec created by a call is added to the constants of the `sections`, by a name.
-    /// - A request & a response are in no type, so they have every level.
+    /// - A request and a response are in no type, so they have every level.
     fn call_plan<'a>(
         &self,
         context: &ModuleContext<'_>,
@@ -137,7 +137,7 @@ impl PythonGenerator {
     /// Adds the abstract async method of the `call` to the `code`.
     ///
     /// # Note
-    /// - The method gets the context of the call, of the type `param`, & then the request.
+    /// - The method gets the context of the call, of the type `param`, and then the request.
     /// - A method without docs has `...` as its body.
     fn gen_call_method(
         &self,
@@ -174,7 +174,7 @@ impl PythonGenerator {
     ///
     /// # Note
     /// - The wrapper is the runtime service with the `name`. (ex: `services.Greeter`)
-    /// - The `name` is the mod path & the type name in the schema, so a rename doesn't change it.
+    /// - The `name` is the mod path and the type name in the schema, so a rename doesn't change it.
     /// - The wrapper is generic in the type `param` of the context, like the service.
     fn service_wrapper_class(
         &self,
@@ -254,7 +254,7 @@ impl PythonGenerator {
     ///
     /// # Note
     /// - The method gets the context of the call.
-    /// - The request is decoded, & the response is encoded, in the format of the call.
+    /// - The request is decoded, and the response is encoded, in the format of the call.
     fn handle_call(&self, call: &CallPlan<'_>) -> PyExpr {
         PyExpr::call(
             "pps.handle_call",
@@ -309,8 +309,8 @@ impl PythonGenerator {
     /// Adds the async method of the client that makes the `call` of the service with the `name`.
     ///
     /// # Note
-    /// - The method takes the request, & gets the response.
-    /// - The request & the response are in the format of the transport.
+    /// - The method takes the request, and gets the response.
+    /// - The request and the response are in the format of the transport.
     /// - A deprecated call has a deprecated method.
     fn gen_client_call(
         &self,

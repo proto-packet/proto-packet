@@ -18,7 +18,7 @@ struct Coords {
     };
 }
 
-// A message with a renamed field & a field of a renamed type.
+// A message with a renamed field and a field of a renamed type.
 message Labeled {
 
     // A field renamed in C#.

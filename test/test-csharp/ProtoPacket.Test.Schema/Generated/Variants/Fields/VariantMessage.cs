@@ -15,7 +15,7 @@ namespace ProtoPacket.Test.Variants.Fields;
 ///     // A list of variants.
 ///     two: []variants.shapes.Shape = 2;
 ///
-///     // A map of variant keys &amp; values.
+///     // A map of variant keys and values.
 ///     three: map&lt;variants.shapes.Shape, variants.shapes.Shape&gt; = 3;
 /// }
 /// </code>
@@ -35,7 +35,7 @@ public sealed partial class VariantMessage : global::System.IEquatable<global::P
     public global::System.Collections.Generic.List<global::ProtoPacket.Test.Variants.Shapes.Shape>? Two { get; set; }
 
     /// <summary>
-    /// A map of variant keys &amp; values.
+    /// A map of variant keys and values.
     /// </summary>
     public global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.Shape>? Three { get; set; }
 
@@ -447,7 +447,7 @@ public readonly struct VariantMessageRef : global::ProtoPacket.Test.Variants.Fie
     public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeRef, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>? Two => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeRef, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>.ReadRef(value) : null;
 
     /// <summary>
-    /// A map of variant keys &amp; values.
+    /// A map of variant keys and values.
     /// </summary>
     public global::ProtoPacket.MapRef<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeRef, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec, global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeRef, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>? Three => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeRef, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec, global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeRef, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>.ReadRef(value) : null;
 
@@ -670,7 +670,7 @@ public readonly struct VariantMessageBuilder : global::ProtoPacket.Codecs.IEncod
     public global::ProtoPacket.BuildList<global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder, global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder>? Two { get; init; }
 
     /// <summary>
-    /// A map of variant keys &amp; values.
+    /// A map of variant keys and values.
     /// </summary>
     public global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec, global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder, global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder>? Three { get; init; }
 
@@ -754,7 +754,7 @@ public interface IVariantMessageView
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Variants.Shapes.IShapeView>? Two { get; }
 
     /// <summary>
-    /// A map of variant keys &amp; values.
+    /// A map of variant keys and values.
     /// </summary>
     global::ProtoPacket.IMapView<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.IShapeView, global::ProtoPacket.Test.Variants.Shapes.IShapeView>? Three { get; }
 }

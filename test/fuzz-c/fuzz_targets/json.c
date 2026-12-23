@@ -21,7 +21,7 @@ static void json_check_writes(const pp_type *type, const void *value, pp_string 
  * Checks the `len` bytes of the `text` as the JSON of the `type`.
  *
  * - A value that is read writes JSON that reads back to a value that writes the same JSON.
- * - A value that is read & can be encoded decodes back to a value that writes the same JSON.
+ * - A value that is read and can be encoded decodes back to a value that writes the same JSON.
  */
 static void json_check(const pp_type *type, const char *text, size_t len) {
     pp_arena arena;

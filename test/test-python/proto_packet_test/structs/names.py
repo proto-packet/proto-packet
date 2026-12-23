@@ -108,7 +108,7 @@ class FunctionNamesView(typing.Protocol):
 
 
 class FunctionNamesViewMut(FunctionNamesView, typing.Protocol):
-    """The fields of a `FunctionNames` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `FunctionNames` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def new(self) -> int: ...
@@ -239,7 +239,7 @@ class KeywordNamesView(typing.Protocol):
 
 
 class KeywordNamesViewMut(KeywordNamesView, typing.Protocol):
-    """The fields of a `KeywordNames` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `KeywordNames` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def option(self) -> int: ...
@@ -291,7 +291,7 @@ class ClearNamesView(typing.Protocol):
 
 
 class ClearNamesViewMut(ClearNamesView, typing.Protocol):
-    """The fields of a `ClearNames` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `ClearNames` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def name(self) -> int: ...

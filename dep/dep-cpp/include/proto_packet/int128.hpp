@@ -13,10 +13,10 @@ class UInt128;
 
 namespace detail {
 
-/// Gets the product of `a` & `b`.
+/// Gets the product of `a` and `b`.
 constexpr UInt128 mul_u128(UInt128 a, UInt128 b) noexcept;
 
-/// Gets the quotient & the remainder of `a` divided by `b`, which isn't 0.
+/// Gets the quotient and the remainder of `a` divided by `b`, which isn't 0.
 constexpr std::pair<UInt128, UInt128> div_rem_u128(UInt128 a, UInt128 b) noexcept;
 
 } // namespace detail
@@ -24,8 +24,8 @@ constexpr std::pair<UInt128, UInt128> div_rem_u128(UInt128 a, UInt128 b) noexcep
 /// A `u128`, as its two halves.
 ///
 /// # Note
-/// - It acts like a built-in unsigned integer, & wraps around.
-/// - An integer converts to it, & it converts to an integer with a cast that keeps the low bits.
+/// - It acts like a built-in unsigned integer, and wraps around.
+/// - An integer converts to it, and it converts to an integer with a cast that keeps the low bits.
 /// - Its bytes are those of a built-in `u128`, so it is little-endian on a little-endian machine.
 class UInt128 {
 public:
@@ -41,7 +41,7 @@ public:
         }
     }
 
-    /// Creates the integer of its `high` & `low` halves.
+    /// Creates the integer of its `high` and `low` halves.
     static constexpr UInt128 from_halves(std::uint64_t high, std::uint64_t low) noexcept {
         UInt128 value;
         value.low_ = low;
@@ -190,8 +190,8 @@ private:
 ///
 /// # Note
 /// - It acts like a built-in signed integer, but wraps around instead of overflowing.
-/// - It converts to & from a `UInt128` with a cast that keeps the bits.
-/// - Division rounds toward 0, & a remainder has the sign of the dividend.
+/// - It converts to and from a `UInt128` with a cast that keeps the bits.
+/// - Division rounds toward 0, and a remainder has the sign of the dividend.
 class Int128 {
 public:
     /// Creates the integer 0.
@@ -265,7 +265,7 @@ public:
         return Int128(a.bits_ << n);
     }
 
-    /// Shifts `a` right by `n` bits, of which only the low 7 count, & copies the sign bit in.
+    /// Shifts `a` right by `n` bits, of which only the low 7 count, and copies the sign bit in.
     template <std::integral N>
     friend constexpr Int128 operator>>(Int128 a, N n) noexcept {
         const UInt128 shifted = a.bits_ >> n;
@@ -360,7 +360,7 @@ constexpr int bit_width(UInt128 value) noexcept {
     return std::bit_width(value.low());
 }
 
-/// Gets the quotient & the remainder of `a` divided by `b`, which is from 1 to `2^32 - 1`.
+/// Gets the quotient and the remainder of `a` divided by `b`, which is from 1 to `2^32 - 1`.
 ///
 /// # Note
 /// - It divides the 32-bit digits of `a` from the highest, each with the remainder before it.
@@ -383,7 +383,7 @@ constexpr std::pair<UInt128, UInt128> div_rem_u32(UInt128 a, std::uint64_t b) no
     return {UInt128::from_halves(high, low), rest};
 }
 
-/// Gets the quotient & the remainder of `a` divided by `b`, which is more than `2^32 - 1`.
+/// Gets the quotient and the remainder of `a` divided by `b`, which is more than `2^32 - 1`.
 constexpr std::pair<UInt128, UInt128> div_rem_wide(UInt128 a, UInt128 b) noexcept;
 
 constexpr std::pair<UInt128, UInt128> div_rem_u128(UInt128 a, UInt128 b) noexcept {
@@ -399,7 +399,7 @@ constexpr std::pair<UInt128, UInt128> div_rem_u128(UInt128 a, UInt128 b) noexcep
 }
 
 // The math of a `UInt128` that the compiler can do itself, unless `PROTO_PACKET_PORTABLE_INT128` is defined.
-// - Clang & GCC have `unsigned __int128` on 64-bit machines, & MSVC doesn't.
+// - Clang and GCC have `unsigned __int128` on 64-bit machines, and MSVC doesn't.
 #if defined(__SIZEOF_INT128__) && !defined(PROTO_PACKET_PORTABLE_INT128)
 
 /// The `u128` of the compiler.
@@ -426,7 +426,7 @@ constexpr std::pair<UInt128, UInt128> div_rem_wide(UInt128 a, UInt128 b) noexcep
 
 #else
 
-/// Gets the product of `a` & `b`, from the products of their 32-bit halves.
+/// Gets the product of `a` and `b`, from the products of their 32-bit halves.
 constexpr UInt128 mul_u64(std::uint64_t a, std::uint64_t b) noexcept {
     constexpr std::uint64_t mask = 0xFFFFFFFF;
     const std::uint64_t low_low = (a & mask) * (b & mask);
@@ -443,7 +443,8 @@ constexpr UInt128 mul_u128(UInt128 a, UInt128 b) noexcept {
     return UInt128::from_halves(low.high() + a.low() * b.high() + a.high() * b.low(), low.low());
 }
 
-/// Gets the quotient & the remainder of `a` divided by `b`, with a long division of one bit at a time.
+/// Gets the quotient and the remainder of `a` divided by `b`, with a long division of one bit at a
+/// time.
 constexpr std::pair<UInt128, UInt128> div_rem_wide(UInt128 a, UInt128 b) noexcept {
     if (a < b) {
         return {0, a};

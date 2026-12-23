@@ -18,7 +18,7 @@ export interface Map_ {
   constructor: number;
 }
 
-/** A message with a renamed field & a field of a renamed type. */
+/** A message with a renamed field and a field of a renamed type. */
 export interface Labeled {
   /** A field renamed in TypeScript, with a rename in snake case like a name in the schema. */
   name?: string;

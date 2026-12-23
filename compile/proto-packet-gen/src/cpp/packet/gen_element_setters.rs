@@ -12,7 +12,7 @@ impl CppGenerator {
     /// the header.
     ///
     /// # Note
-    /// - The element is set in place, & an absent optional array has no elements.
+    /// - The element is set in place, and an absent optional array has no elements.
     pub(super) fn header_element_setter(
         &self,
         cx: &ProjectContext,
@@ -106,7 +106,7 @@ impl CppGenerator {
     /// Gets the setters of the elements of the field with the `name`, if it is a collection.
     ///
     /// # Note
-    /// - The field has the `type_tag` & the `codec`, & the `field` expression is where it is.
+    /// - The field has the `type_tag` and the `codec`, and the `field` expression is where it is.
     /// - The setters write the field again, from the encodings of its other elements.
     fn rewritten_element_setters(
         &self,
@@ -194,7 +194,7 @@ impl CppGenerator {
     /// Gets the setter of an element of a list or an array without its body.
     ///
     /// # Note
-    /// - The field has the `name` & the `type_tag`, & its elements have the `base` type.
+    /// - The field has the `name` and the `type_tag`, and its elements have the `base` type.
     fn element_setter_start(
         &self,
         cx: &ProjectContext,
@@ -216,7 +216,7 @@ impl CppGenerator {
     /// body.
     ///
     /// # Note
-    /// - The `param` is its name, the template type of a source & the type of the value.
+    /// - The `param` is its name, the template type of a source and the type of the value.
     /// - The function gets if it changed the field.
     fn element_editor(
         &self,

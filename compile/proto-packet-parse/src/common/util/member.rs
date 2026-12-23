@@ -5,7 +5,7 @@ use crate::{
 use lex::lexer::{Span, Token};
 use lex::parser::Parser;
 
-/// Parses the `=` & the tag number of the member with the `member_name`.
+/// Parses the `=` and the tag number of the member with the `member_name`.
 ///
 /// # Note
 /// - A missing tag number gets its own error, clearer than expecting a `=`.

@@ -10,7 +10,7 @@ use proto_packet_parse::{
 use proto_packet_validate::{SchemaFileValidator, ValidateError, ValidateErrorReason};
 use std::path::Path;
 
-/// A fix of an error in a schema file: its title & its edit.
+/// A fix of an error in a schema file.
 #[derive(Clone, Debug)]
 pub(crate) struct QuickFix {
     title: String,
@@ -267,8 +267,8 @@ impl QuickFixer<'_> {
     ///
     /// # Note
     /// - The next tag number is after the highest one that is used or reserved.
-    /// - It is `1` without one, & `None` past the highest tag number.
-    /// - A struct & a service have no tag numbers.
+    /// - It is `1` without one, and `None` past the highest tag number.
+    /// - A struct and a service have no tag numbers.
     fn next_tag_number(&self, source: &str, type_dec: &TypeDecTree) -> Option<u32> {
         if matches!(type_dec, TypeDecTree::Struct(_) | TypeDecTree::Service(_)) {
             return None;
@@ -299,7 +299,7 @@ impl QuickFixer<'_> {
 
     /// Gets the qualified name of each type with the `type_name` that another schema file declares.
     ///
-    /// The other schema files are those of the project & its dependencies other than the `file`.
+    /// The other schema files are those of the project and its dependencies other than the `file`.
     fn declared(&self, file: &IndexedFile, type_name: &str) -> Vec<String> {
         self.index
             .all_files()

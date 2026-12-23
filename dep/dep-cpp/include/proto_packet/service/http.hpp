@@ -142,7 +142,7 @@ inline std::optional<Format> call_format(std::string_view query,
 
 namespace proto_packet {
 
-/// Gets the HTTP response of the `error`: its status, with its reason phrase & its message.
+/// Gets the HTTP response of the `error`: its status, with its reason phrase and its message.
 inline HttpResponse http_response(const ServiceError& error) {
     std::string text(reason_phrase(error.reason()));
     const std::optional<std::string>& message = error.message();
@@ -159,19 +159,20 @@ inline HttpResponse http_response(const ServiceError& error) {
 
 /// Handles the HTTP `request` of a call of the `service`, once the `authorizer` authorizes it.
 ///
-/// The `authorizer` gets the context of a call from the name of the service, the name of the call & the `request`.
-/// It fails with an error like `Unauthorized` or `Forbidden` for a call that isn't authorized.
+/// The `authorizer` gets the context of a call from the name of the service, the name of the call
+/// and the `request`. It fails with an error like `Unauthorized` or `Forbidden` for a call that
+/// isn't authorized.
 ///
 /// # Note
 /// - It handles a call without a transport.
 /// - Each call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet`)
-/// - The request is the body, & so is the response.
+/// - The request is the body, and so is the response.
 /// - The `fmt` query parameter is the format when it is given. (ex: `?fmt=json`)
-/// - Without it, the `Content-Type` of the request is the format, & without either it is binary.
-/// - A path that isn't a call is `NotFound`, & another method of a call is `MethodNotAllowed`.
+/// - Without it, the `Content-Type` of the request is the format, and without either it is binary.
+/// - A path that isn't a call is `NotFound`, and another method of a call is `MethodNotAllowed`.
 /// - A call is authorized next, so a call that isn't authorized has neither its format nor its request read.
 /// - A format that isn't supported is `UnsupportedMediaType`.
-/// - An error is its HTTP status, with its reason phrase & its message as the body.
+/// - An error is its HTTP status, with its reason phrase and its message as the body.
 /// - An exception of the authorizer or the call is `InternalServerError`, without its message.
 template <typename Context, typename A>
     requires std::is_invocable_r_v<ServiceResult<Context>, const A&, std::string_view,

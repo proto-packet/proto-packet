@@ -43,7 +43,7 @@ impl ScriptCode {
         self.code.push('\n');
     }
 
-    /// Writes the `line` that opens a block, & goes a level in.
+    /// Writes the `line` that opens a block, and goes a level in.
     pub(crate) fn open<S>(&mut self, line: S)
     where
         S: AsRef<str>,
@@ -52,7 +52,7 @@ impl ScriptCode {
         self.level += 1;
     }
 
-    /// Goes a level out, & writes the `line` that closes a block.
+    /// Goes a level out, and writes the `line` that closes a block.
     pub(crate) fn close<S>(&mut self, line: S)
     where
         S: AsRef<str>,
@@ -88,11 +88,12 @@ impl ScriptCode {
         }
     }
 
-    /// Opens the declaration of the `prefix` & the `value`, & gets if it breaks after the prefix.
+    /// Opens the declaration of the `prefix` and the `value`, and gets if it breaks after the
+    /// prefix.
     ///
     /// # Note
     /// - The declaration is broken when its first line doesn't fit, so the value is a level in.
-    /// - (ex: `export const Name =` & `pp.struct({` on the next line)
+    /// - (ex: `export const Name =` and `pp.struct({` on the next line)
     /// - The type of a prefix that doesn't fit is broken instead, like Prettier. (ex: `Name: T = `)
     pub(crate) fn open_declaration(&mut self, prefix: &str, value: &str) -> bool {
         let line: String = format!("{prefix}{value}");
@@ -112,7 +113,8 @@ impl ScriptCode {
         true
     }
 
-    /// Splits the `prefix` of a declaration into its head & its type. (ex: `export const Name: ` & `T`)
+    /// Splits the `prefix` of a declaration into its head and its type. (ex: `export const Name: `
+    /// and `T`)
     fn split_annotation(prefix: &str) -> Option<(&str, &str)> {
         let colon: usize = prefix.find(": ")? + 2;
         let annotation: &str = prefix[colon..].strip_suffix(" = ")?;
@@ -143,10 +145,10 @@ impl ScriptCode {
 impl ScriptCode {
     //! Lists
 
-    /// Writes the `items` between the `open` & the `close` brackets, after the `prefix`.
+    /// Writes the `items` between the `open` and the `close` brackets, after the `prefix`.
     ///
     /// # Note
-    /// - The items are on one line when it fits, & else each is on its own line with a comma.
+    /// - The items are on one line when it fits, and else each is on its own line with a comma.
     /// - The `suffix` goes after the `close` bracket. (ex: `;`)
     /// - The `pad` is the text inside the brackets on one line. (ex: ` ` for an object)
     pub(crate) fn list(
@@ -172,7 +174,7 @@ impl ScriptCode {
         }
     }
 
-    /// Writes the `items` between the `open` & the `close` brackets, each on its own line.
+    /// Writes the `items` between the `open` and the `close` brackets, each on its own line.
     fn broken_list(&mut self, prefix: &str, brackets: [&str; 2], items: &[String], suffix: &str) {
         let [open, close]: [&str; 2] = brackets;
         self.open(format!("{prefix}{open}"));
@@ -182,12 +184,12 @@ impl ScriptCode {
         self.close(format!("{close}{suffix}"));
     }
 
-    /// Writes an object of the `properties`, after the `prefix` & before the `suffix`.
+    /// Writes an object of the `properties`, after the `prefix` and before the `suffix`.
     pub(crate) fn object(&mut self, prefix: &str, properties: &[String], suffix: &str) {
         self.list(prefix, ["{", " ", "}"], properties, suffix);
     }
 
-    /// Writes an array of the `items`, after the `prefix` & before the `suffix`.
+    /// Writes an array of the `items`, after the `prefix` and before the `suffix`.
     pub(crate) fn array(&mut self, prefix: &str, items: &[String], suffix: &str) {
         self.list(prefix, ["[", "", "]"], items, suffix);
     }

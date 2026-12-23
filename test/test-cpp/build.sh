@@ -13,7 +13,7 @@ CMAKE="${CMAKE:-cmake}"
 CLANG_FORMAT="${CLANG_FORMAT:-clang-format}"
 CLANG_TIDY="${CLANG_TIDY:-clang-tidy}"
 
-# Compilers: `clang++` & `g++`, without a `g++` that is Clang (ex: on macOS)
+# Compilers: `clang++` and `g++`, without a `g++` that is Clang (ex: on macOS)
 if [[ -z "${COMPILERS:-}" ]]; then
     COMPILERS="clang++"
     if command -v g++ >/dev/null && ! g++ --version | grep -q clang; then
@@ -22,7 +22,7 @@ if [[ -z "${COMPILERS:-}" ]]; then
 fi
 read -r -a compilers <<<"$COMPILERS"
 
-# Compile Schema: the shared schema, & the schema of the names of C++ in a package
+# Compile Schema: the shared schema, and the schema of the names of C++ in a package
 "$PACKET" compile --lang cpp "$ROOT_DIR/test/schema" "$CPP_DIR/generated/schema"
 "$PACKET" compile --lang cpp --package app::model "$CPP_DIR/schema" "$CPP_DIR/generated/cpp"
 
@@ -62,7 +62,7 @@ for project in "$CPP_DIR/errors/"*/; do
     fi
 done
 
-# Format: the runtime & the tests are formatted, & the style leaves the generated code as it is
+# Format: the runtime and the tests are formatted, and the style leaves the generated code as it is
 "$PACKET" fmt --check "$CPP_DIR/schema" "$CPP_DIR/errors"
 find "$DEP_DIR/include" "$CPP_DIR/src" \( -name '*.hpp' -o -name '*.cpp' \) -print0 |
     xargs -0 "$CLANG_FORMAT" --style="file:$DEP_DIR/.clang-format" -i
@@ -70,9 +70,9 @@ find "$CPP_DIR/generated" -name '*.hpp' -print0 |
     xargs -0 "$CLANG_FORMAT" --style="file:$DEP_DIR/.clang-format" --dry-run --Werror
 
 # Headers: each generated header compiles on its own
-# - The runtime's header is precompiled once & included first, so it isn't parsed per header.
-# - Clang & GCC both use the `.gch` next to the header given to `-include`.
-# - Every declaration header includes the runtime, & one is checked without the precompiled one.
+# - The runtime's header is precompiled once and included first, so it isn't parsed per header.
+# - Clang and GCC both use the `.gch` next to the header given to `-include`.
+# - Every declaration header includes the runtime, and one is checked without the precompiled one.
 # - That one includes no other generated header, which would include the runtime for it.
 check_header=(
     "${compilers[0]}" -std=c++20 -Wall -Wextra -Wpedantic -Werror
@@ -142,7 +142,7 @@ echo "$deprecated_headers"$'\n'"void use() {
     static_cast<void>(proto_packet::decode<::deprecated::Label>({}));
 }" | "${check_header[@]}" -I"$CPP_DIR/generated/schema" -fsyntax-only -x c++ -
 
-# Build & Test: with each compiler, under AddressSanitizer & UndefinedBehaviorSanitizer
+# Build and Test: with each compiler, under AddressSanitizer and UndefinedBehaviorSanitizer
 for compiler in "${compilers[@]}"; do
     build="$BUILD_DIR/${compiler//\//_}"
     "$CMAKE" -S "$CPP_DIR" -B "$build" -DCMAKE_CXX_COMPILER="$compiler" -DCMAKE_BUILD_TYPE=Debug \
@@ -151,19 +151,19 @@ for compiler in "${compilers[@]}"; do
     "$build/tests"
 done
 
-# Portable: the tests again with the math of `u128` & `i128` that doesn't use `__int128`
+# Portable: the tests again with the math of `u128` and `i128` that doesn't use `__int128`
 portable="$BUILD_DIR/portable"
 "$CMAKE" -S "$CPP_DIR" -B "$portable" -DCMAKE_CXX_COMPILER="${compilers[0]}" \
     -DCMAKE_BUILD_TYPE=Debug -DPROTO_PACKET_PORTABLE_INT128=ON >/dev/null
 "$CMAKE" --build "$portable" --parallel
 "$portable/tests"
 
-# Lint: the runtime & the generated code in one file of their headers, & the tests
-# - It uses the commands of the Clang build, & a build without Clang isn't linted.
-# - The tests include the runtime & the generated code as system headers, so they aren't linted again.
+# Lint: the runtime and the generated code in one file of their headers, and the tests
+# - It uses the commands of the Clang build, and a build without Clang isn't linted.
+# - The tests include the runtime and the generated code as system headers, so they aren't linted again.
 # - On macOS, a clang-tidy that isn't Apple's finds the standard headers in the SDK.
 # - The headers find cpp-httplib in the folder CMake found it in, unless it is the system folder.
-# - The math of `u128` & `i128` that doesn't use `__int128` is linted on its own.
+# - The math of `u128` and `i128` that doesn't use `__int128` is linted on its own.
 clang_build=""
 for compiler in "${compilers[@]}"; do
     if "$compiler" --version | grep -q clang; then

@@ -42,12 +42,12 @@ pub const fn variant_bytes_len(len: usize) -> Result<usize, Error> {
     }
 }
 
-/// Encodes the variant of the case with the `tag` & the `value` to the start of the `target`.
+/// Encodes the variant of the case with the `tag` and the `value` to the start of the `target`.
 ///
 /// Returns the length of the variant.
 ///
 /// # Safety
-/// The length of the `value` is `Ok`, & the encoded variant must be within the `target`.
+/// The length of the `value` is `Ok`, and the encoded variant must be within the `target`.
 pub unsafe fn encode_variant_unchecked<T>(tag: NonZeroU16, value: &T, target: &mut [u8]) -> usize
 where
     T: Source + ?Sized,
@@ -57,7 +57,7 @@ where
     VariantRef::TAG_SIZE + unsafe { value.encode_source_unchecked(value_target) }
 }
 
-/// Encodes the variant of the case with the `tag` & the `value` to the start of the `target`.
+/// Encodes the variant of the case with the `tag` and the `value` to the start of the `target`.
 ///
 /// Returns the length of the variant.
 ///

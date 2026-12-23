@@ -26,7 +26,7 @@ func checkBuilder(t *testing.T, builder, native protopacket.Encodable) {
 	checkEncodes(t, reflect.TypeOf(builder).String(), reflect.ValueOf(builder), encode(t, native))
 }
 
-// entry gets an entry of the messages with the key & the value.
+// entry gets an entry of the messages with the key and the value.
 func entry(key string, value uint32) collections.Entry {
 	return collections.Entry{Key: protopacket.Some(key), Value: protopacket.Some(value)}
 }
@@ -37,7 +37,7 @@ func TestMessageCollectionsBuilder(t *testing.T) {
 	five := [10]bool{true, false, true, false, true, false, true, false, true, true}
 	nine := [2]collections.Entry{entry("a", 1), {}}
 
-	// a map is in any order, & is sorted when it is written
+	// a map is in any order, and is sorted when it is written
 	builder := collections.CollectionsBuilder{
 		One:   protopacket.Some[protopacket.Elements[uint32]](protopacket.Slice[uint32]{1, 2}),
 		Two:   protopacket.Some[protopacket.Elements[string]](protopacket.Slice[string]{"a", ""}),

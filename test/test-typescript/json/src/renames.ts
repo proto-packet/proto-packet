@@ -24,7 +24,7 @@ export interface Coords {
   set_y: number;
 }
 
-/** A message with a renamed field & a field of a renamed type. */
+/** A message with a renamed field and a field of a renamed type. */
 export interface Labeled {
   /** A field renamed in Rust. */
   name?: string;
@@ -33,7 +33,7 @@ export interface Labeled {
   link?: NodeLink;
 }
 
-/** An enum renamed in Rust, with a renamed case & a reserved tag number. */
+/** An enum renamed in Rust, with a renamed case and a reserved tag number. */
 export type Shade =
   /** A case. */
   | 'Light'

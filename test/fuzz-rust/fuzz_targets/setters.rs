@@ -1,4 +1,5 @@
-//! Checks the functions that change each generated buf & mut with the fields of any two encodings.
+//! Checks the functions that change each generated buf and mut with the fields of any two
+//! encodings.
 
 #![no_main]
 
@@ -62,8 +63,8 @@ impl<T: Clone> Argument<Option<Box<T>>> for Option<&T> {
 /// Checks the functions that change the `buf` of the `native` type.
 ///
 /// # Note
-/// - The buf starts as the `first` bytes, & its fields are changed to the ones of the `second`.
-/// - A function is of a kind, with its name & the names of the functions it is checked with.
+/// - The buf starts as the `first` bytes, and its fields are changed to the ones of the `second`.
+/// - A function is of a kind, with its name and the names of the functions it is checked with.
 macro_rules! check_setters {
     (
         $first:expr,
@@ -90,11 +91,12 @@ macro_rules! check_setters {
     }};
 }
 
-/// Checks the functions that change the `mut` of the `native` struct, & the ones of its `view_mut`.
+/// Checks the functions that change the `mut` of the `native` struct, and the ones of its
+/// `view_mut`.
 ///
 /// # Note
-/// - The mut starts as the `first` bytes, & is checked like a buf.
-/// - The view is checked over a buf & over a native struct, which both start as the first value.
+/// - The mut starts as the `first` bytes, and is checked like a buf.
+/// - The view is checked over a buf and over a native struct, which both start as the first value.
 macro_rules! check_muts {
     (
         $first:expr,
@@ -167,7 +169,7 @@ macro_rules! check_function {
         assert_eq!($buf.as_bytes(), $first, "{}", $name);
     }};
 
-    // a setter of the value of an optional field, with the function that clears it & its getter
+    // a setter of the value of an optional field, with the function that clears it and its getter
     (
         optional $set:ident($clear:ident, $get:ident),
         [$buf:ident, $name:ident, $from:ident, $to:ident],
@@ -217,7 +219,7 @@ macro_rules! check_function {
         }
     }};
 
-    // a setter of an entry of a map field, with the function that removes it & the getter
+    // a setter of an entry of a map field, with the function that removes it and the getter
     (
         entry $set:ident($remove:ident, $get:ident),
         [$buf:ident, $name:ident, $from:ident, $to:ident],
@@ -249,7 +251,7 @@ macro_rules! check_function {
         }
     }};
 
-    // a function that adds an element to a set field, with the one that removes it & the getter
+    // a function that adds an element to a set field, with the one that removes it and the getter
     (
         member $add:ident($remove:ident, $get:ident),
         [$buf:ident, $name:ident, $from:ident, $to:ident],
@@ -322,7 +324,8 @@ macro_rules! check_function {
     }};
 }
 
-/// Checks a function of a view that changes a `buf` & a native `value`, which hold the same value.
+/// Checks a function of a view that changes a `buf` and a native `value`, which hold the same
+/// value.
 ///
 /// # Note
 /// - A change leaves the same value in both, which reads back.

@@ -16,7 +16,7 @@ impl CSharpGenerator {
 impl CSharpGenerator {
     //! Message Forms
 
-    /// Generates the ref of a message with the `names` & the `fields`.
+    /// Generates the ref of a message with the `names` and the `fields`.
     pub(super) fn gen_message_ref(
         &self,
         context: &CSharpContext,
@@ -58,7 +58,7 @@ impl CSharpGenerator {
         result
     }
 
-    /// Generates the buffer of a message with the `names` & the `fields`.
+    /// Generates the buffer of a message with the `names` and the `fields`.
     pub(super) fn gen_message_buf(
         &self,
         context: &CSharpContext,
@@ -105,7 +105,7 @@ impl CSharpGenerator {
         )
     }
 
-    /// Generates the builder of a message with the `names` & the `fields`.
+    /// Generates the builder of a message with the `names` and the `fields`.
     pub(super) fn gen_message_builder(
         &self,
         context: &CSharpContext,

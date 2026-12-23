@@ -10,13 +10,13 @@ pub(crate) enum JavaExpr {
     /// A cast to the type.
     Cast(String, Box<JavaExpr>),
 
-    /// A prefix operator & its operand. (ex: `!done`)
+    /// A prefix operator and its operand. (ex: `!done`)
     Prefix(String, Box<JavaExpr>),
 
-    /// An operand & its postfix operator. (ex: `i++`)
+    /// An operand and its postfix operator. (ex: `i++`)
     Postfix(Box<JavaExpr>, String),
 
-    /// A binary operator & its operands.
+    /// A binary operator and its operands.
     Binary(Box<JavaExpr>, String, Box<JavaExpr>),
 
     /// An `instanceof` test of the type, with its binding. (ex: `Point that`)
@@ -49,7 +49,7 @@ pub(crate) enum JavaExpr {
     /// The elements of an array. (ex: `{1, 2}`)
     ArrayInit(Vec<JavaExpr>),
 
-    /// A lambda with the parameters & the body.
+    /// A lambda with the parameters and the body.
     Lambda(String, Box<JavaExpr>),
 }
 

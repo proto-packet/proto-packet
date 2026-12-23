@@ -61,7 +61,7 @@ open class TestGreeter : Greeter<Void?> {
         (0 until request.size).sumOf { index: Int -> request.getInt(index).toUInt().toLong() }
 }
 
-/** The service with calls named like keywords & like functions of the tests. */
+/** The service with calls named like keywords and like functions of the tests. */
 class TestNames : Names<Void?> {
 
     override fun type(context: Void?, request: Int): Int = request + 1
@@ -114,7 +114,7 @@ class NumberKeys : Authorizer<Int> {
     }
 }
 
-/** Tests the generated services & clients, the shared service vectors & the HTTP routes. */
+/** Tests the generated services and clients, the shared service vectors and the HTTP routes. */
 class ServiceTest {
 
     /** The router of the greeter of the tests. */
@@ -205,7 +205,7 @@ class ServiceTest {
 
     @Test
     fun errorReasons() {
-        // each reason is an HTTP status, which it is shown as & answered with
+        // each reason is an HTTP status, which it is shown as and answered with
         val statuses: List<Triple<ServiceErrorReason, Int, String>> =
             listOf(
                 Triple(ServiceErrorReason.BAD_REQUEST, 400, "Bad Request"),
@@ -235,7 +235,7 @@ class ServiceTest {
             assertEquals("$code $phrase: why", ServiceException(reason, "why").toString())
         }
 
-        // the body of an error is its reason phrase & its message
+        // the body of an error is its reason phrase and its message
         val router = HttpRouter(NamesService(TestNames()))
         val response: HttpRouter.Response =
             router.route("POST", "/services.Names/type", null, null, byteArrayOf(1))
@@ -277,7 +277,7 @@ class ServiceTest {
     fun jsonCalls() {
         val service = GreeterService(TestGreeter())
 
-        // the request & the response are their JSON
+        // the request and the response are their JSON
         val testCases: List<Triple<String, String, String>> =
             listOf(
                 Triple("greet", """{"name":"Ada"}""", """{"greeting":"Hello, Ada!"}"""),
@@ -395,7 +395,7 @@ class ServiceTest {
         assertEquals("application/octet-stream", response.contentType())
         assertEquals(Point(6, 7), Point.decode(response.body()))
 
-        // an error is its status, with its reason phrase & its message as the body
+        // an error is its status, with its reason phrase and its message as the body
         response = post("/services.Greeter/step", byteArrayOf(1))
         assertEquals(400, response.status())
         assertEquals("Bad Request: not enough bytes", text(response))
@@ -551,7 +551,7 @@ class ServiceTest {
                     assertArrayEquals(expected.second, response.body(), "call: $call, key: $key")
                 }
 
-                // a call is authorized before its format is checked & its request is read
+                // a call is authorized before its format is checked and its request is read
                 for (path in listOf("/services.Names/type", "/services.Names/type?fmt=yml")) {
                     val response: HttpResponse<ByteArray> =
                         postWithKey(client, base.resolve(path), null, byteArrayOf(1))
@@ -680,7 +680,7 @@ class ServiceTest {
             HttpClient.newHttpClient().use { httpClient: HttpClient ->
                 val url = "http://127.0.0.1:${server.address.port}/"
 
-                // a call goes to the router, & its headers go with it
+                // a call goes to the router, and its headers go with it
                 val transport = HttpTransport(httpClient, url)
                 val client = GreeterClient(transport)
                 assertEquals(Point(2, 3), client.step(Point(1, 2)))
@@ -705,7 +705,7 @@ class ServiceTest {
                     clientReason { transport.call("services.Greeter", "missing", ByteArray(0)) },
                 )
 
-                // a call in JSON, & its error
+                // a call in JSON, and its error
                 val json: HttpTransport = transport.withFormat(Format.JSON)
                 val jsonClient = GreeterClient(json)
                 assertEquals(Point(2, 3), jsonClient.step(Point(1, 2)))

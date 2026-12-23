@@ -8,7 +8,7 @@ use core::cmp::Ordering;
 /// An unsigned integer of any size, for the exact math of the decimal text of large types.
 ///
 /// # Note
-/// - The limbs are little-endian, & the last one is never 0, so 0 has no limbs.
+/// - The limbs are little-endian, and the last one is never 0, so 0 has no limbs.
 /// - It is slow, so it is only for text, never for the encoding.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Debug, Default)]
@@ -103,7 +103,7 @@ impl BigUint {
 impl BigUint {
     //! Math
 
-    /// Multiplies the integer by the `factor` & adds the `addend`.
+    /// Multiplies the integer by the `factor` and adds the `addend`.
     pub(crate) fn mul_add_small(&mut self, factor: u32, addend: u32) {
         let mut carry: u64 = u64::from(addend);
         for limb in &mut self.limbs {
@@ -513,10 +513,10 @@ impl BigUint {
         Self::trim(&mut self.limbs);
     }
 
-    /// Divides the integer by the `divisor`. Returns the quotient & leaves the remainder.
+    /// Divides the integer by the `divisor`. Returns the quotient and leaves the remainder.
     ///
     /// # Note
-    /// - The `divisor` must not be 0, & the quotient must be less than `2^128`.
+    /// - The `divisor` must not be 0, and the quotient must be less than `2^128`.
     /// - It is a long division of one bit at a time, which is fast for a short quotient.
     pub(crate) fn div_rem(&mut self, divisor: &Self) -> u128 {
         debug_assert!(!divisor.is_zero());

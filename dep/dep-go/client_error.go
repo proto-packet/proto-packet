@@ -28,7 +28,7 @@ type ClientError struct {
 	Err error
 }
 
-// Error gets the text of the error: the kind, & the cause after it.
+// Error gets the text of the error: the kind, and the cause after it.
 //
 // The error of a service is its own text.
 func (e *ClientError) Error() string {

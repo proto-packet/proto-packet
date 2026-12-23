@@ -42,7 +42,7 @@ import java.util.SortedMap
  *     // An array of `p16` values.
  *     six: [3]p16;
  *
- *     // A map of `p8` keys & `p32` values.
+ *     // A map of `p8` keys and `p32` values.
  *     seven: map<p8, p32>;
  *
  *     // A list of plain structs of probabilities.
@@ -64,7 +64,7 @@ private constructor(
     override val five: List<Probability32>,
     /** An array of `p16` values. */
     override val six: List<Probability16>,
-    /** A map of `p8` keys & `p32` values. */
+    /** A map of `p8` keys and `p32` values. */
     override val seven: SortedMap<Probability8, Probability32>,
     /** A list of plain structs of probabilities. */
     override val eight: List<Odds>,
@@ -238,7 +238,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<ProbabilityFields> =
             Named.struct(

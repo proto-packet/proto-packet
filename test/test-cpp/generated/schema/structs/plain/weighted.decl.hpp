@@ -8,7 +8,7 @@ namespace structs::plain {
 
 class WeightedBuf;
 
-/// A struct with a number that is checked & one that isn't.
+/// A struct with a number that is checked and one that isn't.
 ///
 /// ```pps
 /// struct Weighted {
@@ -27,10 +27,10 @@ struct Weighted {
     float weight = {};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Weighted& a, const Weighted& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Weighted& a, const Weighted& b);
 
 /// A view of an encoded `Weighted`, whose bytes were checked like decoding.

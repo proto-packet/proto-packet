@@ -29,7 +29,7 @@ TEST(json_text) {
     CHECK_ERROR(proto_packet::from_json<Point>(""), proto_packet::Error::InvalidJson);
 }
 
-/// A JSON number is an integer in the range of its type, & a large integer can be text.
+/// A JSON number is an integer in the range of its type, and a large integer can be text.
 TEST(json_numbers) {
     CHECK_ERROR(proto_packet::from_json<Point>(R"({"x":-1,"y":2})"),
                 proto_packet::Error::InvalidJson);
@@ -100,7 +100,7 @@ TEST(json_hardening) {
              proto_packet::Error::TooLong);
 }
 
-/// A JSON string has its escapes, & a surrogate pair is one char.
+/// A JSON string has its escapes, and a surrogate pair is one char.
 TEST(json_strings) {
     GeneralFields fields;
     fields.four = "a\"\\\n\x01\xf0\x9f\x98\x80";

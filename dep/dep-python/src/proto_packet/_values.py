@@ -46,7 +46,7 @@ class Some[T]:
 
 @final
 class FrozenMap[K, V](Mapping[K, V]):
-    """A map that can't change, so it can be hashed & be the key of another map.
+    """A map that can't change, so it can be hashed and be the key of another map.
 
     - It is the value of a `map<K, V>`, in any order: it is encoded in the order of its keys.
     """
@@ -105,8 +105,8 @@ _U64: struct.Struct = struct.Struct("<Q")
 class Float128:
     """An `f128`, kept as its IEEE 754 bits, since Python has no such float.
 
-    - `-0.0` is `0.0`, & any NaN is the one NaN.
-    - It is ordered by number with the NaN last, & equals only the same bits.
+    - `-0.0` is `0.0`, and any NaN is the one NaN.
+    - It is ordered by number with the NaN last, and equals only the same bits.
     - Its text is its shortest decimal that reads back to it. (ex: `0.1` or `NaN`)
     """
 
@@ -117,7 +117,7 @@ class Float128:
     def __init__(self, value: float | str = 0.0) -> None:
         """Creates the float of the `value`.
 
-        - A `float` is exact, & an `int` or decimal text is the nearest float, with ties to even.
+        - A `float` is exact, and an `int` or decimal text is the nearest float, with ties to even.
         - Raises `ValueError` for text that isn't a number, `NaN`, `Infinity` or `-Infinity`.
         """
         if isinstance(value, str) or (
@@ -158,7 +158,7 @@ class Float128:
         return self._bits & F128_EXP_MASK != F128_EXP_MASK
 
     def __float__(self) -> float:
-        """Gets the `float` nearest to the float, with ties to even, & infinite past the largest."""
+        """Gets the `float` nearest to the float, with ties to even, and infinite past the largest."""
         bits: int = self._bits
         magnitude: int = bits & ~F128_SIGN
         if magnitude > F128_EXP_MASK:
@@ -213,7 +213,7 @@ class Float128:
 
 
 def is_f128_bits(bits: int) -> bool:
-    """Checks if the `bits` are an `f128`: `-0.0` & any NaN but the one NaN are not."""
+    """Checks if the `bits` are an `f128`: `-0.0` and any NaN but the one NaN are not."""
     if bits & ~F128_SIGN > F128_EXP_MASK:
         return bits == F128_NAN_BITS
     return bits != F128_SIGN
@@ -239,9 +239,9 @@ def _f128_of_float(value: float) -> int:
 
 
 class _Probability:
-    """A probability, kept as the unsigned integer `bits` of `bits / MAX`, so 0 & 1 are exact.
+    """A probability, kept as the unsigned integer `bits` of `bits / MAX`, so 0 and 1 are exact.
 
-    - It is ordered by its bits, & equals only a probability of its class with the same bits.
+    - It is ordered by its bits, and equals only a probability of its class with the same bits.
     """
 
     __slots__ = ("_bits",)
@@ -254,7 +254,7 @@ class _Probability:
     def __init__(self, value: float) -> None:
         """Creates the probability nearest to the `value`.
 
-        - The `value` is clamped to 0 & 1, & NaN is 0.
+        - The `value` is clamped to 0 and 1, and NaN is 0.
         - A tie rounds away from 0.
         """
         value = float(value)

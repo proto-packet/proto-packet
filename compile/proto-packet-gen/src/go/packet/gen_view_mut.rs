@@ -6,12 +6,12 @@ use proto_packet_tree::{TypeTag, WithFieldName, WithTypeTag};
 impl GoFile<'_> {
     //! View Muts
 
-    /// Writes the view mut of the struct with the `type_name`, & the view mut of its value.
+    /// Writes the view mut of the struct with the `type_name`, and the view mut of its value.
     ///
     /// # Note
     /// - The view mut is an interface of the setters of the fields in the header.
     /// - A field in the tail has no setter, since a mut can't change its size.
-    /// - The mut & the buf have the setters, & a value gets them from a wrapper of a pointer.
+    /// - The mut and the buf have the setters, and a value gets them from a wrapper of a pointer.
     /// - The wrapper isn't the struct, since a method of the struct could clash with a field.
     pub(super) fn gen_struct_view_mut(
         &self,
@@ -129,7 +129,7 @@ impl GoFile<'_> {
     /// view mut, which has the `len` of elements of the `base` type.
     ///
     /// # Note
-    /// - An absent array has no elements to set, & a nil boxed array is set to zeros first.
+    /// - An absent array has no elements to set, and a nil boxed array is set to zeros first.
     fn gen_native_element_setter(
         &self,
         code: &mut GoCode,

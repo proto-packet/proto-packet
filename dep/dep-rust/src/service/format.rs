@@ -1,4 +1,4 @@
-/// The format of the request & the response of a call.
+/// The format of the request and the response of a call.
 #[must_use]
 #[non_exhaustive]
 #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug, Default)]
@@ -27,7 +27,7 @@ impl Format {
     /// Gets the format with the `media_type`. (ex: `application/json; charset=utf-8`)
     ///
     /// # Note
-    /// - The parameters of the media type are ignored, & so is its case.
+    /// - The parameters of the media type are ignored, and so is its case.
     #[must_use]
     pub fn from_media_type(media_type: &str) -> Option<Self> {
         let essence: &str = media_type.split(';').next().unwrap_or_default().trim();

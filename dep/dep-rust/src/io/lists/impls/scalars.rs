@@ -128,13 +128,13 @@ fn check_all_times_of_day(bytes: &[u8]) -> Result<(), Error> {
     }
 }
 
-/// Implements the source & the element of a fixed-size type that is read & written whole.
+/// Implements the source and the element of a fixed-size type that is read and written whole.
 ///
 /// # Note
 /// - The `check` validates the value at an offset of the bytes.
 /// - The `check_all` validates values that are back to back.
 /// - The `is_bit` flag is for a type that is a bit in an array.
-/// - Each of these types is plain: a value in memory is as large as its encoding.
+/// - Each of these types is plain, so a value in memory is as large as its encoding.
 /// - A value of a plain type has the same bytes as its encoding on a little-endian target.
 /// - So back-to-back values are decoded by a copy.
 macro_rules! impl_value_element {

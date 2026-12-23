@@ -51,16 +51,16 @@ import (
 
 // forms has the fns that make the forms of a type, which the tests call by reflection.
 type forms struct {
-	// newRef checks bytes & views them. (ex: NewPointRef)
+	// newRef checks bytes and views them. (ex: NewPointRef)
 	newRef any
 
-	// newBuf checks bytes & copies them into a buf. (ex: NewPointBuf)
+	// newBuf checks bytes and copies them into a buf. (ex: NewPointBuf)
 	newBuf any
 
 	// bufOf encodes a value into a buf. (ex: PointBufOf)
 	bufOf any
 
-	// newMut checks the bytes of a struct & views them to set fields, or is nil for another type.
+	// newMut checks the bytes of a struct and views them to set fields, or is nil for another type.
 	newMut any
 
 	// builderOf gets the builder of a value, or is nil when the type is its own builder.

@@ -11,7 +11,7 @@ from proto_packet import support as pps
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class EdgeTags(pp.Message):
-    """A message with the smallest & the largest tag numbers.
+    """A message with the smallest and the largest tag numbers.
 
     ```pps
     message EdgeTags {
@@ -36,7 +36,7 @@ class EdgeTags(pp.Message):
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class UnorderedTags(pp.Message):
     """A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
-    & the names of removed fields reserved.
+    and the names of removed fields reserved.
 
     ```pps
     message UnorderedTags {

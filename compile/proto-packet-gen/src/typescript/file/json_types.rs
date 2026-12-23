@@ -11,11 +11,11 @@ impl FileContext<'_> {
     /// Gets the type of the JSON of a value of the `type_tag`, as `JSON.parse` gets it.
     ///
     /// # Note
-    /// - A number that a parser could round is text: an integer that is a `bigint` natively, a
-    ///   `bigint`, a `fixed<P, S>` & an `f128`.
-    /// - A `date` & a `timeofday` are ISO 8601 text, & every other time the text of its integer.
+    /// - A number that a parser could round is text. (ex: a `u64`, a `fixed<P, S>` and an `f128`)
+    /// - A `date` and a `timeofday` are ISO 8601 text, and every other time the text of its
+    ///   integer.
     /// - A list or an array of `u8` is base-64 text, but a set of `u8` is an array of numbers.
-    /// - A map is an object when its keys are text, & else an array of its entries.
+    /// - A map is an object when its keys are text, and else an array of its entries.
     /// - A map of an enum has the names of its cases as its keys, so any of them can be absent.
     /// - An optional value of an optional type is an array of zero or one values.
     pub(crate) fn json_type(&mut self, type_tag: &TypeTag) -> String {
@@ -85,7 +85,7 @@ impl FileContext<'_> {
     /// Checks if a value of the `type_tag`, which isn't an enum, is text as the key of a map.
     ///
     /// # Note
-    /// - A `bool`, a float & a probability aren't, though each is one value.
+    /// - A `bool`, a float and a probability aren't, though each is one value.
     const fn is_text_key(type_tag: &TypeTag) -> bool {
         match type_tag {
             TypeTag::General(general) => {

@@ -184,7 +184,7 @@ impl JavaGenerator {
     ///
     /// # Note
     /// - A message is ordered by its bytes, as Rust orders it, but the messages aren't written.
-    /// - The headers are compared first, from the presence & the lengths of the fields.
+    /// - The headers are compared first, from the presence and the lengths of the fields.
     /// - With the same header, the values are compared in the order of their tag numbers.
     fn gen_message_compare(
         &self,
@@ -263,7 +263,7 @@ impl JavaGenerator {
     /// Generates the `encodeTo` function of a message.
     ///
     /// # Note
-    /// - The known fields & the unknown fields are written in the order of their tag numbers.
+    /// - The known fields and the unknown fields are written in the order of their tag numbers.
     pub(crate) fn gen_message_encode(
         &self,
         file: &JavaFile,
@@ -475,7 +475,7 @@ impl JavaGenerator {
     /// Generates the static `readJson` function of a message.
     ///
     /// # Note
-    /// - A field is read by its name, or by its tag number & the base-64 of its bytes.
+    /// - A field is read by its name, or by its tag number and the base-64 of its bytes.
     fn gen_message_read_json(
         &self,
         file: &JavaFile,

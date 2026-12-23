@@ -10,7 +10,7 @@ import { ListFields, Tree } from '../src/structs/lists.ts';
 import { Point, PointBuf, PointMut, PointRef, type PointView } from '../src/structs/nested.ts';
 import { throwsReason, hex, checkView } from './support.ts';
 
-/** Checks that the `builder` encodes as the `native` value of the `type`, & makes a buf of it. */
+/** Checks that the `builder` encodes as the `native` value of the `type`, and makes a buf of it. */
 function checkBuilder<T>(
   type: pp.Type<T>,
   buf: pp.PacketClass<T, pp.PacketRef<T>>,
@@ -144,7 +144,7 @@ test('a mapped set & a mapped map are in order, with as many elements as their s
     hex(ListCases.encode({ case: 'Four', value: new Set(['B', 'A']) })),
   );
 
-  // the keys & elements must each be before the next
+  // the keys and elements must each be before the next
   for (const keys of [
     ['b', 'a'],
     ['a', 'a'],
@@ -202,7 +202,7 @@ test('each form of a type has its view, which narrows a variant by its case', ()
     assert.equal(view.value.y, 4);
   }
 
-  // the value of a variant's ref & buf is typed as the ref of the case's value
+  // the value of a variant's ref and buf is typed as the ref of the case's value
   const forms: ShapeTwoRef[] = [new ShapeTwoRef(ShapeTwo.encode(shape)), ShapeTwoBuf.from(shape)];
   for (const form of forms) {
     assert.ok(form.case === 'Square');
@@ -224,7 +224,7 @@ test('the setters of a form are in place where the size of a field is fixed', ()
   }, 'InvalidValue');
   assert.equal(hex(bytes), hex(Point.encode({ x: 5, y: 2 })));
 
-  // a present field of a fixed size is set in place, & a field that is added writes the bytes anew
+  // a present field of a fixed size is set in place, and a field that is added writes the bytes anew
   const buf: CollectionsBuf = CollectionsBuf.from({ four: [1, 2, 3] });
   const before: ArrayBufferLike = buf.$bytes.buffer;
   buf.four = [4, 5, 6];

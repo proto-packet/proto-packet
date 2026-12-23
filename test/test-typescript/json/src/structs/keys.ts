@@ -11,7 +11,7 @@ export interface Pair {
   second: number;
 }
 
-/** A key with a message field, which is ordered by its fields & not by its bytes. */
+/** A key with a message field, which is ordered by its fields and not by its bytes. */
 export interface Labeled {
   /** The message field, which is in the tail. */
   label: Label;

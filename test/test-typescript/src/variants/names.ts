@@ -48,7 +48,7 @@ export type FunctionNames =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link FunctionNames}, with its binary & JSON functions. */
+/** The codec of {@link FunctionNames}, with its binary and JSON functions. */
 export const FunctionNames: pp.Variant<FunctionNames, FunctionNamesRef, FunctionNamesBuf> = pp.variant({
   cases: ['Bytes:1', 'Ref:2', 'Variant:3', 'View:4'],
   write(w, value, levels) {
@@ -149,7 +149,7 @@ export const FunctionNames: pp.Variant<FunctionNames, FunctionNamesRef, Function
   },
 });
 
-/** The read-only cases of {@link FunctionNames}, which its native value & its forms have. */
+/** The read-only cases of {@link FunctionNames}, which its native value and its forms have. */
 export type FunctionNamesView =
   | {
       /** A case whose getter is named like the function that gets the bytes of an encoded variant. */
@@ -176,10 +176,10 @@ export type FunctionNamesView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link FunctionNames}, with its case & the ref of its value. */
+/** A ref of an encoded {@link FunctionNames}, with its case and the ref of its value. */
 export type FunctionNamesRef = pp.VariantRef<FunctionNames> & FunctionNamesView;
 
-/** A buf of an encoded {@link FunctionNames}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link FunctionNames}, which owns its bytes and is set to a value. */
 export type FunctionNamesBuf = pp.VariantBuf<FunctionNames> & FunctionNamesView;
 
 /** The class of the refs of {@link FunctionNames}. */
@@ -212,7 +212,7 @@ export type EmptyFormNames =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link EmptyFormNames}, with its binary & JSON functions. */
+/** The codec of {@link EmptyFormNames}, with its binary and JSON functions. */
 export const EmptyFormNames: pp.Variant<EmptyFormNames, EmptyFormNamesRef, EmptyFormNamesBuf> = pp.variant({
   cases: ['Ref:1', 'View:2'],
   write(w, value, levels) {
@@ -285,7 +285,7 @@ export const EmptyFormNames: pp.Variant<EmptyFormNames, EmptyFormNamesRef, Empty
   },
 });
 
-/** The read-only cases of {@link EmptyFormNames}, which its native value & its forms have. */
+/** The read-only cases of {@link EmptyFormNames}, which its native value and its forms have. */
 export type EmptyFormNamesView =
   | {
       /** A case named like the ref of a type. */
@@ -297,10 +297,10 @@ export type EmptyFormNamesView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link EmptyFormNames}, with its case & the ref of its value. */
+/** A ref of an encoded {@link EmptyFormNames}, with its case and the ref of its value. */
 export type EmptyFormNamesRef = pp.VariantRef<EmptyFormNames> & EmptyFormNamesView;
 
-/** A buf of an encoded {@link EmptyFormNames}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link EmptyFormNames}, which owns its bytes and is set to a value. */
 export type EmptyFormNamesBuf = pp.VariantBuf<EmptyFormNames> & EmptyFormNamesView;
 
 /** The class of the refs of {@link EmptyFormNames}. */

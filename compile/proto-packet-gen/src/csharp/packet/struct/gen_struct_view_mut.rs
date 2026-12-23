@@ -11,10 +11,10 @@ use proto_packet_tree::TypeTag;
 impl CSharpGenerator {
     //! Struct View Muts
 
-    /// Generates the mutable view of a struct with the `names`, the `fields` & the `layout`.
+    /// Generates the mutable view of a struct with the `names`, the `fields` and the `layout`.
     ///
     /// # Note
-    /// - The view has a setter of each field of the header, & of each element of an array there.
+    /// - The view has a setter of each field of the header, and of each element of an array there.
     /// - The view has no read access, since a field `set_x` would make a property it hides.
     pub(super) fn gen_struct_view_mut(
         &self,
@@ -58,7 +58,7 @@ impl CSharpGenerator {
     /// Creates the functions of the mutable view of a native struct.
     ///
     /// # Note
-    /// - The struct has the `names`, the `fields` & the `layout`.
+    /// - The struct has the `names`, the `fields` and the `layout`.
     pub(super) fn native_view_mut(
         &self,
         context: &CSharpContext,
@@ -133,7 +133,7 @@ impl CSharpGenerator {
             .collect()
     }
 
-    /// Checks if a field with the `field_layout` & the `presence` is set in place.
+    /// Checks if a field with the `field_layout` and the `presence` is set in place.
     ///
     /// # Note
     /// - A field in the tail changes the size of the struct.

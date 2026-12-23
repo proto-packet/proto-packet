@@ -36,7 +36,7 @@ impl WarningFinder<'_> {
     /// Finds the diagnostics of the `warnings` of the schema file at the `path`.
     ///
     /// # Note
-    /// - The `warnings` are of the last check of the project, & their spans are in the open text.
+    /// - The `warnings` are of the last check of the project, and their spans are in the open text.
     /// - An unused import has the unnecessary tag, so an editor fades it.
     /// - A use of a deprecated type has the deprecated tag, so an editor strikes it through.
     /// - Each other name of a deprecated type has a hint with the tag. (ex: in a deprecated type)

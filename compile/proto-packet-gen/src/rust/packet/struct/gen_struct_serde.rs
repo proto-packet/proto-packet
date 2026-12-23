@@ -88,7 +88,7 @@ impl RustGenerator {
     /// # Note
     /// - A text format reads a struct through it.
     /// - Each field is set in a variable named after its Rust name with a trailing `_`.
-    /// - So the variable is snake case like the field, & never a keyword.
+    /// - So the variable is snake case like the field, and never a keyword.
     /// - The struct is made through its `value_path`. (see [Self::serde_value_path])
     fn struct_visit_map(&self, value_path: &str, fields: &[StructFieldContext]) -> String {
         let mut lines: Vec<String> = fields

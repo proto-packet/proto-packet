@@ -7,7 +7,7 @@
 namespace ProtoPacket.Test.Deprecated;
 
 /// <summary>
-/// A variant with deprecated cases, with a value &amp; without one.
+/// A variant with deprecated cases, with a value and without one.
 /// <code>
 /// variant Amount {
 ///     // A number.

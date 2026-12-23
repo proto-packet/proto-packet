@@ -5,9 +5,9 @@ package levels.structs
 import io.github.protopacket.Source
 
 /**
- * The getters of a [Pot], which its ref & its buf share.
+ * The getters of a [Pot], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface PotView : Source<Pot> {
     /** A struct of one or two levels. */

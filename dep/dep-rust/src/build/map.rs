@@ -7,14 +7,14 @@ use core::fmt::{Debug, Formatter};
 use core::marker::PhantomData;
 use core::ptr::NonNull;
 
-/// A map of a builder, which is written from the sources of its keys & its values.
+/// A map of a builder, which is written from the sources of its keys and its values.
 ///
 /// # Note
 /// - A map is a slice of the entries, a borrow of a `BTreeMap`, or a mapped map of the program.
 /// - A mapped map is the map of the program with a function that maps each entry to its sources.
-/// - A slice & a mapped map aren't collected first, so their keys must be in order.
+/// - A slice and a mapped map aren't collected first, so their keys must be in order.
 /// - The keys of `[("a", one), ("b", two)]` are in order.
-/// - A key is in the order of its type: the order of a native key, & of the text of a `&str`.
+/// - A key is in the order of its native type. (ex: the text of a `&str`)
 /// - Keys that aren't each before the next are an error when the map is written.
 #[must_use]
 pub struct Map<'a, K, V> {
@@ -36,7 +36,7 @@ enum Entries<'a, K, V> {
 /// The map of the program with the functions that write it.
 ///
 /// # Note
-/// - The functions know the types of the entries & of the function that maps them.
+/// - The functions know the types of the entries and of the function that maps them.
 struct Mapped<'a, K, V> {
     map: *const (),
     len: usize,
@@ -54,7 +54,7 @@ impl<'a, K, V> Map<'a, K, V> {
     /// - The `map_entry` function can't capture anything, since the map only keeps its type.
     /// - A capture is an error when the code is built, but not when it is only checked.
     /// - So `map_entry` is like `|key: &String, value: &String| (key.as_str(), value.as_str())`.
-    /// - Each entry is mapped more than once to write the map: for the key order, lengths & bytes.
+    /// - Each entry is mapped more than once to write the map.
     ///
     /// # Safety
     /// The `map_entry` function must give sources that encode the same way each time it maps an entry.
@@ -149,8 +149,8 @@ impl<K, V> Clone for Mapped<'_, K, V> {
 }
 
 // SAFETY:
-// - Entries & a borrowed map are shared like a borrow, so the keys & the values must be `Sync`.
-// - A mapped map is only made from a map & a function of no size that are `Sync`.
+// - Entries and a borrowed map are shared like a borrow, so the keys and the values must be `Sync`.
+// - A mapped map is only made from a map and a function of no size that are `Sync`.
 // - A mapped map creates its sources on the thread that writes it.
 unsafe impl<K, V> Send for Map<'_, K, V>
 where
@@ -203,7 +203,7 @@ where
 {
     //! Encoding
 
-    /// Gets the encoded length, with every level left for each key & value.
+    /// Gets the encoded length, with every level left for each key and value.
     ///
     /// # Errors
     /// - A key or a value can't be encoded.
@@ -215,10 +215,10 @@ where
         self.encoded_len_nested(MAX_NESTED_LEVELS)
     }
 
-    /// Gets the encoded length, with the `levels` that are left for each key & value.
+    /// Gets the encoded length, with the `levels` that are left for each key and value.
     ///
     /// # Note
-    /// - A map isn't a level, so its keys & values have the `levels` of what holds it.
+    /// - A map isn't a level, so its keys and values have the `levels` of what holds it.
     ///
     /// # Errors
     /// - A key or a value can't be encoded or needs more than the `levels`.
@@ -273,11 +273,11 @@ where
 {
     //! Mapped Entries
 
-    /// Gets the map of the program & the function that maps its entries.
+    /// Gets the map of the program and the function that maps its entries.
     ///
     /// # Safety
     /// - The `map` must be a `BTreeMap<KP, VP>` that is borrowed for `'a`.
-    /// - `F` must have no size, & a value of `F` must have been forgotten.
+    /// - `F` must have no size, and a value of `F` must have been forgotten.
     /// - So a borrow of a value of `F` is valid.
     #[inline(always)]
     unsafe fn parts<KP, VP, F>(map: *const ()) -> (&'a BTreeMap<KP, VP>, &'a F)
@@ -293,13 +293,13 @@ where
         (map, map_entry)
     }
 
-    /// Gets the encoded length of the mapped `map`, with the `levels` left for each key & value.
+    /// Gets the encoded length of the mapped `map`, with the `levels` left for each key and value.
     ///
     /// # Errors
     /// Returns an error if the mapped keys aren't in order, or if the map can't be encoded.
     ///
     /// # Safety
-    /// The `map` & `F` must be valid for [Self::parts].
+    /// The `map` and `F` must be valid for [Self::parts].
     unsafe fn entries_len<KP, VP, F>(map: *const (), levels: usize) -> Result<usize, Error>
     where
         KP: 'a,
@@ -317,7 +317,7 @@ where
     /// Writes the mapped `map` at the `offset`. Returns the offset after it.
     ///
     /// # Safety
-    /// - The `map` & `F` must be valid for [Self::parts].
+    /// - The `map` and `F` must be valid for [Self::parts].
     /// - The encoding of the map must be within the `bytes`.
     /// - The length of the encoding must be one that [Self::entries_len] gives.
     unsafe fn encode_entries<KP, VP, F>(map: *const (), bytes: &mut [u8], offset: usize) -> usize

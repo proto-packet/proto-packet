@@ -64,7 +64,7 @@ fn forms() {
 #[test]
 fn bytes() {
     // a variant is an entry of the tail of a struct
-    // [three: u8][ends: 1][one][two], with no bits, & the end counts from the end list at 1
+    // [three: u8][ends: 1][one][two], with no bits, and the end counts from the end list at 1
     let test_cases: Vec<(VariantFields, Vec<u8>)> = vec![
         // an absent variant is an empty entry, with no presence bit
         (
@@ -163,7 +163,7 @@ fn getters() {
     assert!(encoded.two().is_none());
     assert!(VariantFieldsView::from(encoded).two().is_none());
 
-    // a native map & its encoded map have the variant keys in the same order
+    // a native map and its encoded map have the variant keys in the same order
     let ordered: Vec<Shape> = vec![
         Shape::Circle(256),
         Shape::Circle(1),
@@ -234,7 +234,7 @@ fn setters() {
 #[test]
 fn keys_by_bytes() {
     // [keys end][keys: count, end, circle, text][values: end, flag, circle], where the end of
-    // the keys counts from their ends & the end of the values from their start
+    // the keys counts from their ends and the end of the values from their start
     let circle: Vec<u8> = join(&[&le16(1), &le32(1)]);
     let text: Vec<u8> = join(&[&le16(3), b"k"]);
     let flag: Vec<u8> = join(&[&le16(4), &[1]]);
@@ -249,7 +249,7 @@ fn keys_by_bytes() {
 
 #[test]
 fn cases() {
-    // the case of a ref & of a view can be matched on
+    // the case of a ref and of a view can be matched on
     let values: Vec<Shape> = vec![
         Shape::Circle(5),
         Shape::Square(Point::new(1, 2)),
@@ -281,7 +281,7 @@ fn cases() {
         }
     }
 
-    // a case the variant doesn't have is unrecognized, with its tag number & its value
+    // a case the variant doesn't have is unrecognized, with its tag number and its value
     let bytes: Vec<u8> = join(&[&le16(9), &[1, 2]]);
     let encoded: ShapeRef<'_> = ShapeRef::new(bytes.as_slice()).unwrap();
     let native: Shape = encoded.decode();
@@ -306,7 +306,7 @@ fn cases() {
 
 #[test]
 fn buf_setters() {
-    // a setter of a buf replaces the case & its value
+    // a setter of a buf replaces the case and its value
     let mut buf: ShapeBuf = ShapeBuf::try_from(&Shape::Circle(5)).unwrap();
     let values: Vec<Shape> = vec![
         Shape::Text("a longer text".to_string()),

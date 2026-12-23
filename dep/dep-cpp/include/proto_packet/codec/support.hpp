@@ -31,7 +31,7 @@ namespace proto_packet::codec {
 template <typename T>
 struct Type;
 
-/// The size of the high count & the tag bits of a message, before its high tags.
+/// The size of the high count and the tag bits of a message, before its high tags.
 inline constexpr std::size_t high_tags_offset = 10;
 
 /// Checks if the `tag` of a field of a message is a bit of its tag bits, from 1 to 64.
@@ -245,7 +245,7 @@ inline Error check_padding(std::uint8_t byte, int used) noexcept {
 /// Adds the length of an optional field of a struct to `len`, which has a presence bit.
 ///
 /// # Note
-/// - An absent fixed-size value is zeros, & an absent variable-size value is no bytes.
+/// - An absent fixed-size value is zeros, and an absent variable-size value is no bytes.
 template <typename C>
 Error measure_slot(const std::optional<typename C::Value>& value, std::size_t& len,
                    int levels = max_levels) {
@@ -345,7 +345,7 @@ private:
     std::size_t index_ = 0;
 };
 
-/// Adds the field with the `tag` & the encoded `value` to the unknown `fields` of a message.
+/// Adds the field with the `tag` and the encoded `value` to the unknown `fields` of a message.
 inline Error add_unknown_field(std::uint16_t tag, Bytes value, UnknownFields& fields) {
     fields.insert(tag, std::vector<std::uint8_t>(value.begin(), value.end()));
     return Error::None;
@@ -386,7 +386,7 @@ inline std::uint8_t* write_unknown_case(const UnknownCase& value, std::uint8_t* 
     return out + value.value.size();
 }
 
-/// Sets the unknown `value` of a variant to the `tag` & the `bytes` of its value.
+/// Sets the unknown `value` of a variant to the `tag` and the `bytes` of its value.
 inline Error read_unknown_case(std::uint16_t tag, Bytes bytes, UnknownCase& value) {
     if (tag == 0) {
         return Error::InvalidVariant;
@@ -434,7 +434,7 @@ Error read_json_from(std::string_view text, typename C::Value& value) {
     return reader.finish();
 }
 
-/// Compares the values `a` & `b` of the codec `C`, by writing their encoded bytes.
+/// Compares the values `a` and `b` of the codec `C`, by writing their encoded bytes.
 ///
 /// Returns no order when neither can be encoded.
 ///
@@ -462,8 +462,8 @@ inline constexpr std::size_t stack_compare_size = 64;
 /// The order of the encoded bytes of the values of the codec `C`, which are written if they must be.
 ///
 /// # Note
-/// - A message or a variant is compared without writing it, & a string as it is.
-/// - A fixed-size value of at most 64 bytes is written to the stack, & any other to the heap.
+/// - A message or a variant is compared without writing it, and a string as it is.
+/// - A fixed-size value of at most 64 bytes is written to the stack, and any other to the heap.
 /// - A value that can't be encoded comes after one that can.
 /// - Two values that can't be encoded are in the order of their type.
 template <typename C>
@@ -514,13 +514,13 @@ struct ByteOrder<Boxed<E>> {
     }
 };
 
-/// Compares the values `a` & `b` of the codec `C` by their encoded bytes.
+/// Compares the values `a` and `b` of the codec `C` by their encoded bytes.
 template <typename C>
 std::strong_ordering compare_value(const typename C::Value& a, const typename C::Value& b) {
     return ByteOrder<C>::compare(a, b);
 }
 
-/// Compares the numbers `a` & `b` by their first `size` bytes, little-endian.
+/// Compares the numbers `a` and `b` by their first `size` bytes, little-endian.
 ///
 /// # Note
 /// - Numbers in an encoding are ordered by these bytes. (ex: a count, a tag number or an end)
@@ -564,7 +564,7 @@ field_lens(const std::optional<typename C::Value>&... values) {
     return lens;
 }
 
-/// Compares the values `a` & `b` of a field of the codec `C` of two messages by their bytes.
+/// Compares the values `a` and `b` of a field of the codec `C` of two messages by their bytes.
 ///
 /// # Note
 /// - The values are compared when both messages have the field.
@@ -597,7 +597,7 @@ struct NativeField {
 template <std::size_t N>
 class NativeFields {
 public:
-    /// Creates the fields of a message from the `lens` of the `tags` & the `unknown` fields.
+    /// Creates the fields of a message from the `lens` of the `tags` and the `unknown` fields.
     NativeFields(const std::array<std::uint16_t, N>& tags, const FieldLens<N>& lens,
                  const UnknownFields& unknown) noexcept
         : tags_(tags), lens_(lens), next_(unknown.begin()), end_(unknown.end()) {}
@@ -777,11 +777,11 @@ compare_messages(const std::array<std::uint16_t, N>& tags, const std::optional<F
     return std::strong_ordering::equal;
 }
 
-/// Compares two messages `a` & `b` of the codec `C` that can't both be measured, by their bytes.
+/// Compares two messages `a` and `b` of the codec `C` that can't both be measured, by their bytes.
 ///
 /// # Note
 /// - A message that can't be encoded comes after one that can.
-/// - Two messages that can't be encoded are compared by the `a_fields` & the `b_fields`.
+/// - Two messages that can't be encoded are compared by the `a_fields` and the `b_fields`.
 template <typename C, typename... T>
 std::strong_ordering compare_unmeasured(const typename C::Value& a, const typename C::Value& b,
                                         const std::tuple<const T&...>& a_fields,
@@ -792,13 +792,14 @@ std::strong_ordering compare_unmeasured(const typename C::Value& a, const typena
     return compare_each(a_fields, b_fields);
 }
 
-/// Compares the values `a` & `b` of two variants of the known cases with the `tags`, by their bytes.
+/// Compares the values `a` and `b` of two variants of the known cases with the `tags`, by their
+/// bytes.
 ///
 /// # Note
-/// - The `tags` are the tag numbers of the alternatives, & the unknown case is after them.
+/// - The `tags` are the tag numbers of the alternatives, and the unknown case is after them.
 /// - `compare_case(i)` compares the values of the alternative at `i`, which both are.
-/// - The bytes of a variant are its tag number & then its value.
-/// - Two values of a case are compared by their bytes, & two cases by their tag numbers.
+/// - The bytes of a variant are its tag number and then its value.
+/// - Two values of a case are compared by their bytes, and two cases by their tag numbers.
 template <std::size_t N, typename V, typename F>
 std::strong_ordering compare_variants(const std::array<std::uint16_t, N>& tags, const V& a,
                                       const V& b, F&& compare_case) {

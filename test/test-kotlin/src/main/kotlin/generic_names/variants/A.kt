@@ -35,7 +35,7 @@ sealed interface A : Packet, Comparable<A>, AView {
     override fun compareTo(other: A): Int = Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<A> =
             Named.variant(

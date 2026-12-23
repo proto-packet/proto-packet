@@ -24,11 +24,11 @@ pub(crate) struct MemberContext {
 impl RustGenerator {
     //! Member Contexts
 
-    /// Creates the context of the `member` with the `name` & the `type_tag`.
+    /// Creates the context of the `member` with the `name` and the `type_tag`.
     ///
     /// # Note
-    /// - The `member` has the config of the field or the case, & if it is deprecated.
-    /// - The member `is_boxed` in the schema, & its Rust type is an `Option` if it `is_optional`.
+    /// - The `member` has the config of the field or the case, and if it is deprecated.
+    /// - The member `is_boxed` in the schema, and its Rust type is an `Option` if it `is_optional`.
     /// - An enum is never held in a box.
     pub(crate) fn member_context<M>(
         &self,

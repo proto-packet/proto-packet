@@ -27,10 +27,10 @@ struct Tree {
     std::vector<::structs::lists::Tree> children;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Tree& a, const Tree& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Tree& a, const Tree& b);
 
 /// A view of an encoded `Tree`, whose bytes were checked like decoding.

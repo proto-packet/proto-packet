@@ -5,7 +5,7 @@ package deprecated
 import io.github.protopacket.Source
 
 /**
- * The setters of the fixed-size fields of a [Holder], which its mut & its buf share.
+ * The setters of the fixed-size fields of a [Holder], which its mut and its buf share.
  *
  * A field of a variable size has no setter here, since a mut can't resize its bytes.
  */

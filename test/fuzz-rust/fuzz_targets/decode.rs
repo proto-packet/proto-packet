@@ -1,4 +1,4 @@
-//! Checks any bytes as an encoding of each generated struct, message & variant.
+//! Checks any bytes as an encoding of each generated struct, message and variant.
 
 #![no_main]
 
@@ -8,7 +8,7 @@ use libfuzzer_sys::fuzz_target;
 ///
 /// # Note
 /// - Bytes that aren't valid are rejected by the `ref`, which every other form validates with.
-/// - Bytes that are valid are read by the ref, & the native type & the `view` agree on them.
+/// - Bytes that are valid are read by the ref, and the native type and the `view` agree on them.
 /// - Bytes that are valid are the one encoding of their value, so each form encodes back to them.
 macro_rules! check_type {
     ($bytes:expr, $native:ty, $ref:ty, $view:ty) => {{

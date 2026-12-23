@@ -1,4 +1,4 @@
-"""The collections: lists, arrays, sets, maps & bitsets, & the order of their elements."""
+"""The collections: lists, arrays, sets, maps and bitsets, and the order of their elements."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ ID: uuid.UUID = uuid.UUID("00112233-4455-6677-8899-aabbccddeeff")
 
 
 def set_fields(one: frozenset[int]) -> sets.SetFields:
-    """Creates a set of the fields with the `one` field & every other empty."""
+    """Creates a set of the fields with the `one` field and every other empty."""
     return sets.SetFields(
         one,
         frozenset(),
@@ -33,7 +33,7 @@ class TestCollections(unittest.TestCase):
     """The collections."""
 
     def test_lists(self) -> None:
-        """A list of fixed-size elements is the elements, & any other list has a count & ends."""
+        """A list of fixed-size elements is the elements, and any other list has a count and ends."""
         value = lists.ListFields(
             (1, 2),
             (True, False, True),
@@ -91,7 +91,7 @@ class TestCollections(unittest.TestCase):
             sets.SetFields.from_json(text)
 
     def test_maps(self) -> None:
-        """A map is a JSON object when its keys are text, & a list of pairs when they aren't."""
+        """A map is a JSON object when its keys are text, and a list of pairs when they aren't."""
         value = maps.MapFields(
             pp.FrozenMap({2: 20, 1: 10}),
             pp.FrozenMap({"b": "", "a": "x"}),
@@ -120,7 +120,7 @@ class TestCollections(unittest.TestCase):
                 )
 
     def test_key_order(self) -> None:
-        """Keys are in the order of their type: signed ints by value, floats with NaN last & lists
+        """Keys are in the order of their type: signed ints by value, floats with NaN last and lists
         by their elements."""
         value = keys.KeyOrder(
             pp.FrozenMap({1: 0, -1: 0}),
@@ -143,7 +143,7 @@ class TestCollections(unittest.TestCase):
         self.assertEqual(keys.KeyOrder.decode(value.encode()).to_json(), text)
 
     def test_bitsets(self) -> None:
-        """A bitset is its bits & then a marker bit, & an empty one is no bytes."""
+        """A bitset is its bits and then a marker bit, and an empty one is no bytes."""
         value = bitsets.BitsetMessage(one=(True, False, True))
         check_codec(
             self,

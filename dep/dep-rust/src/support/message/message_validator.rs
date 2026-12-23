@@ -70,7 +70,7 @@ impl<'a> MessageValidator<'a> {
 impl<'a> MessageValidator<'a> {
     //! Fields
 
-    /// Validates the tag & the end of the next field, & returns the field.
+    /// Validates the tag and the end of the next field, and returns the field.
     ///
     /// Returns `None` after the last field.
     ///

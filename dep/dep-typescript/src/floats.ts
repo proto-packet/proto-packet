@@ -4,7 +4,7 @@
  * - A float is its shortest digits that read back to it.
  * - A tie between two digits goes to the even one.
  * - An `f32` is the shortest text of the `f32`, not of the `f64` that holds it.
- * - The text is fixed-point near 1, with `.0` on a whole number, & has an exponent outside that.
+ * - The text is fixed-point near 1, with `.0` on a whole number, and has an exponent outside that.
  *
  * @module
  */
@@ -42,10 +42,10 @@ export function f32Text(value: number): string {
 }
 
 /**
- * Splits the text of a positive number into its digits & the exponent of its first digit.
+ * Splits the text of a positive number into its digits and the exponent of its first digit.
  *
  * - The text is the shortest one of the number. (ex: `1.5e-7` or `12300`)
- * - The digits have no leading or trailing zeros. (ex: `123` & `4` for `12300`)
+ * - The digits have no leading or trailing zeros. (ex: `123` and `4` for `12300`)
  */
 function splitDigits(text: string): [string, number] {
   if (text.charCodeAt(0) === 45) {
@@ -100,7 +100,7 @@ export function layout(negative: boolean, digits: string, exponent: number, low:
 }
 
 /**
- * Gets the shortest digits of the positive `f32` `value` & the exponent of the first digit.
+ * Gets the shortest digits of the positive `f32` `value` and the exponent of the first digit.
  *
  * - The digits are within the half-way points to the next `f32` on each side.
  * - The digits are the closest of the shortest ones.
@@ -138,7 +138,7 @@ function neighbor(bits: number): number {
 }
 
 /**
- * Checks if the decimal of the `digits` & the `exponent` is within the bounds.
+ * Checks if the decimal of the `digits` and the `exponent` is within the bounds.
  *
  * - The decimal reads as the `f64` `candidate`.
  *
@@ -214,7 +214,7 @@ function nextDigits(digits: string, exponent: number, precision: number): [strin
  *
  * - The `exponent` is the one of the first digit.
  *
- * - The decimal & the `value` are scaled to integers, so the compare is exact.
+ * - The decimal and the `value` are scaled to integers, so the compare is exact.
  */
 function compareExact(digits: string, exponent: number, value: number): number {
   const [mantissa, power]: [bigint, number] = binaryParts(value);
@@ -237,7 +237,7 @@ function compareExact(digits: string, exponent: number, value: number): number {
 /** The bytes of an `f64`, split into its parts. */
 const F64_VIEW: DataView = new DataView(new ArrayBuffer(8));
 
-/** Splits the positive finite `value` into its integer mantissa & its power of 2. */
+/** Splits the positive finite `value` into its integer mantissa and its power of 2. */
 function binaryParts(value: number): [bigint, number] {
   F64_VIEW.setFloat64(0, value);
   const high: number = F64_VIEW.getUint32(0);

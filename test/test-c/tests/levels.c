@@ -24,7 +24,7 @@ static uint8_t *levels_bytes(size_t count) {
     return bytes;
 }
 
-/** Gets the JSON of a list of `count` nodes, & its `len`. */
+/** Gets the JSON of a list of `count` nodes, and its `len`. */
 static char *levels_json(size_t count, size_t *len) {
     char *json = support_alloc(32 * count);
     size_t at = 0;
@@ -58,7 +58,7 @@ static void levels_check_nodes(size_t count, pp_error expected) {
     pp_arena_free(&arena);
 }
 
-/** A value has at most 64 levels of structs, messages & variants inside each other. */
+/** A value has at most 64 levels of structs, messages and variants inside each other. */
 static void test_nested_levels(void) {
     levels_check_nodes(PP_MAX_NESTED_LEVELS, PP_OK);
     levels_check_nodes(PP_MAX_NESTED_LEVELS + 1, PP_ERROR_NESTED_TOO_DEEP);

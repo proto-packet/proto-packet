@@ -32,10 +32,10 @@ struct E {
     std::variant<None, One, proto_packet::UnknownCase> value;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const E& a, const E& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const E& a, const E& b);
 
 /// A view of an encoded `E`, whose bytes were checked like decoding.

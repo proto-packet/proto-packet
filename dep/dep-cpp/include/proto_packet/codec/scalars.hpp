@@ -16,7 +16,7 @@
 
 namespace proto_packet::codec {
 
-/// A `bool`, which is a byte of 0 or 1 alone, & a bit in a struct, an array, a list or a map.
+/// A `bool`, which is a byte of 0 or 1 alone, and a bit in a struct, an array, a list or a map.
 struct Bool : FixedTraits<1> {
     using Value = bool;
 
@@ -96,7 +96,7 @@ Error integer_text(std::string_view text, T& value) noexcept {
     return Error::None;
 }
 
-/// An integer of up to 64 bits, which is two's complement & little-endian.
+/// An integer of up to 64 bits, which is two's complement and little-endian.
 ///
 /// # Note
 /// - A JSON integer of more than 32 bits is text, which a reader also takes as a number.
@@ -203,7 +203,7 @@ Error read_json_128(JsonReader& in, T& value, P parse) {
     return Error::InvalidJson;
 }
 
-/// A `u128`, which is little-endian, & text in JSON.
+/// A `u128`, which is little-endian, and text in JSON.
 struct U128 : FixedTraits<16> {
     using Value = u128;
 
@@ -251,7 +251,7 @@ struct U128 : FixedTraits<16> {
     }
 };
 
-/// An `i128`, which is two's complement & little-endian, & text in JSON.
+/// An `i128`, which is two's complement and little-endian, and text in JSON.
 struct I128 : FixedTraits<16> {
     using Value = i128;
 
@@ -299,10 +299,10 @@ struct I128 : FixedTraits<16> {
     }
 };
 
-/// A float, which is IEEE 754 & little-endian, with only one NaN & no -0.0.
+/// A float, which is IEEE 754 and little-endian, with only one NaN and no -0.0.
 ///
 /// # Note
-/// - A value is written with the one NaN for any NaN, & 0.0 for -0.0.
+/// - A value is written with the one NaN for any NaN, and 0.0 for -0.0.
 template <typename F, typename B>
 struct Float : FixedTraits<sizeof(F)> {
     using Value = F;
@@ -594,7 +594,7 @@ struct String : Traits {
     }
 };
 
-/// A `date`, which is an `i32` of days since 1970-01-01, & its ISO 8601 date in JSON.
+/// A `date`, which is an `i32` of days since 1970-01-01, and its ISO 8601 date in JSON.
 struct DateCodec : FixedTraits<4> {
     using Value = Date;
 
@@ -743,7 +743,7 @@ using MicrotimeCodec = Ticks<Microtime>;
 using NanotimeCodec = Ticks<Nanotime>;
 using DurationCodec = Ticks<Duration>;
 
-/// A `timeofday`, which is a `u64` of nanoseconds since midnight, & its ISO 8601 time in JSON.
+/// A `timeofday`, which is a `u64` of nanoseconds since midnight, and its ISO 8601 time in JSON.
 struct TimeOfDayCodec : FixedTraits<8> {
     using Value = TimeOfDay;
 
@@ -825,7 +825,7 @@ inline std::uint16_t parse_tag(std::string_view key) noexcept {
     return tag <= 0xFFFF ? static_cast<std::uint16_t>(tag) : 0;
 }
 
-/// An enum, which is the `u16` of its tag number, & its name in JSON, or its number if unknown.
+/// An enum, which is the `u16` of its tag number, and its name in JSON, or its number if unknown.
 ///
 /// # Note
 /// - The tag number 0 isn't a case, so an absent optional enum is 0.

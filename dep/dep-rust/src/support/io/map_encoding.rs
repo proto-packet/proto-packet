@@ -7,11 +7,11 @@ use crate::support::{
 };
 use core::borrow::Borrow;
 
-/// Gets the encoded length of the map of the `keys` & the `values`.
+/// Gets the encoded length of the map of the `keys` and the `values`.
 ///
 /// # Note
 /// - The `values` are in the order of the `keys`.
-/// - Each key & value has the `levels` that are left.
+/// - Each key and value has the `levels` that are left.
 /// - A map without entries has no bytes.
 ///
 /// # Errors
@@ -155,11 +155,11 @@ where
     keys_end.checked_add(values_len).ok_or(Error::TooLarge)
 }
 
-/// Writes the map of the `keys` & the `values` at the `offset`. Returns the offset after it.
+/// Writes the map of the `keys` and the `values` at the `offset`. Returns the offset after it.
 ///
 /// # Note
 /// - The `values` are in the order of the `keys`.
-/// - A map is the offset where its keys end, then its keys as a list & its values.
+/// - A map is the offset where its keys end, then its keys as a list and its values.
 /// - The values are stored like an array as long as the keys, so they have no count of their own.
 ///
 /// # Safety

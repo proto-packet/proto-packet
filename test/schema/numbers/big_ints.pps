@@ -16,7 +16,7 @@ struct BigIntFields {
     // A set of `bigint` values.
     five: set<bigint>;
 
-    // A map of `bigint` keys & values.
+    // A map of `bigint` keys and values.
     six: map<bigint, bigint>;
 }
 

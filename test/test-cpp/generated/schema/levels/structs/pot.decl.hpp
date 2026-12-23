@@ -29,10 +29,10 @@ struct Pot {
     std::vector<::levels::structs::Bud> buds;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Pot& a, const Pot& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Pot& a, const Pot& b);
 
 /// A view of an encoded `Pot`, whose bytes were checked like decoding.

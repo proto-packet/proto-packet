@@ -9,7 +9,7 @@ impl GoFile<'_> {
     ///
     /// # Note
     /// - The file is the whole package of the schema file.
-    /// - The first line marks the file as generated, for Go tools & for the compiler.
+    /// - The first line marks the file as generated, for Go tools and for the compiler.
     pub(crate) fn gen_file(&self, schema_file: &SchemaFile) -> String {
         let mut code: GoCode = GoCode::new();
         let marker: &str = GeneratedFile::MARKER;
@@ -113,7 +113,7 @@ impl GoFile<'_> {
     /// Writes the imports of the file, in the order of their paths.
     ///
     /// # Note
-    /// - The runtime is always imported, & the package of contexts is imported for a service.
+    /// - The runtime is always imported, and the package of contexts is imported for a service.
     fn gen_imports(&self, code: &mut GoCode, schema_file: &SchemaFile) {
         let mut imports: Vec<(String, String)> = self.import_lines();
         imports.push((

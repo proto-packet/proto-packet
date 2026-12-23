@@ -184,7 +184,7 @@ class BuilderTest {
                         .withSeven(Map.of("a", 10, "b", 20))
                         .withEight(Map.of(entry("k", 1), entry("v", 2))));
 
-        // the keys of a map & the elements of a set are in any order, & are written in order
+        // the keys of a map and the elements of a set are in any order, and are written in order
         check(
                 new CollectionsBuilder()
                         .withSeven(Map.of("z", 1, "y", 2, "x", 3))
@@ -205,7 +205,7 @@ class BuilderTest {
         check(ShapeBuilder.flag(false), new Shape.Flag(false));
         check(ShapeBuilder.flag(true), new Shape.Flag(true));
 
-        // an unrecognized case is written as its tag number & its bytes
+        // an unrecognized case is written as its tag number and its bytes
         ByteList bytes = ByteList.of((byte) 1, (byte) 2);
         check(ShapeBuilder.unrecognized(9, bytes), new Shape.Unrecognized(9, bytes));
     }

@@ -5,7 +5,7 @@ use serde::ser::SerializeMap;
 use serde::{Deserializer, Serializer};
 use std::num::NonZeroU16;
 
-/// Serializes the case of a variant with the `name` & the `value`.
+/// Serializes the case of a variant with the `name` and the `value`.
 ///
 /// # Note
 /// - A case is a map of its name to its value. (ex: `{"Circle": 5}`)
@@ -22,7 +22,7 @@ where
     map.end()
 }
 
-/// Serializes an unrecognized case of a variant with the `tag_number` & the encoded `value`.
+/// Serializes an unrecognized case of a variant with the `tag_number` and the encoded `value`.
 ///
 /// # Note
 /// - The case is a map of the text of its tag number to its bytes. (ex: `{"7": "AQID"}`)
@@ -94,7 +94,7 @@ where
     next_key(map)?.ok_or_else(|| A::Error::custom("a variant without a case"))
 }
 
-/// Gets the tag number & the encoded bytes of the unrecognized case with the `key`.
+/// Gets the tag number and the encoded bytes of the unrecognized case with the `key`.
 ///
 /// # Errors
 /// Returns an error if the `key` isn't a tag number, or the value isn't bytes.
@@ -125,7 +125,7 @@ where
 /// Reads the next value of the `map`, which is the encoded bytes of a case without a value.
 ///
 /// # Note
-/// - A case the writer didn't know is the bytes of its value, & a case without a value has none.
+/// - A case the writer didn't know is the bytes of its value, and a case without a value has none.
 ///
 /// # Errors
 /// Returns an error if the value isn't bytes, or if it has any.

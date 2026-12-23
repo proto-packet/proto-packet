@@ -11,7 +11,7 @@ import javax.swing.Icon;
 /**
  * Gives the schema files their icon.
  *
- * <p>A schema file is a file of the TextMate bundle, which gives it its comments & its brackets,
+ * <p>A schema file is a file of the TextMate bundle, which gives it its comments and its brackets,
  * so the icon is given here and not by a file type of its own.
  */
 public final class SchemaFileIconProvider implements FileIconProvider {

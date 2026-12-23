@@ -1,10 +1,10 @@
 #pragma once
 
-// The start & end of code without the warnings of the uses of deprecated types & members.
+// The start and end of code without the warnings of the uses of deprecated types and members.
 //
-// - The generated code uses them without a warning, & the code that uses it is still warned.
+// - The generated code uses them without a warning, and the code that uses it is still warned.
 // - The runtime uses them only through the types its templates are given.
-// - Clang & GCC both read the pragmas of GCC, & MSVC reads its own.
+// - Clang and GCC both read the pragmas of GCC, and MSVC reads its own.
 #ifdef __GNUC__
 #define PROTO_PACKET_ALLOW_DEPRECATED_BEGIN \
     _Pragma("GCC diagnostic push") _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"")

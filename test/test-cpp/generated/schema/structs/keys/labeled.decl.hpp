@@ -10,7 +10,7 @@ namespace structs::keys {
 
 class LabeledBuf;
 
-/// A key with a message field, which is ordered by its fields & not by its bytes.
+/// A key with a message field, which is ordered by its fields and not by its bytes.
 ///
 /// ```pps
 /// struct Labeled {
@@ -29,10 +29,10 @@ struct Labeled {
     std::uint8_t number = {};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Labeled& a, const Labeled& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Labeled& a, const Labeled& b);
 
 /// A view of an encoded `Labeled`, whose bytes were checked like decoding.

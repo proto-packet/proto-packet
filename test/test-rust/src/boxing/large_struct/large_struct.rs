@@ -64,7 +64,7 @@ impl LargeStruct {
 
     /// Sets the element at the `index` of the `large` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_large_at(&mut self, index: usize, value: u8) -> Option<u8> {
         let element: &mut u8 = self.large.get_mut(index)?;
         Some(std::mem::replace(element, value))

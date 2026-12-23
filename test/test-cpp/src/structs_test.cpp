@@ -29,7 +29,7 @@ TEST(struct_size) {
                 proto_packet::Error::TooLong);
 }
 
-/// A struct's fields are created with their defaults, & compared in declaration order.
+/// A struct's fields are created with their defaults, and compared in declaration order.
 TEST(struct_order) {
     const Point point;
     CHECK_EQ(point.x, 0U);
@@ -39,7 +39,7 @@ TEST(struct_order) {
     CHECK(Point{.x = 3, .y = 4} == Point{.x = 3, .y = 4});
 }
 
-/// An optional field has a presence bit, & an absent one is zeros.
+/// An optional field has a presence bit, and an absent one is zeros.
 TEST(struct_optional_fields) {
     IntegerFields fields;
     fields.three = 7;
@@ -56,7 +56,7 @@ TEST(struct_optional_fields) {
     CHECK(!proto_packet::decode<IntegerFields>(changed).has_value());
 }
 
-/// A JSON object of a struct has each field that isn't optional, & no field twice.
+/// A JSON object of a struct has each field that isn't optional, and no field twice.
 TEST(struct_json_fields) {
     CHECK_ERROR(proto_packet::from_json<Point>(R"({"x":1})"), proto_packet::Error::MissingField);
     CHECK_ERROR(proto_packet::from_json<Point>(R"({"x":1,"x":1,"y":2})"),
@@ -71,7 +71,7 @@ TEST(struct_json_fields) {
                 proto_packet::Error::RepeatedField);
 }
 
-/// A string is well-formed UTF-8, in the bytes & in the JSON.
+/// A string is well-formed UTF-8, in the bytes and in the JSON.
 TEST(struct_strings) {
     GeneralFields fields;
     fields.four = "caf\xc3\xa9";

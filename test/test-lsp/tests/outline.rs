@@ -18,7 +18,7 @@ fn outline(client: &mut LspClient, file: &str) -> Vec<DocumentSymbol> {
     }
 }
 
-/// Gets the name, the kind & the detail of each of the `symbols`.
+/// Gets the name, the kind and the detail of each of the `symbols`.
 fn parts(symbols: &[DocumentSymbol]) -> Vec<(&str, SymbolKind, Option<&str>)> {
     symbols
         .iter()
@@ -82,7 +82,7 @@ fn empty_cases() {
 
 #[test]
 fn ranges() {
-    // a type spans its comments to its closing brace, & it is selected by its name
+    // a type spans its comments to its closing brace, and it is selected by its name
     let mut client: LspClient = LspClient::start();
     client.open("shapes.pps");
     let symbols: Vec<DocumentSymbol> = outline(&mut client, "shapes.pps");
@@ -103,7 +103,7 @@ fn ranges() {
         Range::new(at("// The outline", 0), Position::new(last_line, 1))
     );
 
-    // a member spans its name to its tag number, & it is selected by its name too
+    // a member spans its name to its tag number, and it is selected by its name too
     let center: &DocumentSymbol = &shape.children.as_deref().expect("fields")[0];
     assert_eq!(
         center.range,

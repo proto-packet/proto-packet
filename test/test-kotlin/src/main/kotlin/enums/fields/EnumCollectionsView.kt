@@ -7,9 +7,9 @@ import enums.colors.Level
 import io.github.protopacket.Source
 
 /**
- * The getters of a [EnumCollections], which its ref & its buf share.
+ * The getters of a [EnumCollections], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface EnumCollectionsView : Source<EnumCollections> {
     /** A list of enums. */
@@ -18,7 +18,7 @@ interface EnumCollectionsView : Source<EnumCollections> {
     /** An array of enums. */
     val two: List<Color>
 
-    /** A map of enum keys & values. */
+    /** A map of enum keys and values. */
     val three: Map<Level, Color>
 
     /** An optional array of enums. */

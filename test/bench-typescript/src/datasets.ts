@@ -1,5 +1,5 @@
 /**
- * The datasets of the benchmarks: values of the types of the test schema, & how each is read & built.
+ * The datasets of the benchmarks: values of the types of the test schema, and how each is read and built.
  *
  * @module
  */
@@ -42,9 +42,9 @@ import type { Shape, ShapeView } from '../../test-typescript/src/variants/shapes
 import { type Face, faces, type Figure, figures, type LogLine, logLines, Random, type User, users } from './model.ts';
 
 /**
- * A dataset: a value of a type, with the functions that read it & build it.
+ * A dataset: a value of a type, with the functions that read it and build it.
  *
- * - The native value & the ref are both views, so a function of the view reads either.
+ * - The native value and the ref are both views, so a function of the view reads either.
  */
 export interface Dataset<T extends V, R extends PacketRef<T> & V, V> {
   /** The name, with the flavour of the type when there are two. (ex: `small (struct)`) */
@@ -75,7 +75,7 @@ export type AnyDataset = Dataset<unknown, PacketRef<unknown>, unknown>;
 /** The number of elements of a dataset of a list or a map. */
 const COUNT: number = 10_000;
 
-/** Gets the checksum of the `value`: its length, its first code unit & its last one. */
+/** Gets the checksum of the `value`: its length, its first code unit and its last one. */
 function text(value: string): number {
   return value.length + value.charCodeAt(0) + value.charCodeAt(value.length - 1);
 }
@@ -91,7 +91,7 @@ function integerSum(view: IntegerFieldsView | IntegerMessageView): number {
   return small + Number(BigInt.asIntN(32, view.four! + view.five! + view.nine! + view.ten!));
 }
 
-/** Gets the `small` datasets: a user of mixed fields, as a struct & as a message. */
+/** Gets the `small` datasets: a user of mixed fields, as a struct and as a message. */
 function small(): AnyDataset[] {
   const user: User = users(new Random(1), 1)[0]!;
   const build = (): GeneralFields => ({ one: user.active, two: user.id, three: user.initial, four: user.name });
@@ -116,7 +116,7 @@ function small(): AnyDataset[] {
   return [struct, message];
 }
 
-/** Gets the `integers` datasets: an integer of each size, with 64 & 128 bits as bigints. */
+/** Gets the `integers` datasets: an integer of each size, with 64 and 128 bits as bigints. */
 function integers(): AnyDataset[] {
   const random: Random = new Random(2);
   const wide = (): bigint => (BigInt(random.next()) << 32n) | BigInt(random.next());
@@ -153,7 +153,7 @@ function integers(): AnyDataset[] {
   return [struct, message];
 }
 
-/** Gets the `log` dataset: requests of a path & a status, as a list of messages. */
+/** Gets the `log` dataset: requests of a path and a status, as a list of messages. */
 function log(): Dataset<Collections, CollectionsRef, CollectionsView> {
   const rows: LogLine[] = logLines(new Random(3), COUNT);
   const entry = (row: LogLine): Entry => ({ key: row.path, value: row.status });

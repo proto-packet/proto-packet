@@ -63,7 +63,7 @@ impl CSharpGenerator {
     /// Gets the pragmas of the file of the `type_dec`, with the `deprecated` names of the project.
     ///
     /// # Note
-    /// - The code of a type uses its deprecated members & the deprecated types it names, so the
+    /// - The code of a type uses its deprecated members and the deprecated types it names, so the
     ///   file has no warnings of them. (`CS0618`)
     /// - A deprecated type uses itself in its own forms, which are deprecated, so with no warning.
     fn file_pragmas(

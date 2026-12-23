@@ -45,7 +45,7 @@ import java.util.SortedSet;
  *     // A set of `bigint` values.
  *     five: set<bigint>;
  *
- *     // A map of `bigint` keys & values.
+ *     // A map of `bigint` keys and values.
  *     six: map<bigint, bigint>;
  * }
  * }</pre>
@@ -318,7 +318,7 @@ public final class BigIntFields
     }
 
     /**
-     * A map of <code>bigint</code> keys &amp; values.
+     * A map of <code>bigint</code> keys and values.
      *
      * @return the value
      */

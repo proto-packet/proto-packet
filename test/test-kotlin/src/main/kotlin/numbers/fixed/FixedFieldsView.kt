@@ -6,9 +6,9 @@ import io.github.protopacket.Source
 import java.math.BigDecimal
 
 /**
- * The getters of a [FixedFields], which its ref & its buf share.
+ * The getters of a [FixedFields], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface FixedFieldsView : Source<FixedFields> {
     /** The most digits of an `i64`. */
@@ -35,7 +35,7 @@ interface FixedFieldsView : Source<FixedFields> {
     /** A set of decimals. */
     val eight: Set<BigDecimal>
 
-    /** A map of decimal keys & values. */
+    /** A map of decimal keys and values. */
     val nine: Map<BigDecimal, BigDecimal>
 
     /** A list of plain structs of decimals. */

@@ -27,10 +27,10 @@ struct Wide {
     double y = {};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Wide& a, const Wide& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Wide& a, const Wide& b);
 
 /// A view of an encoded `Wide`, whose bytes were checked like decoding.

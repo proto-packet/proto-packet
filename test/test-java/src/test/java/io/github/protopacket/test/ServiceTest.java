@@ -53,7 +53,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
-/** Tests the generated services & clients, the shared service vectors & the HTTP routes. */
+/** Tests the generated services and clients, the shared service vectors and the HTTP routes. */
 class ServiceTest {
 
     /** The greeter of the tests. */
@@ -89,7 +89,7 @@ class ServiceTest {
         }
     }
 
-    /** The service with calls named like keywords & like functions of the tests. */
+    /** The service with calls named like keywords and like functions of the tests. */
     static final class TestNames implements Names<Void> {
 
         @Override
@@ -307,7 +307,7 @@ class ServiceTest {
 
     @Test
     void errorReasons() {
-        // each reason is an HTTP status, which it is shown as & answered with
+        // each reason is an HTTP status, which it is shown as and answered with
         Object[][] statuses = {
             {ServiceErrorReason.BAD_REQUEST, 400, "Bad Request"},
             {ServiceErrorReason.UNAUTHORIZED, 401, "Unauthorized"},
@@ -342,7 +342,7 @@ class ServiceTest {
             assertEquals(code + " " + phrase + ": why", error.toString(), reason.name());
         }
 
-        // the body of an error is its reason phrase & its message
+        // the body of an error is its reason phrase and its message
         HttpRouter<Void> router = new HttpRouter<>(new NamesService<>(new TestNames()));
         HttpRouter.Response response =
                 router.route("POST", "/services.Names/type", null, null, new byte[] {1});
@@ -385,7 +385,7 @@ class ServiceTest {
     void jsonCalls() throws Exception {
         GreeterService<Void> service = new GreeterService<>(new TestGreeter());
 
-        // the request & the response are their JSON
+        // the request and the response are their JSON
         String[][] testCases = {
             {"greet", "{\"name\":\"Ada\"}", "{\"greeting\":\"Hello, Ada!\"}"},
             {"step", "{\"x\":1,\"y\":2}", "{\"x\":2,\"y\":3}"},
@@ -509,7 +509,7 @@ class ServiceTest {
         assertEquals("application/octet-stream", response.contentType());
         assertEquals(new Point(6, 7), Point.decode(response.body()));
 
-        // an error is its status, with its reason phrase & its message as the body
+        // an error is its status, with its reason phrase and its message as the body
         response = post("/services.Greeter/step", new byte[] {1});
         assertEquals(400, response.status());
         assertEquals("Bad Request: not enough bytes", text(response));
@@ -677,7 +677,7 @@ class ServiceTest {
                 assertArrayEquals((byte[]) testCase[3], response.body(), message);
             }
 
-            // a call is authorized before its format is checked & its request is read
+            // a call is authorized before its format is checked and its request is read
             for (String path : List.of("/services.Names/type", "/services.Names/type?fmt=yml")) {
                 HttpResponse<byte[]> response =
                         postWithKey(client, base.resolve(path), null, new byte[] {1});
@@ -819,7 +819,7 @@ class ServiceTest {
         try (HttpClient httpClient = HttpClient.newHttpClient()) {
             String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/";
 
-            // a call goes to the router, & its headers go with it
+            // a call goes to the router, and its headers go with it
             HttpTransport transport = new HttpTransport(httpClient, url);
             GreeterClient client = new GreeterClient(transport);
             assertEquals(new Point(2, 3), client.step(new Point(1, 2)));
@@ -845,7 +845,7 @@ class ServiceTest {
                     ServiceErrorReason.NOT_FOUND,
                     clientReason(() -> transport.call("services.Greeter", "missing", new byte[0])));
 
-            // a call in JSON, & its error
+            // a call in JSON, and its error
             HttpTransport json = transport.withFormat(Format.JSON);
             GreeterClient jsonClient = new GreeterClient(json);
             assertEquals(new Point(2, 3), jsonClient.step(new Point(1, 2)));

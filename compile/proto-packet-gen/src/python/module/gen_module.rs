@@ -25,7 +25,7 @@ impl PythonGenerator {
     /// Generates the module of the `schema_file` with the `mod_path`.
     ///
     /// # Note
-    /// - The `layout` & the `levels` are those of the types of the `project`.
+    /// - The `layout` and the `levels` are those of the types of the `project`.
     /// - A module is a package when other modules are in it, so its code is its `__init__.py`.
     pub(crate) fn gen_module(
         &self,
@@ -107,10 +107,10 @@ impl PythonGenerator {
         }
     }
 
-    /// Gets the code of the `sections` & the `lazies`, the codecs of the types of other modules.
+    /// Gets the code of the `sections` and the `lazies`, the codecs of the types of other modules.
     ///
     /// # Note
-    /// - The classes are apart by two blank lines, & the groups of statements by one.
+    /// - The classes are apart by two blank lines, and the groups of statements by one.
     fn module_body(&self, sections: ModuleSections, lazies: Vec<(String, PyExpr)>) -> PyCode {
         let mut code: PyCode = PyCode::default();
         let classes = sections.classes.into_iter().chain(sections.forms);
@@ -174,7 +174,7 @@ impl PythonGenerator {
     /// Adds the imports of the module of the `context`, whose code is the `body`.
     ///
     /// # Note
-    /// - The imports are in the sections & the order of `ruff`'s import sorting.
+    /// - The imports are in the sections and the order of `ruff`'s import sorting.
     /// - An imported module of this project is imported from the root, with a dot per package.
     /// - An imported module of a dependency is imported from its Python package.
     fn add_imports(

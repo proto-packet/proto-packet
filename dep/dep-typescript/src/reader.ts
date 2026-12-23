@@ -6,7 +6,7 @@ import { checkUtf8, DAY_NANOS, decodeUtf8, uuidText } from './text.ts';
 /**
  * A reader of encoded bytes, which checks each value as it reads it.
  *
- * - An offset is from the start of the bytes, & a value is read from its `start` to its `end`.
+ * - An offset is from the start of the bytes, and a value is read from its `start` to its `end`.
  * - The holder of a fixed-size value checks its length, so the read of the value doesn't.
  */
 export class Reader {
@@ -27,7 +27,7 @@ export class Reader {
     this.view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   }
 
-  /** Checks the value from the `start` to the `end` has the `size`, & gets its `start`. */
+  /** Checks the value from the `start` to the `end` has the `size`, and gets its `start`. */
   exact(start: number, end: number, size: number): number {
     const len: number = end - start;
     if (len < size) {
@@ -92,10 +92,10 @@ export class Reader {
   }
 
   /**
-   * Checks the header & the end list of a variable-size struct, & gets the offset of its end list.
+   * Checks the header and the end list of a variable-size struct, and gets the offset of its end list.
    *
-   * - The end list is at the `ends` offset of the struct, & has the `count` of ends.
-   * - Each end is from the start of the end list, after the start of its entry & within the struct.
+   * - The end list is at the `ends` offset of the struct, and has the `count` of ends.
+   * - Each end is from the start of the end list, after the start of its entry and within the struct.
    */
   tail(start: number, end: number, ends: number, count: number): number {
     const len: number = end - start;
@@ -114,7 +114,7 @@ export class Reader {
    * Checks the `count` of ends of the end list at the `offset`, whose values go to the `end`.
    *
    * - The first value starts after the end list.
-   * - Each end is after the start of its value, & at most the `end`.
+   * - Each end is after the start of its value, and at most the `end`.
    */
   ends(offset: number, end: number, count: number): void {
     const view: DataView = this.view;

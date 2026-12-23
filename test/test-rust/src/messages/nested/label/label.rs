@@ -221,7 +221,7 @@ impl Label {
     /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
+    /// The `fields` must be a valid encoding, and the `walk` must be a new walk of them.
     #[inline]
     unsafe fn decode_by_tag_(
         fields: proto_packet::message::MessageRef<'_>,

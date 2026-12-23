@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A message with the smallest &amp; the largest tag numbers.
+ * A message with the smallest and the largest tag numbers.
  *
  * <pre>{@code
  * message EdgeTags {

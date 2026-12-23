@@ -87,7 +87,7 @@ export class HoursMut extends HoursRef {
   }
 }
 
-/** A buf of an encoded {@link Hours}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Hours}, which owns its bytes and sets each field. */
 export class HoursBuf extends HoursMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -257,7 +257,7 @@ export class TimeOfDayFieldsMut extends TimeOfDayFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link TimeOfDayFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link TimeOfDayFields}, which owns its bytes and sets each field. */
 export class TimeOfDayFieldsBuf extends TimeOfDayFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -362,7 +362,7 @@ export class TimeOfDayMessageRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link TimeOfDayMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link TimeOfDayMessage}, which owns its bytes and sets each field. */
 export class TimeOfDayMessageBuf extends TimeOfDayMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

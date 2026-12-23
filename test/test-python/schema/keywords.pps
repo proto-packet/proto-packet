@@ -1,4 +1,4 @@
-// A struct with fields named like Python keywords & like names the generated code uses.
+// A struct with fields named like Python keywords and like names the generated code uses.
 struct Keywords {
 
     // A field named like a keyword.
@@ -19,7 +19,7 @@ struct Keywords {
     };
 }
 
-// A message with fields named like Python keywords & like its unknown fields.
+// A message with fields named like Python keywords and like its unknown fields.
 message KeywordMessage {
 
     // A field named like a keyword.
@@ -38,7 +38,7 @@ enum Weekday {
     // A case of one word.
     Monday = 1;
 
-    // A case of an acronym & a word.
+    // A case of an acronym and a word.
     HTTPDay = 2;
 }
 
@@ -57,7 +57,8 @@ struct C {
     value: u8;
 }
 
-// A service with a call without a comment, & calls named like Python keywords & names its class uses.
+// A service with a call without a comment, and calls named like Python keywords and names its class
+// uses.
 service Commands {
     ping: u8 returns u8;
 

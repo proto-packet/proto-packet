@@ -16,7 +16,7 @@ type AsgiApp = Callable[[Scope, Receive, Send], Coroutine[Any, Any, None]]
 type Authorize[C] = Callable[[str, str, Scope], Awaitable[C]]
 """An authorizer of the calls of a service, which gets the context of a call from its request.
 
-- It gets the name of the service, the name of the call & the ASGI scope of the request.
+- It gets the name of the service, the name of the call and the ASGI scope of the request.
 - It raises a `ServiceError`, like `UNAUTHORIZED` or `FORBIDDEN`, if the call isn't authorized.
 - It runs before the request is read, so a call that isn't authorized isn't decoded.
 """
@@ -54,18 +54,18 @@ def asgi_app[C](
 ) -> AsgiApp:
     """Creates the ASGI application of the `service`, with the `authorize` function of its calls.
 
-    - Without `authorize`, every call is authorized & its context is `None`.
+    - Without `authorize`, every call is authorized and its context is `None`.
     - Each call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet`)
-    - Another path is `NOT_FOUND`, & another method is `METHOD_NOT_ALLOWED`.
-    - The request is the body, & so is the response.
-    - The `Content-Type` of the request is the format of the request & the response.
+    - Another path is `NOT_FOUND`, and another method is `METHOD_NOT_ALLOWED`.
+    - The request is the body, and so is the response.
+    - The `Content-Type` of the request is the format of the request and the response.
     - The `fmt` query parameter is the format when it is given. (ex: `?fmt=json`)
     - The format is binary without either.
     - A call is authorized first, then a format that isn't supported is `UNSUPPORTED_MEDIA_TYPE`.
-    - An error is its HTTP status, with its reason phrase & its message as the body.
-    - Any other exception is a 500 without its message, & is raised again for the server to log.
+    - An error is its HTTP status, with its reason phrase and its message as the body.
+    - Any other exception is a 500 without its message, and is raised again for the server to log.
     - A request of more than `body_limit` bytes is `413 Content Too Large`.
-    - The lifespan events are completed, & any other scope is ignored.
+    - The lifespan events are completed, and any other scope is ignored.
     """
     if body_limit < 0:
         raise ValueError("body_limit must not be negative")
@@ -197,7 +197,7 @@ async def _read_body(receive: Receive, limit: int) -> bytes | None:
 async def _send_error(
     send: Send, error: ServiceError, *headers: tuple[bytes, bytes]
 ) -> None:
-    """Sends the `error` & the `headers`: its status, with its reason phrase & its message."""
+    """Sends the `error` and the `headers`: its status, with its reason phrase and its message."""
     reason: ServiceErrorReason = error.reason
     text: str = reason.reason_phrase
     if error.message is not None:
@@ -213,7 +213,7 @@ async def _send(
     body: bytes,
     *headers: tuple[bytes, bytes],
 ) -> None:
-    """Sends the response with the `status`, the `content_type`, the `body` & the `headers`."""
+    """Sends the response with the `status`, the `content_type`, the `body` and the `headers`."""
     await send(
         {
             "type": "http.response.start",
@@ -229,7 +229,7 @@ async def _send(
 
 
 async def _lifespan(receive: Receive, send: Send) -> None:
-    """Completes the startup & the shutdown of a server, since there is nothing to do for them."""
+    """Completes the startup and the shutdown of a server, since there is nothing to do for them."""
     while True:
         message: AsgiMessage = await receive()
         match message["type"]:

@@ -27,7 +27,7 @@ where
 {
     //! Construction
 
-    /// Creates the [StructSerializer] of the struct with the `name` & the number of fields `len`.
+    /// Creates the [StructSerializer] of the struct with the `name` and the number of fields `len`.
     ///
     /// # Note
     /// - A text format leaves out the `absent` optional fields, so it writes `len - absent` fields.
@@ -58,7 +58,7 @@ where
 {
     //! Fields
 
-    /// Serializes the field with the `name` & the `value`.
+    /// Serializes the field with the `name` and the `value`.
     ///
     /// # Errors
     /// Returns the error of the serializer.
@@ -72,10 +72,10 @@ where
         }
     }
 
-    /// Serializes the optional field with the `name` & the `value`.
+    /// Serializes the optional field with the `name` and the `value`.
     ///
     /// # Note
-    /// - In a text format, an absent field is left out, & a present one is its value.
+    /// - In a text format, an absent field is left out, and a present one is its value.
     ///
     /// # Errors
     /// Returns the error of the serializer.
@@ -106,7 +106,7 @@ where
     }
 }
 
-/// Deserializes a struct with the `name` & the `fields` names, with the `visitor`.
+/// Deserializes a struct with the `name` and the `fields` names, with the `visitor`.
 ///
 /// # Note
 /// - In a text format, the `visitor` visits a map.

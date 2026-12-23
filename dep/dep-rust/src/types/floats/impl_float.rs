@@ -1,4 +1,4 @@
-/// Implements a float type that has one NaN & one zero.
+/// Implements a float type that has one NaN and one zero.
 ///
 /// The type holds the `$float` in a `value` field.
 macro_rules! impl_float {
@@ -21,7 +21,7 @@ macro_rules! impl_float {
         impl $name {
             //! Validation
 
-            /// Checks if the `bits` are a value. `-0.0` & any NaN but the one NaN are not.
+            /// Checks if the `bits` are a value. `-0.0` and any NaN but the one NaN are not.
             #[must_use]
             pub const fn is_valid_bits(bits: $bits) -> bool {
                 if <$float>::from_bits(bits).is_nan() {

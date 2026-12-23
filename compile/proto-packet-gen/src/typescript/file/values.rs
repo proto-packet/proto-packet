@@ -8,7 +8,7 @@ impl FileContext<'_> {
     /// Writes the statement that writes the `value` of the `type_tag` with the writer `w`.
     ///
     /// # Note
-    /// - A scalar is written by its method of the writer, & any other value by its codec.
+    /// - A scalar is written by its method of the writer, and any other value by its codec.
     /// - A value in a struct, a message or a variant is a level below it.
     pub(crate) fn write_value(&mut self, code: &mut ScriptCode, type_tag: &TypeTag, value: &str) {
         let write: ScriptExpr = match Self::scalar_method(type_tag) {
@@ -24,8 +24,8 @@ impl FileContext<'_> {
     /// Gets the expression that reads a value of the `type_tag` with the reader `r`.
     ///
     /// # Note
-    /// - The value is from the `start` to the `end`, & a fixed-size value is checked to fit.
-    /// - A scalar is read by its method of the reader, & any other value by its codec.
+    /// - The value is from the `start` to the `end`, and a fixed-size value is checked to fit.
+    /// - A scalar is read by its method of the reader, and any other value by its codec.
     pub(crate) fn read_value(&mut self, type_tag: &TypeTag, start: &str, end: &str) -> ScriptExpr {
         match Self::scalar_method(type_tag) {
             Some("string") => ScriptExpr::call("r.string", &[start, end]),
@@ -40,8 +40,9 @@ impl FileContext<'_> {
     /// Gets the expression that checks a value of the `type_tag` like `read_value`, if it has one.
     ///
     /// # Note
-    /// - A scalar that every value of its size is valid for, & the bytes of `u8` values, have none.
-    /// - A scalar is checked by its method of the reader, & any other value by its codec.
+    /// - A scalar that every value of its size is valid for, and the bytes of `u8` values, have
+    ///   none.
+    /// - A scalar is checked by its method of the reader, and any other value by its codec.
     pub(crate) fn check_value(
         &mut self,
         type_tag: &TypeTag,
@@ -72,7 +73,7 @@ impl FileContext<'_> {
     /// Gets the expression that gets the view of a value of the `type_tag` with the `reader`.
     ///
     /// # Note
-    /// - A scalar is read by its method of the reader, & any other value is viewed by its codec.
+    /// - A scalar is read by its method of the reader, and any other value is viewed by its codec.
     pub(crate) fn view_value(
         &mut self,
         type_tag: &TypeTag,
@@ -95,11 +96,11 @@ impl FileContext<'_> {
         TypeLayout::new(self.layout, type_tag).value_size()
     }
 
-    /// Gets the method of the writer & of the reader of the scalar `type_tag`. (ex: `u8`)
+    /// Gets the method of the writer and of the reader of the scalar `type_tag`. (ex: `u8`)
     ///
     /// # Note
     /// - A time of 64 bits but a `timeofday` is an `i64`.
-    /// - A `bitset` & a `bigint` are variable-size, so their codecs write & read them.
+    /// - A `bitset` and a `bigint` are variable-size, so their codecs write and read them.
     fn scalar_method(type_tag: &TypeTag) -> Option<&'static str> {
         match type_tag {
             TypeTag::General(GeneralType::Bitset | GeneralType::BigInt) => None,

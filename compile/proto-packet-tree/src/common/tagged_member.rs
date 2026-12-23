@@ -1,7 +1,7 @@
 use crate::{Reserved, TreeError, TypeName};
 use std::num::NonZeroU16;
 
-/// A member of a type with a name & a tag number. (ex: a message field)
+/// A member of a type with a name and a tag number. (ex: a message field)
 pub(crate) trait TaggedMember: Sized {
     /// Gets the name.
     fn member_name(&self) -> &str;

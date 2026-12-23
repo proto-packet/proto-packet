@@ -101,7 +101,7 @@ fn bytes() {
     }
 
     // [two: 3 enums][four: 2 enums][bits: four][ends: 1][one][three]
-    // the end list is at 11 & ends the header at 15, & `one` is 4 bytes, so it ends 8 after
+    // the end list is at 11 and ends the header at 15, and `one` is 4 bytes, so it ends 8 after
     // the start of the end list
     // the keys of the map are in the order of their tag numbers
     assert_eq!(

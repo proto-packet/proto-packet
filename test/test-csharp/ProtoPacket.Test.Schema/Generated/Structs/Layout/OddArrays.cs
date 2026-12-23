@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Structs.Layout;
 
 /// <summary>
-/// A struct with arrays of `bool` &amp; of elements of no size.
+/// A struct with arrays of `bool` and of elements of no size.
 /// <code>
 /// struct OddArrays {
 ///     // An array of arrays of `bool`, which is a byte for each inner array.

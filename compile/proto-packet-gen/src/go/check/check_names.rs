@@ -173,7 +173,7 @@ impl GoGenerator {
         }
     }
 
-    /// Gets the setters of a buf that the `field` with the Go `name` & the `type_tag` makes.
+    /// Gets the setters of a buf that the `field` with the Go `name` and the `type_tag` makes.
     ///
     /// # Note
     /// - A setter of a field can be named like an element setter of another. (ex: `SetXAt`)
@@ -196,7 +196,7 @@ impl GoGenerator {
     ///
     /// # Note
     /// - A case that makes the name of a fn or a type of its own enum or variant is reserved.
-    /// - The forms of a type are named after it. (ex: `PointRef` & `PointBuf` for `Point`)
+    /// - The forms of a type are named after it. (ex: `PointRef` and `PointBuf` for `Point`)
     /// - A service reserves the names of its client, even without calls.
     fn check_package_names(
         errors: NameErrors<'_>,
@@ -218,7 +218,8 @@ impl GoGenerator {
         }
     }
 
-    /// Gets the names the `type_dec` makes in its package, with the type & the case that make them.
+    /// Gets the names the `type_dec` makes in its package, with the type and the case that make
+    /// them.
     fn package_names(type_dec: &TypeDec) -> Vec<(MadeName<'_>, String)> {
         let type_name: TypeNameRef<'_> = type_dec.type_name();
         let name: String = GoNames.type_name(type_dec);

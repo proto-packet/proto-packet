@@ -266,7 +266,7 @@ func (v *Aliases) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type AliasesRef []byte
 
-// NewAliasesRef checks the bytes of a message like its decoding, & views them.
+// NewAliasesRef checks the bytes of a message like its decoding, and views them.
 func NewAliasesRef(b []byte) (AliasesRef, error) {
 	if err := AliasesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -356,7 +356,7 @@ type AliasesBuf struct {
 	b []byte
 }
 
-// NewAliasesBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewAliasesBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewAliasesBuf(b []byte) (AliasesBuf, error) {
 	r, err := NewAliasesRef(b)
 	if err != nil {

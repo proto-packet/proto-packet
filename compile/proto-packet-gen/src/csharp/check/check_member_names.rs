@@ -12,7 +12,7 @@ impl CSharpGenerator {
     ///
     /// # Note
     /// - An error has the names of the members in the schema.
-    /// - The properties of the forms, & the case classes of a builder, are checked too.
+    /// - The properties of the forms, and the case classes of a builder, are checked too.
     pub(crate) fn check_member_names(
         &self,
         errors: NameErrors<'_>,
@@ -81,7 +81,7 @@ impl CSharpGenerator {
         }
     }
 
-    /// Checks that the fields of the type with the C# `type_ident` & the `idents` of their
+    /// Checks that the fields of the type with the C# `type_ident` and the `idents` of their
     /// properties don't make the same property, natively or in the forms.
     fn check_field_idents(
         &self,

@@ -23,10 +23,10 @@ export interface Point {
   y: number;
 }
 
-/** The codec of {@link Point}, with its binary & JSON functions. */
+/** The codec of {@link Point}, with its binary and JSON functions. */
 export declare const Point: pp.Struct<Point, PointRef>;
 
-/** The read-only fields of {@link Point}, which its native value & its forms have. */
+/** The read-only fields of {@link Point}, which its native value and its forms have. */
 export interface PointView {
   /** The x coordinate. */
   readonly x: number;
@@ -35,7 +35,7 @@ export interface PointView {
   readonly y: number;
 }
 
-/** The fields of {@link Point}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Point}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface PointViewMut extends PointView {
   /** The x coordinate. */
   x: number;
@@ -64,7 +64,7 @@ export declare class PointMut extends PointRef {
   set y(value: number);
 }
 
-/** A buf of an encoded {@link Point}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Point}, which owns its bytes and sets each field. */
 export declare class PointBuf extends PointMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -91,10 +91,10 @@ export interface Tree {
   branches: Tree[];
 }
 
-/** The codec of {@link Tree}, with its binary & JSON functions. */
+/** The codec of {@link Tree}, with its binary and JSON functions. */
 export declare const Tree: pp.Struct<Tree, TreeRef>;
 
-/** The read-only fields of {@link Tree}, which its native value & its forms have. */
+/** The read-only fields of {@link Tree}, which its native value and its forms have. */
 export interface TreeView {
   /** The point. */
   readonly point: PointView;
@@ -103,7 +103,7 @@ export interface TreeView {
   readonly branches: pp.ListView<TreeView>;
 }
 
-/** The fields of {@link Tree}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Tree}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface TreeViewMut extends TreeView {
   /** The point. */
   get point(): PointView;
@@ -127,7 +127,7 @@ export declare class TreeMut extends TreeRef {
   set point(value: pp.Build<Point>);
 }
 
-/** A buf of an encoded {@link Tree}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Tree}, which owns its bytes and sets each field. */
 export declare class TreeBuf extends TreeMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -158,16 +158,16 @@ export interface Trail {
   points: Point[];
 }
 
-/** The codec of {@link Trail}, with its binary & JSON functions. */
+/** The codec of {@link Trail}, with its binary and JSON functions. */
 export declare const Trail: pp.Struct<Trail, TrailRef>;
 
-/** The read-only fields of {@link Trail}, which its native value & its forms have. */
+/** The read-only fields of {@link Trail}, which its native value and its forms have. */
 export interface TrailView {
   /** The points. */
   readonly points: pp.ListView<PointView>;
 }
 
-/** The fields of {@link Trail}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Trail}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface TrailViewMut extends TrailView {}
 
 /** A ref of an encoded {@link Trail}, which reads each field when it is got. */
@@ -181,7 +181,7 @@ export declare class TrailRef extends pp.PacketRef<Trail> implements TrailView {
 /** A ref of an encoded {@link Trail} in the program's bytes, whose fixed-size fields are set in place. */
 export declare class TrailMut extends TrailRef {}
 
-/** A buf of an encoded {@link Trail}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Trail}, which owns its bytes and sets each field. */
 export declare class TrailBuf extends TrailMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -223,16 +223,16 @@ export interface Stride {
   distance: number;
 }
 
-/** The codec of {@link Stride}, with its binary & JSON functions. */
+/** The codec of {@link Stride}, with its binary and JSON functions. */
 export declare const Stride: pp.Struct<Stride, StrideRef>;
 
-/** The read-only fields of {@link Stride}, which its native value & its forms have. */
+/** The read-only fields of {@link Stride}, which its native value and its forms have. */
 export interface StrideView {
   /** The distance. */
   readonly distance: number;
 }
 
-/** The fields of {@link Stride}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Stride}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface StrideViewMut extends StrideView {
   /** The distance. */
   distance: number;
@@ -252,7 +252,7 @@ export declare class StrideMut extends StrideRef {
   set distance(value: number);
 }
 
-/** A buf of an encoded {@link Stride}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Stride}, which owns its bytes and sets each field. */
 export declare class StrideBuf extends StrideMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);

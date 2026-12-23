@@ -3,7 +3,7 @@ use crate::typescript::ScriptCode;
 /// A document of code that Prettier would print, which is broken over lines by its groups.
 ///
 /// # Note
-/// - A group is on one line when it fits with the code after it, & else its lines are broken.
+/// - A group is on one line when it fits with the code after it, and else its lines are broken.
 /// - The groups are printed like Prettier prints them, from the outside in.
 #[must_use]
 #[derive(Clone, Debug)]
@@ -20,7 +20,7 @@ pub(crate) enum ScriptDoc {
     /// Text that is only written when its group is broken. (ex: a trailing comma)
     IfBroken(&'static str),
 
-    /// The docs that are on one line when they fit, & else broken.
+    /// The docs that are on one line when they fit, and else broken.
     Group(Vec<ScriptDoc>),
 
     /// The docs, whose lines are a level in when broken.
@@ -37,7 +37,7 @@ enum Mode {
     Broken,
 }
 
-/// A doc to print, with the level of its lines & the mode of its group.
+/// A doc to print, with the level of its lines and the mode of its group.
 #[derive(Copy, Clone, Debug)]
 struct Command<'a> {
     level: usize,
@@ -56,10 +56,11 @@ impl ScriptDoc {
         Self::Text(text.into())
     }
 
-    /// Creates the docs between the `open` & the `close` brackets, which are each on a line when broken.
+    /// Creates the docs between the `open` and the `close` brackets, which are each on a line when
+    /// broken.
     ///
     /// # Note
-    /// - The docs are separated by commas, & the `trailing` text follows the last when broken.
+    /// - The docs are separated by commas, and the `trailing` text follows the last when broken.
     pub(crate) fn bracketed(
         open: &str,
         docs: Vec<Self>,

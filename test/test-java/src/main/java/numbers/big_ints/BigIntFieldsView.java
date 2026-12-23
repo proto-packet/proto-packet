@@ -59,7 +59,7 @@ public interface BigIntFieldsView extends Source<BigIntFields> {
     Set<BigInteger> five();
 
     /**
-     * A map of <code>bigint</code> keys &amp; values.
+     * A map of <code>bigint</code> keys and values.
      *
      * @return the value
      */

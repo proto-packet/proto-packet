@@ -39,7 +39,7 @@ class ManyBitsBuf;
 ///     // The ninth `bool` field, the first bit of the second byte.
 ///     nine: bool;
 ///
-///     // An optional `bool` field, with its presence bit & its value bit.
+///     // An optional `bool` field, with its presence bit and its value bit.
 ///     ten: option<bool>;
 /// }
 /// ```
@@ -71,14 +71,14 @@ struct ManyBits {
     /// The ninth `bool` field, the first bit of the second byte.
     bool nine = {};
 
-    /// An optional `bool` field, with its presence bit & its value bit.
+    /// An optional `bool` field, with its presence bit and its value bit.
     std::optional<bool> ten;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const ManyBits& a, const ManyBits& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const ManyBits& a, const ManyBits& b);
 
 /// A view of an encoded `ManyBits`, whose bytes were checked like decoding.
@@ -129,7 +129,7 @@ public:
     /// The ninth `bool` field, the first bit of the second byte.
     bool nine() const noexcept;
 
-    /// An optional `bool` field, with its presence bit & its value bit.
+    /// An optional `bool` field, with its presence bit and its value bit.
     std::optional<bool> ten() const noexcept;
 
 private:
@@ -341,7 +341,7 @@ public:
     /// The ninth `bool` field, the first bit of the second byte.
     bool nine() const noexcept;
 
-    /// An optional `bool` field, with its presence bit & its value bit.
+    /// An optional `bool` field, with its presence bit and its value bit.
     std::optional<bool> ten() const noexcept;
 
 private:

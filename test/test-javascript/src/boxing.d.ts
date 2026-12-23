@@ -16,7 +16,7 @@ export type Color =
   /** The first case. */
   'Red' | number;
 
-/** The codec of {@link Color}, with its binary & JSON functions. */
+/** The codec of {@link Color}, with its binary and JSON functions. */
 export declare const Color: pp.Enum<Color>;
 
 /**
@@ -40,10 +40,10 @@ export interface Point {
   y: number;
 }
 
-/** The codec of {@link Point}, with its binary & JSON functions. */
+/** The codec of {@link Point}, with its binary and JSON functions. */
 export declare const Point: pp.Struct<Point, PointRef>;
 
-/** The read-only fields of {@link Point}, which its native value & its forms have. */
+/** The read-only fields of {@link Point}, which its native value and its forms have. */
 export interface PointView {
   /** The x coordinate. */
   readonly x: number;
@@ -52,7 +52,7 @@ export interface PointView {
   readonly y: number;
 }
 
-/** The fields of {@link Point}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Point}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface PointViewMut extends PointView {
   /** The x coordinate. */
   x: number;
@@ -81,7 +81,7 @@ export declare class PointMut extends PointRef {
   set y(value: number);
 }
 
-/** A buf of an encoded {@link Point}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Point}, which owns its bytes and sets each field. */
 export declare class PointBuf extends PointMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -126,10 +126,10 @@ export interface BoxedFields {
   five: Color;
 }
 
-/** The codec of {@link BoxedFields}, with its binary & JSON functions. */
+/** The codec of {@link BoxedFields}, with its binary and JSON functions. */
 export declare const BoxedFields: pp.Struct<BoxedFields, BoxedFieldsRef>;
 
-/** The read-only fields of {@link BoxedFields}, which its native value & its forms have. */
+/** The read-only fields of {@link BoxedFields}, which its native value and its forms have. */
 export interface BoxedFieldsView {
   /** A boxed struct field. */
   readonly one: PointView;
@@ -147,7 +147,7 @@ export interface BoxedFieldsView {
   readonly five: Color;
 }
 
-/** The fields of {@link BoxedFields}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link BoxedFields}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface BoxedFieldsViewMut extends BoxedFieldsView {
   /** A boxed struct field. */
   get one(): PointView;
@@ -206,7 +206,7 @@ export declare class BoxedFieldsMut extends BoxedFieldsRef {
   setThreeAt(index: number, value: number): void;
 }
 
-/** A buf of an encoded {@link BoxedFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link BoxedFields}, which owns its bytes and sets each field. */
 export declare class BoxedFieldsBuf extends BoxedFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -238,16 +238,16 @@ export interface BoxedPoint {
   point: Point;
 }
 
-/** The codec of {@link BoxedPoint}, with its binary & JSON functions. */
+/** The codec of {@link BoxedPoint}, with its binary and JSON functions. */
 export declare const BoxedPoint: pp.Struct<BoxedPoint, BoxedPointRef>;
 
-/** The read-only fields of {@link BoxedPoint}, which its native value & its forms have. */
+/** The read-only fields of {@link BoxedPoint}, which its native value and its forms have. */
 export interface BoxedPointView {
   /** The boxed point. */
   readonly point: PointView;
 }
 
-/** The fields of {@link BoxedPoint}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link BoxedPoint}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface BoxedPointViewMut extends BoxedPointView {
   /** The boxed point. */
   get point(): PointView;
@@ -268,7 +268,7 @@ export declare class BoxedPointMut extends BoxedPointRef {
   set point(value: pp.Build<Point>);
 }
 
-/** A buf of an encoded {@link BoxedPoint}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link BoxedPoint}, which owns its bytes and sets each field. */
 export declare class BoxedPointBuf extends BoxedPointMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -289,16 +289,16 @@ export interface BoxedPoints {
   points: BoxedPoint[];
 }
 
-/** The codec of {@link BoxedPoints}, with its binary & JSON functions. */
+/** The codec of {@link BoxedPoints}, with its binary and JSON functions. */
 export declare const BoxedPoints: pp.Struct<BoxedPoints, BoxedPointsRef>;
 
-/** The read-only fields of {@link BoxedPoints}, which its native value & its forms have. */
+/** The read-only fields of {@link BoxedPoints}, which its native value and its forms have. */
 export interface BoxedPointsView {
   /** The points. */
   readonly points: pp.ListView<BoxedPointView>;
 }
 
-/** The fields of {@link BoxedPoints}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link BoxedPoints}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface BoxedPointsViewMut extends BoxedPointsView {}
 
 /** A ref of an encoded {@link BoxedPoints}, which reads each field when it is got. */
@@ -312,7 +312,7 @@ export declare class BoxedPointsRef extends pp.PacketRef<BoxedPoints> implements
 /** A ref of an encoded {@link BoxedPoints} in the program's bytes, whose fixed-size fields are set in place. */
 export declare class BoxedPointsMut extends BoxedPointsRef {}
 
-/** A buf of an encoded {@link BoxedPoints}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link BoxedPoints}, which owns its bytes and sets each field. */
 export declare class BoxedPointsBuf extends BoxedPointsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -349,10 +349,10 @@ export interface Node {
   next?: Node | undefined;
 }
 
-/** The codec of {@link Node}, with its binary & JSON functions. */
+/** The codec of {@link Node}, with its binary and JSON functions. */
 export declare const Node: pp.Struct<Node, NodeRef>;
 
-/** The read-only fields of {@link Node}, which its native value & its forms have. */
+/** The read-only fields of {@link Node}, which its native value and its forms have. */
 export interface NodeView {
   /** The value. */
   readonly value: number;
@@ -361,7 +361,7 @@ export interface NodeView {
   readonly next?: NodeView | undefined;
 }
 
-/** The fields of {@link Node}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Node}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface NodeViewMut extends NodeView {
   /** The value. */
   value: number;
@@ -384,7 +384,7 @@ export declare class NodeMut extends NodeRef {
   set value(value: number);
 }
 
-/** A buf of an encoded {@link Node}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Node}, which owns its bytes and sets each field. */
 export declare class NodeBuf extends NodeMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -414,10 +414,10 @@ export interface Fork {
   branches?: Fork[] | undefined;
 }
 
-/** The codec of {@link Fork}, with its binary & JSON functions. */
+/** The codec of {@link Fork}, with its binary and JSON functions. */
 export declare const Fork: pp.Struct<Fork, ForkRef>;
 
-/** The read-only fields of {@link Fork}, which its native value & its forms have. */
+/** The read-only fields of {@link Fork}, which its native value and its forms have. */
 export interface ForkView {
   /** The value. */
   readonly value: number;
@@ -426,7 +426,7 @@ export interface ForkView {
   readonly branches?: pp.ListView<ForkView> | undefined;
 }
 
-/** The fields of {@link Fork}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Fork}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface ForkViewMut extends ForkView {
   /** The value. */
   value: number;
@@ -449,7 +449,7 @@ export declare class ForkMut extends ForkRef {
   set value(value: number);
 }
 
-/** A buf of an encoded {@link Fork}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Fork}, which owns its bytes and sets each field. */
 export declare class ForkBuf extends ForkMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -496,10 +496,10 @@ export interface BoxedMessage {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link BoxedMessage}, with its binary & JSON functions. */
+/** The codec of {@link BoxedMessage}, with its binary and JSON functions. */
 export declare const BoxedMessage: pp.Message<BoxedMessage, BoxedMessageRef>;
 
-/** The read-only fields of {@link BoxedMessage}, which its native value & its forms have. */
+/** The read-only fields of {@link BoxedMessage}, which its native value and its forms have. */
 export interface BoxedMessageView {
   /** A boxed struct field. */
   readonly one?: PointView | undefined;
@@ -528,7 +528,7 @@ export declare class BoxedMessageRef extends pp.MessageRef<BoxedMessage> impleme
   get three(): PointRef | null | undefined;
 }
 
-/** A buf of an encoded {@link BoxedMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link BoxedMessage}, which owns its bytes and sets each field. */
 export declare class BoxedMessageBuf extends BoxedMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -573,10 +573,10 @@ export interface Tree {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link Tree}, with its binary & JSON functions. */
+/** The codec of {@link Tree}, with its binary and JSON functions. */
 export declare const Tree: pp.Message<Tree, TreeRef>;
 
-/** The read-only fields of {@link Tree}, which its native value & its forms have. */
+/** The read-only fields of {@link Tree}, which its native value and its forms have. */
 export interface TreeView {
   /** The value. */
   readonly value?: number | undefined;
@@ -605,7 +605,7 @@ export declare class TreeRef extends pp.MessageRef<Tree> implements TreeView {
   get right(): TreeRef | undefined;
 }
 
-/** A buf of an encoded {@link Tree}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Tree}, which owns its bytes and sets each field. */
 export declare class TreeBuf extends TreeRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -654,10 +654,10 @@ export type BoxedVariant =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link BoxedVariant}, with its binary & JSON functions. */
+/** The codec of {@link BoxedVariant}, with its binary and JSON functions. */
 export declare const BoxedVariant: pp.Variant<BoxedVariant, BoxedVariantRef, BoxedVariantBuf>;
 
-/** The read-only cases of {@link BoxedVariant}, which its native value & its forms have. */
+/** The read-only cases of {@link BoxedVariant}, which its native value and its forms have. */
 export type BoxedVariantView =
   | {
       /** A boxed struct case. */
@@ -676,7 +676,7 @@ export type BoxedVariantView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link BoxedVariant}, with its case & the ref of its value. */
+/** A ref of an encoded {@link BoxedVariant}, with its case and the ref of its value. */
 export type BoxedVariantRef = pp.VariantRef<BoxedVariant> &
   (
     | { readonly case: 'One'; readonly value: PointRef }
@@ -685,7 +685,7 @@ export type BoxedVariantRef = pp.VariantRef<BoxedVariant> &
     | pp.UnknownCase
   );
 
-/** A buf of an encoded {@link BoxedVariant}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link BoxedVariant}, which owns its bytes and is set to a value. */
 export type BoxedVariantBuf = pp.VariantBuf<BoxedVariant> & BoxedVariantRef;
 
 /** The class of the refs of {@link BoxedVariant}. */
@@ -736,10 +736,10 @@ export type Expression =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link Expression}, with its binary & JSON functions. */
+/** The codec of {@link Expression}, with its binary and JSON functions. */
 export declare const Expression: pp.Variant<Expression, ExpressionRef, ExpressionBuf>;
 
-/** The read-only cases of {@link Expression}, which its native value & its forms have. */
+/** The read-only cases of {@link Expression}, which its native value and its forms have. */
 export type ExpressionView =
   | {
       /** A number. */
@@ -763,7 +763,7 @@ export type ExpressionView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Expression}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Expression}, with its case and the ref of its value. */
 export type ExpressionRef = pp.VariantRef<Expression> &
   (
     | { readonly case: 'Number'; readonly value: bigint }
@@ -773,7 +773,7 @@ export type ExpressionRef = pp.VariantRef<Expression> &
     | pp.UnknownCase
   );
 
-/** A buf of an encoded {@link Expression}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Expression}, which owns its bytes and is set to a value. */
 export type ExpressionBuf = pp.VariantBuf<Expression> & ExpressionRef;
 
 /** The class of the refs of {@link Expression}. */
@@ -797,16 +797,16 @@ export interface LargeStruct {
   large: Uint8Array;
 }
 
-/** The codec of {@link LargeStruct}, with its binary & JSON functions. */
+/** The codec of {@link LargeStruct}, with its binary and JSON functions. */
 export declare const LargeStruct: pp.Struct<LargeStruct, LargeStructRef>;
 
-/** The read-only fields of {@link LargeStruct}, which its native value & its forms have. */
+/** The read-only fields of {@link LargeStruct}, which its native value and its forms have. */
 export interface LargeStructView {
   /** An array of 4 MiB. */
   readonly large: Uint8Array;
 }
 
-/** The fields of {@link LargeStruct}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link LargeStruct}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface LargeStructViewMut extends LargeStructView {
   /** An array of 4 MiB. */
   large: Uint8Array;
@@ -826,7 +826,7 @@ export declare class LargeStructMut extends LargeStructRef {
   set large(value: Uint8Array);
 }
 
-/** A buf of an encoded {@link LargeStruct}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link LargeStruct}, which owns its bytes and sets each field. */
 export declare class LargeStructBuf extends LargeStructMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -850,10 +850,10 @@ export interface LargeMessage {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link LargeMessage}, with its binary & JSON functions. */
+/** The codec of {@link LargeMessage}, with its binary and JSON functions. */
 export declare const LargeMessage: pp.Message<LargeMessage, LargeMessageRef>;
 
-/** The read-only fields of {@link LargeMessage}, which its native value & its forms have. */
+/** The read-only fields of {@link LargeMessage}, which its native value and its forms have. */
 export interface LargeMessageView {
   /** An array of 4 MiB. */
   readonly large?: Uint8Array | undefined;
@@ -870,7 +870,7 @@ export declare class LargeMessageRef extends pp.MessageRef<LargeMessage> impleme
   get large(): Uint8Array | undefined;
 }
 
-/** A buf of an encoded {@link LargeMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link LargeMessage}, which owns its bytes and sets each field. */
 export declare class LargeMessageBuf extends LargeMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -897,10 +897,10 @@ export type LargeVariant =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link LargeVariant}, with its binary & JSON functions. */
+/** The codec of {@link LargeVariant}, with its binary and JSON functions. */
 export declare const LargeVariant: pp.Variant<LargeVariant, LargeVariantRef, LargeVariantBuf>;
 
-/** The read-only cases of {@link LargeVariant}, which its native value & its forms have. */
+/** The read-only cases of {@link LargeVariant}, which its native value and its forms have. */
 export type LargeVariantView =
   | {
       /** An array of 4 MiB. */
@@ -909,10 +909,10 @@ export type LargeVariantView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link LargeVariant}, with its case & the ref of its value. */
+/** A ref of an encoded {@link LargeVariant}, with its case and the ref of its value. */
 export type LargeVariantRef = pp.VariantRef<LargeVariant> & LargeVariantView;
 
-/** A buf of an encoded {@link LargeVariant}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link LargeVariant}, which owns its bytes and is set to a value. */
 export type LargeVariantBuf = pp.VariantBuf<LargeVariant> & LargeVariantView;
 
 /** The class of the refs of {@link LargeVariant}. */
@@ -946,10 +946,10 @@ export type Chain =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link Chain}, with its binary & JSON functions. */
+/** The codec of {@link Chain}, with its binary and JSON functions. */
 export declare const Chain: pp.Variant<Chain, ChainRef, ChainBuf>;
 
-/** The read-only cases of {@link Chain}, which its native value & its forms have. */
+/** The read-only cases of {@link Chain}, which its native value and its forms have. */
 export type ChainView =
   | {
       /** The end of the chain. */
@@ -962,11 +962,11 @@ export type ChainView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Chain}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Chain}, with its case and the ref of its value. */
 export type ChainRef = pp.VariantRef<Chain> &
   ({ readonly case: 'End' } | { readonly case: 'Next'; readonly value: LinkRef } | pp.UnknownCase);
 
-/** A buf of an encoded {@link Chain}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Chain}, which owns its bytes and is set to a value. */
 export type ChainBuf = pp.VariantBuf<Chain> & ChainRef;
 
 /** The class of the refs of {@link Chain}. */
@@ -996,10 +996,10 @@ export interface Link {
   rest: Chain;
 }
 
-/** The codec of {@link Link}, with its binary & JSON functions. */
+/** The codec of {@link Link}, with its binary and JSON functions. */
 export declare const Link: pp.Struct<Link, LinkRef>;
 
-/** The read-only fields of {@link Link}, which its native value & its forms have. */
+/** The read-only fields of {@link Link}, which its native value and its forms have. */
 export interface LinkView {
   /** The value. */
   readonly value: number;
@@ -1008,7 +1008,7 @@ export interface LinkView {
   readonly rest: ChainView;
 }
 
-/** The fields of {@link Link}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Link}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface LinkViewMut extends LinkView {
   /** The value. */
   value: number;
@@ -1031,7 +1031,7 @@ export declare class LinkMut extends LinkRef {
   set value(value: number);
 }
 
-/** A buf of an encoded {@link Link}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Link}, which owns its bytes and sets each field. */
 export declare class LinkBuf extends LinkMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);

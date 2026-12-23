@@ -74,7 +74,7 @@ impl EncodedEndList<'_> {
     /// Gets the size of the end list of the `count` of elements.
     ///
     /// # Note
-    /// - No element & one element both have no ends.
+    /// - No element and one element both have no ends.
     #[inline]
     #[must_use]
     const fn size(count: usize) -> usize {

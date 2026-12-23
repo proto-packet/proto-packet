@@ -34,7 +34,8 @@ impl CSharpGenerator {
 impl CSharpGenerator {
     //! Service
 
-    /// Generates the interface, the dispatcher & the client of the `service` with the linked `name`.
+    /// Generates the interface, the dispatcher and the client of the `service` with the linked
+    /// `name`.
     ///
     /// # Note
     /// - The interface has an async method for each call. (ex: `IGreeter<TContext>`)
@@ -74,7 +75,7 @@ impl CSharpGenerator {
     /// Generates the interface with the C# `interface_ident` of the `service`.
     ///
     /// # Note
-    /// - A method takes the context, the request & a token that cancels the call.
+    /// - A method takes the context, the request and a token that cancels the call.
     /// - It gives a task of the response.
     fn gen_service_interface(
         &self,
@@ -217,7 +218,7 @@ impl CSharpGenerator {
     /// Generates the case of the dispatcher that handles the `call`.
     ///
     /// # Note
-    /// - The case decodes the request, calls the implementation & encodes the response.
+    /// - The case decodes the request, calls the implementation and encodes the response.
     /// - The method of the call is in the interface with the C# `interface_ident`.
     fn gen_call_case(
         &self,

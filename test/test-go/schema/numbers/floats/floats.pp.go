@@ -141,7 +141,7 @@ func (v *Halves) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type HalvesRef []byte
 
-// NewHalvesRef checks the bytes of a struct like its decoding, & views them.
+// NewHalvesRef checks the bytes of a struct like its decoding, and views them.
 func NewHalvesRef(b []byte) (HalvesRef, error) {
 	if err := HalvesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -203,7 +203,7 @@ type HalvesBuf struct {
 	b []byte
 }
 
-// NewHalvesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewHalvesBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewHalvesBuf(b []byte) (HalvesBuf, error) {
 	r, err := NewHalvesRef(b)
 	if err != nil {
@@ -273,7 +273,7 @@ func (b *HalvesBuf) SetB(v protopacket.Float16) error {
 // HalvesMut is a view of the encoded bytes of a [Halves], which sets its fixed-size fields in place.
 type HalvesMut []byte
 
-// NewHalvesMut checks the bytes of a struct, & views them to set fields.
+// NewHalvesMut checks the bytes of a struct, and views them to set fields.
 func NewHalvesMut(b []byte) (HalvesMut, error) {
 	if err := HalvesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -536,7 +536,7 @@ func (v *Quads) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type QuadsRef []byte
 
-// NewQuadsRef checks the bytes of a struct like its decoding, & views them.
+// NewQuadsRef checks the bytes of a struct like its decoding, and views them.
 func NewQuadsRef(b []byte) (QuadsRef, error) {
 	if err := QuadsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -598,7 +598,7 @@ type QuadsBuf struct {
 	b []byte
 }
 
-// NewQuadsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewQuadsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewQuadsBuf(b []byte) (QuadsBuf, error) {
 	r, err := NewQuadsRef(b)
 	if err != nil {
@@ -668,7 +668,7 @@ func (b *QuadsBuf) SetB(v protopacket.Float128) error {
 // QuadsMut is a view of the encoded bytes of a [Quads], which sets its fixed-size fields in place.
 type QuadsMut []byte
 
-// NewQuadsMut checks the bytes of a struct, & views them to set fields.
+// NewQuadsMut checks the bytes of a struct, and views them to set fields.
 func NewQuadsMut(b []byte) (QuadsMut, error) {
 	if err := QuadsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -796,7 +796,7 @@ func ProtoPacketLayoutQuads() protopacket.Layout {
 	return protopacket.Layout{Size: 32, Absence: protopacket.AbsencePresenceByte}
 }
 
-// A struct with `f16` & `f128` fields of each kind.
+// A struct with `f16` and `f128` fields of each kind.
 //
 //	struct FloatFields {
 //	    // An `f16` field.
@@ -820,7 +820,7 @@ func ProtoPacketLayoutQuads() protopacket.Layout {
 //	    // A set of `f16` values.
 //	    seven: set<f16>;
 //
-//	    // A map of `f128` keys & `f16` values.
+//	    // A map of `f128` keys and `f16` values.
 //	    eight: map<f128, f16>;
 //
 //	    // A list of plain structs of `f16` values.
@@ -851,7 +851,7 @@ type FloatFields struct {
 	// A set of `f16` values.
 	Seven []protopacket.Float16
 
-	// A map of `f128` keys & `f16` values.
+	// A map of `f128` keys and `f16` values.
 	Eight map[protopacket.Float128]protopacket.Float16
 
 	// A list of plain structs of `f16` values.
@@ -1386,7 +1386,7 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FloatFieldsRef []byte
 
-// NewFloatFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewFloatFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewFloatFieldsRef(b []byte) (FloatFieldsRef, error) {
 	if err := FloatFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1596,7 +1596,7 @@ type FloatFieldsBuf struct {
 	b []byte
 }
 
-// NewFloatFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewFloatFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewFloatFieldsBuf(b []byte) (FloatFieldsBuf, error) {
 	r, err := NewFloatFieldsRef(b)
 	if err != nil {
@@ -1851,7 +1851,7 @@ func (b *FloatFieldsBuf) SetFiveAt(i int, v protopacket.Float16) error {
 	return nil
 }
 
-// AddSevenElement adds the value to the field `seven`, & gets if it is new.
+// AddSevenElement adds the value to the field `seven`, and gets if it is new.
 func (b *FloatFieldsBuf) AddSevenElement(v protopacket.Float16) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Float16(v)
@@ -1920,7 +1920,7 @@ func (b *FloatFieldsBuf) SetEightEntry(k protopacket.Float128, v protopacket.Flo
 	return nil
 }
 
-// RemoveEightEntry removes the key from the field `eight`, & gets if it was there.
+// RemoveEightEntry removes the key from the field `eight`, and gets if it was there.
 func (b *FloatFieldsBuf) RemoveEightEntry(k protopacket.Float128) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Float128(k)
@@ -1986,7 +1986,7 @@ func (b *FloatFieldsBuf) SetTenAt(i int, v Quads) error {
 // FloatFieldsMut is a view of the encoded bytes of a [FloatFields], which sets its fixed-size fields in place.
 type FloatFieldsMut []byte
 
-// NewFloatFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewFloatFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewFloatFieldsMut(b []byte) (FloatFieldsMut, error) {
 	if err := FloatFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2364,7 +2364,7 @@ type FloatFieldsBuilder struct {
 	// A set of `f16` values.
 	Seven protopacket.Elements[protopacket.Float16]
 
-	// A map of `f128` keys & `f16` values.
+	// A map of `f128` keys and `f16` values.
 	Eight protopacket.Entries[protopacket.Float128, protopacket.Float16]
 
 	// A list of plain structs of `f16` values.
@@ -2481,7 +2481,7 @@ func ProtoPacketLayoutFloatFields() protopacket.Layout {
 	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
-// A message with `f16` & `f128` fields.
+// A message with `f16` and `f128` fields.
 //
 //	message FloatMessage {
 //	    // An `f16` field.
@@ -2727,7 +2727,7 @@ func (v *FloatMessage) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FloatMessageRef []byte
 
-// NewFloatMessageRef checks the bytes of a message like its decoding, & views them.
+// NewFloatMessageRef checks the bytes of a message like its decoding, and views them.
 func NewFloatMessageRef(b []byte) (FloatMessageRef, error) {
 	if err := FloatMessageRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2824,7 +2824,7 @@ type FloatMessageBuf struct {
 	b []byte
 }
 
-// NewFloatMessageBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewFloatMessageBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewFloatMessageBuf(b []byte) (FloatMessageBuf, error) {
 	r, err := NewFloatMessageRef(b)
 	if err != nil {
@@ -3119,7 +3119,7 @@ func ProtoPacketLayoutFloatMessage() protopacket.Layout {
 	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
-// A variant with `f16` & `f128` cases.
+// A variant with `f16` and `f128` cases.
 //
 //	variant FloatCase {
 //	    // An `f16` case.
@@ -3342,7 +3342,7 @@ func DecodeFloatCaseJSON(r *protopacket.JSONReader, dst *FloatCase) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FloatCaseRef []byte
 
-// NewFloatCaseRef checks the bytes of a variant like its decoding, & views them.
+// NewFloatCaseRef checks the bytes of a variant like its decoding, and views them.
 func NewFloatCaseRef(b []byte) (FloatCaseRef, error) {
 	if err := FloatCaseRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -3428,7 +3428,7 @@ type FloatCaseBuf struct {
 	b []byte
 }
 
-// NewFloatCaseBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewFloatCaseBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewFloatCaseBuf(b []byte) (FloatCaseBuf, error) {
 	r, err := NewFloatCaseRef(b)
 	if err != nil {

@@ -25,7 +25,7 @@ macro_rules! impl_probability {
             /// Creates the probability nearest to the `value`.
             ///
             /// # Note
-            /// - The `value` is clamped to 0 & 1, & NaN is 0.
+            /// - The `value` is clamped to 0 and 1, and NaN is 0.
             /// - A tie rounds away from 0.
             pub fn from_f64(value: f64) -> Self {
                 let value: f64 = if value.is_nan() {

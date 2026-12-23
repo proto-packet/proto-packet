@@ -64,7 +64,7 @@ public class ElementSetterTests
         expected.Three[0] = NewPoint(7, 7);
         expected.Four[1] = [0, 0, 0];
 
-        // an element of an array in the header is set in place by a mut, a view mut & a buf
+        // an element of an array in the header is set in place by a mut, a view mut and a buf
         byte[] bytes = Arrays().Encode();
         SetArrays(ArrayFieldsMut.Create(bytes));
         Assert.Equal(expected.Encode(), bytes);
@@ -116,7 +116,7 @@ public class ElementSetterTests
         Assert.Throws<ArgumentOutOfRangeException>(() => native.SetFiveAt(4, 9));
         Assert.Equal([1, 9, 3, 4], ((ArrayFields)native).Five);
 
-        // an absent map gets its first entry, & a key is never removed from it
+        // an absent map gets its first entry, and a key is never removed from it
         MapFieldsBuf maps = MapFieldsBuf.From(EmptyMaps());
         Assert.False(maps.RemoveSixEntry(Key));
         Assert.Equal(EmptyMaps().Encode(), maps.Encode());
@@ -137,7 +137,7 @@ public class ElementSetterTests
         MapFieldsBuf buf = MapFieldsBuf.From(native);
         MapFields expected = MapFields.Decode(native.Encode());
 
-        // a key is added in order, & a key that is there gets the new value
+        // a key is added in order, and a key that is there gets the new value
         foreach ((uint key, ulong value) in new[] { (2u, 20ul), (3u, 33ul), (0u, 0ul), (9u, ulong.MaxValue) })
         {
             buf.SetOneEntry(key, value);
@@ -152,7 +152,7 @@ public class ElementSetterTests
         expected.Seven[2] = new Empty();
         Assert.Equal(expected.Encode(), buf.Encode());
 
-        // a removed key is gone, & a key that isn't there changes nothing
+        // a removed key is gone, and a key that isn't there changes nothing
         Assert.True(buf.RemoveOneEntry(1));
         expected.One.Remove(1);
         Assert.False(buf.RemoveOneEntry(5));
@@ -170,7 +170,7 @@ public class ElementSetterTests
     {
         CollectionsBuf buf = CollectionsBuf.From(new Collections());
 
-        // an absent field has no elements, & an absent map gets its first entry
+        // an absent field has no elements, and an absent map gets its first entry
         Assert.Throws<ArgumentOutOfRangeException>(() => buf.SetOneAt(0, 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => buf.SetFourAt(0, 1));
         buf.SetSevenEntry("k", 5);
@@ -216,7 +216,7 @@ public class ElementSetterTests
         Assert.Equal(NewPoint(7, 8), pointBuf.Decode());
         Assert.Equal(NewPoint(7, 8).Encode(), bytes);
 
-        // a struct field & an optional one, & enum fields
+        // a struct field and an optional one, and enum fields
         StructFields fields = NewStructFields();
         StructFieldsBuf fieldsBuf = StructFieldsBuf.From(fields);
         bytes = fields.Encode();

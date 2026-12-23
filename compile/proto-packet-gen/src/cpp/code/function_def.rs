@@ -34,7 +34,7 @@ impl FunctionDef {
 impl FunctionDef {
     //! Builder
 
-    /// Adds the parameter with the C++ `param_type` & the `name`. Returns the function itself.
+    /// Adds the parameter with the C++ `param_type` and the `name`. Returns the function itself.
     pub(crate) fn with_param<S0, S1>(mut self, param_type: S0, name: S1) -> Self
     where
         S0: Into<String>,

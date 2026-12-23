@@ -30,8 +30,9 @@ impl PythonGenerator {
     /// Gets the names of the element setters of the `field` with the `type_tag`.
     ///
     /// # Note
-    /// - A list & an array have `set_<f>_at`, & a set has `add_<f>_element` & `remove_<f>_element`.
-    /// - A map has `set_<f>_entry` & `remove_<f>_entry`, & any other type has none.
+    /// - A list and an array have `set_<f>_at`, and a set has `add_<f>_element` and
+    ///   `remove_<f>_element`.
+    /// - A map has `set_<f>_entry` and `remove_<f>_entry`, and any other type has none.
     pub(crate) fn element_setter_names<F>(&self, field: &F, type_tag: &TypeTag) -> Vec<String>
     where
         F: WithConfig + WithFieldName,

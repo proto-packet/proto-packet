@@ -13,7 +13,7 @@ import (
 	timeOfDay "github.com/proto-packet/proto-packet/test/test-go/schema/time_of_day"
 )
 
-// TestBitsets checks the bits of a bitset, its order & its encoding.
+// TestBitsets checks the bits of a bitset, its order and its encoding.
 func TestBitsets(t *testing.T) {
 	bits := []bool{true, false, false, true, true, false, true, false, false, true}
 	bitset := protopacket.NewBitset(bits...)
@@ -21,7 +21,7 @@ func TestBitsets(t *testing.T) {
 		t.Fatalf("bits %v", bitset.Bits())
 	}
 
-	// a bitset is ordered by its first bit that differs, & then by its length
+	// a bitset is ordered by its first bit that differs, and then by its length
 	for _, c := range [][2][]bool{
 		{{}, {false}},
 		{{false, true}, {true}},
@@ -32,7 +32,7 @@ func TestBitsets(t *testing.T) {
 		}
 	}
 
-	// a bitset is its bits & then a 1 bit, & no bits are no bytes
+	// a bitset is its bits and then a 1 bit, and no bits are no bytes
 	for _, c := range []struct {
 		bits []bool
 		hex  string
@@ -59,7 +59,7 @@ func TestBitsets(t *testing.T) {
 	}
 }
 
-// TestTimeOfDay checks the parts & the range of a time of day.
+// TestTimeOfDay checks the parts and the range of a time of day.
 func TestTimeOfDay(t *testing.T) {
 	last, ok := protopacket.TimeOfDayOf(23, 59, 59, 999_999_999)
 	if !ok || last != protopacket.Day-1 || last.String() != "23:59:59.999999999" {

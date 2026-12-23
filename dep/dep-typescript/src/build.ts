@@ -1,10 +1,10 @@
 /**
- * The builders: a native value that holds mapped lists, sets & maps of the program's own elements.
+ * The builders: a native value that holds mapped lists, sets and maps of the program's own elements.
  *
- * - A native value is already a builder, since it holds its strings, bytes & nested values as they are.
+ * - A native value is already a builder, since it holds its strings, bytes and nested values as they are.
  * - Where it holds a list, a set or a map, it can hold a mapped one instead, so no collection is made.
- * - A mapped collection is the elements of the program & a function that maps each to its value.
- * - {@link Build} is the type of such a value, which `encode`, `from` & the setters of a buf take.
+ * - A mapped collection is the elements of the program and a function that maps each to its value.
+ * - {@link Build} is the type of such a value, which `encode`, `from` and the setters of a buf take.
  *
  * @module
  */
@@ -15,10 +15,10 @@ import { invalidValue } from './error.ts';
 export type Elements<S> = Iterable<S> & object & ({ readonly length: number } | { readonly size: number });
 
 /**
- * A native value, or a builder of one, whose lists, sets & maps can be mapped from other elements.
+ * A native value, or a builder of one, whose lists, sets and maps can be mapped from other elements.
  *
  * - The unknown fields of a message are as they are.
- * - The elements of a set & the keys of a map are native values.
+ * - The elements of a set and the keys of a map are native values.
  */
 export type Build<T> = T extends Uint8Array | string | number | bigint | boolean | null | undefined
   ? T
@@ -45,7 +45,7 @@ function sizeOf(elements: Elements<unknown>): number {
 }
 
 /**
- * Maps each of the `elements` with the `map` function, & checks their number is the `size`.
+ * Maps each of the `elements` with the `map` function, and checks their number is the `size`.
  *
  * - The `map` function gets each element with its index.
  */
@@ -93,7 +93,7 @@ export class MappedList<T> implements Iterable<T> {
 /**
  * A set of the program's elements, each mapped to an element of the set.
  *
- * - The mapped elements must be in the order of their type, & two can't be equal.
+ * - The mapped elements must be in the order of their type, and two can't be equal.
  * - So a mapped set isn't sorted when it is written, which a native `Set` is.
  */
 export class MappedSet<T> implements Iterable<T> {
@@ -119,11 +119,11 @@ export class MappedSet<T> implements Iterable<T> {
 }
 
 /**
- * A map of the program's entries, each mapped to a key & a value of the map.
+ * A map of the program's entries, each mapped to a key and a value of the map.
  *
- * - The keys must be in the order of their type, & two can't be equal.
+ * - The keys must be in the order of their type, and two can't be equal.
  * - So a mapped map isn't sorted when it is written, which a native `Map` is.
- * - Each entry is mapped twice when the map is written: once for the keys, & once for the values.
+ * - Each entry is mapped twice when the map is written: once for the keys, and once for the values.
  */
 export class MappedMap<K, V> implements Iterable<[K, V]> {
   /** The number of entries. */
@@ -132,10 +132,10 @@ export class MappedMap<K, V> implements Iterable<[K, V]> {
   /** The entries of the program. */
   private readonly source: Iterable<unknown>;
 
-  /** The function that maps an entry to its key & its value. */
+  /** The function that maps an entry to its key and its value. */
   private readonly mapper: (entry: unknown, index: number) => [K, V];
 
-  /** Creates a new map of the `entries`, which the `map` function maps to their keys & values. */
+  /** Creates a new map of the `entries`, which the `map` function maps to their keys and values. */
   constructor(entries: Elements<unknown>, map: (entry: unknown, index: number) => [K, V]) {
     this.size = sizeOf(entries);
     this.source = entries;
@@ -147,7 +147,7 @@ export class MappedMap<K, V> implements Iterable<[K, V]> {
   }
 }
 
-/** Checks the `value` is an array or a mapped list, & gets it. */
+/** Checks the `value` is an array or a mapped list, and gets it. */
 export function checkList<T>(value: T[] | MappedList<T>, expected: string): T[] | MappedList<T> {
   if (!(Array.isArray(value) || value instanceof MappedList)) {
     throw invalidValue(expected);
@@ -165,7 +165,7 @@ export function mapSet<S, T>(elements: Elements<S>, map: (element: S, index: num
   return new MappedSet(elements, map as (element: unknown, index: number) => T);
 }
 
-/** Creates a map of the `entries`, each mapped by the `map` function to a key in order & its value. */
+/** Creates a map of the `entries`, each mapped by the `map` function to a key in order and its value. */
 export function mapMap<S, K, V>(entries: Elements<S>, map: (entry: S, index: number) => [K, V]): MappedMap<K, V> {
   return new MappedMap(entries, map as (entry: unknown, index: number) => [K, V]);
 }

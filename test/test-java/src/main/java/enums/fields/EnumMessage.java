@@ -38,7 +38,7 @@ import java.util.SortedMap;
  *     // A list of enums.
  *     two: []enums.colors.Color = 2;
  *
- *     // A map of enum keys & values.
+ *     // A map of enum keys and values.
  *     three: map<enums.colors.Color, enums.colors.Level> = 3;
  * }
  * }</pre>
@@ -186,7 +186,7 @@ public final class EnumMessage implements Packet, Comparable<EnumMessage>, EnumM
     }
 
     /**
-     * A map of enum keys &amp; values.
+     * A map of enum keys and values.
      *
      * @return the value, if it is present
      */

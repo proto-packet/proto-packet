@@ -40,7 +40,7 @@ static size_t pp_align_up(const uint8_t *data, size_t used, size_t align) {
     return used + (size_t)(aligned - address);
 }
 
-/** Adds a new block of the `capacity` to the blocks of the `arena`, & gets its bytes. */
+/** Adds a new block of the `capacity` to the blocks of the `arena`, and gets its bytes. */
 static uint8_t *pp_add_block(pp_arena *arena, size_t capacity) {
     pp_arena_block *block = malloc(sizeof(pp_arena_block) + capacity);
     if (block == NULL) {
@@ -55,7 +55,7 @@ static uint8_t *pp_add_block(pp_arena *arena, size_t capacity) {
  * Gets new memory from a new block, when the block the `arena` gives memory from is full.
  *
  * - The blocks double in size, so the arena allocates few of them.
- * - Memory larger than the next block gets a block of its own, & the arena keeps its block.
+ * - Memory larger than the next block gets a block of its own, and the arena keeps its block.
  */
 static void *pp_arena_grow(pp_arena *arena, size_t size, size_t align) {
     if (size > SIZE_MAX - align - sizeof(pp_arena_block)) {

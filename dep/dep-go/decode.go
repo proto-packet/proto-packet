@@ -60,7 +60,7 @@ func checkEnds(b []byte, count int) error {
 
 // Element gets the value with the index after the end list at the start of the bytes.
 //
-// The end list was checked, & has the ends of the count of values.
+// The end list was checked, and has the ends of the count of values.
 func Element(b []byte, entries, index int) []byte {
 	start := 4 * (entries - 1)
 	if index > 0 {
@@ -97,8 +97,8 @@ func Slot(b []byte, size, index int) []byte {
 
 // Optional reads an optional value that isn't an enum or a variant.
 //
-// A presence byte is first, & then the value or the zeros of the size of an absent value.
-// A variable-size value has the size -1, & no bytes when it is absent.
+// A presence byte is first, and then the value or the zeros of the size of an absent value.
+// A variable-size value has the size -1, and no bytes when it is absent.
 func Optional(b []byte, size int) ([]byte, bool, error) {
 	present, err := Presence(b)
 	if err != nil {
@@ -126,7 +126,7 @@ func PackedCount(b []byte, size int) (int, error) {
 	return len(b) / size, nil
 }
 
-// MapKeys splits a map that isn't empty into its keys & its values.
+// MapKeys splits a map that isn't empty into its keys and its values.
 func MapKeys(b []byte) (keys, values []byte, err error) {
 	if len(b) < 4 {
 		return nil, nil, tooShort(4, len(b))
@@ -249,7 +249,7 @@ func DecodeInt128(b []byte) Int128 {
 	return Int128{Hi: int64(binary.LittleEndian.Uint64(b[8:])), Lo: binary.LittleEndian.Uint64(b)}
 }
 
-// DecodeFloat32 reads an f32 into the target, which is no NaN but the canonical one & not -0.0.
+// DecodeFloat32 reads an f32 into the target, which is no NaN but the canonical one and not -0.0.
 func DecodeFloat32(b []byte, target *float32) error {
 	if err := CheckFloat32(b); err != nil {
 		return err
@@ -258,7 +258,7 @@ func DecodeFloat32(b []byte, target *float32) error {
 	return nil
 }
 
-// CheckFloat32 checks an f32, which is no NaN but the canonical one & not -0.0.
+// CheckFloat32 checks an f32, which is no NaN but the canonical one and not -0.0.
 func CheckFloat32(b []byte) error {
 	bits := binary.LittleEndian.Uint32(b)
 	if v := math.Float32frombits(bits); v != v && bits != nan32 || bits == 1<<31 {
@@ -267,7 +267,7 @@ func CheckFloat32(b []byte) error {
 	return nil
 }
 
-// DecodeFloat64 reads an f64 into the target, which is no NaN but the canonical one & not -0.0.
+// DecodeFloat64 reads an f64 into the target, which is no NaN but the canonical one and not -0.0.
 func DecodeFloat64(b []byte, target *float64) error {
 	if err := CheckFloat64(b); err != nil {
 		return err
@@ -276,7 +276,7 @@ func DecodeFloat64(b []byte, target *float64) error {
 	return nil
 }
 
-// CheckFloat64 checks an f64, which is no NaN but the canonical one & not -0.0.
+// CheckFloat64 checks an f64, which is no NaN but the canonical one and not -0.0.
 func CheckFloat64(b []byte) error {
 	bits := binary.LittleEndian.Uint64(b)
 	if v := math.Float64frombits(bits); v != v && bits != nan64 || bits == 1<<63 {
@@ -285,7 +285,7 @@ func CheckFloat64(b []byte) error {
 	return nil
 }
 
-// DecodeFloat16 reads an f16 into the target, which is no NaN but the canonical one & not -0.0.
+// DecodeFloat16 reads an f16 into the target, which is no NaN but the canonical one and not -0.0.
 func DecodeFloat16(b []byte, target *Float16) error {
 	v, ok := Float16FromBits(binary.LittleEndian.Uint16(b))
 	if !ok {
@@ -295,13 +295,13 @@ func DecodeFloat16(b []byte, target *Float16) error {
 	return nil
 }
 
-// CheckFloat16 checks an f16, which is no NaN but the canonical one & not -0.0.
+// CheckFloat16 checks an f16, which is no NaN but the canonical one and not -0.0.
 func CheckFloat16(b []byte) error {
 	var v Float16
 	return DecodeFloat16(b, &v)
 }
 
-// DecodeFloat128 reads an f128 into the target, which is no NaN but the canonical one & not -0.0.
+// DecodeFloat128 reads an f128 into the target, which is no NaN but the canonical one and not -0.0.
 func DecodeFloat128(b []byte, target *Float128) error {
 	v, ok := Float128FromBits(DecodeUint128(b))
 	if !ok {
@@ -311,7 +311,7 @@ func DecodeFloat128(b []byte, target *Float128) error {
 	return nil
 }
 
-// CheckFloat128 checks an f128, which is no NaN but the canonical one & not -0.0.
+// CheckFloat128 checks an f128, which is no NaN but the canonical one and not -0.0.
 func CheckFloat128(b []byte) error {
 	var v Float128
 	return DecodeFloat128(b, &v)
@@ -420,7 +420,7 @@ func DecodeBigInt(b []byte, target *BigInt) error {
 
 // CheckBigInt checks a bigint, which has the fewest bytes of its integer.
 //
-// So it has no last byte that only extends the sign of the byte before it, & 0 has no bytes.
+// So it has no last byte that only extends the sign of the byte before it, and 0 has no bytes.
 func CheckBigInt(b []byte) error {
 	n := len(b)
 	switch {
@@ -473,7 +473,7 @@ func CheckBitArray(b []byte, count int) error {
 	return nil
 }
 
-// CheckBits checks a bitset or a list of bool values, which end with a 1 bit & then 0 bits.
+// CheckBits checks a bitset or a list of bool values, which end with a 1 bit and then 0 bits.
 func CheckBits(b []byte) error {
 	if len(b) == 0 {
 		return nil
@@ -522,7 +522,7 @@ func CheckEnum(b []byte) error {
 	return nil
 }
 
-// DecodeCase reads the tag of a variant, which isn't 0, & gets the bytes of its case.
+// DecodeCase reads the tag of a variant, which isn't 0, and gets the bytes of its case.
 func DecodeCase(b []byte, levels int) (uint16, []byte, error) {
 	if levels <= 0 {
 		return 0, nil, ErrNestedTooDeep

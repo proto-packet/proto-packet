@@ -30,10 +30,10 @@ struct EmptyFormNames {
     std::variant<Ref, View, proto_packet::UnknownCase> value;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const EmptyFormNames& a, const EmptyFormNames& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const EmptyFormNames& a, const EmptyFormNames& b);
 
 /// A view of an encoded `EmptyFormNames`, whose bytes were checked like decoding.

@@ -5,9 +5,9 @@ package structs.layout
 import io.github.protopacket.Source
 
 /**
- * The getters of a [ManyBits], which its ref & its buf share.
+ * The getters of a [ManyBits], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface ManyBitsView : Source<ManyBits> {
     /** The first `bool` field. */
@@ -37,6 +37,6 @@ interface ManyBitsView : Source<ManyBits> {
     /** The ninth `bool` field, the first bit of the second byte. */
     val nine: Boolean
 
-    /** An optional `bool` field, with its presence bit & its value bit. */
+    /** An optional `bool` field, with its presence bit and its value bit. */
     val ten: Boolean?
 }

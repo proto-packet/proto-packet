@@ -1,4 +1,4 @@
-"""The tests of the generated Python code & its runtime."""
+"""The tests of the generated Python code and its runtime."""
 
 import sys
 

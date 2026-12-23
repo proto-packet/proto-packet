@@ -18,7 +18,7 @@ impl RustGenerator {
     /// Gets the folder of the `type_dec` in the `mod_folder`.
     ///
     /// # Note
-    /// - An enum & a service are one file in the `mod_folder`, so they have no folder.
+    /// - An enum and a service are one file in the `mod_folder`, so they have no folder.
     #[must_use]
     pub fn type_dec_folder(&self, mod_folder: &Path, type_dec: &TypeDec) -> Option<PathBuf> {
         if matches!(type_dec, TypeDec::Enum(_) | TypeDec::Service(_)) {

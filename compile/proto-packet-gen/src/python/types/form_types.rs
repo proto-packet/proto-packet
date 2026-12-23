@@ -8,9 +8,9 @@ impl PythonGenerator {
     /// Gets the Python type of a value of the `type_tag` that a `Ref` reads.
     ///
     /// # Note
-    /// - A struct, a message & a variant is its `Ref`, & bytes are a `memoryview`.
-    /// - A list, an array, a set & a map is a view of its encoded bytes. (ex: `pp.ListRef[int]`)
-    /// - The elements of a set & the keys of a map are decoded, so they are native types.
+    /// - A struct, a message and a variant is its `Ref`, and bytes are a `memoryview`.
+    /// - A list, an array, a set and a map is a view of its encoded bytes. (ex: `pp.ListRef[int]`)
+    /// - The elements of a set and the keys of a map are decoded, so they are native types.
     pub(crate) fn ref_type(&self, context: &ModuleContext<'_>, type_tag: &TypeTag) -> PyType {
         match type_tag {
             TypeTag::General(GeneralType::Bitset) => PyType::name("pp.BitsRef"),
@@ -58,9 +58,9 @@ impl PythonGenerator {
     /// Gets the Python type of a value of the `type_tag` that a `View` has.
     ///
     /// # Note
-    /// - It is a type that the native type & the type of a `Ref` both are.
-    /// - A struct, a message & a variant is its `View`, & bytes are `bytes` or a `memoryview`.
-    /// - A list, an array, a set & a map is any one. (ex: `pp.ListView[int]`)
+    /// - It is a type that the native type and the type of a `Ref` both are.
+    /// - A struct, a message and a variant is its `View`, and bytes are `bytes` or a `memoryview`.
+    /// - A list, an array, a set and a map is any one. (ex: `pp.ListView[int]`)
     pub(crate) fn view_type(&self, context: &ModuleContext<'_>, type_tag: &TypeTag) -> PyType {
         match type_tag {
             TypeTag::General(GeneralType::Bitset) => {

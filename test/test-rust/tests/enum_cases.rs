@@ -46,7 +46,7 @@ fn order() {
 
 #[test]
 fn form_names() {
-    // cases named like the ref & the view of a type are elements like any other case
+    // cases named like the ref and the view of a type are elements like any other case
     let cases: [FormNames; 2] = [FormNames::View, FormNames::Ref];
     let mut bytes: Vec<u8> = vec![0; 4];
     let end: usize = unsafe { write_value_unchecked(cases.as_slice(), bytes.as_mut_slice(), 0) };

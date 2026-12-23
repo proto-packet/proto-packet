@@ -7,7 +7,7 @@ use core::num::NonZeroU16;
 ///
 /// # Note
 /// - A sum of values that is too large stays at `usize::MAX`.
-/// - So the fields are added without a test, & [MessageLen::encoded_len] rejects the sum.
+/// - So the fields are added without a test, and [MessageLen::encoded_len] rejects the sum.
 /// - The values of a fixed size are added up on their own, as a plain sum.
 /// - A message mostly has few of its fields.
 /// - So a plain sum of the fields a message doesn't have costs next to nothing.
@@ -34,7 +34,8 @@ impl MessageLen {
 impl MessageLen {
     //! Construction
 
-    /// Creates the length of a message with the `count` of fields & the `high` count of high tags.
+    /// Creates the length of a message with the `count` of fields and the `high` count of high
+    /// tags.
     ///
     /// # Note
     /// - The values of the fields are added with [MessageLen::add_value].
@@ -161,7 +162,7 @@ impl MessageLen {
         }
     }
 
-    /// Adds a field with the `tag` & a value of the `len`.
+    /// Adds a field with the `tag` and a value of the `len`.
     #[inline]
     const fn add_field_len(&mut self, tag: u16, len: usize) {
         self.count += 1;

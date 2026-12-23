@@ -35,7 +35,7 @@ allprojects {
     }
 }
 
-// The formatter of the tests & the check of the generated code, which `build.sh` runs.
+// The formatter of the tests and the check of the generated code, which `build.sh` runs.
 val googleJavaFormat: Configuration = configurations.create("googleJavaFormat")
 
 dependencies {
@@ -83,7 +83,8 @@ registerFormat(
     fileTree(".") { include("src/test/**/*.java", "dependencies/*/src/test/**/*.java") },
 )
 
-// Checks that the formatter leaves the generated code as it is, & names each file it would change.
+// Checks that the formatter leaves the generated code as it is, and names each file it would
+// change.
 registerFormat(
     "checkFormat",
     listOf("--dry-run", "--set-exit-if-changed"),

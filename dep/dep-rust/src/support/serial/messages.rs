@@ -6,7 +6,7 @@ use serde::de::{Error, MapAccess, Visitor};
 use serde::ser::{Error as _, SerializeMap};
 use serde::{Deserialize, Deserializer, Serializer};
 
-/// Serializes the entry of a field of a message, with its `name` & its `value`.
+/// Serializes the entry of a field of a message, with its `name` and its `value`.
 ///
 /// # Errors
 /// Returns the error of the `map`.
@@ -21,7 +21,7 @@ where
 /// Serializes each of the `unknown_fields` of a message to the `map`.
 ///
 /// # Note
-/// - A field is the text of its tag number & its encoded bytes.
+/// - A field is the text of its tag number and its encoded bytes.
 ///
 /// # Errors
 /// Returns the error of the `map`.

@@ -18,11 +18,11 @@ import structs.types.SpecialTypes
 
 /** A builder of a [MapFields], which encodes its fields without creating the struct. */
 class MapFieldsBuilder(
-    /** A map of fixed-size keys & values. */
+    /** A map of fixed-size keys and values. */
     val one: Map<out Int, Long>,
-    /** A map of variable-size keys & values. */
+    /** A map of variable-size keys and values. */
     val two: Map<out String, String>,
-    /** A map of struct keys & values. */
+    /** A map of struct keys and values. */
     val three: Map<out Point, Source<SpecialTypes>>,
     /** A map of lists. */
     val four: Map<out ByteList, List<String>>,

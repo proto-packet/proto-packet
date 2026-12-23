@@ -1,7 +1,7 @@
 // A variant without cases, which has no default value.
 variant Never {}
 
-// A struct that the variants hold only in boxes & collections.
+// A struct that the variants hold only in boxes and collections.
 struct Leaf {
     // The value.
     value: u32;

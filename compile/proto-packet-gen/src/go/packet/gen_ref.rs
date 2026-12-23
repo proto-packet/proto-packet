@@ -17,7 +17,7 @@ const VALIDATE: Dec<'static> = Dec {
 impl GoFile<'_> {
     //! Refs
 
-    /// Writes the ref type of the `kind` of type with the `type_name`, & its constructor.
+    /// Writes the ref type of the `kind` of type with the `type_name`, and its constructor.
     fn gen_ref_type(&self, code: &mut GoCode, type_name: &str, kind: &str) {
         let ref_name: String = GoNames.ref_name(type_name);
         code.blank();
@@ -34,7 +34,7 @@ impl GoFile<'_> {
         code.blank();
         code.line(
             format!(
-                "// New{ref_name} checks the bytes of a {kind} like its decoding, & views them."
+                "// New{ref_name} checks the bytes of a {kind} like its decoding, and views them."
             )
             .as_str(),
         );
@@ -61,7 +61,7 @@ impl GoFile<'_> {
         code.open(format!("func (r {ref_name}) Validate(levels int) error {{").as_str());
     }
 
-    /// Writes the methods every ref has, which decode it, copy it & encode it.
+    /// Writes the methods every ref has, which decode it, copy it and encode it.
     fn gen_ref_methods(&self, code: &mut GoCode, type_name: &str, kind: &str, is_variant: bool) {
         let ref_name: String = GoNames.ref_name(type_name);
         let receiver: String = format!("func (r {ref_name})");
@@ -138,7 +138,7 @@ impl GoFile<'_> {
         self.gen_ref_methods(code, type_name, "struct", false);
     }
 
-    /// Gets the bytes of the field in the `bytes` of its struct, & if their length is checked.
+    /// Gets the bytes of the field in the `bytes` of its struct, and if their length is checked.
     ///
     /// # Note
     /// - A field stored as a bit has no bytes of its own.

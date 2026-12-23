@@ -91,7 +91,7 @@ impl SchemaWriter {
     /// Gets the schema text of the `type_dec` with the `keyword`.
     ///
     /// # Note
-    /// - The text has the `reserved` items & then the `members`.
+    /// - The text has the `reserved` items and then the `members`.
     fn type_dec_text<T>(
         &self,
         keyword: &str,
@@ -171,7 +171,7 @@ impl SchemaWriter {
         self.member_text(call, head.as_str())
     }
 
-    /// Gets the schema text of the `member` with the `head`, between its comments & its config.
+    /// Gets the schema text of the `member` with the `head`, between its comments and its config.
     fn member_text<M>(&self, member: &M, head: &str) -> String
     where
         M: WithComments + WithConfig + WithDeprecated,
@@ -235,7 +235,7 @@ impl SchemaWriter {
     /// Gets the schema text of the body of a type, from its `{` to its `}`.
     ///
     /// # Note
-    /// - The `config`, the `reserved` items & the `members` are in that order.
+    /// - The `config`, the `reserved` items and the `members` are in that order.
     /// - A blank line is between each two of them.
     fn body_text(
         &self,
@@ -301,7 +301,7 @@ impl SchemaWriter {
     /// Gets the schema text of the `reserved` statements at the start of the body of a type.
     ///
     /// # Note
-    /// - The tag numbers are one statement & the names are another.
+    /// - The tag numbers are one statement and the names are another.
     fn reserved_text(&self, reserved: &Reserved) -> String {
         let mut text: String = String::default();
         if !reserved.tag_ranges().is_empty() {

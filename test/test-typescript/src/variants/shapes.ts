@@ -14,7 +14,7 @@ const listU32 = pp.list(pp.u32);
  */
 export type Empty = pp.UnknownCase;
 
-/** The codec of {@link Empty}, with its binary & JSON functions. */
+/** The codec of {@link Empty}, with its binary and JSON functions. */
 export const Empty: pp.Variant<Empty, EmptyRef, EmptyBuf> = pp.variant({
   cases: [],
   write(w, value, levels) {
@@ -38,13 +38,13 @@ export const Empty: pp.Variant<Empty, EmptyRef, EmptyBuf> = pp.variant({
   },
 });
 
-/** The read-only cases of {@link Empty}, which its native value & its forms have. */
+/** The read-only cases of {@link Empty}, which its native value and its forms have. */
 export type EmptyView = pp.UnknownCase;
 
-/** A ref of an encoded {@link Empty}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Empty}, with its case and the ref of its value. */
 export type EmptyRef = pp.VariantRef<Empty> & EmptyView;
 
-/** A buf of an encoded {@link Empty}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Empty}, which owns its bytes and is set to a value. */
 export type EmptyBuf = pp.VariantBuf<Empty> & EmptyView;
 
 /** The class of the refs of {@link Empty}. */
@@ -54,7 +54,7 @@ export const EmptyRef: pp.PacketClass<Empty, EmptyRef> = Empty.Ref;
 export const EmptyBuf: pp.PacketClass<Empty, EmptyBuf> = Empty.Buf;
 
 /**
- * A shape, with the tag number & the name of a removed case reserved.
+ * A shape, with the tag number and the name of a removed case reserved.
  *
  * ```pps
  * variant Shape {
@@ -98,7 +98,7 @@ export type Shape =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link Shape}, with its binary & JSON functions. */
+/** The codec of {@link Shape}, with its binary and JSON functions. */
 export const Shape: pp.Variant<Shape, ShapeRef, ShapeBuf> = pp.variant({
   cases: ['Circle:1', 'Square:2', 'Text:3', 'Flag:4'],
   write(w, value, levels) {
@@ -199,7 +199,7 @@ export const Shape: pp.Variant<Shape, ShapeRef, ShapeBuf> = pp.variant({
   },
 });
 
-/** The read-only cases of {@link Shape}, which its native value & its forms have. */
+/** The read-only cases of {@link Shape}, which its native value and its forms have. */
 export type ShapeView =
   | {
       /** A circle with its radius. */
@@ -223,7 +223,7 @@ export type ShapeView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Shape}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Shape}, with its case and the ref of its value. */
 export type ShapeRef = pp.VariantRef<Shape> &
   (
     | { readonly case: 'Circle'; readonly value: number }
@@ -233,7 +233,7 @@ export type ShapeRef = pp.VariantRef<Shape> &
     | pp.UnknownCase
   );
 
-/** A buf of an encoded {@link Shape}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Shape}, which owns its bytes and is set to a value. */
 export type ShapeBuf = pp.VariantBuf<Shape> & ShapeRef;
 
 /** The class of the refs of {@link Shape}. */
@@ -292,7 +292,7 @@ export type ShapeTwo =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link ShapeTwo}, with its binary & JSON functions. */
+/** The codec of {@link ShapeTwo}, with its binary and JSON functions. */
 export const ShapeTwo: pp.Variant<ShapeTwo, ShapeTwoRef, ShapeTwoBuf> = pp.variant({
   cases: ['Circle:1', 'Square:2', 'Text:3', 'Flag:4', 'Polygon:5'],
   write(w, value, levels) {
@@ -408,7 +408,7 @@ export const ShapeTwo: pp.Variant<ShapeTwo, ShapeTwoRef, ShapeTwoBuf> = pp.varia
   },
 });
 
-/** The read-only cases of {@link ShapeTwo}, which its native value & its forms have. */
+/** The read-only cases of {@link ShapeTwo}, which its native value and its forms have. */
 export type ShapeTwoView =
   | {
       /** A circle with its radius. */
@@ -437,7 +437,7 @@ export type ShapeTwoView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link ShapeTwo}, with its case & the ref of its value. */
+/** A ref of an encoded {@link ShapeTwo}, with its case and the ref of its value. */
 export type ShapeTwoRef = pp.VariantRef<ShapeTwo> &
   (
     | { readonly case: 'Circle'; readonly value: number }
@@ -448,7 +448,7 @@ export type ShapeTwoRef = pp.VariantRef<ShapeTwo> &
     | pp.UnknownCase
   );
 
-/** A buf of an encoded {@link ShapeTwo}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link ShapeTwo}, which owns its bytes and is set to a value. */
 export type ShapeTwoBuf = pp.VariantBuf<ShapeTwo> & ShapeTwoRef;
 
 /** The class of the refs of {@link ShapeTwo}. */

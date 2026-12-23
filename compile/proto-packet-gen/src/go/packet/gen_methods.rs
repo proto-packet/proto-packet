@@ -50,7 +50,7 @@ impl GoFile<'_> {
         code.close();
     }
 
-    /// Writes the doc comment of the `type_dec`: its prose & its schema text as code.
+    /// Writes the doc comment of the `type_dec`, with its schema text as code.
     pub(crate) fn gen_type_docs(&self, code: &mut GoCode, type_dec: &TypeDec) {
         let docs: Docs = Docs::of_type(type_dec);
         let prose: Vec<String> = docs.prose(DEPRECATED);

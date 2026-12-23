@@ -27,7 +27,7 @@ class BigIntFieldsBuf;
 ///     // A set of `bigint` values.
 ///     five: set<bigint>;
 ///
-///     // A map of `bigint` keys & values.
+///     // A map of `bigint` keys and values.
 ///     six: map<bigint, bigint>;
 /// }
 /// ```
@@ -47,14 +47,14 @@ struct BigIntFields {
     /// A set of `bigint` values.
     proto_packet::Set<proto_packet::BigInt> five;
 
-    /// A map of `bigint` keys & values.
+    /// A map of `bigint` keys and values.
     proto_packet::Map<proto_packet::BigInt, proto_packet::BigInt> six;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const BigIntFields& a, const BigIntFields& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const BigIntFields& a, const BigIntFields& b);
 
 /// A view of an encoded `BigIntFields`, whose bytes were checked like decoding.
@@ -93,7 +93,7 @@ public:
     /// A set of `bigint` values.
     proto_packet::SetRef<proto_packet::codec::BigIntCodec> five() const noexcept;
 
-    /// A map of `bigint` keys & values.
+    /// A map of `bigint` keys and values.
     proto_packet::MapRef<proto_packet::codec::BigIntCodec, proto_packet::codec::BigIntCodec> six() const noexcept;
 
 private:
@@ -270,7 +270,7 @@ public:
     /// A set of `bigint` values.
     proto_packet::SetView<proto_packet::codec::BigIntCodec> five() const noexcept;
 
-    /// A map of `bigint` keys & values.
+    /// A map of `bigint` keys and values.
     proto_packet::MapView<proto_packet::codec::BigIntCodec, proto_packet::codec::BigIntCodec> six() const noexcept;
 
 private:
@@ -323,7 +323,7 @@ struct BigIntFieldsBuilder {
     /// A set of `bigint` values.
     proto_packet::build::Set<proto_packet::BigIntRef> five;
 
-    /// A map of `bigint` keys & values.
+    /// A map of `bigint` keys and values.
     proto_packet::build::Map<proto_packet::BigIntRef, proto_packet::BigIntRef> six;
 };
 

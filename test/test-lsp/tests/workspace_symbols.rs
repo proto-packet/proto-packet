@@ -5,7 +5,7 @@ use lsp_types::{
 };
 use proto_packet_test_lsp::{LspClient, range_text};
 
-/// Gets the symbols whose names match the `query`, as their names & their containers, in order.
+/// Gets the symbols whose names match the `query`, as their names and their containers, in order.
 ///
 /// # Panics
 /// Panics if the location of a symbol isn't its name in its file.
@@ -77,7 +77,7 @@ fn queries() {
 
 #[test]
 fn empty_query() {
-    // every type & member of the project
+    // every type and member of the project
     let mut client: LspClient = LspClient::start();
     client.open("shapes.pps");
     let expected: &[(&str, &str)] = &[

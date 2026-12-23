@@ -31,12 +31,12 @@ where
 ///
 /// # Note
 /// - Each call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet`)
-/// - The request is the body, & so is the response.
-/// - The `Content-Type` of the request is the format of the request & the response.
+/// - The request is the body, and so is the response.
+/// - The `Content-Type` of the request is the format of the request and the response.
 /// - The `fmt` query parameter is the format when it is given. (ex: `?fmt=json`)
 /// - The format is binary without either.
 /// - A call is authorized first, then a format that isn't supported is `UnsupportedMediaType`.
-/// - An error is its HTTP status, with its reason phrase & its message as the body.
+/// - An error is its HTTP status, with its reason phrase and its message as the body.
 /// - The body limit is axum's default, so add a `DefaultBodyLimit` layer for larger calls.
 ///
 /// # Panics

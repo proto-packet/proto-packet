@@ -26,7 +26,7 @@ struct EnumCollections {
     // An array of enums.
     two: [3]Color;
 
-    // A map of enum keys & values.
+    // A map of enum keys and values.
     three: map<Level, Color>;
 
     // An optional array of enums.
@@ -42,6 +42,6 @@ message EnumMessage {
     // A list of enums.
     two: []Color = 2;
 
-    // A map of enum keys & values.
+    // A map of enum keys and values.
     three: map<Color, Level> = 3;
 }

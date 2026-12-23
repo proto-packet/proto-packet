@@ -3,7 +3,7 @@ use crate::java::format::DocBuilder;
 /// A Java type, as the formatter of long lines reads it.
 #[derive(Clone, Debug)]
 pub(crate) enum JavaType {
-    /// A type with its type arguments, if it has any, & the `[]` of its dimensions.
+    /// A type with its type arguments, if it has any, and the `[]` of its dimensions.
     Named(String, Option<Vec<JavaType>>, String),
 
     /// A wildcard with its bound, if it has one. (ex: `? extends Point`)

@@ -1,4 +1,4 @@
-// A message with the smallest & the largest tag numbers.
+// A message with the smallest and the largest tag numbers.
 message EdgeTags {
 
     // The field with the smallest tag number.
@@ -9,7 +9,7 @@ message EdgeTags {
 }
 
 // A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
-// & the names of removed fields reserved.
+// and the names of removed fields reserved.
 message UnorderedTags {
     reserved 4, 6 to 9;
     reserved four, six;

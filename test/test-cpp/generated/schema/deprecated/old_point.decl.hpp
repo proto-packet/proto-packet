@@ -25,10 +25,10 @@ struct [[deprecated]] OldPoint {
     std::uint8_t x = {};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const OldPoint& a, const OldPoint& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const OldPoint& a, const OldPoint& b);
 
 /// A view of an encoded `OldPoint`, whose bytes were checked like decoding.

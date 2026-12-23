@@ -150,7 +150,7 @@ export class FunctionNamesMut extends FunctionNamesRef {
   }
 }
 
-/** A buf of an encoded {@link FunctionNames}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FunctionNames}, which owns its bytes and sets each field. */
 export class FunctionNamesBuf extends FunctionNamesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -218,7 +218,7 @@ export class KeywordNamesMut extends KeywordNamesRef {
   }
 }
 
-/** A buf of an encoded {@link KeywordNames}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link KeywordNames}, which owns its bytes and sets each field. */
 export class KeywordNamesBuf extends KeywordNamesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -305,7 +305,7 @@ export class ClearNamesMut extends ClearNamesRef {
   }
 }
 
-/** A buf of an encoded {@link ClearNames}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link ClearNames}, which owns its bytes and sets each field. */
 export class ClearNamesBuf extends ClearNamesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

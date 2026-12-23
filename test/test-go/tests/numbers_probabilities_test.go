@@ -9,9 +9,9 @@ import (
 	probabilities "github.com/proto-packet/proto-packet/test/test-go/schema/numbers/probabilities"
 )
 
-// TestProbabilities checks the conversions, the encoding & the JSON of a probability.
+// TestProbabilities checks the conversions, the encoding and the JSON of a probability.
 func TestProbabilities(t *testing.T) {
-	// a probability is n / MAX, so 0 & 1 are exact
+	// a probability is n / MAX, so 0 and 1 are exact
 	if protopacket.Probability8(0).Float64() != 0 || protopacket.Probability8(255).Float64() != 1 {
 		t.Error("0 & 1 aren't exact")
 	}
@@ -19,7 +19,7 @@ func TestProbabilities(t *testing.T) {
 		t.Error("1 isn't every bit, or 51 isn't 0.2")
 	}
 
-	// the nearest probability, clamped to 0 & 1
+	// the nearest probability, clamped to 0 and 1
 	for _, c := range []struct {
 		value float64
 		bits  uint8

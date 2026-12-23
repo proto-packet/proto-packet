@@ -1,8 +1,8 @@
 /**
- * The views of lists, arrays, sets & maps: read-only interfaces of any form, & lazy views of bytes.
+ * The views of lists, arrays, sets and maps: read-only interfaces of any form, and lazy views of bytes.
  *
- * - A native array, `Set` or `Map` is a view, & so is a view of encoded elements.
- * - A view of encoded elements reads an element when it is got, & never the others.
+ * - A native array, `Set` or `Map` is a view, and so is a view of encoded elements.
+ * - A view of encoded elements reads an element when it is got, and never the others.
  * - Its bytes are checked when the ref that holds it is made, so its reads don't fail.
  *
  * @module
@@ -23,7 +23,7 @@ export interface ListView<T> extends Iterable<T> {
 /**
  * A read-only set of any form: a native `Set`, or a view of encoded elements.
  *
- * - The set is searched by a value `T`, & has the views `V` of its elements. (ex: a struct & its ref)
+ * - The set is searched by a value `T`, and has the views `V` of its elements. (ex: a struct and its ref)
  * - A view of encoded elements finds a value by a binary search, since they are in order.
  */
 export interface SetView<T, V = T> extends Iterable<V> {
@@ -37,7 +37,7 @@ export interface SetView<T, V = T> extends Iterable<V> {
 /**
  * A read-only map of any form: a native `Map`, or a view of encoded entries.
  *
- * - The map is searched by a key `K`, & has the views `KV` of its keys & `V` of its values.
+ * - The map is searched by a key `K`, and has the views `KV` of its keys and `V` of its values.
  * - A view of encoded entries finds a key by a binary search, since they are in order.
  */
 export interface MapView<K, V, KV = K> extends Iterable<[KV, V]> {
@@ -65,7 +65,7 @@ export interface MapView<K, V, KV = K> extends Iterable<[KV, V]> {
  *
  * - The elements are bits when there is no codec.
  * - Values back to back have their size, which is 0 for values without bytes.
- * - Values after their end list have a size of -1, & the `start` is the offset of the end list.
+ * - Values after their end list have a size of -1, and the `start` is the offset of the end list.
  */
 export class EncodedList<V> implements ListView<V> {
   readonly length: number;
@@ -127,7 +127,7 @@ export class EncodedList<V> implements ListView<V> {
     return this.codec.read(this.r, this.startOf(index), this.endOf(index), MAX_LEVELS);
   }
 
-  /** Gets the encoding of the element at the `index`, which is in the list & isn't a bit, as a view of its bytes. */
+  /** Gets the encoding of the element at the `index`, which is in the list and isn't a bit, as a view of its bytes. */
   encoded(index: number): Uint8Array {
     return this.r.bytes.subarray(this.startOf(index), this.endOf(index));
   }
@@ -210,7 +210,7 @@ export class EncodedMap<K, KV, VV> implements MapView<K, VV, KV> {
   /** The codec of the keys. */
   private readonly codec: Codec<K, KV>;
 
-  /** Creates a new view of the map of the `keys` of the `codec` & their `values`. */
+  /** Creates a new view of the map of the `keys` of the `codec` and their `values`. */
   constructor(keys: EncodedList<KV>, values: EncodedList<VV>, codec: Codec<K, KV>) {
     this.keyList = keys;
     this.valueList = values;

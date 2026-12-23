@@ -15,7 +15,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - An enum has a case for the tag numbers it has no case for.
-    /// - That case keeps a tag number the enum doesn't know & writes it back unchanged.
+    /// - That case keeps a tag number the enum doesn't know and writes it back unchanged.
     /// - The tag number of that case is in a private module, so only `from_tag_number` makes it.
     pub(crate) fn gen_enum(&self, enumeration: &Enum) -> Vec<(Form, Block)> {
         let mut block: Block = self.gen_enum_lints(enumeration);
@@ -84,7 +84,7 @@ impl RustGenerator {
         dec
     }
 
-    /// Adds the unrecognized case & a case for each case of the `enumeration` to the `dec`.
+    /// Adds the unrecognized case and a case for each case of the `enumeration` to the `dec`.
     fn add_enum_cases(&self, enumeration: &Enum, dec: &mut RustEnum) {
         dec.add_case(
             RustCase::from(Self::UNRECOGNIZED)
@@ -215,8 +215,8 @@ impl RustGenerator {
     /// Generates the impl of the `Enum` trait of the runtime.
     ///
     /// # Note
-    /// - The trait gives the tag number the enum is read & written as.
-    /// - The `impl_enum_element` macro of the runtime then makes the enum a source & an element.
+    /// - The trait gives the tag number the enum is read and written as.
+    /// - The `impl_enum_element` macro of the runtime then makes the enum a source and an element.
     /// - The functions call those of the enum by their path, so they are found first.
     fn gen_enum_trait(&self, enumeration: &Enum) -> ImplBlock {
         let from_tag_number: Function = Function::from(

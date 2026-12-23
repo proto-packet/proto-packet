@@ -76,7 +76,7 @@ public interface ManyBitsView extends Source<ManyBits> {
     boolean nine();
 
     /**
-     * An optional <code>bool</code> field, with its presence bit &amp; its value bit.
+     * An optional <code>bool</code> field, with its presence bit and its value bit.
      *
      * @return the value, if it is present
      */

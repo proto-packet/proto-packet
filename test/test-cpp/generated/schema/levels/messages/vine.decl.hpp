@@ -51,10 +51,10 @@ struct Vine {
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Vine& a, const Vine& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Vine& a, const Vine& b);
 
 /// A view of an encoded `Vine`, whose bytes were checked like decoding.

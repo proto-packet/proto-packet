@@ -231,7 +231,7 @@ impl JavaGenerator {
         }
     }
 
-    /// Generates the function that sets the `field` & returns the type with the `noun`.
+    /// Generates the function that sets the `field` and returns the type with the `noun`.
     fn gen_wither(&self, file: &JavaFile, field: &StoredField, noun: &str) -> Function {
         let name: String = field.field.name.clone();
         let value_type: String = self.param_type(file, field.field.type_tag);
@@ -263,7 +263,7 @@ impl JavaGenerator {
         }
     }
 
-    /// Generates the function that clears the `field` & returns the type with the `noun`.
+    /// Generates the function that clears the `field` and returns the type with the `noun`.
     pub(crate) fn gen_without(&self, file: &JavaFile, field: &StoredField, noun: &str) -> Function {
         let mut function: Function =
             self.gen_public_function(field.field.function("without").as_str(), file.type_name());
@@ -279,7 +279,7 @@ impl JavaGenerator {
 impl JavaGenerator {
     //! Functions
 
-    /// Creates a public function with the `name` & the `result`, & no parameters.
+    /// Creates a public function with the `name` and the `result`, and no parameters.
     pub(crate) fn gen_public_function<S>(&self, name: &str, result: S) -> Function
     where
         S: Into<String>,

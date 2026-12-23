@@ -30,10 +30,10 @@ struct Entry {
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Entry& a, const Entry& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Entry& a, const Entry& b);
 
 /// A view of an encoded `Entry`, whose bytes were checked like decoding.

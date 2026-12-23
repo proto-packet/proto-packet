@@ -35,7 +35,7 @@ class Entry(pp.Message):
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class Collections(pp.Message):
-    """A message with list, array, map & set fields.
+    """A message with list, array, map and set fields.
 
     ```pps
     message Collections {
@@ -60,7 +60,7 @@ class Collections(pp.Message):
         // A map.
         seven: map<string, u32> = 7;
 
-        // A map of message keys & values.
+        // A map of message keys and values.
         eight: map<messages.collections.Entry, messages.collections.Entry> = 8;
 
         // A boxed array of messages.
@@ -94,7 +94,7 @@ class Collections(pp.Message):
     """A map."""
 
     eight: pp.FrozenMap[Entry, Entry] | None = None
-    """A map of message keys & values."""
+    """A map of message keys and values."""
 
     nine: tuple[Entry, ...] | None = None
     """A boxed array of messages."""

@@ -75,7 +75,7 @@ class Stake(
             Dependencies.check("core.money.Amount", Amount.CODEC, 6, Encoder.Absence.PRESENCE_BYTE)
         }
 
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<Stake> =
             Named.struct(

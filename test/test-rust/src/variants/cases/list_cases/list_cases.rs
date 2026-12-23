@@ -36,7 +36,7 @@ pub enum ListCases {
 }
 
 mod unrecognized {
-    /// The tag number & the bytes of the value of an unrecognized case.
+    /// The tag number and the bytes of the value of an unrecognized case.
     #[must_use]
     #[derive(Clone, Eq, PartialEq, Hash, Debug)]
     pub struct UnrecognizedCase {

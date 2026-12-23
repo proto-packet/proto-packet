@@ -99,7 +99,7 @@ impl KotlinGenerator {
         function
     }
 
-    /// Gets the signature & the doc comment of the setter of an element of the `field`.
+    /// Gets the signature and the doc comment of the setter of an element of the `field`.
     ///
     /// # Note
     /// - The elements have the `base` type.
@@ -244,8 +244,8 @@ impl KotlinGenerator {
     /// Adds the statements that set the field to the encoded value the `call` gets.
     ///
     /// # Note
-    /// - If `is_editor`, the `call` gets `null` when the field is unchanged, & the function returns
-    ///   if it changed.
+    /// - If `is_editor`, the `call` gets `null` when the field is unchanged, and the function
+    ///   returns if it changed.
     fn add_rewrite(
         &self,
         file: &KotlinFile,

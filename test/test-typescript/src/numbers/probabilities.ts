@@ -28,7 +28,7 @@ export interface Odds {
   loss: number;
 }
 
-/** The codec of {@link Odds}, with its binary & JSON functions. */
+/** The codec of {@link Odds}, with its binary and JSON functions. */
 export const Odds: pp.Struct<Odds, OddsRef> = pp.struct({
   size: 4,
   fields: ['win', 'loss'],
@@ -61,7 +61,7 @@ export const Odds: pp.Struct<Odds, OddsRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Odds}, which its native value & its forms have. */
+/** The read-only fields of {@link Odds}, which its native value and its forms have. */
 export interface OddsView {
   /** The probability of a win. */
   readonly win: number;
@@ -70,7 +70,7 @@ export interface OddsView {
   readonly loss: number;
 }
 
-/** The fields of {@link Odds}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Odds}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface OddsViewMut extends OddsView {
   /** The probability of a win. */
   win: number;
@@ -115,7 +115,7 @@ export class OddsMut extends OddsRef {
   }
 }
 
-/** A buf of an encoded {@link Odds}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Odds}, which owns its bytes and sets each field. */
 export class OddsBuf extends OddsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -146,7 +146,7 @@ export class OddsBuf extends OddsMut {
  *     // An array of `p16` values.
  *     six: [3]p16;
  *
- *     // A map of `p8` keys & `p32` values.
+ *     // A map of `p8` keys and `p32` values.
  *     seven: map<p8, p32>;
  *
  *     // A list of plain structs of probabilities.
@@ -173,14 +173,14 @@ export interface ProbabilityFields {
   /** An array of `p16` values. */
   six: number[];
 
-  /** A map of `p8` keys & `p32` values. */
+  /** A map of `p8` keys and `p32` values. */
   seven: Map<number, number>;
 
   /** A list of plain structs of probabilities. */
   eight: Odds[];
 }
 
-/** The codec of {@link ProbabilityFields}, with its binary & JSON functions. */
+/** The codec of {@link ProbabilityFields}, with its binary and JSON functions. */
 export const ProbabilityFields: pp.Struct<ProbabilityFields, ProbabilityFieldsRef> = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three', 'four?', 'five', 'six', 'seven', 'eight'],
@@ -282,7 +282,7 @@ export const ProbabilityFields: pp.Struct<ProbabilityFields, ProbabilityFieldsRe
   },
 });
 
-/** The read-only fields of {@link ProbabilityFields}, which its native value & its forms have. */
+/** The read-only fields of {@link ProbabilityFields}, which its native value and its forms have. */
 export interface ProbabilityFieldsView {
   /** A `p8` field. */
   readonly one: number;
@@ -302,14 +302,14 @@ export interface ProbabilityFieldsView {
   /** An array of `p16` values. */
   readonly six: pp.ListView<number>;
 
-  /** A map of `p8` keys & `p32` values. */
+  /** A map of `p8` keys and `p32` values. */
   readonly seven: pp.MapView<number, number>;
 
   /** A list of plain structs of probabilities. */
   readonly eight: pp.ListView<OddsView>;
 }
 
-/** The fields of {@link ProbabilityFields}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link ProbabilityFields}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface ProbabilityFieldsViewMut extends ProbabilityFieldsView {
   /** A `p8` field. */
   one: number;
@@ -364,7 +364,7 @@ export class ProbabilityFieldsRef extends pp.PacketRef<ProbabilityFields> implem
     return array3P16.view(this.$r, this.$start + 8, this.$start + 14);
   }
 
-  /** A map of `p8` keys & `p32` values. */
+  /** A map of `p8` keys and `p32` values. */
   get seven(): pp.MapView<number, number> {
     return mapP8P32.view(this.$r, this.$r.end(this.$start + 15, 0), this.$r.end(this.$start + 15, 1));
   }
@@ -427,7 +427,7 @@ export class ProbabilityFieldsMut extends ProbabilityFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link ProbabilityFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link ProbabilityFields}, which owns its bytes and sets each field. */
 export class ProbabilityFieldsBuf extends ProbabilityFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -472,7 +472,7 @@ export class ProbabilityFieldsBuf extends ProbabilityFieldsMut {
     this.$editTail(15, 2, 1, pp.mapWithEntry(mapP8P32, key, value));
   }
 
-  /** Removes the entry of the `key` from the `seven` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `seven` field, and gets if it was in the map. */
   removeSevenEntry(key: number): boolean {
     return this.$editTail(15, 2, 1, pp.mapWithoutEntry(mapP8P32, key));
   }
@@ -511,7 +511,7 @@ export interface ProbabilityMessage {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link ProbabilityMessage}, with its binary & JSON functions. */
+/** The codec of {@link ProbabilityMessage}, with its binary and JSON functions. */
 export const ProbabilityMessage: pp.Message<ProbabilityMessage, ProbabilityMessageRef> = pp.message({
   fields: ['one:1?', 'two:2?'],
   ref: () => ProbabilityMessageRef,
@@ -578,7 +578,7 @@ export const ProbabilityMessage: pp.Message<ProbabilityMessage, ProbabilityMessa
   },
 });
 
-/** The read-only fields of {@link ProbabilityMessage}, which its native value & its forms have. */
+/** The read-only fields of {@link ProbabilityMessage}, which its native value and its forms have. */
 export interface ProbabilityMessageView {
   /** A `p8` field. */
   readonly one?: number | undefined;
@@ -607,7 +607,7 @@ export class ProbabilityMessageRef extends pp.MessageRef<ProbabilityMessage> imp
   }
 }
 
-/** A buf of an encoded {@link ProbabilityMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link ProbabilityMessage}, which owns its bytes and sets each field. */
 export class ProbabilityMessageBuf extends ProbabilityMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -657,7 +657,7 @@ export type ProbabilityCase =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link ProbabilityCase}, with its binary & JSON functions. */
+/** The codec of {@link ProbabilityCase}, with its binary and JSON functions. */
 export const ProbabilityCase: pp.Variant<ProbabilityCase, ProbabilityCaseRef, ProbabilityCaseBuf> = pp.variant({
   cases: ['Eight:1', 'ThirtyTwo:2'],
   write(w, value, levels) {
@@ -728,7 +728,7 @@ export const ProbabilityCase: pp.Variant<ProbabilityCase, ProbabilityCaseRef, Pr
   },
 });
 
-/** The read-only cases of {@link ProbabilityCase}, which its native value & its forms have. */
+/** The read-only cases of {@link ProbabilityCase}, which its native value and its forms have. */
 export type ProbabilityCaseView =
   | {
       /** A `p8` case. */
@@ -742,10 +742,10 @@ export type ProbabilityCaseView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link ProbabilityCase}, with its case & the ref of its value. */
+/** A ref of an encoded {@link ProbabilityCase}, with its case and the ref of its value. */
 export type ProbabilityCaseRef = pp.VariantRef<ProbabilityCase> & ProbabilityCaseView;
 
-/** A buf of an encoded {@link ProbabilityCase}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link ProbabilityCase}, which owns its bytes and is set to a value. */
 export type ProbabilityCaseBuf = pp.VariantBuf<ProbabilityCase> & ProbabilityCaseView;
 
 /** The class of the refs of {@link ProbabilityCase}. */

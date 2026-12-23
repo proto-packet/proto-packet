@@ -5,7 +5,7 @@ use lsp_types::{
 };
 use proto_packet_test_lsp::LspClient;
 
-/// A folding range: its start line & character, its end line & character, & its kind.
+/// A folding range: its start line and character, its end line and character, and its kind.
 type Fold = (u32, Option<u32>, u32, Option<u32>, FoldingRangeKind);
 
 /// Gets the folding ranges of the open `file`.
@@ -44,7 +44,7 @@ fn line_folding_only() -> ClientCapabilities {
 
 #[test]
 fn bodies_and_imports() {
-    // a body folds inside its braces, & the imports fold to the first
+    // a body folds inside its braces, and the imports fold to the first
     let mut client: LspClient = LspClient::start();
     client.open("shapes.pps");
     let expected: Vec<Fold> = vec![

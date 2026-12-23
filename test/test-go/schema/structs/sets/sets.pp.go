@@ -770,7 +770,7 @@ func (v *SetFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type SetFieldsRef []byte
 
-// NewSetFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewSetFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewSetFieldsRef(b []byte) (SetFieldsRef, error) {
 	if err := SetFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1021,7 +1021,7 @@ type SetFieldsBuf struct {
 	b []byte
 }
 
-// NewSetFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewSetFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewSetFieldsBuf(b []byte) (SetFieldsBuf, error) {
 	r, err := NewSetFieldsRef(b)
 	if err != nil {
@@ -1305,7 +1305,7 @@ func (b *SetFieldsBuf) SetEight(v []bool) error {
 	return nil
 }
 
-// AddOneElement adds the value to the field `one`, & gets if it is new.
+// AddOneElement adds the value to the field `one`, and gets if it is new.
 func (b *SetFieldsBuf) AddOneElement(v uint32) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Uint32(v)
@@ -1347,7 +1347,7 @@ func (b *SetFieldsBuf) RemoveOneElement(v uint32) (bool, error) {
 	return true, nil
 }
 
-// AddTwoElement adds the value to the field `two`, & gets if it is new.
+// AddTwoElement adds the value to the field `two`, and gets if it is new.
 func (b *SetFieldsBuf) AddTwoElement(v string) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.String(v)
@@ -1389,7 +1389,7 @@ func (b *SetFieldsBuf) RemoveTwoElement(v string) (bool, error) {
 	return true, nil
 }
 
-// AddThreeElement adds the value to the field `three`, & gets if it is new.
+// AddThreeElement adds the value to the field `three`, and gets if it is new.
 func (b *SetFieldsBuf) AddThreeElement(v nested.Point) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	v.EncodePacket(e)
@@ -1439,7 +1439,7 @@ func (b *SetFieldsBuf) RemoveThreeElement(v nested.Point) (bool, error) {
 	return true, nil
 }
 
-// AddFourElement adds the value to the field `four`, & gets if it is new.
+// AddFourElement adds the value to the field `four`, and gets if it is new.
 func (b *SetFieldsBuf) AddFourElement(v []byte) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Bytes(v)
@@ -1481,7 +1481,7 @@ func (b *SetFieldsBuf) RemoveFourElement(v []byte) (bool, error) {
 	return true, nil
 }
 
-// AddFiveElement adds the value to the field `five`, & gets if it is new.
+// AddFiveElement adds the value to the field `five`, and gets if it is new.
 func (b *SetFieldsBuf) AddFiveElement(v []byte) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	order0, ok0 := protopacket.Order(len(v), func(i, j int) int {
@@ -1575,7 +1575,7 @@ func (b *SetFieldsBuf) RemoveFiveElement(v []byte) (bool, error) {
 	return true, nil
 }
 
-// AddSixElement adds the value to the field `six`, & gets if it is new.
+// AddSixElement adds the value to the field `six`, and gets if it is new.
 func (b *SetFieldsBuf) AddSixElement(v protopacket.UUID) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.UUID(v)
@@ -1619,7 +1619,7 @@ func (b *SetFieldsBuf) RemoveSixElement(v protopacket.UUID) (bool, error) {
 	return true, nil
 }
 
-// AddSevenElement adds the value to the field `seven`, & gets if it is new.
+// AddSevenElement adds the value to the field `seven`, and gets if it is new.
 func (b *SetFieldsBuf) AddSevenElement(v empty.Empty) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	v.EncodePacket(e)
@@ -1669,7 +1669,7 @@ func (b *SetFieldsBuf) RemoveSevenElement(v empty.Empty) (bool, error) {
 	return true, nil
 }
 
-// AddEightElement adds the value to the field `eight`, & gets if it is new.
+// AddEightElement adds the value to the field `eight`, and gets if it is new.
 func (b *SetFieldsBuf) AddEightElement(v bool) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Bool(v)
@@ -1714,7 +1714,7 @@ func (b *SetFieldsBuf) RemoveEightElement(v bool) (bool, error) {
 // SetFieldsMut is a view of the encoded bytes of a [SetFields], which sets its fixed-size fields in place.
 type SetFieldsMut []byte
 
-// NewSetFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewSetFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewSetFieldsMut(b []byte) (SetFieldsMut, error) {
 	if err := SetFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

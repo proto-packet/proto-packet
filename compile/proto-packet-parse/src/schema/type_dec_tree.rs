@@ -135,7 +135,7 @@ impl TypeDecTree {
         }
     }
 
-    /// Gets the members: the fields, the cases or the calls.
+    /// Gets the fields, the cases or the calls.
     pub fn members(&self) -> Vec<&dyn MemberTree> {
         match self {
             Self::Struct(structure) => dyn_members(structure.members.as_slice()),
@@ -200,7 +200,7 @@ impl TypeDecTree {
     /// Parses a type declaration.
     ///
     /// # Note
-    /// - An error in a member is added to the `errors`, & the parser goes on after the member.
+    /// - An error in a member is added to the `errors`, and the parser goes on after the member.
     pub fn parse(
         p: &mut Parser<'_, Kind>,
         errors: &mut Vec<ParseError>,

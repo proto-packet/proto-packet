@@ -8,7 +8,7 @@ use proto_packet_parse::{
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType};
 use std::path::Path;
 
-/// The docs of a word of the language: its form & what it is.
+/// The docs of a word of the language.
 #[derive(Clone, Debug)]
 pub(crate) struct Doc {
     span: Span,
@@ -24,13 +24,13 @@ impl Doc {
         self.span
     }
 
-    /// Gets the docs as Markdown: the form in a code block, then what it is.
+    /// Gets the docs as Markdown, with the form in a code block first.
     pub(crate) fn markdown(&self) -> String {
         format!("```pps\n{}\n```\n\n{}", self.form, self.text)
     }
 }
 
-/// A finder of the docs of the words of the language: the built-in types, keywords & configs.
+/// A finder of the docs of the words of the language.
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct DocFinder<'a> {
     index: &'a ProjectIndex,
@@ -84,12 +84,12 @@ impl DocFinder<'_> {
             .or_else(|| TimeType::from_name(name).map(TimeType::description))
     }
 
-    /// Gets the form & the description of the `keyword`.
+    /// Gets the form and the description of the `keyword`.
     fn keyword(&self, keyword: &str) -> Option<(&'static str, &'static str)> {
         Some(match keyword {
             ImportTree::KEYWORD => (
                 "import mod.path.Type;",
-                "Imports a type of another schema file, by its mod path & its name.",
+                "Imports a type of another schema file, by its mod path and its name.",
             ),
             ImportTree::AS_KEYWORD => (
                 "import mod.path.Type as Name;",
@@ -107,7 +107,7 @@ impl DocFinder<'_> {
             ),
             ServiceTree::KEYWORD => (
                 "service",
-                "A list of calls, each with a request & a response.",
+                "A list of calls, each with a request and a response.",
             ),
             TypeDecTree::DEPRECATED_KEYWORD => (
                 "deprecated",
@@ -119,7 +119,7 @@ impl DocFinder<'_> {
             ),
             ReservedTree::KEYWORD => (
                 "reserved 1, 4 to 6, name;",
-                "Keeps tag numbers & names from being used again, like those of a removed field.",
+                "Keeps tag numbers and names from being used again, like those of a removed field.",
             ),
             ReservedItemTree::TO_KEYWORD => (
                 "reserved 4 to 6;",

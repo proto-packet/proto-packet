@@ -3,7 +3,7 @@
 import * as pp from 'proto-packet';
 
 /**
- * A message with the smallest & the largest tag numbers.
+ * A message with the smallest and the largest tag numbers.
  *
  * ```pps
  * message EdgeTags {
@@ -26,7 +26,7 @@ export interface EdgeTags {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link EdgeTags}, with its binary & JSON functions. */
+/** The codec of {@link EdgeTags}, with its binary and JSON functions. */
 export const EdgeTags: pp.Message<EdgeTags, EdgeTagsRef> = pp.message({
   fields: ['min:1?', 'max:65535?'],
   ref: () => EdgeTagsRef,
@@ -93,7 +93,7 @@ export const EdgeTags: pp.Message<EdgeTags, EdgeTagsRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link EdgeTags}, which its native value & its forms have. */
+/** The read-only fields of {@link EdgeTags}, which its native value and its forms have. */
 export interface EdgeTagsView {
   /** The field with the smallest tag number. */
   readonly min?: number | undefined;
@@ -122,7 +122,7 @@ export class EdgeTagsRef extends pp.MessageRef<EdgeTags> implements EdgeTagsView
   }
 }
 
-/** A buf of an encoded {@link EdgeTags}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link EdgeTags}, which owns its bytes and sets each field. */
 export class EdgeTagsBuf extends EdgeTagsRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -148,7 +148,7 @@ export class EdgeTagsBuf extends EdgeTagsRef {
 
 /**
  * A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
- * & the names of removed fields reserved.
+ * and the names of removed fields reserved.
  *
  * ```pps
  * message UnorderedTags {
@@ -180,7 +180,7 @@ export interface UnorderedTags {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link UnorderedTags}, with its binary & JSON functions. */
+/** The codec of {@link UnorderedTags}, with its binary and JSON functions. */
 export const UnorderedTags: pp.Message<UnorderedTags, UnorderedTagsRef> = pp.message({
   fields: ['three:3?', 'one:1?', 'two:2?'],
   ref: () => UnorderedTagsRef,
@@ -265,7 +265,7 @@ export const UnorderedTags: pp.Message<UnorderedTags, UnorderedTagsRef> = pp.mes
   },
 });
 
-/** The read-only fields of {@link UnorderedTags}, which its native value & its forms have. */
+/** The read-only fields of {@link UnorderedTags}, which its native value and its forms have. */
 export interface UnorderedTagsView {
   /** The field with the largest tag number. */
   readonly three?: string | undefined;
@@ -302,7 +302,7 @@ export class UnorderedTagsRef extends pp.MessageRef<UnorderedTags> implements Un
   }
 }
 
-/** A buf of an encoded {@link UnorderedTags}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link UnorderedTags}, which owns its bytes and sets each field. */
 export class UnorderedTagsBuf extends UnorderedTagsRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

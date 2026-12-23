@@ -85,7 +85,7 @@ static unsigned pp_u128_bit_len(pp_u128 value) {
     return len;
 }
 
-/** Multiplies the `value` by the `factor` & adds the `addend`, & checks that it fits. */
+/** Multiplies the `value` by the `factor` and adds the `addend`, and checks that it fits. */
 static bool pp_u128_mul_add(pp_u128 *value, uint32_t factor, uint32_t addend) {
     uint64_t words[2] = {value->low, value->high};
     uint64_t carry = addend;
@@ -120,8 +120,8 @@ static pp_u128 pp_pow10(unsigned exp) {
 /**
  * An unsigned integer of any size, for the exact math of the decimal text of large numbers.
  *
- * - The limbs are little-endian, & the last one is never 0, so 0 has no limbs.
- * - The limbs are memory of its owner, & a limb past the `capacity` is lost.
+ * - The limbs are little-endian, and the last one is never 0, so 0 has no limbs.
+ * - The limbs are memory of its owner, and a limb past the `capacity` is lost.
  */
 typedef struct pp_big {
     uint32_t *limbs;
@@ -187,7 +187,7 @@ static int pp_big_compare(const pp_big *a, const pp_big *b) {
     return 0;
 }
 
-/** Multiplies the integer by the `factor` & adds the `addend`. */
+/** Multiplies the integer by the `factor` and adds the `addend`. */
 static void pp_big_mul_add(pp_big *big, uint32_t factor, uint32_t addend) {
     uint64_t carry = addend;
     for (size_t i = 0; i < big->len; i++) {
@@ -220,7 +220,7 @@ static void pp_big_mul_pow10(pp_big *big, uint64_t exp) {
     pp_big_mul_add(big, powers[exp], 0);
 }
 
-/** Divides the integer by the `divisor`, which isn't 0, & gets the remainder. */
+/** Divides the integer by the `divisor`, which isn't 0, and gets the remainder. */
 static uint32_t pp_big_div_small(pp_big *big, uint32_t divisor) {
     uint64_t rest = 0;
     for (size_t i = big->len; i > 0; i--) {
@@ -305,9 +305,9 @@ static void pp_big_sub(pp_big *big, const pp_big *other) {
 }
 
 /**
- * Divides the integer by the `divisor`, & gets the quotient & leaves the remainder.
+ * Divides the integer by the `divisor`, and gets the quotient and leaves the remainder.
  *
- * - The `divisor` isn't 0, & the quotient is less than `2^128`.
+ * - The `divisor` isn't 0, and the quotient is less than `2^128`.
  * - The `shifted` integer is memory for the `divisor` shifted left by up to 127 bits.
  * - It is a long division of one bit at a time, which is fast for a short quotient.
  */
@@ -522,13 +522,13 @@ static bool pp_decimal_parse(const char *text, size_t len, pp_decimal_number *de
     return true;
 }
 
-/** Appends the `len` bytes of the `text` at the `out`, & gets the end. */
+/** Appends the `len` bytes of the `text` at the `out`, and gets the end. */
 static char *pp_append(char *out, const char *text, size_t len) {
     memcpy(out, text, len);
     return out + len;
 }
 
-/** Appends the `count` zeros at the `out`, & gets the end. */
+/** Appends the `count` zeros at the `out`, and gets the end. */
 static char *pp_append_zeros(char *out, int64_t count) {
     for (int64_t i = 0; i < count; i++) {
         *out++ = '0';
@@ -540,8 +540,8 @@ static char *pp_append_zeros(char *out, int64_t count) {
  * Writes the text of the `decimal` of at most 36 digits, laid out like a `double` in JSON.
  *
  * - A number with its first digit from `1e-5` to `1e15` has no exponent. (ex: `0.00125`)
- * - A whole number of those ends with `.0`, & so does 0. (ex: `1200.0`)
- * - Any other number has one digit before the point & an exponent. (ex: `1.5e+16`)
+ * - A whole number of those ends with `.0`, and so does 0. (ex: `1200.0`)
+ * - Any other number has one digit before the point and an exponent. (ex: `1.5e+16`)
  */
 static size_t pp_decimal_text(const pp_decimal_number *decimal, char *text) {
     char *out = text;
@@ -614,7 +614,7 @@ uint16_t pp_f16_order_key(pp_f16 value) {
  * Gets the bits of the magnitude of `significand * 2^(exp - 52)`, rounded with ties to even.
  *
  * - The `significand` has its 53rd bit set.
- * - A subnormal float is a multiple of `2^-24`, & a normal one of `2^(exp - 10)`.
+ * - A subnormal float is a multiple of `2^-24`, and a normal one of `2^(exp - 10)`.
  */
 static uint16_t pp_f16_round_magnitude(int exp, uint64_t significand) {
     if (exp > PP_F16_BIAS) {
@@ -817,7 +817,7 @@ pp_u128 pp_f128_order_key(pp_f128 value) {
     return bits;
 }
 
-/** Gets the float of the `bits`, as the one NaN when they are any NaN & `0.0` for `-0.0`. */
+/** Gets the float of the `bits`, as the one NaN when they are any NaN and `0.0` for `-0.0`. */
 static pp_f128 pp_f128_normalized(pp_u128 bits) {
     pp_f128 value = {bits};
     value.bits = pp_f128_canonical(value);
@@ -846,7 +846,7 @@ pp_f128 pp_f128_from_f64(double value) {
 }
 
 /**
- * Gets the integer significand of the finite float `bits`, & the exponent of its lowest bit.
+ * Gets the integer significand of the finite float `bits`, and the exponent of its lowest bit.
  *
  * - The float is `significand * 2^bit_exp`, without its sign.
  */
@@ -1168,7 +1168,7 @@ pp_error pp_f128_from_text(const char *text, size_t len, pp_f128 *value) {
 
 /* Fixed-Point Decimals */
 
-/** Gets the magnitude & the sign of the `fixed<P, S>` of the `type` at the `value`. */
+/** Gets the magnitude and the sign of the `fixed<P, S>` of the `type` at the `value`. */
 static pp_u128 pp_fixed_magnitude(const pp_type *type, const void *value, bool *is_negative) {
     pp_u128 magnitude = {0, 0};
     if (type->kind == PP_KIND_FIXED64) {
@@ -1228,7 +1228,7 @@ double pp_fixed_to_f64(const pp_type *type, const void *value) {
     return result;
 }
 
-/** Adds the decimal `digits` to the `scaled` integer, & checks that it fits. */
+/** Adds the decimal `digits` to the `scaled` integer, and checks that it fits. */
 static bool pp_fixed_add_digits(pp_u128 *scaled, const char *digits, size_t len) {
     bool fits = true;
     for (size_t i = 0; i < len; i++) {

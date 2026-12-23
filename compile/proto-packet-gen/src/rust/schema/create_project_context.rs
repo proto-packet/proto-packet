@@ -34,8 +34,8 @@ impl RustGenerator {
     /// Gets the name of each type of the `project` whose native type is `Copy`.
     ///
     /// # Note
-    /// - A struct is `Copy` only if every field is, & a boxed field isn't.
-    /// - An enum is `Copy`, & is never held in a box.
+    /// - A struct is `Copy` only if every field is, and a boxed field isn't.
+    /// - An enum is `Copy`, and is never held in a box.
     /// - Each struct is checked once, after the structs it holds, in the struct `order`.
     /// - A message isn't `Copy`, since it keeps the fields it doesn't know.
     fn copy_types(
@@ -93,7 +93,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A builder borrows when a field or a case of its type borrows.
-    /// - Text, a collection, an optional value & a boxed builder borrow.
+    /// - Text, a collection, an optional value and a boxed builder borrow.
     /// - A field or a case of a type whose own builder borrows also borrows.
     fn borrowed_builders(
         &self,
@@ -122,7 +122,7 @@ impl RustGenerator {
             })
     }
 
-    /// Gets the builder type tag of each field or case of the `type_dec`, & if it is boxed.
+    /// Gets the builder type tag of each field or case of the `type_dec`, and if it is boxed.
     ///
     /// # Note
     /// - An optional field of a struct is the builder type of its base type, in an `Option`.
@@ -141,7 +141,7 @@ impl RustGenerator {
 impl RustGenerator {
     //! From Fields
 
-    /// Gets the name of each struct & each message of the `project` with a field named `from`.
+    /// Gets the name of each struct and each message of the `project` with a field named `from`.
     ///
     /// # Note
     /// - A case of a variant has an uppercase name, so it is never named `from`.

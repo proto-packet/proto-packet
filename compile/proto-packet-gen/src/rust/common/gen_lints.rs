@@ -11,7 +11,7 @@ impl RustGenerator {
     /// Generates the start of a file that allows the lints its names break.
     ///
     /// # Note
-    /// - The `camel_names` are linted as camel case, & the `snake_names` as snake case.
+    /// - The `camel_names` are linted as camel case, and the `snake_names` as snake case.
     pub(crate) fn gen_lints(&self, camel_names: &[&str], snake_names: &[&str]) -> Block {
         let mut lints: Vec<&str> = Vec::default();
         if !camel_names
@@ -37,7 +37,7 @@ impl RustGenerator {
     /// Generates the start of a file of the type declaration with fields.
     ///
     /// # Note
-    /// - The fields are linted as snake case, since they are fields & functions.
+    /// - The fields are linted as snake case, since they are fields and functions.
     pub(crate) fn gen_field_lints<C>(&self, context: &C) -> Block
     where
         C: TypeDecContext,

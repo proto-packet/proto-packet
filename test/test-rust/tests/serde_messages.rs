@@ -41,7 +41,7 @@ fn fields() {
         "id: 1\nname: Ada\n"
     );
 
-    // a `null` field is absent, & a field can't be repeated
+    // a `null` field is absent, and a field can't be repeated
     assert_eq!(
         from_json::<VersionTwo>(r#"{"id":null,"name":"Ada"}"#).unwrap(),
         VersionTwo::default().with_name(Some("Ada".to_string()))
@@ -79,7 +79,7 @@ fn binary_formats() {
 
 #[test]
 fn unknown_fields() {
-    // a field the message doesn't know is the text of its tag number & its encoded bytes:
+    // a field the message doesn't know is the text of its tag number and its encoded bytes:
     // `notes` is [count: 2][end: 5][a][b], since the end counts from the end list
     let bytes: Vec<u8> = encode!(&version_two());
     let one: VersionOne = VersionOne::decode_from_slice(&bytes).unwrap();

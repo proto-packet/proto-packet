@@ -73,7 +73,7 @@ impl GoFile<'_> {
             .unwrap_or_default()
     }
 
-    /// Gets the imports of the file, as their aliases & their import paths.
+    /// Gets the imports of the file, as their aliases and their import paths.
     pub(crate) fn import_lines(&self) -> Vec<(String, String)> {
         self.aliases
             .iter()
@@ -151,7 +151,8 @@ impl GoFile<'_> {
     /// Gets the Go type of a member of the `type_tag`, boxed or not.
     ///
     /// # Note
-    /// - A boxed value is a pointer, & a boxed optional value is a pointer that is nil when absent.
+    /// - A boxed value is a pointer, and a boxed optional value is a pointer that is nil when
+    ///   absent.
     pub(crate) fn member_type(&self, is_boxed: bool, type_tag: &TypeTag) -> String {
         if !self.context.is_pointer(is_boxed, type_tag) {
             return self.go_type(type_tag);
@@ -184,13 +185,13 @@ impl GoFile<'_> {
         }
     }
 
-    /// Gets the Go type of the `fixed` type, with its precision & its scale as type arguments.
+    /// Gets the Go type of the `fixed` type, with its precision and its scale as type arguments.
     fn fixed_type(fixed: FixedType) -> String {
         let width: u8 = if fixed.is_i64() { 64 } else { 128 };
         format!("protopacket.Fixed{width}[{}]", Self::fixed_digits(fixed))
     }
 
-    /// Gets the type arguments of the precision & the scale of the `fixed` type.
+    /// Gets the type arguments of the precision and the scale of the `fixed` type.
     pub(crate) fn fixed_digits(fixed: FixedType) -> String {
         format!(
             "protopacket.D{}, protopacket.D{}",

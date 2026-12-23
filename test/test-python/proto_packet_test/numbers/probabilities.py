@@ -56,7 +56,7 @@ class ProbabilityFields(pp.Struct):
         // An array of `p16` values.
         six: [3]p16;
 
-        // A map of `p8` keys & `p32` values.
+        // A map of `p8` keys and `p32` values.
         seven: map<p8, p32>;
 
         // A list of plain structs of probabilities.
@@ -84,7 +84,7 @@ class ProbabilityFields(pp.Struct):
     """An array of `p16` values."""
 
     seven: pp.FrozenMap[pp.Probability8, pp.Probability32]
-    """A map of `p8` keys & `p32` values."""
+    """A map of `p8` keys and `p32` values."""
 
     eight: tuple[Odds, ...]
     """A list of plain structs of probabilities."""
@@ -167,7 +167,7 @@ class OddsView(typing.Protocol):
 
 
 class OddsViewMut(OddsView, typing.Protocol):
-    """The fields of a `Odds` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Odds` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def win(self) -> pp.Probability16: ...
@@ -257,7 +257,7 @@ class ProbabilityFieldsView(typing.Protocol):
 
 
 class ProbabilityFieldsViewMut(ProbabilityFieldsView, typing.Protocol):
-    """The fields of a `ProbabilityFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `ProbabilityFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> pp.Probability8: ...

@@ -5,7 +5,8 @@ set -euo pipefail
 PLUGIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IDE_DIR="${1:-/Applications/RustRover.app}"
 
-# Build & Verify: with the Java inside the IDE, or else the Java of `JAVA_HOME` & a downloaded IDE
+# Build and Verify: with the Java inside the IDE, or else the Java of `JAVA_HOME` and a downloaded
+# IDE
 if [[ -d "$IDE_DIR" ]]; then
     JAVA_HOME="$IDE_DIR/Contents/jbr/Contents/Home" "$PLUGIN_DIR/gradlew" \
         --project-dir "$PLUGIN_DIR" -Pide="$IDE_DIR" buildPlugin verifyPlugin

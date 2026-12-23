@@ -12,7 +12,7 @@ use proto_packet_test::structs::layout::{
 };
 use support::{join, le32};
 
-/// Creates a `ManyBits` with the bits of the first byte, `nine` & `ten`.
+/// Creates a `ManyBits` with the bits of the first byte, `nine` and `ten`.
 fn many_bits(first: u8, nine: bool, ten: Option<bool>) -> ManyBits {
     let bit = |index: u8| -> bool { first & (1 << index) != 0 };
     ManyBits::new(
@@ -36,7 +36,7 @@ fn texts(one: &str, two: &str, three: &str) -> Texts {
 
 #[test]
 fn many_bits_bytes() {
-    // bit 8 is bit 0 of the second byte, & `ten` is its presence bit & then its value bit
+    // bit 8 is bit 0 of the second byte, and `ten` is its presence bit and then its value bit
     let test_cases: &[(ManyBits, [u8; 2])] = &[
         (many_bits(0, false, None), [0x00, 0x00]),
         (many_bits(0x01, true, Some(true)), [0x01, 0b111]),
@@ -114,7 +114,7 @@ fn flags_bytes() {
 
 #[test]
 fn flags_rejects() {
-    // an unused bit of the inner struct, & then of the outer one
+    // an unused bit of the inner struct, and then of the outer one
     assert_eq!(
         FlagHolderRef::validate(&[1, 7, 0x07, 0x01]),
         Err(Error::InvalidBitPadding)
@@ -139,7 +139,7 @@ fn texts_bytes() {
     let bytes: Vec<u8> = check_forms!(&value, Texts, TextsRef, TextsBuf, TextsView);
     assert_eq!(bytes, join(&[&le32(9), &le32(11), b"a", b"bc"]));
 
-    // a struct in the tail counts its ends from its own end list, & the end of the outer struct
+    // a struct in the tail counts its ends from its own end list, and the end of the outer struct
     // counts from the outer end list at 1
     // [id][end][texts: ends, one, two, three][note]
     let value: TextHolder = TextHolder::new(5, texts("a", "bc", ""), "z".to_string());

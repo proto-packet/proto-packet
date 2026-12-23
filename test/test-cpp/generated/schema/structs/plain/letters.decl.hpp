@@ -27,10 +27,10 @@ struct Letters {
     char32_t second = {};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Letters& a, const Letters& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Letters& a, const Letters& b);
 
 /// A view of an encoded `Letters`, whose bytes were checked like decoding.

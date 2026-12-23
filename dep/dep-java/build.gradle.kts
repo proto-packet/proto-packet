@@ -35,7 +35,7 @@ tasks.test {
     useJUnitPlatform()
 }
 
-// Formats the code & the code of the Jetty adapter in the AOSP style, which indents by 4 spaces.
+// Formats the code and the code of the Jetty adapter in the AOSP style, which indents by 4 spaces.
 tasks.register<JavaExec>("format") {
     classpath = googleJavaFormat
     mainClass = "com.google.googlejavaformat.java.Main"

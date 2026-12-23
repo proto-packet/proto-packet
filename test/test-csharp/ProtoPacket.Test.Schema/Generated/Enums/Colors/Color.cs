@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Enums.Colors;
 
 /// <summary>
-/// A color, with the tag numbers &amp; the names of removed cases reserved.
+/// A color, with the tag numbers and the names of removed cases reserved.
 /// <code>
 /// enum Color {
 ///     reserved 4 to 5;

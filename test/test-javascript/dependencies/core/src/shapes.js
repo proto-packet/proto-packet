@@ -84,7 +84,7 @@ export class PointMut extends PointRef {
   }
 }
 
-/** A buf of an encoded {@link Point}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Point}, which owns its bytes and sets each field. */
 export class PointBuf extends PointMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -172,7 +172,7 @@ export class TreeMut extends TreeRef {
   }
 }
 
-/** A buf of an encoded {@link Tree}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Tree}, which owns its bytes and sets each field. */
 export class TreeBuf extends TreeMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -249,7 +249,7 @@ export class TrailRef extends pp.PacketRef {
 /** A ref of an encoded {@link Trail} in the program's bytes, whose fixed-size fields are set in place. */
 export class TrailMut extends TrailRef {}
 
-/** A buf of an encoded {@link Trail}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Trail}, which owns its bytes and sets each field. */
 export class TrailBuf extends TrailMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -340,7 +340,7 @@ export class StrideMut extends StrideRef {
   }
 }
 
-/** A buf of an encoded {@link Stride}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Stride}, which owns its bytes and sets each field. */
 export class StrideBuf extends StrideMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

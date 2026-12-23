@@ -19,7 +19,7 @@ impl RustGenerator {
     /// - Text is a `&str`.
     /// - A list, a set or a map is the `List`, the `Set` or the `Map` of the runtime.
     /// - A struct, a message or a variant is its own builder.
-    /// - An enum & a struct that is `Copy` are the native type.
+    /// - An enum and a struct that is `Copy` are the native type.
     /// - A native type is built as it is, without allocation.
     /// - An array is a borrow of an array of the sources of its values.
     /// - An optional value is a borrow of an `Option` of the source of its value.
@@ -64,7 +64,7 @@ impl RustGenerator {
     /// Gets the type of an element of the `type_tag` in a list of a builder.
     ///
     /// # Note
-    /// - An array, a set, a map & an optional value of native values are native.
+    /// - An array, a set, a map and an optional value of native values are native.
     /// - A slice of native values is borrowed from the data as it is.
     /// - A value that isn't native is written from its sources.
     fn builder_element_type(&self, project_context: &ProjectContext, type_tag: &TypeTag) -> String {
@@ -124,7 +124,7 @@ impl RustGenerator {
         )
     }
 
-    /// Gets the type of a map of the `key` & the `value` in a builder, as a runtime `Map`.
+    /// Gets the type of a map of the `key` and the `value` in a builder, as a runtime `Map`.
     fn builder_map_type(
         &self,
         project_context: &ProjectContext,
@@ -144,7 +144,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A key is in the order of its type.
-    /// - A `&str` is in the order of text, & a native value is in the order of any other type.
+    /// - A `&str` is in the order of text, and a native value is in the order of any other type.
     /// - A key is never a builder.
     fn builder_key_type(&self, project_context: &ProjectContext, type_tag: &TypeTag) -> String {
         match type_tag {

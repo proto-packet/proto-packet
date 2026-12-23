@@ -31,7 +31,7 @@ sealed interface Color : PacketEnum {
         /** The second case. */
         @JvmField val GREEN: Color = Known.GREEN
 
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: EnumCodec<Color> = EnumCodec(Known.entries.toTypedArray<Color>(), ::Unrecognized)
 

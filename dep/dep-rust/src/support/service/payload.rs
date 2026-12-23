@@ -24,8 +24,8 @@ pub const fn supports_serial_format(format: Format) -> bool {
 /// Decodes the `request` of a call in the `format`, for a type without serde forms.
 ///
 /// # Errors
-/// - `BadRequest`: the `request` isn't a valid value of the type.
-/// - `UnsupportedMediaType`: the `format` isn't binary.
+/// - `BadRequest` when the `request` isn't a valid value of the type.
+/// - `UnsupportedMediaType` when the `format` isn't binary.
 pub fn decode_request<T>(format: Format, request: &[u8]) -> Result<T, ServiceError>
 where
     T: Element,
@@ -41,8 +41,8 @@ where
 /// Encodes the `response` of a call in the `format`, for a type without serde forms.
 ///
 /// # Errors
-/// - `InternalServerError`: the `response` can't be encoded.
-/// - `UnsupportedMediaType`: the `format` isn't binary.
+/// - `InternalServerError` when the `response` can't be encoded.
+/// - `UnsupportedMediaType` when the `format` isn't binary.
 pub fn encode_response<T>(format: Format, response: &T) -> Result<Vec<u8>, ServiceError>
 where
     T: Element,
@@ -57,8 +57,8 @@ where
 /// Decodes the `request` of a call in the `format`, for a type with serde forms.
 ///
 /// # Errors
-/// - `BadRequest`: the `request` isn't a valid value of the type.
-/// - `UnsupportedMediaType`: the feature of the `format` isn't enabled.
+/// - `BadRequest` when the `request` isn't a valid value of the type.
+/// - `UnsupportedMediaType` when the feature of the `format` isn't enabled.
 #[cfg(feature = "serde")]
 pub fn decode_serial_request<T>(format: Format, request: &[u8]) -> Result<T, ServiceError>
 where
@@ -80,8 +80,8 @@ where
 /// Encodes the `response` of a call in the `format`, for a type with serde forms.
 ///
 /// # Errors
-/// - `InternalServerError`: the `response` can't be encoded.
-/// - `UnsupportedMediaType`: the feature of the `format` isn't enabled.
+/// - `InternalServerError` when the `response` can't be encoded.
+/// - `UnsupportedMediaType` when the feature of the `format` isn't enabled.
 #[cfg(feature = "serde")]
 pub fn encode_serial_response<T>(format: Format, response: &T) -> Result<Vec<u8>, ServiceError>
 where

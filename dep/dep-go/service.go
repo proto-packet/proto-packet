@@ -9,10 +9,11 @@ import (
 //
 // The generated code implements it for a wrapper of the interface of a service.
 // The wrapper of a Greeter is a *GreeterService, which NewGreeterService creates.
-// The request & the response are encoded like any other value, with no length.
+// The request and the response are encoded like any other value, with no length.
 // They can also be in another format.
 type Service interface {
-	// Name gets the name of the service, which is its mod path & its type name. (ex: services.Greeter)
+	// Name gets the name of the service, which is its mod path and its type name. (ex:
+	// services.Greeter)
 	Name() string
 
 	// Calls gets the names of the calls.
@@ -28,14 +29,14 @@ type Service interface {
 	Handle(ctx context.Context, call string, format Format, request []byte) ([]byte, error)
 }
 
-// Format is the format of the request & the response of a call.
+// Format is the format of the request and the response of a call.
 type Format uint8
 
 const (
 	// FormatBinary is the binary encoding, which is the default.
 	FormatBinary Format = iota
 
-	// FormatJSON is JSON, as the JSONReader reads it & the JSONWriter writes it.
+	// FormatJSON is JSON, as the JSONReader reads it and the JSONWriter writes it.
 	FormatJSON
 )
 
@@ -54,7 +55,7 @@ func FormatFromName(name string) (Format, bool) {
 
 // FormatFromMediaType gets the format with the media type. (ex: application/json; charset=utf-8)
 //
-// The parameters of the media type are ignored, & so is its ASCII case.
+// The parameters of the media type are ignored, and so is its ASCII case.
 func FormatFromMediaType(mediaType string) (Format, bool) {
 	essence, _, _ := strings.Cut(mediaType, ";")
 	essence = strings.TrimSpace(essence)

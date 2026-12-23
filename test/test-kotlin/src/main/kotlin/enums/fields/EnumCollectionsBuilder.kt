@@ -17,7 +17,7 @@ class EnumCollectionsBuilder(
     val one: List<Color>,
     /** An array of enums. */
     val two: List<Color>,
-    /** A map of enum keys & values. */
+    /** A map of enum keys and values. */
     val three: Map<out Level, Color>,
     /** An optional array of enums. */
     val four: List<Level>? = null,

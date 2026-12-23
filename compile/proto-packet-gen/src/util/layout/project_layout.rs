@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 ///
 /// # Note
 /// - A struct is laid out from the sizes of the structs it holds.
-/// - A message & a variant are always variable-size.
+/// - A message and a variant are always variable-size.
 /// - An enum is the `u16` of its tag number.
 /// - The types of the dependencies have their sizes too.
 #[must_use]
@@ -24,7 +24,7 @@ impl ProjectLayout {
     /// Creates the layout of the linked `project`.
     ///
     /// # Note
-    /// - An enum has its size, & a message or a variant has none, before any struct is laid out.
+    /// - An enum has its size, and a message or a variant has none, before any struct is laid out.
     /// - A struct is laid out after the structs it holds, so their sizes are known.
     /// - Every struct of a loop is variable-size, since one holds a struct not laid out yet.
     pub fn new(project: &LinkedProject) -> Self {
@@ -118,7 +118,7 @@ impl ProjectLayout {
     /// Checks if a field or a case of the `type_tag` is in a `Box`, when the schema `is_boxed`.
     ///
     /// # Note
-    /// - An enum is never held in a `Box`, since it is small & can't hold itself.
+    /// - An enum is never held in a `Box`, since it is small and can't hold itself.
     /// - An optional value is boxed as its base type.
     #[must_use]
     pub fn is_held_boxed(&self, is_boxed: bool, type_tag: &TypeTag) -> bool {

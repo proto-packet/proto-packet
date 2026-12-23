@@ -12,7 +12,7 @@
 ///     // A list of bitsets.
 ///     three: []bitset;
 ///
-///     // A map of bitset keys & values.
+///     // A map of bitset keys and values.
 ///     four: map<bitset, bitset>;
 /// }
 /// ```
@@ -129,7 +129,7 @@ impl BitsetFields {
 
     /// Sets the element at the `index` of the `three` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_three_at(
         &mut self,
         index: usize,

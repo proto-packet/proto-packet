@@ -57,16 +57,17 @@ impl RustGenerator {
         }
     }
 
-    /// Generates the `Source` & the `Element` impls, so the type can be written & read as a value.
+    /// Generates the `Source` and the `Element` impls, so the type can be written and read as a
+    /// value.
     ///
     /// # Note
-    /// - An element is read as the ref of the type, & is the view of the type in a list view.
-    /// - The ref & the view are named like the `element_type` function names them.
-    /// - The functions use the type's own validation, decoding & encoding.
+    /// - An element is read as the ref of the type, and is the view of the type in a list view.
+    /// - The ref and the view are named like the `element_type` function names them.
+    /// - The functions use the type's own validation, decoding and encoding.
     /// - A type that counts its levels validates an element with the levels left for it.
     /// - A type that counts its levels gets the length of a value with `len_nested`.
     /// - The runtime checks the most levels of a type that doesn't count them.
-    /// - The `constants` & the named `functions` are added to the impl of their trait.
+    /// - The `constants` and the named `functions` are added to the impl of their trait.
     /// - Every function of an impl is in the order of its trait.
     pub(crate) fn gen_native_element<C>(
         &self,
@@ -100,7 +101,7 @@ impl RustGenerator {
         [source, element]
     }
 
-    /// Splits the named functions of the `Source` & the `Element` impls, each in the trait order.
+    /// Splits the named functions of the `Source` and the `Element` impls, each in the trait order.
     fn split_trait_functions(&self, functions: NamedFunctions) -> (NamedFunctions, NamedFunctions) {
         let (mut source, mut element): (NamedFunctions, NamedFunctions) = functions
             .into_iter()
@@ -121,7 +122,7 @@ impl RustGenerator {
             .with_type_dec(Var::from(("Native", "Self")))
     }
 
-    /// Creates the `Element` impl block of the native type, with its types & its constants.
+    /// Creates the `Element` impl block of the native type, with its types and its constants.
     fn element_impl_block<C>(&self, context: &C) -> ImplBlock
     where
         C: TypeDecContext,
@@ -145,7 +146,7 @@ impl RustGenerator {
             )))
     }
 
-    /// Generates the `Element` functions that validate, read & decode an encoded element.
+    /// Generates the `Element` functions that validate, read and decode an encoded element.
     fn element_decode_functions<C>(&self, context: &C) -> NamedFunctions
     where
         C: TypeDecContext,
@@ -207,7 +208,7 @@ impl RustGenerator {
         (name, Function::from(signature).with_literal(body))
     }
 
-    /// Generates the functions that view, compare, measure & encode a value.
+    /// Generates the functions that view, compare, measure and encode a value.
     fn element_encode_functions<C>(&self, context: &C) -> NamedFunctions
     where
         C: TypeDecContext,

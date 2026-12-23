@@ -8,7 +8,7 @@ ROOT_DIR="$(cd "$TEST_DIR/.." && pwd)"
 DEP_C_DIR="$ROOT_DIR/dep/dep-c"
 FUZZ_DIR="$TEST_DIR/fuzz-c"
 
-# Tools: each one can be set, & is found on the path otherwise
+# Tools: each one can be set, and is found on the path otherwise
 PACKET="${PACKET:-$ROOT_DIR/compile/target/debug/packet}"
 CC="${CC:-cc}"
 CXX="${CXX:-c++}"
@@ -18,7 +18,7 @@ CLANG_TIDY="${CLANG_TIDY:-clang-tidy}"
 BUILD_DIR="${BUILD_DIR:-$C_DIR/build/$(basename "$CC")}"
 FUZZ_BUILD_DIR="${FUZZ_BUILD_DIR:-$FUZZ_DIR/build/$(basename "$CC")}"
 
-# Generate: the test schema with a package, & the schema of the C names without one
+# Generate: the test schema with a package, and the schema of the C names without one
 "$PACKET" fmt --check "$C_DIR/schema" "$C_DIR/errors"
 "$PACKET" compile --lang c --package test "$TEST_DIR/schema" "$C_DIR/gen/test"
 "$PACKET" compile --lang c "$C_DIR/schema" "$C_DIR/gen/names"
@@ -30,7 +30,7 @@ for project in core cards game; do
 done
 
 # Name Errors: each folder is a project whose first schema file has the error code on its first
-# line, & fails it when it is compiled to C
+# line, and fails it when it is compiled to C
 for folder in "$C_DIR/errors/"*/; do
     folder="${folder%/}"
     first="$(find "$folder" -name '*.pps' | LC_ALL=C sort | head -n 1)"
@@ -45,19 +45,19 @@ for folder in "$C_DIR/errors/"*/; do
     rm -r "$target"
 done
 
-# Format: the runtime & the tests are formatted, & the generated code is left as it is
+# Format: the runtime and the tests are formatted, and the generated code is left as it is
 style="file:$DEP_C_DIR/.clang-format"
 "$CLANG_FORMAT" --style="$style" -i "$DEP_C_DIR/include/"*.h "$DEP_C_DIR/src/"*.[ch] \
     "$C_DIR/tests/"*.[ch] "$FUZZ_DIR/fuzz_targets/"*.c "$FUZZ_DIR/fuzz_targets/support/"*.[ch]
 "$CLANG_FORMAT" --style="$style" --dry-run --Werror "$C_DIR/gen/"*/*.[ch] \
     "$C_DIR/gen/dependencies/"*/*.[ch]
 
-# Build: the runtime & the tests, with every warning an error, & with the sanitizers
+# Build: the runtime and the tests, with every warning an error, and with the sanitizers
 "$CMAKE" -S "$C_DIR" -B "$BUILD_DIR" -DCMAKE_C_COMPILER="$CC" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     > /dev/null
 "$CMAKE" --build "$BUILD_DIR" --parallel
 
-# Build: the fuzz targets, with libFuzzer when the compiler has it, & with a driver otherwise
+# Build: the fuzz targets, with libFuzzer when the compiler has it, and with a driver otherwise
 "$CMAKE" -S "$FUZZ_DIR" -B "$FUZZ_BUILD_DIR" -DCMAKE_C_COMPILER="$CC" \
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON > /dev/null
 "$CMAKE" --build "$FUZZ_BUILD_DIR" --parallel

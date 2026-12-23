@@ -119,7 +119,7 @@ impl IndexedFile {
             .find(|import: &&ImportTree| self.import_name(import) == local)
     }
 
-    /// Gets the name the schema file uses for the type of the `import`: its alias or its last name.
+    /// Gets the name the schema file uses for the type of the `import`.
     pub(crate) fn import_name(&self, import: &ImportTree) -> &str {
         match import.alias {
             Some(alias) => alias.text(self.source()),
@@ -142,7 +142,7 @@ impl IndexedFile {
             .collect()
     }
 
-    /// Checks if the schema file names a type with the `local` name: its own type or an import.
+    /// Checks if the schema file names a type with the `local` name.
     pub(crate) fn is_local_name(&self, local: &str) -> bool {
         self.type_dec(local).is_some() || self.import_of(local).is_some()
     }
@@ -181,7 +181,7 @@ impl IndexedFile {
     ///
     /// # Note
     /// - The import goes after the last import.
-    /// - Without imports, it goes above the first type declaration & its comments, or at the end.
+    /// - Without imports, it goes above the first type declaration and its comments, or at the end.
     pub(crate) fn import_edit(&self, qualified: &str) -> TextEdit {
         let lines: LineIndex<'_> = LineIndex::new(self.source());
         let eol: &str = lines.line_ending();

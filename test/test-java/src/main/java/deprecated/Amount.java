@@ -20,7 +20,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A variant with deprecated cases, with a value &amp; without one.
+ * A variant with deprecated cases, with a value and without one.
  *
  * <pre>{@code
  * variant Amount {

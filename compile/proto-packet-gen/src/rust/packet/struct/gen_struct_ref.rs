@@ -89,7 +89,7 @@ impl RustGenerator {
     /// Gets the statement that checks the `field`.
     ///
     /// # Note
-    /// - The length of the `bytes` & the end list are checked first.
+    /// - The length of the `bytes` and the end list are checked first.
     /// - A check that reads a presence bit or the tail is unsafe, so it is one unsafe block.
     fn field_check(&self, context: &StructContext, field: &StructFieldContext) -> Option<String> {
         let type_check: Option<String> = self.type_check(context, field);
@@ -110,7 +110,7 @@ impl RustGenerator {
         })
     }
 
-    /// Gets the statement that checks the `field` with its presence bit at the `offset` & `bit`.
+    /// Gets the statement that checks the `field` with its presence bit at the `offset` and `bit`.
     ///
     /// # Note
     /// - The `type_check` checks the field when the bit is 1.
@@ -204,7 +204,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The function takes the levels left for the values of the field if `is_nested`.
-    /// - A value & a string have no ref, so they have no such function.
+    /// - A value and a string have no ref, so they have no such function.
     /// - The ref of a type that doesn't count its levels has no function that takes levels.
     /// - The `Element` impl checks the levels of a type that doesn't count its levels.
     /// - The `support` module is imported in the validation.
@@ -343,7 +343,7 @@ impl RustGenerator {
     /// - A field is read as the ref of its type, through its `Element` impl.
     /// - A field that is absent when it is zeros is an optional enum, read as an `Option`.
     /// - A field that is absent when its entry is empty is read as an `Option` of its ref.
-    /// - A field with a presence bit is read as its value, & the caller makes it an `Option`.
+    /// - A field with a presence bit is read as its value, and the caller makes it an `Option`.
     fn read_expression(&self, field: &StructFieldContext) -> String {
         let support: &str = Self::SUPPORT;
         let value_type: &str = field.value_type();

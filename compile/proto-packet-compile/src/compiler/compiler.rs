@@ -8,7 +8,7 @@ use proto_packet_tree::{LinkedProject, ModName, ModPath, Project, TreeError};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
-/// The path of the schema file of each mod path, a linked project & its warnings.
+/// The path of the schema file of each mod path, a linked project and its warnings.
 ///
 /// # Note
 /// - The mod path a dependency is mounted on has the path of the config file that lists it.
@@ -30,7 +30,7 @@ impl Compiler {
     /// Creates a new [Compiler] with the `generator`.
     ///
     /// # Note
-    /// - A schema file can have the config of every language, & the generator checks its own.
+    /// - A schema file can have the config of every language, and the generator checks its own.
     pub fn new(generator: Box<dyn Generator>) -> Self {
         Self {
             project_reader: ProjectReader::new(Language::config_mods()),
@@ -119,7 +119,7 @@ impl Compiler {
 
     /// Generates the code of the project in the `source` folder.
     ///
-    /// Returns the code, & the warnings of each schema file with warnings.
+    /// Returns the code, and the warnings of each schema file with warnings.
     pub fn generate(
         &self,
         source: &Path,
@@ -129,7 +129,7 @@ impl Compiler {
 
     /// Generates the code of the project that was read as the `source`.
     ///
-    /// Returns the code, & the warnings of each schema file with warnings.
+    /// Returns the code, and the warnings of each schema file with warnings.
     ///
     /// # Note
     /// - The code of the dependencies isn't generated, since each is compiled on its own.
@@ -173,9 +173,9 @@ impl Compiler {
 impl Compiler {
     //! Link
 
-    /// Creates & links the project that was read as the `source`, & checks its structs.
+    /// Creates and links the project that was read as the `source`, and checks its structs.
     ///
-    /// Returns the path of the schema file of each mod path, the linked project & its warnings.
+    /// Returns the path of the schema file of each mod path, the linked project and its warnings.
     pub fn link_project(&self, source: ProjectSource) -> Result<Linked, CompileError> {
         let (linked, _): (Linked, BTreeMap<PathBuf, String>) = self.link_with_text(source)?;
         Ok(linked)

@@ -11,7 +11,7 @@ impl GoGenerator {
     /// import each other in a loop.
     ///
     /// # Note
-    /// - A loop starts with its smallest mod path, & the smallest loop of each start is found.
+    /// - A loop starts with its smallest mod path, and the smallest loop of each start is found.
     pub(crate) fn check_imports(&self, project: &LinkedProject) -> Result<(), GenError> {
         let imports: BTreeMap<&ModPath, BTreeSet<ModPath>> = project
             .schema_files()

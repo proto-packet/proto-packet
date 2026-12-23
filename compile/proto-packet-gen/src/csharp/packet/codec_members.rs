@@ -26,13 +26,13 @@ impl CSharpGenerator {
 impl CSharpGenerator {
     //! Codec Members
 
-    /// Creates the codec of the type with the C# `type_path` & the C# `type_ident`.
+    /// Creates the codec of the type with the C# `type_path` and the C# `type_ident`.
     pub(crate) fn codec_struct(&self, type_path: &str, type_ident: &str) -> Struct {
         let base: String = format!("{}.ICodec<{type_path}>", CSharpContext::CODECS);
         self.codec_struct_of(type_ident, base)
     }
 
-    /// Creates the codec of the type with the C# `type_path` & the C# `type_ident`, which reads
+    /// Creates the codec of the type with the C# `type_path` and the C# `type_ident`, which reads
     /// the refs with the C# `ref_path` too.
     pub(crate) fn ref_codec_struct(
         &self,
@@ -47,7 +47,7 @@ impl CSharpGenerator {
         self.codec_struct_of(type_ident, base)
     }
 
-    /// Creates the codec of the type with the C# `type_ident` & the `base` interface.
+    /// Creates the codec of the type with the C# `type_ident` and the `base` interface.
     fn codec_struct_of(&self, type_ident: &str, base: String) -> Struct {
         Struct::from(self.codec_ident(type_ident))
             .with_comment(format!(" The codec of <see cref=\"{type_ident}\"/>."))
@@ -76,7 +76,7 @@ impl CSharpGenerator {
         }
     }
 
-    /// Creates the static property of a codec with the `name`, the `result` type & the `value`.
+    /// Creates the static property of a codec with the `name`, the `result` type and the `value`.
     pub(crate) fn codec_property(
         &self,
         name: &str,
@@ -105,7 +105,7 @@ impl CSharpGenerator {
         )
     }
 
-    /// Creates the static function of a codec with the `name`, the `result` & the `params`.
+    /// Creates the static function of a codec with the `name`, the `result` and the `params`.
     pub(crate) fn codec_function(
         &self,
         name: &str,
@@ -197,7 +197,7 @@ impl CSharpGenerator {
     /// Creates the `ReadJson` function of a codec of the C# `type_path`, without its body.
     ///
     /// # Note
-    /// - The reader is on the first token of the value, & is left on its last token.
+    /// - The reader is on the first token of the value, and is left on its last token.
     pub(crate) fn codec_read_json(&self, type_path: &str) -> Function {
         let params: [(&str, &str); 2] = [("reader", Self::JSON_READER), ("levels", "int")];
         self.codec_function(

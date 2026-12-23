@@ -86,7 +86,7 @@ export class OddsMut extends OddsRef {
   }
 }
 
-/** A buf of an encoded {@link Odds}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Odds}, which owns its bytes and sets each field. */
 export class OddsBuf extends OddsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -117,7 +117,7 @@ export class OddsBuf extends OddsMut {
  *     // An array of `p16` values.
  *     six: [3]p16;
  *
- *     // A map of `p8` keys & `p32` values.
+ *     // A map of `p8` keys and `p32` values.
  *     seven: map<p8, p32>;
  *
  *     // A list of plain structs of probabilities.
@@ -312,7 +312,7 @@ export class ProbabilityFieldsMut extends ProbabilityFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link ProbabilityFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link ProbabilityFields}, which owns its bytes and sets each field. */
 export class ProbabilityFieldsBuf extends ProbabilityFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -454,7 +454,7 @@ export class ProbabilityMessageRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link ProbabilityMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link ProbabilityMessage}, which owns its bytes and sets each field. */
 export class ProbabilityMessageBuf extends ProbabilityMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

@@ -29,7 +29,7 @@ pub trait WithTypeTag: Sized {
     }
 }
 
-/// Implements [WithTypeTag] for a type with `type_tag: TypeTag` & `is_boxed: bool` fields.
+/// Implements [WithTypeTag] for a type with `type_tag: TypeTag` and `is_boxed: bool` fields.
 macro_rules! impl_with_type_tag {
     ($type:ty) => {
         impl $crate::WithTypeTag for $type {

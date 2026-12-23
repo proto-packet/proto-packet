@@ -15,13 +15,14 @@ use std::path::Path;
 /// An editor colors the names by their meaning.
 ///
 /// # Note
-/// - A type is colored by its kind, where it is declared & where it is named.
-/// - A struct is a struct, a message a class, an enum & a variant an enum, a service an interface.
-/// - A mod path is a namespace, & a built-in type is a type of the default library.
-/// - A field is a property, a case an enum member, a call a method, & a config name a decorator.
+/// - A type is colored by its kind, where it is declared and where it is named.
+/// - A struct is a struct, a message a class, an enum and a variant an enum, a service an
+///   interface.
+/// - A mod path is a namespace, and a built-in type is a type of the default library.
+/// - A field is a property, a case an enum member, a call a method, and a config name a decorator.
 /// - A declaration has the `declaration` modifier.
 /// - A deprecated type or member has the `deprecated` modifier wherever it is named.
-/// - Keywords, comments, strings & numbers are tokens too, so an editor needs no grammar of them.
+/// - Keywords, comments, strings and numbers are tokens too, so an editor needs no grammar of them.
 /// - So a new keyword of the language needs no change of an editor.
 /// - A word of a config value is a keyword. (ex: `true`)
 #[derive(Copy, Clone, Debug)]
@@ -96,7 +97,7 @@ impl<'a> SemanticTokenizer<'a> {
         Self { index }
     }
 
-    /// Gets the legend of the tokens: their kinds & their modifiers, in the order of their numbers.
+    /// Gets the legend of the tokens, in the order of their numbers.
     pub(crate) fn legend() -> SemanticTokensLegend {
         SemanticTokensLegend {
             token_types: vec![
@@ -144,7 +145,7 @@ impl SemanticTokenizer<'_> {
             .map(|(span, kind, _): (Span, TokenKind, u32)| (span, kind))
     }
 
-    /// Gets the tokens of the `file`, in order, with their kinds & their modifiers.
+    /// Gets the tokens of the `file`, in order, with their kinds and their modifiers.
     fn found(&self, file: &IndexedFile) -> Vec<(Span, TokenKind, u32)> {
         let mut found: Vec<(Span, TokenKind, u32)> = Vec::default();
         for import in &file.tree().imports {
@@ -201,7 +202,7 @@ impl SemanticTokenizer<'_> {
     /// Adds the tokens of the `member` of the `kind` in the `file` to the `found` tokens.
     ///
     /// # Note
-    /// - The member has its name, its config & its types.
+    /// - The member has its name, its config and its types.
     fn add_member(
         &self,
         file: &IndexedFile,
@@ -284,7 +285,7 @@ impl SemanticTokenizer<'_> {
 
     /// Adds the tokens of the `name` of the `file` to the `found` tokens.
     ///
-    /// Each name of its mod path is a namespace, & its last name is its type.
+    /// Each name of its mod path is a namespace, and its last name is its type.
     fn add_name(
         &self,
         file: &IndexedFile,
@@ -301,10 +302,10 @@ impl SemanticTokenizer<'_> {
         found.push((*last, kind, modifiers));
     }
 
-    /// Gets the kind & the modifiers of the type the `name` of the `file` names.
+    /// Gets the kind and the modifiers of the type the `name` of the `file` names.
     ///
     /// # Note
-    /// - A built-in type is of the default library, & a type that isn't declared is a plain type.
+    /// - A built-in type is of the default library, and a type that isn't declared is a plain type.
     fn named_kind(&self, file: &IndexedFile, name: &NameTree) -> (TokenKind, u32) {
         let text: String = name.to_text(file.source());
         if self.is_built_in(text.as_str()) {
@@ -360,10 +361,10 @@ impl SemanticTokenizer<'_> {
 
     /// Encodes the `found` tokens of the `file`, in order, as the protocol sends them.
     ///
-    /// Each token is from the line & the start of the token before it.
+    /// Each token is from the line and the start of the token before it.
     ///
     /// # Note
-    /// - A token is on one line, since a name, a keyword, a comment, a string & a number are.
+    /// - A token is on one line, since a name, a keyword, a comment, a string and a number are.
     fn encode(&self, file: &IndexedFile, found: &[(Span, TokenKind, u32)]) -> Vec<SemanticToken> {
         let lines: LineIndex<'_> = LineIndex::new(file.source());
         let (mut prev_line, mut prev_start, mut prev_end): (u32, u32, u32) = (0, 0, 0);

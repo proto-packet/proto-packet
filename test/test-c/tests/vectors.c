@@ -3,7 +3,7 @@
 /** The most bytes of a line of the vectors. */
 #define VECTORS_MAX_LINE 65536
 
-/** Checks each test vector: its bytes, its JSON & that its bytes are the one encoding. */
+/** Checks each test vector: its bytes, its JSON and that its bytes are the one encoding. */
 static void test_encodings(void) {
     FILE *file = fopen(PACKET_VECTORS, "r");
     if (!CHECK(file != NULL)) {

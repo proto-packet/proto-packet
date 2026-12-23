@@ -7,7 +7,7 @@ use proto_packet_tree::TypeDec;
 impl CGenerator {
     //! Descriptors
 
-    /// Writes the `pp_type` of the struct of the `type_dec`, with its info & its fields.
+    /// Writes the `pp_type` of the struct of the `type_dec`, with its info and its fields.
     pub(crate) fn write_struct_type(
         &self,
         context: &CContext<'_>,
@@ -94,7 +94,7 @@ impl CGenerator {
         }
     }
 
-    /// Writes the `pp_type` of the message of the `type_dec`, with its info & its fields.
+    /// Writes the `pp_type` of the message of the `type_dec`, with its info and its fields.
     ///
     /// # Note
     /// - The fields are in tag order, with the order of their declarations when it differs.
@@ -134,10 +134,10 @@ impl CGenerator {
         self.write_named_type(context, type_dec, "PP_KIND_MESSAGE", code);
     }
 
-    /// Writes the index in tag order of each field in declaration order, & gets its name.
+    /// Writes the index in tag order of each field in declaration order, and gets its name.
     ///
     /// # Note
-    /// - Fields declared in tag order have no list, & get `NULL`.
+    /// - Fields declared in tag order have no list, and get `NULL`.
     fn write_order(&self, code: &mut String, name: &str, by_tag: &[usize]) -> String {
         if by_tag
             .iter()
@@ -157,7 +157,7 @@ impl CGenerator {
         format!("{name}_order")
     }
 
-    /// Writes the `pp_type` of the variant of the `type_dec`, with its info & its cases.
+    /// Writes the `pp_type` of the variant of the `type_dec`, with its info and its cases.
     pub(crate) fn write_variant_type(
         &self,
         context: &CContext<'_>,
@@ -190,7 +190,7 @@ impl CGenerator {
         self.write_named_type(context, type_dec, "PP_KIND_VARIANT", code);
     }
 
-    /// Writes the `pp_type` of the enum of the `type_dec`, with its info & its cases.
+    /// Writes the `pp_type` of the enum of the `type_dec`, with its info and its cases.
     pub(crate) fn write_enum_type(
         &self,
         context: &CContext<'_>,
@@ -222,10 +222,10 @@ impl CGenerator {
         self.write_named_type(context, type_dec, "PP_KIND_ENUM", code);
     }
 
-    /// Writes the array of the `entries` of the type with the `name`, & gets its name.
+    /// Writes the array of the `entries` of the type with the `name`, and gets its name.
     ///
     /// # Note
-    /// - A C array can't be empty, so no entries have no array, & get `NULL`.
+    /// - A C array can't be empty, so no entries have no array, and get `NULL`.
     pub(crate) fn write_entries(
         &self,
         code: &mut String,

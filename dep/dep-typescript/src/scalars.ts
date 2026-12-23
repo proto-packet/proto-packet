@@ -1,8 +1,8 @@
 /**
- * The codecs of the scalars: `bool`, the numbers, `char`, `uuid`, `string`, `bitset` & the times.
+ * The codecs of the scalars: `bool`, the numbers, `char`, `uuid`, `string`, `bitset` and the times.
  *
  * - The JSON of each is the JSON of the Rust runtime.
- * - An integer of 64 bits or more is a `bigint`, & its JSON is text, so no reader loses precision.
+ * - An integer of 64 bits or more is a `bigint`, and its JSON is text, so no reader loses precision.
  *
  * @module
  */
@@ -33,7 +33,7 @@ const I64_MIN: bigint = -(2n ** 63n);
 /** The largest `u64`. */
 const U64_MAX: bigint = 2n ** 64n - 1n;
 
-/** Compares the numbers `a` & `b`, where a NaN is after every other number. */
+/** Compares the numbers `a` and `b`, where a NaN is after every other number. */
 export function compareNumbers(a: number, b: number): number {
   if (a < b) {
     return -1;
@@ -47,17 +47,17 @@ export function compareNumbers(a: number, b: number): number {
   return a !== a ? (b !== b ? 0 : 1) : -1;
 }
 
-/** Compares the bigints `a` & `b`. */
+/** Compares the bigints `a` and `b`. */
 export function compareBigints(a: bigint, b: bigint): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** Compares the bools `a` & `b`, where `false` is first. */
+/** Compares the bools `a` and `b`, where `false` is first. */
 export function compareBools(a: boolean, b: boolean): number {
   return a === b ? 0 : a ? 1 : -1;
 }
 
-/** Compares the bytes `a` & `b`, where a prefix is first. */
+/** Compares the bytes `a` and `b`, where a prefix is first. */
 export function compareBytes(a: Uint8Array, b: Uint8Array): number {
   const len: number = Math.min(a.length, b.length);
   for (let index: number = 0; index < len; index++) {
@@ -212,7 +212,7 @@ function bigInteger(
   };
 }
 
-/** The codec of a `bool`, which is a byte on its own & a bit in a list, an array or a struct. */
+/** The codec of a `bool`, which is a byte on its own and a bit in a list, an array or a struct. */
 export const bool: Codec<boolean, boolean> = {
   size: 1,
   kind: 'bool',
@@ -341,7 +341,7 @@ export function floatJson(value: number, text: (value: number) => string): strin
 /**
  * Reads a float from the `json`: a number, or the text of a value that isn't finite. (ex: `"NaN"`)
  *
- * - The number is read as an `f64` & then rounded with `round`, as Rust's `serde_json` reads it.
+ * - The number is read as an `f64` and then rounded with `round`, as Rust's `serde_json` reads it.
  * - An integer is rounded from its exact value.
  * - A finite number that rounds to an infinity isn't a value.
  */
@@ -461,7 +461,7 @@ export function readString(json: Json, name: string): string {
   return json;
 }
 
-/** Checks the `value` is a well-formed string, & gets it. */
+/** Checks the `value` is a well-formed string, and gets it. */
 function wellFormed(value: string): string {
   if (typeof value !== 'string') {
     throw invalidValue('a string');
@@ -494,7 +494,7 @@ function readUuid(text: string): string {
   return uuid;
 }
 
-/** Checks the `value` is a lowercase hyphenated uuid, & gets it. */
+/** Checks the `value` is a lowercase hyphenated uuid, and gets it. */
 function checkUuid(value: string): string {
   if (typeof value !== 'string' || parseUuid(value) !== value) {
     throw invalidValue('a uuid as lowercase hyphenated text');
@@ -515,7 +515,7 @@ export const uuid: Codec<string, string> = {
   readJson: (json: Json): string => readUuid(readString(json, 'a uuid')),
 };
 
-/** Checks the `value` is a `date`, & gets it. */
+/** Checks the `value` is a `date`, and gets it. */
 function checkDate(value: number): number {
   if ((value | 0) !== value) {
     throw invalidValue('a date as the days since 1970-01-01');
@@ -532,7 +532,7 @@ function readDate(text: string): number {
   return days;
 }
 
-/** The codec of a `date`: the days since 1970-01-01, & ISO 8601 text in JSON. */
+/** The codec of a `date`: the days since 1970-01-01, and ISO 8601 text in JSON. */
 export const date: Codec<number, number> = {
   size: 4,
   key: { text: (value: number): string => dateText(checkDate(value)), parse: readDate },
@@ -545,7 +545,7 @@ export const date: Codec<number, number> = {
   readJson: (json: Json): number => readDate(readString(json, 'a date')),
 };
 
-/** Checks the `value` is a `timeofday`, & gets it. */
+/** Checks the `value` is a `timeofday`, and gets it. */
 function checkTimeOfDay(value: number): number {
   if (!Number.isSafeInteger(value) || value < 0 || value >= 86_400_000_000_000) {
     throw invalidValue('a time of day as the nanoseconds since midnight');
@@ -562,7 +562,7 @@ function readTimeOfDay(text: string): number {
   return nanos;
 }
 
-/** The codec of a `timeofday`: the nanoseconds since midnight, & ISO 8601 text in JSON. */
+/** The codec of a `timeofday`: the nanoseconds since midnight, and ISO 8601 text in JSON. */
 export const timeOfDay: Codec<number, number> = {
   size: 8,
   key: { text: (value: number): string => timeOfDayText(checkTimeOfDay(value)), parse: readTimeOfDay },
@@ -587,7 +587,7 @@ export const millitime: Codec<bigint, bigint> = i64;
 /** The codec of a `duration`, which is nanoseconds. */
 export const duration: Codec<bigint, bigint> = i64;
 
-/** Checks the `value` is a list of `bool` values, & gets it. */
+/** Checks the `value` is a list of `bool` values, and gets it. */
 export function checkBools(value: boolean[]): boolean[] {
   if (!Array.isArray(value)) {
     throw invalidValue('an array of bools');
@@ -628,7 +628,7 @@ export function readBits(r: Reader, start: number, count: number): boolean[] {
   return values;
 }
 
-/** Compares the lists of bools `a` & `b`, where a prefix is first. */
+/** Compares the lists of bools `a` and `b`, where a prefix is first. */
 export function compareBoolLists(a: boolean[], b: boolean[]): number {
   const len: number = Math.min(a.length, b.length);
   for (let index: number = 0; index < len; index++) {
@@ -653,9 +653,9 @@ export function readBools(json: Json): boolean[] {
 }
 
 /**
- * Checks the bits of a bitset from the `start` to the `end`, & gets their number.
+ * Checks the bits of a bitset from the `start` to the `end`, and gets their number.
  *
- * - The last byte has the marker bit after the last bit, & is never 0.
+ * - The last byte has the marker bit after the last bit, and is never 0.
  */
 export function bitsetLength(r: Reader, start: number, end: number): number {
   if (start === end) {
@@ -673,10 +673,10 @@ export function bitsetLength(r: Reader, start: number, end: number): number {
 }
 
 /**
- * The codec of a `bitset`, & of a list of `bool` values, which is an array of bools.
+ * The codec of a `bitset`, and of a list of `bool` values, which is an array of bools.
  *
  * - The bits are 8 to a byte from the least significant bit.
- * - The last bit is followed by a 1 bit, & then 0 bits to the end of its byte.
+ * - The last bit is followed by a 1 bit, and then 0 bits to the end of its byte.
  * - No bits are no bytes.
  */
 export const bitset: Codec<boolean[], ListView<boolean>> = {
@@ -696,7 +696,7 @@ export const bitset: Codec<boolean[], ListView<boolean>> = {
   readJson: readBools,
 };
 
-/** Checks the `value` is bytes, & gets them. */
+/** Checks the `value` is bytes, and gets them. */
 function checkBytes(value: Uint8Array): Uint8Array {
   if (!(value instanceof Uint8Array)) {
     throw invalidValue('a Uint8Array');
@@ -714,7 +714,7 @@ export function readBase64(json: Json): Uint8Array {
   return bytes;
 }
 
-/** The codec of a list of `u8` values, which are bytes, & whose JSON is their base-64 text. */
+/** The codec of a list of `u8` values, which are bytes, and whose JSON is their base-64 text. */
 export const bytes: Codec<Uint8Array, Uint8Array> = {
   size: -1,
   write: (w: Writer, value: Uint8Array): void => w.raw(checkBytes(value)),
@@ -726,7 +726,7 @@ export const bytes: Codec<Uint8Array, Uint8Array> = {
   readJson: readBase64,
 };
 
-/** Creates the codec of an array of the `len` of `u8` values: bytes, & base-64 text in JSON. */
+/** Creates the codec of an array of the `len` of `u8` values: bytes, and base-64 text in JSON. */
 export function byteArray(len: number): Codec<Uint8Array, Uint8Array> {
   const checkLen = (value: Uint8Array): Uint8Array => {
     if (checkBytes(value).length !== len) {

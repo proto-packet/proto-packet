@@ -186,7 +186,7 @@ private constructor(
             Dependencies.check("core.shapes.Step", Stride.CODEC, 1, Encoder.Absence.PRESENCE_BYTE)
         }
 
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<Round> =
             Named.struct(

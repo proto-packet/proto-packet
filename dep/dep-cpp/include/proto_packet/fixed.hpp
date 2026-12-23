@@ -18,8 +18,8 @@ namespace proto_packet {
 /// A `fixed<P, S>`, a decimal of `P` digits with `S` after the point.
 ///
 /// # Note
-/// - It is the scaled integer `n`, which is `n / 10^S` & has at most `P` digits.
-/// - The integer is an `i64` when `P` is at most 18, & an `i128` up to 38.
+/// - It is the scaled integer `n`, which is `n / 10^S` and has at most `P` digits.
+/// - The integer is an `i64` when `P` is at most 18, and an `i128` up to 38.
 /// - It is ordered by number.
 template <std::uint32_t P, std::uint32_t S>
 class Fixed {
@@ -62,7 +62,7 @@ public:
     /// Parses the decimal `text`, which has no more digits after the point than `S`.
     ///
     /// # Note
-    /// - The text is an optional `-`, digits, & then an optional `.` & digits.
+    /// - The text is an optional `-`, digits, and then an optional `.` and digits.
     /// - Nothing is rounded, so text with more digits after the point is rejected.
     static constexpr std::optional<Fixed> from_text(std::string_view text) noexcept {
         const bool negative = !text.empty() && text[0] == '-';

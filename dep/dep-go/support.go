@@ -5,7 +5,7 @@ import (
 	"strconv"
 )
 
-// Grow appends a zero value to the slice, & gets a pointer to it.
+// Grow appends a zero value to the slice, and gets a pointer to it.
 func Grow[T any](s *[]T) *T {
 	var zero T
 	*s = append(*s, zero)
@@ -20,7 +20,7 @@ func OrZero[T any](p *T) *T {
 	return p
 }
 
-// StrictlyIncreasing checks if the elements are in increasing order & not equal.
+// StrictlyIncreasing checks if the elements are in increasing order and not equal.
 func StrictlyIncreasing[T any](s []T, compare func(T, T) int) bool {
 	for i := 1; i < len(s); i++ {
 		if compare(s[i-1], s[i]) >= 0 {
@@ -30,18 +30,18 @@ func StrictlyIncreasing[T any](s []T, compare func(T, T) int) bool {
 	return true
 }
 
-// StrictlyIncreasingKeys checks if the keys of the entries are in increasing order & not equal.
+// StrictlyIncreasingKeys checks if the keys of the entries are in increasing order and not equal.
 func StrictlyIncreasingKeys[K, V any](entries []Entry[K, V], compare func(K, K) int) bool {
 	return isStrictlyIncreasing(entries, compare)
 }
 
-// SortUnique sorts the elements, & checks that no two are equal.
+// SortUnique sorts the elements, and checks that no two are equal.
 func SortUnique[T any](s []T, compare func(T, T) int) bool {
 	slices.SortFunc(s, compare)
 	return StrictlyIncreasing(s, compare)
 }
 
-// SortUniqueKeys sorts the entries by their keys, & checks that no two keys are equal.
+// SortUniqueKeys sorts the entries by their keys, and checks that no two keys are equal.
 func SortUniqueKeys[K, V any](entries []Entry[K, V], compare func(K, K) int) bool {
 	slices.SortFunc(entries, func(a, b Entry[K, V]) int {
 		return compare(a.Key, b.Key)

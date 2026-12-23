@@ -2,15 +2,15 @@
 
 This folder holds the ProtoPacket editor plugins.
 
-- `textmate/`: the TextMate bundle with the comments & the brackets of schema files.
+- `textmate/`: the TextMate bundle with the comments and the brackets of schema files.
 - `jetbrains/`: the plugin for the JetBrains IDEs, which starts the language server of `packet`.
-- `vscode/`: the extension for VS Code, which starts it too & ships the TextMate bundle.
+- `vscode/`: the extension for VS Code, which starts it too and ships the TextMate bundle.
 
-The language server does the work of a plugin: it colors, checks, formats & navigates the schema
-files. So a plugin only starts it, & a new version of the language only needs a new `packet`.
+The language server does the work of a plugin: it colors, checks, formats and navigates the schema
+files. So a plugin only starts it, and a new version of the language only needs a new `packet`.
 
 The plugins aren't built by the root `build.sh`, but the CI builds them. Run `jetbrains/build.sh`
-to build & verify the JetBrains plugin, & `vscode/build.sh` to build the VS Code extension.
+to build and verify the JetBrains plugin, and `vscode/build.sh` to build the VS Code extension.
 
 ## Other Editors
 
@@ -35,7 +35,7 @@ vim.api.nvim_create_autocmd('FileType', {
 ```
 
 Helix, in `languages.toml`. Helix colors a file only with a tree-sitter grammar, which the schema
-files don't have yet, so it checks, formats & navigates them without colors.
+files don't have yet, so it checks, formats and navigates them without colors.
 
 ```toml
 [[language]]

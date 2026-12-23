@@ -10,7 +10,7 @@ namespace structs::plain {
 
 class TriangleBuf;
 
-/// A struct of plain structs & an array of them.
+/// A struct of plain structs and an array of them.
 ///
 /// ```pps
 /// struct Triangle {
@@ -29,10 +29,10 @@ struct Triangle {
     ::structs::plain::Vector normal;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Triangle& a, const Triangle& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Triangle& a, const Triangle& b);
 
 /// A view of an encoded `Triangle`, whose bytes were checked like decoding.

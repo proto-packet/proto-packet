@@ -14,7 +14,7 @@ from proto_packet import support as pps
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class Keywords(pp.Struct):
-    """A struct with fields named like Python keywords & like names the generated code uses.
+    """A struct with fields named like Python keywords and like names the generated code uses.
 
     ```pps
     struct Keywords {
@@ -56,7 +56,7 @@ class Keywords(pp.Struct):
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class KeywordMessage(pp.Message):
-    """A message with fields named like Python keywords & like its unknown fields.
+    """A message with fields named like Python keywords and like its unknown fields.
 
     ```pps
     message KeywordMessage {
@@ -92,7 +92,7 @@ class Weekday(enum.IntEnum):
         // A case of one word.
         Monday = 1;
 
-        // A case of an acronym & a word.
+        // A case of an acronym and a word.
         HTTPDay = 2;
     }
     ```
@@ -102,7 +102,7 @@ class Weekday(enum.IntEnum):
     """A case of one word."""
 
     HTTP_DAY = 2
-    """A case of an acronym & a word."""
+    """A case of an acronym and a word."""
 
 
 class Signal(pp.Variant):
@@ -160,7 +160,8 @@ class C(pp.Struct):
 
 
 class Commands[C_](abc.ABC):
-    """A service with a call without a comment, & calls named like Python keywords & names its class uses.
+    """A service with a call without a comment, and calls named like Python keywords and names its class
+    uses.
 
     ```pps
     service Commands {
@@ -407,7 +408,7 @@ class KeywordsView(typing.Protocol):
 
 
 class KeywordsViewMut(KeywordsView, typing.Protocol):
-    """The fields of a `Keywords` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Keywords` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def lambda_(self) -> int: ...
@@ -631,7 +632,7 @@ class CView(typing.Protocol):
 
 
 class CViewMut(CView, typing.Protocol):
-    """The fields of a `C` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `C` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def value(self) -> int: ...

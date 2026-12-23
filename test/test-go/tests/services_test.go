@@ -73,7 +73,7 @@ func (g failingGreeter) Greet(
 	return services.GreetResponse{}, g.err
 }
 
-// testNames is the service with calls named like keywords & like the methods of its wrapper.
+// testNames is the service with calls named like keywords and like the methods of its wrapper.
 type testNames struct{}
 
 func (testNames) Type(_ context.Context, request uint32) (uint32, error) {
@@ -205,7 +205,7 @@ func checkClientReason(t *testing.T, call string, err error, want protopacket.Se
 
 // post posts the request to the path of the handler, with the content type when it isn't empty.
 //
-// Gets the status, the content type & the body.
+// Gets the status, the content type and the body.
 func post(handler http.Handler, path, contentType string, request []byte) (int, string, string) {
 	r := httptest.NewRequest(http.MethodPost, path, bytes.NewReader(request))
 	if contentType != "" {
@@ -218,7 +218,7 @@ func post(handler http.Handler, path, contentType string, request []byte) (int, 
 
 // postWithKey posts the request to the path of the handler, with the key when it isn't empty.
 //
-// Gets the status & the body.
+// Gets the status and the body.
 func postWithKey(handler http.Handler, path, key string, request []byte) (int, string) {
 	r := httptest.NewRequest(http.MethodPost, path, bytes.NewReader(request))
 	if key != "" {
@@ -229,7 +229,7 @@ func postWithKey(handler http.Handler, path, key string, request []byte) (int, s
 	return w.Code, w.Body.String()
 }
 
-// TestServiceNames checks the names of the services & of their calls.
+// TestServiceNames checks the names of the services and of their calls.
 func TestServiceNames(t *testing.T) {
 	greeter := services.NewGreeterService(testGreeter{})
 	if name := greeter.Name(); name != "services.Greeter" {
@@ -247,7 +247,7 @@ func TestServiceNames(t *testing.T) {
 	}
 }
 
-// TestServiceCalls checks calls with binary requests & responses.
+// TestServiceCalls checks calls with binary requests and responses.
 func TestServiceCalls(t *testing.T) {
 	service := services.NewGreeterService(testGreeter{})
 
@@ -284,7 +284,7 @@ func TestServiceCalls(t *testing.T) {
 
 // TestServiceErrorReasons checks that each reason is an HTTP status, which it is shown as.
 //
-// An error with the reason is answered with the status, & with the message after its phrase.
+// An error with the reason is answered with the status, and with the message after its phrase.
 func TestServiceErrorReasons(t *testing.T) {
 	reasons := []protopacket.ServiceErrorReason{
 		protopacket.ReasonBadRequest,
@@ -368,11 +368,11 @@ func TestServiceErrors(t *testing.T) {
 	checkServiceError(t, "anything", err, notFound)
 }
 
-// TestServiceJSONCalls checks calls with JSON requests & responses.
+// TestServiceJSONCalls checks calls with JSON requests and responses.
 func TestServiceJSONCalls(t *testing.T) {
 	service := services.NewGreeterService(testGreeter{})
 
-	// the request & the response are in their JSON forms
+	// the request and the response are in their JSON forms
 	for _, c := range []struct{ call, request, response string }{
 		{"greet", `{"name":"Ada"}`, `{"greeting":"Hello, Ada!"}`},
 		{"step", `{"x":1,"y":2}`, `{"x":2,"y":3}`},
@@ -414,7 +414,7 @@ func TestServiceJSONFloats(t *testing.T) {
 	}
 }
 
-// TestServiceFormats checks the formats, by their names & by their media types.
+// TestServiceFormats checks the formats, by their names and by their media types.
 func TestServiceFormats(t *testing.T) {
 	var zero protopacket.Format
 	if zero != protopacket.FormatBinary {
@@ -459,7 +459,7 @@ func TestServiceFormats(t *testing.T) {
 	}
 }
 
-// TestServiceCallsNamedLikeKeywords checks the calls named like keywords & like methods.
+// TestServiceCallsNamedLikeKeywords checks the calls named like keywords and like methods.
 func TestServiceCallsNamedLikeKeywords(t *testing.T) {
 	service := services.NewNamesService(testNames{})
 	for _, c := range []struct {
@@ -476,7 +476,7 @@ func TestServiceCallsNamedLikeKeywords(t *testing.T) {
 
 // serviceVector is a call of a test service, which the test project of each language checks.
 //
-// A binary request or response is hex, & a JSON one is its text.
+// A binary request or response is hex, and a JSON one is its text.
 type serviceVector struct {
 	Service  string  `json:"service"`
 	Call     string  `json:"call"`
@@ -564,7 +564,7 @@ func TestServiceRoutes(t *testing.T) {
 		t.Errorf("step: %+v", stepped)
 	}
 
-	// an error is its status, with its reason phrase & its message as the body
+	// an error is its status, with its reason phrase and its message as the body
 	status, _, body = post(handler, "/services.Greeter/step", "", []byte{1})
 	if status != http.StatusBadRequest || body != "Bad Request: expected at least 8 bytes, got 1" {
 		t.Errorf("step: %d %s", status, body)
@@ -596,7 +596,7 @@ func TestServiceRouteBodyLimits(t *testing.T) {
 	const path = "/services.Greeter/step"
 	point := encode(t, &nested.Point{X: 5, Y: 6})
 
-	// a request of the limit is read, & a longer one is Content Too Large
+	// a request of the limit is read, and a longer one is Content Too Large
 	limited := packethttp.HandlerWithBodyLimit(service, int64(len(point)))
 	if status, _, _ := post(limited, path, "", point); status != http.StatusOK {
 		t.Errorf("limit: %d", status)
@@ -701,7 +701,7 @@ func TestServiceRouteAuthorization(t *testing.T) {
 		}
 	}
 
-	// a call is authorized before its format is checked & its request is read
+	// a call is authorized before its format is checked and its request is read
 	for _, path := range []string{"/services.Names/type", "/services.Names/type?fmt=yml"} {
 		if status, _ := postWithKey(handler, path, "", []byte{1}); status != http.StatusUnauthorized {
 			t.Errorf("%s: %d", path, status)
@@ -850,7 +850,7 @@ func TestHTTPClients(t *testing.T) {
 	defer server.Close()
 	ctx := context.Background()
 
-	// a call goes to the handler, & the headers of its transport go with it
+	// a call goes to the handler, and the headers of its transport go with it
 	transport := packethttp.NewTransport(server.URL + "/")
 	client := services.NewGreeterClient(transport)
 	point, err := client.Step(ctx, nested.Point{X: 1, Y: 2})
@@ -880,7 +880,7 @@ func TestHTTPClients(t *testing.T) {
 	_, err = transport.Call(ctx, "services.Greeter", "missing", nil)
 	checkClientReason(t, "missing", err, protopacket.ReasonNotFound)
 
-	// a call in JSON, & its error
+	// a call in JSON, and its error
 	jsonTransport := transport.WithFormat(protopacket.FormatJSON)
 	client = services.NewGreeterClient(jsonTransport)
 	point, err = client.Step(ctx, nested.Point{X: 1, Y: 2})

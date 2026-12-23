@@ -1,6 +1,6 @@
 #include "tests.h"
 
-/** An arena of a buffer gives memory out of the buffer, & fails when it is full. */
+/** An arena of a buffer gives memory out of the buffer, and fails when it is full. */
 static void test_buffer_arena(void) {
     pp_arena write_arena;
     pp_arena_init(&write_arena);

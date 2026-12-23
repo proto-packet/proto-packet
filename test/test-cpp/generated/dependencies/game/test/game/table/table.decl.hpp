@@ -88,10 +88,10 @@ struct Table {
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Table& a, const Table& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Table& a, const Table& b);
 
 /// A view of an encoded `Table`, whose bytes were checked like decoding.

@@ -57,7 +57,7 @@ intellijPlatform {
         }
     }
 
-    // Marketplace: the certificate & the token are in the environment (see the README)
+    // Marketplace: the certificate and the token are in the environment (see the README)
     signing {
         certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
         privateKey = providers.environmentVariable("PRIVATE_KEY")

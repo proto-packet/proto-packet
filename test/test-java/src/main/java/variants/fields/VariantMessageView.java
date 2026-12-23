@@ -46,7 +46,7 @@ public interface VariantMessageView extends Source<VariantMessage> {
     boolean hasTwo();
 
     /**
-     * A map of variant keys &amp; values.
+     * A map of variant keys and values.
      *
      * @return the value, if it is present
      */

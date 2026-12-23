@@ -12,7 +12,7 @@ use core::marker::PhantomData;
 /// # Note
 /// - Fixed-size elements are back to back, so their count comes from the length of the bytes.
 /// - A `bool` element is a bit, so a list of them is stored like a bitset.
-/// - Variable-size elements follow their count & an end for each element except the last.
+/// - Variable-size elements follow their count and an end for each element except the last.
 /// - Elements of no size are stored like variable-size elements.
 /// - The count of elements of no size can't come from the length of the bytes.
 /// - A list has one encoding, so two lists are equal when their bytes are.
@@ -111,7 +111,7 @@ where
     ///
     /// # Note
     /// - The elements are stored like an array of the count.
-    /// - A list without elements has no bytes & no count.
+    /// - A list without elements has no bytes and no count.
     ///
     /// # Errors
     /// Returns an error if the `bytes` are shorter than the count, or if the count is 0.
@@ -347,7 +347,7 @@ where
     ///
     /// # Note
     /// - Elements that are back to back are decoded together.
-    /// - So the bytes of numbers & of structs of only numbers are copied.
+    /// - So the bytes of numbers and of structs of only numbers are copied.
     #[must_use]
     pub fn decode(&self) -> Vec<T> {
         match Self::PACKED_SIZE {

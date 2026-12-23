@@ -9,7 +9,7 @@ impl FileContext<'_> {
     /// Writes the type of the `enumeration` with the `name`.
     ///
     /// # Note
-    /// - A case is its name, & an unknown case its tag number.
+    /// - A case is its name, and an unknown case its tag number.
     pub(crate) fn gen_enum_type(&mut self, code: &mut ScriptCode, name: &str, enumeration: &Enum) {
         let cases: Vec<CaseType> = Self::enum_cases(enumeration, |case: &EnumCase| {
             self.generator().case_name(case)
@@ -39,7 +39,7 @@ impl FileContext<'_> {
     /// Generates the codec of the `enumeration`, after the `prefix`.
     ///
     /// # Note
-    /// - The cases are their schema names & tags, & their names in the code when renamed.
+    /// - The cases are their schema names and tags, and their names in the code when renamed.
     /// - (ex: `Red:1` or `Dark:2:Deep`)
     pub(crate) fn gen_enum_codec(&mut self, prefix: &str, enumeration: &Enum) -> String {
         let cases: Vec<String> = enumeration

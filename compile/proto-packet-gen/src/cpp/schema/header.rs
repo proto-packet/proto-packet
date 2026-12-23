@@ -19,7 +19,7 @@ impl Header {
     /// # Note
     /// - The code after the includes is then without the warnings of their uses.
     /// - The code that uses the header is still warned.
-    /// - The macros of the runtime turn the warnings off & on, for each compiler.
+    /// - The macros of the runtime turn the warnings off and on, for each compiler.
     pub(crate) fn with_deprecated_uses(mut self, uses_deprecated: bool) -> Self {
         self.uses_deprecated = uses_deprecated;
         self

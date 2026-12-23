@@ -1,4 +1,4 @@
-"""The structs: fields in whole bytes, bits, optional fields & the tail."""
+"""The structs: fields in whole bytes, bits, optional fields and the tail."""
 
 from __future__ import annotations
 
@@ -27,11 +27,11 @@ class TestStructs(unittest.TestCase):
         check_decode_error(self, nested.Point, bytes(9), pp.Reason.TOO_LONG)
 
     def test_empty(self) -> None:
-        """An empty struct is no bytes, & its JSON is an empty object."""
+        """An empty struct is no bytes, and its JSON is an empty object."""
         check_codec(self, Empty(), b"", "{}")
 
     def test_general_fields(self) -> None:
-        """A `bool` is a bit, & the variable-size fields are the tail."""
+        """A `bool` is a bit, and the variable-size fields are the tail."""
         value = fields.GeneralFields(True, ID, "é", "text")
         data: bytes = ID.bytes + "é".encode("utf-32-le") + b"\x01" + b"text"
         text: str = '{"one":true,"two":"00112233-4455-6677-8899-aabbccddeeff","three":"é","four":"text"}'
@@ -47,7 +47,7 @@ class TestStructs(unittest.TestCase):
             fields.IntegerFields(0, 0, 0, 0, 2**128, 0, 0, 0, 0, 0).encode()
 
     def test_floats(self) -> None:
-        """A NaN is written as the one NaN, & `-0.0` as `0.0`, which is the only one read."""
+        """A NaN is written as the one NaN, and `-0.0` as `0.0`, which is the only one read."""
         value = fields.FloatFields(-0.0, math.nan)
         data: bytes = value.encode()
         self.assertEqual(data, bytes(4) + bytes.fromhex("000000000000f87f"))
@@ -111,7 +111,7 @@ class TestStructs(unittest.TestCase):
         )
 
     def test_optional_fields(self) -> None:
-        """An absent field has its presence bit clear & is zeros, or an empty entry of the tail."""
+        """An absent field has its presence bit clear and is zeros, or an empty entry of the tail."""
         absent = optional_fields.GeneralFields(None, None, None, None)
         check_codec(self, absent, bytes(21), "{}")
         present = optional_fields.GeneralFields(False, ID, "x", "")
@@ -141,7 +141,7 @@ class TestStructs(unittest.TestCase):
         )
 
     def test_nested(self) -> None:
-        """A struct holds a fixed-size struct in its header, & a variable-size one in its tail."""
+        """A struct holds a fixed-size struct in its header, and a variable-size one in its tail."""
         value = nested.StructFields(
             nested.Point(1, 2), None, types.SpecialTypes(ID, "a"), None
         )
@@ -172,7 +172,7 @@ class TestStructs(unittest.TestCase):
                 nested.Point.from_json(text)
 
     def test_hash_and_eq(self) -> None:
-        """A struct is a frozen dataclass, so it is hashable & equal by its fields."""
+        """A struct is a frozen dataclass, so it is hashable and equal by its fields."""
         self.assertEqual(
             len({nested.Point(1, 2), nested.Point(1, 2), nested.Point(2, 1)}), 2
         )

@@ -1,8 +1,8 @@
 /**
- * The codecs of `f16`, `f128`, `fixed<P, S>`, the probabilities & `bigint`.
+ * The codecs of `f16`, `f128`, `fixed<P, S>`, the probabilities and `bigint`.
  *
  * - The JSON of each is the JSON of the Rust runtime.
- * - An `f128` is a {@link Float128}, a `fixed<P, S>` & a `bigint` are a `bigint`, & the others a number.
+ * - An `f128` is a {@link Float128}, a `fixed<P, S>` and a `bigint` are a `bigint`, and the others a number.
  *
  * @module
  */
@@ -34,7 +34,7 @@ export const f16: Codec<number, number> = {
     readFloat(json, 'an f16', f16Round, (value: bigint): number => f16Round(Number(value))),
 };
 
-/** Checks the `value` is a {@link Float128}, & gets it. */
+/** Checks the `value` is a {@link Float128}, and gets it. */
 function checkFloat128(value: Float128): Float128 {
   if (!(value instanceof Float128)) {
     throw invalidValue('an f128 as a Float128');
@@ -46,7 +46,7 @@ function checkFloat128(value: Float128): Float128 {
  * The codec of an `f128`, which is a {@link Float128}.
  *
  * - Its JSON is the text of its shortest decimal, so no precision is lost. (ex: `"0.1"`)
- * - A JSON number isn't read, since it would be read as an `f64` & lose precision.
+ * - A JSON number isn't read, since it would be read as an `f64` and lose precision.
  */
 export const f128: Codec<Float128, Float128> = {
   size: 16,
@@ -77,14 +77,14 @@ export interface Fixed extends Codec<bigint, bigint> {
   /**
    * Gets the text of the decimal of the scaled `value`. (ex: `12.50` for `1250n` of `fixed<10, 2>`)
    *
-   * - It has exactly `S` digits after the point, & no point when `S` is 0.
+   * - It has exactly `S` digits after the point, and no point when `S` is 0.
    */
   text(value: bigint): string;
 
   /**
-   * Parses the text of a decimal to its scaled value, & is `undefined` when it isn't a decimal of the type.
+   * Parses the text of a decimal to its scaled value, and is `undefined` when it isn't a decimal of the type.
    *
-   * - The text is an optional `-`, digits, & then an optional `.` & from 1 to `S` digits.
+   * - The text is an optional `-`, digits, and then an optional `.` and from 1 to `S` digits.
    * - Nothing is rounded, so text with more digits after the point isn't a decimal of the type.
    */
   parse(text: string): bigint | undefined;
@@ -154,11 +154,11 @@ function parseFixed(text: string, precision: number, scale: number): bigint | un
 }
 
 /**
- * Creates the codec of a `fixed<P, S>` with the `precision` & the `scale`.
+ * Creates the codec of a `fixed<P, S>` with the `precision` and the `scale`.
  *
- * - It is an `i64` when the `precision` is at most 18, & an `i128` when it is more.
+ * - It is an `i64` when the `precision` is at most 18, and an `i128` when it is more.
  * - The scaled integer has at most `P` digits, so bytes of more fail with `InvalidFixed`.
- * - Its JSON is its text, & text with fewer digits after the point & an integer number are read too.
+ * - Its JSON is its text, and text with fewer digits after the point and an integer number are read too.
  * - A JSON number with a fraction isn't read, since it would be rounded.
  */
 export function fixed(precision: number, scale: number): Fixed {
@@ -234,7 +234,7 @@ export interface Probability extends Codec<number, number> {
   /**
    * Gets the probability nearest to the `value`, which is the number it is written as.
    *
-   * - The `value` is clamped to 0 & 1, & NaN is 0.
+   * - The `value` is clamped to 0 and 1, and NaN is 0.
    */
   nearest(value: number): number;
 }
@@ -242,8 +242,8 @@ export interface Probability extends Codec<number, number> {
 /**
  * Creates the codec of a probability of the `max` bits, whose values are `bits / max`.
  *
- * - A value is a number from 0 to 1, & it is written as the nearest probability, which reads back exactly.
- * - Its JSON is the number, & a JSON number from 0 to 1 is read as the nearest probability.
+ * - A value is a number from 0 to 1, and it is written as the nearest probability, which reads back exactly.
+ * - Its JSON is the number, and a JSON number from 0 to 1 is read as the nearest probability.
  */
 function probability(
   name: string,
@@ -312,7 +312,7 @@ export const p32: Probability = probability(
   (r: Reader, offset: number): number => r.p32(offset),
 );
 
-/** Checks the `value` is a `bigint`, & gets it. */
+/** Checks the `value` is a `bigint`, and gets it. */
 function checkBigint(value: bigint): bigint {
   if (typeof value !== 'bigint') {
     throw invalidValue('a bigint');
@@ -320,7 +320,7 @@ function checkBigint(value: bigint): bigint {
   return value;
 }
 
-/** Parses the decimal `text` of an integer, which is an optional `-` & digits. (ex: `-123`) */
+/** Parses the decimal `text` of an integer, which is an optional `-` and digits. (ex: `-123`) */
 function parseBigint(text: string): bigint {
   const negative: boolean = text.charCodeAt(0) === 0x2d;
   const start: number = negative ? 1 : 0;
@@ -398,8 +398,8 @@ function readBigint(bytes: Uint8Array, start: number, end: number): bigint {
 /**
  * The codec of a `bigint`, which is a signed integer of any size.
  *
- * - It is its fewest little-endian two's complement bytes, & is variable-size like a string.
- * - Its JSON is its decimal text, & an integer number is read too.
+ * - It is its fewest little-endian two's complement bytes, and is variable-size like a string.
+ * - Its JSON is its decimal text, and an integer number is read too.
  * - It is the key of a JSON object as its text.
  */
 export const bigint: Codec<bigint, bigint> = {

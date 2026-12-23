@@ -6,7 +6,8 @@ use proto_packet_test::numbers::floats::FloatCaseRef;
 /// The invalid test vectors, which every language's reader rejects.
 ///
 /// # Note
-/// - A vector is a line of JSON with the schema name of the type, the hex of the bytes & the error.
+/// - A vector is a line of JSON with the schema name of the type, the hex of the bytes and the
+///   error.
 /// - The vectors are written by hand, since no writer can make them.
 const VECTORS: &str = include_str!("../../vectors/invalid.jsonl");
 

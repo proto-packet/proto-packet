@@ -1,4 +1,4 @@
-"""The levels: a value nests at most 64 structs, messages & variants."""
+"""The levels: a value nests at most 64 structs, messages and variants."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ def vine(count: int) -> messages.Vine:
 
 
 def fruit(count: int) -> variants.Fruit:
-    """Creates `count` fruits, each holding the next, & the last a seed."""
+    """Creates `count` fruits, each holding the next, and the last a seed."""
     return fruits(count, variants.FruitSeed(0))
 
 
@@ -69,7 +69,7 @@ class TestLevels(unittest.TestCase):
     def check_levels(
         self, cls: type[pp.Packet], value: pp.Packet, data: bytes, is_valid: bool
     ) -> None:
-        """Checks the `value` & its `data` are written & read if `is_valid`, & neither if not."""
+        """Checks the `value` and its `data` are written and read if `is_valid`, and neither if not."""
         if is_valid:
             self.assertEqual(value.encode(), data)
             self.assertEqual(cls.decode(data), value)
@@ -85,7 +85,7 @@ class TestLevels(unittest.TestCase):
             cls.from_json(value.to_json())
 
     def test_most_levels(self) -> None:
-        """A value of 64 levels is written & read, & one of 65 isn't."""
+        """A value of 64 levels is written and read, and one of 65 isn't."""
         for make in [node, vine, fruit]:
             with self.subTest(make.__name__):
                 most: pp.Packet = make(pp.MAX_NESTED_LEVELS)

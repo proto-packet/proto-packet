@@ -5,10 +5,10 @@ use proto_packet_tree::{Enum, EnumCase, WithCaseName};
 impl GoFile<'_> {
     //! Enum
 
-    /// Writes the enum: a `uint16` type of its tag numbers & a const for each case.
+    /// Writes the enum, which is a `uint16` type with a const for each case.
     ///
     /// # Note
-    /// - A tag number the schema doesn't have is kept, & 0 is never a case.
+    /// - A tag number the schema doesn't have is kept, and 0 is never a case.
     pub(crate) fn gen_enum(&self, code: &mut GoCode, enumeration: &Enum) {
         let type_name: String = GoNames.type_name(enumeration);
         let cases: Vec<(&EnumCase, String)> = enumeration
@@ -36,7 +36,7 @@ impl GoFile<'_> {
         self.gen_enum_json(code, type_name.as_str(), &cases);
     }
 
-    /// Writes the `String` method & the parse fn.
+    /// Writes the `String` method and the parse fn.
     fn gen_enum_text(&self, code: &mut GoCode, type_name: &str, cases: &[(&EnumCase, String)]) {
         code.blank();
         code.line(
@@ -77,8 +77,10 @@ impl GoFile<'_> {
         code.close();
     }
 
-    /// Writes the JSON methods: a case is its name, or its tag number when the schema doesn't
-    /// have it.
+    /// Writes the JSON methods.
+    ///
+    /// # Note
+    /// - A case is its name, or its tag number when the schema doesn't have it.
     fn gen_enum_json(&self, code: &mut GoCode, type_name: &str, cases: &[(&EnumCase, String)]) {
         code.blank();
         code.line("// MarshalJSON writes the case as JSON.");

@@ -39,7 +39,7 @@ const array2Empty = pp.array(() => Empty, 2);
  *     // The ninth `bool` field, the first bit of the second byte.
  *     nine: bool;
  *
- *     // An optional `bool` field, with its presence bit & its value bit.
+ *     // An optional `bool` field, with its presence bit and its value bit.
  *     ten: option<bool>;
  * }
  * ```
@@ -270,7 +270,7 @@ export class ManyBitsMut extends ManyBitsRef {
   }
 }
 
-/** A buf of an encoded {@link ManyBits}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link ManyBits}, which owns its bytes and sets each field. */
 export class ManyBitsBuf extends ManyBitsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -279,7 +279,7 @@ export class ManyBitsBuf extends ManyBitsMut {
 }
 
 /**
- * A fixed-size struct with bits of its own, & a presence bit.
+ * A fixed-size struct with bits of its own, and a presence bit.
  *
  * ```pps
  * struct Flags {
@@ -370,7 +370,7 @@ export class FlagsMut extends FlagsRef {
   }
 }
 
-/** A buf of an encoded {@link Flags}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Flags}, which owns its bytes and sets each field. */
 export class FlagsBuf extends FlagsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -483,7 +483,7 @@ export class FlagHolderMut extends FlagHolderRef {
   }
 }
 
-/** A buf of an encoded {@link FlagHolder}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FlagHolder}, which owns its bytes and sets each field. */
 export class FlagHolderBuf extends FlagHolderMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -583,7 +583,7 @@ export class TextsRef extends pp.PacketRef {
 /** A ref of an encoded {@link Texts} in the program's bytes, whose fixed-size fields are set in place. */
 export class TextsMut extends TextsRef {}
 
-/** A buf of an encoded {@link Texts}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Texts}, which owns its bytes and sets each field. */
 export class TextsBuf extends TextsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -711,7 +711,7 @@ export class TextHolderMut extends TextHolderRef {
   }
 }
 
-/** A buf of an encoded {@link TextHolder}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link TextHolder}, which owns its bytes and sets each field. */
 export class TextHolderBuf extends TextHolderMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -736,7 +736,7 @@ export class TextHolderBuf extends TextHolderMut {
 }
 
 /**
- * A struct with arrays of `bool` & of elements of no size.
+ * A struct with arrays of `bool` and of elements of no size.
  *
  * ```pps
  * struct OddArrays {
@@ -853,7 +853,7 @@ export class OddArraysMut extends OddArraysRef {
   }
 }
 
-/** A buf of an encoded {@link OddArrays}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link OddArrays}, which owns its bytes and sets each field. */
 export class OddArraysBuf extends OddArraysMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

@@ -28,7 +28,8 @@ type settable struct {
 	native bool
 }
 
-// settablesOf makes a buf, a mut & a view of the native value of the bytes of a struct or a message.
+// settablesOf makes a buf, a mut and a view of the native value of the bytes of a struct or a
+// message.
 //   - With `asViewMut`, each is set through the view mut of the struct.
 func settablesOf(t *testing.T, typeName string, b []byte, asViewMut bool) []settable {
 	t.Helper()
@@ -66,9 +67,11 @@ func settablesOf(t *testing.T, typeName string, b []byte, asViewMut bool) []sett
 	return settables
 }
 
-// checkSets calls the setter of each form that has it, & checks that it makes the bytes of the expected value.
-//   - With no expected value, the setter fails with an index out of range & keeps the bytes.
-//   - A setter that can't encode the expected value fails & keeps the bytes, but the one of a native value sets it.
+// checkSets calls the setter of each form that has it, and checks that it makes the bytes of the
+// expected value.
+//   - With no expected value, the setter fails with an index out of range and keeps the bytes.
+//   - A setter that can't encode the expected value fails and keeps the bytes, but the one of a
+//     native value sets it.
 //
 // It gets the number of setters called.
 func checkSets(t *testing.T, what string, settables []settable, setter string, args []reflect.Value, expected any) int {
@@ -143,7 +146,8 @@ func withElement(native any, field, index int, value reflect.Value) any {
 
 // TestElementSetters checks the element setters of each form, for each pair of vectors of a type.
 //   - Each element of a list or an array of the first is set to the second's element, or to an element of either.
-//   - An index before the first element or past the last fails, & so does any index of an absent array.
+//   - An index before the first element or past the last fails, and so does any index of an absent
+//     array.
 //   - The element set at an index that fails is one of the vectors, so it is never what fails.
 func TestElementSetters(t *testing.T) {
 	calls := 0
@@ -199,8 +203,10 @@ func TestElementSetters(t *testing.T) {
 	t.Logf("%d calls", calls)
 }
 
-// TestViewMuts checks that the mut & the buf of each struct are its view mut, & that each form sets a field through it.
-//   - A field of the first of each pair of vectors is set to the second's field, & to its zero value.
+// TestViewMuts checks that the mut and the buf of each struct are its view mut, and that each form
+// sets a field through it.
+//   - A field of the first of each pair of vectors is set to the second's field, and to its zero
+//     value.
 func TestViewMuts(t *testing.T) {
 	calls := 0
 	vectors := byType(t)
@@ -241,7 +247,7 @@ func moveRight(point nested.PointViewMut, x uint32) error {
 }
 
 func TestPointViewMut(t *testing.T) {
-	// a fn of the view mut sets the native value, the mut & the buf alike
+	// a fn of the view mut sets the native value, the mut and the buf alike
 	native := nested.Point{X: 1, Y: 2}
 	b := encode(t, &native)
 	mut, err := nested.NewPointMut(bytes.Clone(b))
@@ -279,7 +285,7 @@ func arrayFields() arrays.ArrayFields {
 }
 
 func TestArrayElements(t *testing.T) {
-	// an element of an array in the header is set in place by a mut, a view mut & a buf
+	// an element of an array in the header is set in place by a mut, a view mut and a buf
 	expected := arrayFields()
 	expected.One[1] = 9
 	expected.Two[1] = true
@@ -369,7 +375,7 @@ func TestOptionalElements(t *testing.T) {
 		t.Fatalf("native: %v", native.Five)
 	}
 
-	// an absent map gets its first entry, & a key is never removed from it
+	// an absent map gets its first entry, and a key is never removed from it
 	key := protopacket.UUID{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}
 	mapBuf, err := maps.MapFieldsBufOf(&maps.MapFields{})
 	must(t, err)
@@ -391,7 +397,7 @@ func TestMapEntries(t *testing.T) {
 	buf, err := maps.MapFieldsBufOf(&native)
 	must(t, err)
 
-	// a key is added in order, & a key that is there gets the new value
+	// a key is added in order, and a key that is there gets the new value
 	expected := maps.MapFields{
 		One:   map[uint32]uint64{0: 0, 1: 10, 2: 20, 3: 33, 9: ^uint64(0)},
 		Two:   map[string]string{"a": "y", "b": "x"},
@@ -406,7 +412,7 @@ func TestMapEntries(t *testing.T) {
 	must(t, buf.SetSevenEntry(2, empty.Empty{}))
 	checkBuf(t, "set", &buf, &expected)
 
-	// a removed key is gone, & a key that isn't there changes nothing
+	// a removed key is gone, and a key that isn't there changes nothing
 	for _, key := range []uint32{1, 5} {
 		removed, err := buf.RemoveOneEntry(key)
 		must(t, err)
@@ -457,7 +463,7 @@ func TestSetElements(t *testing.T) {
 	expected := sets.SetFields{One: []uint32{1, 256}, Two: []string{"", "a", "b"}, Five: [][]byte{{2}}, Eight: []bool{true}}
 	checkBuf(t, "changed", &buf, &expected)
 
-	// a set value that can't be encoded fails to be added, & is never in the set
+	// a set value that can't be encoded fails to be added, and is never in the set
 	if _, err := buf.AddFiveElement([]byte{1, 1}); err == nil {
 		t.Fatal("added a set with a repeated element")
 	}
@@ -482,7 +488,7 @@ func TestMessageElements(t *testing.T) {
 	buf, err := collections.CollectionsBufOf(&collections.Collections{})
 	must(t, err)
 
-	// an absent field has no elements, & an absent map gets its first entry
+	// an absent field has no elements, and an absent map gets its first entry
 	if err := buf.SetOneAt(0, 1); !errors.Is(err, protopacket.ErrIndexOutOfRange) {
 		t.Fatal(err)
 	}

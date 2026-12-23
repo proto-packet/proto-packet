@@ -1,4 +1,4 @@
-/// Gets the number of single char inserts, deletes & replaces that turn `from` into `to`.
+/// Gets the number of single char inserts, deletes and replaces that turn `from` into `to`.
 pub(crate) fn edit_distance(from: &str, to: &str) -> usize {
     let to: Vec<char> = to.chars().collect();
     let mut row: Vec<usize> = (0..=to.len()).collect();

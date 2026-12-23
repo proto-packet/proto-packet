@@ -32,7 +32,7 @@ sealed interface Level : PacketEnum {
         /** Medium. Use low instead. */
         @JvmField @Deprecated("Deprecated in the schema.") val MEDIUM: Level = Known.MEDIUM
 
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: EnumCodec<Level> = EnumCodec(Known.entries.toTypedArray<Level>(), ::Unrecognized)
 

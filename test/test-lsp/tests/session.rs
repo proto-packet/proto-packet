@@ -129,7 +129,7 @@ fn capabilities() {
 
 #[test]
 fn capabilities_with_options() {
-    // a rename is prepared, a `.` asks for completions, & the code actions have two kinds
+    // a rename is prepared, a `.` asks for completions, and the code actions have two kinds
     let client: LspClient = LspClient::start();
     let capabilities: &ServerCapabilities = client.capabilities();
     let Some(OneOf::Right(rename)) = &capabilities.rename_provider else {
@@ -160,7 +160,7 @@ fn capabilities_with_options() {
 
 #[test]
 fn unknown_messages() {
-    // a request for a method the server doesn't have is an error, & a notification is ignored
+    // a request for a method the server doesn't have is an error, and a notification is ignored
     let mut client: LspClient = LspClient::start();
     let (code, message): (i64, String) = client.request_error::<UnknownRequest>(());
     assert_eq!(code, METHOD_NOT_FOUND);

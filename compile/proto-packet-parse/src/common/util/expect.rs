@@ -59,7 +59,7 @@ pub(crate) fn expected(p: &Parser<'_, Kind>, reason: ParseErrorReason) -> ParseE
     ParseError::new(span, reason).with_found(found)
 }
 
-/// Gets the token before the one the parser is on, skipping whitespace & comments.
+/// Gets the token before the one the parser is on, skipping whitespace and comments.
 fn previous(p: &Parser<'_, Kind>) -> Option<Token<Kind>> {
     p.tokens()[..p.pos()]
         .iter()

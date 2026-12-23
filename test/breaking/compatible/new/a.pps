@@ -5,7 +5,7 @@ struct Point {
     x: u8;
 }
 
-// A message with a removed field, whose tag number is reserved, & an added field.
+// A message with a removed field, whose tag number is reserved, and an added field.
 message Label {
     reserved 2;
 
@@ -16,7 +16,7 @@ message Label {
     weight: u16 = 3;
 }
 
-// An enum with an added case, & a reserved range that is split.
+// An enum with an added case, and a reserved range that is split.
 enum Color {
     reserved 5, 6;
 
@@ -27,7 +27,7 @@ enum Color {
     Green = 2;
 }
 
-// A variant with added cases, with a value & without one.
+// A variant with added cases, with a value and without one.
 variant Shape {
 
     // A circle.

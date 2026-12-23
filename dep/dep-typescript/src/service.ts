@@ -1,7 +1,8 @@
 /**
- * The services declared in a schema: the formats of their calls, their errors & what a transport serves.
+ * The services declared in a schema: the formats of their calls, their errors and what a transport serves.
  *
- * - The generated code dispatches each call of a service to an implementation of its interface. * - A request & a response are encoded like any other value, with no length, or are JSON.
+ * - The generated code dispatches each call of a service to an implementation of its interface. * - A request and a
+ *   response are encoded like any other value, with no length, or are JSON.
  *
  * @module
  */
@@ -13,7 +14,7 @@ import { MAX_LEVELS } from './reader.ts';
 import { decodeUtf8, encodeUtf8 } from './text.ts';
 import { decode, encode } from './types.ts';
 
-/** The format of the request & the response of a call, by its name: binary, or JSON. */
+/** The format of the request and the response of a call, by its name: binary, or JSON. */
 export type Format = 'binary' | 'json';
 
 /** The media type of each format. */
@@ -30,7 +31,7 @@ export function formatFromName(name: string): Format | undefined {
 /**
  * Gets the format with the `mediaType`, or `undefined` when there is none. (ex: `application/json; charset=utf-8`)
  *
- * - The parameters of the media type are ignored, & so is its case.
+ * - The parameters of the media type are ignored, and so is its case.
  */
 export function formatFromMediaType(mediaType: string): Format | undefined {
   const essence: string = mediaType
@@ -62,7 +63,7 @@ export type ServiceErrorReason =
   | 'ServiceUnavailable'
   | 'GatewayTimeout';
 
-/** The HTTP status code & the reason phrase of each reason. */
+/** The HTTP status code and the reason phrase of each reason. */
 const STATUSES: Readonly<Record<ServiceErrorReason, readonly [number, string]>> = {
   BadRequest: [400, 'Bad Request'],
   Unauthorized: [401, 'Unauthorized'],
@@ -104,10 +105,10 @@ export function reasonPhrase(reason: ServiceErrorReason): string {
 }
 
 /**
- * An error of a call of a service, with its reason & a message that says more. (ex: why a request is bad)
+ * An error of a call of a service, with its reason and a message that says more. (ex: why a request is bad)
  *
  * - The message is empty when there is none.
- * - It is shown as its HTTP status & its message. (ex: `400 Bad Request` or `400 Bad Request: why`)
+ * - It is shown as its HTTP status and its message. (ex: `400 Bad Request` or `400 Bad Request: why`)
  */
 export class ServiceError extends Error {
   /** The reason. */
@@ -138,14 +139,14 @@ export class ServiceError extends Error {
  * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
  */
 export interface Service<C = void> {
-  /** The name of the service, which is its mod path & its type name. (ex: `services.Greeter`) */
+  /** The name of the service, which is its mod path and its type name. (ex: `services.Greeter`) */
   readonly name: string;
 
   /** The names of the calls. */
   readonly calls: readonly string[];
 
   /**
-   * Handles the `call` with its `context` & the `request` in the `format`. Gets the response in that format.
+   * Handles the `call` with its `context` and the `request` in the `format`. Gets the response in that format.
    *
    * - It fails with a {@link ServiceError} when there is no such call, or the format isn't supported.
    * - It fails with one when the request is invalid, or the call fails.

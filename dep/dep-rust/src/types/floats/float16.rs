@@ -5,7 +5,7 @@ use crate::types::floats::impl_bits_float::impl_bits_float;
 /// # Note
 /// - `-0.0` is normalized to `0.0`.
 /// - `NaN` is normalized to [Float16::NAN_BITS].
-/// - Implements `Eq` & `Hash` based on bits, & `Ord` by number with the `NaN` last.
+/// - Implements `Eq` and `Hash` based on bits, and `Ord` by number with the `NaN` last.
 /// - Rust's own `f16` isn't stable, so the math is done as an `f32` or an `f64`.
 #[must_use]
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Default)]
@@ -28,7 +28,7 @@ impl Float16 {
     /// Creates the float nearest to the `value`, with ties to even.
     ///
     /// # Note
-    /// - A value past the largest float is infinite, & any NaN is the NaN.
+    /// - A value past the largest float is infinite, and any NaN is the NaN.
     pub fn from_f64(value: f64) -> Self {
         if value.is_nan() {
             return Self::NAN;
@@ -51,7 +51,7 @@ impl Float16 {
     ///
     /// # Note
     /// - The `significand` has its 53rd bit set.
-    /// - A subnormal float is a multiple of `2^-24`, & a normal one of `2^(exp - 10)`.
+    /// - A subnormal float is a multiple of `2^-24`, and a normal one of `2^(exp - 10)`.
     fn round_magnitude(exp: i32, significand: u64) -> u16 {
         if exp > Self::BIAS {
             return Self::EXP_MASK;
@@ -76,7 +76,7 @@ impl Float16 {
     /// Creates the float nearest to the `value`, with ties to even.
     ///
     /// # Note
-    /// - A value past the largest float is infinite, & any NaN is the NaN.
+    /// - A value past the largest float is infinite, and any NaN is the NaN.
     pub fn from_f32(value: f32) -> Self {
         Self::from_f64(f64::from(value))
     }

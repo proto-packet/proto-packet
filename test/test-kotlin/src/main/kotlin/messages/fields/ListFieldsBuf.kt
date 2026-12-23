@@ -20,7 +20,7 @@ import io.github.protopacket.types.UnknownField
 /**
  * A buf of a [ListFields]: its bytes, which its setters rewrite.
  *
- * A setter writes a present field of a fixed size in place, & moves the other fields otherwise.
+ * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
 class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFieldsView {
     override val one: ByteList?

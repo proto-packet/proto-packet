@@ -19,7 +19,7 @@ class BitsetFieldsBuilder(
     val two: Bitset? = null,
     /** A list of bitsets. */
     val three: List<Bitset>,
-    /** A map of bitset keys & values. */
+    /** A map of bitset keys and values. */
     val four: Map<out Bitset, Bitset>,
 ) : Source<BitsetFields> {
     override fun encodeTo(writer: Writer) {

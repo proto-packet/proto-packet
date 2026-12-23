@@ -39,7 +39,7 @@ const array2Empty = pp.array(() => Empty, 2);
  *     // The ninth `bool` field, the first bit of the second byte.
  *     nine: bool;
  *
- *     // An optional `bool` field, with its presence bit & its value bit.
+ *     // An optional `bool` field, with its presence bit and its value bit.
  *     ten: option<bool>;
  * }
  * ```
@@ -72,11 +72,11 @@ export interface ManyBits {
   /** The ninth `bool` field, the first bit of the second byte. */
   nine: boolean;
 
-  /** An optional `bool` field, with its presence bit & its value bit. */
+  /** An optional `bool` field, with its presence bit and its value bit. */
   ten?: boolean | undefined;
 }
 
-/** The codec of {@link ManyBits}, with its binary & JSON functions. */
+/** The codec of {@link ManyBits}, with its binary and JSON functions. */
 export const ManyBits: pp.Struct<ManyBits, ManyBitsRef> = pp.struct({
   size: 2,
   fields: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten?'],
@@ -173,7 +173,7 @@ export const ManyBits: pp.Struct<ManyBits, ManyBitsRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link ManyBits}, which its native value & its forms have. */
+/** The read-only fields of {@link ManyBits}, which its native value and its forms have. */
 export interface ManyBitsView {
   /** The first `bool` field. */
   readonly one: boolean;
@@ -202,11 +202,11 @@ export interface ManyBitsView {
   /** The ninth `bool` field, the first bit of the second byte. */
   readonly nine: boolean;
 
-  /** An optional `bool` field, with its presence bit & its value bit. */
+  /** An optional `bool` field, with its presence bit and its value bit. */
   readonly ten?: boolean | undefined;
 }
 
-/** The fields of {@link ManyBits}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link ManyBits}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface ManyBitsViewMut extends ManyBitsView {
   /** The first `bool` field. */
   one: boolean;
@@ -235,7 +235,7 @@ export interface ManyBitsViewMut extends ManyBitsView {
   /** The ninth `bool` field, the first bit of the second byte. */
   nine: boolean;
 
-  /** An optional `bool` field, with its presence bit & its value bit. */
+  /** An optional `bool` field, with its presence bit and its value bit. */
   ten?: boolean | undefined;
 }
 
@@ -290,7 +290,7 @@ export class ManyBitsRef extends pp.PacketRef<ManyBits> implements ManyBitsView 
     return this.$r.bit(this.$start + 1, 0);
   }
 
-  /** An optional `bool` field, with its presence bit & its value bit. */
+  /** An optional `bool` field, with its presence bit and its value bit. */
   get ten(): boolean | undefined {
     return this.$r.bit(this.$start + 1, 1) ? this.$r.bit(this.$start + 1, 2) : undefined;
   }
@@ -379,7 +379,7 @@ export class ManyBitsMut extends ManyBitsRef {
   }
 }
 
-/** A buf of an encoded {@link ManyBits}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link ManyBits}, which owns its bytes and sets each field. */
 export class ManyBitsBuf extends ManyBitsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -388,7 +388,7 @@ export class ManyBitsBuf extends ManyBitsMut {
 }
 
 /**
- * A fixed-size struct with bits of its own, & a presence bit.
+ * A fixed-size struct with bits of its own, and a presence bit.
  *
  * ```pps
  * struct Flags {
@@ -408,7 +408,7 @@ export interface Flags {
   count?: number | undefined;
 }
 
-/** The codec of {@link Flags}, with its binary & JSON functions. */
+/** The codec of {@link Flags}, with its binary and JSON functions. */
 export const Flags: pp.Struct<Flags, FlagsRef> = pp.struct({
   size: 2,
   fields: ['set', 'count?'],
@@ -454,7 +454,7 @@ export const Flags: pp.Struct<Flags, FlagsRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Flags}, which its native value & its forms have. */
+/** The read-only fields of {@link Flags}, which its native value and its forms have. */
 export interface FlagsView {
   /** A `bool` field. */
   readonly set: boolean;
@@ -463,7 +463,7 @@ export interface FlagsView {
   readonly count?: number | undefined;
 }
 
-/** The fields of {@link Flags}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Flags}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface FlagsViewMut extends FlagsView {
   /** A `bool` field. */
   set: boolean;
@@ -508,7 +508,7 @@ export class FlagsMut extends FlagsRef {
   }
 }
 
-/** A buf of an encoded {@link Flags}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Flags}, which owns its bytes and sets each field. */
 export class FlagsBuf extends FlagsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -543,7 +543,7 @@ export interface FlagHolder {
   last: boolean;
 }
 
-/** The codec of {@link FlagHolder}, with its binary & JSON functions. */
+/** The codec of {@link FlagHolder}, with its binary and JSON functions. */
 export const FlagHolder: pp.Struct<FlagHolder, FlagHolderRef> = pp.struct({
   size: 4,
   fields: ['first', 'flags', 'last'],
@@ -587,7 +587,7 @@ export const FlagHolder: pp.Struct<FlagHolder, FlagHolderRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link FlagHolder}, which its native value & its forms have. */
+/** The read-only fields of {@link FlagHolder}, which its native value and its forms have. */
 export interface FlagHolderView {
   /** A field before the struct. */
   readonly first: number;
@@ -599,7 +599,7 @@ export interface FlagHolderView {
   readonly last: boolean;
 }
 
-/** The fields of {@link FlagHolder}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link FlagHolder}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface FlagHolderViewMut extends FlagHolderView {
   /** A field before the struct. */
   first: number;
@@ -661,7 +661,7 @@ export class FlagHolderMut extends FlagHolderRef {
   }
 }
 
-/** A buf of an encoded {@link FlagHolder}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FlagHolder}, which owns its bytes and sets each field. */
 export class FlagHolderBuf extends FlagHolderMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -696,7 +696,7 @@ export interface Texts {
   three: string;
 }
 
-/** The codec of {@link Texts}, with its binary & JSON functions. */
+/** The codec of {@link Texts}, with its binary and JSON functions. */
 export const Texts: pp.Struct<Texts, TextsRef> = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three'],
@@ -751,7 +751,7 @@ export const Texts: pp.Struct<Texts, TextsRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link Texts}, which its native value & its forms have. */
+/** The read-only fields of {@link Texts}, which its native value and its forms have. */
 export interface TextsView {
   /** The first entry. */
   readonly one: string;
@@ -763,7 +763,7 @@ export interface TextsView {
   readonly three: string;
 }
 
-/** The fields of {@link Texts}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Texts}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface TextsViewMut extends TextsView {}
 
 /** A ref of an encoded {@link Texts}, which reads each field when it is got. */
@@ -791,7 +791,7 @@ export class TextsRef extends pp.PacketRef<Texts> implements TextsView {
 /** A ref of an encoded {@link Texts} in the program's bytes, whose fixed-size fields are set in place. */
 export class TextsMut extends TextsRef {}
 
-/** A buf of an encoded {@link Texts}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Texts}, which owns its bytes and sets each field. */
 export class TextsBuf extends TextsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -850,7 +850,7 @@ export interface TextHolder {
   note: string;
 }
 
-/** The codec of {@link TextHolder}, with its binary & JSON functions. */
+/** The codec of {@link TextHolder}, with its binary and JSON functions. */
 export const TextHolder: pp.Struct<TextHolder, TextHolderRef> = pp.struct({
   size: -1,
   fields: ['id', 'texts', 'note'],
@@ -901,7 +901,7 @@ export const TextHolder: pp.Struct<TextHolder, TextHolderRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link TextHolder}, which its native value & its forms have. */
+/** The read-only fields of {@link TextHolder}, which its native value and its forms have. */
 export interface TextHolderView {
   /** A fixed-size field. */
   readonly id: number;
@@ -913,7 +913,7 @@ export interface TextHolderView {
   readonly note: string;
 }
 
-/** The fields of {@link TextHolder}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link TextHolder}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface TextHolderViewMut extends TextHolderView {
   /** A fixed-size field. */
   id: number;
@@ -952,7 +952,7 @@ export class TextHolderMut extends TextHolderRef {
   }
 }
 
-/** A buf of an encoded {@link TextHolder}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link TextHolder}, which owns its bytes and sets each field. */
 export class TextHolderBuf extends TextHolderMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -977,7 +977,7 @@ export class TextHolderBuf extends TextHolderMut {
 }
 
 /**
- * A struct with arrays of `bool` & of elements of no size.
+ * A struct with arrays of `bool` and of elements of no size.
  *
  * ```pps
  * struct OddArrays {
@@ -1003,7 +1003,7 @@ export interface OddArrays {
   last: boolean;
 }
 
-/** The codec of {@link OddArrays}, with its binary & JSON functions. */
+/** The codec of {@link OddArrays}, with its binary and JSON functions. */
 export const OddArrays: pp.Struct<OddArrays, OddArraysRef> = pp.struct({
   size: 3,
   fields: ['flags', 'empties', 'last'],
@@ -1052,7 +1052,7 @@ export const OddArrays: pp.Struct<OddArrays, OddArraysRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link OddArrays}, which its native value & its forms have. */
+/** The read-only fields of {@link OddArrays}, which its native value and its forms have. */
 export interface OddArraysView {
   /** An array of arrays of `bool`, which is a byte for each inner array. */
   readonly flags: pp.ListView<pp.ListView<boolean>>;
@@ -1064,7 +1064,7 @@ export interface OddArraysView {
   readonly last: boolean;
 }
 
-/** The fields of {@link OddArrays}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link OddArrays}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface OddArraysViewMut extends OddArraysView {
   /** An array of arrays of `bool`, which is a byte for each inner array. */
   get flags(): pp.ListView<pp.ListView<boolean>>;
@@ -1145,7 +1145,7 @@ export class OddArraysMut extends OddArraysRef {
   }
 }
 
-/** A buf of an encoded {@link OddArrays}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link OddArrays}, which owns its bytes and sets each field. */
 export class OddArraysBuf extends OddArraysMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

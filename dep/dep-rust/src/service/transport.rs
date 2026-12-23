@@ -5,23 +5,24 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::future::Future;
 
-/// A transport of the calls of a client, which sends a call to its service & gets its response.
+/// A transport of the calls of a client, which sends a call to its service and gets its response.
 ///
 /// # Note
-/// - The request & the response are in the format of the transport.
+/// - The request and the response are in the format of the transport.
 pub trait Transport: Send + Sync {
-    /// Gets the format of the requests & the responses, which is binary unless the transport says.
+    /// Gets the format of the requests and the responses, which is binary unless the transport
+    /// says.
     fn format(&self) -> Format {
         Format::Binary
     }
 
-    /// Calls the `call` of the `service` with the `request`. (ex: `services.Greeter` & `greet`)
+    /// Calls the `call` of the `service` with the `request`. (ex: `services.Greeter` and `greet`)
     ///
     /// Gets the response.
     ///
     /// # Errors
-    /// - `Transport`: the call didn't reach the service, or its response didn't come back.
-    /// - `Service`: the service answered with an error.
+    /// - `Transport` when the call didn't reach the service, or its response didn't come back.
+    /// - `Service` when the service answered with an error.
     fn call(
         &self,
         service: &str,

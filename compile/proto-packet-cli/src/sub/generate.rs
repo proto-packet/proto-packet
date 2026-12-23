@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 impl Command {
     //! Generate
 
-    /// Generates the code of the schema `file` & prints its files.
+    /// Generates the code of the schema `file` and prints its files.
     ///
     /// # Note
     /// - With a `root` folder, the schema file is a part of the project in it.

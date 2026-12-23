@@ -19,7 +19,7 @@ impl KotlinGenerator {
     /// Generates the interface of the `service`, with a function for each call.
     ///
     /// # Note
-    /// - A function takes the context & the request.
+    /// - A function takes the context and the request.
     /// - It gives the response, or throws a `ServiceException`.
     /// - The type of the context is the type parameter of the interface.
     pub(crate) fn gen_service(
@@ -73,7 +73,7 @@ impl KotlinGenerator {
     ///
     /// # Note
     /// - It calls an implementation of the interface of the service.
-    /// - Its name & its calls are the names in the schema, which a transport serves.
+    /// - Its name and its calls are the names in the schema, which a transport serves.
     /// - The type of the context is its type parameter, like the interface's.
     pub(crate) fn gen_service_class(
         &self,
@@ -96,7 +96,7 @@ impl KotlinGenerator {
         let mut companion: Object = Object::default();
         companion.add_property(
             Property::from(Var::from(("NAME", string.as_str())))
-                .with_comment(" The name of the service, which is its mod path & its type name.")
+                .with_comment(" The name of the service, which is its mod path and its type name.")
                 .with_modifier(Modifier::Const)
                 .with_initializer(self.string_literal(name.value())),
         );
@@ -239,7 +239,7 @@ impl KotlinGenerator {
     ///
     /// # Note
     /// - It makes each call through a transport of the runtime, in the format of the transport.
-    /// - A function takes the request & gives the response, or throws a `ClientException`.
+    /// - A function takes the request and gives the response, or throws a `ClientException`.
     /// - A function can be named like its transport, which is a property.
     pub(crate) fn gen_service_client(
         &self,
@@ -299,7 +299,7 @@ impl KotlinGenerator {
     /// Generates the function of the client that makes the `call` of the service with the `name`.
     ///
     /// # Note
-    /// - The request & the response are in the format of the transport.
+    /// - The request and the response are in the format of the transport.
     /// - A request that can't be encoded is an `INVALID_REQUEST` error.
     /// - A response that can't be decoded is an `INVALID_RESPONSE` error.
     fn gen_client_call(

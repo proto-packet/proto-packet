@@ -48,7 +48,7 @@ where
         }
     }
 
-    // the levels of a new value are checked before it is written, & an encoded element fits
+    // the levels of a new value are checked before it is written, and an encoded element fits
     #[inline]
     fn source_len_nested(&self, _levels: usize) -> Result<usize, Error> {
         self.source_len()
@@ -227,7 +227,7 @@ where
 ///
 /// # Note
 /// - The array of the `N` elements `T` is in the `bytes`.
-/// - The array is set in place, & its other elements are left as they are.
+/// - The array is set in place, and its other elements are left as they are.
 ///
 /// # Errors
 /// Returns an error if the `index` is past the last element.
@@ -357,7 +357,7 @@ where
 /// Gets the encoded `map` with the `key` set to the `value`.
 ///
 /// # Note
-/// - The `map` of the keys `K` & the values `V` is a field of a value that nothing holds.
+/// - The `map` of the keys `K` and the values `V` is a field of a value that nothing holds.
 /// - The `key` is any source of a `K`, so a `str` sets a `String` key.
 /// - A key that isn't in the map is added in the order of the keys.
 ///
@@ -392,7 +392,7 @@ where
 /// Gets `None` if the `key` isn't in the map.
 ///
 /// # Note
-/// - The `map` of the keys `K` & the values `V` is a field of a value that nothing holds.
+/// - The `map` of the keys `K` and the values `V` is a field of a value that nothing holds.
 /// - The `key` is any source of a `K`, so a `str` removes a `String` key.
 /// - A `key` that can't be encoded isn't in the map.
 ///

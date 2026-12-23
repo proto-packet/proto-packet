@@ -3,9 +3,9 @@ use crate::rust::PlainCheck;
 /// What the generator knows about a struct whose value in memory is its encoded bytes.
 ///
 /// # Note
-/// - A plain struct holds numbers, `char`s, `uuid`s, time types, plain structs & their arrays.
+/// - A plain struct holds numbers, `char`s, `uuid`s, time types, plain structs and their arrays.
 /// - A plain struct has no `bool`, optional field or boxed field.
-/// - The native struct is `repr(C)`, & its fields have no padding.
+/// - The native struct is `repr(C)`, and its fields have no padding.
 /// - A list of plain structs is decoded by a copy of the bytes on a little-endian target.
 #[must_use]
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]

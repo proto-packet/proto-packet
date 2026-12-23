@@ -3,7 +3,7 @@
 This library provides the dependencies for generated ProtoPacket C++ code.
 
 It is a header-only library of C++20, with no other dependencies.
-Its HTTP transport of clients needs libcurl, & its HTTP server adapter needs cpp-httplib.
+Its HTTP transport of clients needs libcurl, and its HTTP server adapter needs cpp-httplib.
 
 ```cmake
 add_subdirectory(proto-packet/dep/dep-cpp)
@@ -25,31 +25,31 @@ The code of a version of the compiler needs the same version of this library.
 Each type is a struct of public fields, in the namespace of its mod path, under the `--package`.
 The `--package` is a namespace of identifiers C++ doesn't reserve. (ex: `app::model`, not `app::std`)
 
-| Schema        | C++                                                                       |
-|---------------|---------------------------------------------------------------------------|
-| `struct`      | A struct of its fields.                                                   |
-| `message`     | A struct of `std::optional` fields, & the `unknown_fields` it keeps.      |
-| `variant`     | A struct of a struct for each case, & a `std::variant` of them.           |
-| `enum`        | An `enum class` of `std::uint16_t`, which keeps the tags it doesn't know. |
-| `service`     | An abstract class of its calls, its dispatcher & its client. (see below)  |
-| `option<T>`   | `std::optional<T>`                                                        |
-| `box T`       | `proto_packet::Box<T>`, which copies its value.                           |
-| `[]T`, `[N]T` | `std::vector<T>`, `std::array<T, N>`                                      |
-| `set`, `map`  | `proto_packet::Set<T>`, `proto_packet::Map<K, V>`, in the format's order. |
+| Schema        | C++                                                                        |
+|---------------|----------------------------------------------------------------------------|
+| `struct`      | A struct of its fields.                                                    |
+| `message`     | A struct of `std::optional` fields, and the `unknown_fields` it keeps.     |
+| `variant`     | A struct of a struct for each case, and a `std::variant` of them.          |
+| `enum`        | An `enum class` of `std::uint16_t`, which keeps the tags it doesn't know.  |
+| `service`     | An abstract class of its calls, its dispatcher and its client. (see below) |
+| `option<T>`   | `std::optional<T>`                                                         |
+| `box T`       | `proto_packet::Box<T>`, which copies its value.                            |
+| `[]T`, `[N]T` | `std::vector<T>`, `std::array<T, N>`                                       |
+| `set`, `map`  | `proto_packet::Set<T>`, `proto_packet::Map<K, V>`, in the format's order.  |
 
 A type `T` in `x/y.pps` is in the header `x/y/t.hpp`, or `app/model/x/y/t.hpp` under `--package app::model`, which is the header to include.
 
 The `std::variant` of a variant has its default case first, then its other cases in the order of
-the schema, & then the case it doesn't know. The default case is the first case whose value can be
+the schema, and then the case it doesn't know. The default case is the first case whose value can be
 created without leading back to the variant.
 
 A default case of a variant that leads back to itself has a constructor that sets its value, so it isn't an aggregate.
 It is how both standard libraries of Clang know the variant is default-constructible.
 
-A type is ordered like its encoded bytes, as in Rust, & a message & a variant are compared without encoding them.
+A type is ordered like its encoded bytes, as in Rust, and a message and a variant are compared without encoding them.
 
 A deprecated type, field, case or call has `[[deprecated]]`, so the code that uses it is warned.
-The generated code uses them without a warning, by `PROTO_PACKET_ALLOW_DEPRECATED_BEGIN` & `_END` around itself.
+The generated code uses them without a warning, by `PROTO_PACKET_ALLOW_DEPRECATED_BEGIN` and `_END` around itself.
 The runtime does the same, since it uses them only through the types its templates are given.
 
 ```cpp
@@ -63,14 +63,14 @@ const proto_packet::Result<Point> decoded = proto_packet::decode<Point>(*bytes);
 const proto_packet::Result<std::string> json = proto_packet::to_json(point);
 ```
 
-A function fails with a `proto_packet::Error`, & doesn't throw, but for an allocation that fails.
+A function fails with a `proto_packet::Error`, and doesn't throw, but for an allocation that fails.
 
 ## Dependencies
 
 The code of a project uses the code of the projects it depends on, whose generated header folders you
 add to your include paths.
 
-- Each dependency needs a `cpp` package in its own `packet.yml`, which is its root namespace & header
+- Each dependency needs a `cpp` package in its own `packet.yml`, which is its root namespace and header
   path prefix. (ex: `#include <example/cards/deck/card.hpp>`)
 - Generated headers check the layouts of imported types with `static_assert`, so a header from
   another version of a dependency fails to compile.
@@ -79,20 +79,20 @@ add to your include paths.
 
 A number C++ doesn't have is a type of this library.
 
-| Schema              | C++                                                                       |
-|---------------------|---------------------------------------------------------------------------|
-| `u128`, `i128`      | `proto_packet::u128`, `proto_packet::i128`, a `UInt128` & an `Int128`.    |
-| `f16`, `f128`       | `proto_packet::Float16`, `proto_packet::Float128`, which keep their bits. |
-| `fixed<P, S>`       | `proto_packet::Fixed<P, S>`, an `i64` of `10^S` times the decimal.        |
-| `p8`, `p16`, `p32`  | `proto_packet::Probability8`, `Probability16` & `Probability32`.          |
-| `bigint`            | `proto_packet::BigInt`, & its view `proto_packet::BigIntRef`.             |
+| Schema             | C++                                                                       |
+|--------------------|---------------------------------------------------------------------------|
+| `u128`, `i128`     | `proto_packet::u128`, `proto_packet::i128`, a `UInt128` and an `Int128`.  |
+| `f16`, `f128`      | `proto_packet::Float16`, `proto_packet::Float128`, which keep their bits. |
+| `fixed<P, S>`      | `proto_packet::Fixed<P, S>`, an `i64` of `10^S` times the decimal.        |
+| `p8`, `p16`, `p32` | `proto_packet::Probability8`, `Probability16` and `Probability32`.        |
+| `bigint`           | `proto_packet::BigInt`, and its view `proto_packet::BigIntRef`.           |
 
-- A `UInt128` & an `Int128` act like built-in integers, but wrap around, & cast to & from the integers.
-- A float has one NaN & no `-0.0`, & is ordered by number, with the NaN last.
-- `Float16` & `Float128` convert to & from an `f64`, with ties to even, & `Float128` to & from its text.
-- A decimal of more than 18 digits is an `i128`, & its text has exactly `S` digits after the point.
-- A probability is its bits over their largest value, & is the nearest to an `f64`, clamped to 0 & 1.
-- A `BigInt` converts to & from the integers & its decimal text, & a ref gets a `BigIntRef`.
+- A `UInt128` and an `Int128` act like built-in integers, but wrap around, and cast to and from the integers.
+- A float has one NaN and no `-0.0`, and is ordered by number, with the NaN last.
+- `Float16` and `Float128` convert to and from an `f64`, with ties to even, and `Float128` to and from its text.
+- A decimal of more than 18 digits is an `i128`, and its text has exactly `S` digits after the point.
+- A probability is its bits over their largest value, and is the nearest to an `f64`, clamped to 0 and 1.
+- A `BigInt` converts to and from the integers and its decimal text, and a ref gets a `BigIntRef`.
 - A conversion that can fail gets a `std::optional`. (ex: `Fixed<10, 2>::from_text("12.50")`)
 
 ```cpp
@@ -104,7 +104,7 @@ const std::optional<proto_packet::BigInt> big = proto_packet::BigInt::from_text(
 
 ## Forms
 
-A struct, a message & a variant `T` also have forms that work on its encoded bytes, in its header.
+A struct, a message and a variant `T` also have forms that work on its encoded bytes, in its header.
 
 | Form       | C++                                                                                   |
 |------------|---------------------------------------------------------------------------------------|
@@ -115,12 +115,12 @@ A struct, a message & a variant `T` also have forms that work on its encoded byt
 | `TViewMut` | A struct, its mut or its buf, with the setters of the mut and `as_view()`.            |
 | `TBuilder` | The sources of the fields, which are encoded without making a `T`.                    |
 
-- A ref, a buf & a mut check their bytes like decoding: `from_bytes` fails like `proto_packet::decode`.
-- A getter gets text as a `std::string_view`, bytes as a `std::span`, & a nested type as its ref.
-- A list, a set & a map are views that are random-access ranges, & a set or a map finds a key.
+- A ref, a buf and a mut check their bytes like decoding: `from_bytes` fails like `proto_packet::decode`.
+- A getter gets text as a `std::string_view`, bytes as a `std::span`, and a nested type as its ref.
+- A list, a set and a map are views that are random-access ranges, and a set or a map finds a key.
 - A message ref lists the fields it doesn't know with `unknown_fields()`.
-- A setter that fails changes nothing, & can set a field from a view of the buf's own bytes.
-- A struct of numbers, enums & other such types is its own builder.
+- A setter that fails changes nothing, and can set a field from a view of the buf's own bytes.
+- A struct of numbers, enums and other such types is its own builder.
 
 ```cpp
 #include <app/model/shapes/label.hpp>
@@ -141,27 +141,27 @@ const proto_packet::Result<std::vector<std::uint8_t>> encoded =
     proto_packet::build::encode<Label>(builder);
 ```
 
-A builder holds a list, a set & a map as a `proto_packet::build::List`, `Set` & `Map`:
+A builder holds a list, a set and a map as a `proto_packet::build::List`, `Set` and `Map`:
 
 - Each holds a range of the program, which outlives it, of builders or native values of its elements.
 - `mapped(range, function)` maps each element of the range to a builder or native value as it is encoded.
-- The keys of a map & the elements of a set are in the order of the format, which is checked.
+- The keys of a map and the elements of a set are in the order of the format, which is checked.
 
 A builder holds a boxed builder with a `std::reference_wrapper`, so a builder can hold itself.
 
-A buf & a mut set one element of a collection field, without decoding the others.
+A buf and a mut set one element of a collection field, without decoding the others.
 
-| Field | Setters                                                                                |
-|-------|----------------------------------------------------------------------------------------|
-| list  | `set_x_at(index, value)` sets the element at the index.                                |
-| array | `set_x_at(index, value)` sets the element at the index, in place in the header.        |
-| set   | `add_x_element(value)` & `remove_x_element(value)` get if the set changed.             |
-| map   | `set_x_entry(key, value)` sets a value, & `remove_x_entry(key)` gets if it was there.  |
+| Field | Setters                                                                                 |
+|-------|-----------------------------------------------------------------------------------------|
+| list  | `set_x_at(index, value)` sets the element at the index.                                 |
+| array | `set_x_at(index, value)` sets the element at the index, in place in the header.         |
+| set   | `add_x_element(value)` and `remove_x_element(value)` get if the set changed.            |
+| map   | `set_x_entry(key, value)` sets a value, and `remove_x_entry(key)` gets if it was there. |
 
 - An index past the last element, or of an absent list or array, fails with `Error::IndexOutOfRange`.
-- The elements of a set & the keys of a map stay in the order of the format.
-- An absent set or map gets its first element, & a value that can't be encoded is never in it.
-- A mut & a view mut set the elements of the arrays in the header, & a buf sets those of every field.
+- The elements of a set and the keys of a map stay in the order of the format.
+- An absent set or map gets its first element, and a value that can't be encoded is never in it.
+- A mut and a view mut set the elements of the arrays in the header, and a buf sets those of every field.
 
 ```cpp
 proto_packet::Result<ShapesBuf> buf = ShapesBuf::from(shapes);
@@ -208,14 +208,14 @@ const proto_packet::ServiceResult<std::vector<std::uint8_t>> response =
 
 A call fails with a `proto_packet::ServiceError`: one of the reasons of HTTP, with a message.
 
-- A call the service doesn't have is `NotFound`, & a request it can't decode is `BadRequest`.
+- A call the service doesn't have is `NotFound`, and a request it can't decode is `BadRequest`.
 - An exception of a call goes through `handle`.
 
 `proto_packet::handle_http` handles a call as HTTP, without a server:
 
 - Each call is a `POST` to `/{name}/{call}`, with the name of the schema. (ex: `/greeting.Greeter/greet`)
 - The format is the `fmt` query parameter, or else the `Content-Type`, or else binary. (ex: `?fmt=json`)
-- An error is its status, with its reason phrase & its message as the body.
+- An error is its status, with its reason phrase and its message as the body.
 - An exception of a call is `500 Internal Server Error`, without its message.
 
 A service with a context is handled with an authorizer, which gets the context of each call:
@@ -233,13 +233,14 @@ proto_packet::ServiceResult<User> authorize(std::string_view service, std::strin
 const proto_packet::HttpResponse response = proto_packet::handle_http(service, authorize, request);
 ```
 
-- The authorizer gets the name of the service, the name of the call & the request.
-- A call is authorized before its format is checked & its request is decoded.
+- The authorizer gets the name of the service, the name of the call and the request.
+- A call is authorized before its format is checked and its request is decoded.
 - The response to a call that isn't authorized is the error of the authorizer. (ex: `Unauthorized`)
 - The context is default-constructible, since a `ServiceResult` holds a value even with an error.
 
 A service with calls also has a client `{Name}Client`, which makes each call through a `proto_packet::Transport`.
-It holds a reference to the transport, & a call takes its request & gets its response, in the format of the transport.
+It holds a reference to the transport, and a call takes its request and gets its response, in the format of the
+transport.
 
 ```cpp
 const app::model::greeting::GreeterService service(greeter);
@@ -260,7 +261,7 @@ A call of a client fails with a `proto_packet::ClientError`, whose kind is why:
 
 - A transport has a `format`, which is binary unless the transport says.
 - A `proto_packet::LocalTransport` calls a service in this process, with the same context for every call.
-- A local transport takes a format after the context, & is binary without one.
+- A local transport takes a format after the context, and is binary without one.
 - A call of another service through a local transport is `NotFound`.
 
 `proto_packet::HttpTransport` in `proto_packet/curl.hpp` calls a server that answers like `handle_http`, with libcurl.
@@ -275,10 +276,10 @@ const proto_packet::HttpTransport transport =
 const app::model::greeting::GreeterClient client(transport);
 ```
 
-- `with_header`, `with_format` & `with_setup` each get a copy. A setup sets more options of each call, like a timeout.
-- A transport & its copies keep their connections for the next calls, & can call on many threads at once.
+- `with_header`, `with_format` and `with_setup` each get a copy. A setup sets more options of each call, like a timeout.
+- A transport and its copies keep their connections for the next calls, and can call on many threads at once.
 - A status that is a reason fails as a service error, with the message of the body.
-- Any other status, & a call libcurl can't make, fail as a `Transport` error, with the text of why as its `message`.
+- Any other status, and a call libcurl can't make, fail as a `Transport` error, with the text of why as its `message`.
 - An installed runtime has no `proto_packet::curl`, so the program links `CURL::libcurl` itself.
 
 `proto_packet::serve` in `proto_packet/httplib.hpp` serves a service on a server of [cpp-httplib](https://github.com/yhirose/cpp-httplib).
@@ -294,22 +295,23 @@ server.listen("0.0.0.0", 8080);
 ```
 
 - Each request under `/{name}/` goes through `handle_http`, so another method of a call is `405`. (ex: `GET`)
-- A server serves many services, each under its own name, & a route added before a service is matched first.
-- The server holds a reference to the service, which outlives it, & a copy of the authorizer.
-- The server calls the service & the authorizer on many threads at once.
+- A server serves many services, each under its own name, and a route added before a service is matched first.
+- The server holds a reference to the service, which outlives it, and a copy of the authorizer.
+- The server calls the service and the authorizer on many threads at once.
 - The body limit is httplib's, which `set_payload_max_length` sets.
 - On macOS, httplib can include CoreFoundation, whose global names, like `Point`, can clash with the names of a program.
 - An installed runtime has no `proto_packet::httplib`, so the program links `httplib::httplib` itself.
 
 ## Compilers
 
-The code builds with GCC & Clang, with `-Wall -Wextra -Wpedantic -Wconversion -Werror`.
+The code builds with GCC and Clang, with `-Wall -Wextra -Wpedantic -Wconversion -Werror`.
 
-A `UInt128` & an `Int128` are two 64-bit halves, so they build without `__int128`. (ex: MSVC)
+A `UInt128` and an `Int128` are two 64-bit halves, so they build without `__int128`. (ex: MSVC)
 
-- Where the compiler has `unsigned __int128`, it multiplies & divides by a large divisor, which is 2 to 5 times faster.
+- Where the compiler has `unsigned __int128`, it multiplies and divides by a large divisor, which is 2 to 5 times
+  faster.
 - A divisor of up to 32 bits divides without it, which is faster. (ex: the text of a number)
-- `PROTO_PACKET_PORTABLE_INT128` turns `__int128` off, & the CMake option of the same name defines it.
-- MSVC isn't tested, & its build of the runtime & the generated code is unverified.
+- `PROTO_PACKET_PORTABLE_INT128` turns `__int128` off, and the CMake option of the same name defines it.
+- MSVC isn't tested, and its build of the runtime and the generated code is unverified.
 
-The generated code is as `.clang-format` formats it, & passes the checks of `.clang-tidy`.
+The generated code is as `.clang-format` formats it, and passes the checks of `.clang-tidy`.

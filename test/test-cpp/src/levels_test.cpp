@@ -50,7 +50,7 @@ Vine vine(int count) {
     return vine;
 }
 
-/// Creates `count` expressions, each negating the next, & the last a number.
+/// Creates `count` expressions, each negating the next, and the last a number.
 Expression expression(int count) {
     Expression expression;
     for (int i = 1; i < count; ++i) {
@@ -59,7 +59,7 @@ Expression expression(int count) {
     return expression;
 }
 
-/// Checks that a value of 64 levels is written & read, & one of 65 levels isn't.
+/// Checks that a value of 64 levels is written and read, and one of 65 levels isn't.
 template <typename T>
 void check_levels(const T& most, const T& deeper) {
     const std::vector<std::uint8_t> bytes = *proto_packet::encode(most);
@@ -135,7 +135,7 @@ std::vector<std::uint8_t> unchecked_bytes(const T& value) {
     return bytes;
 }
 
-/// Checks that every writer & reader takes the `valid` value, & rejects the `invalid` one.
+/// Checks that every writer and reader takes the `valid` value, and rejects the `invalid` one.
 ///
 /// # Note
 /// - The `invalid` value has a level too many.
@@ -163,10 +163,10 @@ void check_nested(const T& valid, const T& invalid) {
     }
 }
 
-/// Checks the list of the most values that hold each `last` value, & one more, with `hold`.
+/// Checks the list of the most values that hold each `last` value, and one more, with `hold`.
 ///
 /// # Note
-/// - Each test case is the last value & the levels it has.
+/// - Each test case is the last value and the levels it has.
 template <typename T, typename F>
 void check_last_values(const std::vector<std::pair<T, int>>& test_cases, const F& hold) {
     for (const auto& [last, levels] : test_cases) {
@@ -185,14 +185,14 @@ T with(M T::* field, V value) {
 
 } // namespace
 
-/// A struct, a message & a variant are each a level, & a value has at most 64.
+/// A struct, a message and a variant are each a level, and a value has at most 64.
 TEST(nested_levels) {
     check_levels(node(64), node(65));
     check_levels(vine(64), vine(65));
     check_levels(expression(64), expression(65));
 }
 
-/// A type that can't run out of levels doesn't take them, & its most levels are checked instead.
+/// A type that can't run out of levels doesn't take them, and its most levels are checked instead.
 TEST(types_that_do_not_count) {
     static_assert(!Type<Leaf>::takes_levels && Type<Leaf>::most_levels == 1);
     static_assert(!Type<Twig>::takes_levels && Type<Twig>::most_levels == 2);

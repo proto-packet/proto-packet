@@ -58,7 +58,7 @@ impl SchemaSource {
 impl SchemaSource {
     //! Conversions
 
-    /// Converts the schema source to its mod path & its schema file.
+    /// Converts the schema source to its mod path and its schema file.
     pub fn into_schema(self) -> (ModPath, SchemaFile) {
         (self.mod_path, self.schema_file)
     }

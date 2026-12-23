@@ -7,9 +7,9 @@ use std::fmt::Formatter;
 /// Implements [Serial] for each probability.
 ///
 /// # Note
-/// - A probability is a number from 0 to 1 in a text format, & its bits in a binary one.
+/// - A probability is a number from 0 to 1 in a text format, and its bits in a binary one.
 /// - The number is the nearest `f64`, which is read back as the same probability.
-/// - A number is read as the nearest probability, & one that isn't from 0 to 1 is rejected.
+/// - A number is read as the nearest probability, and one that isn't from 0 to 1 is rejected.
 macro_rules! impl_serial_probability {
     ($($type:ty => $bits:ty),*) => {
         $(

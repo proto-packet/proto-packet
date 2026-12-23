@@ -33,10 +33,10 @@ struct ListFields {
     std::optional<proto_packet::Map<std::string, std::uint8_t>> three;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const ListFields& a, const ListFields& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const ListFields& a, const ListFields& b);
 
 /// A view of an encoded `ListFields`, whose bytes were checked like decoding.

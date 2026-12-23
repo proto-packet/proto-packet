@@ -3,7 +3,7 @@ use crate::kotlin::{KotlinFile, KotlinGenerator, KotlinTime, Primitive};
 use proto_packet_tree::{GeneralType, IntegerType, TypeTag};
 use std::cell::RefCell;
 
-/// How the generated code reads, writes, compares & shows a value of a type.
+/// How the generated code reads, writes, compares and shows a value of a type.
 #[derive(Clone, Debug)]
 pub(crate) enum ValueKind {
     /// A value stored as a Kotlin primitive.
@@ -212,7 +212,7 @@ impl KotlinGenerator {
     /// Gets the expression that reads the stored value from the `bytes`.
     ///
     /// # Note
-    /// - A value of a known size is read at the `start`, & the caller checks the size.
+    /// - A value of a known size is read at the `start`, and the caller checks the size.
     /// - The `levels` are the levels left for the value.
     pub(crate) fn decode_value(
         &self,
@@ -292,7 +292,7 @@ impl KotlinGenerator {
 impl KotlinGenerator {
     //! Value Order
 
-    /// Gets the expression that compares the stored values `a` & `b`.
+    /// Gets the expression that compares the stored values `a` and `b`.
     pub(crate) fn compare_values(
         &self,
         file: &KotlinFile,
@@ -326,7 +326,7 @@ impl KotlinGenerator {
         }
     }
 
-    /// Gets the expression that checks if the non-null stored values `a` & `b` are equal.
+    /// Gets the expression that checks if the non-null stored values `a` and `b` are equal.
     pub(crate) fn equal_values(
         &self,
         file: &KotlinFile,

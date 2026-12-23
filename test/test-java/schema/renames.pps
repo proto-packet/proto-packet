@@ -1,4 +1,4 @@
-// The renames & the escapes of the Java code, which the shared test schema has none of.
+// The renames and the escapes of the Java code, which the shared test schema has none of.
 
 // A renamed struct.
 struct Coords {

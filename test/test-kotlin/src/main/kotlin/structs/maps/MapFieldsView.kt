@@ -10,18 +10,18 @@ import structs.nested.PointView
 import structs.types.SpecialTypesView
 
 /**
- * The getters of a [MapFields], which its ref & its buf share.
+ * The getters of a [MapFields], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface MapFieldsView : Source<MapFields> {
-    /** A map of fixed-size keys & values. */
+    /** A map of fixed-size keys and values. */
     val one: Map<Int, Long>
 
-    /** A map of variable-size keys & values. */
+    /** A map of variable-size keys and values. */
     val two: Map<String, String>
 
-    /** A map of struct keys & values. */
+    /** A map of struct keys and values. */
     val three: Map<out PointView, SpecialTypesView>
 
     /** A map of lists. */

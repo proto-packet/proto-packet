@@ -156,7 +156,7 @@ impl KotlinGenerator {
     /// Generates the `encodeTo` function of a message.
     ///
     /// # Note
-    /// - The known fields & the unknown fields are written in the order of their tag numbers.
+    /// - The known fields and the unknown fields are written in the order of their tag numbers.
     pub(crate) fn gen_message_encode(
         &self,
         file: &KotlinFile,
@@ -365,7 +365,7 @@ impl KotlinGenerator {
     /// Generates the static `readJson` function of a message.
     ///
     /// # Note
-    /// - A field is read by its name, or by its tag number & the base-64 of its bytes.
+    /// - A field is read by its name, or by its tag number and the base-64 of its bytes.
     fn gen_message_read_json(
         &self,
         file: &KotlinFile,

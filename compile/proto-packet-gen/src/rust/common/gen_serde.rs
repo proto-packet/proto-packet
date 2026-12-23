@@ -4,10 +4,10 @@ use code_gen::{Block, WithStatements};
 impl RustGenerator {
     //! Serde Impls
 
-    /// Adds the impls of `Serialize`, `Deserialize` & the `Serial` trait of the runtime.
+    /// Adds the impls of `Serialize`, `Deserialize` and the `Serial` trait of the runtime.
     ///
     /// # Note
-    /// - The `serialize` & the `deserialize` are the bodies of their functions.
+    /// - The `serialize` and the `deserialize` are the bodies of their functions.
     /// - A type that `is_text_key` is the key of a map in a text format.
     pub(crate) fn add_serde_impls(
         &self,
@@ -74,7 +74,7 @@ impl RustGenerator {
 impl RustGenerator {
     //! Serde Visitors
 
-    /// Generates the private serde visitor of the type with the `type_ident` & the `name`.
+    /// Generates the private serde visitor of the type with the `type_ident` and the `name`.
     pub(crate) fn gen_serde_visitor(
         &self,
         type_ident: &str,

@@ -8,7 +8,7 @@ deprecated struct OldLine {
     start: Old;
 }
 
-// A struct with a deprecated field, which can use deprecated types, & fields of imported types.
+// A struct with a deprecated field, which can use deprecated types, and fields of imported types.
 struct Line {
 
     // The old start.

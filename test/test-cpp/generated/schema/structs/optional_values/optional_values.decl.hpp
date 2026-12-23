@@ -69,10 +69,10 @@ struct OptionalValues {
     std::array<std::optional<bool>, 2> eight;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const OptionalValues& a, const OptionalValues& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const OptionalValues& a, const OptionalValues& b);
 
 /// A view of an encoded `OptionalValues`, whose bytes were checked like decoding.

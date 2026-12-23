@@ -133,7 +133,7 @@ enum {
 };
 
 /**
- * A color, with the tag numbers & the names of removed cases reserved.
+ * A color, with the tag numbers and the names of removed cases reserved.
  *
  * ```pps
  * enum Color {
@@ -229,7 +229,7 @@ enum {
 };
 
 /**
- * An enum renamed in Rust, with a renamed case & a reserved tag number.
+ * An enum renamed in Rust, with a renamed case and a reserved tag number.
  *
  * ```pps
  * enum Shade {
@@ -1238,7 +1238,7 @@ struct test_deprecated_Label {
 };
 
 /**
- * A variant with deprecated cases, with a value & without one.
+ * A variant with deprecated cases, with a value and without one.
  *
  * ```pps
  * variant Amount {
@@ -1369,7 +1369,7 @@ struct test_Option_Array2_enums_colors_Level {
  *     // An array of enums.
  *     two: [3]enums.colors.Color;
  *
- *     // A map of enum keys & values.
+ *     // A map of enum keys and values.
  *     three: map<enums.colors.Level, enums.colors.Color>;
  *
  *     // An optional array of enums.
@@ -1384,7 +1384,7 @@ struct test_enums_fields_EnumCollections {
     /** An array of enums. */
     test_enums_colors_Color two[3];
 
-    /** A map of enum keys & values. */
+    /** A map of enum keys and values. */
     test_Map_enums_colors_Level_enums_colors_Color three;
 
     /** An optional array of enums. */
@@ -1420,7 +1420,7 @@ struct test_Option_Map_enums_colors_Color_enums_colors_Level {
  *     // A list of enums.
  *     two: []enums.colors.Color = 2;
  *
- *     // A map of enum keys & values.
+ *     // A map of enum keys and values.
  *     three: map<enums.colors.Color, enums.colors.Level> = 3;
  * }
  * ```
@@ -1432,7 +1432,7 @@ struct test_enums_fields_EnumMessage {
     /** A list of enums. */
     test_Option_List_enums_colors_Color two;
 
-    /** A map of enum keys & values. */
+    /** A map of enum keys and values. */
     test_Option_Map_enums_colors_Color_enums_colors_Level three;
 
     /** The fields the code doesn't know, which are written back as they are. */
@@ -2010,7 +2010,7 @@ struct test_Option_Set_messages_collections_Entry {
 };
 
 /**
- * A message with list, array, map & set fields.
+ * A message with list, array, map and set fields.
  *
  * ```pps
  * message Collections {
@@ -2035,7 +2035,7 @@ struct test_Option_Set_messages_collections_Entry {
  *     // A map.
  *     seven: map<string, u32> = 7;
  *
- *     // A map of message keys & values.
+ *     // A map of message keys and values.
  *     eight: map<messages.collections.Entry, messages.collections.Entry> = 8;
  *
  *     // A boxed array of messages.
@@ -2068,7 +2068,7 @@ struct test_messages_collections_Collections {
     /** A map. */
     test_Option_Map_string_u32 seven;
 
-    /** A map of message keys & values. */
+    /** A map of message keys and values. */
     test_Option_Map_messages_collections_Entry_messages_collections_Entry eight;
 
     /** A boxed array of messages. */
@@ -3030,7 +3030,7 @@ struct test_messages_optional_fields_NamedFields {
 };
 
 /**
- * A message with the smallest & the largest tag numbers.
+ * A message with the smallest and the largest tag numbers.
  *
  * ```pps
  * message EdgeTags {
@@ -3055,7 +3055,7 @@ struct test_messages_tags_EdgeTags {
 
 /**
  * A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
- * & the names of removed fields reserved.
+ * and the names of removed fields reserved.
  *
  * ```pps
  * message UnorderedTags {
@@ -3112,7 +3112,7 @@ struct test_messages_versions_VersionOne {
 };
 
 /**
- * A later version of the message, with fields before, between & after the first ones.
+ * A later version of the message, with fields before, between and after the first ones.
  *
  * ```pps
  * message VersionTwo {
@@ -3197,7 +3197,7 @@ struct test_Map_bigint_bigint {
  *     // A set of `bigint` values.
  *     five: set<bigint>;
  *
- *     // A map of `bigint` keys & values.
+ *     // A map of `bigint` keys and values.
  *     six: map<bigint, bigint>;
  * }
  * ```
@@ -3218,7 +3218,7 @@ struct test_numbers_big_ints_BigIntFields {
     /** A set of `bigint` values. */
     test_Set_bigint five;
 
-    /** A map of `bigint` keys & values. */
+    /** A map of `bigint` keys and values. */
     test_Map_bigint_bigint six;
 };
 
@@ -3385,7 +3385,7 @@ struct test_List_numbers_fixed_Prices {
  *     // A set of decimals.
  *     eight: set<fixed<5, 0>>;
  *
- *     // A map of decimal keys & values.
+ *     // A map of decimal keys and values.
  *     nine: map<fixed<10, 2>, fixed<20, 5>>;
  *
  *     // A list of plain structs of decimals.
@@ -3418,7 +3418,7 @@ struct test_numbers_fixed_FixedFields {
     /** A set of decimals. */
     test_Set_Fixed5_0 eight;
 
-    /** A map of decimal keys & values. */
+    /** A map of decimal keys and values. */
     test_Map_Fixed10_2_Fixed20_5 nine;
 
     /** A list of plain structs of decimals. */
@@ -3593,7 +3593,7 @@ struct test_List_numbers_floats_Quads {
 };
 
 /**
- * A struct with `f16` & `f128` fields of each kind.
+ * A struct with `f16` and `f128` fields of each kind.
  *
  * ```pps
  * struct FloatFields {
@@ -3618,7 +3618,7 @@ struct test_List_numbers_floats_Quads {
  *     // A set of `f16` values.
  *     seven: set<f16>;
  *
- *     // A map of `f128` keys & `f16` values.
+ *     // A map of `f128` keys and `f16` values.
  *     eight: map<f128, f16>;
  *
  *     // A list of plain structs of `f16` values.
@@ -3651,7 +3651,7 @@ struct test_numbers_floats_FloatFields {
     /** A set of `f16` values. */
     test_Set_f16 seven;
 
-    /** A map of `f128` keys & `f16` values. */
+    /** A map of `f128` keys and `f16` values. */
     test_Map_f128_f16 eight;
 
     /** A list of plain structs of `f16` values. */
@@ -3674,7 +3674,7 @@ struct test_Option_List_f128 {
 };
 
 /**
- * A message with `f16` & `f128` fields.
+ * A message with `f16` and `f128` fields.
  *
  * ```pps
  * message FloatMessage {
@@ -3704,7 +3704,7 @@ struct test_numbers_floats_FloatMessage {
 };
 
 /**
- * A variant with `f16` & `f128` cases.
+ * A variant with `f16` and `f128` cases.
  *
  * ```pps
  * variant FloatCase {
@@ -3806,7 +3806,7 @@ struct test_List_numbers_probabilities_Odds {
  *     // An array of `p16` values.
  *     six: [3]p16;
  *
- *     // A map of `p8` keys & `p32` values.
+ *     // A map of `p8` keys and `p32` values.
  *     seven: map<p8, p32>;
  *
  *     // A list of plain structs of probabilities.
@@ -3833,7 +3833,7 @@ struct test_numbers_probabilities_ProbabilityFields {
     /** An array of `p16` values. */
     pp_p16 six[3];
 
-    /** A map of `p8` keys & `p32` values. */
+    /** A map of `p8` keys and `p32` values. */
     test_Map_p8_p32 seven;
 
     /** A list of plain structs of probabilities. */
@@ -3986,7 +3986,7 @@ struct test_Option_renames_NodeLink {
 };
 
 /**
- * A message with a renamed field & a field of a renamed type.
+ * A message with a renamed field and a field of a renamed type.
  *
  * ```pps
  * message Labeled {
@@ -4210,7 +4210,7 @@ struct test_Map_bitset_bitset {
  *     // A list of bitsets.
  *     three: []bitset;
  *
- *     // A map of bitset keys & values.
+ *     // A map of bitset keys and values.
  *     four: map<bitset, bitset>;
  * }
  * ```
@@ -4225,7 +4225,7 @@ struct test_structs_bitsets_BitsetFields {
     /** A list of bitsets. */
     test_List_bitset three;
 
-    /** A map of bitset keys & values. */
+    /** A map of bitset keys and values. */
     test_Map_bitset_bitset four;
 };
 
@@ -4501,7 +4501,7 @@ struct test_structs_keys_Pair {
 };
 
 /**
- * A key with a message field, which is ordered by its fields & not by its bytes.
+ * A key with a message field, which is ordered by its fields and not by its bytes.
  *
  * ```pps
  * struct Labeled {
@@ -4682,7 +4682,7 @@ struct test_structs_keys_KeyOrder {
  *     // The ninth `bool` field, the first bit of the second byte.
  *     nine: bool;
  *
- *     // An optional `bool` field, with its presence bit & its value bit.
+ *     // An optional `bool` field, with its presence bit and its value bit.
  *     ten: option<bool>;
  * }
  * ```
@@ -4715,12 +4715,12 @@ struct test_structs_layout_ManyBits {
     /** The ninth `bool` field, the first bit of the second byte. */
     bool nine;
 
-    /** An optional `bool` field, with its presence bit & its value bit. */
+    /** An optional `bool` field, with its presence bit and its value bit. */
     test_Option_bool ten;
 };
 
 /**
- * A fixed-size struct with bits of its own, & a presence bit.
+ * A fixed-size struct with bits of its own, and a presence bit.
  *
  * ```pps
  * struct Flags {
@@ -4822,7 +4822,7 @@ struct test_structs_layout_TextHolder {
 };
 
 /**
- * A struct with arrays of `bool` & of elements of no size.
+ * A struct with arrays of `bool` and of elements of no size.
  *
  * ```pps
  * struct OddArrays {
@@ -5023,17 +5023,17 @@ struct test_Map_u32_structs_empty_Empty {
 };
 
 /**
- * A struct with map fields of each kind of key & value.
+ * A struct with map fields of each kind of key and value.
  *
  * ```pps
  * struct MapFields {
- *     // A map of fixed-size keys & values.
+ *     // A map of fixed-size keys and values.
  *     one: map<u32, u64>;
  *
- *     // A map of variable-size keys & values.
+ *     // A map of variable-size keys and values.
  *     two: map<string, string>;
  *
- *     // A map of struct keys & values.
+ *     // A map of struct keys and values.
  *     three: map<structs.nested.Point, structs.types.SpecialTypes>;
  *
  *     // A map of lists.
@@ -5051,13 +5051,13 @@ struct test_Map_u32_structs_empty_Empty {
  * ```
  */
 struct test_structs_maps_MapFields {
-    /** A map of fixed-size keys & values. */
+    /** A map of fixed-size keys and values. */
     test_Map_u32_u64 one;
 
-    /** A map of variable-size keys & values. */
+    /** A map of variable-size keys and values. */
     test_Map_string_string two;
 
-    /** A map of struct keys & values. */
+    /** A map of struct keys and values. */
     test_Map_structs_nested_Point_structs_types_SpecialTypes three;
 
     /** A map of lists. */
@@ -5535,7 +5535,7 @@ struct test_structs_plain_Vector {
 };
 
 /**
- * A struct of plain structs & an array of them.
+ * A struct of plain structs and an array of them.
  *
  * ```pps
  * struct Triangle {
@@ -5556,7 +5556,7 @@ struct test_structs_plain_Triangle {
 };
 
 /**
- * A struct with a number that is checked & one that isn't.
+ * A struct with a number that is checked and one that isn't.
  *
  * ```pps
  * struct Weighted {
@@ -6380,7 +6380,7 @@ enum {
 };
 
 /**
- * A shape, with the tag number & the name of a removed case reserved.
+ * A shape, with the tag number and the name of a removed case reserved.
  *
  * ```pps
  * variant Shape {
@@ -6499,7 +6499,7 @@ struct test_Option_Map_variants_shapes_Shape_variants_shapes_Shape {
  *     // A list of variants.
  *     two: []variants.shapes.Shape = 2;
  *
- *     // A map of variant keys & values.
+ *     // A map of variant keys and values.
  *     three: map<variants.shapes.Shape, variants.shapes.Shape> = 3;
  * }
  * ```
@@ -6511,7 +6511,7 @@ struct test_variants_fields_VariantMessage {
     /** A list of variants. */
     test_Option_List_variants_shapes_Shape two;
 
-    /** A map of variant keys & values. */
+    /** A map of variant keys and values. */
     test_Option_Map_variants_shapes_Shape_variants_shapes_Shape three;
 
     /** The fields the code doesn't know, which are written back as they are. */
@@ -65480,13 +65480,13 @@ static inline pp_error test_renames_LookupClient_get(
  * service Greeter {
  *     reserved farewell;
  *
- *     // Greets the name. (a message request & response)
+ *     // Greets the name. (a message request and response)
  *     greet: services.GreetRequest returns services.GreetResponse;
  *
- *     // Moves the point by one in both coordinates. (a struct request & response)
+ *     // Moves the point by one in both coordinates. (a struct request and response)
  *     step: structs.nested.Point returns structs.nested.Point;
  *
- *     // Gets the color with the tag number. (a number request & an optional enum response)
+ *     // Gets the color with the tag number. (a number request and an optional enum response)
  *     color: u16 returns option<enums.colors.Color>;
  *
  *     // Adds the numbers. (a list request)
@@ -65498,7 +65498,7 @@ typedef struct test_services_Greeter {
     /** The state of the implementation, which each call gets. */
     void *state;
 
-    /** Greets the name. (a message request & response) */
+    /** Greets the name. (a message request and response) */
     pp_error (*greet)(
         void *state,
         void *context,
@@ -65508,7 +65508,7 @@ typedef struct test_services_Greeter {
         pp_service_error *error
     );
 
-    /** Moves the point by one in both coordinates. (a struct request & response) */
+    /** Moves the point by one in both coordinates. (a struct request and response) */
     pp_error (*step)(
         void *state,
         void *context,
@@ -65518,7 +65518,7 @@ typedef struct test_services_Greeter {
         pp_service_error *error
     );
 
-    /** Gets the color with the tag number. (a number request & an optional enum response) */
+    /** Gets the color with the tag number. (a number request and an optional enum response) */
     pp_error (*color)(
         void *state,
         void *context,
@@ -65643,7 +65643,7 @@ static inline pp_error test_services_GreeterClient_sum(
 }
 
 /**
- * A service with calls named like keywords & like the functions of its wrapper.
+ * A service with calls named like keywords and like the functions of its wrapper.
  *
  * ```pps
  * service Names {

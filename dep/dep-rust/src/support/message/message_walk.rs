@@ -9,7 +9,7 @@ use core::num::NonZeroU16;
 /// A walk over the fields with bits of an encoded message, in the order of their tag numbers.
 ///
 /// # Note
-/// - The walk keeps the index & the start of the next field the message has.
+/// - The walk keeps the index and the start of the next field the message has.
 /// - So a field is found without counting the bits below it.
 /// - A field the message doesn't have moves the walk nowhere.
 /// - The end of each field is read whether the message has the field or not.
@@ -66,13 +66,13 @@ impl MessageWalk<'_> {
     ///
     /// # Note
     /// - Every message that isn't empty is at least this size.
-    /// - Its header has the count of high tags & the bits.
+    /// - Its header has the count of high tags and the bits.
     const MAX_READ_SIZE: usize = MessageRef::HIGH_TAGS_OFFSET;
 
     /// Checks if the message has the field with the `tag`.
     ///
     /// # Safety
-    /// The `tag` must be a bit, & not 0.
+    /// The `tag` must be a bit, and not 0.
     #[inline(always)]
     unsafe fn has(&self, tag: u16) -> bool {
         self.bits & unsafe { MessageRef::tag_bit(tag) } != 0
@@ -122,7 +122,7 @@ impl MessageWalk<'_> {
     /// Decodes the field with the `tag` as the type `T`, if the message has it.
     ///
     /// # Safety
-    /// - The `tag` must be a bit, & more than the tag of each field walked before.
+    /// - The `tag` must be a bit, and more than the tag of each field walked before.
     /// - The value of the field must be a valid `T`.
     #[inline(always)]
     pub unsafe fn decode_unchecked<T>(&mut self, tag: u16) -> Option<T>
@@ -143,7 +143,7 @@ impl MessageWalk<'_> {
     /// Decodes the field with the `tag` as the type `T` into a `Box`, if the message has it.
     ///
     /// # Safety
-    /// - The `tag` must be a bit, & more than the tag of each field walked before.
+    /// - The `tag` must be a bit, and more than the tag of each field walked before.
     /// - The value of the field must be a valid `T`.
     #[inline(always)]
     pub unsafe fn decode_boxed_unchecked<T>(&mut self, tag: u16) -> Option<Box<T>>
@@ -167,9 +167,9 @@ impl MessageWalk<'_> {
     /// - The value is read whether the message has the field or not.
     ///
     /// # Safety
-    /// - The `tag` must be a bit, & more than the tag of each field walked before.
+    /// - The `tag` must be a bit, and more than the tag of each field walked before.
     /// - The value of the field must be a valid `T`.
-    /// - Any bytes of the size of a `T` must be a valid `T`, & the size must be at most 10.
+    /// - Any bytes of the size of a `T` must be a valid `T`, and the size must be at most 10.
     #[inline(always)]
     pub unsafe fn decode_number_unchecked<T>(&mut self, tag: u16) -> Option<T>
     where
@@ -195,10 +195,10 @@ impl MessageWalk<'_> {
     /// # Note
     /// - The tag number is read whether the message has the field or not.
     /// - The tag number of a field the message doesn't have is replaced by 1.
-    /// - A tag number is never 0, & what is read in its place can be.
+    /// - A tag number is never 0, and what is read in its place can be.
     ///
     /// # Safety
-    /// - The `tag` must be a bit, & more than the tag of each field walked before.
+    /// - The `tag` must be a bit, and more than the tag of each field walked before.
     /// - The value of the field must be a valid `T`.
     #[inline(always)]
     pub unsafe fn decode_enum_unchecked<T>(&mut self, tag: u16) -> Option<T>

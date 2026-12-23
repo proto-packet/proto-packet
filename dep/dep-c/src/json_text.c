@@ -12,7 +12,7 @@
  *
  * - A power 5^i is `5^i * 2^(125 - b)`, rounded down, where `b` is the bits of 5^i.
  * - Its inverse is `2^(124 + b) / 5^i + 1`, rounded down.
- * - The tables hold every 26th power, & the rest are made from them.
+ * - The tables hold every 26th power, and the rest are made from them.
  */
 #define PP_POW5_BITS 125
 
@@ -113,11 +113,11 @@ static uint32_t pp_log10_pow5(uint32_t e) {
 }
 
 #ifdef __SIZEOF_INT128__
-/** The 128-bit integer of GCC & Clang. */
+/** The 128-bit integer of GCC and Clang. */
 __extension__ typedef unsigned __int128 pp_native_u128;
 #endif
 
-/** Multiplies the `a` & the `b`, & gets the low half of the product, with the `high` one. */
+/** Multiplies the `a` and the `b`, and gets the low half of the product, with the `high` one. */
 static uint64_t pp_multiply(uint64_t a, uint64_t b, uint64_t *high) {
 #ifdef __SIZEOF_INT128__
     pp_native_u128 product = (pp_native_u128)a * b;
@@ -132,12 +132,12 @@ static uint64_t pp_multiply(uint64_t a, uint64_t b, uint64_t *high) {
 #endif
 }
 
-/** Gets the 64 bits of the `low` & the `high` halves from the bit `shift`, which is 1 to 63. */
+/** Gets the 64 bits of the `low` and the `high` halves from the bit `shift`, which is 1 to 63. */
 static uint64_t pp_shift_right(uint64_t low, uint64_t high, int shift) {
     return (high << (64 - shift)) | (low >> shift);
 }
 
-/** Multiplies the 128 bits of the `halves` by the `m`, & gets the 192 bits, low first. */
+/** Multiplies the 128 bits of the `halves` by the `m`, and gets the 192 bits, low first. */
 static void pp_multiply_wide(const uint64_t halves[2], uint64_t m, uint64_t product[3]) {
     uint64_t high0;
     product[0] = pp_multiply(m, halves[0], &high0);
@@ -148,9 +148,9 @@ static void pp_multiply_wide(const uint64_t halves[2], uint64_t m, uint64_t prod
 }
 
 /**
- * Gets a power from its `base` in the tables & the small power 5^`offset` between them.
+ * Gets a power from its `base` in the tables and the small power 5^`offset` between them.
  *
- * - Their product is shifted right by the `shift`, & the `correction` fixes its rounding.
+ * - Their product is shifted right by the `shift`, and the `correction` fixes its rounding.
  */
 static void pp_power_from(
     const uint64_t base[2],
@@ -186,7 +186,7 @@ static void pp_inverse_pow5(uint32_t i, uint64_t power[2]) {
     pp_power_from(pp_inverse_bases[base], base * PP_POW5_STEP - i, shift, correction, power);
 }
 
-/** Multiplies the `m` by the `power`, & shifts the product right by the `shift`, 65 to 127. */
+/** Multiplies the `m` by the `power`, and shifts the product right by the `shift`, 65 to 127. */
 static uint64_t pp_multiply_shift(uint64_t m, const uint64_t power[2], int shift) {
     uint64_t product[3];
     pp_multiply_wide(power, m, product);
@@ -204,11 +204,11 @@ static bool pp_is_multiple_of_pow5(uint64_t value, uint32_t e) {
 }
 
 /**
- * The interval of the decimals that read back as a float, times a power of 10 & rounded down.
+ * The interval of the decimals that read back as a float, times a power of 10 and rounded down.
  *
- * - The `middle` is the float, & the `low` & the `high` are halfway to its neighbors.
+ * - The `middle` is the float, and the `low` and the `high` are halfway to its neighbors.
  * - The ends read back as the float when it `is_even`, as reads round ties to even.
- * - An end `is_*_exact` when it had no fraction, & only zeros were removed from it.
+ * - An end `is_*_exact` when it had no fraction, and only zeros were removed from it.
  * - The `last` is the last digit removed from the `middle`.
  */
 typedef struct pp_interval {
@@ -264,7 +264,7 @@ static void pp_interval_down(uint64_t m, uint64_t m_low, int e2, pp_interval *v)
     }
 }
 
-/** Removes the last digit of the ends & the middle of the interval `v`. */
+/** Removes the last digit of the ends and the middle of the interval `v`. */
 static void pp_interval_remove(pp_interval *v) {
     v->is_low_exact = v->is_low_exact && v->low % 10 == 0;
     v->is_middle_exact = v->is_middle_exact && v->last == 0;
@@ -356,13 +356,13 @@ static void pp_float_decimal(double value, bool is_f32, pp_decimal *decimal) {
     pp_shortest(m2, e2, fraction == 0 && exponent > 1, decimal);
 }
 
-/** Appends the `len` bytes of the `text` at the `out`, & gets the end. */
+/** Appends the `len` bytes of the `text` at the `out`, and gets the end. */
 static char *pp_append(char *out, const char *text, size_t len) {
     memcpy(out, text, len);
     return out + len;
 }
 
-/** Appends the `count` zeros at the `out`, & gets the end. */
+/** Appends the `count` zeros at the `out`, and gets the end. */
 static char *pp_append_zeros(char *out, int count) {
     for (int i = 0; i < count; i++) {
         *out++ = '0';
@@ -370,7 +370,7 @@ static char *pp_append_zeros(char *out, int count) {
     return out;
 }
 
-/** Appends the `e+N` or `e-N` text of the `exponent` at the `out`, & gets the end. */
+/** Appends the `e+N` or `e-N` text of the `exponent` at the `out`, and gets the end. */
 static char *pp_append_exponent(char *out, int exponent) {
     *out++ = 'e';
     *out++ = exponent < 0 ? '-' : '+';
@@ -443,7 +443,7 @@ size_t pp_i64_text(int64_t value, char *text) {
     return pp_u64_text(0 - (uint64_t)value, text + 1) + 1;
 }
 
-/** Divides the 128-bit number of the `high` & the `low` halves by 10, & gets the remainder. */
+/** Divides the 128-bit number of the `high` and the `low` halves by 10, and gets the remainder. */
 static unsigned pp_divide_u128(uint64_t *high, uint64_t *low) {
     uint64_t rest = *high % 10;
     *high /= 10;
@@ -583,7 +583,7 @@ bool pp_parse_i128(const char *text, size_t len, pp_i128 *value) {
 
 /* Base 64 */
 
-/** The alphabet of base 64, with `+` & `/`. */
+/** The alphabet of base 64, with `+` and `/`. */
 static const char pp_base64_alphabet[] =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
@@ -665,7 +665,7 @@ bool pp_base64_decode(const char *text, size_t len, uint8_t *bytes, size_t *byte
 
 /* Dates */
 
-/** Gets the year, the month & the day of the `days` since 1970-01-01. */
+/** Gets the year, the month and the day of the `days` since 1970-01-01. */
 static void pp_civil_from_days(int64_t days, int64_t *year, unsigned *month, unsigned *day) {
     days += 719468;
     int64_t era = (days >= 0 ? days : days - 146096) / 146097;
@@ -679,7 +679,7 @@ static void pp_civil_from_days(int64_t days, int64_t *year, unsigned *month, uns
     *year = year_of_era + era * 400 + (*month <= 2 ? 1 : 0);
 }
 
-/** Gets the days since 1970-01-01 of the `year`, the `month` & the `day`. */
+/** Gets the days since 1970-01-01 of the `year`, the `month` and the `day`. */
 static int64_t pp_days_from_civil(int64_t year, unsigned month, unsigned day) {
     year -= month <= 2 ? 1 : 0;
     int64_t era = (year >= 0 ? year : year - 399) / 400;
@@ -937,9 +937,9 @@ static bool pp_parse_mantissa(const char *text, size_t len, uint64_t *mantissa, 
 /**
  * Parses the `len` `text` of a JSON number with one exact multiply or divide, when it can.
  *
- * - A mantissa up to 2^53 & a power of 10 up to 10^22 are exact in a `double`.
+ * - A mantissa up to 2^53 and a power of 10 up to 10^22 are exact in a `double`.
  * - So their product or quotient is rounded once, to the closest `value`, as Clinger showed.
- * - This needs the math of a `double` to round to a `double`, & not to a wider type.
+ * - This needs the math of a `double` to round to a `double`, and not to a wider type.
  */
 static bool pp_parse_exact(const char *text, size_t len, double *value) {
     bool is_negative = text[0] == '-';

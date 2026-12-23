@@ -35,7 +35,7 @@ pub(crate) fn upper_snake_case(name: &str) -> String {
 /// Gets the pascal case of the `name`. (ex: `first_name` is `FirstName`)
 ///
 /// # Note
-/// - Each part between two `_`s starts uppercase, & the `_`s are dropped.
+/// - Each part between two `_`s starts uppercase, and the `_`s are dropped.
 /// - The other letters are kept, so `HTTPServer` stays `HTTPServer`.
 pub(crate) fn pascal_case(name: &str) -> String {
     let mut pascal_case: String = String::with_capacity(name.len());

@@ -1,7 +1,7 @@
 /**
- * Checks any bytes as the JSON of each generated struct, message & variant.
+ * Checks any bytes as the JSON of each generated struct, message and variant.
  *
- * - Text that isn't valid fails with a `PacketError`, & bytes that aren't UTF-8 are skipped.
+ * - Text that isn't valid fails with a `PacketError`, and bytes that aren't UTF-8 are skipped.
  * - A value that is read must read back the same from its own JSON, which it writes the same.
  * - A value that is read must decode back the same from its encoding.
  *

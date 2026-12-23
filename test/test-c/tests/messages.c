@@ -2,7 +2,7 @@
 
 #include "packet.h"
 
-/** The bytes of a `VersionTwo` with all its fields: `is_new`, `id`, `score`, `name` & `notes`. */
+/** The bytes of a `VersionTwo` with all its fields: `is_new`, `id`, `score`, `name` and `notes`. */
 static const char *const messages_two =
     "00001f000000000000001100000015000000190000001a00000001070000000000c03f6e0100000078";
 
@@ -10,7 +10,7 @@ static const char *const messages_two =
 static const char *const messages_one_json =
     "{\"id\":7,\"name\":\"n\",\"1\":\"AQ==\",\"3\":\"AADAPw==\",\"5\":\"AQAAAHg=\"}";
 
-/** A message keeps the fields it doesn't know, & writes them back as they are. */
+/** A message keeps the fields it doesn't know, and writes them back as they are. */
 static void test_unknown_fields(void) {
     uint8_t bytes[64];
     size_t len = support_from_hex(messages_two, bytes, sizeof bytes);
@@ -44,7 +44,7 @@ static void test_unknown_fields(void) {
     pp_arena_free(&arena);
 }
 
-/** The unknown fields are in increasing tag order, & none has the tag of a known field. */
+/** The unknown fields are in increasing tag order, and none has the tag of a known field. */
 static void test_unknown_field_order(void) {
     uint8_t value[] = {1};
     pp_unknown_field fields[] = {{3, {value, 1}}, {1, {value, 1}}};
@@ -72,7 +72,7 @@ static void test_unknown_field_order(void) {
     CHECK(strcmp(json, "{\"1\":\"AQ==\",\"3\":\"AQ==\"}") == 0);
 }
 
-/** A field is read by its name or its tag number, & an unknown tag number is an unknown field. */
+/** A field is read by its name or its tag number, and an unknown tag number is an unknown field. */
 static void test_json_keys(void) {
     const pp_type *type = &test_messages_versions_VersionOne_type;
     support_check_json(type, "{\"2\":\"BwAAAA==\"}", "{\"id\":7}");
@@ -91,7 +91,7 @@ static void test_json_keys(void) {
     support_check_json_error(type, "[]", PP_ERROR_JSON_VALUE);
 }
 
-/** An empty message has no bytes, & a field of tag 65535 is past the bits of tags 1 to 64. */
+/** An empty message has no bytes, and a field of tag 65535 is past the bits of tags 1 to 64. */
 static void test_tags(void) {
     test_messages_tags_EdgeTags tags = {{false, 0}, {false, 0}, {NULL, 0}};
     support_check_encodings(&test_messages_tags_EdgeTags_type, &tags, "", "{}");
@@ -242,7 +242,7 @@ static void test_high_tag_codecs(void) {
     );
 }
 
-/** A field named like a C keyword or the unknown fields has a `_` in C, & its name in JSON. */
+/** A field named like a C keyword or the unknown fields has a `_` in C, and its name in JSON. */
 static void test_names(void) {
     test_messages_names_FunctionNames names = {0};
     names.default_.present = true;

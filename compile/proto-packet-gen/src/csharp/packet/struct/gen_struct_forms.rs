@@ -11,7 +11,7 @@ use proto_packet_tree::{QualifiedNameRef, TypeTag};
 /// The form whose fields a setter sets.
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
 enum SetTarget {
-    /// The buffer, which owns its bytes & can resize them.
+    /// The buffer, which owns its bytes and can resize them.
     Buf,
 
     /// The mutable ref, whose bytes have a fixed size.
@@ -21,7 +21,7 @@ enum SetTarget {
 impl CSharpGenerator {
     //! Struct Forms
 
-    /// Generates the ref of a struct with the `names`, the `fields` & the `layout`.
+    /// Generates the ref of a struct with the `names`, the `fields` and the `layout`.
     pub(super) fn gen_struct_ref(
         &self,
         context: &CSharpContext,
@@ -41,7 +41,7 @@ impl CSharpGenerator {
         result
     }
 
-    /// Generates the buffer of a struct with the `names`, the `fields` & the `layout`.
+    /// Generates the buffer of a struct with the `names`, the `fields` and the `layout`.
     pub(super) fn gen_struct_buf(
         &self,
         context: &CSharpContext,
@@ -75,7 +75,7 @@ impl CSharpGenerator {
         result
     }
 
-    /// Generates the mutable ref of a struct with the `names`, the `fields` & the `layout`.
+    /// Generates the mutable ref of a struct with the `names`, the `fields` and the `layout`.
     ///
     /// # Note
     /// - Only a field of a fixed size has a setter.
@@ -107,7 +107,7 @@ impl CSharpGenerator {
         result
     }
 
-    /// Generates the builder of a struct with the `names`, the `fields` & the `layout`.
+    /// Generates the builder of a struct with the `names`, the `fields` and the `layout`.
     pub(super) fn gen_struct_builder(
         &self,
         context: &CSharpContext,
@@ -143,7 +143,7 @@ impl CSharpGenerator {
 impl CSharpGenerator {
     //! Struct Setters
 
-    /// Creates the setter of the `field` with the `field_layout` & the `presence`, of the
+    /// Creates the setter of the `field` with the `field_layout` and the `presence`, of the
     /// `target`.
     ///
     /// # Note
@@ -337,10 +337,10 @@ impl CSharpGenerator {
         Some(self.element_setter(context, field, base).with_semi(set))
     }
 
-    /// Gets how the element setters of a field get its encoding & set it again.
+    /// Gets how the element setters of a field get its encoding and set it again.
     ///
     /// # Note
-    /// - The field has the `field_layout` & the `presence`.
+    /// - The field has the `field_layout` and the `presence`.
     /// - A field that isn't in the tail, or is absent when its entry is empty, has none.
     fn tail_rewrite(
         &self,

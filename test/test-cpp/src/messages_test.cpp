@@ -31,7 +31,7 @@ TEST(message_empty) {
     CHECK_EQ(*proto_packet::to_json(VersionOne{}), std::string("{}"));
 }
 
-/// A message keeps the fields it doesn't know, & writes them back.
+/// A message keeps the fields it doesn't know, and writes them back.
 TEST(message_unknown_fields) {
     const std::vector<std::uint8_t> bytes = *proto_packet::encode(version_two());
     const VersionOne one = *proto_packet::decode<VersionOne>(bytes);
@@ -83,7 +83,7 @@ TEST(message_order) {
     a.id = 256;
     CHECK(a < b);
 
-    // the header is compared first, & a field it doesn't know has a tag bit too
+    // the header is compared first, and a field it doesn't know has a tag bit too
     CHECK(a.unknown_fields.insert(9, test::bytes("01")));
     CHECK(b < a);
 

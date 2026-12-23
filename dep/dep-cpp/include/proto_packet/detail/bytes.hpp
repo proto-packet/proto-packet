@@ -21,7 +21,7 @@ namespace proto_packet::detail {
 /// The tag of the constructor of a view of bytes that are already checked.
 ///
 /// # Note
-/// - It is for the runtime & the generated code, which only view bytes they checked.
+/// - It is for the runtime and the generated code, which only view bytes they checked.
 struct Trusted {
     explicit Trusted() = default;
 };

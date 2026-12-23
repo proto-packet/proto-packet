@@ -25,7 +25,7 @@ export interface EnumCollections {
   /** An array of enums. */
   two: Color[];
 
-  /** A map of enum keys & values. */
+  /** A map of enum keys and values. */
   three: { [key in Level]?: Color };
 
   /** An optional array of enums. */
@@ -40,6 +40,6 @@ export interface EnumMessage {
   /** A list of enums. */
   two?: Color[];
 
-  /** A map of enum keys & values. */
+  /** A map of enum keys and values. */
   three?: { [key in Color]?: Level };
 }

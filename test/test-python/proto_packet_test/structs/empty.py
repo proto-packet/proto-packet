@@ -24,7 +24,7 @@ class EmptyView(typing.Protocol):
 
 
 class EmptyViewMut(EmptyView, typing.Protocol):
-    """The fields of a `Empty` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Empty` that are set in place, which its `Mut` and its `Buf` set."""
 
 
 class EmptyRef(pp.StructRef[Empty]):

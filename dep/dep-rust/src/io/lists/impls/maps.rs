@@ -7,7 +7,7 @@ use crate::support::{
 use alloc::collections::BTreeMap;
 use core::cmp::Ordering;
 
-/// A map is written from a map of the sources of its keys & its values.
+/// A map is written from a map of the sources of its keys and its values.
 ///
 /// # Note
 /// - The order of a source key must be the order of its native type.

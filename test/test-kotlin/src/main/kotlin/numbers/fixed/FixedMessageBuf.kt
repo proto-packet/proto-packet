@@ -18,7 +18,7 @@ import java.math.BigDecimal
 /**
  * A buf of a [FixedMessage]: its bytes, which its setters rewrite.
  *
- * A setter writes a present field of a fixed size in place, & moves the other fields otherwise.
+ * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
 class FixedMessageBuf private constructor(private var bytes_: ByteArray) : FixedMessageView {
     override val one: BigDecimal?

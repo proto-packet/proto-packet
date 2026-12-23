@@ -8,7 +8,7 @@ namespace numbers::floats {
 
 class FloatCaseBuf;
 
-/// A variant with `f16` & `f128` cases.
+/// A variant with `f16` and `f128` cases.
 ///
 /// ```pps
 /// variant FloatCase {
@@ -34,10 +34,10 @@ struct FloatCase {
     std::variant<Half, Quad, proto_packet::UnknownCase> value;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const FloatCase& a, const FloatCase& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const FloatCase& a, const FloatCase& b);
 
 /// A view of an encoded `FloatCase`, whose bytes were checked like decoding.

@@ -11,7 +11,7 @@ import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 
 /**
- * An enum renamed in Rust, with a renamed case & a reserved tag number.
+ * An enum renamed in Rust, with a renamed case and a reserved tag number.
  *
  * ```
  * enum Shade {
@@ -37,7 +37,7 @@ sealed interface Shade : PacketEnum {
         /** A case renamed in Rust. */
         @JvmField val DARK: Shade = Known.DARK
 
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: EnumCodec<Shade> = EnumCodec(Known.entries.toTypedArray<Shade>(), ::Unrecognized)
 

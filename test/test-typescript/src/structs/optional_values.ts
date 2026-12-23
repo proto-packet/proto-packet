@@ -35,7 +35,7 @@ export type Color =
   | 'Green'
   | number;
 
-/** The codec of {@link Color}, with its binary & JSON functions. */
+/** The codec of {@link Color}, with its binary and JSON functions. */
 export const Color: pp.Enum<Color> = pp.enumeration(['Red:1', 'Green:2']);
 
 /**
@@ -64,7 +64,7 @@ export type Shape =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link Shape}, with its binary & JSON functions. */
+/** The codec of {@link Shape}, with its binary and JSON functions. */
 export const Shape: pp.Variant<Shape, ShapeRef, ShapeBuf> = pp.variant({
   cases: ['Circle:1', 'Name:2'],
   write(w, value, levels) {
@@ -135,7 +135,7 @@ export const Shape: pp.Variant<Shape, ShapeRef, ShapeBuf> = pp.variant({
   },
 });
 
-/** The read-only cases of {@link Shape}, which its native value & its forms have. */
+/** The read-only cases of {@link Shape}, which its native value and its forms have. */
 export type ShapeView =
   | {
       /** A circle of a radius. */
@@ -149,10 +149,10 @@ export type ShapeView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Shape}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Shape}, with its case and the ref of its value. */
 export type ShapeRef = pp.VariantRef<Shape> & ShapeView;
 
-/** A buf of an encoded {@link Shape}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Shape}, which owns its bytes and is set to a value. */
 export type ShapeBuf = pp.VariantBuf<Shape> & ShapeView;
 
 /** The class of the refs of {@link Shape}. */
@@ -218,7 +218,7 @@ export interface OptionalValues {
   eight: (boolean | null)[];
 }
 
-/** The codec of {@link OptionalValues}, with its binary & JSON functions. */
+/** The codec of {@link OptionalValues}, with its binary and JSON functions. */
 export const OptionalValues: pp.Struct<OptionalValues, OptionalValuesRef> = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three', 'four??', 'five??', 'six', 'seven', 'eight'],
@@ -344,7 +344,7 @@ export const OptionalValues: pp.Struct<OptionalValues, OptionalValuesRef> = pp.s
   },
 });
 
-/** The read-only fields of {@link OptionalValues}, which its native value & its forms have. */
+/** The read-only fields of {@link OptionalValues}, which its native value and its forms have. */
 export interface OptionalValuesView {
   /** A list of optional fixed-size values. */
   readonly one: pp.ListView<number | null>;
@@ -371,7 +371,7 @@ export interface OptionalValuesView {
   readonly eight: pp.ListView<boolean | null>;
 }
 
-/** The fields of {@link OptionalValues}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link OptionalValues}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface OptionalValuesViewMut extends OptionalValuesView {
   /** An optional field of an optional fixed-size value. */
   four?: number | null | undefined;
@@ -458,7 +458,7 @@ export class OptionalValuesMut extends OptionalValuesRef {
   }
 }
 
-/** A buf of an encoded {@link OptionalValues}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link OptionalValues}, which owns its bytes and sets each field. */
 export class OptionalValuesBuf extends OptionalValuesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -536,7 +536,7 @@ export class OptionalValuesBuf extends OptionalValuesMut {
     this.$editTail(7, 5, 2, pp.mapWithEntry(mapOptionU8OptionString, key, value));
   }
 
-  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `three` field, and gets if it was in the map. */
   removeThreeEntry(key: number | null): boolean {
     return this.$editTail(7, 5, 2, pp.mapWithoutEntry(mapOptionU8OptionString, key));
   }

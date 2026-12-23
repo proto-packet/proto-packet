@@ -17,7 +17,7 @@ import { builderOf, bytes, formsOf, hex, readVectors, throwsReason } from './sup
  */
 
 /**
- * An element setter of a form: its name, its kind & the name of its field.
+ * An element setter of a form: its name, its kind and the name of its field.
  *
  * @typedef {[string, Kind, string]} Setter
  */
@@ -32,7 +32,7 @@ const KINDS = [
 ];
 
 /**
- * Gets the element setters of the `prototype` & the prototypes above it.
+ * Gets the element setters of the `prototype` and the prototypes above it.
  *
  * @param {object} prototype
  * @returns {Setter[]}
@@ -53,7 +53,7 @@ function settersOf(prototype) {
 }
 
 /**
- * Calls the `method` of the `target` with the `args`, & gets its result.
+ * Calls the `method` of the `target` with the `args`, and gets its result.
  *
  * @param {unknown} target
  * @param {string} method
@@ -93,10 +93,10 @@ function encodingsByType() {
 }
 
 /**
- * Sets each element of the field of the `native` value & of its `form` with the `setter`, to an element of `other`.
+ * Sets each element of the field of the `native` value and of its `form` with the `setter`, to an element of `other`.
  *
  * - The form is checked to be the encoding of the native value after each element, by the `encoded` bytes.
- * - An element past the last one, & any element of an absent field, fails & changes nothing.
+ * - An element past the last one, and any element of an absent field, fails and changes nothing.
  *
  * @param {import('proto-packet').Type<unknown>} type
  * @param {Record<string, unknown>} native
@@ -124,10 +124,11 @@ function setEach(type, native, form, encoded, [method, , field], other) {
 }
 
 /**
- * Edits the map or the set field of the `native` value & of its `buf` with the `setter`, with the elements of `other`.
+ * Edits the map or the set field of the `native` value and of its `buf` with the `setter`, with the elements of
+ * `other`.
  *
- * - An entry setter & an element adder add the entries or the elements of `other`.
- * - A remover removes each entry or element of the field, & then one that isn't there.
+ * - An entry setter and an element adder add the entries or the elements of `other`.
+ * - A remover removes each entry or element of the field, and then one that isn't there.
  *
  * @param {import('proto-packet').Type<unknown>} type
  * @param {Record<string, unknown>} native
@@ -368,7 +369,7 @@ test('a mutable view sets the fixed-size fields of a native value, a mut & a buf
   assert.equal(hex(caller), hex(Point.encode(native)));
   assert.equal(hex(buf.$bytes), hex(Point.encode(native)));
 
-  // a field whose view isn't its native value is set to a native value, & read as its view
+  // a field whose view isn't its native value is set to a native value, and read as its view
   const fields = arrays();
   const arraysBuf = ArrayFieldsBuf.from(fields);
   /** @type {import('../src/structs/arrays.js').ArrayFieldsViewMut[]} */

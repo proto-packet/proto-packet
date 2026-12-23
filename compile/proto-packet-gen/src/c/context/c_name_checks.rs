@@ -12,7 +12,7 @@ impl CContext<'_> {
     /// Checks that no two names of the generated code are the same.
     ///
     /// # Note
-    /// - The names of the members of each type declaration & service are checked first.
+    /// - The names of the members of each type declaration and service are checked first.
     /// - Every other name is global in C, so the names of all the types are checked together.
     pub(crate) fn check_names(&self) -> Result<(), GenError> {
         for type_dec in self.type_decs().iter().chain(self.services()) {
@@ -72,11 +72,10 @@ impl CContext<'_> {
         Ok(())
     }
 
-    /// Gets the global names the `type_dec` makes: its type, its constants & its functions, & the
-    /// C structs & the functions of its forms.
+    /// Gets the global names the `type_dec` makes, with those of its forms.
     ///
     /// # Note
-    /// - A service also makes its client, & the client's functions when it has calls.
+    /// - A service also makes its client, and the client's functions when it has calls.
     fn type_dec_global_names(&self, type_dec: &CTypeDec<'_>) -> Vec<String> {
         let name: &str = self.type_dec_name(type_dec);
         let suffixes: &[&str] = match type_dec.type_dec {

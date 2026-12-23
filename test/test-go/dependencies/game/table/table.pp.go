@@ -308,7 +308,7 @@ func (v *Seat) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type SeatRef []byte
 
-// NewSeatRef checks the bytes of a struct like its decoding, & views them.
+// NewSeatRef checks the bytes of a struct like its decoding, and views them.
 func NewSeatRef(b []byte) (SeatRef, error) {
 	if err := SeatRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -420,7 +420,7 @@ type SeatBuf struct {
 	b []byte
 }
 
-// NewSeatBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewSeatBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewSeatBuf(b []byte) (SeatBuf, error) {
 	r, err := NewSeatRef(b)
 	if err != nil {
@@ -585,7 +585,7 @@ func (b *SeatBuf) SetHandAt(i int, v deck.Card) error {
 // SeatMut is a view of the encoded bytes of a [Seat], which sets its fixed-size fields in place.
 type SeatMut []byte
 
-// NewSeatMut checks the bytes of a struct, & views them to set fields.
+// NewSeatMut checks the bytes of a struct, and views them to set fields.
 func NewSeatMut(b []byte) (SeatMut, error) {
 	if err := SeatRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -991,7 +991,7 @@ func (v *Stake) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type StakeRef []byte
 
-// NewStakeRef checks the bytes of a struct like its decoding, & views them.
+// NewStakeRef checks the bytes of a struct like its decoding, and views them.
 func NewStakeRef(b []byte) (StakeRef, error) {
 	if err := StakeRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1045,7 +1045,7 @@ type StakeBuf struct {
 	b []byte
 }
 
-// NewStakeBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewStakeBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewStakeBuf(b []byte) (StakeBuf, error) {
 	r, err := NewStakeRef(b)
 	if err != nil {
@@ -1103,7 +1103,7 @@ func (b *StakeBuf) SetAmount(v money.Amount) error {
 // StakeMut is a view of the encoded bytes of a [Stake], which sets its fixed-size fields in place.
 type StakeMut []byte
 
-// NewStakeMut checks the bytes of a struct, & views them to set fields.
+// NewStakeMut checks the bytes of a struct, and views them to set fields.
 func NewStakeMut(b []byte) (StakeMut, error) {
 	if err := StakeRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1352,7 +1352,7 @@ func (v *Segment) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type SegmentRef []byte
 
-// NewSegmentRef checks the bytes of a struct like its decoding, & views them.
+// NewSegmentRef checks the bytes of a struct like its decoding, and views them.
 func NewSegmentRef(b []byte) (SegmentRef, error) {
 	if err := SegmentRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1414,7 +1414,7 @@ type SegmentBuf struct {
 	b []byte
 }
 
-// NewSegmentBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewSegmentBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewSegmentBuf(b []byte) (SegmentBuf, error) {
 	r, err := NewSegmentRef(b)
 	if err != nil {
@@ -1484,7 +1484,7 @@ func (b *SegmentBuf) SetEnd(v shapes.Point) error {
 // SegmentMut is a view of the encoded bytes of a [Segment], which sets its fixed-size fields in place.
 type SegmentMut []byte
 
-// NewSegmentMut checks the bytes of a struct, & views them to set fields.
+// NewSegmentMut checks the bytes of a struct, and views them to set fields.
 func NewSegmentMut(b []byte) (SegmentMut, error) {
 	if err := SegmentRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1807,7 +1807,7 @@ func (v *Chain) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ChainRef []byte
 
-// NewChainRef checks the bytes of a struct like its decoding, & views them.
+// NewChainRef checks the bytes of a struct like its decoding, and views them.
 func NewChainRef(b []byte) (ChainRef, error) {
 	if err := ChainRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1886,7 +1886,7 @@ type ChainBuf struct {
 	b []byte
 }
 
-// NewChainBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewChainBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewChainBuf(b []byte) (ChainBuf, error) {
 	r, err := NewChainRef(b)
 	if err != nil {
@@ -1970,7 +1970,7 @@ func (b *ChainBuf) SetTrail(v protopacket.Option[shapes.Trail]) error {
 // ChainMut is a view of the encoded bytes of a [Chain], which sets its fixed-size fields in place.
 type ChainMut []byte
 
-// NewChainMut checks the bytes of a struct, & views them to set fields.
+// NewChainMut checks the bytes of a struct, and views them to set fields.
 func NewChainMut(b []byte) (ChainMut, error) {
 	if err := ChainRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2389,7 +2389,7 @@ func (v *Round) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type RoundRef []byte
 
-// NewRoundRef checks the bytes of a struct like its decoding, & views them.
+// NewRoundRef checks the bytes of a struct like its decoding, and views them.
 func NewRoundRef(b []byte) (RoundRef, error) {
 	if err := RoundRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2478,7 +2478,7 @@ type RoundBuf struct {
 	b []byte
 }
 
-// NewRoundBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewRoundBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewRoundBuf(b []byte) (RoundBuf, error) {
 	r, err := NewRoundRef(b)
 	if err != nil {
@@ -2600,7 +2600,7 @@ func (b *RoundBuf) SetStepsAt(i int, v shapes.Stride) error {
 // RoundMut is a view of the encoded bytes of a [Round], which sets its fixed-size fields in place.
 type RoundMut []byte
 
-// NewRoundMut checks the bytes of a struct, & views them to set fields.
+// NewRoundMut checks the bytes of a struct, and views them to set fields.
 func NewRoundMut(b []byte) (RoundMut, error) {
 	if err := RoundRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -3378,7 +3378,7 @@ func (v *Table) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type TableRef []byte
 
-// NewTableRef checks the bytes of a message like its decoding, & views them.
+// NewTableRef checks the bytes of a message like its decoding, and views them.
 func NewTableRef(b []byte) (TableRef, error) {
 	if err := TableRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -3566,7 +3566,7 @@ type TableBuf struct {
 	b []byte
 }
 
-// NewTableBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewTableBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewTableBuf(b []byte) (TableBuf, error) {
 	r, err := NewTableRef(b)
 	if err != nil {
@@ -3861,7 +3861,7 @@ func (b *TableBuf) SetPaymentsEntry(k money.Currency, v money.Payment) error {
 	return nil
 }
 
-// RemovePaymentsEntry removes the key from the field `payments`, & gets if it was there.
+// RemovePaymentsEntry removes the key from the field `payments`, and gets if it was there.
 func (b *TableBuf) RemovePaymentsEntry(k money.Currency) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Enum(uint16(k))
@@ -3882,7 +3882,7 @@ func (b *TableBuf) RemovePaymentsEntry(k money.Currency) (bool, error) {
 	return true, nil
 }
 
-// AddPaidElement adds the value to the field `paid`, & gets if it is new.
+// AddPaidElement adds the value to the field `paid`, and gets if it is new.
 func (b *TableBuf) AddPaidElement(v money.Bill) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	v.EncodePacket(e)
@@ -4590,7 +4590,7 @@ func DecodeMoveJSON(r *protopacket.JSONReader, dst *Move) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type MoveRef []byte
 
-// NewMoveRef checks the bytes of a variant like its decoding, & views them.
+// NewMoveRef checks the bytes of a variant like its decoding, and views them.
 func NewMoveRef(b []byte) (MoveRef, error) {
 	if err := MoveRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -4679,7 +4679,7 @@ type MoveBuf struct {
 	b []byte
 }
 
-// NewMoveBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewMoveBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewMoveBuf(b []byte) (MoveBuf, error) {
 	r, err := NewMoveRef(b)
 	if err != nil {

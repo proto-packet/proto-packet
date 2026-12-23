@@ -26,12 +26,12 @@ struct MessageForms {
 impl FileContext<'_> {
     //! Message Forms
 
-    /// Generates the forms of the `message` with the `name`: its view, its ref & its buf.
+    /// Generates the forms of the `message` with the `name`.
     ///
     /// # Note
-    /// - The view is an interface of read-only fields, which the native value & the ref have.
+    /// - The view is an interface of read-only fields, which the native value and the ref have.
     /// - The ref finds each field by its tag in the header when it is got.
-    /// - The buf owns its bytes, & sets each field: in place when its size can't change.
+    /// - The buf owns its bytes, and sets a field in place when its size can't change.
     pub(crate) fn gen_message_forms(&mut self, name: &str, message: &Message) -> FormsCode {
         let members: Vec<Member<'_>> = self.message_members(message);
         let form = |suffix: &str| -> String { self.generator().form_name(message, suffix) };
@@ -59,7 +59,7 @@ impl FileContext<'_> {
     /// Gets the element setters of the field of the `member`, which write the field anew.
     ///
     /// # Note
-    /// - An absent field has no elements, & a set or a map that is absent gets its first one.
+    /// - An absent field has no elements, and a set or a map that is absent gets its first one.
     fn message_element_setters(&mut self, member: &Member) -> Vec<FormMethod> {
         let field: ElementField<'_> = ElementField {
             name: member.name.as_str(),
@@ -76,7 +76,7 @@ impl FileContext<'_> {
         })
     }
 
-    /// Generates the view of a message with the `forms` & the `members`.
+    /// Generates the view of a message with the `forms` and the `members`.
     fn gen_message_view(&mut self, forms: &MessageForms, members: &[Member]) -> String {
         let mut code: ScriptCode = ScriptCode::default();
         code.doc(&Self::view_doc(forms.name.as_str(), "fields"));
@@ -102,7 +102,8 @@ impl FileContext<'_> {
         code.into()
     }
 
-    /// Writes the ref & the buf of a message with the `forms`, the `properties` & the `methods` in the `mode`.
+    /// Writes the ref and the buf of a message with the `forms`, the `properties` and the `methods`
+    /// in the `mode`.
     fn gen_message_classes(
         code: &mut ScriptCode,
         mode: ClassMode,
@@ -126,7 +127,7 @@ impl FileContext<'_> {
         code.close("}");
         code.blank();
         code.doc(&[format!(
-            "A buf of an encoded {{@link {name}}}, which owns its bytes & sets each field."
+            "A buf of an encoded {{@link {name}}}, which owns its bytes and sets each field."
         )]);
         let extends: (&str, &str) = (reference, reference);
         Self::open_form_class(code, mode, forms.buf.as_str(), extends, None, false);
@@ -145,7 +146,7 @@ impl FileContext<'_> {
     /// Gets the property of the field of the `member` of a message.
     ///
     /// # Note
-    /// - An absent field is `undefined`, & setting a field to `undefined` removes it.
+    /// - An absent field is `undefined`, and setting a field to `undefined` removes it.
     fn message_property(&mut self, member: &Member) -> FormProperty {
         let type_tag: &TypeTag = member.field.type_tag();
         let codec: String = self.codec(type_tag);

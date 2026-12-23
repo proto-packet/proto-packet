@@ -1,7 +1,7 @@
 use crate::cpp::FunctionDef;
 use code_gen::{Block, WithStatements};
 
-/// A member function of a form, which its class declares & its public header defines.
+/// A member function of a form, which its class declares and its public header defines.
 ///
 /// # Note
 /// - A template function takes the types of its sources. (ex: `template <typename S>`)
@@ -21,7 +21,7 @@ pub(crate) struct FormFunction {
 impl FormFunction {
     //! Construction
 
-    /// Creates a new [FormFunction] with the C++ `result` type & the `name`.
+    /// Creates a new [FormFunction] with the C++ `result` type and the `name`.
     pub(crate) fn new<S0, S1>(result: S0, name: S1) -> Self
     where
         S0: Into<String>,
@@ -77,7 +77,7 @@ impl FormFunction {
         self
     }
 
-    /// Adds the parameter with the C++ `param_type` & the `name`. Returns the function itself.
+    /// Adds the parameter with the C++ `param_type` and the `name`. Returns the function itself.
     pub(crate) fn with_param<S0, S1>(mut self, param_type: S0, name: S1) -> Self
     where
         S0: Into<String>,

@@ -22,7 +22,7 @@ import {
   VariantRef,
 } from 'proto-packet';
 
-/** A test vector: a value of a type, as its JSON text & its encoded bytes in hex. */
+/** A test vector: a value of a type, as its JSON text and its encoded bytes in hex. */
 export interface Vector {
   /** The schema name of the type. (ex: `structs.fields.Point`) */
   readonly type: string;
@@ -67,7 +67,7 @@ export function readInvalidVectors(): InvalidVector[] {
 /** The TypeScript names of the types that the schema renames, by their schema names. */
 const RENAMES: ReadonlyMap<string, string> = new Map([['renames.NodeRef', 'NodeLink']]);
 
-/** Gets the module of the type with the schema `name`, & the name of the type in it. */
+/** Gets the module of the type with the schema `name`, and the name of the type in it. */
 async function moduleOf(name: string): Promise<[Record<string, unknown>, string]> {
   const dot: number = name.lastIndexOf('.');
   const path: string = name.slice(0, dot).replaceAll('.', '/');
@@ -126,7 +126,7 @@ export function hex(bytes: Uint8Array): string {
   return Buffer.from(bytes).toString('hex');
 }
 
-/** Gets the changes of the `bytes`: every flipped bit, every shorter prefix & one appended `0` byte. */
+/** Gets the changes of the `bytes`: every flipped bit, every shorter prefix and one appended `0` byte. */
 export function changesOf(bytes: Uint8Array): Uint8Array[] {
   const changes: Uint8Array[] = [];
   for (let offset: number = 0; offset < bytes.length; offset++) {
@@ -168,7 +168,7 @@ export function throwsReason(action: () => unknown, reason: string): void {
   });
 }
 
-/** Gets the names of the properties of the `prototype` & the prototypes above it that have the `accessor`. */
+/** Gets the names of the properties of the `prototype` and the prototypes above it that have the `accessor`. */
 export function propertiesOf(prototype: object, accessor: 'get' | 'set'): string[] {
   const names: Set<string> = new Set();
   for (let at: object | null = prototype; at !== null && at !== PacketRef.prototype; at = Object.getPrototypeOf(at)) {
@@ -184,9 +184,9 @@ export function propertiesOf(prototype: object, accessor: 'get' | 'set'): string
 /**
  * Checks that the `view` reads as the `native` value, deeply.
  *
- * - A list is checked by its length, each index from both ends & its iteration.
- * - A set & a map are checked by their iteration & a lookup of each native element or key.
- * - A ref is checked by each of its getters, & its unknown fields or its case.
+ * - A list is checked by its length, each index from both ends and its iteration.
+ * - A set and a map are checked by their iteration and a lookup of each native element or key.
+ * - A ref is checked by each of its getters, and its unknown fields or its case.
  */
 export function checkView(native: unknown, view: unknown, path: string): void {
   if (native instanceof Uint8Array) {
@@ -254,10 +254,10 @@ export function checkView(native: unknown, view: unknown, path: string): void {
 }
 
 /**
- * Gets a builder of the `value`, with each list, set & map of it mapped from itself.
+ * Gets a builder of the `value`, with each list, set and map of it mapped from itself.
  *
  * - A list of one element stays a list, since an option of an option is a list of one element too.
- * - The unknown fields of a message & a `Float128` stay as they are.
+ * - The unknown fields of a message and a `Float128` stay as they are.
  */
 export function builderOf(value: unknown): unknown {
   if (value instanceof Uint8Array || value instanceof Float128 || typeof value !== 'object' || value === null) {
@@ -283,7 +283,7 @@ export function builderOf(value: unknown): unknown {
 /**
  * Checks that the `ref` is a form of the `native` value of the `type`, encoded as the `encoded` hex.
  *
- * - It has the bytes, decodes to the value, encodes to the bytes & reads as the value.
+ * - It has the bytes, decodes to the value, encodes to the bytes and reads as the value.
  */
 export function checkForm(type: Type<unknown>, native: unknown, ref: PacketRef<unknown>, encoded: string): void {
   assert.equal(hex(ref.$bytes), encoded);

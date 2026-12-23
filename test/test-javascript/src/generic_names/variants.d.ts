@@ -20,10 +20,10 @@ export type A =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link A}, with its binary & JSON functions. */
+/** The codec of {@link A}, with its binary and JSON functions. */
 export declare const A: pp.Variant<A, ARef, ABuf>;
 
-/** The read-only cases of {@link A}, which its native value & its forms have. */
+/** The read-only cases of {@link A}, which its native value and its forms have. */
 export type AView =
   | {
       /** A case. */
@@ -32,10 +32,10 @@ export type AView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link A}, with its case & the ref of its value. */
+/** A ref of an encoded {@link A}, with its case and the ref of its value. */
 export type ARef = pp.VariantRef<A> & AView;
 
-/** A buf of an encoded {@link A}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link A}, which owns its bytes and is set to a value. */
 export type ABuf = pp.VariantBuf<A> & AView;
 
 /** The class of the refs of {@link A}. */
@@ -69,10 +69,10 @@ export type E =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link E}, with its binary & JSON functions. */
+/** The codec of {@link E}, with its binary and JSON functions. */
 export declare const E: pp.Variant<E, ERef, EBuf>;
 
-/** The read-only cases of {@link E}, which its native value & its forms have. */
+/** The read-only cases of {@link E}, which its native value and its forms have. */
 export type EView =
   | {
       /** A case without a value. */
@@ -85,10 +85,10 @@ export type EView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link E}, with its case & the ref of its value. */
+/** A ref of an encoded {@link E}, with its case and the ref of its value. */
 export type ERef = pp.VariantRef<E> & EView;
 
-/** A buf of an encoded {@link E}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link E}, which owns its bytes and is set to a value. */
 export type EBuf = pp.VariantBuf<E> & EView;
 
 /** The class of the refs of {@link E}. */

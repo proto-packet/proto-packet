@@ -25,7 +25,7 @@ sealed interface OneCase : PacketEnum {
         /** The only case. */
         @JvmField val ONE: OneCase = Known.ONE
 
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: EnumCodec<OneCase> =
             EnumCodec(Known.entries.toTypedArray<OneCase>(), ::Unrecognized)

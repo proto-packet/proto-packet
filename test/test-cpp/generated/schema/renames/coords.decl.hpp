@@ -39,10 +39,10 @@ struct Coords {
     std::uint32_t set_y = {};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Coords& a, const Coords& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Coords& a, const Coords& b);
 
 /// A view of an encoded `Coords`, whose bytes were checked like decoding.

@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Structs.Plain;
 
 /// <summary>
-/// A struct of plain structs &amp; an array of them.
+/// A struct of plain structs and an array of them.
 /// <code>
 /// struct Triangle {
 ///     // The corners.

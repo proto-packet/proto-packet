@@ -29,12 +29,12 @@ import structs.sets.SetFields
 import structs.sets.SetFieldsBuf
 import structs.types.SpecialTypes
 
-/** Tests the setters of one element of a list, an array, a set or a map in a mut & a buf. */
+/** Tests the setters of one element of a list, an array, a set or a map in a mut and a buf. */
 class ElementSettersTest {
 
     @Test
     fun arrayElements() {
-        // an element of an array in the header is set in place by a mut & a buf
+        // an element of an array in the header is set in place by a mut and a buf
         val expected: ArrayFields =
             arrays()
                 .copy(
@@ -108,7 +108,7 @@ class ElementSettersTest {
                 )
         val buf: MapFieldsBuf = MapFieldsBuf.from(value)
 
-        // a key is added in order, & a key that is there gets the new value
+        // a key is added in order, and a key that is there gets the new value
         for ((key, entry) in listOf(2 to 20L, 3 to 33L, 0 to 0L, 9 to -1L)) {
             buf.setOneEntry(key, entry)
         }
@@ -125,7 +125,7 @@ class ElementSettersTest {
             )
         assertArrayEquals(expected.encode(), buf.encode())
 
-        // a removed key is gone, & a key that isn't there changes nothing
+        // a removed key is gone, and a key that isn't there changes nothing
         assertTrue(buf.removeOneEntry(1))
         assertFalse(buf.removeOneEntry(5))
         for (key in listOf("a", "b")) {
@@ -139,7 +139,7 @@ class ElementSettersTest {
 
     @Test
     fun absentMaps() {
-        // an absent map gets its first entry, & a key is never removed from it
+        // an absent map gets its first entry, and a key is never removed from it
         val buf: MapFieldsBuf = MapFieldsBuf.from(emptyMaps())
         assertFalse(buf.removeSixEntry(KEY))
         buf.setSixEntry(KEY, FloatList.of(1f, 2f))
@@ -150,7 +150,7 @@ class ElementSettersTest {
 
     @Test
     fun setElements() {
-        // a set adds & removes in order, & an absent set gets its first element
+        // a set adds and removes in order, and an absent set gets its first element
         val value =
             SetFields(
                 setOf(7),
@@ -187,7 +187,7 @@ class ElementSettersTest {
     fun messageElements() {
         val buf: CollectionsBuf = CollectionsBuf.from(Collections())
 
-        // an absent field has no elements, & an absent map gets its first entry
+        // an absent field has no elements, and an absent map gets its first entry
         assertThrows(IndexOutOfBoundsException::class.java) { buf.setOneAt(0, 1) }
         assertThrows(IndexOutOfBoundsException::class.java) { buf.setFourAt(0, 1) }
         buf.setSevenEntry("k", 5)
@@ -237,7 +237,7 @@ class ElementSettersTest {
 
     private companion object {
 
-        /** The key of the maps & the sets. */
+        /** The key of the maps and the sets. */
         val KEY: UUID = UUID(1, 2)
 
         /** Creates the [ArrayFields] the tests set the elements of. */

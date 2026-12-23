@@ -4,7 +4,7 @@ use proto_packet_test_lsp::{LspClient, range_text};
 
 /// Gets the highlights of the name at the `needle` in the `file`.
 ///
-/// Each is the text of its line, the name that it is, & whether it is a write.
+/// Each is the text of its line, the name that it is, and whether it is a write.
 fn highlights(
     client: &mut LspClient,
     file: &str,
@@ -99,7 +99,7 @@ fn built_in_types() {
 
 #[test]
 fn other_names() {
-    // a member, a keyword & a comment have no highlights
+    // a member, a keyword and a comment have no highlights
     let mut client: LspClient = LspClient::start();
     client.open("shapes.pps");
     for needle in ["center:", "message", "A shape"] {

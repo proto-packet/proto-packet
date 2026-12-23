@@ -70,7 +70,7 @@ fn checks() {
 
 #[test]
 fn cases() {
-    // the case of a ref & of a view can be matched on
+    // the case of a ref and of a view can be matched on
     for value in [Value::None, Value::Number(5), Value::Unknown] {
         let bytes: Vec<u8> = encode!(&value);
         let encoded: ValueRef<'_> = ValueRef::new(bytes.as_slice()).unwrap();
@@ -127,7 +127,7 @@ fn builders() {
 
 #[test]
 fn order() {
-    // the order of a variant is the order of its bytes, & a case without a value has no bytes
+    // the order of a variant is the order of its bytes, and a case without a value has no bytes
     let values: Vec<Value> = vec![
         Value::None,
         Value::Number(1),

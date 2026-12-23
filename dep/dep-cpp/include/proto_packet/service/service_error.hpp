@@ -9,7 +9,7 @@
 
 namespace proto_packet {
 
-/// The reason for a service error, which is an HTTP status & has its status code.
+/// The reason for a service error, which is an HTTP status and has its status code.
 enum class ServiceErrorReason : std::uint16_t {
     /// 400 Bad Request.
     BadRequest = 400,
@@ -137,7 +137,7 @@ public:
         return message_;
     }
 
-    /// Checks if `a` & `b` are equal: their reasons & their messages.
+    /// Checks if `a` and `b` are equal: their reasons and their messages.
     friend bool operator==(const ServiceError& a, const ServiceError& b) = default;
 
 private:
@@ -145,7 +145,7 @@ private:
     std::optional<std::string> message_;
 };
 
-/// Gets the text of the `error`: its status, & its message. (ex: `400 Bad Request: too short`)
+/// Gets the text of the `error`: its status, and its message. (ex: `400 Bad Request: too short`)
 inline std::string to_string(const ServiceError& error) {
     std::string text = to_string(error.reason());
     const std::optional<std::string>& message = error.message();

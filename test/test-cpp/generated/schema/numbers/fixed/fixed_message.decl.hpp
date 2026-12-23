@@ -36,10 +36,10 @@ struct FixedMessage {
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const FixedMessage& a, const FixedMessage& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const FixedMessage& a, const FixedMessage& b);
 
 /// A view of an encoded `FixedMessage`, whose bytes were checked like decoding.

@@ -117,7 +117,7 @@ export class VariantFieldsMut extends VariantFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link VariantFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link VariantFields}, which owns its bytes and sets each field. */
 export class VariantFieldsBuf extends VariantFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -152,7 +152,7 @@ export class VariantFieldsBuf extends VariantFieldsMut {
  *     // A list of variants.
  *     two: []variants.shapes.Shape = 2;
  *
- *     // A map of variant keys & values.
+ *     // A map of variant keys and values.
  *     three: map<variants.shapes.Shape, variants.shapes.Shape> = 3;
  * }
  * ```
@@ -260,7 +260,7 @@ export class VariantMessageRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link VariantMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link VariantMessage}, which owns its bytes and sets each field. */
 export class VariantMessageBuf extends VariantMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

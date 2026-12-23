@@ -7,7 +7,8 @@ impl BreakingChecker {
     /// Adds the breaking changes from the `old` enum with the `name` to the `new` one.
     ///
     /// # Note
-    /// - A case is found by its name, since a value is a case & the tag number is how it's stored.
+    /// - A case is found by its name, since a value is a case and the tag number is how it's
+    ///   stored.
     /// - A case with a new name for its tag number is renamed, not removed.
     pub(crate) fn check_enum(
         &self,
@@ -35,7 +36,7 @@ impl BreakingChecker {
         }
     }
 
-    /// Adds the breaking change of the `old` case of the enum with the `name` & its `new` case.
+    /// Adds the breaking change of the `old` case of the enum with the `name` and its `new` case.
     fn check_enum_case(
         &self,
         name: &QualifiedName,

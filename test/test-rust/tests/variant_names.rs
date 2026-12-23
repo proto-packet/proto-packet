@@ -8,7 +8,7 @@ use proto_packet_test::variants::names::{
 
 #[test]
 fn function_names() {
-    // a case getter named like a function of a form gets a trailing underscore, & a case can be
+    // a case getter named like a function of a form gets a trailing underscore, and a case can be
     // named like a form
     let test_cases: [(FunctionNames, [Option<u8>; 4]); 4] = [
         (FunctionNames::Bytes(1), [Some(1), None, None, None]),

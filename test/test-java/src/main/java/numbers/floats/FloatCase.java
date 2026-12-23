@@ -22,7 +22,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A variant with <code>f16</code> &amp; <code>f128</code> cases.
+ * A variant with <code>f16</code> and <code>f128</code> cases.
  *
  * <pre>{@code
  * variant FloatCase {

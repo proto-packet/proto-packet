@@ -37,7 +37,7 @@ sealed interface TimeOfDayCase : Packet, Comparable<TimeOfDayCase>, TimeOfDayCas
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<TimeOfDayCase> =
             Named.variant(

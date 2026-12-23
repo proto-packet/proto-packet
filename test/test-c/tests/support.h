@@ -1,5 +1,5 @@
 /**
- * The checks & the helpers of the tests.
+ * The checks and the helpers of the tests.
  */
 
 #ifndef SUPPORT_H
@@ -16,13 +16,13 @@ typedef struct test_case {
     void (*run)(void);
 } test_case;
 
-/** Runs the `count` tests of the `group`, & counts the ones that fail. */
+/** Runs the `count` tests of the `group`, and counts the ones that fail. */
 void support_run(const char *group, const test_case *tests, size_t count);
 
 /** Gets the number of failed checks. */
 int support_failures(void);
 
-/** Records a failed check of the `text` at the `file` & `line`. */
+/** Records a failed check of the `text` at the `file` and `line`. */
 void support_fail(const char *text, const char *file, int line);
 
 /** Records a check that the `actual` error is the `expected` one. */
@@ -34,7 +34,7 @@ bool support_check_error(
     int line
 );
 
-/** Checks the `condition`, & gets it. */
+/** Checks the `condition`, and gets it. */
 #define CHECK(condition)                                                                           \
     ((condition) ? true : (support_fail(#condition, __FILE__, __LINE__), false))
 
@@ -45,33 +45,33 @@ bool support_check_error(
 /** Checks that the `call` succeeds. */
 #define CHECK_OK(call) CHECK_ERROR(call, PP_OK)
 
-/** Gets `size` bytes of zeros from the heap, & stops the tests when there are none. */
+/** Gets `size` bytes of zeros from the heap, and stops the tests when there are none. */
 void *support_alloc(size_t size);
 
 /** Gets the type of the test schema with the schema `name`, or `NULL`. */
 const pp_type *support_type_named(const char *name);
 
-/** Decodes the `hex` to the `bytes` of the `capacity`, & gets their number. */
+/** Decodes the `hex` to the `bytes` of the `capacity`, and gets their number. */
 size_t support_from_hex(const char *hex, uint8_t *bytes, size_t capacity);
 
-/** Writes the hex of the `len` `bytes` to the `hex`, which has room for it & a 0 byte. */
+/** Writes the hex of the `len` `bytes` to the `hex`, which has room for it and a 0 byte. */
 void support_to_hex(const uint8_t *bytes, size_t len, char *hex);
 
 /** Finds the string value of the `key` in the JSON object of the `line`, or `NULL`. */
 char *support_find_string(char *line, const char *key);
 
 /**
- * Unescapes the JSON string that starts at the `in`, in place, & gets its text.
+ * Unescapes the JSON string that starts at the `in`, in place, and gets its text.
  *
  * The quote that ends it becomes a 0 byte.
  */
 const char *support_unescape(char *in);
 
 /**
- * Checks the encodings of the `value` of the `type`: its `hex` & its `json`.
+ * Checks the encodings of the `value` of the `type`: its `hex` and its `json`.
  *
- * - The value encodes to the hex, & writes the JSON.
- * - The hex decodes, & the JSON reads, to a value that is the same.
+ * - The value encodes to the hex, and writes the JSON.
+ * - The hex decodes, and the JSON reads, to a value that is the same.
  * - Every change to the bytes is rejected, or is the one encoding of another value.
  */
 void support_check_encodings(
@@ -84,7 +84,7 @@ void support_check_encodings(
 /**
  * Checks that every change to the `len` `bytes` of the `type` fails or encodes to itself.
  *
- * - A ref accepts a change when decoding does, & fails with the same error otherwise.
+ * - A ref accepts a change when decoding does, and fails with the same error otherwise.
  * - The views of a change that is accepted are the views of the value it decodes to.
  */
 void support_check_one_encoding(const pp_type *type, const uint8_t *bytes, size_t len);
@@ -96,15 +96,15 @@ size_t support_change_count(void);
  * Checks the forms of the `len` `bytes` of a struct, a message or a variant of the `type`.
  *
  * - The ref of the bytes has the views of the parts of the C `value`, deeply.
- * - A buf of the bytes, of the value & of the ref has the bytes, & so does a mut of a struct.
- * - Each form decodes to the value, & encodes to the bytes, writing each byte of them.
+ * - A buf of the bytes, of the value and of the ref has the bytes, and so does a mut of a struct.
+ * - Each form decodes to the value, and encodes to the bytes, writing each byte of them.
  */
 void support_check_forms(const pp_type *type, const uint8_t *bytes, size_t len, const void *value);
 
 /**
  * Checks that the `len` encoded bytes at the `data` are copied as the `size` `bytes`.
  *
- * - Every byte of them is written, & no byte after them.
+ * - Every byte of them is written, and no byte after them.
  * - A target too short for them is left as it was.
  */
 void support_check_written(const uint8_t *data, size_t len, const uint8_t *bytes, size_t size);

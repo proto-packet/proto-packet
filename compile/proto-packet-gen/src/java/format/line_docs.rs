@@ -165,7 +165,7 @@ impl LineDocs<'_> {
 impl<'a> LineDocs<'a> {
     //! Declarations
 
-    /// Checks if the tokens before the `end` index are the modifiers, the type & the name of a
+    /// Checks if the tokens before the `end` index are the modifiers, the type and the name of a
     /// declaration.
     fn is_head(&self, end: usize) -> bool {
         end >= 2

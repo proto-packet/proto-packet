@@ -56,7 +56,7 @@ class Quads(pp.Struct):
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class FloatFields(pp.Struct):
-    """A struct with `f16` & `f128` fields of each kind.
+    """A struct with `f16` and `f128` fields of each kind.
 
     ```pps
     struct FloatFields {
@@ -81,7 +81,7 @@ class FloatFields(pp.Struct):
         // A set of `f16` values.
         seven: set<f16>;
 
-        // A map of `f128` keys & `f16` values.
+        // A map of `f128` keys and `f16` values.
         eight: map<f128, f16>;
 
         // A list of plain structs of `f16` values.
@@ -115,7 +115,7 @@ class FloatFields(pp.Struct):
     """A set of `f16` values."""
 
     eight: pp.FrozenMap[pp.Float128, float]
-    """A map of `f128` keys & `f16` values."""
+    """A map of `f128` keys and `f16` values."""
 
     nine: tuple[Halves, ...]
     """A list of plain structs of `f16` values."""
@@ -126,7 +126,7 @@ class FloatFields(pp.Struct):
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class FloatMessage(pp.Message):
-    """A message with `f16` & `f128` fields.
+    """A message with `f16` and `f128` fields.
 
     ```pps
     message FloatMessage {
@@ -155,7 +155,7 @@ class FloatMessage(pp.Message):
 
 
 class FloatCase(pp.Variant):
-    """A variant with `f16` & `f128` cases.
+    """A variant with `f16` and `f128` cases.
 
     ```pps
     variant FloatCase {
@@ -207,7 +207,7 @@ class HalvesView(typing.Protocol):
 
 
 class HalvesViewMut(HalvesView, typing.Protocol):
-    """The fields of a `Halves` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Halves` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def a(self) -> float: ...
@@ -279,7 +279,7 @@ class QuadsView(typing.Protocol):
 
 
 class QuadsViewMut(QuadsView, typing.Protocol):
-    """The fields of a `Quads` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Quads` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def a(self) -> pp.Float128: ...
@@ -375,7 +375,7 @@ class FloatFieldsView(typing.Protocol):
 
 
 class FloatFieldsViewMut(FloatFieldsView, typing.Protocol):
-    """The fields of a `FloatFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `FloatFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> float: ...

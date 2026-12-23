@@ -37,7 +37,7 @@ import java.util.SortedMap;
  *     // A list of variants.
  *     two: []variants.shapes.Shape = 2;
  *
- *     // A map of variant keys & values.
+ *     // A map of variant keys and values.
  *     three: map<variants.shapes.Shape, variants.shapes.Shape> = 3;
  * }
  * }</pre>
@@ -187,7 +187,7 @@ public final class VariantMessage
     }
 
     /**
-     * A map of variant keys &amp; values.
+     * A map of variant keys and values.
      *
      * @return the value, if it is present
      */

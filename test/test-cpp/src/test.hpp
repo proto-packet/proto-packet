@@ -20,12 +20,12 @@ struct Failure {
     std::string message;
 };
 
-/// Adds the test with the `name` & the `function`, which runs with the others.
+/// Adds the test with the `name` and the `function`, which runs with the others.
 struct Register {
     Register(const char* name, Function function);
 };
 
-/// Fails the test, with the `message` & where it failed.
+/// Fails the test, with the `message` and where it failed.
 [[noreturn]] void fail(const char* file, int line, const std::string& message);
 
 /// Gets the text of the `value`, for a failed check.

@@ -6,7 +6,7 @@ import enums.colors.Color
 import enums.colors.Level
 
 /**
- * The setters of the fixed-size fields of a [EnumFields], which its mut & its buf share.
+ * The setters of the fixed-size fields of a [EnumFields], which its mut and its buf share.
  *
  * A field of a variable size has no setter here, since a mut can't resize its bytes.
  */

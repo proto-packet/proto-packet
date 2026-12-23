@@ -79,7 +79,7 @@ class PointView(typing.Protocol):
 
 
 class PointViewMut(PointView, typing.Protocol):
-    """The fields of a `Point` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Point` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def x(self) -> int: ...
@@ -157,7 +157,7 @@ class StructFieldsView(typing.Protocol):
 
 
 class StructFieldsViewMut(StructFieldsView, typing.Protocol):
-    """The fields of a `StructFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `StructFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> PointView: ...

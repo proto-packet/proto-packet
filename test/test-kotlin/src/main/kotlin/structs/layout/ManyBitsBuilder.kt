@@ -25,7 +25,7 @@ class ManyBitsBuilder(
     val eight: Boolean,
     /** The ninth `bool` field, the first bit of the second byte. */
     val nine: Boolean,
-    /** An optional `bool` field, with its presence bit & its value bit. */
+    /** An optional `bool` field, with its presence bit and its value bit. */
     val ten: Boolean? = null,
 ) : Source<ManyBits> {
     override fun encodeTo(writer: Writer) {

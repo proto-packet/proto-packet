@@ -3,7 +3,7 @@ use lsp_types::{
 };
 use proto_packet_test_lsp::{LspClient, range_text};
 
-/// A diagnostic: the text it is at, its code, its severity, its tags & its message.
+/// A diagnostic: the text it is at, its code, its severity, its tags and its message.
 type Found = (
     String,
     String,
@@ -53,7 +53,7 @@ fn codes(diagnostics: &[Diagnostic]) -> Vec<String> {
         .collect()
 }
 
-/// Creates the error with the `code` & the `message` at the `text`.
+/// Creates the error with the `code` and the `message` at the `text`.
 fn error(text: &str, code: &str, message: &str) -> Found {
     (
         text.to_string(),
@@ -169,7 +169,7 @@ fn file_that_is_not_open() {
     );
     assert_eq!(found(shapes.as_str(), &published.diagnostics), [expected]);
 
-    // they are published again only when they change, & a fixed error empties them
+    // they are published again only when they change, and a fixed error empties them
     client.change("points.pps", renamed.replace("x: u8;", "x: u16;").as_str());
     assert_eq!(client.diagnostics("points.pps"), Vec::default());
     assert_eq!(client.published("shapes.pps"), None);
@@ -205,7 +205,7 @@ fn closed_file() {
 
 #[test]
 fn deprecated_type() {
-    // each use of a deprecated type has a warning, & each other name of it a hint, which an
+    // each use of a deprecated type has a warning, and each other name of it a hint, which an
     // editor strikes through
     let mut client: LspClient = LspClient::start();
     let points: String = client

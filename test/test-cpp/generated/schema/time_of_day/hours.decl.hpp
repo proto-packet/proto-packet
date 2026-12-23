@@ -27,10 +27,10 @@ struct Hours {
     proto_packet::TimeOfDay closes = {};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Hours& a, const Hours& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Hours& a, const Hours& b);
 
 /// A view of an encoded `Hours`, whose bytes were checked like decoding.

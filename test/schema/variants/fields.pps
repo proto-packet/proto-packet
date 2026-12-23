@@ -22,6 +22,6 @@ message VariantMessage {
     // A list of variants.
     two: []Shape = 2;
 
-    // A map of variant keys & values.
+    // A map of variant keys and values.
     three: map<Shape, Shape> = 3;
 }

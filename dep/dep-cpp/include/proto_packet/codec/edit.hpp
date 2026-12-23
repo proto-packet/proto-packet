@@ -27,7 +27,7 @@ namespace proto_packet::codec {
 /// The elements of a list, an array or a set of the codec `C`.
 ///
 /// # Note
-/// - `Element` is the codec of the elements, & `is_list` tells how they are stored.
+/// - `Element` is the codec of the elements, and `is_list` tells how they are stored.
 /// - `view(bytes)` views the elements of the checked `bytes`.
 template <typename C>
 struct ElementsOf;
@@ -63,7 +63,7 @@ struct ElementsOf<SetCodec<E>> : ElementsOf<List<E>> {};
 template <typename E>
 struct ElementsOf<Boxed<E>> : ElementsOf<E> {};
 
-/// The entries of a map of the codec `C`: `Key` & `Value` are the codecs of its keys & values.
+/// The entries of a map of the codec `C`: `Key` and `Value` are the codecs of its keys and values.
 template <typename C>
 struct EntriesOf;
 
@@ -192,10 +192,10 @@ Error encode_elements(std::size_t count, const F& element, bool is_list,
     return Error::None;
 }
 
-/// Encodes the `count` entries of a map of the codecs `K` & `V` to the `bytes`.
+/// Encodes the `count` entries of a map of the codecs `K` and `V` to the `bytes`.
 ///
 /// # Note
-/// - The sources of the entry at `i` are `key(i)` & `value(i)`. (see [element_source])
+/// - The sources of the entry at `i` are `key(i)` and `value(i)`. (see [element_source])
 /// - A map of no entries is no bytes.
 template <typename K, typename V, typename FK, typename FV>
 Error encode_entries(std::size_t count, const FK& key, const FV& value,
@@ -239,7 +239,7 @@ std::strong_ordering compare_element(const ListRef<E>& elements, std::size_t ind
 
 /// Finds the encoded `key` in the `elements`, which are in the order of the format.
 ///
-/// Returns the index of the key & `true`, or where the key would go & `false`.
+/// Returns the index of the key and `true`, or where the key would go and `false`.
 template <typename E>
 std::pair<std::size_t, bool> find_encoded(const ListRef<E>& elements, Bytes key) {
     std::size_t low = 0;
@@ -263,7 +263,7 @@ std::pair<std::size_t, bool> find_encoded(const ListRef<E>& elements, Bytes key)
 ///
 /// # Note
 /// - The field is written again, with the encodings of its other elements.
-/// - An absent field has no elements, & nothing changes when it fails.
+/// - An absent field has no elements, and nothing changes when it fails.
 ///
 /// # Errors
 /// - The `index` is past the last element, or the field is absent.
@@ -300,7 +300,7 @@ Error set_element(const F& field, std::size_t index, const S& value) {
 /// Returns `false` if the `value` is in the set, which then doesn't change.
 ///
 /// # Note
-/// - An absent field gets its first element, & nothing changes when it fails.
+/// - An absent field gets its first element, and nothing changes when it fails.
 ///
 /// # Errors
 /// - The `value` can't be encoded, or the field would be too large.
@@ -339,7 +339,7 @@ Result<bool> add_element(const F& field, const S& value) {
 /// Returns `false` if the `value` isn't in the set, as a `value` that can't be encoded isn't.
 ///
 /// # Note
-/// - The last element leaves an empty set, & nothing changes when it fails.
+/// - The last element leaves an empty set, and nothing changes when it fails.
 ///
 /// # Errors
 /// - The field can't be written again.
@@ -374,7 +374,7 @@ Result<bool> remove_element(const F& field, const S& value) {
 ///
 /// # Note
 /// - A key that isn't in the map is added in the order of the format.
-/// - An absent field gets its first entry, & nothing changes when it fails.
+/// - An absent field gets its first entry, and nothing changes when it fails.
 ///
 /// # Errors
 /// - The `key` or the `value` can't be encoded, or the field would be too large.
@@ -419,7 +419,7 @@ Error set_map_entry(const F& field, const Q& key, const S& value) {
 /// Returns `false` if the `key` isn't in the map, as a `key` that can't be encoded isn't.
 ///
 /// # Note
-/// - The last entry leaves an empty map, & nothing changes when it fails.
+/// - The last entry leaves an empty map, and nothing changes when it fails.
 ///
 /// # Errors
 /// - The field can't be written again.
@@ -465,7 +465,7 @@ Result<bool> remove_map_entry(const F& field, const Q& key) {
 ///
 /// # Note
 /// - An optional array has the presence bit of the `mask` of the byte at `bit_offset`.
-/// - An absent array has no elements, & nothing is written when it fails.
+/// - An absent array has no elements, and nothing is written when it fails.
 ///
 /// # Errors
 /// - The `index` is past the last element, or the array is absent.
@@ -495,7 +495,7 @@ Error set_array_element(std::span<std::uint8_t> bytes, std::size_t offset, std::
 ///
 /// # Note
 /// - The `target` is the value, or an optional one.
-/// - The `source` is checked like encoding, & any source but the value is encoded & decoded.
+/// - The `source` is checked like encoding, and any source but the value is encoded and decoded.
 /// - The value is in a field of a struct, so it has the levels of a field.
 /// - Nothing changes when it fails.
 template <typename C, typename T, typename S>
@@ -539,7 +539,7 @@ auto native_elements(std::optional<T>& value) noexcept -> decltype(native_elemen
 /// Sets the element at the `index` of the native array `field` of the codec `C` to the `value`.
 ///
 /// # Note
-/// - The `field` is the array, or an optional or a boxed one, & an absent one has no elements.
+/// - The `field` is the array, or an optional or a boxed one, and an absent one has no elements.
 /// - The `value` is set like [assign_source].
 ///
 /// # Errors

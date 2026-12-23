@@ -56,7 +56,7 @@ impl CInline {
     /// Creates the function that reads a view of the C type `view` with a call of the `runtime`.
     ///
     /// # Note
-    /// - The runtime gets the address & the size of the view after the `args`.
+    /// - The runtime gets the address and the size of the view after the `args`.
     pub(crate) fn view(
         name: String,
         view: &str,
@@ -120,7 +120,7 @@ impl CInline {
         }
     }
 
-    /// Creates the function that gets the C struct `to` of the `data` & the `len` of the `from`.
+    /// Creates the function that gets the C struct `to` of the `data` and the `len` of the `from`.
     pub(crate) fn convert(name: String, to: &str, from: &str, source: &str) -> Self {
         Self {
             name,
@@ -139,11 +139,11 @@ impl CInline {
 impl CGenerator {
     //! Forms
     //!
-    //! A ref reads the valid encoded bytes of a value in place, a buf owns them & sets its fields,
-    //! & a mut sets the fixed-size fields of a struct in the bytes it borrows. A view mut sets them
-    //! in a C value or in a mut alike.
+    //! A ref reads the valid encoded bytes of a value in place, a buf owns them and sets its
+    //! fields, and a mut sets the fixed-size fields of a struct in the bytes it borrows. A view mut
+    //! sets them in a C value or in a mut alike.
 
-    /// Writes the C structs of the forms of each struct, message & variant.
+    /// Writes the C structs of the forms of each struct, message and variant.
     pub(crate) fn write_form_types(&self, context: &CContext<'_>, code: &mut String) {
         for type_dec in context.type_decs() {
             if matches!(type_dec.type_dec, TypeDec::Enum(_)) {
@@ -166,7 +166,7 @@ impl CGenerator {
         }
     }
 
-    /// Writes the C struct with the `name` of the `data` & the `len` of encoded bytes.
+    /// Writes the C struct with the `name` of the `data` and the `len` of encoded bytes.
     pub(crate) fn write_bytes_struct(&self, name: &str, doc: &str, byte: &str, code: &mut String) {
         code.push('\n');
         self.write_doc(code, 0, &[doc.to_string()]);
@@ -328,7 +328,8 @@ impl CGenerator {
         )
     }
 
-    /// Gets the arguments of a call of the runtime: the `pp_type` of the C `name` & the `rest`.
+    /// Gets the arguments of a call of the runtime, which are the `pp_type` of the C `name` and the
+    /// `rest`.
     pub(crate) fn args(name: &str, rest: &[&str]) -> Vec<String> {
         let mut args: Vec<String> = vec![format!("&{name}_type")];
         args.extend(rest.iter().map(|arg: &&str| arg.to_string()));
@@ -426,7 +427,7 @@ impl CGenerator {
 impl CGenerator {
     //! Form Getters
 
-    /// Gets the getter of each field of the struct with the C `name` & the `layout`.
+    /// Gets the getter of each field of the struct with the C `name` and the `layout`.
     ///
     /// # Note
     /// - A field the runtime doesn't need to read is read in place, for speed.
@@ -463,7 +464,7 @@ impl CGenerator {
             .collect()
     }
 
-    /// Gets the C expression that reads the field of the `c_type` in place, & its zero.
+    /// Gets the C expression that reads the field of the `c_type` in place, and its zero.
     ///
     /// # Note
     /// - It is `None` for a field the runtime reads, which isn't a number, a `bool` or an enum.
@@ -506,7 +507,7 @@ impl CGenerator {
         }
     }
 
-    /// Gets the getter of each field of the message with the C `name`, & of its unknown fields.
+    /// Gets the getter of each field of the message with the C `name`, and of its unknown fields.
     fn message_getters(
         context: &CContext<'_>,
         name: &str,
@@ -538,10 +539,12 @@ impl CGenerator {
         functions
     }
 
-    /// Gets the tag & the getter of each case of the variant with the C `name`, & of an unknown one.
+    /// Gets the tag and the getter of each case of the variant with the C `name`, and of an unknown
+    /// one.
     ///
     /// # Note
-    /// - A getter gets whether the variant is its case, & the view of the value of a case with one.
+    /// - A getter gets whether the variant is its case, and the view of the value of a case with
+    ///   one.
     fn variant_getters(
         context: &CContext<'_>,
         name: &str,
@@ -586,10 +589,11 @@ impl CGenerator {
 impl CGenerator {
     //! Form Setters
 
-    /// Gets the parameter of a value of the `c_type` with the `name`, & the argument of its address.
+    /// Gets the parameter of a value of the `c_type` with the `name`, and the argument of its
+    /// address.
     ///
     /// # Note
-    /// - A scalar or an enum is by value, & a box by the value in it.
+    /// - A scalar or an enum is by value, and a box by the value in it.
     /// - An array is a pointer to its first element.
     /// - An optional value in a box is its pointer, which is `NULL` when it is absent.
     pub(crate) fn value_param(
@@ -628,7 +632,7 @@ impl CGenerator {
         }
     }
 
-    /// Gets the parameter of the value of a setter of a field of the `c_type`, & its argument.
+    /// Gets the parameter of the value of a setter of a field of the `c_type`, and its argument.
     ///
     /// # Note
     /// - An optional field is set by the value it holds.
@@ -637,12 +641,12 @@ impl CGenerator {
         Self::value_param(context, base, "value")
     }
 
-    /// Gets the setter of the field of the `member` of a form, & its clearer when the field of the
-    /// `c_type` is optional.
+    /// Gets the setter of the field of the `member` of a form, and its clearer when the field of
+    /// the `c_type` is optional.
     ///
     /// # Note
-    /// - The `value` is the parameter of the value & its argument.
-    /// - The `call` is the runtime & its arguments before the value, which is `NULL` to clear.
+    /// - The `value` is the parameter of the value and its argument.
+    /// - The `call` is the runtime and its arguments before the value, which is `NULL` to clear.
     pub(crate) fn setters(
         form: &str,
         member: &CMember<'_>,
@@ -718,7 +722,7 @@ impl CGenerator {
         functions
     }
 
-    /// Gets the setters & the clearers of the fields of the message with the C `name`.
+    /// Gets the setters and the clearers of the fields of the message with the C `name`.
     fn message_setters(
         context: &CContext<'_>,
         name: &str,

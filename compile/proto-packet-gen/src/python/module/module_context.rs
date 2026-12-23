@@ -37,7 +37,7 @@ impl<'a> ModuleContext<'a> {
     /// Creates the context of the module of the schema file with the `mod_path`.
     ///
     /// # Note
-    /// - The `layout` & the `levels` are those of the types of the `project`.
+    /// - The `layout` and the `levels` are those of the types of the `project`.
     /// - The `imported` mod paths are of the other modules whose types the module uses.
     /// - An imported module is named by its last name, or by its whole path when two share it.
     pub(crate) fn new(
@@ -204,7 +204,7 @@ impl<'a> ModuleContext<'a> {
     /// Gets the code that creates the codec of the type of another module with the `name`.
     ///
     /// # Note
-    /// - The codec has the size, & tells if the type is an enum or a variant, before it is found.
+    /// - The codec has the size, and tells if the type is an enum or a variant, before it is found.
     pub(crate) fn lazy_codec(&self, name: &QualifiedName) -> PyExpr {
         let class: PyExpr = PyExpr::atom(format!("lambda: {}", self.class_ref(name)));
         match self.type_dec(name) {

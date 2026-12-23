@@ -78,7 +78,7 @@ export class LabelRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link Label}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Label}, which owns its bytes and sets each field. */
 export class LabelBuf extends LabelRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -257,7 +257,7 @@ export class NamedFieldsRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link NamedFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link NamedFields}, which owns its bytes and sets each field. */
 export class NamedFieldsBuf extends NamedFieldsRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -418,7 +418,7 @@ export class MessageFieldsMut extends MessageFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link MessageFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link MessageFields}, which owns its bytes and sets each field. */
 export class MessageFieldsBuf extends MessageFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

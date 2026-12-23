@@ -11,7 +11,7 @@ impl RustGenerator {
     /// The Rust keywords that can't be raw identifiers, one on each line.
     const KEYWORDS_NON_RAW: &str = include_str!("keywords_non_raw.txt");
 
-    /// The types & traits of the Rust prelude, one on each line.
+    /// The types and traits of the Rust prelude, one on each line.
     ///
     /// # Note
     /// - The generated code uses them without a path.

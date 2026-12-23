@@ -81,7 +81,7 @@ Float128 quad_text(std::string_view text) {
     return *value;
 }
 
-/// Creates the `u128` of its `high` & `low` halves.
+/// Creates the `u128` of its `high` and `low` halves.
 constexpr u128 wide(std::uint64_t high, std::uint64_t low) {
     return static_cast<u128>(high) << 64 | low;
 }
@@ -127,13 +127,13 @@ Price price(std::string_view text) {
 /// The largest integer of 38 digits.
 constexpr i128 max_38 = static_cast<i128>(proto_packet::detail::pow10(38) - 1);
 
-/// The `f16` values at the edges: NaN, the infinities, the largest, a subnormal & 0.
+/// The `f16` values at the edges: NaN, the infinities, the largest, a subnormal and 0.
 std::vector<Float16> half_edges() {
     return {Float16::nan(), Float16::infinity(), Float16::neg_infinity(), half(0x7BFF),
             half(0x0001), half(0x03FF), half(0x0000), half(0xBC00)};
 }
 
-/// The `f128` values at the edges: NaN, the infinities, the largest, a subnormal & 0.
+/// The `f128` values at the edges: NaN, the infinities, the largest, a subnormal and 0.
 std::vector<Float128> quad_edges() {
     return {Float128::nan(),
             Float128::infinity(),
@@ -186,7 +186,7 @@ std::vector<std::uint8_t> le(T value) {
 
 } // namespace
 
-/// The nearest `f16` to an `f64`, with ties to even, & its shortest text.
+/// The nearest `f16` to an `f64`, with ties to even, and its shortest text.
 TEST(float16_conversions) {
     const std::array<std::pair<double, std::uint16_t>, 21> test_cases = {{
         {1.0, 0x3C00},
@@ -215,7 +215,7 @@ TEST(float16_conversions) {
         CHECK_EQ(Float16::from_f64(value).to_bits(), bits);
     }
 
-    // an `f16` is exact as an `f32` & an `f64`, & its shortest `f64` reads back as it
+    // an `f16` is exact as an `f32` and an `f64`, and its shortest `f64` reads back as it
     for (std::uint32_t bits = 0; bits <= 0xFFFF; ++bits) {
         const std::optional<Float16> value = Float16::from_bits(static_cast<std::uint16_t>(bits));
         if (value) {
@@ -241,7 +241,7 @@ TEST(float16_conversions) {
     }
 }
 
-/// `-0.0` & any NaN but the one NaN aren't `f16` values, & an `f16` is ordered by number.
+/// `-0.0` and any NaN but the one NaN aren't `f16` values, and an `f16` is ordered by number.
 TEST(float16_validation_and_order) {
     const std::array<std::pair<std::uint16_t, bool>, 8> test_cases = {{
         {0x0000, true},
@@ -274,7 +274,7 @@ TEST(float16_validation_and_order) {
     }
 }
 
-/// An `f64` is exact as an `f128`, & the nearest `f64` to an `f128` has ties to even.
+/// An `f64` is exact as an `f128`, and the nearest `f64` to an `f128` has ties to even.
 TEST(float128_conversions) {
     const double max = std::numeric_limits<double>::max();
     const u128 max_exp = static_cast<u128>(0x43FE) << 112;
@@ -354,7 +354,7 @@ TEST(float128_text) {
     CHECK(quad_text("1.189731495357231765085759326628007e4932").to_bits() == quad_max);
     CHECK(quad_text("6e-4966").to_bits() == 1);
 
-    // every edge, & the `f128` of each `f64`, is read back from its text
+    // every edge, and the `f128` of each `f64`, is read back from its text
     for (const Float128 value : quad_edges()) {
         CHECK(quad_text(value.to_text()) == value);
     }
@@ -384,7 +384,7 @@ TEST(float128_text) {
     }
 }
 
-/// `-0.0` & any NaN but the one NaN aren't `f128` values, & an `f128` is ordered by number.
+/// `-0.0` and any NaN but the one NaN aren't `f128` values, and an `f128` is ordered by number.
 TEST(float128_validation_and_order) {
     const std::array<std::pair<u128, bool>, 6> test_cases = {{
         {0, true},
@@ -410,7 +410,7 @@ TEST(float128_validation_and_order) {
     }
 }
 
-/// Every form handles `f16` & `f128` values, which are their little-endian bits.
+/// Every form handles `f16` and `f128` values, which are their little-endian bits.
 TEST(float_forms) {
     const Halves halves{.a = half(0x3C00), .b = Float16::nan()};
     check_value_forms(halves);
@@ -455,7 +455,7 @@ TEST(float_forms) {
              join({{2, 0}, le(quad_one)}));
 }
 
-/// `-0.0` & a NaN with the wrong bits are rejected wherever they are.
+/// `-0.0` and a NaN with the wrong bits are rejected wherever they are.
 TEST(float_validation) {
     const std::vector<std::uint8_t> one = le<std::uint16_t>(0x3C00);
     for (const std::uint16_t bits : std::array<std::uint16_t, 3>{0x8000, 0x7E01, 0xFE00}) {
@@ -476,7 +476,7 @@ TEST(float_validation) {
         CHECK_ERROR(proto_packet::decode<FloatCase>(join({{2, 0}, bad})), Error::InvalidFloat);
     }
 
-    // the fields of a struct & of a message
+    // the fields of a struct and of a message
     FloatFields fields;
     fields.one = half(0x3C00);
     fields.two = quad(quad_one);
@@ -499,7 +499,7 @@ TEST(float_validation) {
     CHECK_ERROR(numbers::floats::FloatMessageRef::from_bytes(encoded), Error::InvalidFloat);
 }
 
-/// An `f16` is the number of its shortest decimal in JSON, & an `f128` is the text of it.
+/// An `f16` is the number of its shortest decimal in JSON, and an `f128` is the text of it.
 TEST(float_json) {
     FloatMessage message;
     message.one = half(0x2E66);
@@ -510,7 +510,7 @@ TEST(float_json) {
              std::string(R"({"one":0.1,"two":"0.1","three":["NaN","-Infinity",)"
                          R"("1.189731495357231765085759326628007e+4932"]})"));
 
-    // a number is read as the nearest `f16`, & a finite one past the largest is rejected
+    // a number is read as the nearest `f16`, and a finite one past the largest is rejected
     CHECK(*from_json<codec::F16>("0.1000001") == half(0x2E66));
     CHECK(*from_json<codec::F16>("65519") == half(0x7BFF));
     CHECK(*from_json<codec::F16>("-2") == half(0xC000));
@@ -550,7 +550,7 @@ TEST(fixed_decimals) {
     CHECK(price("0.99") < price("1"));
 }
 
-/// The text of a decimal has exactly `S` digits after the point, & shorter text is read.
+/// The text of a decimal has exactly `S` digits after the point, and shorter text is read.
 TEST(fixed_text) {
     const std::array<std::pair<std::int64_t, std::string_view>, 6> test_cases = {{
         {0, "0.00"},
@@ -598,7 +598,7 @@ TEST(fixed_text) {
     CHECK(!proto_packet::Fixed<5, 0>::from_text("1.5").has_value());
 }
 
-/// Every form handles decimals, which are a little-endian `i64` up to 18 digits & an `i128` past.
+/// Every form handles decimals, which are a little-endian `i64` up to 18 digits and an `i128` past.
 TEST(fixed_forms) {
     const Prices prices{.low = price("9.99"), .high = price("99999999.99")};
     check_value_forms(prices);
@@ -669,7 +669,7 @@ TEST(fixed_validation) {
     }
 }
 
-/// A decimal is its text in JSON, & it is a text key.
+/// A decimal is its text in JSON, and it is a text key.
 TEST(fixed_json) {
     FixedMessage message;
     message.one = price("-0.5");
@@ -681,7 +681,7 @@ TEST(fixed_json) {
              R"({"one":"-0.50","two":")" + std::string(38, '9') + R"(","three":{"2.00":"two"}})");
     CHECK(*proto_packet::from_json<FixedMessage>(json) == message);
 
-    // shorter text & an integer are read, & a float number or more digits aren't
+    // shorter text and an integer are read, and a float number or more digits aren't
     CHECK(*from_json<PriceCodec>(R"("7.5")") == price("7.50"));
     CHECK(*from_json<PriceCodec>("-7") == price("-7.00"));
     for (const std::string_view text :
@@ -692,7 +692,7 @@ TEST(fixed_json) {
                 Error::InvalidJson);
 }
 
-/// A probability is `n / max`, the nearest to a number, & read back from its `f64`.
+/// A probability is `n / max`, the nearest to a number, and read back from its `f64`.
 TEST(probabilities) {
     CHECK(Probability8::zero().to_f64() == 0.0);
     CHECK(Probability8::one().to_f64() == 1.0);
@@ -700,7 +700,7 @@ TEST(probabilities) {
     CHECK(Probability8::from_bits(51).to_f64() == 0.2);
     CHECK(Probability16::from_bits(32768).to_f64() == 32768.0 / 65535.0);
 
-    // the nearest probability, clamped to 0 & 1
+    // the nearest probability, clamped to 0 and 1
     const std::array<std::pair<double, std::uint8_t>, 11> test_cases = {{
         {0.0, 0},
         {1.0, 255},
@@ -790,7 +790,7 @@ BigInt big(std::string_view text) {
 /// The smallest `i128`.
 constexpr i128 i128_min = static_cast<i128>(static_cast<u128>(1) << 127);
 
-/// The integers at the edges of their bytes, & a large one.
+/// The integers at the edges of their bytes, and a large one.
 std::vector<BigInt> edges() {
     std::vector<BigInt> values;
     values.emplace_back(0);
@@ -807,7 +807,7 @@ std::vector<BigInt> edges() {
 
 } // namespace
 
-/// A `bigint` is its fewest little-endian two's complement bytes, & 0 has none.
+/// A `bigint` is its fewest little-endian two's complement bytes, and 0 has none.
 TEST(big_int_encoding) {
     const std::array<std::pair<BigInt, std::string_view>, 12> test_cases = {{
         {BigInt(0), ""},
@@ -841,7 +841,8 @@ TEST(big_int_encoding) {
     CHECK(BigInt::from_signed_bytes(test::bytes("ffff")) == BigInt(-1));
 }
 
-/// A `bigint` converts to & from the primitive integers & its decimal text, & is ordered by number.
+/// A `bigint` converts to and from the primitive integers and its decimal text, and is ordered by
+/// number.
 TEST(big_int_integers) {
     const u128 u128_max = ~static_cast<u128>(0);
     CHECK(BigInt(i128_min).to_i128() == i128_min);
@@ -945,7 +946,7 @@ TEST(big_int_validation) {
     CHECK_ERROR(numbers::big_ints::BigIntMessageRef::from_bytes(encoded), Error::InvalidBigInt);
 }
 
-/// A `bigint` is its decimal text in JSON, & it is a text key.
+/// A `bigint` is its decimal text in JSON, and it is a text key.
 TEST(big_int_json) {
     BigIntMessage message;
     message.one = BigInt(-129);
@@ -983,14 +984,14 @@ std::string i128_text(i128 value) {
 
 } // namespace
 
-/// A `u128` & an `i128` act like built-in integers, with the math of the compiler or without it.
+/// A `u128` and an `i128` act like built-in integers, with the math of the compiler or without it.
 TEST(int128_math) {
     const u128 max = ~u128();
     const std::uint64_t ones = UINT64_MAX;
     static_assert(wide(1, 0) * wide(0, 3) == wide(3, 0));
     static_assert(~u128() / wide(1, 1) == wide(0, UINT64_MAX));
 
-    // the carries & the borrows between the halves
+    // the carries and the borrows between the halves
     CHECK(wide(0, ones) + 1 == wide(1, 0));
     CHECK(wide(1, 0) - 1 == wide(0, ones));
     CHECK(max + 1 == u128());
@@ -998,7 +999,7 @@ TEST(int128_math) {
     CHECK(wide(0, ones) * wide(0, ones) == wide(ones - 1, 1));
     CHECK(max * max == 1);
 
-    // a divisor of one half, of 32 bits & of more
+    // a divisor of one half, of 32 bits and of more
     CHECK(max / wide(1, 0) == wide(0, ones));
     CHECK(max % wide(1, 0) == wide(0, ones));
     CHECK(max / wide(1, 1) == wide(0, ones));
@@ -1024,7 +1025,7 @@ TEST(int128_math) {
     CHECK((i128(-1) << 64) == static_cast<i128>(wide(ones, 0)));
     CHECK((static_cast<i128>(u128(1) << 127) >> 127) == -1);
 
-    // the order, the signs & the conversions
+    // the order, the signs and the conversions
     CHECK(i128(-1) < 0);
     CHECK(i128(0) < 1);
     CHECK(i128_min < i128(-1));

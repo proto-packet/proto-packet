@@ -19,7 +19,7 @@ import io.github.protopacket.json.JsonWriter
  */
 sealed interface NoCases : PacketEnum {
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: EnumCodec<NoCases> =
             EnumCodec(Known.entries.toTypedArray<NoCases>(), ::Unrecognized)

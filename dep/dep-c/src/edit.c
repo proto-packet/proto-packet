@@ -25,7 +25,7 @@ typedef struct pp_edited {
 } pp_edited;
 
 /**
- * Finds the `field` of the `type` in the `buf`, & sets the `edited` to it.
+ * Finds the `field` of the `type` in the `buf`, and sets the `edited` to it.
  *
  * - The `field` is the index of a field of a struct, or the tag of a field of a message.
  * - The arena of the `edited` is empty until its C value is decoded.
@@ -102,7 +102,7 @@ static pp_error pp_edit_set(const pp_type *type, void *buf, size_t field, const 
 /**
  * Finds the C `key` in the `count` increasing values at the `data`, `stride` bytes apart.
  *
- * Sets whether it is `found`, & the `index` of it or of where it would go.
+ * Sets whether it is `found`, and the `index` of it or of where it would go.
  */
 static pp_error pp_search(
     const pp_type *type,
@@ -138,9 +138,9 @@ static pp_error pp_search(
 }
 
 /**
- * Decodes the `edited` field, & finds the C `key` of the `key_type` in its sorted list.
+ * Decodes the `edited` field, and finds the C `key` of the `key_type` in its sorted list.
  *
- * The values of the list are `stride` bytes apart, & each starts with its key.
+ * The values of the list are `stride` bytes apart, and each starts with its key.
  */
 static pp_error pp_edit_search(
     pp_edited *edited,
@@ -205,7 +205,7 @@ static pp_error pp_splice(
 
 /**
  * Inserts the `inserted` value at the `index` of the list of the decoded `edited` field, or
- * removes the value there with none, & sets the `field` of the `type` in the `buf` to it.
+ * removes the value there with none, and sets the `field` of the `type` in the `buf` to it.
  */
 static pp_error pp_edit_splice(
     const pp_type *type,
@@ -228,7 +228,7 @@ static pp_error pp_edit_splice(
 
 /* Elements */
 
-/** Gets the elements of the C value of the array or the list `type`, & the `element` type. */
+/** Gets the elements of the C value of the array or the list `type`, and the `element` type. */
 static uint8_t *pp_elements_of(const pp_type *type, void *value, const pp_type **element) {
     if (type->kind == PP_KIND_ARRAY) {
         *element = PP_INFO(pp_array_info, type)->element;
@@ -353,7 +353,7 @@ pp_error pp_buf_remove_element(
 
 /* Entries */
 
-/** Finds the map `field` of the `type` in the `buf`, & gets the info of the map or `NULL`. */
+/** Finds the map `field` of the `type` in the `buf`, and gets the info of the map or `NULL`. */
 static const pp_map_info *pp_edit_find_map(
     const pp_type *type,
     const void *buf,

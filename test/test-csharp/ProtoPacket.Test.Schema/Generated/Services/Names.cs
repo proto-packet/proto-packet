@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Services;
 
 /// <summary>
-/// A service with calls named like keywords &amp; like the functions of its wrapper.
+/// A service with calls named like keywords and like the functions of its wrapper.
 /// <code>
 /// service Names {
 ///     // A call named like a keyword.

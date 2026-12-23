@@ -26,7 +26,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A message with <code>f16</code> &amp; <code>f128</code> fields.
+ * A message with <code>f16</code> and <code>f128</code> fields.
  *
  * <pre>{@code
  * message FloatMessage {

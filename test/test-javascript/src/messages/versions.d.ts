@@ -26,10 +26,10 @@ export interface VersionOne {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link VersionOne}, with its binary & JSON functions. */
+/** The codec of {@link VersionOne}, with its binary and JSON functions. */
 export declare const VersionOne: pp.Message<VersionOne, VersionOneRef>;
 
-/** The read-only fields of {@link VersionOne}, which its native value & its forms have. */
+/** The read-only fields of {@link VersionOne}, which its native value and its forms have. */
 export interface VersionOneView {
   /** The id. */
   readonly id?: number | undefined;
@@ -52,7 +52,7 @@ export declare class VersionOneRef extends pp.MessageRef<VersionOne> implements 
   get name(): string | undefined;
 }
 
-/** A buf of an encoded {@link VersionOne}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link VersionOne}, which owns its bytes and sets each field. */
 export declare class VersionOneBuf extends VersionOneRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -65,7 +65,7 @@ export declare class VersionOneBuf extends VersionOneRef {
 }
 
 /**
- * A later version of the message, with fields before, between & after the first ones.
+ * A later version of the message, with fields before, between and after the first ones.
  *
  * ```pps
  * message VersionTwo {
@@ -106,10 +106,10 @@ export interface VersionTwo {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link VersionTwo}, with its binary & JSON functions. */
+/** The codec of {@link VersionTwo}, with its binary and JSON functions. */
 export declare const VersionTwo: pp.Message<VersionTwo, VersionTwoRef>;
 
-/** The read-only fields of {@link VersionTwo}, which its native value & its forms have. */
+/** The read-only fields of {@link VersionTwo}, which its native value and its forms have. */
 export interface VersionTwoView {
   /** If the message is new. */
   readonly isNew?: boolean | undefined;
@@ -150,7 +150,7 @@ export declare class VersionTwoRef extends pp.MessageRef<VersionTwo> implements 
   get notes(): pp.ListView<string> | undefined;
 }
 
-/** A buf of an encoded {@link VersionTwo}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link VersionTwo}, which owns its bytes and sets each field. */
 export declare class VersionTwoBuf extends VersionTwoRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);

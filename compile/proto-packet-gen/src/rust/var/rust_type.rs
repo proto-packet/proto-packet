@@ -59,7 +59,7 @@ impl RustGenerator {
     /// Gets the function of the runtime's `support` module that does the `check`.
     ///
     /// # Note
-    /// - The function takes the bytes & the offset of the value. (ex: `check_f32`)
+    /// - The function takes the bytes and the offset of the value. (ex: `check_f32`)
     pub(crate) fn value_check_function(&self, check: ValueCheck) -> String {
         match check.name() {
             Some(name) => name.to_string(),
@@ -111,7 +111,7 @@ impl RustGenerator {
     /// Gets the Rust type of the `float` type, from the runtime.
     ///
     /// # Note
-    /// - A float of the runtime is normalized, so it has one NaN & one zero.
+    /// - A float of the runtime is normalized, so it has one NaN and one zero.
     fn rust_float(&self, float: FloatType) -> RustType {
         let name: &str = match float {
             FloatType::Float16 => "Float16",
@@ -125,7 +125,7 @@ impl RustGenerator {
     /// Gets the Rust type of the `fixed` type, from the runtime.
     ///
     /// # Note
-    /// - The precision & the scale are const generics, so the type checks its own digits.
+    /// - The precision and the scale are const generics, so the type checks its own digits.
     fn rust_fixed(&self, fixed: FixedType) -> RustType {
         let name: &str = if fixed.is_i64() {
             "Fixed64"
@@ -167,7 +167,7 @@ impl RustGenerator {
     /// Checks if the Rust type of the `type_tag` is `Copy`.
     ///
     /// # Note
-    /// - The `copy_types` are the names of the structs & the enums that are `Copy`.
+    /// - The `copy_types` are the names of the structs and the enums that are `Copy`.
     pub(crate) fn is_type_copy(
         &self,
         copy_types: &BTreeSet<QualifiedName>,

@@ -130,7 +130,7 @@ pub(crate) unsafe fn encode_bool_byte_unchecked(value: bool, target: &mut [u8], 
 /// Encodes the `value` to the `target` at the `offset` and `bit`. (bit 0 is least significant)
 ///
 /// # Safety
-/// The value must be within the `target`, & the `bit` must be less than 8.
+/// The value must be within the `target`, and the `bit` must be less than 8.
 #[inline]
 pub unsafe fn encode_bool_bit_unchecked(value: bool, target: &mut [u8], offset: usize, bit: u8) {
     debug_assert!(bit < 8);
@@ -214,7 +214,7 @@ pub(crate) unsafe fn encode_string_unchecked(
 /// Encodes the `end` of a tail entry to the `target` at the `offset`, as a little-endian `u32`.
 ///
 /// # Safety
-/// The value must be within the `target`, & the `end` must be at most `u32::MAX`.
+/// The value must be within the `target`, and the `end` must be at most `u32::MAX`.
 #[inline]
 pub unsafe fn encode_end_unchecked(end: usize, target: &mut [u8], offset: usize) {
     debug_assert!(end <= u32::MAX as usize);
@@ -225,12 +225,12 @@ pub unsafe fn encode_end_unchecked(end: usize, target: &mut [u8], offset: usize)
 /// Copies `len` bytes from the `source` to the `target`.
 ///
 /// # Note
-/// - A copy of at most 32 bytes is made of overlapping loads & stores, so a length only picks one
+/// - A copy of at most 32 bytes is made of overlapping loads and stores, so a length only picks one
 ///   of 4 ways.
 /// - A call of `memcpy` picks its way by the length after the call.
 ///
 /// # Safety
-/// The `len` bytes must be within the `source` & the `target`, which must not overlap.
+/// The `len` bytes must be within the `source` and the `target`, which must not overlap.
 #[inline(always)]
 unsafe fn copy_bytes(source: *const u8, target: *mut u8, len: usize) {
     unsafe {

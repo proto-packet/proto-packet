@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Numbers.Floats;
 
 /// <summary>
-/// A message with `f16` &amp; `f128` fields.
+/// A message with `f16` and `f128` fields.
 /// <code>
 /// message FloatMessage {
 ///     // An `f16` field.

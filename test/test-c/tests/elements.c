@@ -10,7 +10,7 @@ static uint32_t elements_pairs[2][2] = {{1, 2}, {3, 4}};
 /** A string that isn't UTF-8. */
 static const pp_string elements_bad = {"\xFF", 1};
 
-/** Checks that the `len` `bytes` are valid, & are the encoding of the `value` of the `type`. */
+/** Checks that the `len` `bytes` are valid, and are the encoding of the `value` of the `type`. */
 static void elements_check_bytes(
     const pp_type *type,
     const uint8_t *bytes,
@@ -29,7 +29,7 @@ static void elements_check_bytes(
     pp_arena_free(&arena);
 }
 
-/** Checks that the C values `a` & `b` of the `type` are the same. */
+/** Checks that the C values `a` and `b` of the `type` are the same. */
 static void elements_check_same(const pp_type *type, const void *a, const void *b) {
     int order = 1;
     CHECK_OK(pp_compare(type, a, b, &order));
@@ -71,7 +71,7 @@ static void elements_set_header(test_structs_arrays_ArrayFieldsViewMut view) {
 
 /* Tests */
 
-/** An element of an array is set in place in the header, & by writing the field in the tail. */
+/** An element of an array is set in place in the header, and by writing the field in the tail. */
 static void test_array_elements(void) {
     const pp_type *type = &test_structs_arrays_ArrayFields_type;
     test_structs_arrays_ArrayFields arrays = elements_arrays();
@@ -99,7 +99,7 @@ static void test_array_elements(void) {
     elements_check_bytes(type, copy.data, copy.len, &expected);
     test_structs_arrays_ArrayFieldsBuf_free(&copy);
 
-    // & alike by a view mut of the C value, of a buf & of a mut
+    // and alike by a view mut of the C value, of a buf and of a mut
     test_structs_arrays_ArrayFields native = elements_arrays();
     CHECK_OK(test_structs_arrays_ArrayFieldsBuf_from_value(&arrays, &buf));
     CHECK_OK(test_structs_arrays_ArrayFieldsBuf_from_value(&arrays, &copy));
@@ -138,7 +138,7 @@ static void test_array_elements(void) {
     test_structs_arrays_ArrayFieldsBuf_free(&buf);
 }
 
-/** An absent array has no elements, & an absent map gets its first entry. */
+/** An absent array has no elements, and an absent map gets its first entry. */
 static void test_optional_elements(void) {
     const pp_type *type = &test_structs_arrays_ArrayFields_type;
     test_structs_arrays_ArrayFields arrays = elements_arrays();
@@ -205,7 +205,7 @@ static void test_optional_elements(void) {
     elements_check_bytes(type, buf.data, buf.len, &native);
     test_structs_arrays_ArrayFieldsBuf_free(&buf);
 
-    // an absent map gets its first entry, & a key is never removed from it
+    // an absent map gets its first entry, and a key is never removed from it
     const pp_type *maps = &test_structs_maps_MapFields_type;
     test_structs_maps_MapFields absent;
     memset(&absent, 0, sizeof absent);
@@ -225,7 +225,7 @@ static void test_optional_elements(void) {
     test_structs_maps_MapFieldsBuf_free(&map_buf);
 }
 
-/** A key is added to a map in order, & a key that is there gets the new value or is removed. */
+/** A key is added to a map in order, and a key that is there gets the new value or is removed. */
 static void test_map_entries(void) {
     const pp_type *type = &test_structs_maps_MapFields_type;
     test_Map_u32_u64_Entry ones[] = {{1, 10}, {3, 30}};
@@ -239,7 +239,7 @@ static void test_map_entries(void) {
     test_structs_maps_MapFieldsBuf buf = {NULL, 0, 0};
     CHECK_OK(test_structs_maps_MapFieldsBuf_from_value(&native, &buf));
 
-    // a key is added in order, & a key that is there gets the new value
+    // a key is added in order, and a key that is there gets the new value
     test_Map_u32_u64_Entry added[] = {{2, 20}, {3, 33}, {0, 0}, {9, UINT64_MAX}};
     for (size_t i = 0; i < 4; i++) {
         CHECK_OK(test_structs_maps_MapFieldsBuf_set_one_entry(&buf, added[i].key, added[i].value));
@@ -263,7 +263,7 @@ static void test_map_entries(void) {
     expected.seven = (test_Map_u32_structs_empty_Empty){expected_sevens, 2};
     elements_check_bytes(type, buf.data, buf.len, &expected);
 
-    // a removed key is gone, & a key that isn't there changes nothing
+    // a removed key is gone, and a key that isn't there changes nothing
     bool removed = false;
     CHECK_OK(test_structs_maps_MapFieldsBuf_remove_one_entry(&buf, 1, &removed));
     CHECK(removed);
@@ -279,7 +279,7 @@ static void test_map_entries(void) {
     expected.two = (test_Map_string_string){NULL, 0};
     elements_check_bytes(type, buf.data, buf.len, &expected);
 
-    // a key or a value that can't be encoded fails, & leaves the map as it was
+    // a key or a value that can't be encoded fails, and leaves the map as it was
     CHECK_ERROR(
         test_structs_maps_MapFieldsBuf_set_two_entry(&buf, elements_bad, support_string("z")),
         PP_ERROR_INVALID_UTF8
@@ -292,7 +292,7 @@ static void test_map_entries(void) {
     test_structs_maps_MapFieldsBuf_free(&buf);
 }
 
-/** An element is added to a set in order, & an element that is there is found or removed. */
+/** An element is added to a set in order, and an element that is there is found or removed. */
 static void test_set_elements(void) {
     const pp_type *type = &test_structs_sets_SetFields_type;
     uint32_t ones[] = {1, 3};
@@ -304,7 +304,7 @@ static void test_set_elements(void) {
     test_structs_sets_SetFieldsBuf buf = {NULL, 0, 0};
     CHECK_OK(test_structs_sets_SetFieldsBuf_from_value(&native, &buf));
 
-    // an element is added in order once, & an absent set gets its first element
+    // an element is added in order once, and an absent set gets its first element
     bool added = false;
     CHECK_OK(test_structs_sets_SetFieldsBuf_add_one_element(&buf, 2, &added));
     CHECK(added);
@@ -322,7 +322,7 @@ static void test_set_elements(void) {
     expected.six = (test_Option_Set_uuid){true, {&id, 1}};
     elements_check_bytes(type, buf.data, buf.len, &expected);
 
-    // a removed element is gone, & a set that is left empty stays present
+    // a removed element is gone, and a set that is left empty stays present
     bool removed = false;
     CHECK_OK(test_structs_sets_SetFieldsBuf_remove_one_element(&buf, 1, &removed));
     CHECK(removed);
@@ -334,7 +334,7 @@ static void test_set_elements(void) {
     expected.six = (test_Option_Set_uuid){true, {NULL, 0}};
     elements_check_bytes(type, buf.data, buf.len, &expected);
 
-    // an element that can't be encoded fails to be added, & isn't in the set
+    // an element that can't be encoded fails to be added, and isn't in the set
     CHECK_ERROR(
         test_structs_sets_SetFieldsBuf_add_two_element(&buf, elements_bad, &added),
         PP_ERROR_INVALID_UTF8
@@ -346,7 +346,7 @@ static void test_set_elements(void) {
     test_structs_sets_SetFieldsBuf_free(&buf);
 }
 
-/** The element setters of a message buf, which are of its lists, its arrays, its sets & its maps. */
+/** The element setters of a message buf, which are of its lists, its arrays, its sets and its maps. */
 static void test_message_elements(void) {
     const pp_type *type = &test_messages_collections_Collections_type;
     test_messages_collections_Collections empty;
@@ -354,7 +354,7 @@ static void test_message_elements(void) {
     test_messages_collections_CollectionsBuf buf = {NULL, 0, 0};
     CHECK_OK(test_messages_collections_CollectionsBuf_from_value(&empty, &buf));
 
-    // an absent field has no elements, & an absent map gets its first entry
+    // an absent field has no elements, and an absent map gets its first entry
     CHECK_ERROR(
         test_messages_collections_CollectionsBuf_set_one_at(&buf, 0, 1),
         PP_ERROR_INDEX_OUT_OF_RANGE
@@ -426,7 +426,7 @@ static void test_message_elements(void) {
     test_messages_collections_CollectionsBuf_free(&buf);
 }
 
-/** The trees of a chain, each holding the next as its one child, & the last holding none. */
+/** The trees of a chain, each holding the next as its one child, and the last holding none. */
 static test_structs_lists_Tree elements_trees[PP_MAX_NESTED_LEVELS + 1];
 
 /** Gets a tree of the `depth`, from the chain of trees. */
@@ -464,7 +464,7 @@ static void test_element_levels(void) {
     test_structs_lists_TreeBuf_free(&buf);
 }
 
-/** A view mut sets the fixed-size fields of a C value, a buf & a mut alike, with their boxes. */
+/** A view mut sets the fixed-size fields of a C value, a buf and a mut alike, with their boxes. */
 static void test_view_mut_fields(void) {
     const pp_type *type = &test_boxing_BoxedFields_type;
     test_boxing_Point point = {1, 2};
@@ -484,7 +484,7 @@ static void test_view_mut_fields(void) {
         test_boxing_BoxedFieldsMut_view_mut(test_boxing_BoxedFieldsBuf_mut(&copy)),
     };
 
-    // a boxed field of the C value keeps the pointer, & an encoded one copies the value
+    // a boxed field of the C value keeps the pointer, and an encoded one copies the value
     test_boxing_Point one = {3, 4};
     test_boxing_Point two = {5, 6};
     uint16_t sevens[3] = {7, 7, 7};
@@ -504,7 +504,7 @@ static void test_view_mut_fields(void) {
     elements_check_bytes(type, buf.data, buf.len, &expected);
     elements_check_bytes(type, copy.data, copy.len, &expected);
 
-    // a field is cleared, & the whole array is set
+    // a field is cleared, and the whole array is set
     for (size_t i = 0; i < 3; i++) {
         CHECK_OK(test_boxing_BoxedFieldsViewMut_clear_two(views[i]));
         CHECK_OK(test_boxing_BoxedFieldsViewMut_set_three(views[i], sevens));
@@ -518,7 +518,7 @@ static void test_view_mut_fields(void) {
     test_boxing_BoxedFieldsBuf_free(&copy);
 }
 
-/** A view mut checks a value like a mut does, & leaves the C value as it was when it fails. */
+/** A view mut checks a value like a mut does, and leaves the C value as it was when it fails. */
 static void test_view_mut_errors(void) {
     const pp_type *type = &test_time_of_day_TimeOfDayFields_type;
     test_time_of_day_TimeOfDayFields value;

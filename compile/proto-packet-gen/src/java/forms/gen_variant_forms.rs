@@ -108,7 +108,7 @@ impl JavaGenerator {
     /// Gets the getters of a view of a variant.
     ///
     /// # Note
-    /// - The getters of a view interface have no code, & a ref reads the values with `viewers`.
+    /// - The getters of a view interface have no code, and a ref reads the values with `viewers`.
     fn variant_getters(
         &self,
         file: &JavaFile,

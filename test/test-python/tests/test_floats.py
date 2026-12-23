@@ -1,4 +1,4 @@
-"""The `f16` & `f128` types: an `f16` is a `float`, & an `f128` is a `pp.Float128`."""
+"""The `f16` and `f128` types: an `f16` is a `float`, and an `f128` is a `pp.Float128`."""
 
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def quad(bits: int) -> pp.Float128:
 
 
 def fields(**changes: Any) -> floats.FloatFields:
-    """Gets the fields with every float 0 & every collection empty, but the `changes`."""
+    """Gets the fields with every float 0 and every collection empty, but the `changes`."""
     zeros = floats.FloatFields(
         0.0,
         quad(0),
@@ -62,7 +62,7 @@ def fields(**changes: Any) -> floats.FloatFields:
 
 
 class TestFloats(unittest.TestCase):
-    """The `f16` & `f128` types."""
+    """The `f16` and `f128` types."""
 
     def test_half_conversions(self) -> None:
         """An `f16` is written as the nearest `f16` to its `float`, with ties to even."""
@@ -97,7 +97,7 @@ class TestFloats(unittest.TestCase):
                 floats.FloatCaseHalf(value).encode()
 
     def test_half_values(self) -> None:
-        """Each `f16` is decoded exactly, & its JSON reads back to it."""
+        """Each `f16` is decoded exactly, and its JSON reads back to it."""
         for bits in range(0x10000):
             data: bytes = b"\x01\x00" + bits.to_bytes(2, "little")
             if bits == 0x8000 or (bits & 0x7FFF > 0x7C00 and bits != 0x7E00):
@@ -113,7 +113,7 @@ class TestFloats(unittest.TestCase):
             )
 
     def test_half_text(self) -> None:
-        """An `f16` is the number of its shortest decimal, & its JSON reads the nearest `f16`."""
+        """An `f16` is the number of its shortest decimal, and its JSON reads the nearest `f16`."""
         test_cases: list[tuple[int, str]] = [
             (0x2E66, "0.1"),
             (0x7BFF, "65500.0"),
@@ -134,7 +134,7 @@ class TestFloats(unittest.TestCase):
         self.assertEqual(floats.FloatCaseHalf(0.1).to_json(), '{"Half":0.1}')
         self.assertEqual(floats.FloatCaseHalf(math.nan).to_json(), '{"Half":"NaN"}')
 
-        # a number is read as the nearest `f16`, & one past the largest is rejected
+        # a number is read as the nearest `f16`, and one past the largest is rejected
         test_cases = [(0x2E66, "0.1000001"), (0x7BFF, "65519"), (0x3C00, "1")]
         for bits, text in test_cases:
             with self.subTest(text):
@@ -162,7 +162,7 @@ class TestFloats(unittest.TestCase):
         )
 
     def test_quad_conversions(self) -> None:
-        """A `float` is exact as an `f128`, & an `f128` is the nearest `float`."""
+        """A `float` is exact as an `f128`, and an `f128` is the nearest `float`."""
         test_cases: list[tuple[float, int]] = [
             (1.0, QUAD_ONE),
             (-1.0, QUAD_ONE | SIGN),
@@ -247,7 +247,7 @@ class TestFloats(unittest.TestCase):
         self.assertEqual(pp.Float128(2**113 + 1).bits, pp.Float128(2**113).bits)
         self.assertEqual(repr(pp.Float128("0.1")), "Float128('0.1')")
 
-        # every edge, & the `f128` of each `float` read back from its text
+        # every edge, and the `f128` of each `float` read back from its text
         edges: list[int] = [
             QUAD_NAN,
             0x7FFF << 112,
@@ -285,7 +285,7 @@ class TestFloats(unittest.TestCase):
                 pp.Float128(text)
 
     def test_quad_validation_and_order(self) -> None:
-        """`-0.0` & any NaN but the one NaN aren't an `f128`, which is ordered by number."""
+        """`-0.0` and any NaN but the one NaN aren't an `f128`, which is ordered by number."""
         for bits in [
             SIGN,
             QUAD_NAN | 1,
@@ -310,7 +310,7 @@ class TestFloats(unittest.TestCase):
         self.assertEqual(len({quad(1), quad(1), pp.Float128("NaN")}), 2)
 
     def test_validation(self) -> None:
-        """`-0.0` & a NaN with the wrong bits are rejected wherever they are."""
+        """`-0.0` and a NaN with the wrong bits are rejected wherever they are."""
         one: bytes = (0x3C00).to_bytes(2, "little")
         for bits in [0x8000, 0x7E01, 0xFE00]:
             bad: bytes = bits.to_bytes(2, "little")
@@ -330,7 +330,7 @@ class TestFloats(unittest.TestCase):
                 ]:
                     check_decode_error(self, cls, data, pp.Reason.INVALID_FLOAT)
 
-        # the fields of a struct, & of a message
+        # the fields of a struct, and of a message
         value = fields(
             one=1.0, two=quad(QUAD_ONE), three=1.0, six=(quad(QUAD_ONE),) * 2
         )
@@ -349,7 +349,7 @@ class TestFloats(unittest.TestCase):
         )
 
     def test_json(self) -> None:
-        """An `f128` is never a JSON number, & a map of `f128` keys is a list of entries."""
+        """An `f128` is never a JSON number, and a map of `f128` keys is a list of entries."""
         message = floats.FloatMessage(
             one=0.1,
             two=pp.Float128("0.1"),
@@ -371,7 +371,7 @@ class TestFloats(unittest.TestCase):
             floats.FloatCaseQuad(1.0).encode()  # type: ignore[arg-type]
 
     def test_encoding(self) -> None:
-        """An `f16` & an `f128` are their little-endian bits."""
+        """An `f16` and an `f128` are their little-endian bits."""
         self.assertEqual(floats.FloatCaseHalf(1.0).encode(), b"\x01\x00\x00\x3c")
         self.assertEqual(
             floats.FloatCaseQuad(quad(QUAD_ONE)).encode(),

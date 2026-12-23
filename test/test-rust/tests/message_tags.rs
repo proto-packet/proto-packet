@@ -49,7 +49,7 @@ fn bytes() {
         ])
     );
 
-    // the fields are stored in the order of their tag numbers, & the ends count from the end
+    // the fields are stored in the order of their tag numbers, and the ends count from the end
     // list at 10
     assert_eq!(
         encode!(

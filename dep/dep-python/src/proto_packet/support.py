@@ -1,4 +1,4 @@
-"""The codecs, the checks & the calls the generated code uses, which are not for other code."""
+"""The codecs, the checks and the calls the generated code uses, which are not for other code."""
 
 from proto_packet._client import make_call
 from proto_packet._codec import (

@@ -4,15 +4,15 @@ import type { Empty } from './empty.ts';
 import type { Point } from './nested.ts';
 import type { SpecialTypes } from './types.ts';
 
-/** A struct with map fields of each kind of key & value. */
+/** A struct with map fields of each kind of key and value. */
 export interface MapFields {
-  /** A map of fixed-size keys & values. */
+  /** A map of fixed-size keys and values. */
   one: { [key: string]: string };
 
-  /** A map of variable-size keys & values. */
+  /** A map of variable-size keys and values. */
   two: { [key: string]: string };
 
-  /** A map of struct keys & values. */
+  /** A map of struct keys and values. */
   three: [Point, SpecialTypes][];
 
   /** A map of lists. */

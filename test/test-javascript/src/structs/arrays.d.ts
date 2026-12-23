@@ -60,10 +60,10 @@ export interface ArrayFields {
   eight?: Uint8Array[] | undefined;
 }
 
-/** The codec of {@link ArrayFields}, with its binary & JSON functions. */
+/** The codec of {@link ArrayFields}, with its binary and JSON functions. */
 export declare const ArrayFields: pp.Struct<ArrayFields, ArrayFieldsRef>;
 
-/** The read-only fields of {@link ArrayFields}, which its native value & its forms have. */
+/** The read-only fields of {@link ArrayFields}, which its native value and its forms have. */
 export interface ArrayFieldsView {
   /** An array of fixed-size elements. */
   readonly one: pp.ListView<number>;
@@ -90,7 +90,7 @@ export interface ArrayFieldsView {
   readonly eight?: pp.ListView<Uint8Array> | undefined;
 }
 
-/** The fields of {@link ArrayFields}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link ArrayFields}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface ArrayFieldsViewMut extends ArrayFieldsView {
   /** An array of fixed-size elements. */
   get one(): pp.ListView<number>;
@@ -195,7 +195,7 @@ export declare class ArrayFieldsMut extends ArrayFieldsRef {
   setFiveAt(index: number, value: number): void;
 }
 
-/** A buf of an encoded {@link ArrayFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link ArrayFields}, which owns its bytes and sets each field. */
 export declare class ArrayFieldsBuf extends ArrayFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);

@@ -230,7 +230,7 @@ fn message_collections() {
     let nine: [Entry; 2] = [entry("a", 1), Entry::default()];
     let ten: BTreeSet<Entry> = BTreeSet::from([entry("k", 1), Entry::default()]);
 
-    // an array & a map hold the sources of their values, & a map's slice is in key order
+    // an array and a map hold the sources of their values, and a map's slice is in key order
     let six_text: [&str; 2] = ["x", "yz"];
     let seven_entries: [(&str, u32); 2] = [("a", 1), ("b", 2)];
     let eight_entries: [(Entry, EntryBuilder<'_>); 2] = [
@@ -909,7 +909,7 @@ fn mapped_lists() {
             .with_three(Some(Vec::default())),
     );
 
-    // each kind of element, & a list of lists that maps each element to a list
+    // each kind of element, and a list of lists that maps each element to a list
     let native: ListFields = ListFields::new(
         vec![1, 2, u32::MAX],
         vec![true, false],

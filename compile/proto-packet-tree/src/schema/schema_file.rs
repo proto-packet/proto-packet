@@ -75,7 +75,7 @@ impl SchemaFile {
     ///
     /// # Note
     /// - A member is a field, a case, or the request or the response of a call.
-    /// - The `map` function gets the name of the type, the name of the member & its type tag.
+    /// - The `map` function gets the name of the type, the name of the member and its type tag.
     ///
     /// # Errors
     /// Returns the first error of the `map` function.

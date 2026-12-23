@@ -4,7 +4,7 @@ use lsp_types::{CompletionItem, CompletionItemKind, CompletionTextEdit, Range, T
 use proto_packet_gen::Language;
 use proto_packet_parse::{ConfigTree, ImportTree, Kind, ReservedTree, StructTree, TypeDecTree};
 
-/// A completer of the keywords & the config names of a schema file.
+/// A completer of the keywords and the config names of a schema file.
 ///
 /// # Note
 /// - A keyword is completed at the start of a statement, where the language has it.
@@ -156,7 +156,7 @@ impl KeywordCompleter<'_> {
 
     /// Creates the completion item that replaces the `range` with the `label`.
     ///
-    /// The item has the `kind` & the `detail`, & it is listed in the `order`.
+    /// The item has the `kind` and the `detail`, and it is listed in the `order`.
     fn item(
         &self,
         label: &str,
@@ -194,7 +194,7 @@ impl Statements<'_> {
 impl<'a> Statements<'a> {
     //! Read
 
-    /// Reads the next token, of the `kind` & with the `text`.
+    /// Reads the next token, of the `kind` and with the `text`.
     fn read(&mut self, kind: Kind, text: &'a str) {
         match kind {
             Kind::LBrace => self.open(),
@@ -231,7 +231,7 @@ impl<'a> Statements<'a> {
 
     /// Gets the place of a word after the statements.
     ///
-    /// The `last` word is the last token when it is a name, & `is_word_start` when it starts a
+    /// The `last` word is the last token when it is a name, and `is_word_start` when it starts a
     /// statement.
     fn place(&self, last: Option<&str>, is_word_start: bool) -> Option<Place> {
         if self.is_start {

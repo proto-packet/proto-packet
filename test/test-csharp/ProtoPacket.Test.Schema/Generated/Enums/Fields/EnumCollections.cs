@@ -15,7 +15,7 @@ namespace ProtoPacket.Test.Enums.Fields;
 ///     // An array of enums.
 ///     two: [3]enums.colors.Color;
 ///
-///     // A map of enum keys &amp; values.
+///     // A map of enum keys and values.
 ///     three: map&lt;enums.colors.Level, enums.colors.Color&gt;;
 ///
 ///     // An optional array of enums.
@@ -36,7 +36,7 @@ public sealed partial class EnumCollections : global::System.IEquatable<global::
     public required global::ProtoPacket.Test.Enums.Colors.Color[] Two { get; set; }
 
     /// <summary>
-    /// A map of enum keys &amp; values.
+    /// A map of enum keys and values.
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color> Three { get; set; }
 
@@ -440,7 +440,7 @@ public readonly struct EnumCollectionsRef : global::ProtoPacket.Test.Enums.Field
     public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>> Two => global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>, global::ProtoPacket.Codecs.Digit3>.ReadRef(_bytes.Slice(0, 6));
 
     /// <summary>
-    /// A map of enum keys &amp; values.
+    /// A map of enum keys and values.
     /// </summary>
     public global::ProtoPacket.MapRef<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec>, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>> Three => global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec>, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[11..], 2, 1));
 
@@ -780,7 +780,7 @@ public readonly struct EnumCollectionsBuilder : global::ProtoPacket.Codecs.IEnco
     public required global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec, global::ProtoPacket.Codecs.Digit3> Two { get; init; }
 
     /// <summary>
-    /// A map of enum keys &amp; values.
+    /// A map of enum keys and values.
     /// </summary>
     public required global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec> Three { get; init; }
 
@@ -853,7 +853,7 @@ public interface IEnumCollectionsView
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color> Two { get; }
 
     /// <summary>
-    /// A map of enum keys &amp; values.
+    /// A map of enum keys and values.
     /// </summary>
     global::ProtoPacket.IMapView<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color> Three { get; }
 

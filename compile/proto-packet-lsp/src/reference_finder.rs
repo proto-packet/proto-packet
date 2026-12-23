@@ -25,7 +25,8 @@ impl<'a> Reference<'a> {
         self.span
     }
 
-    /// Gets the span of the part of the name that a rename of the type replaces: its last name.
+    /// Gets the span of the part of the name that a rename of the type replaces, which is its last
+    /// name.
     ///
     /// A name that is an alias of an import has none, since the alias stays.
     pub(crate) const fn rename(&self) -> Option<Span> {
@@ -56,11 +57,11 @@ impl<'a> ReferenceFinder<'a> {
 impl<'a> ReferenceFinder<'a> {
     //! Find
 
-    /// Finds the declaration of the type with the `qualified` name, & each name that names it.
+    /// Finds the declaration of the type with the `qualified` name, and each name that names it.
     ///
     /// # Note
-    /// - The declaration is first, & a type without one in the project has only its names.
-    /// - A type of a dependency has its declaration there, & its names in the project.
+    /// - The declaration is first, and a type without one in the project has only its names.
+    /// - A type of a dependency has its declaration there, and its names in the project.
     pub(crate) fn find(&self, qualified: &str) -> Vec<Reference<'a>> {
         let mut references: Vec<Reference<'a>> = Vec::default();
         if let Some((file, type_dec)) = self.index.declaration(qualified) {
@@ -112,7 +113,7 @@ impl<'a> ReferenceFinder<'a> {
     /// Returns the message of why the type can't be renamed.
     /// - The type has no declaration in the project.
     /// - The `new_name` isn't a type name.
-    /// - A file names the type without an alias, & already names another type the `new_name`.
+    /// - A file names the type without an alias, and already names another type the `new_name`.
     pub(crate) fn rename(
         &self,
         qualified: &str,

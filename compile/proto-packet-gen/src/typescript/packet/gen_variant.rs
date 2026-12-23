@@ -34,8 +34,8 @@ impl FileContext<'_> {
     /// Writes the type of the `variant` with the `name`.
     ///
     /// # Note
-    /// - A case is an object of its name in `case`, & of its value in `value` when it has one.
-    /// - An unknown case has a `case` of `null`, with its tag number & its bytes.
+    /// - A case is an object of its name in `case`, and of its value in `value` when it has one.
+    /// - An unknown case has a `case` of `null`, with its tag number and its bytes.
     pub(crate) fn gen_variant_type(
         &mut self,
         code: &mut ScriptCode,
@@ -49,7 +49,7 @@ impl FileContext<'_> {
     /// Gets each case of the `variant`, of the `form` if any.
     ///
     /// # Note
-    /// - The properties of a form are read-only, & its value is the form of the native value.
+    /// - The properties of a form are read-only, and its value is the form of the native value.
     /// - The cases of a ref have no doc comments, since the view has them.
     fn variant_cases(&mut self, variant: &Variant, form: Option<Form>) -> Vec<CaseType> {
         let readonly: &str = if form.is_some() { "readonly " } else { "" };
@@ -78,12 +78,13 @@ impl FileContext<'_> {
         cases
     }
 
-    /// Writes the type with the `name` of the `base` class & the `other` type, broken like Prettier.
+    /// Writes the type with the `name` of the `base` class and the `other` type, broken like
+    /// Prettier.
     ///
     /// # Note
     /// - (ex: `export type ShapeRef = pp.VariantRef<Shape> & ShapeView;`)
-    /// - The other type is on the next line when it doesn't fit, & the base too when it doesn't.
-    /// - The other type is a union of the `cases` in parentheses when it has them, & broken then.
+    /// - The other type is on the next line when it doesn't fit, and the base too when it doesn't.
+    /// - The other type is a union of the `cases` in parentheses when it has them, and broken then.
     fn gen_intersection_type(
         code: &mut ScriptCode,
         name: &str,
@@ -133,7 +134,7 @@ impl FileContext<'_> {
     /// Generates the codec of the `variant` with the `name`, after the `prefix`.
     ///
     /// # Note
-    /// - The cases are their schema names & tags. (ex: `Circle:1`)
+    /// - The cases are their schema names and tags. (ex: `Circle:1`)
     pub(crate) fn gen_variant_codec(
         &mut self,
         prefix: &str,
@@ -166,7 +167,7 @@ impl FileContext<'_> {
         code.into()
     }
 
-    /// Writes the `write` function of a variant with the `name` & the `members`.
+    /// Writes the `write` function of a variant with the `name` and the `members`.
     fn gen_variant_write(&mut self, code: &mut ScriptCode, name: &str, members: &[Member]) {
         code.open("write(w, value, levels) {");
         code.line("pp.checkValue(value, levels);");
@@ -294,7 +295,7 @@ impl FileContext<'_> {
     /// Writes the `viewCase` function of a variant with the `members`.
     ///
     /// # Note
-    /// - The value of a case is its view, & an unknown case has a view of its bytes.
+    /// - The value of a case is its view, and an unknown case has a view of its bytes.
     fn gen_variant_view_case(&mut self, code: &mut ScriptCode, members: &[Member]) {
         code.open("viewCase(r, start, end) {");
         let unknown: &str = "return pp.unknownCaseView(r, start, end);";
@@ -332,7 +333,7 @@ impl FileContext<'_> {
     /// Writes the `toJson` function of a variant with the `members`.
     ///
     /// # Note
-    /// - A case is an object of its schema name & its value, or only its name when it has none.
+    /// - A case is an object of its schema name and its value, or only its name when it has none.
     fn gen_variant_to_json(&mut self, code: &mut ScriptCode, members: &[Member]) {
         code.open("toJson(value) {");
         if members.is_empty() {
@@ -418,13 +419,14 @@ impl FileContext<'_> {
 impl FileContext<'_> {
     //! Variant Forms
 
-    /// Generates the forms of the `variant` with the `name`: its view, its ref & its buf.
+    /// Generates the forms of the `variant` with the `name`.
     ///
     /// # Note
-    /// - The view is a union of read-only cases, which the native value, the ref & the buf have.
-    /// - The ref & the buf are a class of the runtime with the case & the value, & a union of cases.
+    /// - The view is a union of read-only cases, which the native value, the ref and the buf have.
+    /// - The ref and the buf are a class of the runtime with the case and the value, and a union of
+    ///   cases.
     /// - The value of a ref or a buf is the ref of the value, so a ref narrows by case to it.
-    /// - The ref & the buf have the cases of the view when each value is its view.
+    /// - The ref and the buf have the cases of the view when each value is its view.
     pub(crate) fn gen_variant_forms(&mut self, name: &str, variant: &Variant) -> FormsCode {
         let view: String = self.generator().form_name(variant, "View");
         let reference: String = self.generator().form_name(variant, "Ref");
@@ -445,7 +447,7 @@ impl FileContext<'_> {
             .all(|(ref_case, view_case): (&CaseType, &CaseType)| ref_case.shape == view_case.shape);
         types.blank();
         types.doc(&[format!(
-            "A ref of an encoded {{@link {name}}}, with its case & the ref of its value."
+            "A ref of an encoded {{@link {name}}}, with its case and the ref of its value."
         )]);
         let ref_base: String = format!("pp.VariantRef<{name}>");
         if is_view {
@@ -460,7 +462,7 @@ impl FileContext<'_> {
         }
         types.blank();
         types.doc(&[format!(
-            "A buf of an encoded {{@link {name}}}, which owns its bytes & is set to a value."
+            "A buf of an encoded {{@link {name}}}, which owns its bytes and is set to a value."
         )]);
         let buf_base: String = format!("pp.VariantBuf<{name}>");
         let cases: &str = if is_view { &view } else { &reference };

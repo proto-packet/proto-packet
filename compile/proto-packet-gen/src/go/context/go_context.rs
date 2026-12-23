@@ -214,7 +214,7 @@ impl GoContext<'_> {
     /// Checks if a member of the `type_tag` that the schema boxes is a pointer in Go.
     ///
     /// # Note
-    /// - An enum is small & a variant is an interface, so neither needs a box.
+    /// - An enum is small and a variant is an interface, so neither needs a box.
     /// - An optional value is boxed as its base type.
     pub(crate) fn is_pointer(&self, is_boxed: bool, type_tag: &TypeTag) -> bool {
         let base: &TypeTag = match type_tag {
@@ -233,7 +233,7 @@ impl GoContext<'_> {
     ///
     /// # Note
     /// - A list, a map, a message or a variant holds values Go can't compare by value.
-    /// - A boxed field & a `bigint` are pointers, which Go compares by their addresses.
+    /// - A boxed field and a `bigint` are pointers, which Go compares by their addresses.
     pub(crate) fn is_comparable(&self, type_tag: &TypeTag) -> bool {
         match type_tag {
             TypeTag::General(GeneralType::BigInt) => false,

@@ -3,7 +3,7 @@ use lex::lexer::Span;
 use lsp_types::{DocumentSymbol, SymbolKind};
 use proto_packet_parse::{MemberTree, SchemaFileTree, ServiceCallTree, TypeDecTree, TypeTagTree};
 
-/// A builder of the outline of a schema file: its types, with their fields, cases & calls.
+/// A builder of the outline of a schema file.
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct OutlineBuilder<'a> {
     source: &'a str,
@@ -13,7 +13,7 @@ pub(crate) struct OutlineBuilder<'a> {
 impl<'a> OutlineBuilder<'a> {
     //! Construction
 
-    /// Creates a new [OutlineBuilder] of the schema file with the `source` & its `lines`.
+    /// Creates a new [OutlineBuilder] of the schema file with the `source` and its `lines`.
     pub(crate) const fn new(source: &'a str, lines: &'a LineIndex<'a>) -> Self {
         Self { source, lines }
     }
@@ -42,7 +42,7 @@ impl OutlineBuilder<'_> {
         self.symbol(type_dec.type_name(), None, kind, span, Some(members))
     }
 
-    /// Gets the symbol kind of the `type_dec`, & the symbol kind of its members.
+    /// Gets the symbol kind of the `type_dec`, and the symbol kind of its members.
     const fn kinds(&self, type_dec: &TypeDecTree) -> (SymbolKind, SymbolKind) {
         match type_dec {
             TypeDecTree::Struct(_) => (SymbolKind::STRUCT, SymbolKind::FIELD),
@@ -65,10 +65,10 @@ impl OutlineBuilder<'_> {
         self.symbol(name, Some(detail), kind, name.combine(end), None)
     }
 
-    /// Gets the detail of the `member`: its types & its tag number. (ex: `u8 = 1`)
+    /// Gets the detail of the `member`. (ex: `u8 = 1`)
     ///
     /// # Note
-    /// - The types of a call are its request & its response. (ex: `A returns B`)
+    /// - The types of a call are its request and its response. (ex: `A returns B`)
     fn member_detail(&self, member: &dyn MemberTree) -> String {
         let returns: String = format!(" {} ", ServiceCallTree::RETURNS_KEYWORD);
         let mut parts: Vec<String> = Vec::default();
@@ -86,7 +86,8 @@ impl OutlineBuilder<'_> {
         parts.join(" ")
     }
 
-    /// Builds the symbol with the `name`, the `detail`, the `kind` & the `children`, at the `span`.
+    /// Builds the symbol with the `name`, the `detail`, the `kind` and the `children`, at the
+    /// `span`.
     #[expect(deprecated, reason = "a symbol has the deprecated `deprecated` field")]
     fn symbol(
         &self,

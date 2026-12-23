@@ -62,7 +62,7 @@ impl Variant {
     /// Maps the type tag of each case with the `map` function.
     ///
     /// # Note
-    /// - The `map` function gets the name of the type, the name of the case & its type tag.
+    /// - The `map` function gets the name of the type, the name of the case and its type tag.
     /// - A case without a value has no type tag to map.
     ///
     /// # Errors

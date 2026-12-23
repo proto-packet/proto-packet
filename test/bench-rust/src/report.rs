@@ -1,4 +1,4 @@
-//! The report of the measurements, as Markdown tables & as JSON.
+//! The report of the measurements, as Markdown tables and as JSON.
 
 use crate::harness::Record;
 use std::fmt::Write;
@@ -85,7 +85,7 @@ fn names(cells: &[Cell], get: fn(&Cell) -> &'static str) -> Vec<&'static str> {
     names
 }
 
-/// Finds the cell of the `dataset`, the `format` & the `metric`.
+/// Finds the cell of the `dataset`, the `format` and the `metric`.
 fn find<'a>(cells: &'a [Cell], dataset: &str, format: &str, metric: &str) -> Option<&'a Cell> {
     cells.iter().find(|cell: &&Cell| {
         cell.dataset == dataset && cell.format == format && cell.metric == metric

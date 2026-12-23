@@ -4,7 +4,7 @@ use crate::go::{GoCode, GoFile, GoNames};
 use crate::{FieldLayout, FieldPresence};
 use proto_packet_tree::{TypeTag, WithFieldName, WithTypeTag};
 
-/// Where an element setter of a buf gets the bytes of its field, & how it sets them again.
+/// Where an element setter of a buf gets the bytes of its field, and how it sets them again.
 #[derive(Clone, Debug)]
 enum Rewrite {
     /// An entry of the tail of a struct, at the `src` bytes, with the presence of its field.
@@ -116,7 +116,7 @@ impl GoFile<'_> {
     ///
     /// # Note
     /// - The `receiver` is the start of a method of the struct of the `bytes`.
-    /// - An element is set in place, & an absent array has no elements to set.
+    /// - An element is set in place, and an absent array has no elements to set.
     pub(super) fn gen_header_element_setters(
         &self,
         code: &mut GoCode,
@@ -160,12 +160,12 @@ impl GoFile<'_> {
         }
     }
 
-    /// Writes the element setters of the lists, the arrays, the sets & the maps in the tail of the
-    /// struct buf with the `buf_name`.
+    /// Writes the element setters of the lists, the arrays, the sets and the maps in the tail of
+    /// the struct buf with the `buf_name`.
     ///
     /// # Note
     /// - An element is set by writing the field again, with the encodings of its other elements.
-    /// - An absent field has no elements, & a set or a map that is absent gets its first one.
+    /// - An absent field has no elements, and a set or a map that is absent gets its first one.
     pub(super) fn gen_tail_element_setters(
         &self,
         code: &mut GoCode,
@@ -192,12 +192,12 @@ impl GoFile<'_> {
         }
     }
 
-    /// Writes the element setters of the lists, the arrays, the sets & the maps of the message buf
-    /// with the `buf_name`.
+    /// Writes the element setters of the lists, the arrays, the sets and the maps of the message
+    /// buf with the `buf_name`.
     ///
     /// # Note
     /// - An element is set by writing the field again, with the encodings of its other elements.
-    /// - An absent field has no elements, & a set or a map that is absent gets its first one.
+    /// - An absent field has no elements, and a set or a map that is absent gets its first one.
     pub(super) fn gen_message_element_setters(
         &self,
         code: &mut GoCode,
@@ -304,7 +304,7 @@ impl GoFile<'_> {
         let (method, doc, edit, fail): (String, String, &str, &str) = if is_adder {
             let adder: String = GoNames.element_adder_name(field.name);
             let doc: String = format!(
-                "// {adder} adds the value to the field `{field_name}`, & gets if it is new."
+                "// {adder} adds the value to the field `{field_name}`, and gets if it is new."
             );
             (adder, doc, "SetWithElement", "return false, err")
         } else {
@@ -331,7 +331,7 @@ impl GoFile<'_> {
         code.close();
     }
 
-    /// Writes the setter of an entry of the `key` & `value` types of the map `field`.
+    /// Writes the setter of an entry of the `key` and `value` types of the map `field`.
     ///
     /// # Note
     /// - The `map` is the ref of the bytes `field`.
@@ -391,7 +391,7 @@ impl GoFile<'_> {
         code.blank();
         code.line(
             format!(
-                "// {remover} removes the key from the field `{}`, & gets if it was there.",
+                "// {remover} removes the key from the field `{}`, and gets if it was there.",
                 field.field_name
             )
             .as_str(),

@@ -119,7 +119,7 @@ impl RustGenerator {
     /// # Note
     /// - The `value` is what the getter of the field returns.
     /// - The `support` is the path of the runtime `support` module.
-    /// - An absent field is set to zeros, & its presence bit is set too if it has one.
+    /// - An absent field is set to zeros, and its presence bit is set too if it has one.
     /// - A field in the tail has no calls, since it can't be set in place.
     fn setter_statements(
         &self,

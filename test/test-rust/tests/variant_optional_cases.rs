@@ -32,7 +32,7 @@ fn general_cases() {
         );
     }
 
-    // [tag][presence][value], where an absent fixed-size value is zeros & an absent
+    // [tag][presence][value], where an absent fixed-size value is zeros and an absent
     // variable-size value is only its presence byte
     assert_eq!(encode!(&GeneralCases::One(None)), [1, 0, 0, 0]);
     assert_eq!(encode!(&GeneralCases::One(Some(true))), [1, 0, 1, 1]);
@@ -136,7 +136,7 @@ fn named_cases() {
 
 #[test]
 fn buf_setters() {
-    // a case of a buf is set to no value & to a value, in the place of any other case
+    // a case of a buf is set to no value and to a value, in the place of any other case
     let mut buf: GeneralCasesBuf = GeneralCasesBuf::try_from(&GeneralCases::One(None)).unwrap();
     buf.set_one(&Some(true)).unwrap();
     assert_eq!(buf.as_bytes(), encode!(&GeneralCases::One(Some(true))));

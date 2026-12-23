@@ -19,7 +19,7 @@ export interface JsonFields {
   /** Optional floats, which are numbers or the names of values that aren't finite. */
   optional_floats: (number | 'NaN' | 'Infinity' | '-Infinity' | null)[];
 
-  /** A set of `u8` values, which is an array of numbers & not bytes. */
+  /** A set of `u8` values, which is an array of numbers and not bytes. */
   byte_set: number[];
 
   /** A map whose keys aren't text, which is an array of entries. */

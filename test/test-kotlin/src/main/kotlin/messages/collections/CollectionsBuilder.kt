@@ -32,7 +32,7 @@ class CollectionsBuilder(
     val six: List<String>? = null,
     /** A map. */
     val seven: Map<out String, Int>? = null,
-    /** A map of message keys & values. */
+    /** A map of message keys and values. */
     val eight: Map<out Entry, Source<Entry>>? = null,
     /** A boxed array of messages. */
     val nine: List<Source<Entry>>? = null,

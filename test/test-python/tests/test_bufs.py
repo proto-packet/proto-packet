@@ -46,7 +46,7 @@ class TestBufs(unittest.TestCase):
     """The `Buf` of a message."""
 
     def test_integer_fields(self) -> None:
-        """A field that is added or removed moves the others, & the buf stays the encoding of the
+        """A field that is added or removed moves the others, and the buf stays the encoding of the
         native message."""
         steps: Steps = Steps(7)
         for run in range(20):
@@ -110,7 +110,7 @@ class TestBufs(unittest.TestCase):
             CollectionsBuf(buf.encode())
 
     def test_out_of_range(self) -> None:
-        """A value out of the range of its type fails to be set, & the buf doesn't change."""
+        """A value out of the range of its type fails to be set, and the buf doesn't change."""
         buf: IntegerFieldsBuf = IntegerFieldsBuf(IntegerFields(one=1))
         for value in [256, -1]:
             with self.assertRaises(pp.EncodeError) as context:

@@ -56,7 +56,7 @@ const TYPE_KINDS: [CompletionItemKind; 4] = [
 
 #[test]
 fn types() {
-    // the types of the file & its imports, the built-in types, & the other types of the project
+    // the types of the file and its imports, the built-in types, and the other types of the project
     let mut client: LspClient = LspClient::start();
     let text: String = client
         .text("shapes.pps")
@@ -64,7 +64,7 @@ fn types() {
     client.open_with("shapes.pps", text.as_str());
     let items: Vec<CompletionItem> = complete(&mut client, "shapes.pps", "size: ", 6);
 
-    // an import with an alias is its alias, & the types that need an import are last
+    // an import with an alias is its alias, and the types that need an import are last
     assert_eq!(
         labels(&items, &TYPE_KINDS),
         ["Outline", "Point", "Shade", "Shape", "Canvas", "Lone"]
@@ -179,7 +179,7 @@ fn other_places() {
 
 #[test]
 fn keywords_of_a_file() {
-    // a statement of a file is an import before the first type, & a type
+    // a statement of a file is an import before the first type, and a type
     let mut client: LspClient = LspClient::start();
     client.open_with("extra/lone.pps", "im");
     let items: Vec<CompletionItem> = complete(&mut client, "extra/lone.pps", "im", 2);
@@ -227,7 +227,7 @@ fn keywords_of_a_body() {
         text.replace("    r\n", "    reserved\n")
     );
 
-    // only a member follows a member, & a struct reserves nothing
+    // only a member follows a member, and a struct reserves nothing
     let text: String = original.replace(
         "    corner: points.Point = 3;",
         "    corner: points.Point = 3;\n    d",

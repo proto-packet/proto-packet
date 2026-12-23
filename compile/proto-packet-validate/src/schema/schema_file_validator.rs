@@ -46,7 +46,7 @@ impl SchemaFileValidator<'_> {
     /// Validates a schema file.
     ///
     /// # Note
-    /// - The errors of every import & type declaration are returned.
+    /// - The errors of every import and type declaration are returned.
     /// - A type declaration with errors isn't added, so later ones of its name aren't duplicates.
     pub fn validate(&self, tree: &SchemaFileTree) -> Result<SchemaFile, Vec<ValidateError>> {
         let mut errors: Vec<ValidateError> = Vec::default();
@@ -60,7 +60,7 @@ impl SchemaFileValidator<'_> {
         }
     }
 
-    /// Validates the imports of the `tree` & adds them to the `schema_file`.
+    /// Validates the imports of the `tree` and adds them to the `schema_file`.
     fn add_imports(
         &self,
         tree: &SchemaFileTree,
@@ -89,7 +89,7 @@ impl SchemaFileValidator<'_> {
         }
     }
 
-    /// Validates the type declarations of the `tree` & adds them to the `schema_file`.
+    /// Validates the type declarations of the `tree` and adds them to the `schema_file`.
     fn add_type_decs(
         &self,
         tree: &SchemaFileTree,

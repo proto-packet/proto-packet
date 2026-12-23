@@ -9,7 +9,7 @@ export interface Entry {
   value?: number;
 }
 
-/** A message with list, array, map & set fields. */
+/** A message with list, array, map and set fields. */
 export interface Collections {
   /** A list of fixed-size elements. */
   one?: number[];
@@ -32,7 +32,7 @@ export interface Collections {
   /** A map. */
   seven?: { [key: string]: number };
 
-  /** A map of message keys & values. */
+  /** A map of message keys and values. */
   eight?: [Entry, Entry][];
 
   /** A boxed array of messages. */

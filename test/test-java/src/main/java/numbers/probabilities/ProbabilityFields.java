@@ -48,7 +48,7 @@ import java.util.SortedMap;
  *     // An array of `p16` values.
  *     six: [3]p16;
  *
- *     // A map of `p8` keys & `p32` values.
+ *     // A map of `p8` keys and `p32` values.
  *     seven: map<p8, p32>;
  *
  *     // A list of plain structs of probabilities.
@@ -338,7 +338,7 @@ public final class ProbabilityFields
     }
 
     /**
-     * A map of <code>p8</code> keys &amp; <code>p32</code> values.
+     * A map of <code>p8</code> keys and <code>p32</code> values.
      *
      * @return the value
      */

@@ -13,7 +13,7 @@ struct Vector {
     z: f32;
 }
 
-// A struct of plain structs & an array of them.
+// A struct of plain structs and an array of them.
 struct Triangle {
 
     // The corners.
@@ -23,7 +23,7 @@ struct Triangle {
     normal: Vector;
 }
 
-// A struct with a number that is checked & one that isn't.
+// A struct with a number that is checked and one that isn't.
 struct Weighted {
 
     // The id.

@@ -19,7 +19,7 @@ import io.github.protopacket.types.Float128
 import io.github.protopacket.types.Float16
 
 /**
- * A variant with `f16` & `f128` cases.
+ * A variant with `f16` and `f128` cases.
  *
  * ```
  * variant FloatCase {
@@ -43,7 +43,7 @@ sealed interface FloatCase : Packet, Comparable<FloatCase>, FloatCaseView {
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<FloatCase> =
             Named.variant(

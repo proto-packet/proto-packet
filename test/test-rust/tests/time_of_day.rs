@@ -12,7 +12,7 @@ use proto_packet_test::time_of_day::{
 };
 use support::{check_serde, from_json, join};
 
-/// Creates the time of day of the `hour`, the `minute` & the `second`.
+/// Creates the time of day of the `hour`, the `minute` and the `second`.
 fn time(hour: u8, minute: u8, second: u8) -> TimeOfDay {
     TimeOfDay::from_parts(hour, minute, second, 0).unwrap()
 }
@@ -122,7 +122,7 @@ fn validation() {
         &day()
     ]))));
 
-    // the field of a struct, its optional field & an element of its array
+    // the field of a struct, its optional field and an element of its array
     let value: TimeOfDayFields = TimeOfDayFields::new(
         time(1, 0, 0),
         Some(time(2, 0, 0)),

@@ -22,7 +22,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A shape, with the tag number &amp; the name of a removed case reserved.
+ * A shape, with the tag number and the name of a removed case reserved.
  *
  * <pre>{@code
  * variant Shape {

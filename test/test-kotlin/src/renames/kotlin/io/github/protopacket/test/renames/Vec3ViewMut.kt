@@ -5,7 +5,7 @@ package io.github.protopacket.test.renames
 import io.github.protopacket.Source
 
 /**
- * The setters of the fixed-size fields of a [Vec3], which its mut & its buf share.
+ * The setters of the fixed-size fields of a [Vec3], which its mut and its buf share.
  *
  * A field of a variable size has no setter here, since a mut can't resize its bytes.
  */

@@ -57,8 +57,8 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The first case is for the cases the variant doesn't have.
-    /// - An unrecognized case is kept & written back unchanged.
-    /// - A boxed case holds its value in a `Box`, & a case without a value is a unit case.
+    /// - An unrecognized case is kept and written back unchanged.
+    /// - A boxed case holds its value in a `Box`, and a case without a value is a unit case.
     /// - The order isn't derived, since a variant is ordered by its encoded bytes.
     fn gen_variant_dec(&self, context: &VariantContext) -> RustEnum {
         let mut dec: RustEnum = RustEnum::from(self.form_ident(context, Form::Native));
@@ -86,10 +86,10 @@ impl RustGenerator {
     /// Generates the private module with what an unrecognized case holds.
     ///
     /// # Note
-    /// - An unrecognized case holds its tag number & the bytes of its value.
+    /// - An unrecognized case holds its tag number and the bytes of its value.
     fn gen_variant_unrecognized_mod(&self) -> String {
         let code: String = format!(
-            "/// The tag number & the bytes of the value of an unrecognized case.
+            "/// The tag number and the bytes of the value of an unrecognized case.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub struct UnrecognizedCase {{
@@ -157,8 +157,8 @@ self.value.as_slice()
     /// - The variants aren't written to compare their bytes.
     /// - Two readers with different versions of a variant can't agree on an order of its cases.
     /// - The order of a variant is the order of its bytes.
-    /// - The bytes of a variant are its tag number & then its value.
-    /// - Two values of a case are compared by their bytes, & two cases by their tag numbers.
+    /// - The bytes of a variant are its tag number and then its value.
+    /// - Two values of a case are compared by their bytes, and two cases by their tag numbers.
     /// - The type of a value is inferred, since a named type can be too long for rustfmt.
     /// - A case without a value has no bytes to compare.
     fn gen_variant_ord(&self, context: &VariantContext) -> ImplBlock {
@@ -251,13 +251,13 @@ self.value.as_slice()
             .with_function(cmp)
     }
 
-    /// Generates the equality of the native variant & the ref.
+    /// Generates the equality of the native variant and the ref.
     ///
     /// # Note
     /// - The equality compares the value of the case the native variant holds.
-    /// - A case with a view is compared as views of the native value & the ref.
+    /// - A case with a view is compared as views of the native value and the ref.
     /// - A struct, a list, an array, a set, a map or an optional value has a view.
-    /// - An unrecognized case is compared by its tag number & the bytes of its value.
+    /// - An unrecognized case is compared by its tag number and the bytes of its value.
     fn gen_variant_eq_ref(&self, context: &VariantContext) -> ImplBlock {
         let type_ident: String = self.form_ident(context, Form::Native);
         let ref_ident: String = self.form_ident(context, Form::Ref);
@@ -283,7 +283,7 @@ self.value.as_slice()
     /// Gets the expression that checks if the `value` of the `case` equals the `other` ref.
     ///
     /// # Note
-    /// - A value with a view is compared as views of the native value & the ref.
+    /// - A value with a view is compared as views of the native value and the ref.
     /// - An optional value or a bitset is compared by its `Element` impl.
     fn case_eq_ref(&self, case: &VariantCaseContext) -> String {
         let getter: String = self.getter_ident(case);
@@ -301,7 +301,7 @@ self.value.as_slice()
         }
     }
 
-    /// Generates the impl block with the tag number of the case & a getter for each case.
+    /// Generates the impl block with the tag number of the case and a getter for each case.
     ///
     /// # Note
     /// - A case without a value has a check instead of a getter.
@@ -363,7 +363,7 @@ self.value.as_slice()
     /// Generates the statement that is the encoded length of the variant, for the case it holds.
     ///
     /// # Note
-    /// - The value of a case that is read & written with its levels has the levels left for it.
+    /// - The value of a case that is read and written with its levels has the levels left for it.
     /// - The levels left for a value are one less than the variant has.
     /// - The value of a case the variant doesn't know is only its bytes.
     /// - The bytes of an unrecognized case have no levels to count.
@@ -394,7 +394,7 @@ self.value.as_slice()
         )
     }
 
-    /// Generates the function that encodes the tag & the value of the case.
+    /// Generates the function that encodes the tag and the value of the case.
     ///
     /// # Note
     /// - The target isn't checked.
@@ -427,7 +427,7 @@ self.value.as_slice()
     ///
     /// # Note
     /// - A case with a tag number the variant doesn't have is unrecognized.
-    /// - An unrecognized case is kept as its tag number & the bytes of its value.
+    /// - An unrecognized case is kept as its tag number and the bytes of its value.
     fn gen_variant_decoding(&self, context: &VariantContext) -> ImplBlock {
         let mut decode_unchecked: Function = self
             .gen_decode_unchecked(context.noun())

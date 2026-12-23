@@ -8,7 +8,7 @@ use proto_packet_tree::{Message, Struct, Variant, WithTypeName};
 impl GoFile<'_> {
     //! Forms
 
-    /// Writes the forms of the `structure`: its ref, its buf, its mut, its view mut & its builder.
+    /// Writes the forms of the `structure`.
     ///
     /// # Note
     /// - A struct whose builder would be the struct itself has none.
@@ -29,7 +29,7 @@ impl GoFile<'_> {
         }
     }
 
-    /// Writes the ref, the buf & the builder of the `message`, with the `fields` in tag order.
+    /// Writes the ref, the buf and the builder of the `message`, with the `fields` in tag order.
     ///
     /// # Note
     /// - A message whose builder would be the message itself has none.
@@ -48,7 +48,7 @@ impl GoFile<'_> {
         }
     }
 
-    /// Writes the forms of the `variant`: its ref, its buf & its builder.
+    /// Writes the forms of the `variant`.
     ///
     /// # Note
     /// - A variant whose builder would be the variant itself has none.

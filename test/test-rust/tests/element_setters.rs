@@ -30,7 +30,7 @@ fn arrays() -> ArrayFields {
 
 #[test]
 fn array_elements() {
-    // a native element is set in place, & an index past the last element changes nothing
+    // a native element is set in place, and an index past the last element changes nothing
     let mut expected: ArrayFields = arrays();
     assert_eq!(
         expected.set_one_at(1, Float32::new(9.0)),
@@ -45,7 +45,7 @@ fn array_elements() {
     assert_eq!(expected.set_one_at(3, Float32::new(0.0)), None);
     assert_eq!(expected.set_six_at(2, [0, 0]), None);
 
-    // an element of an array in the header is set in place by a mut, a view mut & a buf
+    // an element of an array in the header is set in place by a mut, a view mut and a buf
     let mut bytes: Vec<u8> = encode!(&arrays());
     let mut encoded: ArrayFieldsMut<'_> = ArrayFieldsMut::new(bytes.as_mut_slice()).unwrap();
     encoded.set_one_at(1, Float32::new(9.0)).unwrap();
@@ -127,7 +127,7 @@ fn optional_elements() {
     assert_eq!(native, present.clone().with_five(Some([1, 9, 3, 4])));
     assert_eq!(buf.as_bytes(), encode!(&native).as_slice());
 
-    // an absent map gets its first entry, & a key is never removed from it
+    // an absent map gets its first entry, and a key is never removed from it
     let absent: MapFields = MapFields::new(
         BTreeMap::default(),
         BTreeMap::default(),
@@ -164,7 +164,7 @@ fn map_entries() {
     let mut buf: MapFieldsBuf = MapFieldsBuf::try_from(&native).unwrap();
     let mut expected: MapFields = native.clone();
 
-    // a key is added in order, & a key that is there gets the new value
+    // a key is added in order, and a key that is there gets the new value
     for (key, value) in [(2, 20), (3, 33), (0, 0), (9, u64::MAX)] {
         buf.set_one_entry(&key, &value).unwrap();
         expected.set_one_entry(key, value);
@@ -178,7 +178,7 @@ fn map_entries() {
     expected.set_seven_entry(2, Empty::new());
     assert_eq!(buf.as_bytes(), encode!(&expected).as_slice());
 
-    // a removed key is gone, & a key that isn't there changes nothing
+    // a removed key is gone, and a key that isn't there changes nothing
     assert_eq!(buf.remove_one_entry(&1), Ok(true));
     assert_eq!(expected.remove_one_entry(&1), Some(10));
     assert_eq!(buf.remove_one_entry(&5), Ok(false));
@@ -194,7 +194,7 @@ fn map_entries() {
 fn message_elements() {
     let mut buf: CollectionsBuf = CollectionsBuf::try_from(&Collections::default()).unwrap();
 
-    // an absent field has no elements, & an absent map gets its first entry
+    // an absent field has no elements, and an absent map gets its first entry
     assert_eq!(buf.set_one_at(0, &1), Err(Error::IndexOutOfRange));
     assert_eq!(buf.set_four_at(0, &1), Err(Error::IndexOutOfRange));
     buf.set_seven_entry("k", &5).unwrap();

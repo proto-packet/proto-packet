@@ -35,7 +35,7 @@ export interface FixedFields {
   /** A set of decimals. */
   eight: string[];
 
-  /** A map of decimal keys & values. */
+  /** A map of decimal keys and values. */
   nine: { [key: string]: string };
 
   /** A list of plain structs of decimals. */

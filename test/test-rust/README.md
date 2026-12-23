@@ -8,9 +8,9 @@ This library tests the generated ProtoPacket Rust code.
 ## Miri
 
 `miri.sh` runs the tests under [Miri](https://github.com/rust-lang/miri), which checks the unsafe
-code of the runtime & the generated code for undefined behavior.
+code of the runtime and the generated code for undefined behavior.
 
-It needs a nightly toolchain with the `miri` & `rust-src` components.
+It needs a nightly toolchain with the `miri` and `rust-src` components.
 
 ```sh
 ./miri.sh                                         # every test file, little-endian
@@ -22,5 +22,5 @@ It needs a nightly toolchain with the `miri` & `rust-src` components.
 - Miri interprets the tests, so any target runs on any machine.
 - The default target is `x86_64-unknown-linux-gnu`.
 - The CBOR tests fail on an ARM target, where a dependency has inline assembly.
-- A test file that runs for half an hour is stopped, & fails.
+- A test file that runs for half an hour is stopped, and fails.
 - The large arrays of `boxing` are skipped, since they take hours.

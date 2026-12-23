@@ -14,7 +14,7 @@ if [[ $# == 0 ]]; then
     files=("${files[@]%.rs}")
 fi
 
-# Limits: the seconds a test file gets, & the test files that run at once
+# Limits: the seconds a test file gets, and the test files that run at once
 LIMIT=1800
 JOBS="$(getconf _NPROCESSORS_ONLN)"
 

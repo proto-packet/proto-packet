@@ -21,7 +21,7 @@ func versionTwo() *versions.VersionTwo {
 
 // TestMessageUnknownFields checks that an older reader keeps the fields of its unknown tags.
 //
-// They are written back in binary & in JSON.
+// They are written back in binary and in JSON.
 func TestMessageUnknownFields(t *testing.T) {
 	b := encode(t, versionTwo())
 	var one versions.VersionOne

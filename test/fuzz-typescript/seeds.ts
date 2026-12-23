@@ -1,7 +1,7 @@
 /**
  * The seeds of the fuzz targets, which `node seeds.ts <folder>` writes to a folder for each target.
  *
- * - The seeds of `decode` are the bytes of each test vector, & those of `json` its JSON.
+ * - The seeds of `decode` are the bytes of each test vector, and those of `json` its JSON.
  * - The inputs in `inputs/<target>/` are seeds of their target too, as the hex text of their bytes.
  *
  * @module

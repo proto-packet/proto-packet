@@ -18,7 +18,7 @@ import variants.shapes.ShapeRef
 /**
  * A buf of a [VariantMessage]: its bytes, which its setters rewrite.
  *
- * A setter writes a present field of a fixed size in place, & moves the other fields otherwise.
+ * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
 class VariantMessageBuf private constructor(private var bytes_: ByteArray) : VariantMessageView {
     override val one: ShapeRef?

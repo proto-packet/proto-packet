@@ -35,7 +35,7 @@ class LookupService<C>(
     }
 
     companion object {
-        /** The name of the service, which is its mod path & its type name. */
+        /** The name of the service, which is its mod path and its type name. */
         const val NAME: String = "renames.Lookup"
 
         /** The names of the calls. */

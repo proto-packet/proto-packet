@@ -7,7 +7,7 @@ struct TypeCode {
     /// The name in the code.
     name: String,
 
-    /// The doc comment & the declaration of its type.
+    /// The doc comment and the declaration of its type.
     declaration: String,
 
     /// The value beside its type.
@@ -17,10 +17,10 @@ struct TypeCode {
     forms: Option<FormsCode>,
 }
 
-/// The code of the forms of a type: its view, its ref, its buf & its mut.
+/// The code of the forms of a type.
 #[derive(Default)]
 pub(crate) struct FormsCode {
-    /// The types, which typed code & declaration files have. (ex: the view interface)
+    /// The types, which typed code and declaration files have. (ex: the view interface)
     pub(crate) types: String,
 
     /// The values, which code files have. (ex: the ref class)
@@ -32,10 +32,10 @@ pub(crate) struct FormsCode {
 
 /// The code of the client of a service.
 pub(crate) struct ClientCode {
-    /// The doc comment & the class, which code files have.
+    /// The doc comment and the class, which code files have.
     pub(crate) class: String,
 
-    /// The doc comment & the declaration of the class, which declaration files have.
+    /// The doc comment and the declaration of the class, which declaration files have.
     pub(crate) declaration: String,
 }
 
@@ -50,7 +50,7 @@ enum ValueCode {
         codec: String,
     },
 
-    /// The class that dispatches the calls of a service, & its client.
+    /// The class that dispatches the calls of a service, and its client.
     Dispatcher {
         /// The name in the code. (ex: `GreeterService`)
         name: String,
@@ -78,8 +78,8 @@ impl FileContext<'_> {
     /// Generates the files of the schema file.
     ///
     /// # Note
-    /// - In TypeScript, the file has the types & the codecs.
-    /// - In JavaScript, the `.js` file has the codecs & the `.d.ts` file the types.
+    /// - In TypeScript, the file has the types and the codecs.
+    /// - In JavaScript, the `.js` file has the codecs and the `.d.ts` file the types.
     /// - In the JSON types, the file has only the types of the JSON.
     pub(crate) fn gen_files(self) -> Vec<GeneratedFile> {
         if self.generator.is_json_types() {
@@ -108,7 +108,7 @@ impl FileContext<'_> {
         self.file(self.generator.code_path(self.mod_path), code.into())
     }
 
-    /// Generates the files of the types & the codecs.
+    /// Generates the files of the types and the codecs.
     fn gen_code_files(mut self) -> Vec<GeneratedFile> {
         let types: Vec<TypeCode> = self
             .schema_file
@@ -221,7 +221,7 @@ impl FileContext<'_> {
         }
     }
 
-    /// Gets the start of the declaration of the codec with the `name` & the `codec_type`.
+    /// Gets the start of the declaration of the codec with the `name` and the `codec_type`.
     fn codec_prefix(&self, name: &str, codec_type: &str) -> String {
         if self.generator.dialect().is_typed() {
             format!("export const {name}: {codec_type} = ")
@@ -233,7 +233,7 @@ impl FileContext<'_> {
     /// Gets the type of the codec of the `type_dec` with the `name`, of the `kind` in the runtime.
     ///
     /// # Note
-    /// - A struct & a message have their refs, & a variant its refs & its bufs.
+    /// - A struct and a message have their refs, and a variant its refs and its bufs.
     /// - (ex: `pp.Struct<Point, PointRef>` or `pp.Variant<Shape, ShapeRef, ShapeBuf>`)
     pub(crate) fn codec_type(&self, type_dec: &TypeDec, name: &str, kind: &str) -> String {
         let form = |suffix: &str| -> String { self.generator.form_name(type_dec, suffix) };
@@ -356,7 +356,7 @@ impl FileContext<'_> {
         code.into()
     }
 
-    /// Writes the layout check of the dependency type with the `name` & the `alias`.
+    /// Writes the layout check of the dependency type with the `name` and the `alias`.
     fn gen_dependency_check(&self, code: &mut ScriptCode, name: &QualifiedName, alias: &str) {
         let type_dec: &TypeDec = self
             .project
@@ -385,8 +385,8 @@ impl FileContext<'_> {
     /// Generates the imports of the types of other modules.
     ///
     /// # Note
-    /// - A code file imports the values it uses, & the types too when it `is_typed`.
-    /// - A name used only as a type has `type`, & an import of only types is an `import type`.
+    /// - A code file imports the values it uses, and the types too when it `is_typed`.
+    /// - A name used only as a type has `type`, and an import of only types is an `import type`.
     /// - A declaration file has only types.
     fn gen_imports(&self, code: &mut ScriptCode, is_typed: bool, is_declaration: bool) {
         for (path, names) in &self.imports {
@@ -437,7 +437,7 @@ impl FileContext<'_> {
     /// Writes the doc comment of the codec of the type of the `type_code`.
     fn codec_doc(code: &mut ScriptCode, type_code: &TypeCode) {
         code.line(format!(
-            "/** The codec of {{@link {}}}, with its binary & JSON functions. */",
+            "/** The codec of {{@link {}}}, with its binary and JSON functions. */",
             type_code.name
         ));
     }
@@ -450,7 +450,7 @@ impl FileContext<'_> {
         }
     }
 
-    /// Creates the generated file with the `path` & the `code`.
+    /// Creates the generated file with the `path` and the `code`.
     fn file(&self, path: std::path::PathBuf, code: String) -> GeneratedFile {
         let content: String = format!("{}\n\n{code}", GeneratedFile::marker_line("//"));
         GeneratedFile::new(path, content)

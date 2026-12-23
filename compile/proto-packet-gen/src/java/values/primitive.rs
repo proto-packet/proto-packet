@@ -6,7 +6,7 @@ use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
 /// # Note
 /// - An unsigned integer is the signed type of its size, with the same bits.
 /// - A `char` is its code point, as an `int`.
-/// - A time is stored as its number, & a getter wraps it in its runtime type.
+/// - A time is stored as its number, and a getter wraps it in its runtime type.
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
 pub(crate) enum Primitive {
     Bool,
@@ -99,7 +99,7 @@ impl Primitive {
         self.time_type().is_some()
     }
 
-    /// Gets the type of a value: the runtime type of a time, or the stored type.
+    /// Gets the type of a value, which is the runtime type of a time, or the stored type.
     pub(crate) fn value_type(self, file: &JavaFile) -> String {
         match self.time_type() {
             Some(name) => file.rt(format!("types.{name}").as_str()),
@@ -203,7 +203,7 @@ impl Primitive {
     /// Gets the stored number of the `value` of the value type.
     ///
     /// # Note
-    /// - A float is normalized, so `-0.0` is `0.0` & each `NaN` is the same.
+    /// - A float is normalized, so `-0.0` is `0.0` and each `NaN` is the same.
     pub(crate) fn to_stored(self, file: &JavaFile, value: &str) -> String {
         match self {
             Self::F32 | Self::F64 => format!("{}.normalize({value})", file.rt("codec.Floats")),
@@ -261,7 +261,7 @@ impl Primitive {
 impl Primitive {
     //! Order
 
-    /// Gets the expression that compares the stored numbers `a` & `b`.
+    /// Gets the expression that compares the stored numbers `a` and `b`.
     pub(crate) fn compare(self, a: &str, b: &str) -> String {
         let function: &str = match self {
             Self::Bool => "Boolean.compare",
@@ -292,7 +292,7 @@ impl Primitive {
         }
     }
 
-    /// Gets the expression that checks if the stored numbers `a` & `b` are equal.
+    /// Gets the expression that checks if the stored numbers `a` and `b` are equal.
     pub(crate) fn equal(self, a: &str, b: &str) -> String {
         match self {
             Self::F32 | Self::F64 => format!("{} == 0", self.compare(a, b)),

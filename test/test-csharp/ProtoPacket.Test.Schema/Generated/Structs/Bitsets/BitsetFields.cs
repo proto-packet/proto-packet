@@ -18,7 +18,7 @@ namespace ProtoPacket.Test.Structs.Bitsets;
 ///     // A list of bitsets.
 ///     three: []bitset;
 ///
-///     // A map of bitset keys &amp; values.
+///     // A map of bitset keys and values.
 ///     four: map&lt;bitset, bitset&gt;;
 /// }
 /// </code>
@@ -41,7 +41,7 @@ public sealed partial class BitsetFields : global::System.IEquatable<global::Pro
     public required global::System.Collections.Generic.List<global::ProtoPacket.Bitset> Three { get; set; }
 
     /// <summary>
-    /// A map of bitset keys &amp; values.
+    /// A map of bitset keys and values.
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset> Four { get; set; }
 
@@ -427,7 +427,7 @@ public readonly struct BitsetFieldsRef : global::ProtoPacket.Test.Structs.Bitset
     public global::ProtoPacket.ListRef<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>> Three => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 4, 2));
 
     /// <summary>
-    /// A map of bitset keys &amp; values.
+    /// A map of bitset keys and values.
     /// </summary>
     public global::ProtoPacket.MapRef<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>, global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>> Four => global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>, global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 4, 3));
 
@@ -710,7 +710,7 @@ public readonly struct BitsetFieldsBuilder : global::ProtoPacket.Codecs.IEncoder
     public required global::ProtoPacket.BuildList<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec> Three { get; init; }
 
     /// <summary>
-    /// A map of bitset keys &amp; values.
+    /// A map of bitset keys and values.
     /// </summary>
     public required global::ProtoPacket.BuildMap<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec> Four { get; init; }
 
@@ -785,7 +785,7 @@ public interface IBitsetFieldsView
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bitset> Three { get; }
 
     /// <summary>
-    /// A map of bitset keys &amp; values.
+    /// A map of bitset keys and values.
     /// </summary>
     global::ProtoPacket.IMapView<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Bitset> Four { get; }
 }

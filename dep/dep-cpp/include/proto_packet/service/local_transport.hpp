@@ -26,7 +26,7 @@ class LocalTransport final : public Transport {
 public:
     /// Creates a new `LocalTransport` of the `service`, which outlives it, with the `context` of its calls.
     ///
-    /// The `format` of the requests & the responses is binary by default.
+    /// The `format` of the requests and the responses is binary by default.
     LocalTransport(const Service<Context>& service, Context context,
                    Format format = Format::Binary)
         : service_(service), context_(std::move(context)), format_(format) {}

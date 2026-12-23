@@ -12,7 +12,7 @@ from tests.support import check_codec, check_decode_error
 
 
 def zeros() -> big_ints.BigIntFields:
-    """Gets the fields with every integer 0 & every collection empty."""
+    """Gets the fields with every integer 0 and every collection empty."""
     return big_ints.BigIntFields(0, None, (), (0, 0), frozenset(), pp.FrozenMap())
 
 
@@ -20,7 +20,7 @@ class TestBigInts(unittest.TestCase):
     """The `bigint` type."""
 
     def test_encoding(self) -> None:
-        """A `bigint` is its fewest little-endian two's complement bytes, & 0 has none."""
+        """A `bigint` is its fewest little-endian two's complement bytes, and 0 has none."""
         test_cases: list[tuple[int, str]] = [
             (0, ""),
             (1, "01"),
@@ -63,7 +63,7 @@ class TestBigInts(unittest.TestCase):
                 big_ints.BigIntCaseValue(value).encode()  # type: ignore[arg-type]
 
     def test_json(self) -> None:
-        """A `bigint` is its decimal text, & an integer number is read too."""
+        """A `bigint` is its decimal text, and an integer number is read too."""
         test_cases: list[tuple[str, int]] = [
             ("-5", -5),
             ('"-5"', -5),
@@ -91,7 +91,7 @@ class TestBigInts(unittest.TestCase):
                 big_ints.BigIntCase.from_json(f'{{"Value":{text}}}')
 
     def test_order(self) -> None:
-        """A `bigint` is ordered as a number, & a map of `bigint` keys is an object."""
+        """A `bigint` is ordered as a number, and a map of `bigint` keys is an object."""
         value = dataclasses.replace(
             zeros(),
             five=frozenset([1000, -1, 0, 5, -300]),
@@ -104,7 +104,7 @@ class TestBigInts(unittest.TestCase):
         self.assertEqual(big_ints.BigIntFields.decode(value.encode()), value)
 
     def test_fields(self) -> None:
-        """A `bigint` field is in the tail of a struct, & an optional one has a presence bit."""
+        """A `bigint` field is in the tail of a struct, and an optional one has a presence bit."""
         value = dataclasses.replace(zeros(), one=-129, two=0, three=(1, 0, -1))
         self.assertEqual(big_ints.BigIntFields.decode(value.encode()), value)
         absent = big_ints.BigIntFields.decode(zeros().encode())

@@ -191,7 +191,7 @@ func (v *Entry) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type EntryRef []byte
 
-// NewEntryRef checks the bytes of a message like its decoding, & views them.
+// NewEntryRef checks the bytes of a message like its decoding, and views them.
 func NewEntryRef(b []byte) (EntryRef, error) {
 	if err := EntryRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -263,7 +263,7 @@ type EntryBuf struct {
 	b []byte
 }
 
-// NewEntryBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewEntryBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewEntryBuf(b []byte) (EntryBuf, error) {
 	r, err := NewEntryRef(b)
 	if err != nil {
@@ -397,7 +397,7 @@ func ProtoPacketLayoutEntry() protopacket.Layout {
 	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
-// A message with list, array, map & set fields.
+// A message with list, array, map and set fields.
 //
 //	message Collections {
 //	    // A list of fixed-size elements.
@@ -421,7 +421,7 @@ func ProtoPacketLayoutEntry() protopacket.Layout {
 //	    // A map.
 //	    seven: map<string, u32> = 7;
 //
-//	    // A map of message keys & values.
+//	    // A map of message keys and values.
 //	    eight: map<messages.collections.Entry, messages.collections.Entry> = 8;
 //
 //	    // A boxed array of messages.
@@ -452,7 +452,7 @@ type Collections struct {
 	// A map.
 	Seven protopacket.Option[map[string]uint32]
 
-	// A map of message keys & values.
+	// A map of message keys and values.
 	Eight protopacket.Option[[]protopacket.Entry[Entry, Entry]]
 
 	// A boxed array of messages.
@@ -1217,7 +1217,7 @@ func (v *Collections) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type CollectionsRef []byte
 
-// NewCollectionsRef checks the bytes of a message like its decoding, & views them.
+// NewCollectionsRef checks the bytes of a message like its decoding, and views them.
 func NewCollectionsRef(b []byte) (CollectionsRef, error) {
 	if err := CollectionsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1490,7 +1490,7 @@ type CollectionsBuf struct {
 	b []byte
 }
 
-// NewCollectionsBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewCollectionsBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewCollectionsBuf(b []byte) (CollectionsBuf, error) {
 	r, err := NewCollectionsRef(b)
 	if err != nil {
@@ -1984,7 +1984,7 @@ func (b *CollectionsBuf) SetSevenEntry(k string, v uint32) error {
 	return nil
 }
 
-// RemoveSevenEntry removes the key from the field `seven`, & gets if it was there.
+// RemoveSevenEntry removes the key from the field `seven`, and gets if it was there.
 func (b *CollectionsBuf) RemoveSevenEntry(k string) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.String(k)
@@ -2036,7 +2036,7 @@ func (b *CollectionsBuf) SetEightEntry(k Entry, v Entry) error {
 	return nil
 }
 
-// RemoveEightEntry removes the key from the field `eight`, & gets if it was there.
+// RemoveEightEntry removes the key from the field `eight`, and gets if it was there.
 func (b *CollectionsBuf) RemoveEightEntry(k Entry) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	k.EncodePacket(e)
@@ -2085,7 +2085,7 @@ func (b *CollectionsBuf) SetNineAt(i int, v Entry) error {
 	return nil
 }
 
-// AddTenElement adds the value to the field `ten`, & gets if it is new.
+// AddTenElement adds the value to the field `ten`, and gets if it is new.
 func (b *CollectionsBuf) AddTenElement(v Entry) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	v.EncodePacket(e)
@@ -2395,7 +2395,7 @@ type CollectionsBuilder struct {
 	// A map.
 	Seven protopacket.Option[protopacket.Entries[string, uint32]]
 
-	// A map of message keys & values.
+	// A map of message keys and values.
 	Eight protopacket.Option[protopacket.Entries[Entry, Entry]]
 
 	// A boxed array of messages.

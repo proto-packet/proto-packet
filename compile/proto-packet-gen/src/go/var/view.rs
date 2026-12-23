@@ -8,9 +8,9 @@ impl GoFile<'_> {
     /// Gets the Go type of the view of a value of the `type_tag`, which a ref reads.
     ///
     /// # Note
-    /// - A struct, a message or a variant is its ref, & bytes are a slice of the encoded bytes.
+    /// - A struct, a message or a variant is its ref, and bytes are a slice of the encoded bytes.
     /// - A list, an array, a set or a map is a view that reads an element when it is got.
-    /// - An element of a set & a key of a map are read as Go values, to compare with others.
+    /// - An element of a set and a key of a map are read as Go values, to compare with others.
     pub(crate) fn view_type(&self, type_tag: &TypeTag) -> String {
         match type_tag {
             TypeTag::Named(name) if self.kind(type_tag) != Some(GoKind::Enum) => {
@@ -412,7 +412,7 @@ impl GoFile<'_> {
     /// Gets a func that reads the Go value of a value of the `type_tag` from its checked bytes.
     ///
     /// # Note
-    /// - A struct, a message or a variant is read by its ref, & a collection by its decoding.
+    /// - A struct, a message or a variant is read by its ref, and a collection by its decoding.
     pub(crate) fn native_fn(&self, type_tag: &TypeTag, depth: usize) -> String {
         let b: String = format!("b{depth}");
         let go_type: String = self.go_type(type_tag);

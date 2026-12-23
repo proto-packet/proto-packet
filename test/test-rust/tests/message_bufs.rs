@@ -33,7 +33,7 @@ const fn wide(value: u64) -> u128 {
 
 #[test]
 fn integer_fields() {
-    // a field that is added or removed moves the others in place, & the buf stays the encoding
+    // a field that is added or removed moves the others in place, and the buf stays the encoding
     // of the native message
     let mut steps: Steps = Steps { state: 7 };
     for run in 0..20 {

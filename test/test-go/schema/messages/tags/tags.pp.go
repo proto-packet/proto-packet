@@ -6,7 +6,7 @@ import (
 	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
 )
 
-// A message with the smallest & the largest tag numbers.
+// A message with the smallest and the largest tag numbers.
 //
 //	message EdgeTags {
 //	    // The field with the smallest tag number.
@@ -192,7 +192,7 @@ func (v *EdgeTags) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type EdgeTagsRef []byte
 
-// NewEdgeTagsRef checks the bytes of a message like its decoding, & views them.
+// NewEdgeTagsRef checks the bytes of a message like its decoding, and views them.
 func NewEdgeTagsRef(b []byte) (EdgeTagsRef, error) {
 	if err := EdgeTagsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -264,7 +264,7 @@ type EdgeTagsBuf struct {
 	b []byte
 }
 
-// NewEdgeTagsBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewEdgeTagsBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewEdgeTagsBuf(b []byte) (EdgeTagsBuf, error) {
 	r, err := NewEdgeTagsRef(b)
 	if err != nil {
@@ -399,7 +399,7 @@ func ProtoPacketLayoutEdgeTags() protopacket.Layout {
 }
 
 // A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
-// & the names of removed fields reserved.
+// and the names of removed fields reserved.
 //
 //	message UnorderedTags {
 //	    reserved 4, 6 to 9;
@@ -622,7 +622,7 @@ func (v *UnorderedTags) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type UnorderedTagsRef []byte
 
-// NewUnorderedTagsRef checks the bytes of a message like its decoding, & views them.
+// NewUnorderedTagsRef checks the bytes of a message like its decoding, and views them.
 func NewUnorderedTagsRef(b []byte) (UnorderedTagsRef, error) {
 	if err := UnorderedTagsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -703,7 +703,7 @@ type UnorderedTagsBuf struct {
 	b []byte
 }
 
-// NewUnorderedTagsBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewUnorderedTagsBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewUnorderedTagsBuf(b []byte) (UnorderedTagsBuf, error) {
 	r, err := NewUnorderedTagsRef(b)
 	if err != nil {

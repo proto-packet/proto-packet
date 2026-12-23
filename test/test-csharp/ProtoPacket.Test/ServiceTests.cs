@@ -74,7 +74,7 @@ public class ServiceTests
     {
         GreeterService<NoContext> service = new GreeterService<NoContext>(new TestGreeter());
 
-        // a call the service doesn't have, which is case-sensitive & isn't a reserved name
+        // a call the service doesn't have, which is case-sensitive and isn't a reserved name
         string[] missing = ["missing", "Greet", "farewell"];
         foreach (string call in missing)
         {
@@ -118,7 +118,7 @@ public class ServiceTests
     [InlineData("sum", "[1,2,3]", "\"6\"")]
     public async Task HandlesJsonCalls(string call, string request, string response)
     {
-        // the request & the response are in their JSON text, where a `u64` is text
+        // the request and the response are in their JSON text, where a `u64` is text
         GreeterService<NoContext> service = new GreeterService<NoContext>(new TestGreeter());
         byte[] found = await service.HandleAsync(
             default, call, Format.Json, Encoding.UTF8.GetBytes(request), CancellationToken.None);
@@ -191,7 +191,7 @@ public class ServiceTests
     [InlineData(ServiceErrorReason.GatewayTimeout, 504, "Gateway Timeout")]
     public async Task HasErrorReasons(ServiceErrorReason reason, int code, string phrase)
     {
-        // each reason is an HTTP status, which it is shown as & answered with
+        // each reason is an HTTP status, which it is shown as and answered with
         using HttpResponseMessage status = new HttpResponseMessage((HttpStatusCode)code);
         Assert.Equal(status.ReasonPhrase, phrase);
         Assert.Equal(code, reason.StatusCode);
@@ -271,13 +271,13 @@ public class ServiceTests
         Assert.Equal(200, reply.StatusCode);
         Assert.Equal(new Point { X = 6, Y = 7 }, Point.Decode(reply.Body));
 
-        // an error is its status, with its reason phrase & its detail as the body
+        // an error is its status, with its reason phrase and its detail as the body
         reply = await Post(router, "/services.Greeter/step", [1]);
         Assert.Equal(400, reply.StatusCode);
         Assert.Equal("Bad Request: expected 8 bytes, got 1", Encoding.UTF8.GetString(reply.Body));
         Assert.Null(reply.Exception);
 
-        // a path that isn't a call, & another method on the path of a call
+        // a path that isn't a call, and another method on the path of a call
         string[] missing = ["/services.Greeter/missing", "/services.Greeter/farewell", "/"];
         foreach (string path in missing)
         {
@@ -397,7 +397,7 @@ public class ServiceTests
             Assert.Equal(body, reply.Body);
         }
 
-        // a call is authorized before its format is checked & its request is decoded
+        // a call is authorized before its format is checked and its request is decoded
         string[] targets = ["/services.Names/type", "/services.Names/type?fmt=yml"];
         foreach (string target in targets)
         {
@@ -502,7 +502,7 @@ public class ServiceTests
         using HttpClient http = new HttpClient(new RouterHandler(names, greeter));
         CancellationToken none = CancellationToken.None;
 
-        // a call goes to the router, & its headers go with it
+        // a call goes to the router, and its headers go with it
         HttpTransport transport = new HttpTransport(http, new Uri("http://localhost/api/"));
         GreeterClient client = new GreeterClient(transport);
         Point point = new Point { X = 1, Y = 2 };
@@ -525,7 +525,7 @@ public class ServiceTests
         Task<byte[]> found = transport.CallAsync("services.Greeter", "missing", truncated, none);
         Assert.Equal(ServiceErrorReason.NotFound, await ClientReason(found));
 
-        // a call in JSON, & its error
+        // a call in JSON, and its error
         HttpTransport json = transport.WithFormat(Format.Json);
         GreeterClient jsonClient = new GreeterClient(json);
         Assert.Equal(new Point { X = 2, Y = 3 }, await jsonClient.StepAsync(point, none));

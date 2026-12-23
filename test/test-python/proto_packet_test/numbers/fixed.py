@@ -63,7 +63,7 @@ class FixedFields(pp.Struct):
         // A set of decimals.
         eight: set<fixed<5, 0>>;
 
-        // A map of decimal keys & values.
+        // A map of decimal keys and values.
         nine: map<fixed<10, 2>, fixed<20, 5>>;
 
         // A list of plain structs of decimals.
@@ -97,7 +97,7 @@ class FixedFields(pp.Struct):
     """A set of decimals."""
 
     nine: pp.FrozenMap[decimal.Decimal, decimal.Decimal]
-    """A map of decimal keys & values."""
+    """A map of decimal keys and values."""
 
     ten: tuple[Prices, ...]
     """A list of plain structs of decimals."""
@@ -186,7 +186,7 @@ class PricesView(typing.Protocol):
 
 
 class PricesViewMut(PricesView, typing.Protocol):
-    """The fields of a `Prices` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Prices` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def low(self) -> decimal.Decimal: ...
@@ -282,7 +282,7 @@ class FixedFieldsView(typing.Protocol):
 
 
 class FixedFieldsViewMut(FixedFieldsView, typing.Protocol):
-    """The fields of a `FixedFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `FixedFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> decimal.Decimal: ...

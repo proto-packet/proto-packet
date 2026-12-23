@@ -7,9 +7,9 @@ import io.github.protopacket.types.UnknownField
 import variants.shapes.ShapeView
 
 /**
- * The getters of a [VariantMessage], which its ref & its buf share.
+ * The getters of a [VariantMessage], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface VariantMessageView : Source<VariantMessage> {
     /** A variant field. */
@@ -18,7 +18,7 @@ interface VariantMessageView : Source<VariantMessage> {
     /** A list of variants. */
     val two: List<ShapeView>?
 
-    /** A map of variant keys & values. */
+    /** A map of variant keys and values. */
     val three: Map<out ShapeView, ShapeView>?
 
     /**

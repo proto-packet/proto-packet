@@ -13,7 +13,7 @@ struct CCodecFunction {
     /// The C type of the result.
     returns: &'static str,
 
-    /// The suffix of the name, after the C name of the type & a `_`.
+    /// The suffix of the name, after the C name of the type and a `_`.
     suffix: &'static str,
 
     /// The parameters.
@@ -48,7 +48,7 @@ impl CGenerator {
         },
     ];
 
-    /// The size of the count of the high tags & the tag bits of a message.
+    /// The size of the count of the high tags and the tag bits of a message.
     const MESSAGE_HEADER_SIZE: usize = 10;
 
     /// The most tag number of a message field whose presence is a bit of the header.
@@ -58,7 +58,7 @@ impl CGenerator {
 impl CGenerator {
     //! Codecs
     //!
-    //! A codec measures, writes & reads a struct, a message or a variant in straight lines.
+    //! A codec measures, writes and reads a struct, a message or a variant in straight lines.
     //! The runtime calls it through the `pp_type` of the type.
 
     /// Checks if the `type_dec` has a codec.
@@ -82,7 +82,7 @@ impl CGenerator {
         }
     }
 
-    /// Writes the head of the codec `function` of the type with the C `name`, & the `end`.
+    /// Writes the head of the codec `function` of the type with the C `name`, and the `end`.
     fn write_codec_head(
         &self,
         name: &str,
@@ -107,7 +107,7 @@ impl CGenerator {
         self.write_list(code, 0, head.as_str(), &params, end, false);
     }
 
-    /// Writes the functions & the `pp_codec` of the codec of the `type_dec`, if it has one.
+    /// Writes the functions and the `pp_codec` of the codec of the `type_dec`, if it has one.
     pub(crate) fn write_codec(
         &self,
         context: &CContext<'_>,
@@ -183,7 +183,7 @@ impl CGenerator {
     /// Gets the name of the variable the `line` declares, if it declares one.
     ///
     /// # Note
-    /// - A declaration is a type & a name, like `const T *name`, then a `;` or a ` = `.
+    /// - A declaration is a type and a name, like `const T *name`, then a `;` or a ` = `.
     fn declared((level, statement): &(usize, String)) -> Option<String> {
         if *level != 0 || statement.starts_with("return ") {
             return None;
@@ -214,7 +214,7 @@ impl CGenerator {
             })
     }
 
-    /// Pushes the block of the `head` & the `inner` statements to the `body`, at the `level`.
+    /// Pushes the block of the `head` and the `inner` statements to the `body`, at the `level`.
     fn push_block(body: &mut CBody, level: usize, head: String, inner: Vec<String>) {
         body.push((level, format!("{head} {{")));
         body.extend(inner.into_iter().map(|line: String| (level + 1, line)));
@@ -834,7 +834,7 @@ impl CGenerator {
         body
     }
 
-    /// Gets the statements that check the header of the message with the C `name` & the `fields`.
+    /// Gets the statements that check the header of the message with the C `name` and the `fields`.
     ///
     /// # Note
     /// - A message with a tag past the `fields` is read by the runtime.
@@ -984,7 +984,7 @@ impl CGenerator {
         body
     }
 
-    /// Pushes the `switch` of the `value` to the `body`, with its `arms` & its `default`.
+    /// Pushes the `switch` of the `value` to the `body`, with its `arms` and its `default`.
     ///
     /// # Note
     /// - The arms with the same statements share them, so no two arms are the same.

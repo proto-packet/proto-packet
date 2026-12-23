@@ -10,12 +10,12 @@
 
 namespace proto_packet {
 
-/// The format of the request & the response of a call.
+/// The format of the request and the response of a call.
 enum class Format : std::uint8_t {
     /// The binary encoding, which is the default.
     Binary,
 
-    /// JSON, as the types write & read it.
+    /// JSON, as the types write and read it.
     Json,
 };
 
@@ -50,7 +50,7 @@ constexpr bool is_ascii_space(char c) noexcept {
     return c == ' ' || (c >= '\t' && c <= '\r');
 }
 
-/// Gets the `text` without the ASCII white space at its start & its end.
+/// Gets the `text` without the ASCII white space at its start and its end.
 constexpr std::string_view trim_ascii(std::string_view text) noexcept {
     while (!text.empty() && is_ascii_space(text.front())) {
         text.remove_prefix(1);
@@ -66,7 +66,7 @@ constexpr char to_ascii_lower(char c) noexcept {
     return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
 }
 
-/// Checks if the `a` & `b` texts are equal, when the case of the ASCII letters is ignored.
+/// Checks if the `a` and `b` texts are equal, when the case of the ASCII letters is ignored.
 constexpr bool equal_ignoring_ascii_case(std::string_view a, std::string_view b) noexcept {
     if (a.size() != b.size()) {
         return false;
@@ -96,7 +96,7 @@ constexpr std::optional<Format> format_from_name(std::string_view name) noexcept
 /// Gets the format with the `media_type`. (ex: `application/json; charset=utf-8`)
 ///
 /// # Note
-/// - The parameters of the media type are ignored, & so is its case.
+/// - The parameters of the media type are ignored, and so is its case.
 /// - The white space around the media type is ASCII white space.
 constexpr std::optional<Format> format_from_media_type(std::string_view media_type) noexcept {
     const std::string_view essence =

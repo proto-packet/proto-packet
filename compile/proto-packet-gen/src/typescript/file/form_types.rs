@@ -30,9 +30,9 @@ impl FileContext<'_> {
     /// Gets the type of a value of the `type_tag` in the `form`.
     ///
     /// # Note
-    /// - A struct, a message or a variant is its form, & an enum or a scalar its native value.
-    /// - A list or an array is a `pp.ListView`, a set a `pp.SetView` & a map a `pp.MapView`.
-    /// - A set or a map is searched by native values, & has the forms of its elements.
+    /// - A struct, a message or a variant is its form, and an enum or a scalar its native value.
+    /// - A list or an array is a `pp.ListView`, a set a `pp.SetView` and a map a `pp.MapView`.
+    /// - A set or a map is searched by native values, and has the forms of its elements.
     /// - The bytes of a list or an array of `u8` are a `Uint8Array`.
     pub(crate) fn form_type(&mut self, type_tag: &TypeTag, form: Form) -> String {
         match type_tag {
@@ -82,7 +82,8 @@ impl FileContext<'_> {
         }
     }
 
-    /// Gets the type of a value of the `type_tag` that a setter takes: a native value or a builder.
+    /// Gets the type of a value of the `type_tag` that a setter takes, which is a native value or a
+    /// builder.
     ///
     /// # Note
     /// - A value that holds a list, a set, a map or a struct, a message or a variant is a builder.

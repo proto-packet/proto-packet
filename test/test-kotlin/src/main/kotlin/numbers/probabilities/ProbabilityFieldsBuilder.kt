@@ -27,7 +27,7 @@ class ProbabilityFieldsBuilder(
     val five: List<Probability32>,
     /** An array of `p16` values. */
     val six: List<Probability16>,
-    /** A map of `p8` keys & `p32` values. */
+    /** A map of `p8` keys and `p32` values. */
     val seven: Map<out Probability8, Probability32>,
     /** A list of plain structs of probabilities. */
     val eight: List<Source<Odds>>,

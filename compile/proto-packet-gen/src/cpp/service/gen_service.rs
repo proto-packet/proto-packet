@@ -40,7 +40,8 @@ impl CppGenerator {
     /// Gets the abstract class of the `service`.
     ///
     /// # Note
-    /// - A call takes its context by reference & its request by value, so an implementation can move from it.
+    /// - A call takes its context by reference and its request by value, so an implementation can
+    ///   move from it.
     /// - The destructor is written like a constructor, since the name of the class can have an attribute.
     fn service_class(&self, cx: &ProjectContext, type_dec: &TypeDec, service: &Service) -> Class {
         let type_name: &str = Self::LANGUAGE.type_name(type_dec);
@@ -137,10 +138,10 @@ impl CppGenerator {
                 Self::CONTEXT
             ))
             .with_literal("public:")
-            .with_statement(Indented(self.spaced(public)))
+            .with_statement(Indented::new(self.spaced(public)))
             .with_empty_line()
             .with_literal("private:")
-            .with_statement(Indented(
+            .with_statement(Indented::new(
                 Block::default().with_semi(format!("{interface}& service_")),
             ))
             .with_literal("};")

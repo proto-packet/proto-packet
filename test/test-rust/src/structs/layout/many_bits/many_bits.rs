@@ -30,7 +30,7 @@
 ///     // The ninth `bool` field, the first bit of the second byte.
 ///     nine: bool;
 ///
-///     // An optional `bool` field, with its presence bit & its value bit.
+///     // An optional `bool` field, with its presence bit and its value bit.
 ///     ten: option<bool>;
 /// }
 /// ```

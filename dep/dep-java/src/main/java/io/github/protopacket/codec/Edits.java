@@ -40,7 +40,7 @@ public final class Edits {
     private Edits() {}
 
     //
-    // Native Lists & Arrays
+    // Native Lists and Arrays
     //
 
     /**
@@ -179,7 +179,7 @@ public final class Edits {
     }
 
     //
-    // Native Sets & Maps
+    // Native Sets and Maps
     //
 
     /**
@@ -293,7 +293,7 @@ public final class Edits {
     }
 
     //
-    // Encoded Lists & Arrays
+    // Encoded Lists and Arrays
     //
 
     /**
@@ -447,7 +447,7 @@ public final class Edits {
     }
 
     /**
-     * The entries of a map, as its keys & the bytes of its values.
+     * The entries of a map, as its keys and the bytes of its values.
      *
      * @param keys the keys
      * @param values the encoded values
@@ -502,7 +502,7 @@ public final class Edits {
     //
 
     /**
-     * The elements of a set or the keys of a map, as their bytes & their values, in order.
+     * The elements of a set or the keys of a map, as their bytes and their values, in order.
      *
      * @param encoded the encoded elements
      * @param values the values

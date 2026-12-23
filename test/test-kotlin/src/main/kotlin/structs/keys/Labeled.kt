@@ -15,7 +15,7 @@ import io.github.protopacket.json.JsonWriter
 import messages.nested.Label
 
 /**
- * A key with a message field, which is ordered by its fields & not by its bytes.
+ * A key with a message field, which is ordered by its fields and not by its bytes.
  *
  * ```
  * struct Labeled {
@@ -85,7 +85,7 @@ class Labeled(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<Labeled> =
             Named.struct(

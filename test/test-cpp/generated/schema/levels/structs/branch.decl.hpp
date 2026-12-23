@@ -61,10 +61,10 @@ struct Branch {
     std::optional<proto_packet::Box<::levels::structs::Branch>> next;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Branch& a, const Branch& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Branch& a, const Branch& b);
 
 /// A view of an encoded `Branch`, whose bytes were checked like decoding.

@@ -66,7 +66,7 @@ class LevelsTest {
         assertArrayEquals(valid, buf.encode())
     }
 
-    /** Creates a branch with no buds & no labels. */
+    /** Creates a branch with no buds and no labels. */
     private fun branch(): Branch = Branch(buds = listOf(), labels = mapOf())
 
     /** Nests the number of [levels] of branches. */

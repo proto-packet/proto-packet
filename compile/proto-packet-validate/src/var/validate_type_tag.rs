@@ -36,10 +36,10 @@ impl SchemaFileValidator<'_> {
         }
     }
 
-    /// Validates the `precision` & the `scale` of a fixed-point decimal type.
+    /// Validates the `precision` and the `scale` of a fixed-point decimal type.
     ///
     /// # Note
-    /// - A number is only its digits, with no sign & no leading zero, so a scale of 0 is `0`.
+    /// - A number is only its digits, with no sign and no leading zero, so a scale of 0 is `0`.
     fn validate_fixed(&self, precision: Span, scale: Span) -> Option<FixedType> {
         let precision: u8 = self
             .validate_number(precision, ValidateErrorReason::InvalidFixed)
@@ -93,7 +93,7 @@ impl SchemaFileValidator<'_> {
     /// Gets the built-in type name closest to the `name`, if it is only a typo away.
     ///
     /// # Note
-    /// - A typo is at most an edit for every 3 chars of the `name`, & at least 1 edit.
+    /// - A typo is at most an edit for every 3 chars of the `name`, and at least 1 edit.
     fn suggest_type_name(&self, name: &str) -> Option<&'static str> {
         let max_distance: usize = (name.chars().count() / 3).max(1);
         self.built_in_type_names()

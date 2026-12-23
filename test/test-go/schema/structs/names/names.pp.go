@@ -200,7 +200,7 @@ func (v *FunctionNames) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FunctionNamesRef []byte
 
-// NewFunctionNamesRef checks the bytes of a struct like its decoding, & views them.
+// NewFunctionNamesRef checks the bytes of a struct like its decoding, and views them.
 func NewFunctionNamesRef(b []byte) (FunctionNamesRef, error) {
 	if err := FunctionNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -271,7 +271,7 @@ type FunctionNamesBuf struct {
 	b []byte
 }
 
-// NewFunctionNamesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewFunctionNamesBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewFunctionNamesBuf(b []byte) (FunctionNamesBuf, error) {
 	r, err := NewFunctionNamesRef(b)
 	if err != nil {
@@ -377,7 +377,7 @@ func (b *FunctionNamesBuf) SetInto(v uint8) error {
 // FunctionNamesMut is a view of the encoded bytes of a [FunctionNames], which sets its fixed-size fields in place.
 type FunctionNamesMut []byte
 
-// NewFunctionNamesMut checks the bytes of a struct, & views them to set fields.
+// NewFunctionNamesMut checks the bytes of a struct, and views them to set fields.
 func NewFunctionNamesMut(b []byte) (FunctionNamesMut, error) {
 	if err := FunctionNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -702,7 +702,7 @@ func (v *KeywordNames) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type KeywordNamesRef []byte
 
-// NewKeywordNamesRef checks the bytes of a struct like its decoding, & views them.
+// NewKeywordNamesRef checks the bytes of a struct like its decoding, and views them.
 func NewKeywordNamesRef(b []byte) (KeywordNamesRef, error) {
 	if err := KeywordNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -753,7 +753,7 @@ type KeywordNamesBuf struct {
 	b []byte
 }
 
-// NewKeywordNamesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewKeywordNamesBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewKeywordNamesBuf(b []byte) (KeywordNamesBuf, error) {
 	r, err := NewKeywordNamesRef(b)
 	if err != nil {
@@ -811,7 +811,7 @@ func (b *KeywordNamesBuf) SetOption(v uint8) error {
 // KeywordNamesMut is a view of the encoded bytes of a [KeywordNames], which sets its fixed-size fields in place.
 type KeywordNamesMut []byte
 
-// NewKeywordNamesMut checks the bytes of a struct, & views them to set fields.
+// NewKeywordNamesMut checks the bytes of a struct, and views them to set fields.
 func NewKeywordNamesMut(b []byte) (KeywordNamesMut, error) {
 	if err := KeywordNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1041,7 +1041,7 @@ func (v *ClearNames) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ClearNamesRef []byte
 
-// NewClearNamesRef checks the bytes of a struct like its decoding, & views them.
+// NewClearNamesRef checks the bytes of a struct like its decoding, and views them.
 func NewClearNamesRef(b []byte) (ClearNamesRef, error) {
 	if err := ClearNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1097,7 +1097,7 @@ type ClearNamesBuf struct {
 	b []byte
 }
 
-// NewClearNamesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewClearNamesBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewClearNamesBuf(b []byte) (ClearNamesBuf, error) {
 	r, err := NewClearNamesRef(b)
 	if err != nil {
@@ -1167,7 +1167,7 @@ func (b *ClearNamesBuf) SetClearName(v uint8) error {
 // ClearNamesMut is a view of the encoded bytes of a [ClearNames], which sets its fixed-size fields in place.
 type ClearNamesMut []byte
 
-// NewClearNamesMut checks the bytes of a struct, & views them to set fields.
+// NewClearNamesMut checks the bytes of a struct, and views them to set fields.
 func NewClearNamesMut(b []byte) (ClearNamesMut, error) {
 	if err := ClearNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

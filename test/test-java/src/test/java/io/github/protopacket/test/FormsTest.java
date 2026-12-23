@@ -24,12 +24,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** Tests the views, refs, bufs, muts & builders of the generated types on the test vectors. */
+/** Tests the views, refs, bufs, muts and builders of the generated types on the test vectors. */
 class FormsTest {
 
     /**
-     * Checks each form of each vector: a ref, a buf & a mut of the bytes, & a builder of the
-     * value, have the getters of the value & encode to the bytes.
+     * Checks each form of each vector: a ref, a buf and a mut of the bytes, and a builder of the
+     * value, have the getters of the value and encode to the bytes.
      */
     @TestFactory
     Stream<DynamicTest> vectors() throws Exception {
@@ -77,7 +77,7 @@ class FormsTest {
     }
 
     /**
-     * Checks that a {@code form} has the getters of the {@code value}, & encodes to the {@code
+     * Checks that a {@code form} has the getters of the {@code value}, and encodes to the {@code
      * bytes}.
      *
      * @param value the native value
@@ -92,8 +92,8 @@ class FormsTest {
     }
 
     /**
-     * Checks that a ref, a buf & a mut accept exactly the changes of each vector the native type
-     * decodes: every flipped bit, every shorter prefix & one appended {@code 0} byte.
+     * Checks that a ref, a buf and a mut accept exactly the changes of each vector the native type
+     * decodes: every flipped bit, every shorter prefix and one appended {@code 0} byte.
      */
     @TestFactory
     Stream<DynamicTest> oneEncoding() throws Exception {
@@ -164,8 +164,8 @@ class FormsTest {
     }
 
     /**
-     * Gets the changes of the {@code bytes}: every flipped bit, every shorter prefix & one appended
-     * {@code 0} byte.
+     * Gets the changes of the {@code bytes}: every flipped bit, every shorter prefix and one
+     * appended {@code 0} byte.
      *
      * @param bytes the bytes
      * @return the changed bytes
@@ -185,7 +185,7 @@ class FormsTest {
     }
 
     /**
-     * Checks each setter of a buf & a mut: for each pair of vectors of a type, each field of the
+     * Checks each setter of a buf and a mut: for each pair of vectors of a type, each field of the
      * first is set to the field of the second, or cleared if it is absent, as the native value is.
      */
     @TestFactory

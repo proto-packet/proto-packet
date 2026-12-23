@@ -1,4 +1,4 @@
-"""The codecs of bytes, bitsets, lists, arrays, sets, maps & optional values."""
+"""The codecs of bytes, bitsets, lists, arrays, sets, maps and optional values."""
 
 from __future__ import annotations
 
@@ -61,10 +61,10 @@ def check_increasing(keys: Sequence[Any]) -> bool:
 
 
 def entry_bounds(b: bytes, t: int, e: int, count: int) -> list[int]:
-    """Gets where each of the `count` entries starts, & where the last ends.
+    """Gets where each of the `count` entries starts, and where the last ends.
 
-    - The end list starts at `t`, & the entries end at `e`.
-    - An end is from the start of the end list, & is at least the end before it.
+    - The end list starts at `t`, and the entries end at `e`.
+    - An end is from the start of the end list, and is at least the end before it.
     """
     size: int = 4 * (count - 1)
     if e - t < size:
@@ -133,7 +133,7 @@ def encode_elements[T](
 def encode_entries[T](
     elem: Codec[T], values: Sequence[T], out: bytearray, levels: int
 ) -> None:
-    """Encodes the values as entries: the end list, & then the values."""
+    """Encodes the values as entries: the end list, and then the values."""
     start: int = len(out)
     out += bytes(4 * (len(values) - 1))
     ends: list[int] = []
@@ -242,7 +242,7 @@ class FixedBytesCodec(Codec[bytes]):
 
 
 class BitsetCodec(Codec[tuple[bool, ...]]):
-    """A `bitset` or a `[]bool`: its bits, a 1 bit, & 0 bits to the end of the byte."""
+    """A `bitset` or a `[]bool`: its bits, a 1 bit, and 0 bits to the end of the byte."""
 
     __slots__ = ()
 
@@ -291,7 +291,7 @@ class ListCodec[T](Codec[tuple[T, ...]]):
     """A `[]T`, as a tuple.
 
     - The elements of a fixed size other than 0 are back to back.
-    - Any other list is its count, its end list & its elements, or no bytes when it is empty.
+    - Any other list is its count, its end list and its elements, or no bytes when it is empty.
     """
 
     __slots__ = ("_elem", "_packed")
@@ -470,8 +470,8 @@ def _first(entry: tuple[Any, ...]) -> Any:
 class MapCodec[K, V](Codec[FrozenMap[K, V]]):
     """A `map<K, V>`, as a frozen map.
 
-    - It is the end of its keys, its keys as a list, & its values as an array.
-    - Its keys are strictly increasing, & an empty map is no bytes.
+    - It is the end of its keys, its keys as a list, and its values as an array.
+    - Its keys are strictly increasing, and an empty map is no bytes.
     """
 
     __slots__ = ("_key", "_keys", "_value")
@@ -525,7 +525,7 @@ class MapCodec[K, V](Codec[FrozenMap[K, V]]):
     def sorted(
         self, v: Mapping[K, V], error: Any
     ) -> tuple[tuple[K, ...], tuple[V, ...]]:
-        """Gets the keys & the values in the order of the keys.
+        """Gets the keys and the values in the order of the keys.
 
         - Fails with the `error` fn on two keys in the same place.
         """
@@ -596,7 +596,7 @@ class OptionCodec[T](Codec[Any]):
 
     - A present value of an optional type is in a `Some`.
     - An enum or a variant is absent as zeros or as no bytes, which no value of it is.
-    - Any other value has a presence byte: 1 & the value, or 0 & zeros or no bytes.
+    - Any other value has a presence byte: 1 and the value, or 0 and zeros or no bytes.
     """
 
     __slots__ = ("_base", "_byte")

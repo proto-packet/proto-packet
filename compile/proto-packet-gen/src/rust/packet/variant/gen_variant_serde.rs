@@ -14,7 +14,7 @@ impl RustGenerator {
     /// - In a text format, a case without a value is its name. (ex: `"None"`)
     /// - In a binary format, it is a map of its name to a unit value, as the other cases are.
     /// - An unrecognized case is a map of the text of its tag number to its encoded bytes.
-    /// - Such a case is written back unchanged, & a reader that knows the case decodes it.
+    /// - Such a case is written back unchanged, and a reader that knows the case decodes it.
     /// - A case with a name the reader doesn't know is an error.
     pub(crate) fn add_variant_serde(&self, context: &VariantContext, block: &mut Block) {
         let type_ident: String = self.form_ident(context, Form::Native);
@@ -103,7 +103,7 @@ impl RustGenerator {
         format!("match text {{ {} }}", arms.join(" "))
     }
 
-    /// Gets the match arms that read each case by its name & by the text of its tag number.
+    /// Gets the match arms that read each case by its name and by the text of its tag number.
     ///
     /// # Note
     /// - By its tag number, a case is the encoded bytes of a case the writer didn't know.
@@ -124,7 +124,7 @@ impl RustGenerator {
         arms
     }
 
-    /// Gets the match arms that read the `case` by its name & by the text of its tag number.
+    /// Gets the match arms that read the `case` by its name and by the text of its tag number.
     fn value_case_arms(&self, case: &VariantCaseContext, value_path: &str) -> [String; 2] {
         let base: String = self.stored_value_type(case);
         [
@@ -148,10 +148,10 @@ impl RustGenerator {
         )
     }
 
-    /// Gets the match arms that read the `case` without a value by its name & by its tag number.
+    /// Gets the match arms that read the `case` without a value by its name and by its tag number.
     ///
     /// # Note
-    /// - By its name, the case is a unit value, & by its tag number it is bytes without any.
+    /// - By its name, the case is a unit value, and by its tag number it is bytes without any.
     fn empty_case_arms(&self, case: &EmptyCaseContext, value_path: &str) -> [String; 2] {
         let value: String = format!("{value_path}::{}", case.case_ident());
         [
@@ -168,7 +168,7 @@ impl RustGenerator {
         ]
     }
 
-    /// Gets the statement that reads the tag number & the value of an unrecognized case.
+    /// Gets the statement that reads the tag number and the value of an unrecognized case.
     fn next_unrecognized_case(&self, key: &str) -> String {
         format!(
             "let (tag_number, value): ({}, Vec<u8>) = {}::next_unrecognized_case({key}, &mut map)?;",

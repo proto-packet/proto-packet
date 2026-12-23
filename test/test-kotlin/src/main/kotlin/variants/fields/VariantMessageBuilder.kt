@@ -16,7 +16,7 @@ class VariantMessageBuilder(
     val one: Source<Shape>? = null,
     /** A list of variants. */
     val two: List<Source<Shape>>? = null,
-    /** A map of variant keys & values. */
+    /** A map of variant keys and values. */
     val three: Map<out Shape, Source<Shape>>? = null,
     unknownFields: Collection<UnknownField> = emptyList(),
 ) : Source<VariantMessage> {

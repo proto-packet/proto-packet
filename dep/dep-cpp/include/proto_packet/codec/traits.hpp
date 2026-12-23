@@ -26,13 +26,14 @@ inline constexpr std::size_t end_size = 4;
 /// The traits of a codec that aren't true for most types.
 ///
 /// # Note
-/// - A codec has the `Value` it encodes, & the static functions:
-///   - `measure(value, len, levels)` adds the length of the `value` to `len`, & checks it.
-///   - `write(value, out)` writes the checked `value` to `out`, & returns the end of it.
+/// - A codec has the `Value` it encodes, and the static functions:
+///   - `measure(value, len, levels)` adds the length of the `value` to `len`, and checks it.
+///   - `write(value, out)` writes the checked `value` to `out`, and returns the end of it.
 ///   - `read(bytes, value, levels)` reads the `value` from exactly the `bytes`.
 ///   - `read_fixed(p, value, levels)` reads the `value` of a fixed-size type at `p`.
-///   - `write_json(out, value)` & `read_json(in, value, levels)` write & read its JSON.
-///   - `write_key(out, value)` & `read_key(text, value)` write & read a JSON key, if it is text.
+///   - `write_json(out, value)` and `read_json(in, value, levels)` write and read its JSON.
+///   - `write_key(out, value)` and `read_key(text, value)` write and read a JSON key, if it is
+///     text.
 /// - A codec that doesn't take the levels has these functions without them. (see `with_levels`)
 struct Traits {
     /// Checks if every value has the same size, which can be 0.
@@ -50,7 +51,7 @@ struct Traits {
     /// Checks if the type is an option.
     static constexpr bool is_optional = false;
 
-    /// Checks if the type is `u8`, so its arrays & lists are base-64 in JSON.
+    /// Checks if the type is `u8`, so its arrays and lists are base-64 in JSON.
     static constexpr bool is_byte = false;
 
     /// Checks if a value is a JSON key as text, so a map of it is a JSON object.
@@ -82,7 +83,7 @@ struct MessageTraits : Traits {
     static constexpr bool is_ordered_by_bytes = true;
 };
 
-/// The traits of a variant, which is never no bytes, & is ordered by its encoded bytes.
+/// The traits of a variant, which is never no bytes, and is ordered by its encoded bytes.
 struct VariantTraits : Traits {
     static constexpr bool is_never_zero = true;
     static constexpr bool is_ordered_by_bytes = true;

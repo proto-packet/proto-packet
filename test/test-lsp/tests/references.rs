@@ -4,7 +4,7 @@ use proto_packet_test_lsp::{LspClient, range_text};
 
 /// Gets each reference of the type at the `needle` in the `file`.
 ///
-/// Each is its file, the text of its line & the name that it is.
+/// Each is its file, the text of its line and the name that it is.
 fn references(
     client: &mut LspClient,
     file: &str,

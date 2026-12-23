@@ -111,7 +111,7 @@ func (v *Empty) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type EmptyRef []byte
 
-// NewEmptyRef checks the bytes of a message like its decoding, & views them.
+// NewEmptyRef checks the bytes of a message like its decoding, and views them.
 func NewEmptyRef(b []byte) (EmptyRef, error) {
 	if err := EmptyRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -162,7 +162,7 @@ type EmptyBuf struct {
 	b []byte
 }
 
-// NewEmptyBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewEmptyBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewEmptyBuf(b []byte) (EmptyBuf, error) {
 	r, err := NewEmptyRef(b)
 	if err != nil {

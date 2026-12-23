@@ -130,7 +130,7 @@ fn getters() {
 
 #[test]
 fn element_setters() {
-    // a native set adds & removes in place, & an absent set gets its first element
+    // a native set adds and removes in place, and an absent set gets its first element
     let mut value: SetFields = empty();
     assert!(value.add_one_element(5));
     assert!(!value.add_one_element(5));
@@ -168,7 +168,7 @@ fn element_setters() {
 
 #[test]
 fn builders() {
-    // a builder writes a slice or a mapped set in order, & a borrowed set as it is
+    // a builder writes a slice or a mapped set in order, and a borrowed set as it is
     let value: SetFields = filled();
     let two: Vec<String> = vec![s(""), s("a"), s("bc")];
     let seven: [Empty; 1] = [Empty::new()];

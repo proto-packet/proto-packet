@@ -320,7 +320,7 @@ func (v *Vine) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type VineRef []byte
 
-// NewVineRef checks the bytes of a message like its decoding, & views them.
+// NewVineRef checks the bytes of a message like its decoding, and views them.
 func NewVineRef(b []byte) (VineRef, error) {
 	if err := VineRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -429,7 +429,7 @@ type VineBuf struct {
 	b []byte
 }
 
-// NewVineBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewVineBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewVineBuf(b []byte) (VineBuf, error) {
 	r, err := NewVineRef(b)
 	if err != nil {

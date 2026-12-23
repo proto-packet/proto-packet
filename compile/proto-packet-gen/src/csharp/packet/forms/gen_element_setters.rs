@@ -5,7 +5,7 @@ use code_gen::csharp::{
 use code_gen::{Block, WithStatements};
 use proto_packet_tree::TypeTag;
 
-/// How the element setters of a field of a buffer get the encoding of the field & set it again.
+/// How the element setters of a field of a buffer get the encoding of the field and set it again.
 #[must_use]
 #[derive(Copy, Clone, Debug)]
 pub(crate) enum FieldRewrite {
@@ -20,7 +20,7 @@ pub(crate) enum FieldRewrite {
         /// The index of the entry.
         index: usize,
 
-        /// The offset of the byte & the bit of the presence bit, if the field is optional.
+        /// The offset of the byte and the bit of the presence bit, if the field is optional.
         presence: Option<(usize, u8)>,
     },
 
@@ -48,7 +48,7 @@ impl CSharpGenerator {
     ///
     /// # Note
     /// - The setters write the whole field again, as the `rewrite` says.
-    /// - An absent field has no elements, & a set or a map that is absent gets its first one.
+    /// - An absent field has no elements, and a set or a map that is absent gets its first one.
     pub(crate) fn rewritten_element_setters(
         &self,
         context: &CSharpContext,
@@ -94,7 +94,8 @@ impl CSharpGenerator {
     /// Creates the setter of the element at an index of the list or the array `field`.
     ///
     /// # Note
-    /// - The elements have the `base` type, & the runtime `call` gets the encoding with the element.
+    /// - The elements have the `base` type, and the runtime `call` gets the encoding with the
+    ///   element.
     fn rewritten_setter(
         &self,
         context: &CSharpContext,
@@ -117,7 +118,7 @@ impl CSharpGenerator {
     /// Creates the adder or the remover of an element of the set `field`, with the `verb`.
     ///
     /// # Note
-    /// - The elements have the `base` type, & the `generics` of the runtime functions.
+    /// - The elements have the `base` type, and the `generics` of the runtime functions.
     fn rewritten_set_editor(
         &self,
         context: &CSharpContext,
@@ -160,7 +161,7 @@ impl CSharpGenerator {
         )
     }
 
-    /// Creates the setter of the value of a key of the map `field`, of the `key` & `value` types.
+    /// Creates the setter of the value of a key of the map `field`, of the `key` and `value` types.
     fn rewritten_entry_setter(
         &self,
         context: &CSharpContext,
@@ -193,7 +194,8 @@ impl CSharpGenerator {
         self.with_obsolete(function, field.docs().is_deprecated())
     }
 
-    /// Creates the remover of the entry of a key of the map `field`, of the `key` & `value` types.
+    /// Creates the remover of the entry of a key of the map `field`, of the `key` and `value`
+    /// types.
     fn rewritten_entry_remover(
         &self,
         context: &CSharpContext,
@@ -222,7 +224,7 @@ impl CSharpGenerator {
         )
     }
 
-    /// Adds the `doc` & the body of an editor to the `function`.
+    /// Adds the `doc` and the body of an editor to the `function`.
     ///
     /// # Note
     /// - The editor returns if it changed the field.
@@ -292,7 +294,7 @@ impl CSharpGenerator {
     /// Gets the generic arguments of the runtime functions of the elements of the `base` type.
     ///
     /// # Note
-    /// - With `is_key`, the elements are of a set, with the types & the codecs of keys.
+    /// - With `is_key`, the elements are of a set, with the types and the codecs of keys.
     pub(crate) fn element_generics(
         &self,
         context: &CSharpContext,
@@ -310,7 +312,8 @@ impl CSharpGenerator {
         }
     }
 
-    /// Gets the generic arguments of the runtime functions of entries of the `key` & `value` types.
+    /// Gets the generic arguments of the runtime functions of entries of the `key` and `value`
+    /// types.
     fn entry_generics(&self, context: &CSharpContext, key: &TypeTag, value: &TypeTag) -> String {
         format!(
             "{}, {}",

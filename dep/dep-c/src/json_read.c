@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 /**
- * The arrays & objects that can be read inside each other, plus 1.
+ * The arrays and objects that can be read inside each other, plus 1.
  *
  * - This is serde_json's limit, so the same JSON is too deep for both runtimes.
  * - A skipped value, such as the value of a field the reader doesn't know, has no limit.
@@ -154,7 +154,8 @@ static long pp_hex4(const char *p) {
 }
 
 /**
- * Scans the `\u` escape at the `p` & the one after it for a surrogate pair, & gets the character.
+ * Scans the `\u` escape at the `p` and the one after it for a surrogate pair, and gets the
+ * character.
  *
  * - When `is_strict`, a surrogate that isn't in a pair is an error, as it is in a string value.
  * - Otherwise it is its own character, as it is in a value serde_json skips.
@@ -179,7 +180,7 @@ static long pp_scan_unicode(const char **p, const char *end, bool is_strict) {
     return 0x10000 + ((c - 0xD800) << 10) + (low - 0xDC00);
 }
 
-/** Writes the UTF-8 bytes of the character `c` at the `out`, & gets their number. */
+/** Writes the UTF-8 bytes of the character `c` at the `out`, and gets their number. */
 static size_t pp_put_utf8(long c, char *out) {
     if (c < 0x80) {
         out[0] = (char)c;
@@ -204,7 +205,7 @@ static size_t pp_put_utf8(long c, char *out) {
 }
 
 /**
- * Reads the JSON string at the reader, & writes its text to the `out` when it isn't `NULL`.
+ * Reads the JSON string at the reader, and writes its text to the `out` when it isn't `NULL`.
  *
  * - The `out` has room for the raw text, which is never shorter than the text.
  * - The `len` is the length of the raw text, or of the text when it is written.
@@ -277,7 +278,7 @@ static pp_error pp_read_string(pp_json_reader *r, const char **text, size_t *len
     return error;
 }
 
-/** Reads the key of an object & the `:` after it, to the scratch of the reader. */
+/** Reads the key of an object and the `:` after it, to the scratch of the reader. */
 static pp_error pp_read_key(pp_json_reader *r, const char **key, size_t *len) {
     if (pp_peek(r) != '"') {
         return PP_ERROR_JSON_SYNTAX;
@@ -792,7 +793,7 @@ static pp_error pp_read_small_integer(pp_json_reader *r, const pp_type *type, vo
 
 /* Elements */
 
-/** Adds a new element of zeros to the `elements`, & gets it. */
+/** Adds a new element of zeros to the `elements`, and gets it. */
 static void *pp_add_element(pp_json_elements *elements) {
     if (elements->count == elements->capacity) {
         size_t capacity = elements->capacity == 0 ? 8 : 2 * elements->capacity;
@@ -981,7 +982,7 @@ static bool pp_is_text_key(const pp_type *type) {
 }
 
 /**
- * Reads the key of a map whose keys are text, & the `:` after it.
+ * Reads the key of a map whose keys are text, and the `:` after it.
  *
  * - An integer of 32 bits or less is a number in the quotes, with no escapes.
  * - Any other key is read from the text of the key.
@@ -1015,7 +1016,7 @@ static pp_error pp_read_map_key(pp_json_reader *r, const pp_type *type, void *ou
     return error == PP_OK && !pp_eat(r, ':') ? PP_ERROR_JSON_SYNTAX : error;
 }
 
-/** Reads an entry of a map whose keys aren't text: a JSON array of the key & the value. */
+/** Reads an entry of a map whose keys aren't text: a JSON array of the key and the value. */
 static pp_error pp_read_map_pair(
     pp_json_reader *r,
     const pp_map_info *info,
@@ -1078,7 +1079,7 @@ static pp_error pp_read_map(pp_json_reader *r, const pp_type *type, int levels, 
     return error;
 }
 
-/* Options & Boxes */
+/* Options and Boxes */
 
 /** Checks if the values of the `type` are optional, so an option of them is a JSON array. */
 static bool pp_is_optional(const pp_type *type) {
@@ -1401,7 +1402,7 @@ static pp_error pp_read_message(pp_json_reader *r, const pp_type *type, int leve
 
 /* Variants */
 
-/** Reads the case with the `key` of a variant, & its value. */
+/** Reads the case with the `key` of a variant, and its value. */
 static pp_error pp_read_case(
     pp_json_reader *r,
     const pp_variant_info *info,

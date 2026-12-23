@@ -27,10 +27,10 @@ struct ClearNames {
     std::uint8_t clear_name = {};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const ClearNames& a, const ClearNames& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const ClearNames& a, const ClearNames& b);
 
 /// A view of an encoded `ClearNames`, whose bytes were checked like decoding.

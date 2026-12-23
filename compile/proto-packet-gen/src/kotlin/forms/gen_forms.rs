@@ -48,7 +48,7 @@ pub(crate) struct Getter {
 impl Getter {
     //! Construction
 
-    /// Creates the getter of a property with the `name`, without its types & its value.
+    /// Creates the getter of a property with the `name`, without its types and its value.
     pub(crate) fn new<S>(name: S, comments: Vec<String>, is_deprecated: bool) -> Self
     where
         S: Into<String>,
@@ -70,7 +70,7 @@ impl Getter {
         self
     }
 
-    /// Sets the type of the `type_tag` & the `suffix` the `form` uses. Returns the getter itself.
+    /// Sets the type of the `type_tag` and the `suffix` the `form` uses. Returns the getter itself.
     ///
     /// # Note
     /// - Only the types a form uses are named, so its file imports only those.
@@ -204,7 +204,7 @@ impl KotlinGenerator {
     /// Gets the kind of a value of the `type_tag` the `form` encodes.
     ///
     /// # Note
-    /// - A view or a ref encodes no value, so it has no kinds & its file imports no encoders.
+    /// - A view or a ref encodes no value, so it has no kinds and its file imports no encoders.
     pub(crate) fn form_kind(
         &self,
         file: &KotlinFile,
@@ -319,9 +319,10 @@ impl KotlinGenerator {
     /// Gets the summary of the doc comment of a view interface.
     pub(crate) fn view_summary(&self, native: &str) -> Vec<String> {
         vec![
-            format!(" The getters of a [{native}], which its ref & its buf share."),
+            format!(" The getters of a [{native}], which its ref and its buf share."),
             "".to_string(),
-            " A collection of a value holds its values, & of a form holds their forms.".to_string(),
+            " A collection of a value holds its values, and of a form holds their forms."
+                .to_string(),
         ]
     }
 }
@@ -369,12 +370,12 @@ impl KotlinGenerator {
 }
 
 impl KotlinGenerator {
-    //! Refs & Muts
+    //! Refs and Muts
 
     /// Generates the class of a form of a range of checked bytes, with the `getters`.
     ///
     /// # Note
-    /// - A ref has the getters & the `validate` function, & a mut delegates to a ref.
+    /// - A ref has the getters and the `validate` function, and a mut delegates to a ref.
     pub(crate) fn gen_range_class(
         &self,
         file: &KotlinFile,
@@ -507,7 +508,7 @@ impl KotlinGenerator {
             .with_expression(format!("{ref_name}.VIEWER.view({range})"))
     }
 
-    /// Generates the functions of the `form` of bytes that decode & encode them.
+    /// Generates the functions of the `form` of bytes that decode and encode them.
     ///
     /// # Note
     /// - The bytes are a range of a ref or a mut, or the whole array of a buf.
@@ -577,7 +578,7 @@ impl KotlinGenerator {
 impl KotlinGenerator {
     //! Bufs
 
-    /// Generates the class of a buf, without its setters, & its companion object.
+    /// Generates the class of a buf, without its setters, and its companion object.
     pub(crate) fn gen_buf_class(
         &self,
         file: &KotlinFile,
@@ -649,7 +650,7 @@ impl KotlinGenerator {
         (class, companion)
     }
 
-    /// Adds the functions of a buf that decode & encode its bytes to its `class`.
+    /// Adds the functions of a buf that decode and encode its bytes to its `class`.
     pub(crate) fn add_buf_functions(
         &self,
         file: &KotlinFile,
@@ -672,7 +673,7 @@ impl KotlinGenerator {
         ))
     }
 
-    /// Creates the setter with the `name` & the parameter `value` of the `param_type`.
+    /// Creates the setter with the `name` and the parameter `value` of the `param_type`.
     pub(crate) fn gen_setter_signature(
         &self,
         name: &str,

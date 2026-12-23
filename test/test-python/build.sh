@@ -7,7 +7,7 @@ TEST_DIR="$(cd "$PYTHON_DIR/.." && pwd)"
 ROOT_DIR="$(cd "$TEST_DIR/.." && pwd)"
 DEP_DIR="$ROOT_DIR/dep/dep-python"
 
-# Tools: the compiler, a Python of 3.12 or later, & `uvx`, which runs the pinned ruff & mypy
+# Tools: the compiler, a Python of 3.12 or later, and `uvx`, which runs the pinned ruff and mypy
 # - Without `PYTHON`, the Python is the first of the newer versions on the path.
 PACKET="${PACKET:-$ROOT_DIR/compile/target/debug/packet}"
 if [[ -z "${PYTHON:-}" ]]; then
@@ -32,7 +32,7 @@ mypy() {
 # didn't write
 export PYTHONDONTWRITEBYTECODE=1
 
-# Compile Schema: the shared test schema, & the schema of the names only Python has
+# Compile Schema: the shared test schema, and the schema of the names only Python has
 "$PACKET" compile --lang python "$TEST_DIR/schema" "$PYTHON_DIR/proto_packet_test"
 "$PACKET" compile --lang python "$PYTHON_DIR/schema" "$PYTHON_DIR/proto_packet_names"
 
@@ -66,7 +66,7 @@ for project in "$PYTHON_DIR/errors/"*/; do
     fi
 done
 
-# Generated Code: formatted as ruff formats it, & no lint or type errors
+# Generated Code: formatted as ruff formats it, and no lint or type errors
 GEN_DIRS=(
     "$PYTHON_DIR/proto_packet_test"
     "$PYTHON_DIR/proto_packet_names"
@@ -77,14 +77,14 @@ GEN_DIRS=(
 ruff format --no-cache --check "${GEN_DIRS[@]}"
 ruff check --no-cache "${GEN_DIRS[@]}"
 
-# Runtime & Tests: Format, Lint & Type Check
+# Runtime and Tests: Format, Lint and Type Check
 ruff format --no-cache "$DEP_DIR" "$PYTHON_DIR/tests"
 ruff check --no-cache "$DEP_DIR" "$PYTHON_DIR/tests"
 mypy --cache-dir=/dev/null --config-file "$DEP_DIR/pyproject.toml" "$DEP_DIR/src"
 mypy --cache-dir=/dev/null --config-file "$PYTHON_DIR/pyproject.toml" \
     "${GEN_DIRS[@]}" "$PYTHON_DIR/tests"
 
-# Test: the vectors, the one encoding of each & the tests of the API, with the runtime from source
+# Test: the vectors, the one encoding of each and the tests of the API, with the runtime from source
 DEPS_PATH="$PYTHON_DIR/dependencies/core:$PYTHON_DIR/dependencies/cards:$PYTHON_DIR/dependencies/game"
 PYTHONPATH="$DEP_DIR/src:$PYTHON_DIR:$DEPS_PATH" "$PYTHON" -m unittest discover --quiet \
     --start-directory "$PYTHON_DIR/tests" --top-level-directory "$PYTHON_DIR"

@@ -15,7 +15,7 @@ static void test_small_integers(void) {
     support_check_json_error(&pp_u8_type, "01", PP_ERROR_JSON_SYNTAX);
 }
 
-/** An integer of 64 bits or more is text, & is read from text or a number. */
+/** An integer of 64 bits or more is text, and is read from text or a number. */
 static void test_large_integers(void) {
     support_check_json(&pp_u64_type, "18446744073709551615", "\"18446744073709551615\"");
     support_check_json(&pp_u64_type, "\"007\"", "\"7\"");
@@ -50,7 +50,7 @@ static void test_large_integers(void) {
     support_check_json(&pp_duration_type, "-1", "\"-1\"");
 }
 
-/** A float is its shortest text that reads back, & `NaN` or an infinity is text. */
+/** A float is its shortest text that reads back, and `NaN` or an infinity is text. */
 static void test_floats(void) {
     support_check_json(&pp_f64_type, "0.1", "0.1");
     support_check_json(&pp_f64_type, "-0.0", "0.0");
@@ -137,7 +137,7 @@ static void test_float_ties(void) {
     json_check_f32(0x5461ECD0, "3881362800000.0");
 }
 
-/** A string is UTF-8 with the escapes of serde_json, & a `char` is one character of it. */
+/** A string is UTF-8 with the escapes of serde_json, and a `char` is one character of it. */
 static void test_strings(void) {
     support_check_json(
         &pp_string_type,
@@ -157,7 +157,7 @@ static void test_strings(void) {
     support_check_json_error(&pp_char_type, "\"\"", PP_ERROR_JSON_VALUE);
 }
 
-/** A UUID is lowercase & hyphenated, & is read in any form of Rust's `uuid` crate. */
+/** A UUID is lowercase and hyphenated, and is read in any form of Rust's `uuid` crate. */
 static void test_uuids(void) {
     const char *text = "\"67e55044-10b1-426f-9247-bb680e5fe0c8\"";
     support_check_json(&pp_uuid_type, text, text);
@@ -196,7 +196,7 @@ static void test_bytes(void) {
     support_check_json_error(&test_Array3_u8_type, "\"AQI=\"", PP_ERROR_JSON_VALUE);
 }
 
-/** An option is `null` or its value, & an option of an option is a list of 0 or 1 values. */
+/** An option is `null` or its value, and an option of an option is a list of 0 or 1 values. */
 static void test_options(void) {
     const pp_type *type = &test_Option_Option_u8_type;
     support_check_json(type, "[]", "[]");
@@ -208,7 +208,7 @@ static void test_options(void) {
     support_check_json_error(&test_Option_u8_type, "nul", PP_ERROR_JSON_SYNTAX);
 }
 
-/** JSON may have whitespace between its tokens, & nothing after its value. */
+/** JSON may have whitespace between its tokens, and nothing after its value. */
 static void test_syntax(void) {
     const pp_type *type = &test_structs_nested_Point_type;
     support_check_json(type, " \t\r\n{ \"x\" : 1 , \"y\" : 2 } \n", "{\"x\":1,\"y\":2}");

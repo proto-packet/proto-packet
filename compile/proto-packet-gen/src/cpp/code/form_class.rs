@@ -2,7 +2,7 @@ use crate::cpp::FormFunction;
 use code_gen::cpp::CommentType;
 use code_gen::{Block, CodeBuffer, EmptyLine, Statement, WithStatements};
 
-/// The class of a form, with public members & then private members. (ex: the ref of a struct)
+/// The class of a form, with public members and then private members. (ex: the ref of a struct)
 ///
 /// # Note
 /// - A function it declares is defined out of the class, in the public header of the type.

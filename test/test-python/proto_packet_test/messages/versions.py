@@ -35,7 +35,7 @@ class VersionOne(pp.Message):
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class VersionTwo(pp.Message):
-    """A later version of the message, with fields before, between & after the first ones.
+    """A later version of the message, with fields before, between and after the first ones.
 
     ```pps
     message VersionTwo {

@@ -12,8 +12,8 @@ impl RustGenerator {
     /// # Note
     /// - A message is a map by field name, with the fields that are present.
     /// - In a binary format, a message is its encoded bytes, since it can't skip unknown fields.
-    /// - A field the message doesn't know is the text of its tag number & its encoded bytes.
-    /// - Such a field is written back unchanged, & a reader that knows the field decodes it.
+    /// - A field the message doesn't know is the text of its tag number and its encoded bytes.
+    /// - Such a field is written back unchanged, and a reader that knows the field decodes it.
     /// - A field with a name the reader doesn't know is skipped.
     /// - A `null` optional field is absent, unless its base type is optional.
     pub(crate) fn add_message_serde(&self, context: &MessageContext, block: &mut Block) {

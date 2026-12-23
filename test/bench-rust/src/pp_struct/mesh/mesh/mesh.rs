@@ -58,7 +58,7 @@ impl Mesh {
 
     /// Sets the element at the `index` of the `triangles` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_triangles_at(
         &mut self,
         index: usize,

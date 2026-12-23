@@ -23,7 +23,7 @@ export interface Label {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link Label}, with its binary & JSON functions. */
+/** The codec of {@link Label}, with its binary and JSON functions. */
 export const Label: pp.Message<Label, LabelRef> = pp.message({
   fields: ['text:1?'],
   ref: () => LabelRef,
@@ -76,7 +76,7 @@ export const Label: pp.Message<Label, LabelRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link Label}, which its native value & its forms have. */
+/** The read-only fields of {@link Label}, which its native value and its forms have. */
 export interface LabelView {
   /** The text. */
   readonly text?: string | undefined;
@@ -97,7 +97,7 @@ export class LabelRef extends pp.MessageRef<Label> implements LabelView {
   }
 }
 
-/** A buf of an encoded {@link Label}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Label}, which owns its bytes and sets each field. */
 export class LabelBuf extends LabelRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -155,7 +155,7 @@ export interface NamedFields {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link NamedFields}, with its binary & JSON functions. */
+/** The codec of {@link NamedFields}, with its binary and JSON functions. */
 export const NamedFields: pp.Message<NamedFields, NamedFieldsRef> = pp.message({
   fields: ['one:1?', 'two:2?', 'three:3?', 'four:4?', 'five:5?'],
   ref: () => NamedFieldsRef,
@@ -270,7 +270,7 @@ export const NamedFields: pp.Message<NamedFields, NamedFieldsRef> = pp.message({
   },
 });
 
-/** The read-only fields of {@link NamedFields}, which its native value & its forms have. */
+/** The read-only fields of {@link NamedFields}, which its native value and its forms have. */
 export interface NamedFieldsView {
   /** A fixed-size struct field. */
   readonly one?: PointView | undefined;
@@ -323,7 +323,7 @@ export class NamedFieldsRef extends pp.MessageRef<NamedFields> implements NamedF
   }
 }
 
-/** A buf of an encoded {@link NamedFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link NamedFields}, which owns its bytes and sets each field. */
 export class NamedFieldsBuf extends NamedFieldsRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -398,7 +398,7 @@ export interface MessageFields {
   three: number;
 }
 
-/** The codec of {@link MessageFields}, with its binary & JSON functions. */
+/** The codec of {@link MessageFields}, with its binary and JSON functions. */
 export const MessageFields: pp.Struct<MessageFields, MessageFieldsRef> = pp.struct({
   size: -1,
   fields: ['one', 'two?', 'three'],
@@ -464,7 +464,7 @@ export const MessageFields: pp.Struct<MessageFields, MessageFieldsRef> = pp.stru
   },
 });
 
-/** The read-only fields of {@link MessageFields}, which its native value & its forms have. */
+/** The read-only fields of {@link MessageFields}, which its native value and its forms have. */
 export interface MessageFieldsView {
   /** A message field. */
   readonly one: LabelView;
@@ -476,7 +476,7 @@ export interface MessageFieldsView {
   readonly three: number;
 }
 
-/** The fields of {@link MessageFields}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link MessageFields}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface MessageFieldsViewMut extends MessageFieldsView {
   /** A fixed-size field, after the message fields. */
   three: number;
@@ -517,7 +517,7 @@ export class MessageFieldsMut extends MessageFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link MessageFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link MessageFields}, which owns its bytes and sets each field. */
 export class MessageFieldsBuf extends MessageFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

@@ -66,7 +66,7 @@ impl CSharpGenerator {
         Ok(())
     }
 
-    /// Checks that the types of the `schema_file` & their files don't have the same name.
+    /// Checks that the types of the `schema_file` and their files don't have the same name.
     ///
     /// # Note
     /// - No class can be named like one of its members.

@@ -1,7 +1,7 @@
 /// Implements a fixed-point decimal type that holds the scaled `$int` in a `scaled` field.
 ///
 /// # Note
-/// - The type has the const generics `P` & `S`, its precision & its scale.
+/// - The type has the const generics `P` and `S`, its precision and its scale.
 /// - Its precision is from `$min_precision` to `$max_precision`.
 macro_rules! impl_fixed {
     ($name:ident, $int:ty, $min_precision:literal, $max_precision:literal) => {
@@ -11,7 +11,7 @@ macro_rules! impl_fixed {
             /// The largest scaled integer, which is `P` nines.
             ///
             /// # Note
-            /// - It checks `P` & `S` when the code is compiled, & every constructor uses it.
+            /// - It checks `P` and `S` when the code is compiled, and every constructor uses it.
             pub const MAX_SCALED: $int = {
                 assert!(
                     P >= $min_precision && P <= $max_precision,
@@ -95,7 +95,7 @@ macro_rules! impl_fixed {
             /// Parses the decimal `text`, which has no more digits after the point than `S`.
             ///
             /// # Note
-            /// - The text is an optional `-`, digits, & then an optional `.` & digits.
+            /// - The text is an optional `-`, digits, and then an optional `.` and digits.
             /// - Nothing is rounded, so text with more digits after the point is rejected.
             #[must_use]
             pub fn from_text(text: &str) -> Option<Self> {

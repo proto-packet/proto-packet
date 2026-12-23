@@ -29,7 +29,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - Every field is an `Option`, since every field of a message is optional.
-    /// - The default has no fields, & the `message` macro of the runtime fills them in.
+    /// - The default has no fields, and the `message` macro of the runtime fills them in.
     /// - The fields are public, so the builder is written as a struct with the fields it has.
     fn gen_message_builder_dec(&self, context: &MessageContext) -> RustStruct {
         let native: String = self.form_ident(context, Form::Native);
@@ -66,7 +66,7 @@ impl RustGenerator {
     /// - The fields are counted first, as they are when they are written.
     /// - The counts are only added up once where both functions are inlined.
     /// - A value of a fixed size is then added without a test of its field.
-    /// - A field that is read & written with its levels has the levels left for it.
+    /// - A field that is read and written with its levels has the levels left for it.
     /// - The levels left for a field are one less than the message has.
     fn add_message_builder_len(&self, context: &MessageContext, len: &mut Function) {
         if context.fields().is_empty() {
@@ -103,7 +103,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The fields are encoded in the order of their tag numbers.
-    /// - The encoder & the encoding of the fields are one unsafe block.
+    /// - The encoder and the encoding of the fields are one unsafe block.
     fn message_builder_encode(&self, context: &MessageContext) -> Function {
         if context.fields().is_empty() {
             return self

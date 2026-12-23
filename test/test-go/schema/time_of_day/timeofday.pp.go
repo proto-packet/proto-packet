@@ -141,7 +141,7 @@ func (v *Hours) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type HoursRef []byte
 
-// NewHoursRef checks the bytes of a struct like its decoding, & views them.
+// NewHoursRef checks the bytes of a struct like its decoding, and views them.
 func NewHoursRef(b []byte) (HoursRef, error) {
 	if err := HoursRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -203,7 +203,7 @@ type HoursBuf struct {
 	b []byte
 }
 
-// NewHoursBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewHoursBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewHoursBuf(b []byte) (HoursBuf, error) {
 	r, err := NewHoursRef(b)
 	if err != nil {
@@ -273,7 +273,7 @@ func (b *HoursBuf) SetCloses(v protopacket.TimeOfDay) error {
 // HoursMut is a view of the encoded bytes of a [Hours], which sets its fixed-size fields in place.
 type HoursMut []byte
 
-// NewHoursMut checks the bytes of a struct, & views them to set fields.
+// NewHoursMut checks the bytes of a struct, and views them to set fields.
 func NewHoursMut(b []byte) (HoursMut, error) {
 	if err := HoursRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -703,7 +703,7 @@ func (v *TimeOfDayFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type TimeOfDayFieldsRef []byte
 
-// NewTimeOfDayFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewTimeOfDayFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewTimeOfDayFieldsRef(b []byte) (TimeOfDayFieldsRef, error) {
 	if err := TimeOfDayFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -817,7 +817,7 @@ type TimeOfDayFieldsBuf struct {
 	b []byte
 }
 
-// NewTimeOfDayFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewTimeOfDayFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewTimeOfDayFieldsBuf(b []byte) (TimeOfDayFieldsBuf, error) {
 	r, err := NewTimeOfDayFieldsRef(b)
 	if err != nil {
@@ -995,7 +995,7 @@ func (b *TimeOfDayFieldsBuf) SetFiveAt(i int, v Hours) error {
 // TimeOfDayFieldsMut is a view of the encoded bytes of a [TimeOfDayFields], which sets its fixed-size fields in place.
 type TimeOfDayFieldsMut []byte
 
-// NewTimeOfDayFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewTimeOfDayFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewTimeOfDayFieldsMut(b []byte) (TimeOfDayFieldsMut, error) {
 	if err := TimeOfDayFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1459,7 +1459,7 @@ func (v *TimeOfDayMessage) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type TimeOfDayMessageRef []byte
 
-// NewTimeOfDayMessageRef checks the bytes of a message like its decoding, & views them.
+// NewTimeOfDayMessageRef checks the bytes of a message like its decoding, and views them.
 func NewTimeOfDayMessageRef(b []byte) (TimeOfDayMessageRef, error) {
 	if err := TimeOfDayMessageRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1525,7 +1525,7 @@ type TimeOfDayMessageBuf struct {
 	b []byte
 }
 
-// NewTimeOfDayMessageBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewTimeOfDayMessageBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewTimeOfDayMessageBuf(b []byte) (TimeOfDayMessageBuf, error) {
 	r, err := NewTimeOfDayMessageRef(b)
 	if err != nil {
@@ -1794,7 +1794,7 @@ func DecodeTimeOfDayCaseJSON(r *protopacket.JSONReader, dst *TimeOfDayCase) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type TimeOfDayCaseRef []byte
 
-// NewTimeOfDayCaseRef checks the bytes of a variant like its decoding, & views them.
+// NewTimeOfDayCaseRef checks the bytes of a variant like its decoding, and views them.
 func NewTimeOfDayCaseRef(b []byte) (TimeOfDayCaseRef, error) {
 	if err := TimeOfDayCaseRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1865,7 +1865,7 @@ type TimeOfDayCaseBuf struct {
 	b []byte
 }
 
-// NewTimeOfDayCaseBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewTimeOfDayCaseBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewTimeOfDayCaseBuf(b []byte) (TimeOfDayCaseBuf, error) {
 	r, err := NewTimeOfDayCaseRef(b)
 	if err != nil {

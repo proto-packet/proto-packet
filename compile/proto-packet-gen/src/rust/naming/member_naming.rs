@@ -93,7 +93,7 @@ impl RustGenerator {
         self.case_function_ident("is", case_name)
     }
 
-    /// Gets the Rust identifier of the function of the case with the `case_name` & the `prefix`.
+    /// Gets the Rust identifier of the function of the case with the `case_name` and the `prefix`.
     fn case_function_ident(&self, prefix: &str, case_name: &str) -> String {
         let function: String = format!("{prefix}_{}", snake_case(case_name));
         escape(function.as_str(), self.is_function_name(function.as_str()))
@@ -129,8 +129,9 @@ impl RustGenerator {
     /// Gets the Rust identifiers of the element functions of a field with the `rust_name`.
     ///
     /// # Note
-    /// - A list or an array has an element setter, & a map has an entry setter & an entry remover.
-    /// - A set has an element adder & an element remover.
+    /// - A list or an array has an element setter, and a map has an entry setter and an entry
+    ///   remover.
+    /// - A set has an element adder and an element remover.
     pub(crate) fn element_setter_idents(&self, rust_name: &str, type_tag: &TypeTag) -> Vec<String> {
         match type_tag {
             TypeTag::List { .. } | TypeTag::Array { .. } => {

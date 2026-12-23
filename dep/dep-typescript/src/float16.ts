@@ -1,7 +1,7 @@
 /**
  * The `f16` values, which are numbers rounded to the nearest `f16`.
  *
- * - The math is done on `f64` numbers, & no `Math.f16round` is needed.
+ * - The math is done on `f64` numbers, and no `Math.f16round` is needed.
  * - The text of an `f16` is the shortest number that is read back as it.
  *
  * @module
@@ -12,7 +12,7 @@ import { f64Text } from './floats.ts';
 /** The bits of the one NaN. */
 export const F16_NAN_BITS: number = 0x7e00;
 
-/** The bits of the exponent, which are all set in an infinity & a NaN. */
+/** The bits of the exponent, which are all set in an infinity and a NaN. */
 const EXP_MASK: number = 0x7c00;
 
 /** The smallest normal `f16`. (`2^-14`) */
@@ -34,8 +34,8 @@ function roundEven(value: number): number {
 /**
  * Gets the bits of the `f16` nearest to the `value`, with a tie going to the even one.
  *
- * - A value past the largest `f16` is infinite, & any NaN is the one NaN.
- * - `-0` & a negative value that rounds to 0 are `0`.
+ * - A value past the largest `f16` is infinite, and any NaN is the one NaN.
+ * - `-0` and a negative value that rounds to 0 are `0`.
  */
 export function f16Bits(value: number): number {
   if (value !== value) {
@@ -69,7 +69,7 @@ export function f16FromBits(bits: number): number {
   return (bits & 0x8000) === 0 ? magnitude : -magnitude;
 }
 
-/** Checks if the `bits` are an `f16`, which `-0` & any NaN but the one NaN are not. */
+/** Checks if the `bits` are an `f16`, which `-0` and any NaN but the one NaN are not. */
 export function isF16Bits(bits: number): boolean {
   if ((bits & 0x7fff) > EXP_MASK) {
     return bits === F16_NAN_BITS;

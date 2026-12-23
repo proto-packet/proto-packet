@@ -169,7 +169,7 @@ export class GeneralFieldsMut extends GeneralFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link GeneralFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link GeneralFields}, which owns its bytes and sets each field. */
 export class GeneralFieldsBuf extends GeneralFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -542,7 +542,7 @@ export class IntegerFieldsMut extends IntegerFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link IntegerFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link IntegerFields}, which owns its bytes and sets each field. */
 export class IntegerFieldsBuf extends IntegerFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -659,7 +659,7 @@ export class FloatFieldsMut extends FloatFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link FloatFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FloatFields}, which owns its bytes and sets each field. */
 export class FloatFieldsBuf extends FloatFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -868,7 +868,7 @@ export class TimeFieldsMut extends TimeFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link TimeFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link TimeFields}, which owns its bytes and sets each field. */
 export class TimeFieldsBuf extends TimeFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -1009,7 +1009,7 @@ export class ListFieldsMut extends ListFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link ListFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link ListFields}, which owns its bytes and sets each field. */
 export class ListFieldsBuf extends ListFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -1109,7 +1109,7 @@ export class NamedFieldsRef extends pp.PacketRef {
 /** A ref of an encoded {@link NamedFields} in the program's bytes, whose fixed-size fields are set in place. */
 export class NamedFieldsMut extends NamedFieldsRef {}
 
-/** A buf of an encoded {@link NamedFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link NamedFields}, which owns its bytes and sets each field. */
 export class NamedFieldsBuf extends NamedFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

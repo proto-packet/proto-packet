@@ -28,7 +28,7 @@ impl SchemaFileValidator<'_> {
         }
     }
 
-    /// Gets the span of the type name of an import: its alias, or its last name without an alias.
+    /// Gets the span of the type name of an import, which is its last name without an alias.
     pub(crate) fn import_type_name(&self, tree: &ImportTree) -> Span {
         tree.alias.unwrap_or_else(|| tree.name.last_ident())
     }

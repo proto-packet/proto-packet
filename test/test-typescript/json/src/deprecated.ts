@@ -71,7 +71,7 @@ export type Level =
   | 'Medium'
   | number;
 
-/** A variant with deprecated cases, with a value & without one. */
+/** A variant with deprecated cases, with a value and without one. */
 export type Amount =
   | {
       /** A number. */

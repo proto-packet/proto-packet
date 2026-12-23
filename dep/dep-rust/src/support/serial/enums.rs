@@ -28,7 +28,7 @@ where
     }
 }
 
-/// Deserializes a case of an enum with the `cases`, which are the names & the cases.
+/// Deserializes a case of an enum with the `cases`, which are the names and the cases.
 ///
 /// # Errors
 /// Returns an error if the input isn't a name of the `cases` or a tag number.

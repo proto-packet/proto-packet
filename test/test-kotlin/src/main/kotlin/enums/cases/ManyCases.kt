@@ -37,7 +37,7 @@ sealed interface ManyCases : PacketEnum {
         /** The third case. */
         @JvmField val THREE: ManyCases = Known.THREE
 
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: EnumCodec<ManyCases> =
             EnumCodec(Known.entries.toTypedArray<ManyCases>(), ::Unrecognized)

@@ -20,7 +20,7 @@ import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
 
 /**
- * A later version of the message, with fields before, between & after the first ones.
+ * A later version of the message, with fields before, between and after the first ones.
  *
  * ```
  * message VersionTwo {
@@ -234,7 +234,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<VersionTwo> =
             Named.message(

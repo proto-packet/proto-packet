@@ -15,7 +15,7 @@ const (
 	// KindTooLarge is a value whose size or count can't be stored.
 	KindTooLarge
 
-	// KindInvalidBitPadding is a bit that isn't used & isn't 0.
+	// KindInvalidBitPadding is a bit that isn't used and isn't 0.
 	KindInvalidBitPadding
 
 	// KindInvalidEnd is an end before the start of its value or past the end of the bytes.
@@ -42,7 +42,7 @@ const (
 	// KindInvalidList is a list with a count that doesn't match its bytes.
 	KindInvalidList
 
-	// KindInvalidMap is a map with keys out of order, or that can't be split into keys & values.
+	// KindInvalidMap is a map with keys out of order, or that can't be split into keys and values.
 	KindInvalidMap
 
 	// KindInvalidSet is a set with elements out of order.
@@ -164,12 +164,12 @@ func (e *Error) Is(target error) bool {
 	return ok && other.Kind == e.Kind
 }
 
-// tooShort creates the error of a value that needs the expected bytes & has the actual bytes.
+// tooShort creates the error of a value that needs the expected bytes and has the actual bytes.
 func tooShort(expected, actual int) error {
 	return &Error{Kind: KindTooShort, Expected: expected, Actual: actual}
 }
 
-// tooLong creates the error of a value that needs the expected bytes & has the actual bytes.
+// tooLong creates the error of a value that needs the expected bytes and has the actual bytes.
 func tooLong(expected, actual int) error {
 	return &Error{Kind: KindTooLong, Expected: expected, Actual: actual}
 }

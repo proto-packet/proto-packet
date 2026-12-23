@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Messages.Tags;
 
 /// <summary>
-/// A message with the smallest &amp; the largest tag numbers.
+/// A message with the smallest and the largest tag numbers.
 /// <code>
 /// message EdgeTags {
 ///     // The field with the smallest tag number.

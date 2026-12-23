@@ -11,7 +11,7 @@ pub struct ProjectLinker;
 impl ProjectLinker {
     //! Link
 
-    /// Links the `project`. Returns the linked project & its warnings.
+    /// Links the `project`. Returns the linked project and its warnings.
     ///
     /// # Note
     /// - The dependencies of the project are linked already, so only its own schema files are.
@@ -30,7 +30,7 @@ impl ProjectLinker {
         Ok((unsafe { LinkedProject::new_unchecked(project) }, warnings))
     }
 
-    /// Gets the name of each type the `project` can name, & whether the type is a service.
+    /// Gets the name of each type the `project` can name, and whether the type is a service.
     ///
     /// # Note
     /// - The types are its own and those of the dependencies it lists.

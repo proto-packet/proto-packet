@@ -1,9 +1,9 @@
 /**
- * The codecs of lists, arrays, sets, maps & optional values, of the codecs of their elements.
+ * The codecs of lists, arrays, sets, maps and optional values, of the codecs of their elements.
  *
  * - The codec of an element is resolved on first use, so it can be a type that isn't defined yet.
- * - A set is a `Set` & a map is a `Map`, written in the order of their type.
- * - A set & a map are checked to have no equal elements.
+ * - A set is a `Set` and a map is a `Map`, written in the order of their type.
+ * - A set and a map are checked to have no equal elements.
  * - A list, a set or a map can be mapped from other elements when it is written. (see `build.ts`)
  *
  * @module
@@ -18,7 +18,7 @@ import { bitset, bitsetLength, boolsJson, readBits, readBools, writeBits } from 
 import { EncodedList, EncodedMap, EncodedSet, type ListView, type MapView, type SetView } from './views.ts';
 import type { Writer } from './writer.ts';
 
-/** Checks the `value` is an array, of the `len` when there is one, & gets it. */
+/** Checks the `value` is an array, of the `len` when there is one, and gets it. */
 function checkArray<T>(value: T[], len?: number): T[] {
   if (!Array.isArray(value)) {
     throw invalidValue('an array');
@@ -29,7 +29,7 @@ function checkArray<T>(value: T[], len?: number): T[] {
   return value;
 }
 
-/** Compares the lists `a` & `b` by their elements with the `codec`, where a prefix is first. */
+/** Compares the lists `a` and `b` by their elements with the `codec`, where a prefix is first. */
 function compareLists<T>(codec: Codec<T>, a: T[], b: T[]): number {
   const len: number = Math.min(a.length, b.length);
   for (let index: number = 0; index < len; index++) {
@@ -63,7 +63,7 @@ function readList<T>(codec: Codec<T>, json: Json, levels: number): T[] {
 }
 
 /**
- * Writes the `count` of `values` with the `codec` after their end list, & the count when it `isCounted`.
+ * Writes the `count` of `values` with the `codec` after their end list, and the count when it `isCounted`.
  *
  * - Each end is from the start of the end list, which is after the count.
  */
@@ -109,7 +109,7 @@ function readEnded<T>(r: Reader, codec: Codec<T>, start: number, end: number, co
 }
 
 /**
- * Checks the end list of the `count` of values of the `codec` at `start`, & checks each value to the `end`.
+ * Checks the end list of the `count` of values of the `codec` at `start`, and checks each value to the `end`.
  *
  * - Each value is read with the `read` function, which `check` is when there is none.
  */
@@ -146,7 +146,7 @@ function checkEnded<T>(
   }
 }
 
-/** How the values of a list or an array are written: their size, their kind & the write of each. */
+/** How the values of a list or an array are written: their size, their kind and the write of each. */
 export type Writes<T> = Pick<Codec<T>, 'size' | 'kind' | 'write'>;
 
 /** The way the values of a list or an array are stored. */
@@ -210,7 +210,7 @@ function listCount(r: Reader, start: number, end: number): number {
   return count;
 }
 
-/** Checks the size of the list of fixed-size values from the `start` to the `end`, & gets its count. */
+/** Checks the size of the list of fixed-size values from the `start` to the `end`, and gets its count. */
 function packedCount(start: number, end: number, size: number): number {
   if ((end - start) % size !== 0) {
     throw invalid('InvalidList');
@@ -253,9 +253,9 @@ export function arrayView<V>(
 /**
  * The codec of a list.
  *
- * - The values of a fixed-size type are back to back, & the count is the length over the size.
+ * - The values of a fixed-size type are back to back, and the count is the length over the size.
  * - The values of a `bool` are a bitset.
- * - The values of a variable-size type, or of a type of no size, have their count & end list.
+ * - The values of a variable-size type, or of a type of no size, have their count and end list.
  */
 export class ListCodec<T, V> implements Codec<T[], ListView<V>> {
   readonly size: number = -1;
@@ -428,7 +428,7 @@ export class ArrayCodec<T, V> implements Codec<T[], ListView<V>> {
     }
   }
 
-  /** Checks the bytes of the bits from the `start` to the `end`, & the unused bits of the last one. */
+  /** Checks the bytes of the bits from the `start` to the `end`, and the unused bits of the last one. */
   private checkBits(r: Reader, start: number, end: number): void {
     r.exact(start, end, Math.ceil(this.len / 8));
     if (this.len % 8 !== 0) {
@@ -510,7 +510,7 @@ function* inOrder<T>(codec: Codec<T>, values: Iterable<T>, reason: 'InvalidSet' 
 /**
  * The codec of a set, which is stored as the list of its values in their order.
  *
- * - The values are written in their order, & two that are equal in it can't be written.
+ * - The values are written in their order, and two that are equal in it can't be written.
  */
 export class SetCodec<T, V> implements Codec<Set<T>, SetView<T, V>> {
   readonly size: number = -1;
@@ -632,10 +632,10 @@ function* valuesOf<K, V>(entries: Iterable<[K, V]>): Generator<V> {
 }
 
 /**
- * The codec of a map, stored as the end of its keys, the list of its keys & the array of values.
+ * The codec of a map, stored as the end of its keys, the list of its keys and the array of values.
  *
- * - The keys are written in their order, & two that are equal in it can't be written.
- * - The JSON is an object when the keys are text, & else a list of `[key, value]` entries.
+ * - The keys are written in their order, and two that are equal in it can't be written.
+ * - The JSON is an object when the keys are text, and else a list of `[key, value]` entries.
  */
 export class MapCodec<K, KV, V, VV> implements Codec<Map<K, V>, MapView<K, VV, KV>> {
   readonly size: number = -1;
@@ -646,7 +646,7 @@ export class MapCodec<K, KV, V, VV> implements Codec<Map<K, V>, MapView<K, VV, K
   /** The value, or the function that gets it. */
   private readonly valueElem: Elem<V, VV>;
 
-  /** The codecs of the keys & the values, once they are resolved. */
+  /** The codecs of the keys and the values, once they are resolved. */
   private codecs: [Codec<K, KV>, Codec<V, VV>] | undefined;
 
   /** The list of the keys. */
@@ -659,7 +659,7 @@ export class MapCodec<K, KV, V, VV> implements Codec<Map<K, V>, MapView<K, VV, K
     this.keys = new ListCodec(key);
   }
 
-  /** Gets the codecs of the keys & the values. */
+  /** Gets the codecs of the keys and the values. */
   get elements(): [Codec<K, KV>, Codec<V, VV>] {
     return (this.codecs ??= [resolve(this.keyElem), resolve(this.valueElem)]);
   }
@@ -728,7 +728,7 @@ export class MapCodec<K, KV, V, VV> implements Codec<Map<K, V>, MapView<K, VV, K
     }
   }
 
-  /** Checks the end of the keys of the map from the `start` to the `end`, which has entries, & gets it. */
+  /** Checks the end of the keys of the map from the `start` to the `end`, which has entries, and gets it. */
   private keysEnd(r: Reader, start: number, end: number): number {
     if (end - start < 4) {
       throw tooShort(4, end - start);
@@ -823,9 +823,9 @@ export function map<K, KV, V, VV>(key: Elem<K, KV>, value: Elem<V, VV>): Codec<M
  * The codec of an optional value, which is `null` when it is absent.
  *
  * - A present value has a 1 byte before it.
- * - An absent value is a 0 byte, & zeros in the place of a fixed-size value.
+ * - An absent value is a 0 byte, and zeros in the place of a fixed-size value.
  * - An enum or a variant has no presence byte: an absent one is zeros or no bytes, unlike a value.
- * - An optional value of an optional type is an array of zero or one values, natively & in JSON.
+ * - An optional value of an optional type is an array of zero or one values, natively and in JSON.
  */
 class OptionCodec<T, V> implements Codec<T | null, V | null> {
   readonly kind: 'option' = 'option';
@@ -902,7 +902,7 @@ class OptionCodec<T, V> implements Codec<T | null, V | null> {
     }
   }
 
-  /** Checks the presence byte at the `start`, & the zeros after it when it is 0, & gets if it is 1. */
+  /** Checks the presence byte at the `start`, and the zeros after it when it is 0, and gets if it is 1. */
   private isPresent(r: Reader, start: number, end: number): boolean {
     if (start === end) {
       throw tooShort(1, 0);

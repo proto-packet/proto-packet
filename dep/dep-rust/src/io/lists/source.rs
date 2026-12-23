@@ -34,8 +34,9 @@ pub unsafe trait Source {
     ///
     /// # Note
     /// - A value gets its length before it is written, so a writer checks its levels here.
-    /// - A struct, a message or a variant needs one of the `levels`, & a value in it has one less.
-    /// - The default checks the most levels of the native type, & then gets the length.
+    /// - A struct, a message or a variant needs one of the `levels`, and a value in it has one
+    ///   less.
+    /// - The default checks the most levels of the native type, and then gets the length.
     /// - The default is all a type needs when every value fits wherever its type does.
     /// - A type that counts the levels of a value replaces the default.
     /// - A type whose values have no most levels replaces it too, since the default rejects them.
@@ -65,7 +66,7 @@ pub unsafe trait Source {
     /// Writes the encoded value to the start of the `target`. Returns its length.
     ///
     /// # Safety
-    /// The length of the value is `Ok`, & is at most the length of the `target`.
+    /// The length of the value is `Ok`, and is at most the length of the `target`.
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize;
 
     /// Writes the encoded `sources` back to back to the start of the `target`. Returns their length.
@@ -75,7 +76,7 @@ pub unsafe trait Source {
     /// - A number whose bytes are its value overrides it, so its values are copied.
     ///
     /// # Safety
-    /// The length of each value is `Ok`, & their sum is at most the length of the `target`.
+    /// The length of each value is `Ok`, and their sum is at most the length of the `target`.
     unsafe fn encode_sources_unchecked(sources: &[Self], target: &mut [u8]) -> usize
     where
         Self: Sized,

@@ -135,7 +135,7 @@ impl BoxedFields {
 
     /// Sets the element at the `index` of the `three` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_three_at(&mut self, index: usize, value: u16) -> Option<u16> {
         let element: &mut u16 = self.three.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -164,7 +164,7 @@ impl BoxedFields {
 
     /// Sets the element at the `index` of the `four` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     /// An absent field returns `None` too.
     pub fn set_four_at(&mut self, index: usize, value: String) -> Option<String> {
         let element: &mut String = self.four.as_mut()?.get_mut(index)?;

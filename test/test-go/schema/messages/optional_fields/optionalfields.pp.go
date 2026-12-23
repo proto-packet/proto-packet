@@ -329,7 +329,7 @@ func (v *GeneralFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type GeneralFieldsRef []byte
 
-// NewGeneralFieldsRef checks the bytes of a message like its decoding, & views them.
+// NewGeneralFieldsRef checks the bytes of a message like its decoding, and views them.
 func NewGeneralFieldsRef(b []byte) (GeneralFieldsRef, error) {
 	if err := GeneralFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -448,7 +448,7 @@ type GeneralFieldsBuf struct {
 	b []byte
 }
 
-// NewGeneralFieldsBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewGeneralFieldsBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewGeneralFieldsBuf(b []byte) (GeneralFieldsBuf, error) {
 	r, err := NewGeneralFieldsRef(b)
 	if err != nil {
@@ -1286,7 +1286,7 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type IntegerFieldsRef []byte
 
-// NewIntegerFieldsRef checks the bytes of a message like its decoding, & views them.
+// NewIntegerFieldsRef checks the bytes of a message like its decoding, and views them.
 func NewIntegerFieldsRef(b []byte) (IntegerFieldsRef, error) {
 	if err := IntegerFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1480,7 +1480,7 @@ type IntegerFieldsBuf struct {
 	b []byte
 }
 
-// NewIntegerFieldsBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewIntegerFieldsBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewIntegerFieldsBuf(b []byte) (IntegerFieldsBuf, error) {
 	r, err := NewIntegerFieldsRef(b)
 	if err != nil {
@@ -2092,7 +2092,7 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FloatFieldsRef []byte
 
-// NewFloatFieldsRef checks the bytes of a message like its decoding, & views them.
+// NewFloatFieldsRef checks the bytes of a message like its decoding, and views them.
 func NewFloatFieldsRef(b []byte) (FloatFieldsRef, error) {
 	if err := FloatFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2182,7 +2182,7 @@ type FloatFieldsBuf struct {
 	b []byte
 }
 
-// NewFloatFieldsBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewFloatFieldsBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewFloatFieldsBuf(b []byte) (FloatFieldsBuf, error) {
 	r, err := NewFloatFieldsRef(b)
 	if err != nil {
@@ -2698,7 +2698,7 @@ func (v *TimeFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type TimeFieldsRef []byte
 
-// NewTimeFieldsRef checks the bytes of a message like its decoding, & views them.
+// NewTimeFieldsRef checks the bytes of a message like its decoding, and views them.
 func NewTimeFieldsRef(b []byte) (TimeFieldsRef, error) {
 	if err := TimeFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2822,7 +2822,7 @@ type TimeFieldsBuf struct {
 	b []byte
 }
 
-// NewTimeFieldsBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewTimeFieldsBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewTimeFieldsBuf(b []byte) (TimeFieldsBuf, error) {
 	r, err := NewTimeFieldsRef(b)
 	if err != nil {
@@ -3390,7 +3390,7 @@ func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ListFieldsRef []byte
 
-// NewListFieldsRef checks the bytes of a message like its decoding, & views them.
+// NewListFieldsRef checks the bytes of a message like its decoding, and views them.
 func NewListFieldsRef(b []byte) (ListFieldsRef, error) {
 	if err := ListFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -3509,7 +3509,7 @@ type ListFieldsBuf struct {
 	b []byte
 }
 
-// NewListFieldsBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewListFieldsBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewListFieldsBuf(b []byte) (ListFieldsBuf, error) {
 	r, err := NewListFieldsRef(b)
 	if err != nil {
@@ -4033,7 +4033,7 @@ func (v *NamedFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type NamedFieldsRef []byte
 
-// NewNamedFieldsRef checks the bytes of a message like its decoding, & views them.
+// NewNamedFieldsRef checks the bytes of a message like its decoding, and views them.
 func NewNamedFieldsRef(b []byte) (NamedFieldsRef, error) {
 	if err := NamedFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -4102,7 +4102,7 @@ type NamedFieldsBuf struct {
 	b []byte
 }
 
-// NewNamedFieldsBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewNamedFieldsBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewNamedFieldsBuf(b []byte) (NamedFieldsBuf, error) {
 	r, err := NewNamedFieldsRef(b)
 	if err != nil {

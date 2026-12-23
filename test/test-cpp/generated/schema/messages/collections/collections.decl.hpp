@@ -12,7 +12,7 @@ class EntryView;
 struct EntryBuilder;
 class CollectionsBuf;
 
-/// A message with list, array, map & set fields.
+/// A message with list, array, map and set fields.
 ///
 /// ```pps
 /// message Collections {
@@ -37,7 +37,7 @@ class CollectionsBuf;
 ///     // A map.
 ///     seven: map<string, u32> = 7;
 ///
-///     // A map of message keys & values.
+///     // A map of message keys and values.
 ///     eight: map<messages.collections.Entry, messages.collections.Entry> = 8;
 ///
 ///     // A boxed array of messages.
@@ -69,7 +69,7 @@ struct Collections {
     /// A map.
     std::optional<proto_packet::Map<std::string, std::uint32_t>> seven;
 
-    /// A map of message keys & values.
+    /// A map of message keys and values.
     std::optional<proto_packet::Map<::messages::collections::Entry, ::messages::collections::Entry>> eight;
 
     /// A boxed array of messages.
@@ -82,10 +82,10 @@ struct Collections {
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Collections& a, const Collections& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Collections& a, const Collections& b);
 
 /// A view of an encoded `Collections`, whose bytes were checked like decoding.
@@ -130,7 +130,7 @@ public:
     /// A map.
     std::optional<proto_packet::MapRef<proto_packet::codec::String, proto_packet::codec::U32>> seven() const noexcept;
 
-    /// A map of message keys & values.
+    /// A map of message keys and values.
     std::optional<proto_packet::MapRef<proto_packet::codec::Type<::messages::collections::Entry>, proto_packet::codec::Type<::messages::collections::Entry>>> eight() const noexcept;
 
     /// A boxed array of messages.
@@ -350,7 +350,7 @@ public:
     /// A map.
     std::optional<proto_packet::MapView<proto_packet::codec::String, proto_packet::codec::U32>> seven() const noexcept;
 
-    /// A map of message keys & values.
+    /// A map of message keys and values.
     std::optional<proto_packet::MapView<proto_packet::codec::Type<::messages::collections::Entry>, proto_packet::codec::Type<::messages::collections::Entry>>> eight() const noexcept;
 
     /// A boxed array of messages.
@@ -392,7 +392,7 @@ struct CollectionsBuilder {
     /// A map.
     std::optional<proto_packet::build::Map<std::string_view, std::uint32_t>> seven;
 
-    /// A map of message keys & values.
+    /// A map of message keys and values.
     std::optional<proto_packet::build::Map<::messages::collections::EntryBuilder, ::messages::collections::EntryBuilder>> eight;
 
     /// A boxed array of messages.

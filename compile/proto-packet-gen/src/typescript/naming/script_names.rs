@@ -44,9 +44,10 @@ impl ScriptGenerator {
     /// Gets the names the `type_dec` declares in its module.
     ///
     /// # Note
-    /// - A struct, a message, an enum or a variant is a type & a codec with its name.
+    /// - A struct, a message, an enum or a variant is a type and a codec with its name.
     /// - A struct, a message or a variant has its forms too. (ex: `PointRef`)
-    /// - A service is an interface with its name, the class that dispatches its calls & its client.
+    /// - A service is an interface with its name, the class that dispatches its calls and its
+    ///   client.
     /// - The name of the client is taken even when a service without calls has none.
     /// - The JSON types have only the name of each type that has values.
     pub(crate) fn type_dec_names(&self, type_dec: &TypeDec) -> Vec<String> {
@@ -71,8 +72,8 @@ impl ScriptGenerator {
     /// Gets the suffixes of the names of the forms of the `type_dec`.
     ///
     /// # Note
-    /// - A struct, a message or a variant has a view, a ref & a buf.
-    /// - A struct has a mutable view & a mut too.
+    /// - A struct, a message or a variant has a view, a ref and a buf.
+    /// - A struct has a mutable view and a mut too.
     pub(crate) const fn form_suffixes(type_dec: &TypeDec) -> &'static [&'static str] {
         match type_dec {
             TypeDec::Struct(_) => &["View", "ViewMut", "Ref", "Mut", "Buf"],
@@ -124,13 +125,14 @@ impl ScriptGenerator {
         )
     }
 
-    /// Gets the names in the code of the element setters of a field with the `field_name` & the `type_tag`.
+    /// Gets the names in the code of the element setters of a field with the `field_name` and the
+    /// `type_tag`.
     ///
     /// # Note
     /// - The `field_name` is the name of the field in the code.
-    /// - A list or an array has an element setter, & a map an entry setter & an entry remover.
-    /// - A set has an element adder & an element remover.
-    /// - The element setter of a list named `names` is `setNamesAt`, & of a map `setNamesEntry`.
+    /// - A list or an array has an element setter, and a map an entry setter and an entry remover.
+    /// - A set has an element adder and an element remover.
+    /// - The element setter of a list named `names` is `setNamesAt`, and of a map `setNamesEntry`.
     /// - The element adder of a set named `names` is `addNamesElement`.
     /// - A list or an array of `u8` is bytes, which have no element setters.
     pub(crate) fn element_setter_names(&self, field_name: &str, type_tag: &TypeTag) -> Vec<String> {

@@ -1,5 +1,5 @@
 /**
- * Times the TypeScript runtime on the generated code of the test schema, & writes a Markdown report.
+ * Times the TypeScript runtime on the generated code of the test schema, and writes a Markdown report.
  *
  * - `--quick` times each operation for a moment, only to check that it runs.
  * - `--only <dataset>` times only that dataset.
@@ -19,7 +19,7 @@ interface Options {
   readonly only: string | undefined;
 }
 
-/** Reads the options from the `args`, & exits with an error on an argument it doesn't know. */
+/** Reads the options from the `args`, and exits with an error on an argument it doesn't know. */
 function parseArgs(args: string[]): Options {
   let durations: Durations = { warmup: 200, time: 1000 };
   let only: string | undefined = undefined;
@@ -36,7 +36,7 @@ function parseArgs(args: string[]): Options {
   return { durations, only };
 }
 
-/** Writes the `message` to standard error, & exits with an error. */
+/** Writes the `message` to standard error, and exits with an error. */
 function fail(message: string): never {
   console.error(message);
   console.error('usage: node src/main.ts [--quick] [--only <dataset>]');

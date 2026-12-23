@@ -29,7 +29,7 @@ struct CaseValue<'a> {
     /// The type of a value, which is the base type of an optional value.
     type_tag: &'a TypeTag,
 
-    /// Whether the value is optional, & so nullable.
+    /// Whether the value is optional, and so nullable.
     is_optional: bool,
 
     /// The kind of the value, which is optional if the value is.
@@ -52,7 +52,7 @@ impl KotlinCase<'_> {
         self.case.case_name().value()
     }
 
-    /// Checks if the primary constructor of the class takes the stored value & a marker.
+    /// Checks if the primary constructor of the class takes the stored value and a marker.
     fn has_marker(&self, generator: &KotlinGenerator) -> bool {
         self.value
             .as_ref()
@@ -164,7 +164,7 @@ impl KotlinGenerator {
     /// Gets the expression of the `value` of a case as the type of its codec.
     ///
     /// # Note
-    /// - An optional value is nullable, & its codec takes an `Optional`.
+    /// - An optional value is nullable, and its codec takes an `Optional`.
     fn codec_case_value(&self, file: &KotlinFile, value: &CaseValue, expression: &str) -> String {
         if value.is_optional {
             format!("{}.ofNullable({expression})", file.util("Optional"))
@@ -284,7 +284,7 @@ impl KotlinGenerator {
         }
     }
 
-    /// Generates the `equals`, `hashCode` & `toString` functions of the class of the `case`.
+    /// Generates the `equals`, `hashCode` and `toString` functions of the class of the `case`.
     fn gen_case_object_functions(
         &self,
         file: &KotlinFile,
@@ -487,8 +487,8 @@ impl KotlinGenerator {
     /// Generates the static `readJson` function of a variant.
     ///
     /// # Note
-    /// - A case without a value is its name, & any case is an object with its name as its key.
-    /// - A case is also read by its tag number & the base-64 of its bytes.
+    /// - A case without a value is its name, and any case is an object with its name as its key.
+    /// - A case is also read by its tag number and the base-64 of its bytes.
     fn gen_variant_read_json(
         &self,
         file: &KotlinFile,

@@ -14,10 +14,10 @@ export interface Empty {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link Empty}, with its binary & JSON functions. */
+/** The codec of {@link Empty}, with its binary and JSON functions. */
 export declare const Empty: pp.Message<Empty, EmptyRef>;
 
-/** The read-only fields of {@link Empty}, which its native value & its forms have. */
+/** The read-only fields of {@link Empty}, which its native value and its forms have. */
 export interface EmptyView {
   /** The fields with tag numbers no field of the type has, in the order of their tags. */
   readonly $unknown?: readonly pp.UnknownField[] | undefined;
@@ -28,7 +28,7 @@ export declare class EmptyRef extends pp.MessageRef<Empty> implements EmptyView 
   protected get $type(): pp.Message<Empty, EmptyRef>;
 }
 
-/** A buf of an encoded {@link Empty}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Empty}, which owns its bytes and sets each field. */
 export declare class EmptyBuf extends EmptyRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);

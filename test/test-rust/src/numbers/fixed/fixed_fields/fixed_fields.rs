@@ -27,7 +27,7 @@
 ///     // A set of decimals.
 ///     eight: set<fixed<5, 0>>;
 ///
-///     // A map of decimal keys & values.
+///     // A map of decimal keys and values.
 ///     nine: map<fixed<10, 2>, fixed<20, 5>>;
 ///
 ///     // A list of plain structs of decimals.
@@ -253,7 +253,7 @@ impl FixedFields {
 
     /// Sets the element at the `index` of the `six` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_six_at(
         &mut self,
         index: usize,
@@ -288,7 +288,7 @@ impl FixedFields {
 
     /// Sets the element at the `index` of the `seven` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_seven_at(
         &mut self,
         index: usize,
@@ -418,7 +418,7 @@ impl FixedFields {
 
     /// Sets the element at the `index` of the `ten` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_ten_at(
         &mut self,
         index: usize,

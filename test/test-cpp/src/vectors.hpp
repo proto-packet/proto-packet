@@ -11,7 +11,7 @@
 
 namespace test {
 
-/// A check of a vector of a type: its encoded bytes & its JSON.
+/// A check of a vector of a type: its encoded bytes and its JSON.
 using VectorCheck = void (*)(const std::vector<std::uint8_t>& bytes, std::string_view json);
 
 /// A check of two vectors of a type: the encoded bytes of each.
@@ -30,7 +30,7 @@ struct Checks {
 /// The checks of a type, with its qualified schema name.
 using NamedChecks = std::pair<std::string_view, Checks>;
 
-// The checks of the structs, the messages & the variants, in files that compile in parallel.
+// The checks of the structs, the messages and the variants, in files that compile in parallel.
 std::span<const NamedChecks> struct_checks();
 std::span<const NamedChecks> message_checks();
 std::span<const NamedChecks> variant_checks();
@@ -38,10 +38,10 @@ std::span<const NamedChecks> variant_checks();
 /// Gets the checks of the vectors of the type with the qualified schema `name`, or none.
 const Checks* vector_checks(std::string_view name);
 
-/// Checks that the values `a` & `b` of a `T` are in the order of their encoded bytes, if it is.
+/// Checks that the values `a` and `b` of a `T` are in the order of their encoded bytes, if it is.
 ///
 /// # Note
-/// - A message & a variant are compared without writing them, in the order of their bytes.
+/// - A message and a variant are compared without writing them, in the order of their bytes.
 template <typename T>
 void check_order(const T& a, const T& b, const std::vector<std::uint8_t>& a_bytes,
                  const std::vector<std::uint8_t>& b_bytes) {
@@ -53,7 +53,7 @@ void check_order(const T& a, const T& b, const std::vector<std::uint8_t>& a_byte
 /// Checks that each change of the encoded `bytes` of a `T` fails to decode, or is one encoding.
 ///
 /// # Note
-/// - The changes are each flipped bit, each shorter prefix & an appended 0 byte.
+/// - The changes are each flipped bit, each shorter prefix and an appended 0 byte.
 /// - Changed bytes that decode encode back to exactly themselves.
 /// - Changed bytes that decode are in the order of their bytes. (see [check_order])
 /// - The forms of a `T` are made of the changed bytes iff they decode.
@@ -85,7 +85,7 @@ void check_one_encoding(const std::vector<std::uint8_t>& bytes) {
     check(longer);
 }
 
-/// Checks a vector of a `T`: its encoded `bytes` & its `json`.
+/// Checks a vector of a `T`: its encoded `bytes` and its `json`.
 ///
 /// # Note
 /// - The bytes decode to a value with the JSON, which encodes to the bytes.
@@ -108,7 +108,7 @@ void check_vector(const std::vector<std::uint8_t>& bytes, std::string_view json)
     check_forms<T>(bytes);
 }
 
-/// Checks two vectors of a `T`: the setters of a buf of the `first` & the order of both.
+/// Checks two vectors of a `T`: the setters of a buf of the `first` and the order of both.
 template <typename T>
 void check_pair(const std::vector<std::uint8_t>& first, const std::vector<std::uint8_t>& second) {
     check_setters<T>(first, second);

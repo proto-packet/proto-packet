@@ -56,13 +56,13 @@ class Greeter[C](abc.ABC):
     service Greeter {
         reserved farewell;
 
-        // Greets the name. (a message request & response)
+        // Greets the name. (a message request and response)
         greet: services.GreetRequest returns services.GreetResponse;
 
-        // Moves the point by one in both coordinates. (a struct request & response)
+        // Moves the point by one in both coordinates. (a struct request and response)
         step: structs.nested.Point returns structs.nested.Point;
 
-        // Gets the color with the tag number. (a number request & an optional enum response)
+        // Gets the color with the tag number. (a number request and an optional enum response)
         color: u16 returns option<enums.colors.Color>;
 
         // Adds the numbers. (a list request)
@@ -75,15 +75,15 @@ class Greeter[C](abc.ABC):
 
     @abc.abstractmethod
     async def greet(self, context: C, request: GreetRequest) -> GreetResponse:
-        """Greets the name. (a message request & response)"""
+        """Greets the name. (a message request and response)"""
 
     @abc.abstractmethod
     async def step(self, context: C, request: _nested.Point) -> _nested.Point:
-        """Moves the point by one in both coordinates. (a struct request & response)"""
+        """Moves the point by one in both coordinates. (a struct request and response)"""
 
     @abc.abstractmethod
     async def color(self, context: C, request: int) -> _colors.Color | int | None:
-        """Gets the color with the tag number. (a number request & an optional enum response)"""
+        """Gets the color with the tag number. (a number request and an optional enum response)"""
 
     @abc.abstractmethod
     async def sum(self, context: C, request: tuple[int, ...]) -> int:
@@ -201,7 +201,7 @@ class GreeterClient:
 
 
 class Names[C](abc.ABC):
-    """A service with calls named like keywords & like the functions of its wrapper.
+    """A service with calls named like keywords and like the functions of its wrapper.
 
     ```pps
     service Names {

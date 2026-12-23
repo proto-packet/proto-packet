@@ -17,7 +17,7 @@ impl KotlinGenerator {
     /// Gets the statement that checks the value of the `type_tag` in the `bytes`, if it needs one.
     ///
     /// # Note
-    /// - A value of a known size is checked at the `start`, & the caller checks the size.
+    /// - A value of a known size is checked at the `start`, and the caller checks the size.
     /// - A codec that isn't a constant is added to the `constants`, named after the `hint`.
     pub(crate) fn validate_value(
         &self,
@@ -173,7 +173,7 @@ impl KotlinGenerator {
         function
     }
 
-    /// Gets the statement that runs the `check` if `present`, & the `absent` check if not.
+    /// Gets the statement that runs the `check` if `present`, and the `absent` check if not.
     fn check_present(&self, present: String, check: Option<String>, absent: String) -> IfStatement {
         match check {
             Some(check) => IfStatement::from(present)
@@ -268,7 +268,7 @@ impl KotlinGenerator {
 }
 
 impl KotlinGenerator {
-    //! Messages & Variants
+    //! Messages and Variants
 
     /// Gets the statements that check a value of the `type_tag` in the `slice`.
     ///

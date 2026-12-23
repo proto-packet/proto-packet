@@ -117,7 +117,7 @@ func (v *Node) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type NodeRef []byte
 
-// NewNodeRef checks the bytes of a struct like its decoding, & views them.
+// NewNodeRef checks the bytes of a struct like its decoding, and views them.
 func NewNodeRef(b []byte) (NodeRef, error) {
 	if err := NodeRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -168,7 +168,7 @@ type NodeBuf struct {
 	b []byte
 }
 
-// NewNodeBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewNodeBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewNodeBuf(b []byte) (NodeBuf, error) {
 	r, err := NewNodeRef(b)
 	if err != nil {
@@ -226,7 +226,7 @@ func (b *NodeBuf) SetValue(v uint8) error {
 // NodeMut is a view of the encoded bytes of a [Node], which sets its fixed-size fields in place.
 type NodeMut []byte
 
-// NewNodeMut checks the bytes of a struct, & views them to set fields.
+// NewNodeMut checks the bytes of a struct, and views them to set fields.
 func NewNodeMut(b []byte) (NodeMut, error) {
 	if err := NodeRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -448,7 +448,7 @@ func (v *NodeLink) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type NodeLinkRef []byte
 
-// NewNodeLinkRef checks the bytes of a struct like its decoding, & views them.
+// NewNodeLinkRef checks the bytes of a struct like its decoding, and views them.
 func NewNodeLinkRef(b []byte) (NodeLinkRef, error) {
 	if err := NodeLinkRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -502,7 +502,7 @@ type NodeLinkBuf struct {
 	b []byte
 }
 
-// NewNodeLinkBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewNodeLinkBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewNodeLinkBuf(b []byte) (NodeLinkBuf, error) {
 	r, err := NewNodeLinkRef(b)
 	if err != nil {
@@ -560,7 +560,7 @@ func (b *NodeLinkBuf) SetNode(v Node) error {
 // NodeLinkMut is a view of the encoded bytes of a [NodeLink], which sets its fixed-size fields in place.
 type NodeLinkMut []byte
 
-// NewNodeLinkMut checks the bytes of a struct, & views them to set fields.
+// NewNodeLinkMut checks the bytes of a struct, and views them to set fields.
 func NewNodeLinkMut(b []byte) (NodeLinkMut, error) {
 	if err := NodeLinkRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -832,7 +832,7 @@ func (v *Coords) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type CoordsRef []byte
 
-// NewCoordsRef checks the bytes of a struct like its decoding, & views them.
+// NewCoordsRef checks the bytes of a struct like its decoding, and views them.
 func NewCoordsRef(b []byte) (CoordsRef, error) {
 	if err := CoordsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -893,7 +893,7 @@ type CoordsBuf struct {
 	b []byte
 }
 
-// NewCoordsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewCoordsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewCoordsBuf(b []byte) (CoordsBuf, error) {
 	r, err := NewCoordsRef(b)
 	if err != nil {
@@ -975,7 +975,7 @@ func (b *CoordsBuf) SetSetY(v uint32) error {
 // CoordsMut is a view of the encoded bytes of a [Coords], which sets its fixed-size fields in place.
 type CoordsMut []byte
 
-// NewCoordsMut checks the bytes of a struct, & views them to set fields.
+// NewCoordsMut checks the bytes of a struct, and views them to set fields.
 func NewCoordsMut(b []byte) (CoordsMut, error) {
 	if err := CoordsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1132,7 +1132,7 @@ func ProtoPacketLayoutCoords() protopacket.Layout {
 	return protopacket.Layout{Size: 12, Absence: protopacket.AbsencePresenceByte}
 }
 
-// A message with a renamed field & a field of a renamed type.
+// A message with a renamed field and a field of a renamed type.
 //
 //	message Labeled {
 //	    // A field renamed in Rust.
@@ -1318,7 +1318,7 @@ func (v *Labeled) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type LabeledRef []byte
 
-// NewLabeledRef checks the bytes of a message like its decoding, & views them.
+// NewLabeledRef checks the bytes of a message like its decoding, and views them.
 func NewLabeledRef(b []byte) (LabeledRef, error) {
 	if err := LabeledRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1390,7 +1390,7 @@ type LabeledBuf struct {
 	b []byte
 }
 
-// NewLabeledBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewLabeledBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewLabeledBuf(b []byte) (LabeledBuf, error) {
 	r, err := NewLabeledRef(b)
 	if err != nil {
@@ -1553,7 +1553,7 @@ func ProtoPacketLayoutLabeled() protopacket.Layout {
 	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsencePresenceByte}
 }
 
-// An enum renamed in Rust, with a renamed case & a reserved tag number.
+// An enum renamed in Rust, with a renamed case and a reserved tag number.
 //
 //	enum Shade {
 //	    config rust.name = "Tone";
@@ -1867,7 +1867,7 @@ func DecodeValueJSON(r *protopacket.JSONReader, dst *Value) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ValueRef []byte
 
-// NewValueRef checks the bytes of a variant like its decoding, & views them.
+// NewValueRef checks the bytes of a variant like its decoding, and views them.
 func NewValueRef(b []byte) (ValueRef, error) {
 	if err := ValueRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1947,7 +1947,7 @@ type ValueBuf struct {
 	b []byte
 }
 
-// NewValueBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewValueBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewValueBuf(b []byte) (ValueBuf, error) {
 	r, err := NewValueRef(b)
 	if err != nil {
@@ -2300,7 +2300,7 @@ func (v *Camel) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type CamelRef []byte
 
-// NewCamelRef checks the bytes of a struct like its decoding, & views them.
+// NewCamelRef checks the bytes of a struct like its decoding, and views them.
 func NewCamelRef(b []byte) (CamelRef, error) {
 	if err := CamelRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2351,7 +2351,7 @@ type CamelBuf struct {
 	b []byte
 }
 
-// NewCamelBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewCamelBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewCamelBuf(b []byte) (CamelBuf, error) {
 	r, err := NewCamelRef(b)
 	if err != nil {
@@ -2409,7 +2409,7 @@ func (b *CamelBuf) SetFooBar(v uint8) error {
 // CamelMut is a view of the encoded bytes of a [Camel], which sets its fixed-size fields in place.
 type CamelMut []byte
 
-// NewCamelMut checks the bytes of a struct, & views them to set fields.
+// NewCamelMut checks the bytes of a struct, and views them to set fields.
 func NewCamelMut(b []byte) (CamelMut, error) {
 	if err := CamelRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err

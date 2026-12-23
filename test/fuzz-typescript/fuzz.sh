@@ -21,10 +21,10 @@ fi
 node seeds.ts "$CORPUS_DIR"
 mkdir -p "$ARTIFACTS_DIR"
 
-# Fuzz: the runtime is instrumented, & the generated code isn't, since it is TypeScript
+# Fuzz: the runtime is instrumented, and the generated code isn't, since it is TypeScript
 # - Jazzer.js adds `.js` to a module that doesn't end with it, so the target ends with a query of `.js`.
 # - An error keeps only the frame it is thrown from, since most inputs throw a `PacketError` for each type.
-# - The bug detectors of commands, paths & requests are off, since the targets have none, & they halve the speed.
+# - The bug detectors of commands, paths and requests are off, since the targets have none, and they halve the speed.
 NODE_OPTIONS="--stack-trace-limit=1" npx jazzer "targets/$target.ts?.js" "$CORPUS_DIR/$target" --sync \
     --disable_bug_detectors=command-injection --disable_bug_detectors=path-traversal \
     --disable_bug_detectors=remote-code-execution --disable_bug_detectors=ssrf -- \

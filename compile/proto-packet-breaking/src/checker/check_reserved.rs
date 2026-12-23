@@ -8,7 +8,8 @@ impl BreakingChecker {
     /// Adds each of the `old` reserved items of the type with the `name` that the `new` ones lack.
     ///
     /// # Note
-    /// - A range is kept when each of its tag numbers is reserved, so ranges can be split & joined.
+    /// - A range is kept when each of its tag numbers is reserved, so ranges can be split and
+    ///   joined.
     pub(crate) fn check_reserved(
         &self,
         name: &QualifiedName,

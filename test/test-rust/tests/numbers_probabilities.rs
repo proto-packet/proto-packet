@@ -13,14 +13,14 @@ use support::{check_serde, from_json, join};
 
 #[test]
 fn probabilities() {
-    // a probability is `n / MAX`, so 0 & 1 are exact
+    // a probability is `n / MAX`, so 0 and 1 are exact
     assert_eq!(Probability8::ZERO.to_f64(), 0.0);
     assert_eq!(Probability8::ONE.to_f64(), 1.0);
     assert_eq!(Probability32::ONE.to_bits(), u32::MAX);
     assert_eq!(Probability8::from_bits(51).to_f64(), 0.2);
     assert_eq!(Probability16::from_bits(32768).to_f64(), 32768.0 / 65535.0);
 
-    // the nearest probability, clamped to 0 & 1
+    // the nearest probability, clamped to 0 and 1
     let test_cases: &[(f64, u8)] = &[
         (0.0, 0),
         (1.0, 255),
@@ -133,7 +133,7 @@ fn forms() {
         );
     }
 
-    // a probability is its little-endian bits, & every bit pattern is a probability
+    // a probability is its little-endian bits, and every bit pattern is a probability
     assert_eq!(
         encode!(&ProbabilityCase::ThirtyTwo(Probability32::from_bits(
             0x0102_0304

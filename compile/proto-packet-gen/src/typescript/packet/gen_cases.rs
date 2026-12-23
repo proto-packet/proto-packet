@@ -16,7 +16,7 @@ pub(super) enum CaseShape {
     /// The literal of its name. (ex: `'Red'`)
     Literal(String),
 
-    /// An object, with the key & the type of each property. (ex: `readonly case` & `'Circle'`)
+    /// An object, with the key and the type of each property. (ex: `readonly case` and `'Circle'`)
     Object(Vec<(String, String)>),
 }
 
@@ -46,10 +46,10 @@ impl CaseType {
 impl FileContext<'_> {
     //! Cases
 
-    /// Writes the union type with the `name` of the `cases` & of the `unknown` case.
+    /// Writes the union type with the `name` of the `cases` and of the `unknown` case.
     ///
     /// # Note
-    /// - The union is on one line when it fits & no case has a doc.
+    /// - The union is on one line when it fits and no case has a doc.
     /// - The union is formatted like Prettier, which keeps a doc of only the first literal before it.
     pub(super) fn gen_cases_type(
         code: &mut ScriptCode,
@@ -80,7 +80,7 @@ impl FileContext<'_> {
         code.outdent();
     }
 
-    /// Gets the union of the `cases` & the `unknown` case on one line.
+    /// Gets the union of the `cases` and the `unknown` case on one line.
     pub(super) fn cases_union(cases: &[CaseType], unknown: &str) -> String {
         let singles: Vec<String> = cases
             .iter()
@@ -90,12 +90,13 @@ impl FileContext<'_> {
         singles.join(" | ")
     }
 
-    /// Writes each of the `cases` & then the `last` type after `| `.
+    /// Writes each of the `cases` and then the `last` type after `| `.
     ///
     /// # Note
     /// - The `last` type is the unknown case, with the text after the union.
-    /// - A literal has its doc before it, & an object has its doc before its first property.
-    /// - An object is on one line when it fits & has no doc, & else each property is on its own line.
+    /// - A literal has its doc before it, and an object has its doc before its first property.
+    /// - An object is on one line when it fits and has no doc, and else each property is on its own
+    ///   line.
     pub(super) fn gen_case_lines(code: &mut ScriptCode, cases: &[CaseType], last: &str) {
         for case in cases {
             let line: String = format!("| {}", case.single());

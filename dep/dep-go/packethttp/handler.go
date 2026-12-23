@@ -1,4 +1,5 @@
-// Package packethttp serves & calls the services of the ProtoPacket runtime over HTTP, with net/http.
+// Package packethttp serves and calls the services of the ProtoPacket runtime over HTTP, with
+// net/http.
 //
 // It is a package of its own, so a program that doesn't use HTTP doesn't link net/http.
 package packethttp
@@ -33,12 +34,12 @@ type Authorizer func(
 // Handler creates the HTTP handler of the service, which authorizes every call.
 //
 //   - Each call is a POST to /{name}/{call}. (ex: /services.Greeter/greet)
-//   - The request is the body, & so is the response.
-//   - The Content-Type of the request is the format of the request & the response.
+//   - The request is the body, and so is the response.
+//   - The Content-Type of the request is the format of the request and the response.
 //   - The fmt query parameter is the format when it is given. (ex: ?fmt=json)
 //   - The format is binary without either.
 //   - A format that isn't supported is UnsupportedMediaType.
-//   - An error is its HTTP status, with its reason phrase & its message as the body.
+//   - An error is its HTTP status, with its reason phrase and its message as the body.
 //   - An error that isn't a *protopacket.ServiceError is InternalServerError, without its message.
 //   - A request of more than DefaultBodyLimit bytes is 413 Content Too Large.
 func Handler(service protopacket.Service) http.Handler {
@@ -88,7 +89,7 @@ func authorizeAll(ctx context.Context, _, _ string, _ *http.Request) (context.Co
 type handler struct {
 	service protopacket.Service
 
-	// authorize authorizes a call, & gets the ctx it runs with.
+	// authorize authorizes a call, and gets the ctx it runs with.
 	authorize Authorizer
 
 	// limit is the most bytes of a request.
@@ -179,7 +180,7 @@ func isASCII(text string) bool {
 	return true
 }
 
-// writeError writes the error: its HTTP status, with its reason phrase & its message as the body.
+// writeError writes the error: its HTTP status, with its reason phrase and its message as the body.
 func writeError(w http.ResponseWriter, err error) {
 	var serviceErr *protopacket.ServiceError
 	if !errors.As(err, &serviceErr) {

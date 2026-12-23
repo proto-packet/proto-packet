@@ -7,7 +7,7 @@ use std::path::Path;
 impl Command {
     //! Validate
 
-    /// Validates the schema `file` & prints its semantic tree.
+    /// Validates the schema `file` and prints its semantic tree.
     pub(crate) fn validate(&self, file: &Path) -> Result<(), Vec<Report>> {
         let source: String = self.read(file)?;
         let schema_file: SchemaFile = self

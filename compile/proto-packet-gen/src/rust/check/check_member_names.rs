@@ -17,7 +17,7 @@ impl RustGenerator {
     /// # Note
     /// - The `type_dec` is in the schema file with the `mod_path`.
     /// - The `project_layout` tells which functions a field makes.
-    /// - The cases & functions are made from the names of the members in Rust.
+    /// - The cases and functions are made from the names of the members in Rust.
     /// - An error has the names of the members in the schema.
     pub(crate) fn check_member_names(
         &self,
@@ -124,7 +124,7 @@ impl RustGenerator {
     /// Gets the functions the `field` makes.
     ///
     /// # Note
-    /// - The functions are its getter, its setter, its builder setter & its element setters.
+    /// - The functions are its getter, its setter, its builder setter and its element setters.
     /// - The element setters are made from the `type_tag`.
     /// - With `is_cleared`, a buf has a function that clears the field.
     fn field_functions<'a, F>(
@@ -162,7 +162,7 @@ impl RustGenerator {
     /// - No case can be named like the case of unrecognized tag numbers.
     /// - No two cases can make the same case in Rust.
     /// - With `has_setters`, no two cases can make the same setter of a buf.
-    /// - Two cases can make the same setter. (ex: `FooBar` & `Foo_Bar` make `set_foo_bar`)
+    /// - Two cases can make the same setter. (ex: `FooBar` and `Foo_Bar` make `set_foo_bar`)
     fn check_case_names<C>(
         &self,
         errors: NameErrors<'_>,

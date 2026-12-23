@@ -21,7 +21,7 @@ final class SchemaNotifications {
     }
 
     /**
-     * Tells the {@code project} that the compiler isn't found, & how to install it.
+     * Tells the {@code project} that the compiler isn't found, and how to install it.
      *
      * <p>A project is told once, until the settings change. (see {@link #forget})
      */

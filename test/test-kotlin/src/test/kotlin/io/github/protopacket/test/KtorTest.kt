@@ -68,7 +68,7 @@ class KtorTest {
 
     /**
      * Starts a server on a free port.
-     * - The names service has its authorizer, & the greeter has none.
+     * - The names service has its authorizer, and the greeter has none.
      * - The failing greeter is in the `/failing` route.
      */
     @BeforeEach
@@ -149,7 +149,7 @@ class KtorTest {
         assertEquals(ServiceErrorReason.BAD_REQUEST, error.reason())
         assertEquals("not enough bytes", error.message)
 
-        // a call the service doesn't have, & a service the server doesn't have
+        // a call the service doesn't have, and a service the server doesn't have
         assertEquals(
             ServiceErrorReason.NOT_FOUND,
             reason { transport.call("services.Greeter", "missing", ByteArray(0)) },

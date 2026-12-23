@@ -35,8 +35,8 @@ impl<'a> CSharpField<'a> {
     /// Creates a new [CSharpField].
     ///
     /// # Note
-    /// - The `name` is in the schema & the `ident` is the C# property.
-    /// - The `form_ident` is the C# property of the ref, the builder & the view.
+    /// - The `name` is in the schema and the `ident` is the C# property.
+    /// - The `form_ident` is the C# property of the ref, the builder and the view.
     /// - The `tag_number` is 0 for a field of a struct.
     /// - The field isn't boxed. (see [Self::with_boxed])
     pub(crate) fn new(
@@ -80,7 +80,7 @@ impl<'a> CSharpField<'a> {
         self.ident.as_str()
     }
 
-    /// Gets the C# property of the ref, the builder & the view.
+    /// Gets the C# property of the ref, the builder and the view.
     pub(crate) fn form_ident(&self) -> &str {
         self.form_ident.as_str()
     }

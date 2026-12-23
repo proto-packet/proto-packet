@@ -14,7 +14,7 @@ export interface Vector {
   z: number | 'NaN' | 'Infinity' | '-Infinity';
 }
 
-/** A struct of plain structs & an array of them. */
+/** A struct of plain structs and an array of them. */
 export interface Triangle {
   /** The corners. */
   corners: Vector[];
@@ -23,7 +23,7 @@ export interface Triangle {
   normal: Vector;
 }
 
-/** A struct with a number that is checked & one that isn't. */
+/** A struct with a number that is checked and one that isn't. */
 export interface Weighted {
   /** The id. */
   id: number;

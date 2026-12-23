@@ -8,7 +8,7 @@ namespace app::model::names {
 
 class KeywordsBuf;
 
-/// A struct with fields named like C++ keywords & names of the standard library.
+/// A struct with fields named like C++ keywords and names of the standard library.
 ///
 /// ```pps
 /// struct Keywords {
@@ -39,10 +39,10 @@ struct Keywords {
     std::uint8_t assert_ = {};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Keywords& a, const Keywords& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Keywords& a, const Keywords& b);
 
 /// A view of an encoded `Keywords`, whose bytes were checked like decoding.

@@ -66,7 +66,8 @@ func must(t *testing.T, err error) {
 }
 
 func TestIntegerFieldsBuf(t *testing.T) {
-	// a field that is added or removed moves the others in place, & the buf stays the encoding of the native message
+	// a field that is added or removed moves the others in place, and the buf stays the encoding of
+	// the native message
 	s := &steps{state: 7}
 	for run := range 20 {
 		var native fields.IntegerFields

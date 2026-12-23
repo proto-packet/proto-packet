@@ -1,4 +1,4 @@
-"""The views of encoded lists, arrays, sets & maps, & the mapped pieces of a builder."""
+"""The views of encoded lists, arrays, sets and maps, and the mapped pieces of a builder."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ type MapView[K, V] = Mapping[K, V]
 class ListRef[T](Sequence[T]):
     """The elements of an encoded list or array, read in place when they are used.
 
-    - An element is in the form of a `Ref`: a nested struct is its `Ref`, & bytes a `memoryview`.
+    - An element is in the form of a `Ref`: a nested struct is its `Ref`, and bytes a `memoryview`.
     - It equals any sequence of equal elements.
     """
 
@@ -49,7 +49,7 @@ class ListRef[T](Sequence[T]):
         """Creates the view of the `count` elements of the `elem` codec in the valid bytes `m`.
 
         - The elements are back to back when they have a `size`.
-        - Else they are entries, & their end list is at `t`.
+        - Else they are entries, and their end list is at `t`.
         """
         self._elem: Codec[Any] = elem
         self._m: memoryview = m
@@ -58,7 +58,7 @@ class ListRef[T](Sequence[T]):
         self._t: int = t
 
     def _bounds(self, index: int) -> tuple[int, int]:
-        """Gets the start & the end of the element with the `index`."""
+        """Gets the start and the end of the element with the `index`."""
         size: int | None = self._size
         if size is not None:
             return index * size, index * size + size
@@ -222,7 +222,7 @@ class SetRef[T](AbstractSet[T]):
 
 
 class MapRef[K, V](Mapping[K, V]):
-    """The entries of an encoded map: its keys are decoded, & its values are read in place.
+    """The entries of an encoded map: its keys are decoded, and its values are read in place.
 
     - A lookup searches the keys in their order, so it decodes only a few of them.
     - A value is in the form of a `Ref`, like an element of a `ListRef`.
@@ -236,7 +236,7 @@ class MapRef[K, V](Mapping[K, V]):
         keys: ListRef[Any] | BitsRef,
         values: ListRef[Any] | BitsRef,
     ) -> None:
-        """Creates the view of the map of the `key` codec, with its `keys` & its `values`."""
+        """Creates the view of the map of the `key` codec, with its `keys` and its `values`."""
         self._key: Codec[Any] = key
         self._keys: ListRef[Any] | BitsRef = keys
         self._values: ListRef[Any] | BitsRef = values

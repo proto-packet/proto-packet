@@ -31,20 +31,20 @@ The project:
 
 ## Builds
 
-`./build.sh` formats, lints, documents & tests everything, & `./build.sh rust go` only builds those
-parts: one per language, where `rust` also builds the compiler & runs the end-to-end tests. The CI
-runs a job for each part on each pull request & on `master`, & fails if it changes a file, such as
-unformatted code or generated code that wasn't regenerated.
+`./build.sh` formats, lints, documents and tests everything, and `./build.sh rust go` only builds
+those parts: one per language, where `rust` also builds the compiler and runs the end-to-end tests.
+The CI runs a job for each part on each pull request and on `master`, and fails if it changes a
+file, such as unformatted code or generated code that wasn't regenerated.
 
 Each part needs its tools:
 
-- `rust`, `c` & `csharp`: `jq` & `xxd`, which write the seeds of the fuzz targets.
-- `c` & `cpp`: CMake, a compiler, & clang-format & clang-tidy 22. (`CC`, `CLANG_FORMAT`, ...)
-- `c` & `cpp`: libcurl & its headers, for the HTTP transport. (ex: `libcurl4-openssl-dev`)
-- `c`: libmicrohttpd & its headers, for the HTTP server. (ex: `libmicrohttpd-dev`)
+- `rust`, `c` and `csharp`: `jq` and `xxd`, which write the seeds of the fuzz targets.
+- `c` and `cpp`: CMake, a compiler, and clang-format and clang-tidy 22. (`CC`, `CLANG_FORMAT`, ...)
+- `c` and `cpp`: libcurl and its headers, for the HTTP transport. (ex: `libcurl4-openssl-dev`)
+- `c`: libmicrohttpd and its headers, for the HTTP server. (ex: `libmicrohttpd-dev`)
 - `cpp`: cpp-httplib, for the HTTP server adapter. (ex: `libcpp-httplib-dev`, `brew install cpp-httplib`)
 - `csharp`: the .NET 10 SDK.
 - `go`: Go 1.24 or later.
-- `java` & `kotlin`: Java 21 or later, in `JAVA_HOME`.
-- `javascript` & `typescript`: Node 25 & npm.
-- `python`: Python 3.12 or later & `uv`. (`PYTHON`)
+- `java` and `kotlin`: Java 21 or later, in `JAVA_HOME`.
+- `javascript` and `typescript`: Node 25 and npm.
+- `python`: Python 3.12 or later and `uv`. (`PYTHON`)

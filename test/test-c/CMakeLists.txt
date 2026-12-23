@@ -1,14 +1,14 @@
 cmake_minimum_required(VERSION 3.16)
 project(proto_packet_test LANGUAGES C)
 
-# Sanitizers: AddressSanitizer & UndefinedBehaviorSanitizer, on the runtime & the tests
+# Sanitizers: AddressSanitizer and UndefinedBehaviorSanitizer, on the runtime and the tests
 option(PP_SANITIZE "Build with AddressSanitizer & UndefinedBehaviorSanitizer" ON)
 if(PP_SANITIZE)
     add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
     add_link_options(-fsanitize=address,undefined)
 endif()
 
-# Runtime: with the HTTP transport & the HTTP server, which the tests call each other with
+# Runtime: with the HTTP transport and the HTTP server, which the tests call each other with
 add_subdirectory(../../dep/dep-c proto_packet)
 if(NOT TARGET proto_packet_curl)
     message(FATAL_ERROR "the tests need libcurl, for the HTTP transport")
@@ -66,7 +66,7 @@ target_compile_definitions(
 )
 set_target_properties(test_c PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 
-# Warnings: every warning is an error, in the runtime & the tests
+# Warnings: every warning is an error, in the runtime and the tests
 set(
     PP_WARNINGS
     -Wall

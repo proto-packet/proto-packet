@@ -118,7 +118,7 @@ impl SchemaFileChecker<'_> {
         diagnostic
     }
 
-    /// Creates the diagnostic of the error with the `code` & the `message` at the `span`.
+    /// Creates the diagnostic of the error with the `code` and the `message` at the `span`.
     fn diagnostic(&self, span: Span, code: &str, message: String) -> Diagnostic {
         Diagnostic {
             range: self.lines.range(span),

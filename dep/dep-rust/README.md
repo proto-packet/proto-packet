@@ -29,17 +29,17 @@ Only `std` is on by default.
 
 The `types` module has a type for each number of a schema that Rust has no type for.
 
-| Schema        | Rust                                                     | Text in a text format        |
-|---------------|----------------------------------------------------------|------------------------------|
-| `f16`         | `Float16`, its bits with `from_f64` & `to_f64`           | the shortest number          |
-| `f128`        | `Float128`, its bits with an exact decimal text          | the shortest decimal as text |
-| `fixed<P, S>` | `Fixed64<P, S>` up to 18 digits, & `Fixed128<P, S>` past | the decimal as text          |
-| `p8` to `p32` | `Probability8` to `Probability32`, `n / MAX`             | the number from 0 to 1       |
-| `bigint`      | `BigInt`, borrowed as a `BigIntRef`                      | the decimal as text          |
+| Schema        | Rust                                                       | Text in a text format        |
+|---------------|------------------------------------------------------------|------------------------------|
+| `f16`         | `Float16`, its bits with `from_f64` and `to_f64`           | the shortest number          |
+| `f128`        | `Float128`, its bits with an exact decimal text            | the shortest decimal as text |
+| `fixed<P, S>` | `Fixed64<P, S>` up to 18 digits, and `Fixed128<P, S>` past | the decimal as text          |
+| `p8` to `p32` | `Probability8` to `Probability32`, `n / MAX`               | the number from 0 to 1       |
+| `bigint`      | `BigInt`, borrowed as a `BigIntRef`                        | the decimal as text          |
 
 ## x86-64
 
-A message counts the bits of its fields, & Rust's default x86-64 target has no `popcnt` instruction.
+A message counts the bits of its fields, and Rust's default x86-64 target has no `popcnt` instruction.
 A program for CPUs that have it, which is nearly all of them, can turn it on in `.cargo/config.toml`:
 
 ```toml

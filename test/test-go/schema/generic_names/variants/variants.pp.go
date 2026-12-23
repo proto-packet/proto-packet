@@ -165,7 +165,7 @@ func DecodeAJSON(r *protopacket.JSONReader, dst *A) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ARef []byte
 
-// NewARef checks the bytes of a variant like its decoding, & views them.
+// NewARef checks the bytes of a variant like its decoding, and views them.
 func NewARef(b []byte) (ARef, error) {
 	if err := ARef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -233,7 +233,7 @@ type ABuf struct {
 	b []byte
 }
 
-// NewABuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewABuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewABuf(b []byte) (ABuf, error) {
 	r, err := NewARef(b)
 	if err != nil {
@@ -551,7 +551,7 @@ func DecodeEJSON(r *protopacket.JSONReader, dst *E) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ERef []byte
 
-// NewERef checks the bytes of a variant like its decoding, & views them.
+// NewERef checks the bytes of a variant like its decoding, and views them.
 func NewERef(b []byte) (ERef, error) {
 	if err := ERef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -628,7 +628,7 @@ type EBuf struct {
 	b []byte
 }
 
-// NewEBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewEBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewEBuf(b []byte) (EBuf, error) {
 	r, err := NewERef(b)
 	if err != nil {

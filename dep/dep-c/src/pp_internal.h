@@ -19,7 +19,7 @@
 #error "the runtime needs 8-bit bytes"
 #endif
 
-/** The C layout of every list, set & map. */
+/** The C layout of every list, set and map. */
 typedef struct pp_list_layout {
     void *data;
     size_t len;
@@ -87,11 +87,11 @@ uint16_t pp_f16_order_key(pp_f16 value);
 /** Gets the key whose order is the order of the `f128` `value`, with the NaN last. */
 pp_u128 pp_f128_order_key(pp_f128 value);
 
-/** Gets the order of the valid `bigint` values `a` & `b`, as numbers. */
+/** Gets the order of the valid `bigint` values `a` and `b`, as numbers. */
 int pp_bigint_compare(pp_bigint a, pp_bigint b);
 
 /**
- * Writes the decimal text of the valid `value` to new memory from `malloc`, & gets its `len`.
+ * Writes the decimal text of the valid `value` to new memory from `malloc`, and gets its `len`.
  *
  * Gets `NULL` when it is out of memory.
  */
@@ -120,7 +120,7 @@ static inline void *pp_pointer_of(const void *value) {
 #define PP_INFO(info_type, type) ((const info_type *)(type)->info)
 
 /**
- * Gets whether the optional `value` of the option `type` is present, & its `base` value.
+ * Gets whether the optional `value` of the option `type` is present, and its `base` value.
  *
  * The `type` is an option or a boxed option.
  */
@@ -137,7 +137,7 @@ static inline bool pp_option_get(const pp_type *type, const void *value, const v
 }
 
 /**
- * Marks the optional `value` of the option `type` as present, & gets where its base value goes.
+ * Marks the optional `value` of the option `type` as present, and gets where its base value goes.
  *
  * - The base value of a boxed option is new zeros from the `arena`.
  * - Gets `NULL` when the `arena` is out of memory.
@@ -176,7 +176,7 @@ static inline bool pp_bit(const uint8_t *p, size_t offset, uint8_t bit) {
     return ((p[offset] >> bit) & 1) != 0;
 }
 
-/** Gets the start & the end of the value `index` of `count`, after a checked end list at `p`. */
+/** Gets the start and the end of the value `index` of `count`, after a checked end list at `p`. */
 static inline void pp_entry_of(
     const uint8_t *p,
     size_t n,
@@ -202,7 +202,7 @@ pp_error pp_list_count(const pp_type *element, const uint8_t *p, size_t n, size_
 extern const uint8_t pp_bit_bytes[2];
 
 /**
- * Gets the bytes of the `field` of the valid encoded struct `value`, & whether it is present.
+ * Gets the bytes of the `field` of the valid encoded struct `value`, and whether it is present.
  *
  * - The bytes of a `bool` stored as a bit are one of the `pp_bit_bytes`.
  * - The bytes are of the value of an optional field, without its presence.
@@ -223,16 +223,16 @@ pp_bytes pp_element_slice(
     size_t index
 );
 
-/** Gets whether the valid encoded option of the `type` is present, & the bytes of its value. */
+/** Gets whether the valid encoded option of the `type` is present, and the bytes of its value. */
 bool pp_option_slice(const pp_type *type, pp_bytes value, pp_bytes *base);
 
-/** Gets the keys of the valid encoded map `value` as a list, & the bytes of its values. */
+/** Gets the keys of the valid encoded map `value` as a list, and the bytes of its values. */
 pp_bytes pp_map_keys(pp_bytes value, pp_bytes *values);
 
 /** Reads the C value of the valid encoded scalar `value` of the `type` to the `out`. */
 void pp_read_scalar(const pp_type *type, pp_bytes value, void *out);
 
-/** Compares the valid encoded values `a` & `b` of the `type`, in the order of `pp_compare`. */
+/** Compares the valid encoded values `a` and `b` of the `type`, in the order of `pp_compare`. */
 int pp_compare_slices(const pp_type *type, pp_bytes a, pp_bytes b);
 
 /**
@@ -250,7 +250,7 @@ pp_error pp_check_encoded_increasing(
 /* Order */
 
 /**
- * Compares the values `a` & `b` of the `type`, & sets the `order`.
+ * Compares the values `a` and `b` of the `type`, and sets the `order`.
  *
  * The `levels` are the levels left for the values.
  */
@@ -304,7 +304,7 @@ typedef struct pp_encode_target {
     bool checks;
 } pp_encode_target;
 
-/** Encodes the `value` with the `levels` left to the `target`, & sets the `len` of all of it. */
+/** Encodes the `value` with the `levels` left to the `target`, and sets the `len` of all of it. */
 pp_error pp_encode_value(
     const pp_type *type,
     const void *value,
@@ -313,7 +313,7 @@ pp_error pp_encode_value(
     size_t *len
 );
 
-/** Encodes the `value` of the `type` with the `levels` left, checking it, & gets its `len`. */
+/** Encodes the `value` of the `type` with the `levels` left, checking it, and gets its `len`. */
 static inline pp_error pp_value_len(
     const pp_type *type,
     const void *value,
@@ -327,7 +327,7 @@ static inline pp_error pp_value_len(
 /**
  * Decodes the `len` `bytes` to the `value`, with the `levels` left.
  *
- * With no `arena` & no `value`, it only validates the bytes.
+ * With no `arena` and no `value`, it only validates the bytes.
  */
 pp_error pp_decode_value(
     const pp_type *type,
@@ -338,7 +338,7 @@ pp_error pp_decode_value(
     void *value
 );
 
-/** Gets the `size` bytes from the `arena`, aligned to the `align`, & sets them to zeros. */
+/** Gets the `size` bytes from the `arena`, aligned to the `align`, and sets them to zeros. */
 void *pp_arena_zeros(pp_arena *arena, size_t size, size_t align);
 
 /* Services */
@@ -350,9 +350,9 @@ char pp_ascii_lower(char c);
 pp_service_error_reason pp_known_reason(pp_service_error_reason reason);
 
 /**
- * Writes the `head` of the text of an error, & `: ` & the `message` when it isn't `NULL`.
+ * Writes the `head` of the text of an error, and `: ` and the `message` when it isn't `NULL`.
  *
- * - The text goes to the `buffer` of the `capacity` as far as it fits, & is followed by a 0 byte.
+ * - The text goes to the `buffer` of the `capacity` as far as it fits, and is followed by a 0 byte.
  * - Gets the length of all of the text.
  */
 size_t pp_service_error_text(const char *head, const char *message, char *buffer, size_t capacity);

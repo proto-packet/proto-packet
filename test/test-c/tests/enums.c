@@ -1,6 +1,6 @@
 #include "tests.h"
 
-/** A case is its tag number, & its name in JSON. */
+/** A case is its tag number, and its name in JSON. */
 static void test_cases(void) {
     test_enums_colors_Color color = test_enums_colors_Color_Blue;
     support_check_encodings(&test_enums_colors_Color_type, &color, "0300", "\"Blue\"");
@@ -12,7 +12,7 @@ static void test_cases(void) {
     support_check_decode_error(&test_enums_colors_Color_type, "0000", PP_ERROR_INVALID_ENUM);
 }
 
-/** A case the code doesn't know is kept, & is its tag number in JSON. */
+/** A case the code doesn't know is kept, and is its tag number in JSON. */
 static void test_unknown_cases(void) {
     test_enums_colors_Color color = 9;
     support_check_encodings(&test_enums_colors_Color_type, &color, "0900", "9");

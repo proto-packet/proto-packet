@@ -19,7 +19,7 @@ impl JavaGenerator {
     /// Generates the interface of the `service`, with a function for each call.
     ///
     /// # Note
-    /// - A function takes the context & the request.
+    /// - A function takes the context and the request.
     /// - It gives the response, or throws a `ServiceException`.
     /// - The type of the context is the type parameter of the interface.
     pub(crate) fn gen_service(
@@ -77,7 +77,7 @@ impl JavaGenerator {
     ///
     /// # Note
     /// - It calls an implementation of the interface of the service.
-    /// - Its name & its calls are the names in the schema, which a transport serves.
+    /// - Its name and its calls are the names in the schema, which a transport serves.
     /// - The type of the context is its type parameter, like the interface's.
     pub(crate) fn gen_service_class(
         &self,
@@ -169,7 +169,7 @@ impl JavaGenerator {
         Ok(class)
     }
 
-    /// Generates the public constant with the `name`, the `java_type` & the `init`.
+    /// Generates the public constant with the `name`, the `java_type` and the `init`.
     fn gen_service_constant(&self, name: &str, java_type: &str, init: String) -> Field {
         Field::from((name, java_type))
             .with_access(Access::Public)
@@ -259,8 +259,8 @@ impl JavaGenerator {
     ///
     /// # Note
     /// - It makes each call through a transport of the runtime, in the format of the transport.
-    /// - A function takes the request & gives the response, or throws a `ClientException`.
-    /// - Its only members are its fields & a function of each call, so no name of a call clashes.
+    /// - A function takes the request and gives the response, or throws a `ClientException`.
+    /// - Its only members are its fields and a function of each call, so no name of a call clashes.
     pub(crate) fn gen_service_client(
         &self,
         file: &JavaFile,
@@ -325,7 +325,7 @@ impl JavaGenerator {
     /// Generates the function of the client that makes the `call` of the service with the `name`.
     ///
     /// # Note
-    /// - The request & the response are in the format of the transport.
+    /// - The request and the response are in the format of the transport.
     /// - A request that can't be encoded is an `INVALID_REQUEST` error.
     /// - A response that can't be decoded is an `INVALID_RESPONSE` error.
     fn gen_client_call(

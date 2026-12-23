@@ -28,7 +28,7 @@ func CompareBool(a, b bool) int {
 	}
 }
 
-// CompareFloat compares two floats, with NaN last & -0.0 equal to 0.0.
+// CompareFloat compares two floats, with NaN last and -0.0 equal to 0.0.
 func CompareFloat[T float32 | float64](a, b T) int {
 	switch {
 	case a < b:
@@ -88,7 +88,7 @@ func ComparePointers[T any](a, b *T, compare func(*T, *T) int) int {
 	return compare(a, b)
 }
 
-// CompareOptionalPointers compares two optional values in boxes, where nil is absent & first.
+// CompareOptionalPointers compares two optional values in boxes, where nil is absent and first.
 func CompareOptionalPointers[T any](a, b *T, compare func(*T, *T) int) int {
 	switch {
 	case a != nil && b != nil:
@@ -214,7 +214,7 @@ func SortEntries[K, V any](entries []Entry[K, V], compare func(K, K) int) ([]Ent
 	return entries, isStrictlyIncreasing(entries, compare)
 }
 
-// isStrictlyIncreasing checks if the keys of the entries are in increasing order & not equal.
+// isStrictlyIncreasing checks if the keys of the entries are in increasing order and not equal.
 func isStrictlyIncreasing[K, V any](entries []Entry[K, V], compare func(K, K) int) bool {
 	for i := 1; i < len(entries); i++ {
 		if compare(entries[i-1].Key, entries[i].Key) >= 0 {

@@ -62,7 +62,7 @@ impl GoFile<'_> {
         Some(name.to_string())
     }
 
-    /// Gets an expression that compares the places `a` & `b` of the `type_tag`.
+    /// Gets an expression that compares the places `a` and `b` of the `type_tag`.
     pub(crate) fn compare_expr(
         &self,
         type_tag: &TypeTag,

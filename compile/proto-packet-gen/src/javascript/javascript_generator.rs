@@ -6,7 +6,7 @@ use std::path::PathBuf;
 /// A generator of JavaScript code.
 ///
 /// # Note
-/// - The code is plain ESM that runs in Node.js & in browsers with no build step.
+/// - The code is plain ESM that runs in Node.js and in browsers with no build step.
 /// - Each `.js` file has a `.d.ts` file of its types beside it.
 /// - The TypeScript generator writes the same code, so it does the work.
 #[must_use]

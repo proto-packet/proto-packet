@@ -137,7 +137,7 @@ func (v *Odds) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type OddsRef []byte
 
-// NewOddsRef checks the bytes of a struct like its decoding, & views them.
+// NewOddsRef checks the bytes of a struct like its decoding, and views them.
 func NewOddsRef(b []byte) (OddsRef, error) {
 	if err := OddsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -193,7 +193,7 @@ type OddsBuf struct {
 	b []byte
 }
 
-// NewOddsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewOddsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewOddsBuf(b []byte) (OddsBuf, error) {
 	r, err := NewOddsRef(b)
 	if err != nil {
@@ -263,7 +263,7 @@ func (b *OddsBuf) SetLoss(v protopacket.Probability16) error {
 // OddsMut is a view of the encoded bytes of a [Odds], which sets its fixed-size fields in place.
 type OddsMut []byte
 
-// NewOddsMut checks the bytes of a struct, & views them to set fields.
+// NewOddsMut checks the bytes of a struct, and views them to set fields.
 func NewOddsMut(b []byte) (OddsMut, error) {
 	if err := OddsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -412,7 +412,7 @@ func ProtoPacketLayoutOdds() protopacket.Layout {
 //	    // An array of `p16` values.
 //	    six: [3]p16;
 //
-//	    // A map of `p8` keys & `p32` values.
+//	    // A map of `p8` keys and `p32` values.
 //	    seven: map<p8, p32>;
 //
 //	    // A list of plain structs of probabilities.
@@ -437,7 +437,7 @@ type ProbabilityFields struct {
 	// An array of `p16` values.
 	Six [3]protopacket.Probability16
 
-	// A map of `p8` keys & `p32` values.
+	// A map of `p8` keys and `p32` values.
 	Seven map[protopacket.Probability8]protopacket.Probability32
 
 	// A list of plain structs of probabilities.
@@ -828,7 +828,7 @@ func (v *ProbabilityFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ProbabilityFieldsRef []byte
 
-// NewProbabilityFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewProbabilityFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewProbabilityFieldsRef(b []byte) (ProbabilityFieldsRef, error) {
 	if err := ProbabilityFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -965,7 +965,7 @@ type ProbabilityFieldsBuf struct {
 	b []byte
 }
 
-// NewProbabilityFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewProbabilityFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewProbabilityFieldsBuf(b []byte) (ProbabilityFieldsBuf, error) {
 	r, err := NewProbabilityFieldsRef(b)
 	if err != nil {
@@ -1200,7 +1200,7 @@ func (b *ProbabilityFieldsBuf) SetSevenEntry(k protopacket.Probability8, v proto
 	return nil
 }
 
-// RemoveSevenEntry removes the key from the field `seven`, & gets if it was there.
+// RemoveSevenEntry removes the key from the field `seven`, and gets if it was there.
 func (b *ProbabilityFieldsBuf) RemoveSevenEntry(k protopacket.Probability8) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Uint8(uint8(k))
@@ -1245,7 +1245,7 @@ func (b *ProbabilityFieldsBuf) SetEightAt(i int, v Odds) error {
 // ProbabilityFieldsMut is a view of the encoded bytes of a [ProbabilityFields], which sets its fixed-size fields in place.
 type ProbabilityFieldsMut []byte
 
-// NewProbabilityFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewProbabilityFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewProbabilityFieldsMut(b []byte) (ProbabilityFieldsMut, error) {
 	if err := ProbabilityFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1585,7 +1585,7 @@ type ProbabilityFieldsBuilder struct {
 	// An array of `p16` values.
 	Six [3]protopacket.Probability16
 
-	// A map of `p8` keys & `p32` values.
+	// A map of `p8` keys and `p32` values.
 	Seven protopacket.Entries[protopacket.Probability8, protopacket.Probability32]
 
 	// A list of plain structs of probabilities.
@@ -1861,7 +1861,7 @@ func (v *ProbabilityMessage) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ProbabilityMessageRef []byte
 
-// NewProbabilityMessageRef checks the bytes of a message like its decoding, & views them.
+// NewProbabilityMessageRef checks the bytes of a message like its decoding, and views them.
 func NewProbabilityMessageRef(b []byte) (ProbabilityMessageRef, error) {
 	if err := ProbabilityMessageRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1933,7 +1933,7 @@ type ProbabilityMessageBuf struct {
 	b []byte
 }
 
-// NewProbabilityMessageBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewProbabilityMessageBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewProbabilityMessageBuf(b []byte) (ProbabilityMessageBuf, error) {
 	r, err := NewProbabilityMessageRef(b)
 	if err != nil {
@@ -2286,7 +2286,7 @@ func DecodeProbabilityCaseJSON(r *protopacket.JSONReader, dst *ProbabilityCase) 
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ProbabilityCaseRef []byte
 
-// NewProbabilityCaseRef checks the bytes of a variant like its decoding, & views them.
+// NewProbabilityCaseRef checks the bytes of a variant like its decoding, and views them.
 func NewProbabilityCaseRef(b []byte) (ProbabilityCaseRef, error) {
 	if err := ProbabilityCaseRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2366,7 +2366,7 @@ type ProbabilityCaseBuf struct {
 	b []byte
 }
 
-// NewProbabilityCaseBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewProbabilityCaseBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewProbabilityCaseBuf(b []byte) (ProbabilityCaseBuf, error) {
 	r, err := NewProbabilityCaseRef(b)
 	if err != nil {

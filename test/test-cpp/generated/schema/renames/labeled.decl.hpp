@@ -10,7 +10,7 @@ namespace renames {
 
 class LabeledBuf;
 
-/// A message with a renamed field & a field of a renamed type.
+/// A message with a renamed field and a field of a renamed type.
 ///
 /// ```pps
 /// message Labeled {
@@ -34,10 +34,10 @@ struct Labeled {
     proto_packet::UnknownFields unknown_fields;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Labeled& a, const Labeled& b);
 
-/// Compares `a` & `b`, by their encoded bytes.
+/// Compares `a` and `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Labeled& a, const Labeled& b);
 
 /// A view of an encoded `Labeled`, whose bytes were checked like decoding.

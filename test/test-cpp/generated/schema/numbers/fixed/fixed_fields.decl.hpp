@@ -39,7 +39,7 @@ class FixedFieldsBuf;
 ///     // A set of decimals.
 ///     eight: set<fixed<5, 0>>;
 ///
-///     // A map of decimal keys & values.
+///     // A map of decimal keys and values.
 ///     nine: map<fixed<10, 2>, fixed<20, 5>>;
 ///
 ///     // A list of plain structs of decimals.
@@ -71,17 +71,17 @@ struct FixedFields {
     /// A set of decimals.
     proto_packet::Set<proto_packet::Fixed<5, 0>> eight;
 
-    /// A map of decimal keys & values.
+    /// A map of decimal keys and values.
     proto_packet::Map<proto_packet::Fixed<10, 2>, proto_packet::Fixed<20, 5>> nine;
 
     /// A list of plain structs of decimals.
     std::vector<::numbers::fixed::Prices> ten;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const FixedFields& a, const FixedFields& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const FixedFields& a, const FixedFields& b);
 
 /// A view of an encoded `FixedFields`, whose bytes were checked like decoding.
@@ -129,7 +129,7 @@ public:
     /// A set of decimals.
     proto_packet::SetRef<proto_packet::codec::FixedCodec<5, 0>> eight() const noexcept;
 
-    /// A map of decimal keys & values.
+    /// A map of decimal keys and values.
     proto_packet::MapRef<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::FixedCodec<20, 5>> nine() const noexcept;
 
     /// A list of plain structs of decimals.
@@ -360,7 +360,7 @@ public:
     /// A set of decimals.
     proto_packet::SetView<proto_packet::codec::FixedCodec<5, 0>> eight() const noexcept;
 
-    /// A map of decimal keys & values.
+    /// A map of decimal keys and values.
     proto_packet::MapView<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::FixedCodec<20, 5>> nine() const noexcept;
 
     /// A list of plain structs of decimals.
@@ -450,7 +450,7 @@ struct FixedFieldsBuilder {
     /// A set of decimals.
     proto_packet::build::Set<proto_packet::Fixed<5, 0>> eight;
 
-    /// A map of decimal keys & values.
+    /// A map of decimal keys and values.
     proto_packet::build::Map<proto_packet::Fixed<10, 2>, proto_packet::Fixed<20, 5>> nine;
 
     /// A list of plain structs of decimals.

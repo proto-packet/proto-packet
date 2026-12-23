@@ -1,4 +1,5 @@
-//! The main pipeline: validate an input, read most of its fields, & then build & encode a summary.
+//! The main pipeline: validate an input, read most of its fields, and then build and encode a
+//! summary.
 //!
 //! # Note
 //! - A row runs over enough different inputs that a branch predictor can't learn them, with each field present at a rate.
@@ -99,7 +100,7 @@ pub struct Summary {
     pub region: Option<String>,
 }
 
-/// Gets the total of a profile, from its spent amount & its score.
+/// Gets the total of a profile, from its spent amount and its score.
 #[inline(always)]
 fn profile_total(spent: Option<i64>, score: Option<i64>) -> Option<i64> {
     match (spent, score) {
@@ -298,7 +299,8 @@ trait Format: Default {
     fn encode_event(input: &Event) -> Vec<u8>;
     fn encode_profile(input: &Profile) -> Vec<u8>;
 
-    /// Validates the `bytes`, reads the fields, & builds & encodes the summary. Returns its length.
+    /// Validates the `bytes`, reads the fields, and builds and encodes the summary. Returns its
+    /// length.
     fn tiny(&mut self, bytes: &[u8]) -> usize;
     fn event(&mut self, bytes: &[u8]) -> usize;
     fn profile(&mut self, bytes: &[u8]) -> usize;
@@ -311,7 +313,7 @@ trait Format: Default {
 }
 
 mod pp {
-    //! ProtoPacket, with a message for each input & the generated builder for the summary.
+    //! ProtoPacket, with a message for each input and the generated builder for the summary.
 
     use super::{Format, Profile, Summary, Tiny, profile_count, profile_total};
     use crate::pp::Encode;
@@ -569,7 +571,7 @@ mod pp {
 }
 
 mod fb {
-    //! FlatBuffers, with a table for each input & a builder that is reused for the summary.
+    //! FlatBuffers, with a table for each input and a builder that is reused for the summary.
 
     use super::{Format, Profile, Summary, Tiny, profile_count, profile_total};
     use crate::fb_gen::bench as fb;
@@ -817,8 +819,8 @@ mod fb {
 }
 
 mod capnp {
-    //! Cap'n Proto, with a struct for each input, an optional number as a union with a void case, & a scratch space
-    //! that is reused for the summary.
+    //! Cap'n Proto, with a struct for each input, an optional number as a union with a void case,
+    //! and a scratch space that is reused for the summary.
 
     use super::{Format, Packed, Profile, Summary, Tiny, profile_count, profile_total};
     use crate::bench_capnp as cp;
@@ -833,7 +835,7 @@ mod capnp {
             .unwrap()
     }
 
-    /// Reads a text that may be absent, & checks that it is UTF-8.
+    /// Reads a text that may be absent, and checks that it is UTF-8.
     fn text(has: bool, text: capnp::Result<capnp::text::Reader<'_>>) -> Option<&str> {
         has.then(|| text.unwrap().to_str().unwrap())
     }
@@ -1091,7 +1093,8 @@ mod capnp {
 }
 
 mod prost {
-    //! Protocol Buffers, with the `prost` crate. An input is decoded, & its strings are moved into the summary.
+    //! Protocol Buffers, with the `prost` crate. An input is decoded, and its strings are moved
+    //! into the summary.
 
     use super::{Format, Summary, profile_count, profile_total};
     use prost::Message;
@@ -1386,7 +1389,8 @@ fn measure<F: Format>(
     push(records, "pipeline", time / COUNT as f64, "ns");
 }
 
-/// Measures where the time of the ProtoPacket pipeline goes: validating, reading, & building & encoding.
+/// Measures where the time of the ProtoPacket pipeline goes: validating, reading, and building and
+/// encoding.
 macro_rules! breakdown {
     ($harness:expr, $records:expr, $dataset:expr, $inputs:expr, $reference:ident, $parts:path, $build:path) => {{
         let inputs: &Packed = $inputs;
@@ -1434,7 +1438,7 @@ macro_rules! breakdown {
     }};
 }
 
-/// Runs every format over the inputs of each size & rate.
+/// Runs every format over the inputs of each size and rate.
 pub fn run(harness: &Harness, records: &mut Vec<Record>) {
     for (index, rate) in RATES.into_iter().enumerate() {
         let mut make: Inputs = Inputs {

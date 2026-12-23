@@ -6,7 +6,7 @@
 namespace ProtoPacket.Test.Messages.Versions;
 
 /// <summary>
-/// A later version of the message, with fields before, between &amp; after the first ones.
+/// A later version of the message, with fields before, between and after the first ones.
 /// <code>
 /// message VersionTwo {
 ///     // If the message is new.

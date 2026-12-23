@@ -77,7 +77,7 @@ func TestBigIntEncoding(t *testing.T) {
 	}
 }
 
-// TestBigIntText checks the decimal text & the order of a bigint.
+// TestBigIntText checks the decimal text and the order of a bigint.
 func TestBigIntText(t *testing.T) {
 	for _, c := range [][2]string{
 		{"0", "0"},
@@ -98,7 +98,7 @@ func TestBigIntText(t *testing.T) {
 		}
 	}
 
-	// it is ordered by number, & nil is 0
+	// it is ordered by number, and nil is 0
 	ordered := []string{"-1000000000000000000000000000000", "-129", "-128", "-1", "0", "1", "127", "128", "255", "256", "1000000000000000000000000000000"}
 	for i := 1; i < len(ordered); i++ {
 		if protopacket.CompareBigInt(bigInt(t, ordered[i-1]), bigInt(t, ordered[i])) >= 0 {
@@ -110,7 +110,7 @@ func TestBigIntText(t *testing.T) {
 	}
 }
 
-// TestBigIntJSON checks that a bigint is its decimal text, & is a text key.
+// TestBigIntJSON checks that a bigint is its decimal text, and is a text key.
 func TestBigIntJSON(t *testing.T) {
 	message := bigInts.BigIntMessage{
 		One: protopacket.Some(big.NewInt(-129)),

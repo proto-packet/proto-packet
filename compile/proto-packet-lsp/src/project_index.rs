@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 /// The schema files of a project, parsed, with the names they use.
 ///
 /// # Note
-/// - An open schema file is read with its text in the editor, & any other with its file.
+/// - An open schema file is read with its text in the editor, and any other with its file.
 /// - A schema file is parsed with what has no errors, so a file being written still has names.
 /// - The schema files of the dependencies are apart, since the project only names their types.
 #[derive(Clone, Debug)]
@@ -129,7 +129,7 @@ impl ProjectIndex {
             })
     }
 
-    /// Gets the schema file & the declaration of the type with the `qualified` name.
+    /// Gets the schema file and the declaration of the type with the `qualified` name.
     ///
     /// # Note
     /// - The type can be one of a dependency.

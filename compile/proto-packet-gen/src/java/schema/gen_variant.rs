@@ -113,7 +113,7 @@ impl JavaGenerator {
         Ok(interface)
     }
 
-    /// Gets the cases of the `variant`, with their names & the kinds of their values.
+    /// Gets the cases of the `variant`, with their names and the kinds of their values.
     ///
     /// # Note
     /// - A codec that isn't a constant is a constant of the record of its case.
@@ -263,7 +263,7 @@ impl JavaGenerator {
         Some(constructor)
     }
 
-    /// Generates the `equals`, `hashCode` & `toString` functions of the record of the `case`.
+    /// Generates the `equals`, `hashCode` and `toString` functions of the record of the `case`.
     fn gen_case_object_functions(
         &self,
         file: &JavaFile,
@@ -382,11 +382,11 @@ impl JavaGenerator {
 impl JavaGenerator {
     //! Variant: Order
 
-    /// Generates the `compareTo` function of a variant, which compares the cases & their values.
+    /// Generates the `compareTo` function of a variant, which compares the cases and their values.
     ///
     /// # Note
     /// - A variant is ordered by its bytes, as Rust orders it, but the variants aren't written.
-    /// - So the tag numbers are compared by their bytes, & then the values of the same case.
+    /// - So the tag numbers are compared by their bytes, and then the values of the same case.
     fn gen_variant_compare(
         &self,
         file: &JavaFile,
@@ -500,8 +500,8 @@ impl JavaGenerator {
     /// Generates the static `readJson` function of a variant.
     ///
     /// # Note
-    /// - A case without a value is its name, & any case is an object with its name as its key.
-    /// - A case is also read by its tag number & the base-64 of its bytes.
+    /// - A case without a value is its name, and any case is an object with its name as its key.
+    /// - A case is also read by its tag number and the base-64 of its bytes.
     fn gen_variant_read_json(
         &self,
         file: &JavaFile,

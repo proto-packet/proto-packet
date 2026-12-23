@@ -1,4 +1,4 @@
-//! The size & the speed of general compression on the encoded bytes of a format.
+//! The size and the speed of general compression on the encoded bytes of a format.
 
 use crate::harness::{Codec, Harness};
 use crate::model::{self, Model};
@@ -6,7 +6,7 @@ use crate::{codec_pp, codec_prost};
 use std::hint::black_box;
 
 /// Measures each compression on the `bytes`. Returns a row for each one: its name, the
-/// compressed size, the nanoseconds to compress & the nanoseconds to decompress.
+/// compressed size, the nanoseconds to compress and the nanoseconds to decompress.
 fn measure(harness: &Harness, bytes: &[u8]) -> Vec<(String, usize, f64, f64)> {
     let mut rows: Vec<(String, usize, f64, f64)> = Vec::default();
 

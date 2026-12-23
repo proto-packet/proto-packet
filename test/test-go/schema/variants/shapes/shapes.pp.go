@@ -100,7 +100,7 @@ func DecodeEmptyJSON(r *protopacket.JSONReader, dst *Empty) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type EmptyRef []byte
 
-// NewEmptyRef checks the bytes of a variant like its decoding, & views them.
+// NewEmptyRef checks the bytes of a variant like its decoding, and views them.
 func NewEmptyRef(b []byte) (EmptyRef, error) {
 	if err := EmptyRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -151,7 +151,7 @@ type EmptyBuf struct {
 	b []byte
 }
 
-// NewEmptyBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewEmptyBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewEmptyBuf(b []byte) (EmptyBuf, error) {
 	r, err := NewEmptyRef(b)
 	if err != nil {
@@ -236,7 +236,7 @@ func ProtoPacketLayoutEmpty() protopacket.Layout {
 	return protopacket.Layout{Size: protopacket.SizeVariable, Absence: protopacket.AbsenceEmpty}
 }
 
-// A shape, with the tag number & the name of a removed case reserved.
+// A shape, with the tag number and the name of a removed case reserved.
 //
 //	variant Shape {
 //	    reserved 9;
@@ -578,7 +578,7 @@ func DecodeShapeJSON(r *protopacket.JSONReader, dst *Shape) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ShapeRef []byte
 
-// NewShapeRef checks the bytes of a variant like its decoding, & views them.
+// NewShapeRef checks the bytes of a variant like its decoding, and views them.
 func NewShapeRef(b []byte) (ShapeRef, error) {
 	if err := ShapeRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -685,7 +685,7 @@ type ShapeBuf struct {
 	b []byte
 }
 
-// NewShapeBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewShapeBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewShapeBuf(b []byte) (ShapeBuf, error) {
 	r, err := NewShapeRef(b)
 	if err != nil {
@@ -1318,7 +1318,7 @@ func DecodeShapeTwoJSON(r *protopacket.JSONReader, dst *ShapeTwo) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ShapeTwoRef []byte
 
-// NewShapeTwoRef checks the bytes of a variant like its decoding, & views them.
+// NewShapeTwoRef checks the bytes of a variant like its decoding, and views them.
 func NewShapeTwoRef(b []byte) (ShapeTwoRef, error) {
 	if err := ShapeTwoRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1439,7 +1439,7 @@ type ShapeTwoBuf struct {
 	b []byte
 }
 
-// NewShapeTwoBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewShapeTwoBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewShapeTwoBuf(b []byte) (ShapeTwoBuf, error) {
 	r, err := NewShapeTwoRef(b)
 	if err != nil {

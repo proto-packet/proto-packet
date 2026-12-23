@@ -4,7 +4,7 @@ use crate::rust::{CaseContext, EmptyCaseContext, Form, TypeDecContext, VariantCa
 /// What the generator knows about a variant.
 ///
 /// # Note
-/// - The cases with a value are the fields of the variant, & the others are its empty cases.
+/// - The cases with a value are the fields of the variant, and the others are its empty cases.
 /// - The declared order of the cases is kept, as whether each case is empty.
 #[must_use]
 #[derive(Clone, Debug)]

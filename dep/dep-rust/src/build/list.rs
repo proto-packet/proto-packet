@@ -32,7 +32,7 @@ enum Sources<'a, S> {
 /// The elements of the program with the functions that write them.
 ///
 /// # Note
-/// - The functions know the types of the elements & of the function that maps them.
+/// - The functions know the types of the elements and of the function that maps them.
 struct Mapped<'a, S> {
     elements: *const (),
     len: usize,
@@ -50,7 +50,7 @@ impl<'a, S> List<'a, S> {
     /// - The `map` function can't capture anything, since the list only keeps its type.
     /// - A capture is an error when the code is built, but not when it is only checked.
     /// - So `map` is a closure that only uses its element, or a function like `String::as_str`.
-    /// - The elements are mapped twice when the list is written, for the length & the bytes.
+    /// - The elements are mapped twice when the list is written, for the length and the bytes.
     ///
     /// # Safety
     /// The `map` function must give a source that encodes the same way each time it maps an element.
@@ -143,8 +143,8 @@ impl<S> Clone for Mapped<'_, S> {
 }
 
 // SAFETY:
-// - A slice of sources is sent & shared like a borrow of it, so the sources must be `Sync`.
-// - A mapped list is only made from elements & a function that are `Sync`.
+// - A slice of sources is sent and shared like a borrow of it, so the sources must be `Sync`.
+// - A mapped list is only made from elements and a function that are `Sync`.
 // - A mapped list creates its sources on the thread that writes it.
 unsafe impl<S> Send for List<'_, S> where S: Sync {}
 
@@ -231,11 +231,11 @@ where
 {
     //! Mapped Elements
 
-    /// Gets the slice of the `len` `elements` & the function that maps them.
+    /// Gets the slice of the `len` `elements` and the function that maps them.
     ///
     /// # Safety
-    /// - The `elements` & the `len` must be a slice of `T` that is borrowed for `'a`.
-    /// - `F` must have no size, & a value of `F` must have been forgotten.
+    /// - The `elements` and the `len` must be a slice of `T` that is borrowed for `'a`.
+    /// - `F` must have no size, and a value of `F` must have been forgotten.
     /// - So a borrow of a value of `F` is valid.
     #[inline(always)]
     unsafe fn parts<T, F>(elements: *const (), len: usize) -> (&'a [T], &'a F)
@@ -253,7 +253,7 @@ where
     /// Gets the encoded length of the `len` `elements`, with the `levels` that are left for each.
     ///
     /// # Safety
-    /// The `elements`, the `len` & `F` must be valid for [Self::parts].
+    /// The `elements`, the `len` and `F` must be valid for [Self::parts].
     unsafe fn sources_len<T, F>(
         elements: *const (),
         len: usize,
@@ -270,7 +270,7 @@ where
     /// Writes the list of the `len` `elements` at the `offset`. Returns the offset after it.
     ///
     /// # Safety
-    /// - The `elements`, the `len` & `F` must be valid for [Self::parts].
+    /// - The `elements`, the `len` and `F` must be valid for [Self::parts].
     /// - The encoding of the list must be within the `bytes`.
     /// - The length of the encoding must be one that [Self::sources_len] gives.
     unsafe fn encode_sources<T, F>(

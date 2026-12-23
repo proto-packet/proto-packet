@@ -31,7 +31,7 @@ sealed interface FormNames : PacketEnum {
         /** A case named like the view of a type. */
         @JvmField val VIEW: FormNames = Known.VIEW
 
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: EnumCodec<FormNames> =
             EnumCodec(Known.entries.toTypedArray<FormNames>(), ::Unrecognized)

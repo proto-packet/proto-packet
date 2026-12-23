@@ -208,7 +208,7 @@ export class SetFieldsRef extends pp.PacketRef {
 /** A ref of an encoded {@link SetFields} in the program's bytes, whose fixed-size fields are set in place. */
 export class SetFieldsMut extends SetFieldsRef {}
 
-/** A buf of an encoded {@link SetFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link SetFields}, which owns its bytes and sets each field. */
 export class SetFieldsBuf extends SetFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

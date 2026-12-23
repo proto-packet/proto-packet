@@ -24,17 +24,17 @@ import structs.nested.Point
 import structs.types.SpecialTypes
 
 /**
- * A struct with map fields of each kind of key & value.
+ * A struct with map fields of each kind of key and value.
  *
  * ```
  * struct MapFields {
- *     // A map of fixed-size keys & values.
+ *     // A map of fixed-size keys and values.
  *     one: map<u32, u64>;
  *
- *     // A map of variable-size keys & values.
+ *     // A map of variable-size keys and values.
  *     two: map<string, string>;
  *
- *     // A map of struct keys & values.
+ *     // A map of struct keys and values.
  *     three: map<structs.nested.Point, structs.types.SpecialTypes>;
  *
  *     // A map of lists.
@@ -53,11 +53,11 @@ import structs.types.SpecialTypes
  */
 class MapFields
 private constructor(
-    /** A map of fixed-size keys & values. */
+    /** A map of fixed-size keys and values. */
     override val one: SortedMap<Int, Long>,
-    /** A map of variable-size keys & values. */
+    /** A map of variable-size keys and values. */
     override val two: SortedMap<String, String>,
-    /** A map of struct keys & values. */
+    /** A map of struct keys and values. */
     override val three: SortedMap<Point, SpecialTypes>,
     /** A map of lists. */
     override val four: SortedMap<ByteList, List<String>>,
@@ -225,7 +225,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<MapFields> =
             Named.struct(

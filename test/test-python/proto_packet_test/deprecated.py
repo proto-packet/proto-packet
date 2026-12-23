@@ -152,7 +152,7 @@ class Level(enum.IntEnum):
 
 
 class Amount(pp.Variant):
-    """A variant with deprecated cases, with a value & without one.
+    """A variant with deprecated cases, with a value and without one.
 
     ```pps
     variant Amount {
@@ -411,7 +411,7 @@ class OldPointView(typing.Protocol):
 
 
 class OldPointViewMut(OldPointView, typing.Protocol):
-    """The fields of a `OldPoint` that are set in place, which its `Mut` & its `Buf` set.
+    """The fields of a `OldPoint` that are set in place, which its `Mut` and its `Buf` set.
 
     Deprecated.
     """
@@ -472,7 +472,7 @@ class HolderView(typing.Protocol):
 
 
 class HolderViewMut(HolderView, typing.Protocol):
-    """The fields of a `Holder` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Holder` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def point(self) -> OldPointView: ...
@@ -527,7 +527,7 @@ class SizesView(typing.Protocol):
 
 
 class SizesViewMut(SizesView, typing.Protocol):
-    """The fields of a `Sizes` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Sizes` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def width(self) -> int: ...
@@ -742,7 +742,7 @@ class KeywordView(typing.Protocol):
 
 
 class KeywordViewMut(KeywordView, typing.Protocol):
-    """The fields of a `Keyword` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Keyword` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def deprecated(self) -> bool: ...

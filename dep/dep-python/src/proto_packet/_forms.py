@@ -1,4 +1,4 @@
-"""The forms of the encoded bytes of a struct, a message & a variant: `Ref`, `Mut` & `Buf`."""
+"""The forms of the encoded bytes of a struct, a message and a variant: `Ref`, `Mut` and `Buf`."""
 
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ def _with_element(values: Any, index: int, value: Any) -> Any:
     """Gets the elements of a list or an array with the `value` at the `index`.
 
     - Absent `values` have no elements.
-    - Bytes are bytes, & any other elements are a tuple.
+    - Bytes are bytes, and any other elements are a tuple.
     """
     elements: Any = () if values is None else values
     at: int = _index(index, len(elements))
@@ -107,17 +107,17 @@ def _key_of(codec: Codec[Any], value: Any) -> tuple[Any] | None:
 
 
 class _Elements:
-    """The setters of the elements of the lists, the arrays, the sets & the maps of a `Buf`.
+    """The setters of the elements of the lists, the arrays, the sets and the maps of a `Buf`.
 
     - A field is written again with the element, from its decoded elements.
-    - A set keeps the order of its elements, & a map the order of its keys.
-    - An absent field has no elements, & an absent set or map gets its first one.
+    - A set keeps the order of its elements, and a map the order of its keys.
+    - An absent field has no elements, and an absent set or map gets its first one.
     """
 
     __slots__ = ()
 
     def _decoded(self, index: int) -> tuple[Codec[Any], Any]:
-        """Gets the codec of the field with the `index`, & its value or `None` when it is absent."""
+        """Gets the codec of the field with the `index`, and its value or `None` when it is absent."""
         raise NotImplementedError
 
     def _set(self, index: int, value: Any) -> None:
@@ -201,7 +201,7 @@ class _Elements:
 def _owned(codec: PacketCodec[Any], source: object) -> memoryview:
     """Gets a view of new bytes of the `source`: valid bytes, or any value with the fields.
 
-    - A `Ref` of the type is copied, & any other value is encoded.
+    - A `Ref` of the type is copied, and any other value is encoded.
     """
     if isinstance(source, Ref) and source._codec is codec:
         return memoryview(bytearray(source._m))
@@ -216,8 +216,8 @@ class Ref[T]:
     """The encoded bytes of a struct, a message or a variant, read in place.
 
     - Its bytes are checked like they are decoded when it is created, so a getter never fails.
-    - It keeps `bytes` it is created from, & copies any other bytes once.
-    - It equals a `Ref` of the same bytes, & a value it decodes to.
+    - It keeps `bytes` it is created from, and copies any other bytes once.
+    - It equals a `Ref` of the same bytes, and a value it decodes to.
     """
 
     __slots__ = ("_m",)
@@ -273,7 +273,7 @@ class StructRef[T](Ref[T]):
     _codec: ClassVar[StructCodec[Any]]
 
     def _entry(self, index: int) -> tuple[int, int]:
-        """Gets the start & the end of the entry of the tail with the `index`."""
+        """Gets the start and the end of the entry of the tail with the `index`."""
         codec: StructCodec[Any] = self._codec
         m: memoryview = self._m
         t: int = codec._ends
@@ -376,7 +376,7 @@ class StructMut[T](StructRef[T]):
 class StructBuf[T, V](StructMut[T], _Elements):
     """The owned encoded bytes of a struct, whose fields are set.
 
-    - A field is set in place if its size can't change, & else the bytes are written again.
+    - A field is set in place if its size can't change, and else the bytes are written again.
     - An element of a list, an array, a set or a map of the tail is set with the field.
     - A `Ref` got from it isn't kept up to date once a field is set.
     """
@@ -423,9 +423,9 @@ class StructBuf[T, V](StructMut[T], _Elements):
             _set_bit(m, field.flag, present)
 
     def _decoded(self, index: int) -> tuple[Codec[Any], Any]:
-        """Gets the codec of the field with the `index`, & its value or `None` when it is absent.
+        """Gets the codec of the field with the `index`, and its value or `None` when it is absent.
 
-        - The field has a presence bit if it is optional, like a list, an array, a set & a map.
+        - The field has a presence bit if it is optional, like a list, an array, a set and a map.
         """
         field: Field = self._codec._fields[index]
         m: memoryview = self._m
@@ -442,7 +442,7 @@ class StructBuf[T, V](StructMut[T], _Elements):
 
 
 def _message_entry(m: memoryview, tag: int) -> tuple[int, int] | None:
-    """Gets the start & the end of the field of the valid message `m` with the `tag`."""
+    """Gets the start and the end of the field of the valid message `m` with the `tag`."""
     if not m:
         return None
     high, bits = _MESSAGE_HEAD.unpack_from(m, 0)
@@ -513,7 +513,7 @@ class MessageRef[T](Ref[T]):
 class MessageBuf[T, V](MessageRef[T], _Elements):
     """The owned encoded bytes of a message, whose fields are set.
 
-    - A field is set in place if its size is the same, & else the bytes are written again.
+    - A field is set in place if its size is the same, and else the bytes are written again.
     - A field set to `None` is removed.
     - An element of a list, an array, a set or a map is set with the field.
     - A `Ref` got from it isn't kept up to date once a field is set.
@@ -566,7 +566,7 @@ class MessageBuf[T, V](MessageRef[T], _Elements):
         self._m = memoryview(out)
 
     def _decoded(self, index: int) -> tuple[Codec[Any], Any]:
-        """Gets the codec of the field with the `index`, & its value or `None` when it is absent."""
+        """Gets the codec of the field with the `index`, and its value or `None` when it is absent."""
         field: Field = self._codec._fields[index]
         m: memoryview = self._m
         bounds: tuple[int, int] | None = _message_entry(m, field.tag)
@@ -596,7 +596,7 @@ class VariantRef[T](Ref[T]):
 
     @property
     def value(self) -> Any:
-        """The value of the case: `None` for a case without one, & the bytes of an unknown case."""
+        """The value of the case: `None` for a case without one, and the bytes of an unknown case."""
         m: memoryview = self._m
         case: Any = self._codec._by_tag.get(_U16.unpack_from(m, 0)[0])
         if case is None:
@@ -633,7 +633,7 @@ _NO_VALUE: Final = _NoValue(0)
 class VariantBuf[T, V](VariantRef[T]):
     """The owned encoded bytes of a variant, whose case is set.
 
-    - A case is set in place if its size is the same, & else the bytes are written again.
+    - A case is set in place if its size is the same, and else the bytes are written again.
     - A `Ref` got from it isn't kept up to date once a case is set.
     """
 
@@ -648,7 +648,7 @@ class VariantBuf[T, V](VariantRef[T]):
         self._m = _owned(self._codec, source)
 
     def _set_case(self, tag: int, value: Any) -> None:
-        """Sets the case with the `tag` & its `value`, which is `None` for a case without one.
+        """Sets the case with the `tag` and its `value`, which is `None` for a case without one.
 
         - Raises `EncodeError` if the value is out of the range of its type.
         """

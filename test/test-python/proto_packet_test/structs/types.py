@@ -44,7 +44,7 @@ class SpecialTypesView(typing.Protocol):
 
 
 class SpecialTypesViewMut(SpecialTypesView, typing.Protocol):
-    """The fields of a `SpecialTypes` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `SpecialTypes` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> uuid.UUID: ...

@@ -85,8 +85,9 @@ impl FileContext<'_> {
     /// Writes the method of the client of the `service` that makes the `call`.
     ///
     /// # Note
-    /// - The method encodes the request, makes the call through the transport & decodes the response.
-    /// - The request & the response are in the format of the transport.
+    /// - The method encodes the request, makes the call through the transport and decodes the
+    ///   response.
+    /// - The request and the response are in the format of the transport.
     /// - A request that can't be encoded is an `InvalidRequest` error.
     /// - A response that can't be decoded is an `InvalidResponse` error.
     fn gen_client_call(&mut self, code: &mut ScriptCode, service: &Service, call: &ServiceCall) {

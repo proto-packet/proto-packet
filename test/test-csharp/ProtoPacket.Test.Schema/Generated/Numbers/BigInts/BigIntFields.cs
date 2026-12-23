@@ -24,7 +24,7 @@ namespace ProtoPacket.Test.Numbers.BigInts;
 ///     // A set of `bigint` values.
 ///     five: set&lt;bigint&gt;;
 ///
-///     // A map of `bigint` keys &amp; values.
+///     // A map of `bigint` keys and values.
 ///     six: map&lt;bigint, bigint&gt;;
 /// }
 /// </code>
@@ -57,7 +57,7 @@ public sealed partial class BigIntFields : global::System.IEquatable<global::Pro
     public required global::System.Collections.Generic.SortedSet<global::System.Numerics.BigInteger> Five { get; set; }
 
     /// <summary>
-    /// A map of `bigint` keys &amp; values.
+    /// A map of `bigint` keys and values.
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger> Six { get; set; }
 
@@ -499,7 +499,7 @@ public readonly struct BigIntFieldsRef : global::ProtoPacket.Test.Numbers.BigInt
     public global::ProtoPacket.SetRef<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>> Five => global::ProtoPacket.Codecs.SetRefCodec<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 6, 4));
 
     /// <summary>
-    /// A map of `bigint` keys &amp; values.
+    /// A map of `bigint` keys and values.
     /// </summary>
     public global::ProtoPacket.MapRef<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>, global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>> Six => global::ProtoPacket.Codecs.MapRefCodec<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>, global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 6, 5));
 
@@ -850,7 +850,7 @@ public readonly struct BigIntFieldsBuilder : global::ProtoPacket.Codecs.IEncoder
     public required global::ProtoPacket.BuildSet<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec> Five { get; init; }
 
     /// <summary>
-    /// A map of `bigint` keys &amp; values.
+    /// A map of `bigint` keys and values.
     /// </summary>
     public required global::ProtoPacket.BuildMap<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec, global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec> Six { get; init; }
 
@@ -941,7 +941,7 @@ public interface IBigIntFieldsView
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Numerics.BigInteger> Five { get; }
 
     /// <summary>
-    /// A map of `bigint` keys &amp; values.
+    /// A map of `bigint` keys and values.
     /// </summary>
     global::ProtoPacket.IMapView<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, global::System.Numerics.BigInteger> Six { get; }
 }

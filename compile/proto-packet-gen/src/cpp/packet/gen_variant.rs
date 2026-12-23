@@ -170,8 +170,9 @@ impl CppGenerator {
     /// Gets the C++ struct of the `variant`, with a struct for each case.
     ///
     /// # Note
-    /// - The case is a `std::variant` of the structs, & the case the variant doesn't know.
-    /// - The structs are in the order of the schema, & the alternatives have the default case first.
+    /// - The case is a `std::variant` of the structs, and the case the variant doesn't know.
+    /// - The structs are in the order of the schema, and the alternatives have the default case
+    ///   first.
     fn variant_struct(
         &self,
         cx: &ProjectContext,
@@ -408,7 +409,7 @@ impl CppGenerator {
     /// Gets the body of the `compare` function of a variant.
     ///
     /// # Note
-    /// - The variants are compared by their tag numbers & then by their values, as in Rust.
+    /// - The variants are compared by their tag numbers and then by their values, as in Rust.
     /// - A case without a value has no bytes to compare.
     fn variant_compare(&self, members: &[VariantMember<'_>]) -> Block {
         let cases: Vec<(String, String)> = members
@@ -615,8 +616,8 @@ impl CppGenerator {
     /// Gets the body of the `write_json` function of a variant.
     ///
     /// # Note
-    /// - A case is an object of its name & its value, or its name if it has no value.
-    /// - A case the variant doesn't know is an object of its tag & its value in base 64.
+    /// - A case is an object of its name and its value, or its name if it has no value.
+    /// - A case the variant doesn't know is an object of its tag and its value in base 64.
     fn variant_write_json(&self, members: &[VariantMember<'_>]) -> Block {
         let mut switch: SwitchStatement = SwitchStatement::from("value.value.index()");
         for (index, member) in members.iter().enumerate() {
@@ -671,7 +672,7 @@ impl CppGenerator {
         }
         names.add_semi("return Error::UnknownCase");
         block.add_literal("if (reader.is_name()) {");
-        block.add_statement(Indented(names));
+        block.add_statement(Indented::new(names));
         block.add_literal("}");
         block.add_semi("Error error = Error::None");
         let mut is_first: bool = true;
@@ -700,7 +701,7 @@ impl CppGenerator {
                         .with_semi(emplace.as_str())
                         .with_semi("error = reader.read_encoded_empty()"),
                 };
-                block.add_statement(Indented(read));
+                block.add_statement(Indented::new(read));
             }
         }
         let unknown: String = format!(

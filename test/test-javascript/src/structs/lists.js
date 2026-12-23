@@ -209,7 +209,7 @@ export class ListFieldsRef extends pp.PacketRef {
 /** A ref of an encoded {@link ListFields} in the program's bytes, whose fixed-size fields are set in place. */
 export class ListFieldsMut extends ListFieldsRef {}
 
-/** A buf of an encoded {@link ListFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link ListFields}, which owns its bytes and sets each field. */
 export class ListFieldsBuf extends ListFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -389,7 +389,7 @@ export class TreeMut extends TreeRef {
   }
 }
 
-/** A buf of an encoded {@link Tree}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Tree}, which owns its bytes and sets each field. */
 export class TreeBuf extends TreeMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

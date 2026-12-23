@@ -11,7 +11,7 @@ import io.github.protopacket.json.JsonReader;
 import io.github.protopacket.json.JsonWriter;
 
 /**
- * A color, with the tag numbers &amp; the names of removed cases reserved.
+ * A color, with the tag numbers and the names of removed cases reserved.
  *
  * <pre>{@code
  * enum Color {

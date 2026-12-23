@@ -1,7 +1,7 @@
 /**
  * The HTTP transport of the clients of the C runtime, with libcurl.
  *
- * - It is the library `proto_packet_curl`, which links libcurl & the runtime.
+ * - It is the library `proto_packet_curl`, which links libcurl and the runtime.
  * - The program calls `curl_global_init` before the first call, as libcurl needs.
  */
 
@@ -51,7 +51,7 @@ typedef struct pp_curl_transport {
  * - A call is a `POST` to `{url}/{service}/{call}` with the media type of the format.
  * - The format is set before the transport is gotten, which copies it.
  * - A status that is a reason fails as a service error, with the message after its reason phrase.
- * - Any other status, & a request that libcurl can't make, fail as a transport error.
+ * - Any other status, and a request that libcurl can't make, fail as a transport error.
  */
 pp_transport pp_curl_transport_get(pp_curl_transport *curl);
 

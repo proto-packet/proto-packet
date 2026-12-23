@@ -80,7 +80,7 @@ public interface FixedFieldsView extends Source<FixedFields> {
     Set<BigDecimal> eight();
 
     /**
-     * A map of decimal keys &amp; values.
+     * A map of decimal keys and values.
      *
      * @return the value
      */

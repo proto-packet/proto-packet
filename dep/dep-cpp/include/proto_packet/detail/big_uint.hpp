@@ -17,7 +17,7 @@ namespace proto_packet::detail {
 /// An unsigned integer of any size, for the exact math of the decimal text of large types.
 ///
 /// # Note
-/// - The limbs are little-endian, & the last one is never 0, so 0 has no limbs.
+/// - The limbs are little-endian, and the last one is never 0, so 0 has no limbs.
 /// - It is slow, so it is only for text, never for the encoding.
 class BigUint {
 public:
@@ -123,7 +123,7 @@ public:
         return text;
     }
 
-    /// Multiplies the integer by the `factor` & adds the `addend`.
+    /// Multiplies the integer by the `factor` and adds the `addend`.
     void mul_add_small(std::uint32_t factor, std::uint32_t addend) {
         std::uint64_t carry = addend;
         for (std::uint32_t& limb : limbs_) {
@@ -216,10 +216,10 @@ public:
         trim();
     }
 
-    /// Divides the integer by the `divisor`. Returns the quotient & leaves the remainder.
+    /// Divides the integer by the `divisor`. Returns the quotient and leaves the remainder.
     ///
     /// # Note
-    /// - The `divisor` isn't 0, & the quotient is less than `2^128`.
+    /// - The `divisor` isn't 0, and the quotient is less than `2^128`.
     /// - It is a long division of one bit at a time, which is fast for a short quotient.
     u128 div_rem(const BigUint& divisor) {
         if (*this < divisor) {
@@ -264,7 +264,7 @@ private:
 /// A decimal number, which is its `digits` times `10^exp`.
 ///
 /// # Note
-/// - The digits are ASCII, with no leading & no trailing zeros, so 0 has no digits.
+/// - The digits are ASCII, with no leading and no trailing zeros, so 0 has no digits.
 /// - It is the text of a number that is too precise for an `f64`. (ex: an `f128`)
 struct Decimal {
     /// The maximum exact significant digits retained before folding remaining digits into a sticky digit.
@@ -386,8 +386,8 @@ struct Decimal {
     ///
     /// # Note
     /// - A number with its first digit from `1e-5` to `1e15` has no exponent. (ex: `0.00125`)
-    /// - A whole number of those ends with `.0`, & so does 0. (ex: `1200.0`)
-    /// - Any other number has one digit before the point & an exponent. (ex: `1.5e+16`)
+    /// - A whole number of those ends with `.0`, and so does 0. (ex: `1200.0`)
+    /// - Any other number has one digit before the point and an exponent. (ex: `1.5e+16`)
     std::string to_text() const {
         std::string text = negative ? "-" : "";
         if (is_zero()) {

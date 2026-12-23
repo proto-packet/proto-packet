@@ -42,7 +42,7 @@ class Point(pp.Struct):
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class Labeled(pp.Message):
-    """A message with a renamed field & a field of a renamed type.
+    """A message with a renamed field and a field of a renamed type.
 
     ```pps
     message Labeled {
@@ -220,7 +220,7 @@ class PointView(typing.Protocol):
 
 
 class PointViewMut(PointView, typing.Protocol):
-    """The fields of a `Point` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Point` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def first(self) -> int: ...

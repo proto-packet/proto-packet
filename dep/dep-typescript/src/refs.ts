@@ -1,12 +1,12 @@
 /**
- * The refs & bufs of encoded values: the base classes of the generated ones, & the forms of variants.
+ * The refs and bufs of encoded values: the base classes of the generated ones, and the forms of variants.
  *
  * - A ref reads the fields of a value from its bytes, when each is got.
  * - Its bytes are checked when it is made, exactly as they are decoded, so its getters don't fail.
- * - A buf owns its bytes, & its setters write them: in place when the size doesn't change, & else anew.
+ * - A buf owns its bytes, and its setters write them: in place when the size doesn't change, and else anew.
  * - A mut is a ref of the program's bytes, whose setters write its fixed-size fields in place.
  * - A buf sets an element of a list, an array, a set or a map by writing the field anew, with an edit.
- * - The bytes of a ref & of a mut are the program's, which must not change while it is used.
+ * - The bytes of a ref and of a mut are the program's, which must not change while it is used.
  *
  * @module
  */
@@ -30,7 +30,7 @@ import {
 } from './types.ts';
 import { bit, Writer } from './writer.ts';
 
-/** The most bytes of a variable-size value, & the largest end. */
+/** The most bytes of a variable-size value, and the largest end. */
 const MAX_LEN: number = 0xffff_ffff;
 
 /** A class of refs `R`, of values of the type `T`: a ref, a mut or a buf. */
@@ -69,7 +69,7 @@ export function trusted<R>(prototype: R, r: Reader, start: number, end: number):
   return ref as R;
 }
 
-/** Checks the `bytes` are the only encoding of a value of the `type`, & gets their reader. */
+/** Checks the `bytes` are the only encoding of a value of the `type`, and gets their reader. */
 function checked(type: Codec<unknown>, bytes: Uint8Array): Reader {
   if (!(bytes instanceof Uint8Array)) {
     throw invalidValue('a Uint8Array');
@@ -83,7 +83,7 @@ function checked(type: Codec<unknown>, bytes: Uint8Array): Reader {
 }
 
 /**
- * Checks the `bytes` are bytes, & gets a copy of them, which a buf owns.
+ * Checks the `bytes` are bytes, and gets a copy of them, which a buf owns.
  *
  * - A Node `Buffer` is copied too, whose `slice` doesn't copy.
  */
@@ -221,9 +221,9 @@ export abstract class PacketRef<T> {
   }
 
   /**
-   * Writes the `value` of the `codec` as the entry at the `index` of the tail of a struct, & the bytes anew.
+   * Writes the `value` of the `codec` as the entry at the `index` of the tail of a struct, and the bytes anew.
    *
-   * - The end list is at the `ends` offset, & has the `count` of ends.
+   * - The end list is at the `ends` offset, and has the `count` of ends.
    * - An optional value has its `presence`: the offset of its presence bit, or -1 when it has none.
    * - The presence bit is at the `presenceIndex` of its byte.
    * - An absent value is an empty entry.
@@ -266,8 +266,8 @@ export abstract class PacketRef<T> {
   /**
    * Sets the element at the `index` of the fixed-size array of the `codec` at the `offset`, in place.
    *
-   * - An optional array has its presence: the offset of its presence bit, & the `presenceIndex` of the bit.
-   * - An `index` past the last element fails with `IndexOutOfRange`, & so does any `index` of an absent array.
+   * - An optional array has its presence: the offset of its presence bit, and the `presenceIndex` of the bit.
+   * - An `index` past the last element fails with `IndexOutOfRange`, and so does any `index` of an absent array.
    */
   protected $setElement<V>(
     offset: number,
@@ -293,11 +293,12 @@ export abstract class PacketRef<T> {
   }
 
   /**
-   * Changes the entry at the `index` of the tail of a struct with the `edit`, & the bytes anew, & gets if it changed.
+   * Changes the entry at the `index` of the tail of a struct with the `edit`, and the bytes anew, and gets if it
+   * changed.
    *
-   * - The end list is at the `ends` offset, & has the `count` of ends.
-   * - An optional field has its presence: the offset of its presence bit, & the `presenceIndex` of the bit.
-   * - An absent field is `undefined` to the `edit`, & a field it changes is present.
+   * - The end list is at the `ends` offset, and has the `count` of ends.
+   * - An optional field has its presence: the offset of its presence bit, and the `presenceIndex` of the bit.
+   * - An absent field is `undefined` to the `edit`, and a field it changes is present.
    */
   protected $editTail(
     ends: number,
@@ -331,7 +332,7 @@ export abstract class PacketRef<T> {
 /**
  * A ref of an encoded message, whose fields are found by their tags in its header.
  *
- * - A field is found by the bits of the tags from 1 to 64, & by a binary search of the tags above.
+ * - A field is found by the bits of the tags from 1 to 64, and by a binary search of the tags above.
  */
 export abstract class MessageRef<T> extends PacketRef<T> {
   protected abstract override get $type(): Message<T>;
@@ -354,7 +355,7 @@ export abstract class MessageRef<T> extends PacketRef<T> {
     return unknown;
   }
 
-  /** Gets the view of the field with the `tag` & the `codec`, or `undefined` when it is absent. */
+  /** Gets the view of the field with the `tag` and the `codec`, or `undefined` when it is absent. */
   protected $get<V>(tag: number, codec: Codec<unknown, V>): V | undefined {
     const index: number = this.$find(tag);
     if (index < 0) {
@@ -372,7 +373,7 @@ export abstract class MessageRef<T> extends PacketRef<T> {
   /**
    * Sets the field with the `tag` to the `value` of the `codec`, or removes it when it is `undefined`.
    *
-   * - A fixed-size value of a present field is written in place, & else the bytes are written anew.
+   * - A fixed-size value of a present field is written in place, and else the bytes are written anew.
    */
   protected $set<V>(tag: number, codec: Codec<V>, value: Built<V> | undefined): void {
     const index: number = this.$find(tag);
@@ -412,9 +413,9 @@ export abstract class MessageRef<T> extends PacketRef<T> {
   }
 
   /**
-   * Changes the field with the `tag` with the `edit`, & the bytes anew, & gets if it changed.
+   * Changes the field with the `tag` with the `edit`, and the bytes anew, and gets if it changed.
    *
-   * - An absent field is `undefined` to the `edit`, & a field it changes is present.
+   * - An absent field is `undefined` to the `edit`, and a field it changes is present.
    */
   protected $edit(tag: number, edit: Edit): boolean {
     const edited: Uint8Array | undefined = edit(this.$get(tag, scalarBytes));
@@ -458,7 +459,7 @@ export abstract class MessageRef<T> extends PacketRef<T> {
   }
 }
 
-/** The view of a case of a variant, which its ref has: its name & the ref of its value, or the unknown case. */
+/** The view of a case of a variant, which its ref has: its name and the ref of its value, or the unknown case. */
 export type CaseView = { readonly case: string; readonly value?: unknown } | UnknownCase;
 
 /** Gets the view of the unknown case of a variant from the `start` to the `end`, with its bytes. */
@@ -467,9 +468,9 @@ export function unknownCaseView(r: Reader, start: number, end: number): UnknownC
 }
 
 /**
- * A ref of an encoded variant, which has the case & the ref of the value.
+ * A ref of an encoded variant, which has the case and the ref of the value.
  *
- * - Its case & value are read when it is made, so a ref is narrowed by its case like a native value.
+ * - Its case and value are read when it is made, so a ref is narrowed by its case like a native value.
  */
 export abstract class VariantRef<T> extends PacketRef<T> {
   /** The name of the case in the code, or `null` when the case is unknown. */
@@ -496,7 +497,7 @@ export abstract class VariantRef<T> extends PacketRef<T> {
   }
 }
 
-/** A buf of an encoded variant, which owns its bytes & is set to a value. */
+/** A buf of an encoded variant, which owns its bytes and is set to a value. */
 export abstract class VariantBuf<T> extends VariantRef<T> {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

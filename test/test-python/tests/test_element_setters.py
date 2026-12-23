@@ -1,4 +1,4 @@
-"""The element setters of a `Buf` & a `Mut`, & the `ViewMut` that a `Mut` & a `Buf` both are."""
+"""The element setters of a `Buf` and a `Mut`, and the `ViewMut` that a `Mut` and a `Buf` both are."""
 
 from __future__ import annotations
 
@@ -68,7 +68,7 @@ def tree(levels: int) -> Tree:
 
 
 def by_type() -> dict[str, list[Vector]]:
-    """Gets the vectors of each struct & message."""
+    """Gets the vectors of each struct and message."""
     groups: dict[str, list[Vector]] = defaultdict(list)
     for vector in vectors():
         if issubclass(vector.type(), pp.Struct | pp.Message):
@@ -84,7 +84,7 @@ def with_element(values: Any, index: int, value: Any) -> Any:
 
 
 def same(a: Any, b: Any) -> bool:
-    """Checks if `a` & `b` are the same element of a set or key of a map, where a NaN is one."""
+    """Checks if `a` and `b` are the same element of a set or key of a map, where a NaN is one."""
     return bool(a == b) or (a != a and b != b)
 
 
@@ -99,7 +99,7 @@ def without_key(entries: Any, key: Any) -> list[tuple[Any, Any]]:
 
 
 class TestElementSetters(unittest.TestCase):
-    """The element setters of a `Buf` & a `Mut`."""
+    """The element setters of a `Buf` and a `Mut`."""
 
     def test_vectors(self) -> None:
         """The `Buf` of a vector with an element of another vector of its type set is the encoding
@@ -147,7 +147,7 @@ class TestElementSetters(unittest.TestCase):
     ) -> Any:
         """Sets each element of the list or the array `name` to the one of `others` at its index.
 
-        - An index past the last element fails & changes nothing.
+        - An index past the last element fails and changes nothing.
         """
         values: Any = getattr(native, name)
         other_values: Any = getattr(others, name)
@@ -173,7 +173,7 @@ class TestElementSetters(unittest.TestCase):
     def check_set(
         self, buf: Any, native: Any, others: Any, name: str, counts: dict[str, int]
     ) -> Any:
-        """Adds each element of `others` to the set `name`, & then removes its first elements."""
+        """Adds each element of `others` to the set `name`, and then removes its first elements."""
         values: Any = getattr(native, name)
         for element in getattr(others, name) or ():
             elements: frozenset[Any] = values or frozenset()
@@ -202,7 +202,7 @@ class TestElementSetters(unittest.TestCase):
         name: str,
         counts: dict[str, int],
     ) -> Any:
-        """Sets each entry of `others` in the map `name`, & then removes its first keys."""
+        """Sets each entry of `others` in the map `name`, and then removes its first keys."""
         values: Any = getattr(native, name)
         entries: Any = (getattr(others, name) or pp.FrozenMap()).items()
         sources: Any = (getattr(source, name) or pp.FrozenMap()).values()
@@ -261,7 +261,7 @@ class TestElementSetters(unittest.TestCase):
         self.assertGreater(count, 0)
 
     def test_arrays(self) -> None:
-        """An element of an array of the header is set in place, & one of the tail by writing the
+        """An element of an array of the header is set in place, and one of the tail by writing the
         field again."""
         expected: ArrayFields = dataclasses.replace(
             arrays(),
@@ -296,7 +296,7 @@ class TestElementSetters(unittest.TestCase):
         ArrayFieldsBuf(buf.encode())
 
     def test_optional_arrays(self) -> None:
-        """An absent array has no elements in any form, & a present one is set in each."""
+        """An absent array has no elements in any form, and a present one is set in each."""
         data: bytearray = bytearray(arrays().encode())
         with self.assertRaises(IndexError):
             ArrayFieldsMut(data).set_five_at(0, 1)
@@ -319,7 +319,7 @@ class TestElementSetters(unittest.TestCase):
         self.assertEqual(buf.encode(), expected.encode())
 
     def test_rejected_elements(self) -> None:
-        """An element out of the range of its type fails to be set, & changes nothing."""
+        """An element out of the range of its type fails to be set, and changes nothing."""
         data: bytearray = bytearray(arrays().encode())
         mut: ArrayFieldsMut = ArrayFieldsMut(data)
         buf: ArrayFieldsBuf = ArrayFieldsBuf(arrays())
@@ -348,7 +348,7 @@ class TestElementSetters(unittest.TestCase):
         self.assertEqual(byte_buf.encode(), changed.encode())
 
     def test_maps(self) -> None:
-        """A key is added in order, a key that is there gets the new value, & a removed key is
+        """A key is added in order, a key that is there gets the new value, and a removed key is
         gone."""
         native: MapFields = dataclasses.replace(
             maps(),
@@ -386,7 +386,7 @@ class TestElementSetters(unittest.TestCase):
         MapFieldsBuf(buf.encode())
 
     def test_absent_maps_and_sets(self) -> None:
-        """An absent map or set gets its first element, & nothing is ever removed from it."""
+        """An absent map or set gets its first element, and nothing is ever removed from it."""
         buf: MapFieldsBuf = MapFieldsBuf(maps())
         value: tuple[float, float] = (1.0, 2.0)
         self.assertFalse(buf.remove_six_entry(ID))
@@ -412,7 +412,7 @@ class TestElementSetters(unittest.TestCase):
         self.assertEqual(sets.decode(), dataclasses.replace(empty, six=frozenset({ID})))
 
     def test_sets(self) -> None:
-        """A set is written again when it changes, & keeps the order of its elements."""
+        """A set is written again when it changes, and keeps the order of its elements."""
         native: SetFields = SetFields(
             frozenset({1, 7}),
             frozenset({"a"}),
@@ -446,7 +446,7 @@ class TestElementSetters(unittest.TestCase):
         SetFieldsBuf(buf.encode())
 
     def test_messages(self) -> None:
-        """An absent field of a message has no elements, & an absent map gets its first entry."""
+        """An absent field of a message has no elements, and an absent map gets its first entry."""
         buf: CollectionsBuf = CollectionsBuf(Collections())
         with self.assertRaises(IndexError):
             buf.set_one_at(0, 1)
@@ -507,7 +507,7 @@ def set_fields(view: StructFieldsViewMut) -> None:
 
 
 def set_arrays(view: ArrayFieldsViewMut) -> None:
-    """Sets the fields & the elements of the arrays in the header of the `view`."""
+    """Sets the fields and the elements of the arrays in the header of the `view`."""
     view.set_one_at(1, 9.0)
     view.set_two_at(1, True)
     view.set_three_at(0, Point(7, 7))
@@ -516,10 +516,10 @@ def set_arrays(view: ArrayFieldsViewMut) -> None:
 
 
 class TestViewMuts(unittest.TestCase):
-    """The `ViewMut` of a struct, which its `Mut` & its `Buf` both are."""
+    """The `ViewMut` of a struct, which its `Mut` and its `Buf` both are."""
 
     def test_points(self) -> None:
-        """A `Mut` & a `Buf` set the fields of a `Point` through its `ViewMut`."""
+        """A `Mut` and a `Buf` set the fields of a `Point` through its `ViewMut`."""
         data: bytearray = bytearray(Point(1, 2).encode())
         buf: PointBuf = PointBuf(Point(1, 2))
         for view in [PointMut(data), buf]:

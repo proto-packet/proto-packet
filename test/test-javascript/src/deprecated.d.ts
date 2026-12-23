@@ -19,16 +19,16 @@ export interface OldPoint {
   x: number;
 }
 
-/** The codec of {@link OldPoint}, with its binary & JSON functions. */
+/** The codec of {@link OldPoint}, with its binary and JSON functions. */
 export declare const OldPoint: pp.Struct<OldPoint, OldPointRef>;
 
-/** The read-only fields of {@link OldPoint}, which its native value & its forms have. */
+/** The read-only fields of {@link OldPoint}, which its native value and its forms have. */
 export interface OldPointView {
   /** The x coordinate. */
   readonly x: number;
 }
 
-/** The fields of {@link OldPoint}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link OldPoint}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface OldPointViewMut extends OldPointView {
   /** The x coordinate. */
   x: number;
@@ -48,7 +48,7 @@ export declare class OldPointMut extends OldPointRef {
   set x(value: number);
 }
 
-/** A buf of an encoded {@link OldPoint}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link OldPoint}, which owns its bytes and sets each field. */
 export declare class OldPointBuf extends OldPointMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -69,16 +69,16 @@ export interface Holder {
   point: OldPoint;
 }
 
-/** The codec of {@link Holder}, with its binary & JSON functions. */
+/** The codec of {@link Holder}, with its binary and JSON functions. */
 export declare const Holder: pp.Struct<Holder, HolderRef>;
 
-/** The read-only fields of {@link Holder}, which its native value & its forms have. */
+/** The read-only fields of {@link Holder}, which its native value and its forms have. */
 export interface HolderView {
   /** The point. */
   readonly point: OldPointView;
 }
 
-/** The fields of {@link Holder}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Holder}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface HolderViewMut extends HolderView {
   /** The point. */
   get point(): OldPointView;
@@ -99,7 +99,7 @@ export declare class HolderMut extends HolderRef {
   set point(value: pp.Build<OldPoint>);
 }
 
-/** A buf of an encoded {@link Holder}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Holder}, which owns its bytes and sets each field. */
 export declare class HolderBuf extends HolderMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -140,10 +140,10 @@ export interface Sizes {
   oldNames: string[];
 }
 
-/** The codec of {@link Sizes}, with its binary & JSON functions. */
+/** The codec of {@link Sizes}, with its binary and JSON functions. */
 export declare const Sizes: pp.Struct<Sizes, SizesRef>;
 
-/** The read-only fields of {@link Sizes}, which its native value & its forms have. */
+/** The read-only fields of {@link Sizes}, which its native value and its forms have. */
 export interface SizesView {
   /** The width. */
   readonly width: number;
@@ -163,7 +163,7 @@ export interface SizesView {
   readonly oldNames: pp.ListView<string>;
 }
 
-/** The fields of {@link Sizes}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Sizes}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface SizesViewMut extends SizesView {
   /** The width. */
   width: number;
@@ -207,7 +207,7 @@ export declare class SizesMut extends SizesRef {
   set oldWidth(value: number);
 }
 
-/** A buf of an encoded {@link Sizes}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Sizes}, which owns its bytes and sets each field. */
 export declare class SizesBuf extends SizesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -245,10 +245,10 @@ export interface OldLabel {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link OldLabel}, with its binary & JSON functions. */
+/** The codec of {@link OldLabel}, with its binary and JSON functions. */
 export declare const OldLabel: pp.Message<OldLabel, OldLabelRef>;
 
-/** The read-only fields of {@link OldLabel}, which its native value & its forms have. */
+/** The read-only fields of {@link OldLabel}, which its native value and its forms have. */
 export interface OldLabelView {
   /** The text. */
   readonly text?: string | undefined;
@@ -265,7 +265,7 @@ export declare class OldLabelRef extends pp.MessageRef<OldLabel> implements OldL
   get text(): string | undefined;
 }
 
-/** A buf of an encoded {@link OldLabel}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link OldLabel}, which owns its bytes and sets each field. */
 export declare class OldLabelBuf extends OldLabelRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -302,10 +302,10 @@ export interface Label {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link Label}, with its binary & JSON functions. */
+/** The codec of {@link Label}, with its binary and JSON functions. */
 export declare const Label: pp.Message<Label, LabelRef>;
 
-/** The read-only fields of {@link Label}, which its native value & its forms have. */
+/** The read-only fields of {@link Label}, which its native value and its forms have. */
 export interface LabelView {
   /** The text. */
   readonly text?: string | undefined;
@@ -336,7 +336,7 @@ export declare class LabelRef extends pp.MessageRef<Label> implements LabelView 
   get oldText(): string | undefined;
 }
 
-/** A buf of an encoded {@link Label}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Label}, which owns its bytes and sets each field. */
 export declare class LabelBuf extends LabelRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -372,11 +372,11 @@ export type Level =
   | 'Medium'
   | number;
 
-/** The codec of {@link Level}, with its binary & JSON functions. */
+/** The codec of {@link Level}, with its binary and JSON functions. */
 export declare const Level: pp.Enum<Level>;
 
 /**
- * A variant with deprecated cases, with a value & without one.
+ * A variant with deprecated cases, with a value and without one.
  *
  * ```pps
  * variant Amount {
@@ -416,10 +416,10 @@ export type Amount =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link Amount}, with its binary & JSON functions. */
+/** The codec of {@link Amount}, with its binary and JSON functions. */
 export declare const Amount: pp.Variant<Amount, AmountRef, AmountBuf>;
 
-/** The read-only cases of {@link Amount}, which its native value & its forms have. */
+/** The read-only cases of {@link Amount}, which its native value and its forms have. */
 export type AmountView =
   | {
       /** A number. */
@@ -445,10 +445,10 @@ export type AmountView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Amount}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Amount}, with its case and the ref of its value. */
 export type AmountRef = pp.VariantRef<Amount> & AmountView;
 
-/** A buf of an encoded {@link Amount}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Amount}, which owns its bytes and is set to a value. */
 export type AmountBuf = pp.VariantBuf<Amount> & AmountView;
 
 /** The class of the refs of {@link Amount}. */
@@ -580,16 +580,16 @@ export interface Keyword {
   deprecated: boolean;
 }
 
-/** The codec of {@link Keyword}, with its binary & JSON functions. */
+/** The codec of {@link Keyword}, with its binary and JSON functions. */
 export declare const Keyword: pp.Struct<Keyword, KeywordRef>;
 
-/** The read-only fields of {@link Keyword}, which its native value & its forms have. */
+/** The read-only fields of {@link Keyword}, which its native value and its forms have. */
 export interface KeywordView {
   /** The field. */
   readonly deprecated: boolean;
 }
 
-/** The fields of {@link Keyword}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Keyword}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface KeywordViewMut extends KeywordView {
   /** The field. */
   deprecated: boolean;
@@ -609,7 +609,7 @@ export declare class KeywordMut extends KeywordRef {
   set deprecated(value: boolean);
 }
 
-/** A buf of an encoded {@link Keyword}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Keyword}, which owns its bytes and sets each field. */
 export declare class KeywordBuf extends KeywordMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);

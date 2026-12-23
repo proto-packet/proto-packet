@@ -78,7 +78,7 @@ static void test_dependency_structs(void) {
     CHECK(edited.currency == test_core_money_Currency_Dollar);
     CHECK(!edited.tip.present);
 
-    // Invalid bytes: zero enum tag in direct & transitive dependencies
+    // Invalid bytes: zero enum tag in direct and transitive dependencies
     memcpy(copy, encoded.data, encoded.len);
     copy[12] = 0;
     CHECK_ERROR(

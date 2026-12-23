@@ -31,7 +31,7 @@ class BigIntFields(pp.Struct):
         // A set of `bigint` values.
         five: set<bigint>;
 
-        // A map of `bigint` keys & values.
+        // A map of `bigint` keys and values.
         six: map<bigint, bigint>;
     }
     ```
@@ -53,7 +53,7 @@ class BigIntFields(pp.Struct):
     """A set of `bigint` values."""
 
     six: pp.FrozenMap[int, int]
-    """A map of `bigint` keys & values."""
+    """A map of `bigint` keys and values."""
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
@@ -151,7 +151,7 @@ class BigIntFieldsView(typing.Protocol):
 
 
 class BigIntFieldsViewMut(BigIntFieldsView, typing.Protocol):
-    """The fields of a `BigIntFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `BigIntFields` that are set in place, which its `Mut` and its `Buf` set."""
 
 
 class BigIntFieldsRef(pp.StructRef[BigIntFields]):

@@ -477,7 +477,7 @@ class PointView(typing.Protocol):
 
 
 class PointViewMut(PointView, typing.Protocol):
-    """The fields of a `Point` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Point` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def x(self) -> int: ...
@@ -558,7 +558,7 @@ class BoxedFieldsView(typing.Protocol):
 
 
 class BoxedFieldsViewMut(BoxedFieldsView, typing.Protocol):
-    """The fields of a `BoxedFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `BoxedFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> PointView: ...
@@ -691,7 +691,7 @@ class BoxedPointView(typing.Protocol):
 
 
 class BoxedPointViewMut(BoxedPointView, typing.Protocol):
-    """The fields of a `BoxedPoint` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `BoxedPoint` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def point(self) -> PointView: ...
@@ -740,7 +740,7 @@ class BoxedPointsView(typing.Protocol):
 
 
 class BoxedPointsViewMut(BoxedPointsView, typing.Protocol):
-    """The fields of a `BoxedPoints` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `BoxedPoints` that are set in place, which its `Mut` and its `Buf` set."""
 
 
 class BoxedPointsRef(pp.StructRef[BoxedPoints]):
@@ -790,7 +790,7 @@ class NodeView(typing.Protocol):
 
 
 class NodeViewMut(NodeView, typing.Protocol):
-    """The fields of a `Node` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Node` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def value(self) -> int: ...
@@ -856,7 +856,7 @@ class ForkView(typing.Protocol):
 
 
 class ForkViewMut(ForkView, typing.Protocol):
-    """The fields of a `Fork` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Fork` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def value(self) -> int: ...
@@ -1142,7 +1142,7 @@ class LargeStructView(typing.Protocol):
 
 
 class LargeStructViewMut(LargeStructView, typing.Protocol):
-    """The fields of a `LargeStruct` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `LargeStruct` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def large(self) -> bytes | memoryview: ...
@@ -1286,7 +1286,7 @@ class LinkView(typing.Protocol):
 
 
 class LinkViewMut(LinkView, typing.Protocol):
-    """The fields of a `Link` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Link` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def value(self) -> int: ...

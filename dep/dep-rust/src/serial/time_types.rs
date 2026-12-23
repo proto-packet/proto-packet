@@ -33,7 +33,7 @@ macro_rules! impl_serial_time {
 
 impl_serial_time!(Nanotime, Microtime, Millitime, Duration);
 
-/// A `date` is its ISO 8601 calendar date in a text format, & its days in a binary one.
+/// A `date` is its ISO 8601 calendar date in a text format, and its days in a binary one.
 impl Serial for Date {
     const IS_TEXT_KEY: bool = true;
 
@@ -82,7 +82,7 @@ impl<'de> Visitor<'de> for DateVisitor {
     }
 }
 
-/// A `timeofday` is its ISO 8601 time in a text format, & its nanoseconds in a binary one.
+/// A `timeofday` is its ISO 8601 time in a text format, and its nanoseconds in a binary one.
 impl Serial for TimeOfDay {
     const IS_TEXT_KEY: bool = true;
 

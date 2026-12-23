@@ -30,7 +30,7 @@ import variants.shapes.Shape
  *     // A list of variants.
  *     two: []variants.shapes.Shape = 2;
  *
- *     // A map of variant keys & values.
+ *     // A map of variant keys and values.
  *     three: map<variants.shapes.Shape, variants.shapes.Shape> = 3;
  * }
  * ```
@@ -41,7 +41,7 @@ private constructor(
     override val one: Shape?,
     /** A list of variants. */
     override val two: List<Shape>?,
-    /** A map of variant keys & values. */
+    /** A map of variant keys and values. */
     override val three: SortedMap<Shape, Shape>?,
     /**
      * The fields the message doesn't know, which it writes back.
@@ -180,7 +180,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<VariantMessage> =
             Named.message(

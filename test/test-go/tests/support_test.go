@@ -14,7 +14,7 @@ type value interface {
 	protopacket.JSONEncoder
 }
 
-// codec decodes the values of a type from binary & from JSON.
+// codec decodes the values of a type from binary and from JSON.
 type codec struct {
 	// unmarshal decodes a value from its exact bytes.
 	unmarshal func(data []byte) (value, error)
@@ -52,7 +52,7 @@ func variant[V protopacket.Variant](unmarshal, unmarshalJSON func(data []byte) (
 	}
 }
 
-// encode encodes the value, & fails the test when it can't.
+// encode encodes the value, and fails the test when it can't.
 func encode(t *testing.T, v protopacket.Encodable) []byte {
 	t.Helper()
 	encoded, err := protopacket.Marshal(v)
@@ -62,7 +62,7 @@ func encode(t *testing.T, v protopacket.Encodable) []byte {
 	return encoded
 }
 
-// toJSON writes the value as JSON, & fails the test when it can't.
+// toJSON writes the value as JSON, and fails the test when it can't.
 func toJSON(t *testing.T, v protopacket.JSONEncoder) string {
 	t.Helper()
 	text, err := protopacket.MarshalJSON(v)
@@ -72,7 +72,7 @@ func toJSON(t *testing.T, v protopacket.JSONEncoder) string {
 	return string(text)
 }
 
-// unhex decodes the hex text, & fails the test when it can't.
+// unhex decodes the hex text, and fails the test when it can't.
 func unhex(t *testing.T, text string) []byte {
 	t.Helper()
 	b, err := hex.DecodeString(text)

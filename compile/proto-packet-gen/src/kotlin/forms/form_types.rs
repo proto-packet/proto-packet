@@ -25,7 +25,7 @@ impl KotlinGenerator {
         }
     }
 
-    /// Checks if a value of the `type_tag` is the same Kotlin type in a value & its forms.
+    /// Checks if a value of the `type_tag` is the same Kotlin type in a value and its forms.
     fn is_leaf(&self, file: &KotlinFile, type_tag: &TypeTag) -> bool {
         match type_tag {
             TypeTag::Named(_) => !self.is_packet(file, type_tag),
@@ -41,7 +41,7 @@ impl KotlinGenerator {
     /// Checks if the `type_tag` holds a struct, a message or a variant, a set or a map.
     ///
     /// # Note
-    /// - A builder encodes these with encoders, & any other value with the codec of the value.
+    /// - A builder encodes these with encoders, and any other value with the codec of the value.
     fn needs_encoder(&self, file: &KotlinFile, type_tag: &TypeTag) -> bool {
         match type_tag {
             TypeTag::Named(_) => self.is_packet(file, type_tag),
@@ -250,7 +250,7 @@ impl KotlinGenerator {
     ///
     /// # Note
     /// - A struct, a message or a variant is any of its forms.
-    /// - A set & the keys of a map are in any order.
+    /// - A set and the keys of a map are in any order.
     pub(crate) fn builder_type(&self, file: &KotlinFile, type_tag: &TypeTag) -> String {
         if !self.needs_encoder(file, type_tag) {
             return self.ref_type(file, type_tag);

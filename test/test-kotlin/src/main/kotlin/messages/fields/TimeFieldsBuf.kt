@@ -18,7 +18,7 @@ import io.github.protopacket.types.UnknownField
 /**
  * A buf of a [TimeFields]: its bytes, which its setters rewrite.
  *
- * A setter writes a present field of a fixed size in place, & moves the other fields otherwise.
+ * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
 class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFieldsView {
     override val one: Nanotime?

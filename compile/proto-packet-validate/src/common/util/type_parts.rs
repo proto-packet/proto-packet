@@ -11,7 +11,7 @@ impl SchemaFileValidator<'_> {
     //! - The parts of a type that every kind of type declaration shares.
     //! - An error is added to the `errors`, so the errors of every part are returned.
 
-    /// Creates the type with the validated `type_name` & the `new` fn.
+    /// Creates the type with the validated `type_name` and the `new` fn.
     pub(crate) fn validate_new_type<T>(
         &self,
         type_name: Span,
@@ -40,7 +40,7 @@ impl SchemaFileValidator<'_> {
             })
     }
 
-    /// Validates the reserved statements of the type with the `type_name` & sets them.
+    /// Validates the reserved statements of the type with the `type_name` and sets them.
     pub(crate) fn validate_type_reserved<N, T>(
         &self,
         element: Option<&mut T>,
@@ -63,7 +63,7 @@ impl SchemaFileValidator<'_> {
         }
     }
 
-    /// Sets the `config`, the `comments` & the `deprecated` keyword, unless there are `errors`.
+    /// Sets the `config`, the `comments` and the `deprecated` keyword, unless there are `errors`.
     pub(crate) fn finish_type<T>(
         &self,
         element: Option<T>,

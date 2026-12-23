@@ -1,4 +1,4 @@
-"""The enums: their tag numbers, & the tag numbers they don't know."""
+"""The enums: their tag numbers, and the tag numbers they don't know."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ class TestEnums(unittest.TestCase):
         self.assertEqual(list(cases.NoCases), [])
 
     def test_codec(self) -> None:
-        """An enum is the `u16` of its tag number, & its JSON is the name of its case."""
+        """An enum is the `u16` of its tag number, and its JSON is the name of its case."""
         self.assertEqual(pp.encode(colors.Color, colors.Color.BLUE), b"\x03\x00")
         self.assertEqual(pp.decode(colors.Color, b"\x03\x00"), colors.Color.BLUE)
         self.assertIs(pp.decode(colors.Color, b"\x03\x00"), colors.Color.BLUE)
@@ -34,7 +34,7 @@ class TestEnums(unittest.TestCase):
         self.assertEqual(pp.from_json(colors.Color, "3"), colors.Color.BLUE)
 
     def test_unknown_tags(self) -> None:
-        """A tag number the enum doesn't know stays an `int`, & is written back as it is."""
+        """A tag number the enum doesn't know stays an `int`, and is written back as it is."""
         value = fields.EnumFields(4, 65535, 255, colors.Level.MAX)
         check_codec(
             self,
@@ -48,7 +48,7 @@ class TestEnums(unittest.TestCase):
         )
 
     def test_invalid_tags(self) -> None:
-        """A tag number of 0 isn't read, & one out of the range of a `u16` isn't written."""
+        """A tag number of 0 isn't read, and one out of the range of a `u16` isn't written."""
         check_decode_error(self, colors.Color, b"\x00\x00", pp.Reason.INVALID_ENUM)
         check_decode_error(
             self,

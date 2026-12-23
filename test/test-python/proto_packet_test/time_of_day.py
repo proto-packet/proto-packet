@@ -133,7 +133,7 @@ class HoursView(typing.Protocol):
 
 
 class HoursViewMut(HoursView, typing.Protocol):
-    """The fields of a `Hours` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `Hours` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def opens(self) -> pp.TimeOfDay: ...
@@ -214,7 +214,7 @@ class TimeOfDayFieldsView(typing.Protocol):
 
 
 class TimeOfDayFieldsViewMut(TimeOfDayFieldsView, typing.Protocol):
-    """The fields of a `TimeOfDayFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `TimeOfDayFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> pp.TimeOfDay: ...

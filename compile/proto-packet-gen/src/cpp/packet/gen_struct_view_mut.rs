@@ -11,8 +11,8 @@ impl CppGenerator {
     /// Gets the view mut of the struct `ty` with the `members`.
     ///
     /// # Note
-    /// - A view mut is of a native struct or of a mut, & a buf gives the mut of its bytes.
-    /// - It sets the fields in the header, like a mut, & the elements of their arrays.
+    /// - A view mut is of a native struct or of a mut, and a buf gives the mut of its bytes.
+    /// - It sets the fields in the header, like a mut, and the elements of their arrays.
     /// - A struct with no fields in the header has a view mut with no setters.
     pub(super) fn struct_view_mut(
         &self,
@@ -58,7 +58,7 @@ impl CppGenerator {
             Block::default()
                 .with_literal("/// Gets the view.")
                 .with_literal(format!("{view_form} as_view() const noexcept {{"))
-                .with_statement(Indented(Block::default().with_semi(format!(
+                .with_statement(Indented::new(Block::default().with_semi(format!(
                     "return native_ != nullptr ? {view_form}(*native_) : \
                      {view_form}(encoded_.as_ref())"
                 ))))
@@ -82,13 +82,13 @@ impl CppGenerator {
     /// Gets the constructor of the view mut `form` with the `param`, which sets the `member`.
     ///
     /// # Note
-    /// - The `param` is the doc comment & the parameter.
+    /// - The `param` is the doc comment and the parameter.
     fn view_mut_constructor(&self, form: &str, param: (&str, &str), member: &str) -> Block {
         let (comment, param): (&str, &str) = param;
         Block::default()
             .with_literal(format!("/// {comment}"))
             .with_literal(format!("{form}({param}) noexcept"))
-            .with_statement(Indented(
+            .with_statement(Indented::new(
                 Block::default().with_literal(format!(": {member} {{}}")),
             ))
     }
@@ -96,7 +96,7 @@ impl CppGenerator {
     /// Gets the setters of the `member` in the header of a view mut.
     ///
     /// # Note
-    /// - A field of a native struct is set from any source, as encoding & decoding it would.
+    /// - A field of a native struct is set from any source, as encoding and decoding it would.
     /// - A setter of a native struct that fails changes nothing, as a setter of a mut.
     fn view_mut_setters(
         &self,
@@ -151,7 +151,7 @@ impl CppGenerator {
     }
 
     /// Gets the body of a function of a view mut, which runs the `native` statements on a native
-    /// struct, & the `encoded` statement on a mut.
+    /// struct, and the `encoded` statement on a mut.
     fn view_mut_body(&self, native: &[String], encoded: String) -> Block {
         let mut block: Block = Block::default().with_literal("if (native_ != nullptr) {");
         for statement in native {

@@ -67,7 +67,7 @@ impl CSharpGenerator {
     /// Generates the method of the client that makes the `call` of the service with the `name`.
     ///
     /// # Note
-    /// - The request & the response are in the format of the transport.
+    /// - The request and the response are in the format of the transport.
     /// - A request that can't be encoded is an `InvalidRequest` error.
     /// - A response that can't be decoded is an `InvalidResponse` error.
     fn gen_client_call(

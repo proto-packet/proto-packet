@@ -82,10 +82,10 @@ struct KeyOrder {
     proto_packet::Map<::structs::keys::Labeled, std::uint8_t> labeled;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const KeyOrder& a, const KeyOrder& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const KeyOrder& a, const KeyOrder& b);
 
 /// A view of an encoded `KeyOrder`, whose bytes were checked like decoding.

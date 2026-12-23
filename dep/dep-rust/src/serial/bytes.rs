@@ -3,7 +3,7 @@ use serde::de::{Error, IgnoredAny, SeqAccess, Unexpected, Visitor};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::fmt::Formatter;
 
-/// Bytes, which are base-64 text in a text format & bytes in a binary one.
+/// Bytes, which are base-64 text in a text format and bytes in a binary one.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug, Default)]
 pub(crate) struct Bytes {
@@ -91,7 +91,7 @@ impl<'de> Deserialize<'de> for Bytes {
     }
 }
 
-/// Serializes the `bytes`, which are base-64 text in a text format & bytes in a binary one.
+/// Serializes the `bytes`, which are base-64 text in a text format and bytes in a binary one.
 pub(crate) fn serialize_bytes<S>(bytes: &[u8], serializer: S) -> Result<S::Ok, S::Error>
 where
     S: Serializer,
@@ -123,7 +123,7 @@ impl<'de> Visitor<'de> for BytesVisitor {
     {
         if let Some(expected) = self.expected_len {
             let Some(expected_text) = expected.div_ceil(3).checked_mul(4) else {
-                return Err(E::invalid_length(0, &ArrayLen(expected)));
+                return Err(E::invalid_length(0, &ArrayLen::new(expected)));
             };
             let raw: &[u8] = text.as_bytes();
             if !raw.len().is_multiple_of(4) {
@@ -137,7 +137,7 @@ impl<'de> Visitor<'de> for BytesVisitor {
                     .take_while(|c: &&u8| **c == b'=')
                     .count();
                 let actual: usize = (raw.len() / 4) * 3 - padding;
-                return Err(E::invalid_length(actual, &ArrayLen(expected)));
+                return Err(E::invalid_length(actual, &ArrayLen::new(expected)));
             }
         }
         let bytes: Vec<u8> =
@@ -145,7 +145,7 @@ impl<'de> Visitor<'de> for BytesVisitor {
         if let Some(expected) = self.expected_len
             && bytes.len() != expected
         {
-            return Err(E::invalid_length(bytes.len(), &ArrayLen(expected)));
+            return Err(E::invalid_length(bytes.len(), &ArrayLen::new(expected)));
         }
         Ok(Bytes::new(bytes))
     }
@@ -157,7 +157,7 @@ impl<'de> Visitor<'de> for BytesVisitor {
         if let Some(expected) = self.expected_len
             && bytes.len() != expected
         {
-            return Err(E::invalid_length(bytes.len(), &ArrayLen(expected)));
+            return Err(E::invalid_length(bytes.len(), &ArrayLen::new(expected)));
         }
         Ok(Bytes::new(bytes.to_vec()))
     }
@@ -169,7 +169,7 @@ impl<'de> Visitor<'de> for BytesVisitor {
         if let Some(expected) = self.expected_len
             && bytes.len() != expected
         {
-            return Err(E::invalid_length(bytes.len(), &ArrayLen(expected)));
+            return Err(E::invalid_length(bytes.len(), &ArrayLen::new(expected)));
         }
         Ok(Bytes::new(bytes))
     }
@@ -184,12 +184,18 @@ impl<'de> Visitor<'de> for BytesVisitor {
                 let mut bytes: Vec<u8> = Vec::with_capacity(cap);
                 while bytes.len() < expected {
                     let Some(byte) = seq.next_element::<u8>()? else {
-                        return Err(A::Error::invalid_length(bytes.len(), &ArrayLen(expected)));
+                        return Err(A::Error::invalid_length(
+                            bytes.len(),
+                            &ArrayLen::new(expected),
+                        ));
                     };
                     bytes.push(byte);
                 }
                 if seq.next_element::<IgnoredAny>()?.is_some() {
-                    return Err(A::Error::invalid_length(expected + 1, &ArrayLen(expected)));
+                    return Err(A::Error::invalid_length(
+                        expected + 1,
+                        &ArrayLen::new(expected),
+                    ));
                 }
                 Ok(Bytes::new(bytes))
             }

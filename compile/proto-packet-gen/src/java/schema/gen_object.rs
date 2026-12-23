@@ -5,7 +5,7 @@ use code_gen::java::{
     WithComments, WithModifiers, WithResult, WithVarParams,
 };
 
-/// The names of the parameters & locals of the generated functions.
+/// The names of the parameters and locals of the generated functions.
 pub(crate) struct Locals {
     pub(crate) bytes: String,
     pub(crate) start: String,
@@ -226,7 +226,7 @@ impl JavaGenerator {
 impl JavaGenerator {
     //! Objects
 
-    /// Generates the `equals` function of the `fields` & of the `extra` checks.
+    /// Generates the `equals` function of the `fields` and of the `extra` checks.
     pub(crate) fn gen_equals(
         &self,
         file: &JavaFile,
@@ -264,7 +264,7 @@ impl JavaGenerator {
         .with_semi(format!("return {}", checks.join(" && ")))
     }
 
-    /// Generates the `hashCode` function of the `fields` & of the `extra` hash codes.
+    /// Generates the `hashCode` function of the `fields` and of the `extra` hash codes.
     pub(crate) fn gen_hash_code(
         &self,
         locals: &Locals,
@@ -299,7 +299,7 @@ impl JavaGenerator {
         function.with_semi(format!("return {hash}"))
     }
 
-    /// Generates the `toString` function of the `fields`, & of the `extra` named values.
+    /// Generates the `toString` function of the `fields`, and of the `extra` named values.
     ///
     /// # Note
     /// - The text is like the text of a record, with only the values that are present.

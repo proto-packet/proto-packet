@@ -8,7 +8,7 @@ impl CppGenerator {
     /// The member of a client with its transport.
     ///
     /// # Note
-    /// - A call can't be named like it: a call name can't end with an underscore, & `transport` isn't reserved.
+    /// - A call can't be named like it, since a call name can't end with an underscore.
     const TRANSPORT: &str = "transport_";
 }
 
@@ -18,7 +18,8 @@ impl CppGenerator {
     /// Gets the client of the `service` with the linked `name`.
     ///
     /// # Note
-    /// - It holds a reference to a transport of the runtime, & makes each call in the format of the transport.
+    /// - It holds a reference to a transport of the runtime, and makes each call in the format of
+    ///   the transport.
     /// - It isn't a template, since a call through a transport has no context.
     pub(crate) fn client_class(
         &self,
@@ -53,10 +54,10 @@ impl CppGenerator {
                 self.deprecated(service.is_deprecated())
             ))
             .with_literal("public:")
-            .with_statement(Indented(self.spaced(public)))
+            .with_statement(Indented::new(self.spaced(public)))
             .with_empty_line()
             .with_literal("private:")
-            .with_statement(Indented(Block::default().with_semi(format!(
+            .with_statement(Indented::new(Block::default().with_semi(format!(
                 "const proto_packet::Transport& {}",
                 Self::TRANSPORT
             ))))

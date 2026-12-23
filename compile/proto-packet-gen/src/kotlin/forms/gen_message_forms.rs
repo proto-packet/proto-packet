@@ -97,7 +97,7 @@ impl KotlinGenerator {
                 let summary: Vec<String> = vec![
                     format!(" A buf of a [{native}]: its bytes, which its setters rewrite."),
                     "".to_string(),
-                    " A setter writes a present field of a fixed size in place, & moves the other \
+                    " A setter writes a present field of a fixed size in place, and moves the other \
                      fields otherwise."
                         .to_string(),
                 ];
@@ -133,7 +133,7 @@ impl KotlinGenerator {
 impl KotlinGenerator {
     //! Message Getters
 
-    /// Gets the getters of the `fields` & the unknown fields of a message, for the `form`.
+    /// Gets the getters of the `fields` and the unknown fields of a message, for the `form`.
     fn message_getters(
         &self,
         file: &KotlinFile,

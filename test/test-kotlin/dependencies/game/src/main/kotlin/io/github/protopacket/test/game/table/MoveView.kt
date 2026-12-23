@@ -7,9 +7,9 @@ import io.github.protopacket.test.cards.deck.CardView
 import io.github.protopacket.test.core.money.PaymentView
 
 /**
- * The getters of a [Move], which its ref & its buf share.
+ * The getters of a [Move], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface MoveView : Source<Move> {
     /** Gets the tag number of the case. */

@@ -9,16 +9,16 @@ import (
 	"github.com/proto-packet/proto-packet/test/test-go/schema/structs/types"
 )
 
-// A struct with map fields of each kind of key & value.
+// A struct with map fields of each kind of key and value.
 //
 //	struct MapFields {
-//	    // A map of fixed-size keys & values.
+//	    // A map of fixed-size keys and values.
 //	    one: map<u32, u64>;
 //
-//	    // A map of variable-size keys & values.
+//	    // A map of variable-size keys and values.
 //	    two: map<string, string>;
 //
-//	    // A map of struct keys & values.
+//	    // A map of struct keys and values.
 //	    three: map<structs.nested.Point, structs.types.SpecialTypes>;
 //
 //	    // A map of lists.
@@ -34,13 +34,13 @@ import (
 //	    seven: map<u32, structs.empty.Empty>;
 //	}
 type MapFields struct {
-	// A map of fixed-size keys & values.
+	// A map of fixed-size keys and values.
 	One map[uint32]uint64
 
-	// A map of variable-size keys & values.
+	// A map of variable-size keys and values.
 	Two map[string]string
 
-	// A map of struct keys & values.
+	// A map of struct keys and values.
 	Three map[nested.Point]types.SpecialTypes
 
 	// A map of lists.
@@ -969,7 +969,7 @@ func (v *MapFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type MapFieldsRef []byte
 
-// NewMapFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewMapFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewMapFieldsRef(b []byte) (MapFieldsRef, error) {
 	if err := MapFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1290,7 +1290,7 @@ type MapFieldsBuf struct {
 	b []byte
 }
 
-// NewMapFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewMapFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewMapFieldsBuf(b []byte) (MapFieldsBuf, error) {
 	r, err := NewMapFieldsRef(b)
 	if err != nil {
@@ -1638,7 +1638,7 @@ func (b *MapFieldsBuf) SetOneEntry(k uint32, v uint64) error {
 	return nil
 }
 
-// RemoveOneEntry removes the key from the field `one`, & gets if it was there.
+// RemoveOneEntry removes the key from the field `one`, and gets if it was there.
 func (b *MapFieldsBuf) RemoveOneEntry(k uint32) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Uint32(k)
@@ -1686,7 +1686,7 @@ func (b *MapFieldsBuf) SetTwoEntry(k string, v string) error {
 	return nil
 }
 
-// RemoveTwoEntry removes the key from the field `two`, & gets if it was there.
+// RemoveTwoEntry removes the key from the field `two`, and gets if it was there.
 func (b *MapFieldsBuf) RemoveTwoEntry(k string) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.String(k)
@@ -1738,7 +1738,7 @@ func (b *MapFieldsBuf) SetThreeEntry(k nested.Point, v types.SpecialTypes) error
 	return nil
 }
 
-// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+// RemoveThreeEntry removes the key from the field `three`, and gets if it was there.
 func (b *MapFieldsBuf) RemoveThreeEntry(k nested.Point) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	k.EncodePacket(e)
@@ -1803,7 +1803,7 @@ func (b *MapFieldsBuf) SetFourEntry(k []byte, v []string) error {
 	return nil
 }
 
-// RemoveFourEntry removes the key from the field `four`, & gets if it was there.
+// RemoveFourEntry removes the key from the field `four`, and gets if it was there.
 func (b *MapFieldsBuf) RemoveFourEntry(k []byte) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Bytes(k)
@@ -1871,7 +1871,7 @@ func (b *MapFieldsBuf) SetFiveEntry(k uint8, v map[uint8]bool) error {
 	return nil
 }
 
-// RemoveFiveEntry removes the key from the field `five`, & gets if it was there.
+// RemoveFiveEntry removes the key from the field `five`, and gets if it was there.
 func (b *MapFieldsBuf) RemoveFiveEntry(k uint8) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Uint8(k)
@@ -1926,7 +1926,7 @@ func (b *MapFieldsBuf) SetSixEntry(k protopacket.UUID, v [2]float32) error {
 	return nil
 }
 
-// RemoveSixEntry removes the key from the field `six`, & gets if it was there.
+// RemoveSixEntry removes the key from the field `six`, and gets if it was there.
 func (b *MapFieldsBuf) RemoveSixEntry(k protopacket.UUID) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.UUID(k)
@@ -1977,7 +1977,7 @@ func (b *MapFieldsBuf) SetSevenEntry(k uint32, v empty.Empty) error {
 	return nil
 }
 
-// RemoveSevenEntry removes the key from the field `seven`, & gets if it was there.
+// RemoveSevenEntry removes the key from the field `seven`, and gets if it was there.
 func (b *MapFieldsBuf) RemoveSevenEntry(k uint32) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.Uint32(k)
@@ -2001,7 +2001,7 @@ func (b *MapFieldsBuf) RemoveSevenEntry(k uint32) (bool, error) {
 // MapFieldsMut is a view of the encoded bytes of a [MapFields], which sets its fixed-size fields in place.
 type MapFieldsMut []byte
 
-// NewMapFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewMapFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewMapFieldsMut(b []byte) (MapFieldsMut, error) {
 	if err := MapFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2195,13 +2195,13 @@ func (n nativeMapFields) View() MapFieldsView {
 //
 // A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
 type MapFieldsBuilder struct {
-	// A map of fixed-size keys & values.
+	// A map of fixed-size keys and values.
 	One protopacket.Entries[uint32, uint64]
 
-	// A map of variable-size keys & values.
+	// A map of variable-size keys and values.
 	Two protopacket.Entries[string, string]
 
-	// A map of struct keys & values.
+	// A map of struct keys and values.
 	Three protopacket.Entries[nested.Point, types.SpecialTypes]
 
 	// A map of lists.

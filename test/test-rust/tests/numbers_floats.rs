@@ -34,7 +34,7 @@ const QUAD_MAX: u128 = 0x7FFE_FFFF_FFFF_FFFF_FFFF_FFFF_FFFF_FFFF;
 /// The bits of the `f128` 1.
 const QUAD_ONE: u128 = 0x3FFF_0000_0000_0000_0000_0000_0000_0000;
 
-/// The `f16` values at the edges: NaN, the infinities, the largest, a subnormal & 0.
+/// The `f16` values at the edges: NaN, the infinities, the largest, a subnormal and 0.
 fn half_edges() -> [Float16; 8] {
     [
         Float16::NAN,
@@ -48,7 +48,7 @@ fn half_edges() -> [Float16; 8] {
     ]
 }
 
-/// The `f128` values at the edges: NaN, the infinities, the largest, a subnormal & 0.
+/// The `f128` values at the edges: NaN, the infinities, the largest, a subnormal and 0.
 fn quad_edges() -> [Float128; 8] {
     [
         Float128::NAN,
@@ -92,7 +92,7 @@ fn half_conversions() {
         assert_eq!(Float16::from_f64(*value).to_bits(), *bits, "{value}");
     }
 
-    // an `f16` is exact as an `f32` & an `f64`
+    // an `f16` is exact as an `f32` and an `f64`
     for bits in 0..=u16::MAX {
         if let Some(value) = Float16::from_bits(bits) {
             assert_eq!(Float16::from_f64(value.to_f64()), value, "{bits:#06X}");
@@ -151,7 +151,7 @@ fn half_shortest_is_minimal() {
 
 #[test]
 fn half_validation_and_order() {
-    // `-0.0` & any NaN but the one NaN aren't values
+    // `-0.0` and any NaN but the one NaN aren't values
     let test_cases: &[(u16, bool)] = &[
         (0x0000, true),
         (0x8000, false),
@@ -269,7 +269,7 @@ fn quad_text_round_trips() {
     );
     assert_eq!(quad_text("6e-4966").to_bits(), 1);
 
-    // every edge, & the `f128` of each `f64` read back from its text
+    // every edge, and the `f128` of each `f64` read back from its text
     for value in quad_edges() {
         assert_eq!(quad_text(value.to_string().as_str()), value, "{value}");
     }
@@ -414,7 +414,7 @@ fn quad_asymmetric_and_long_decimals() {
 
 #[test]
 fn quad_validation_and_order() {
-    // `-0.0` & any NaN but the one NaN aren't values
+    // `-0.0` and any NaN but the one NaN aren't values
     let test_cases: &[(u128, bool)] = &[
         (0, true),
         (1 << 127, false),
@@ -521,7 +521,7 @@ fn forms() {
         );
     }
 
-    // an `f16` & an `f128` are their little-endian bits
+    // an `f16` and an `f128` are their little-endian bits
     assert_eq!(
         encode!(&FloatCase::Half(half(0x3C00))),
         join(&[&[1, 0], &[0x00, 0x3C]])
@@ -534,7 +534,7 @@ fn forms() {
 
 #[test]
 fn validation() {
-    // `-0.0` & a NaN with the wrong bits are rejected wherever they are
+    // `-0.0` and a NaN with the wrong bits are rejected wherever they are
     let is_invalid = |result: Result<(), Error>| result == Err(Error::InvalidFloat);
     let one: [u8; 2] = 0x3C00u16.to_le_bytes();
     for bits in [0x8000u16, 0x7E01, 0xFE00] {
@@ -579,7 +579,7 @@ fn validation() {
         );
     }
 
-    // the fields of a struct & of a message
+    // the fields of a struct and of a message
     let value: FloatFields = FloatFields::new(
         half(0x3C00),
         quad(QUAD_ONE),
@@ -638,7 +638,7 @@ fn serde() {
         assert_eq!(check_serde(value), *json, "{value:?}");
     }
 
-    // a number is read as the nearest `f16`, & one past the largest is rejected
+    // a number is read as the nearest `f16`, and one past the largest is rejected
     assert_eq!(from_json::<Float16>("0.1000001").unwrap(), half(0x2E66));
     assert_eq!(from_json::<Float16>("65519").unwrap(), half(0x7BFF));
     assert!(from_json::<Float16>("65520").is_err());
@@ -663,7 +663,7 @@ fn serde() {
     );
     assert!(check_serde(&value).contains(r#""eight":[["1.0",1.0]]"#));
 
-    // in a binary format both are their bits, & `-0.0` & any NaN are normalized
+    // in a binary format both are their bits, and `-0.0` and any NaN are normalized
     let bytes: Vec<u8> = postcard::to_stdvec(&0x8000u16).unwrap();
     assert_eq!(postcard::from_bytes::<Float16>(&bytes), Ok(half(0)));
     let bytes: Vec<u8> = postcard::to_stdvec(&(Float128::NAN_BITS | 1)).unwrap();

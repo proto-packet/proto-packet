@@ -41,7 +41,7 @@ export interface FunctionNames {
   into: number;
 }
 
-/** The codec of {@link FunctionNames}, with its binary & JSON functions. */
+/** The codec of {@link FunctionNames}, with its binary and JSON functions. */
 export const FunctionNames: pp.Struct<FunctionNames, FunctionNamesRef> = pp.struct({
   size: 5,
   fields: ['new', 'decode', 'as_bytes', 'min', 'into'],
@@ -98,7 +98,7 @@ export const FunctionNames: pp.Struct<FunctionNames, FunctionNamesRef> = pp.stru
   },
 });
 
-/** The read-only fields of {@link FunctionNames}, which its native value & its forms have. */
+/** The read-only fields of {@link FunctionNames}, which its native value and its forms have. */
 export interface FunctionNamesView {
   /** A field named like a constructor. */
   readonly new: number;
@@ -116,7 +116,7 @@ export interface FunctionNamesView {
   readonly into: number;
 }
 
-/** The fields of {@link FunctionNames}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link FunctionNames}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface FunctionNamesViewMut extends FunctionNamesView {
   /** A field named like a constructor. */
   new: number;
@@ -209,7 +209,7 @@ export class FunctionNamesMut extends FunctionNamesRef {
   }
 }
 
-/** A buf of an encoded {@link FunctionNames}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link FunctionNames}, which owns its bytes and sets each field. */
 export class FunctionNamesBuf extends FunctionNamesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -232,7 +232,7 @@ export interface KeywordNames {
   option: number;
 }
 
-/** The codec of {@link KeywordNames}, with its binary & JSON functions. */
+/** The codec of {@link KeywordNames}, with its binary and JSON functions. */
 export const KeywordNames: pp.Struct<KeywordNames, KeywordNamesRef> = pp.struct({
   size: 1,
   fields: ['option'],
@@ -261,13 +261,13 @@ export const KeywordNames: pp.Struct<KeywordNames, KeywordNamesRef> = pp.struct(
   },
 });
 
-/** The read-only fields of {@link KeywordNames}, which its native value & its forms have. */
+/** The read-only fields of {@link KeywordNames}, which its native value and its forms have. */
 export interface KeywordNamesView {
   /** A field named like the keyword of an option. */
   readonly option: number;
 }
 
-/** The fields of {@link KeywordNames}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link KeywordNames}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface KeywordNamesViewMut extends KeywordNamesView {
   /** A field named like the keyword of an option. */
   option: number;
@@ -296,7 +296,7 @@ export class KeywordNamesMut extends KeywordNamesRef {
   }
 }
 
-/** A buf of an encoded {@link KeywordNames}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link KeywordNames}, which owns its bytes and sets each field. */
 export class KeywordNamesBuf extends KeywordNamesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -325,7 +325,7 @@ export interface ClearNames {
   clearName: number;
 }
 
-/** The codec of {@link ClearNames}, with its binary & JSON functions. */
+/** The codec of {@link ClearNames}, with its binary and JSON functions. */
 export const ClearNames: pp.Struct<ClearNames, ClearNamesRef> = pp.struct({
   size: 2,
   fields: ['name', 'clear_name'],
@@ -358,7 +358,7 @@ export const ClearNames: pp.Struct<ClearNames, ClearNamesRef> = pp.struct({
   },
 });
 
-/** The read-only fields of {@link ClearNames}, which its native value & its forms have. */
+/** The read-only fields of {@link ClearNames}, which its native value and its forms have. */
 export interface ClearNamesView {
   /** A field without a clear function, since it isn't optional. */
   readonly name: number;
@@ -367,7 +367,7 @@ export interface ClearNamesView {
   readonly clearName: number;
 }
 
-/** The fields of {@link ClearNames}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link ClearNames}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface ClearNamesViewMut extends ClearNamesView {
   /** A field without a clear function, since it isn't optional. */
   name: number;
@@ -412,7 +412,7 @@ export class ClearNamesMut extends ClearNamesRef {
   }
 }
 
-/** A buf of an encoded {@link ClearNames}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link ClearNames}, which owns its bytes and sets each field. */
 export class ClearNamesBuf extends ClearNamesMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {

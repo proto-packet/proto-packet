@@ -4,9 +4,9 @@ use std::collections::BTreeSet;
 /// Formats generated Java code as google-java-format does with `--aosp`.
 ///
 /// # Note
-/// - The code is written with each statement & declaration on one line.
+/// - The code is written with each statement and declaration on one line.
 /// - A line that is too long is split as google-java-format splits it.
-/// - An unused import is dropped, & the imports are grouped with `java` & `javax` last.
+/// - An unused import is dropped, and the imports are grouped with `java` and `javax` last.
 /// - The annotations with no arguments of a field go on the line of the field.
 pub(crate) struct JavaFormat;
 
@@ -16,7 +16,7 @@ impl JavaFormat {
     /// Gets the lines of the `imports` the `code` uses, in their groups.
     ///
     /// # Note
-    /// - The imports of a top-level package are a group, & `java` & `javax` are last.
+    /// - The imports of a top-level package are a group, and `java` and `javax` are last.
     pub(crate) fn imports(imports: &[String], code: &str) -> String {
         let used: BTreeSet<String> = Self::used_names(code);
         let mut imports: Vec<&String> = imports
@@ -39,7 +39,7 @@ impl JavaFormat {
         lines
     }
 
-    /// Gets the rank of the group of the `import`, with `java` & `javax` after any other.
+    /// Gets the rank of the group of the `import`, with `java` and `javax` after any other.
     fn import_rank(import: &str) -> usize {
         if import.starts_with("java.") {
             1
@@ -73,7 +73,7 @@ impl JavaFormat {
         names
     }
 
-    /// Adds the names of the `word` & its type arguments to the `names`.
+    /// Adds the names of the `word` and its type arguments to the `names`.
     fn add_type_names(word: &str, names: &mut BTreeSet<String>) {
         let mut name: String = String::default();
         let mut is_qualified: bool = false;
@@ -151,7 +151,7 @@ impl JavaFormat {
     /// Gets the field at the start of the `lines` with its annotations on its line, if it has any.
     ///
     /// # Note
-    /// - The annotations must have no arguments, & the line must fit.
+    /// - The annotations must have no arguments, and the line must fit.
     fn joined_annotations(lines: &[&str]) -> Option<(String, usize)> {
         let count: usize = lines
             .iter()

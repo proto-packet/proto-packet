@@ -33,7 +33,7 @@ class ProbabilityFieldsBuf;
 ///     // An array of `p16` values.
 ///     six: [3]p16;
 ///
-///     // A map of `p8` keys & `p32` values.
+///     // A map of `p8` keys and `p32` values.
 ///     seven: map<p8, p32>;
 ///
 ///     // A list of plain structs of probabilities.
@@ -59,17 +59,17 @@ struct ProbabilityFields {
     /// An array of `p16` values.
     std::array<proto_packet::Probability16, 3> six;
 
-    /// A map of `p8` keys & `p32` values.
+    /// A map of `p8` keys and `p32` values.
     proto_packet::Map<proto_packet::Probability8, proto_packet::Probability32> seven;
 
     /// A list of plain structs of probabilities.
     std::vector<::numbers::probabilities::Odds> eight;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const ProbabilityFields& a, const ProbabilityFields& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const ProbabilityFields& a, const ProbabilityFields& b);
 
 /// A view of an encoded `ProbabilityFields`, whose bytes were checked like decoding.
@@ -111,7 +111,7 @@ public:
     /// An array of `p16` values.
     proto_packet::ListRef<proto_packet::codec::P16> six() const noexcept;
 
-    /// A map of `p8` keys & `p32` values.
+    /// A map of `p8` keys and `p32` values.
     proto_packet::MapRef<proto_packet::codec::P8, proto_packet::codec::P32> seven() const noexcept;
 
     /// A list of plain structs of probabilities.
@@ -320,7 +320,7 @@ public:
     /// An array of `p16` values.
     proto_packet::ListView<proto_packet::codec::P16> six() const noexcept;
 
-    /// A map of `p8` keys & `p32` values.
+    /// A map of `p8` keys and `p32` values.
     proto_packet::MapView<proto_packet::codec::P8, proto_packet::codec::P32> seven() const noexcept;
 
     /// A list of plain structs of probabilities.
@@ -401,7 +401,7 @@ struct ProbabilityFieldsBuilder {
     /// An array of `p16` values.
     proto_packet::build::List<proto_packet::Probability16> six;
 
-    /// A map of `p8` keys & `p32` values.
+    /// A map of `p8` keys and `p32` values.
     proto_packet::build::Map<proto_packet::Probability8, proto_packet::Probability32> seven;
 
     /// A list of plain structs of probabilities.

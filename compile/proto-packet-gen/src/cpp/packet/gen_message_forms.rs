@@ -8,12 +8,12 @@ use proto_packet_tree::{QualifiedNameRef, WithDeprecated, WithTypeTag};
 impl CppGenerator {
     //! Message Forms
 
-    /// Gets the forms of the message with the linked `name` & the `members`.
+    /// Gets the forms of the message with the linked `name` and the `members`.
     ///
     /// # Note
-    /// - A message has a ref, a buf & a builder.
+    /// - A message has a ref, a buf and a builder.
     /// - A buf writes the bytes again when a field is added, removed or changes its size.
-    /// - A buf sets the elements of its lists, arrays, sets & maps.
+    /// - A buf sets the elements of its lists, arrays, sets and maps.
     pub(super) fn message_forms(
         &self,
         cx: &ProjectContext,

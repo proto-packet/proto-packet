@@ -23,10 +23,10 @@ struct Looped {
     ::app::model::defaults::LoopedList list;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Looped& a, const Looped& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Looped& a, const Looped& b);
 
 /// A view of an encoded `Looped`, whose bytes were checked like decoding.

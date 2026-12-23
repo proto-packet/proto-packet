@@ -34,7 +34,7 @@ TEST(escaped_names) {
              std::string(R"({"unknown_fields":1,"delete":"a","3":""})"));
 }
 
-/// A name renamed in C++ has its new name in C++, & its schema name in JSON.
+/// A name renamed in C++ has its new name in C++, and its schema name in JSON.
 TEST(renamed_names) {
     Holder holder;
     holder.renamed.first = 5;

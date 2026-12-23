@@ -3,7 +3,7 @@ use crate::variant::VariantRef;
 use core::cmp::Ordering;
 use core::num::NonZeroU16;
 
-/// Compares the tag numbers `a` & `b` of two variants by their encoded bytes.
+/// Compares the tag numbers `a` and `b` of two variants by their encoded bytes.
 #[inline]
 #[must_use]
 pub fn cmp_tags(a: NonZeroU16, b: NonZeroU16) -> Ordering {

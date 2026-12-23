@@ -18,7 +18,8 @@ impl CppGenerator {
     /// The name of the member of a message with its unknown fields.
     pub(crate) const UNKNOWN_FIELDS: &str = "unknown_fields";
 
-    /// The template parameter of a service & its dispatcher, with the type of the context of a call.
+    /// The template parameter of a service and its dispatcher, with the type of the context of a
+    /// call.
     pub(crate) const CONTEXT: &str = "Context";
 }
 
@@ -107,7 +108,8 @@ impl CppGenerator {
     /// Gets the names of the functions that set the elements of a field with the `name`.
     ///
     /// # Note
-    /// - A list or an array of the `type_tag` has an element setter, & a set or a map has a remover.
+    /// - A list or an array of the `type_tag` has an element setter, and a set or a map has a
+    ///   remover.
     pub(crate) fn element_function_idents(&self, name: &str, type_tag: &TypeTag) -> Vec<String> {
         match type_tag {
             TypeTag::List { .. } | TypeTag::Array { .. } => {
@@ -121,7 +123,7 @@ impl CppGenerator {
         }
     }
 
-    /// Gets the name of the element setter of a field with the `name` & the `type_tag`.
+    /// Gets the name of the element setter of a field with the `name` and the `type_tag`.
     ///
     /// # Note
     /// - The element setter of a list named `names` is `set_names_at`.

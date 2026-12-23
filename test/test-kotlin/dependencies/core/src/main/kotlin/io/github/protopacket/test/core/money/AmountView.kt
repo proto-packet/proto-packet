@@ -5,9 +5,9 @@ package io.github.protopacket.test.core.money
 import io.github.protopacket.Source
 
 /**
- * The getters of a [Amount], which its ref & its buf share.
+ * The getters of a [Amount], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface AmountView : Source<Amount> {
     /** The units of the currency. */

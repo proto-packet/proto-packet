@@ -53,7 +53,7 @@ struct Uuid {
 ///
 /// # Note
 /// - A copy copies the value, so a box acts like the value itself.
-/// - A box that was moved from has no value, & can only be assigned or destroyed.
+/// - A box that was moved from has no value, and can only be assigned or destroyed.
 /// - It is like `std::indirect`, which is C++26.
 template <typename T>
 class Box {
@@ -128,7 +128,7 @@ constexpr std::array<T, N> filled(const T& value) {
     return result;
 }
 
-/// A field of a message that its type doesn't know, which it keeps & writes back.
+/// A field of a message that its type doesn't know, which it keeps and writes back.
 struct UnknownField {
     /// The tag number.
     std::uint16_t tag = 0;
@@ -172,7 +172,7 @@ public:
         return field != fields_.end() && field->tag == tag ? &*field : nullptr;
     }
 
-    /// Adds the field with the `tag` & the encoded `value`.
+    /// Adds the field with the `tag` and the encoded `value`.
     ///
     /// Returns `false` if the `tag` is 0 or there already is a field with it.
     ///
@@ -232,7 +232,7 @@ private:
     std::vector<UnknownField> fields_;
 };
 
-/// A case of a variant that its type doesn't know, which it keeps & writes back.
+/// A case of a variant that its type doesn't know, which it keeps and writes back.
 struct UnknownCase {
     /// The tag number.
     ///

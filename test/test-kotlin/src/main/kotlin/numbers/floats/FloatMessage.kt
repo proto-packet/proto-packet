@@ -21,7 +21,7 @@ import io.github.protopacket.types.Float16
 import io.github.protopacket.types.UnknownField
 
 /**
- * A message with `f16` & `f128` fields.
+ * A message with `f16` and `f128` fields.
  *
  * ```
  * message FloatMessage {
@@ -182,7 +182,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<FloatMessage> =
             Named.message(

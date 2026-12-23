@@ -48,7 +48,7 @@ import java.util.SortedSet
  *     // A set of decimals.
  *     eight: set<fixed<5, 0>>;
  *
- *     // A map of decimal keys & values.
+ *     // A map of decimal keys and values.
  *     nine: map<fixed<10, 2>, fixed<20, 5>>;
  *
  *     // A list of plain structs of decimals.
@@ -74,7 +74,7 @@ private constructor(
     override val seven: List<BigDecimal>,
     /** A set of decimals. */
     override val eight: SortedSet<BigDecimal>,
-    /** A map of decimal keys & values. */
+    /** A map of decimal keys and values. */
     override val nine: SortedMap<BigDecimal, BigDecimal>,
     /** A list of plain structs of decimals. */
     override val ten: List<Prices>,
@@ -282,7 +282,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<FixedFields> =
             Named.struct(

@@ -3,7 +3,7 @@ use code_gen::cpp::{Access, Class, Field, WithAccess, WithComments};
 use code_gen::{Block, Statement, WithStatements};
 use proto_packet_tree::{QualifiedNameRef, TypeTag, VariantCase};
 
-/// The code of the forms of a type: their classes & the definitions of their functions.
+/// The code of the forms of a type.
 #[derive(Default)]
 pub(crate) struct FormsCode {
     /// The classes, in the declaration header.
@@ -16,7 +16,7 @@ pub(crate) struct FormsCode {
 impl FormsCode {
     //! Builder
 
-    /// Adds the `class` & the definitions of its functions.
+    /// Adds the `class` and the definitions of its functions.
     pub(crate) fn add_class(&mut self, mut class: FormClass) {
         for definition in class.take_definitions() {
             self.definitions.push(Box::new(definition));
@@ -206,7 +206,7 @@ impl CppGenerator {
         Block::default()
             .with_literal(format!("/// {comment}"))
             .with_literal(format!("{form}({param}) noexcept"))
-            .with_statement(Indented(
+            .with_statement(Indented::new(
                 Block::default().with_literal(format!(": {member} {{}}")),
             ))
     }
@@ -263,7 +263,7 @@ impl CppGenerator {
             Block::default()
                 .with_literal("/// Takes the encoded bytes.")
                 .with_literal("std::vector<std::uint8_t> into_bytes() && noexcept {")
-                .with_statement(Indented(
+                .with_statement(Indented::new(
                     Block::default().with_semi("return std::move(encoded_)"),
                 ))
                 .with_literal("}"),
@@ -349,7 +349,7 @@ impl CppGenerator {
             .with_literal(format!(
                 "{form}(proto_packet::detail::Trusted, {bytes_type} bytes) noexcept"
             ))
-            .with_statement(Indented(
+            .with_statement(Indented::new(
                 Block::default().with_literal(format!(": encoded_({init}) {{}}")),
             ))
     }
@@ -359,7 +359,7 @@ impl CppGenerator {
         Block::default()
             .with_literal("/// Gets the encoded bytes.")
             .with_literal("proto_packet::Bytes bytes() const noexcept {")
-            .with_statement(Indented(Block::default().with_semi("return encoded_")))
+            .with_statement(Indented::new(Block::default().with_semi("return encoded_")))
             .with_literal("}")
     }
 
@@ -369,13 +369,14 @@ impl CppGenerator {
         Block::default()
             .with_literal(format!("/// Gets the {noun} of the bytes."))
             .with_literal(format!("{form} {name}(){tail} noexcept {{"))
-            .with_statement(Indented(
+            .with_statement(Indented::new(
                 Block::default().with_semi("return {proto_packet::detail::trusted, encoded_}"),
             ))
             .with_literal("}")
     }
 
-    /// Adds the private members of the `form` to the `class`: its bytes of the `bytes_type`.
+    /// Adds the private members of the `form` to the `class`, which are its bytes of the
+    /// `bytes_type`.
     ///
     /// # Note
     /// - A failed result holds a default form, which is the `empty` form. (ex: `view of no bytes`)
@@ -417,7 +418,8 @@ impl CppGenerator {
     /// Adds the parameter with the `name` of a value of the `type_tag` to the `function`.
     ///
     /// # Note
-    /// - A value a builder holds by value is taken, & any other is a source of the `template` type.
+    /// - A value a builder holds by value is taken, and any other is a source of the `template`
+    ///   type.
     pub(super) fn with_source_param(
         &self,
         cx: &ProjectContext,
@@ -441,7 +443,7 @@ impl CppGenerator {
     /// Gets the member of a builder with the `ident` of a value of the `type_tag`.
     ///
     /// # Note
-    /// - The schema can say the value `is_boxed`, & if it `is_deprecated`.
+    /// - The schema can say the value `is_boxed`, and if it `is_deprecated`.
     /// - The member of a message is optional, since each field of a message is.
     pub(super) fn builder_member(
         &self,

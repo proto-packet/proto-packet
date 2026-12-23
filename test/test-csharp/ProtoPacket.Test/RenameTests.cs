@@ -59,7 +59,7 @@ public class RenameTests
     [Fact]
     public async Task RenamesServices()
     {
-        // the name of the service & its calls are the names in the schema
+        // the name of the service and its calls are the names in the schema
         FinderService<uint> service = new FinderService<uint>(new TestFinder());
         Assert.Equal("renames.Lookup", service.Name);
         string[] calls = ["get", "context"];
@@ -71,7 +71,7 @@ public class RenameTests
         await Assert.ThrowsAsync<ServiceException>(() => service.HandleAsync(
             0, "find", Format.Binary, request, CancellationToken.None));
 
-        // a type & a call named like the context & its type parameter
+        // a type and a call named like the context and its type parameter
         byte[] sum = [5, 0, 0, 0];
         Assert.Equal(sum, await service.HandleAsync(
             2, "context", Format.Binary, request, CancellationToken.None));

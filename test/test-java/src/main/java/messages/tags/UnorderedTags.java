@@ -23,7 +23,7 @@ import java.util.Optional;
 
 /**
  * A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
- * &amp; the names of removed fields reserved.
+ * and the names of removed fields reserved.
  *
  * <pre>{@code
  * message UnorderedTags {

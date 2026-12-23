@@ -33,10 +33,10 @@ struct Vector {
     float z = {};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Vector& a, const Vector& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Vector& a, const Vector& b);
 
 /// A view of an encoded `Vector`, whose bytes were checked like decoding.

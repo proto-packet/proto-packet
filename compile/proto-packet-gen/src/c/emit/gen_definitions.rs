@@ -9,7 +9,7 @@ impl CGenerator {
         self.write_doc(code, 0, &self.doc_lines(&Docs::of_type(type_dec.type_dec)));
     }
 
-    /// Writes the enum of the `type_dec`: a `uint16_t` of the tag, & a constant of each case.
+    /// Writes the enum of the `type_dec`, which is a `uint16_t` with a constant for each case.
     ///
     /// # Note
     /// - An enum is a tag number, so a tag the code doesn't know is kept as it is.
@@ -144,7 +144,7 @@ impl CGenerator {
         code.push_str("};\n");
     }
 
-    /// Writes the C struct of the variant of the `type_dec`: its tag number & a union of its cases.
+    /// Writes the C struct of the variant of the `type_dec`, which has a union of its cases.
     ///
     /// # Note
     /// - The value of a case the code doesn't know is kept as its bytes.
@@ -177,7 +177,7 @@ impl CGenerator {
         }
     }
 
-    /// Writes the union members of the cases with values of the `members`, & of unknown cases.
+    /// Writes the union members of the cases with values of the `members`, and of unknown cases.
     fn write_cases(&self, context: &CContext<'_>, members: &[CMember<'_>], code: &mut String) {
         let mut index: usize = 0;
         for member in members {
@@ -199,7 +199,7 @@ impl CGenerator {
         ));
     }
 
-    /// Writes the C struct of the shape with the `atom`: a list, a set, a map or an option.
+    /// Writes the C struct of the shape with the `atom`.
     pub(crate) fn write_shape(&self, context: &CContext<'_>, atom: &str, code: &mut String) {
         let Some((c_type, _)) = context.shapes().get(atom) else {
             return;

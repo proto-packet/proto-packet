@@ -36,7 +36,7 @@ export interface VariantFields {
   three: number;
 }
 
-/** The codec of {@link VariantFields}, with its binary & JSON functions. */
+/** The codec of {@link VariantFields}, with its binary and JSON functions. */
 export const VariantFields: pp.Struct<VariantFields, VariantFieldsRef> = pp.struct({
   size: -1,
   fields: ['one', 'two?', 'three'],
@@ -97,7 +97,7 @@ export const VariantFields: pp.Struct<VariantFields, VariantFieldsRef> = pp.stru
   },
 });
 
-/** The read-only fields of {@link VariantFields}, which its native value & its forms have. */
+/** The read-only fields of {@link VariantFields}, which its native value and its forms have. */
 export interface VariantFieldsView {
   /** A variant field. */
   readonly one: ShapeView;
@@ -109,7 +109,7 @@ export interface VariantFieldsView {
   readonly three: number;
 }
 
-/** The fields of {@link VariantFields}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link VariantFields}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface VariantFieldsViewMut extends VariantFieldsView {
   /** A field after the variant fields. */
   three: number;
@@ -150,7 +150,7 @@ export class VariantFieldsMut extends VariantFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link VariantFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link VariantFields}, which owns its bytes and sets each field. */
 export class VariantFieldsBuf extends VariantFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -185,7 +185,7 @@ export class VariantFieldsBuf extends VariantFieldsMut {
  *     // A list of variants.
  *     two: []variants.shapes.Shape = 2;
  *
- *     // A map of variant keys & values.
+ *     // A map of variant keys and values.
  *     three: map<variants.shapes.Shape, variants.shapes.Shape> = 3;
  * }
  * ```
@@ -197,14 +197,14 @@ export interface VariantMessage {
   /** A list of variants. */
   two?: Shape[] | undefined;
 
-  /** A map of variant keys & values. */
+  /** A map of variant keys and values. */
   three?: Map<Shape, Shape> | undefined;
 
   /** The fields with tag numbers no field of the type has, in the order of their tags. */
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link VariantMessage}, with its binary & JSON functions. */
+/** The codec of {@link VariantMessage}, with its binary and JSON functions. */
 export const VariantMessage: pp.Message<VariantMessage, VariantMessageRef> = pp.message({
   fields: ['one:1?', 'two:2?', 'three:3?'],
   ref: () => VariantMessageRef,
@@ -289,7 +289,7 @@ export const VariantMessage: pp.Message<VariantMessage, VariantMessageRef> = pp.
   },
 });
 
-/** The read-only fields of {@link VariantMessage}, which its native value & its forms have. */
+/** The read-only fields of {@link VariantMessage}, which its native value and its forms have. */
 export interface VariantMessageView {
   /** A variant field. */
   readonly one?: ShapeView | undefined;
@@ -297,7 +297,7 @@ export interface VariantMessageView {
   /** A list of variants. */
   readonly two?: pp.ListView<ShapeView> | undefined;
 
-  /** A map of variant keys & values. */
+  /** A map of variant keys and values. */
   readonly three?: pp.MapView<Shape, ShapeView, ShapeView> | undefined;
 
   /** The fields with tag numbers no field of the type has, in the order of their tags. */
@@ -320,13 +320,13 @@ export class VariantMessageRef extends pp.MessageRef<VariantMessage> implements 
     return this.$get(2, listShape);
   }
 
-  /** A map of variant keys & values. */
+  /** A map of variant keys and values. */
   get three(): pp.MapView<Shape, ShapeRef, ShapeRef> | undefined {
     return this.$get(3, mapShapeShape);
   }
 }
 
-/** A buf of an encoded {@link VariantMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link VariantMessage}, which owns its bytes and sets each field. */
 export class VariantMessageBuf extends VariantMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array) {
@@ -376,7 +376,7 @@ export class VariantMessageBuf extends VariantMessageRef {
     this.$edit(3, pp.mapWithEntry(mapShapeShape, key, value));
   }
 
-  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  /** Removes the entry of the `key` from the `three` field, and gets if it was in the map. */
   removeThreeEntry(key: Shape): boolean {
     return this.$edit(3, pp.mapWithoutEntry(mapShapeShape, key));
   }

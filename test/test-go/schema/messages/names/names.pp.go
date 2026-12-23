@@ -414,7 +414,7 @@ func (v *FunctionNames) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type FunctionNamesRef []byte
 
-// NewFunctionNamesRef checks the bytes of a message like its decoding, & views them.
+// NewFunctionNamesRef checks the bytes of a message like its decoding, and views them.
 func NewFunctionNamesRef(b []byte) (FunctionNamesRef, error) {
 	if err := FunctionNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -540,7 +540,7 @@ type FunctionNamesBuf struct {
 	b []byte
 }
 
-// NewFunctionNamesBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewFunctionNamesBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewFunctionNamesBuf(b []byte) (FunctionNamesBuf, error) {
 	r, err := NewFunctionNamesRef(b)
 	if err != nil {
@@ -1016,7 +1016,7 @@ func (v *ClearNames) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type ClearNamesRef []byte
 
-// NewClearNamesRef checks the bytes of a message like its decoding, & views them.
+// NewClearNamesRef checks the bytes of a message like its decoding, and views them.
 func NewClearNamesRef(b []byte) (ClearNamesRef, error) {
 	if err := ClearNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1088,7 +1088,7 @@ type ClearNamesBuf struct {
 	b []byte
 }
 
-// NewClearNamesBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewClearNamesBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewClearNamesBuf(b []byte) (ClearNamesBuf, error) {
 	r, err := NewClearNamesRef(b)
 	if err != nil {

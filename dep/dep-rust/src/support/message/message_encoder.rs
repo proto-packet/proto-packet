@@ -11,7 +11,7 @@ use core::num::NonZeroU16;
 /// - Each unknown field is written where its tag number puts it.
 /// - A message mostly has no unknown fields.
 /// - A field that is given only tests if there are any unknown fields left.
-/// - The bits are added up as the fields are written, & written when the writer is finished.
+/// - The bits are added up as the fields are written, and written when the writer is finished.
 #[must_use]
 #[derive(Debug)]
 pub struct MessageEncoder<'a> {
@@ -25,8 +25,8 @@ pub struct MessageEncoder<'a> {
 /// The position of a writer, as what it has written.
 ///
 /// # Note
-/// - The `index` is of the next field, & the `high` is of the next high tag.
-/// - The `bits` are of the fields that are written, & the `end` is of the last value.
+/// - The `index` is of the next field, and the `high` is of the next high tag.
+/// - The `bits` are of the fields that are written, and the `end` is of the last value.
 #[derive(Copy, Clone, Debug)]
 struct Position {
     index: usize,
@@ -41,7 +41,7 @@ impl<'a> MessageEncoder<'a> {
     /// Creates a new writer of a message to the start of the `target`.
     ///
     /// # Note
-    /// - The message has the `count` of fields, & the `high` count of high tags.
+    /// - The message has the `count` of fields, and the `high` count of high tags.
     ///
     /// # Safety
     /// The encoded message must be within the `target`.
@@ -52,11 +52,11 @@ impl<'a> MessageEncoder<'a> {
         unsafe { Self::with_fields(target, count, high, &[]) }
     }
 
-    /// Creates a new writer of a message & its `unknown_fields` to the start of the `target`.
+    /// Creates a new writer of a message and its `unknown_fields` to the start of the `target`.
     ///
     /// # Note
-    /// - The `count` & the `high` count of high tags are of the fields that are given.
-    /// - The writer adds the `unknown_fields` to them, & writes them.
+    /// - The `count` and the `high` count of high tags are of the fields that are given.
+    /// - The writer adds the `unknown_fields` to them, and writes them.
     ///
     /// # Safety
     /// The same as [MessageEncoder::new], for the fields that are given.
@@ -75,7 +75,7 @@ impl<'a> MessageEncoder<'a> {
     /// Creates a new writer of a message with the `count` of fields, to the start of the `target`.
     ///
     /// # Note
-    /// - The `count` & the `high` count of high tags include the `unknown_fields`.
+    /// - The `count` and the `high` count of high tags include the `unknown_fields`.
     ///
     /// # Safety
     /// The same as [MessageEncoder::new], with the `unknown_fields`.
@@ -112,7 +112,7 @@ impl<'a> MessageEncoder<'a> {
 impl MessageEncoder<'_> {
     //! Fields
 
-    /// Writes the field with the `tag` & the `value`, or nothing if the field is absent.
+    /// Writes the field with the `tag` and the `value`, or nothing if the field is absent.
     ///
     /// # Safety
     /// The `tag` must be more than the tag number of every field written before it.
@@ -158,7 +158,7 @@ impl MessageEncoder<'_> {
     //! State
     //!
     //! # Note
-    //! - The functions of this block take the position of a writer by value & return the new one.
+    //! - The functions of this block take the position of a writer by value and return the new one.
     //! - The function that writes the unknown fields isn't inlined.
     //! - A reference to the writer in a function that isn't inlined keeps its state in memory.
     //! - The state would be kept in memory even for a message without unknown fields.
@@ -195,7 +195,7 @@ impl MessageEncoder<'_> {
         (fields, at)
     }
 
-    /// Writes the tag number & the value of the `field`. Returns the new position.
+    /// Writes the tag number and the value of the `field`. Returns the new position.
     ///
     /// # Safety
     /// The same as [MessageEncoder::encode_field].
@@ -223,7 +223,7 @@ impl MessageEncoder<'_> {
     /// Returns the new position.
     ///
     /// # Note
-    /// - A tag that is a bit is added to the bits, & a high tag is written.
+    /// - A tag that is a bit is added to the bits, and a high tag is written.
     /// - The tag is a constant where the function is inlined, so the other way is never compiled.
     /// - The last field has no end, since it ends where the message does.
     ///
@@ -260,7 +260,8 @@ impl MessageEncoder<'_> {
 impl MessageEncoder<'_> {
     //! Finish
 
-    /// Writes the rest of the unknown fields & the bits. Returns the length of the encoded message.
+    /// Writes the rest of the unknown fields and the bits. Returns the length of the encoded
+    /// message.
     #[must_use]
     #[inline]
     pub fn finish(mut self) -> usize {

@@ -265,10 +265,11 @@ impl JavaGenerator {
 impl JavaGenerator {
     //! Struct Setters
 
-    /// Generates the setter & the clear function of the `field` of a buf or a mut.
+    /// Generates the setter and the clear function of the `field` of a buf or a mut.
     ///
     /// # Note
-    /// - A field in the header is set in place, & a field in the tail rewrites the bytes after it.
+    /// - A field in the header is set in place, and a field in the tail rewrites the bytes after
+    ///   it.
     /// - A mut has no setters of the tail.
     fn gen_struct_setters(
         &self,
@@ -400,7 +401,7 @@ impl JavaGenerator {
     ///
     /// # Note
     /// - A field in the header is set by a view mut, so its setter takes the native type too.
-    /// - A struct has a setter of any form & one of the native type.
+    /// - A struct has a setter of any form and one of the native type.
     /// - An array of structs has one setter of the native type, since both would erase the same.
     fn struct_setter_params(&self, file: &JavaFile, field: &LaidField) -> Vec<String> {
         let type_tag: &TypeTag = field.stored.field.type_tag;
@@ -423,7 +424,7 @@ impl JavaGenerator {
     ///
     /// # Note
     /// - An element of an array in the header is set in place.
-    /// - A field in the tail is written again, & a mut has no setters of the tail.
+    /// - A field in the tail is written again, and a mut has no setters of the tail.
     fn gen_struct_element_setters(
         &self,
         file: &JavaFile,
@@ -477,7 +478,7 @@ impl JavaGenerator {
     /// Generates the setter of an element of the array `field` in the header, which sets it in place.
     ///
     /// # Note
-    /// - The array is at the `offset` & has the `size`.
+    /// - The array is at the `offset` and has the `size`.
     fn gen_header_element_setter(
         &self,
         file: &JavaFile,

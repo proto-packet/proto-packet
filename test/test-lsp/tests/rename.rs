@@ -32,7 +32,7 @@ fn rename(
 
 #[test]
 fn type_in_project() {
-    // the declaration, the import, & the local & the qualified names
+    // the declaration, the import, and the local and the qualified names
     let mut client: LspClient = LspClient::start();
     client.open("shapes.pps");
     let renamed: BTreeMap<String, String> = rename(&mut client, "shapes.pps", "Point = 1", "Spot");
@@ -49,7 +49,7 @@ fn type_in_project() {
 
 #[test]
 fn type_with_alias() {
-    // the alias & the names that use it stay
+    // the alias and the names that use it stay
     let mut client: LspClient = LspClient::start();
     client.open("colors.pps");
     client.open("shapes.pps");
@@ -137,7 +137,7 @@ fn errors() {
 
 #[test]
 fn prepare() {
-    // the range of the name a rename replaces, & none where nothing can be renamed
+    // the range of the name a rename replaces, and none where nothing can be renamed
     let mut client: LspClient = LspClient::start();
     client.open("shapes.pps");
     let test_cases: &[(&str, Option<&str>)] = &[

@@ -443,9 +443,9 @@ static void pp_put_key(const pp_type *type, const void *key, pp_json_writer *w) 
     }
 }
 
-/* Structs, Messages & Variants */
+/* Structs, Messages and Variants */
 
-/** Writes the `name` of a field & a `:`, after a `,` unless it is the `first`. */
+/** Writes the `name` of a field and a `:`, after a `,` unless it is the `first`. */
 static void pp_put_name(pp_json_writer *w, const char *name, bool *first) {
     if (!*first) {
         pp_put_char(w, ',');
@@ -524,7 +524,7 @@ static void pp_put_variant(const pp_type *type, const void *value, pp_json_write
     pp_put_char(w, '}');
 }
 
-/* Arrays, Lists, Sets & Maps */
+/* Arrays, Lists, Sets and Maps */
 
 /** Writes the `count` elements at the `data` as a JSON array, or as base 64 for bytes. */
 static void pp_put_elements(
@@ -574,7 +574,7 @@ static void pp_put_map(const pp_type *type, const void *value, pp_json_writer *w
     pp_put_char(w, is_object ? '}' : ']');
 }
 
-/* Options & Boxes */
+/* Options and Boxes */
 
 /** Checks if the values of the `type` are optional, so an option of them is a JSON array. */
 static bool pp_is_optional(const pp_type *type) {

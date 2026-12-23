@@ -3,7 +3,7 @@ use crate::go::{GoCode, GoFile, GoKind, Slot};
 use crate::{TypeLayout, is_byte};
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType, TypeTag};
 
-/// How the decoding of a value fails & how many levels its values have.
+/// How the decoding of a value fails and how many levels its values have.
 #[must_use]
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct Dec<'a> {
@@ -349,7 +349,7 @@ impl GoFile<'_> {
         }
     }
 
-    /// Writes the decoding of the exact `src` bytes of a map of the `key` & `value` types.
+    /// Writes the decoding of the exact `src` bytes of a map of the `key` and `value` types.
     fn decode_map(
         &self,
         code: &mut GoCode,

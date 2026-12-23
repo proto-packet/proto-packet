@@ -1,4 +1,4 @@
-"""The clients of generated code: the transports of their calls & their errors."""
+"""The clients of generated code: the transports of their calls and their errors."""
 
 from __future__ import annotations
 
@@ -62,21 +62,23 @@ class ClientError(Exception):
 
 
 class Transport(abc.ABC):
-    """A transport of the calls of a client, which sends a call to its service & gets its response.
+    """A transport of the calls of a client, which sends a call to its service and gets its
+    response.
 
-    - The request & the response are in the format of the transport.
+    - The request and the response are in the format of the transport.
     """
 
     __slots__ = ()
 
     @property
     def format(self) -> Format:
-        """The format of the requests & the responses, which is binary unless the transport says."""
+        """The format of the requests and the responses, which is binary unless the transport says."""
         return Format.BINARY
 
     @abc.abstractmethod
     async def call(self, service: str, call: str, request: bytes) -> bytes:
-        """Calls the `call` of the `service` with the `request`. (ex: `services.Greeter` & `greet`)
+        """Calls the `call` of the `service` with the `request`. (ex: `services.Greeter` and
+        `greet`)
 
         Gets the response.
 
@@ -100,7 +102,7 @@ class LocalTransport[C](Transport):
     """The context of every call."""
 
     format: Format = Format.BINARY
-    """The format of the requests & the responses."""
+    """The format of the requests and the responses."""
 
     async def call(self, service: str, call: str, request: bytes) -> bytes:
         if service != self.service.NAME:
@@ -122,8 +124,8 @@ async def make_call[Q, R](
 ) -> R:
     """Makes the `call` of the `service` with the `request` through the `transport`.
 
-    - The request is encoded with the `request_codec`, & the response decoded with the other.
-    - The request & the response are in the format of the `transport`.
+    - The request is encoded with the `request_codec`, and the response decoded with the other.
+    - The request and the response are in the format of the `transport`.
     - Raises an `INVALID_REQUEST` `ClientError` if the `request` can't be encoded.
     - Raises an `INVALID_RESPONSE` `ClientError` if the response isn't a value of the type.
     """

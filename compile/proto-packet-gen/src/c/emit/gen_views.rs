@@ -5,8 +5,7 @@ use crate::c::{CContext, CGenerator, CType};
 impl CGenerator {
     //! Views
 
-    /// Writes the C structs of the views of the shapes: the refs of the arrays, the lists, the sets
-    /// & the maps, & then the views of the options.
+    /// Writes the C structs of the views of the shapes, with those of the options last.
     ///
     /// # Note
     /// - The view of an option holds the view of its value, so the options are by their depth.
@@ -48,7 +47,7 @@ impl CGenerator {
         }
     }
 
-    /// Writes the functions of the refs of the arrays, the lists, the sets & the maps.
+    /// Writes the functions of the refs of the arrays, the lists, the sets and the maps.
     pub(crate) fn write_view_functions(&self, context: &CContext<'_>, code: &mut String) {
         for (view, (c_type, _)) in context.view_shapes() {
             for function in Self::view_functions(context, &view, &c_type) {
@@ -60,7 +59,8 @@ impl CGenerator {
     /// Gets the functions of the `view` of a value of the `c_type`, which are none for an option.
     ///
     /// # Note
-    /// - A view gets its length & its element, or the key & the value of its entry, at an index.
+    /// - A view gets its length and its element, or the key and the value of its entry, at an
+    ///   index.
     /// - The view of a set or a map finds the index of a key.
     pub(crate) fn view_functions(
         context: &CContext<'_>,

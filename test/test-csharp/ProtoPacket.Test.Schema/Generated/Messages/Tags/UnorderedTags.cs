@@ -7,7 +7,7 @@ namespace ProtoPacket.Test.Messages.Tags;
 
 /// <summary>
 /// A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
-/// &amp; the names of removed fields reserved.
+/// and the names of removed fields reserved.
 /// <code>
 /// message UnorderedTags {
 ///     reserved 4, 6 to 9;

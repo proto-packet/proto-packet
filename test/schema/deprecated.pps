@@ -52,7 +52,7 @@ enum Level {
     deprecated Medium = 2;
 }
 
-// A variant with deprecated cases, with a value & without one.
+// A variant with deprecated cases, with a value and without one.
 variant Amount {
 
     // A number.

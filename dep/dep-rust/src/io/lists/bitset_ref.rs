@@ -7,8 +7,8 @@ use core::iter::FusedIterator;
 /// An encoded bitset.
 ///
 /// # Note
-/// - A bitset is its bits, 8 to a byte from the least significant bit, & then a 1 bit.
-/// - The bits after the 1 bit are 0, so the last byte is never 0 & gives the number of bits.
+/// - A bitset is its bits, 8 to a byte from the least significant bit, and then a 1 bit.
+/// - The bits after the 1 bit are 0, so the last byte is never 0 and gives the number of bits.
 /// - A bitset without bits has no bytes.
 #[must_use]
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Default)]
@@ -120,7 +120,7 @@ impl<'a> BitsetRef<'a> {
         (0..self.len).map(move |index: usize| bytes[index / 8] & (1 << (index % 8)) != 0)
     }
 
-    /// Gets the encoded bytes: the bits, 8 to a byte, & then a 1 bit.
+    /// Gets the encoded bytes, which are the bits, 8 to a byte, and then a 1 bit.
     #[must_use]
     pub const fn as_bytes(&self) -> &'a [u8] {
         self.bytes
@@ -143,7 +143,7 @@ impl<'a> BitsetRef<'a> {
     /// - The 1 bit is in a byte of its own after a whole number of bytes of bits.
     ///
     /// # Safety
-    /// The `len` must not be 0, & the bits must be written & within the `bytes`.
+    /// The `len` must not be 0, and the bits must be written and within the `bytes`.
     pub(crate) unsafe fn encode_marker_unchecked(
         len: usize,
         bytes: &mut [u8],

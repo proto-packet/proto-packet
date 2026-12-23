@@ -15,18 +15,18 @@ FUZZ_DIR="$TEST_DIR/fuzz-csharp"
 # Compiler: `$PACKET`, or the debug build of this repo
 PACKET="${PACKET:-$ROOT_DIR/compile/target/debug/packet}"
 
-# .NET: no telemetry & no banner
+# .NET: no telemetry and no banner
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
 export DOTNET_NOLOGO=1
 
-# Compile Schema: the schema of every language, & the renames of C#
+# Compile Schema: the schema of every language, and the renames of C#
 "$PACKET" compile --lang csharp --package ProtoPacket.Test "$TEST_DIR/schema" \
     "$SCHEMA_DIR/Generated"
 "$PACKET" fmt --check "$CSHARP_DIR/renames"
 "$PACKET" compile --lang csharp --package ProtoPacket.Renamed "$CSHARP_DIR/renames" \
     "$SCHEMA_DIR/Renamed"
 
-# Compile Dependencies: each project in its own library, & another version of `core`
+# Compile Dependencies: each project in its own library, and another version of `core`
 LINKED_DIR="$TEST_DIR/test-dependencies"
 "$PACKET" compile --lang csharp "$LINKED_DIR/core/schema" "$CSHARP_DIR/dependencies/Core/Generated"
 "$PACKET" compile --lang csharp "$LINKED_DIR/cards/schema" "$CSHARP_DIR/dependencies/Cards/Generated"
@@ -52,9 +52,9 @@ if output="$("$PACKET" compile --lang csharp "$CSHARP_DIR/renames" "$target" 2>&
 fi
 rm -r "$target"
 
-# Errors: each schema file fails with the error code on its first line, & each folder is a project
-# whose first schema file has the error code on its first line, & fails it when it is generated &
-# compiled. The first argument is the file with the code, & the rest are the arguments of the
+# Errors: each schema file fails with the error code on its first line, and each folder is a project
+# whose first schema file has the error code on its first line, and fails it when it is generated
+# and compiled. The first argument is the file with the code, and the rest are the arguments of the
 # command.
 check_error() {
     local file="$1"
@@ -96,7 +96,7 @@ dotnet format "$CSHARP_DIR/dependencies/Linked/ProtoPacket.Test.Linked.csproj" -
 dotnet format "$BENCH_DIR/ProtoPacket.Bench.csproj" --verify-no-changes --include-generated
 dotnet format "$FUZZ_DIR/ProtoPacket.Fuzz.csproj" --verify-no-changes
 
-# Build: warnings are errors, & the analyzers are on
+# Build: warnings are errors, and the analyzers are on
 dotnet build --nologo "$RUNTIME_DIR/ProtoPacket.csproj"
 dotnet build --nologo "$ASPNETCORE_DIR/ProtoPacket.AspNetCore.csproj"
 dotnet build --nologo "$TESTS_DIR/ProtoPacket.Test.csproj"

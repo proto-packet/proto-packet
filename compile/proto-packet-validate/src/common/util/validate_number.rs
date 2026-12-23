@@ -9,7 +9,7 @@ impl SchemaFileValidator<'_> {
     /// Validates the number at the `span`, or fails with the `reason`.
     ///
     /// # Note
-    /// - A number is only its digits, with no sign & no leading zero.
+    /// - A number is only its digits, with no sign and no leading zero.
     pub(crate) fn validate_number<N>(
         &self,
         span: Span,

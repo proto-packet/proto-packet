@@ -7,7 +7,7 @@ use crate::support::{
 use core::fmt::{Debug, Formatter};
 use core::marker::PhantomData;
 
-/// The elements of a list, an array or the values of a map, & their count.
+/// The elements of a list, an array or the values of a map, and their count.
 ///
 /// # Note
 /// - Arrays with fixed-size base elements are stored back to back.
@@ -16,7 +16,7 @@ use core::marker::PhantomData;
 /// - Arrays with variable-size base elements are prefixed by an end list.
 /// - An end list is back-to-back little-endian `u32` ends, one for each element but the last.
 /// - An end list is an [EncodedEndList].
-/// - The count is a field, since a list reads it before its elements & a map from its keys.
+/// - The count is a field, since a list reads it before its elements and a map from its keys.
 /// - An array has its count in its type. (see [ArrayRef](crate::io::ArrayRef))
 /// - Elements of no size whose count is read from the bytes are prefixed by an end list too.
 /// - So the count is bounded by the length of the bytes. (ex: a list of empty structs)
@@ -147,7 +147,7 @@ where
         )
     }
 
-    /// Validates the elements with the `validate`, `validate_all` & `validate_ended` functions.
+    /// Validates the elements with the `validate`, `validate_all` and `validate_ended` functions.
     ///
     /// # Note
     /// - The `validate` function validates an element.
@@ -219,7 +219,7 @@ where
     /// - A bit element is read as the byte it is on its own. (see [Self::BIT_SET])
     ///
     /// # Safety
-    /// The array elements must be valid, & the `index` must be less than the count.
+    /// The array elements must be valid, and the `index` must be less than the count.
     #[inline]
     pub(crate) unsafe fn read_unchecked(&self, index: usize) -> T::Ref<'a> {
         unsafe { T::read_element_unchecked(self.element_bytes_unchecked(index)) }
@@ -231,7 +231,7 @@ where
     /// - A bit element is the byte it is on its own. (see [Self::BIT_SET])
     ///
     /// # Safety
-    /// The array elements must be valid, & the `index` must be less than the count.
+    /// The array elements must be valid, and the `index` must be less than the count.
     #[inline]
     pub(crate) unsafe fn element_bytes_unchecked(&self, index: usize) -> &'a [u8] {
         debug_assert!(index < self.count);

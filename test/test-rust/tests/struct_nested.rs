@@ -67,7 +67,7 @@ fn bytes() {
     assert_eq!(encode!(&Point::new(1, 2)), [1, 0, 0, 0, 2, 0, 0, 0]);
 
     // [one: Point][two: Point][bits: two, four][ends: 1][three][four]
-    // the end list is at 17 & ends the header at 21, & `three` is 18 bytes, so it ends 22 after
+    // the end list is at 17 and ends the header at 21, and `three` is 18 bytes, so it ends 22 after
     // the start of the end list
     let test_cases: Vec<(StructFields, Vec<u8>)> = vec![
         (

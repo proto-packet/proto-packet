@@ -27,10 +27,10 @@ struct Fork {
     std::optional<proto_packet::Box<std::array<::boxing::Fork, 2>>> branches;
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Fork& a, const Fork& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Fork& a, const Fork& b);
 
 /// A view of an encoded `Fork`, whose bytes were checked like decoding.

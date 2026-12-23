@@ -110,7 +110,7 @@ export class EntryRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link Entry}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Entry}, which owns its bytes and sets each field. */
 export class EntryBuf extends EntryRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -135,7 +135,7 @@ export class EntryBuf extends EntryRef {
 }
 
 /**
- * A message with list, array, map & set fields.
+ * A message with list, array, map and set fields.
  *
  * ```pps
  * message Collections {
@@ -160,7 +160,7 @@ export class EntryBuf extends EntryRef {
  *     // A map.
  *     seven: map<string, u32> = 7;
  *
- *     // A map of message keys & values.
+ *     // A map of message keys and values.
  *     eight: map<messages.collections.Entry, messages.collections.Entry> = 8;
  *
  *     // A boxed array of messages.
@@ -418,7 +418,7 @@ export class CollectionsRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link Collections}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Collections}, which owns its bytes and sets each field. */
 export class CollectionsBuf extends CollectionsRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

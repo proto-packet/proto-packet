@@ -10,7 +10,7 @@ impl FileContext<'_> {
     /// # Note
     /// - A composite type has a codec in a constant of the module, named after its type.
     /// - A list or an array of `u8` is the `Uint8Array` of `pp.bytes` or of `pp.byteArray`.
-    /// - A `fixed<P, S>` has a codec in a constant too, since it is made with `P` & `S`.
+    /// - A `fixed<P, S>` has a codec in a constant too, since it is made with `P` and `S`.
     pub(crate) fn codec(&mut self, type_tag: &TypeTag) -> String {
         if let Some(scalar) = Self::scalar_codec(type_tag) {
             return format!("pp.{scalar}");
@@ -22,7 +22,8 @@ impl FileContext<'_> {
         }
     }
 
-    /// Gets the name of the constant of the codec of the composite `type_tag`, & adds it when new.
+    /// Gets the name of the constant of the codec of the composite `type_tag`, and adds it when
+    /// new.
     fn composite_codec(&mut self, type_tag: &TypeTag) -> String {
         if let Some(name) = self.codec_names.get(type_tag) {
             return name.clone();
@@ -90,7 +91,7 @@ impl FileContext<'_> {
     /// Gets the word of the `type_tag` in Pascal case, for the name of a codec. (ex: `ListU8`)
     ///
     /// # Note
-    /// - A `fixed<P, S>` has its `P` & its `S`. (ex: `Fixed10_2`)
+    /// - A `fixed<P, S>` has its `P` and its `S`. (ex: `Fixed10_2`)
     fn type_word(&mut self, type_tag: &TypeTag) -> String {
         match type_tag {
             TypeTag::General(general) => pascal_case(general.name()),

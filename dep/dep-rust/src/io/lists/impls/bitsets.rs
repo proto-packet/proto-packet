@@ -41,7 +41,7 @@ unsafe impl Source for BitsetRef<'_> {
     }
 }
 
-/// A bitset is its bits & then a 1 bit. (see [BitsetRef])
+/// A bitset is its bits and then a 1 bit. (see [BitsetRef])
 unsafe impl Element for Bitset {
     type Ref<'a> = BitsetRef<'a>;
 

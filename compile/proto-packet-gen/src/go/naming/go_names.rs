@@ -33,7 +33,7 @@ impl GoNames {
 }
 
 impl GoNames {
-    //! Types & Members
+    //! Types and Members
 
     /// Gets the Go name of the `type_dec`.
     ///
@@ -90,7 +90,7 @@ impl GoNames {
     }
 
     /// Gets the names a struct, a message or a variant with the Go `type_name` makes for its
-    /// forms, in its package. (ex: `PointRef` & `NewPointRef`)
+    /// forms, in its package. (ex: `PointRef` and `NewPointRef`)
     ///
     /// # Note
     /// - A builder's names are made whether or not the type has one, so a change of its fields
@@ -180,11 +180,12 @@ impl GoNames {
         format!("{type_name}BuilderOf")
     }
 
-    /// Gets the names of the setters of a field with the Go `name` & the `type_tag`, on a buf.
+    /// Gets the names of the setters of a field with the Go `name` and the `type_tag`, on a buf.
     ///
     /// # Note
-    /// - A list or an array has an element setter, & a map has an entry setter & an entry remover.
-    /// - A set has an element adder & an element remover.
+    /// - A list or an array has an element setter, and a map has an entry setter and an entry
+    ///   remover.
+    /// - A set has an element adder and an element remover.
     pub(crate) fn setter_names(&self, name: &str, type_tag: &TypeTag) -> Vec<String> {
         let mut names: Vec<String> = vec![format!("Set{name}")];
         match type_tag {
@@ -273,7 +274,7 @@ impl GoNames {
 impl GoNames {
     //! Packages
 
-    /// Gets the name of the folder & the package of the `mod_name`.
+    /// Gets the name of the folder and the package of the `mod_name`.
     ///
     /// # Note
     /// - A keyword, a predeclared identifier, a special folder or the runtime gets a trailing `_`.

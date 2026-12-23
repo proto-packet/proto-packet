@@ -1,5 +1,5 @@
 /**
- * The harness: checks that a dataset reads back the same, & then times each operation of it with tinybench.
+ * The harness: checks that a dataset reads back the same, and then times each operation of it with tinybench.
  *
  * @module
  */
@@ -68,8 +68,8 @@ function operations(dataset: AnyDataset): Map<Column, () => unknown> {
 /**
  * Checks that the `dataset` reads back the same in every operation, so a broken one can't post a fast time.
  *
- * - Its builder encodes to the bytes of its value, & its bytes & its JSON read back as its value.
- * - Its ref reads the same checksum & the same field as its value.
+ * - Its builder encodes to the bytes of its value, and its bytes and its JSON read back as its value.
+ * - Its ref reads the same checksum and the same field as its value.
  */
 export function check(dataset: AnyDataset): void {
   const { name, type, value } = dataset;

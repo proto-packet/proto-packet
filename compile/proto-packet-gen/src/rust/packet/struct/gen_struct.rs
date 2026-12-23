@@ -87,7 +87,7 @@ impl RustGenerator {
             .collect()
     }
 
-    /// Creates the context of the struct `field` with its `layout` & its `presence`.
+    /// Creates the context of the struct `field` with its `layout` and its `presence`.
     ///
     /// # Note
     /// - An optional field is the type of its base, in an `Option`.

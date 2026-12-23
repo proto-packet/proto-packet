@@ -68,13 +68,14 @@ impl RustGenerator {
             .collect()
     }
 
-    /// Generates the element setters of the lists, the arrays, the sets & the maps of a struct buf.
+    /// Generates the element setters of the lists, the arrays, the sets and the maps of a struct
+    /// buf.
     ///
     /// # Note
     /// - An element of a fixed-size array of the header is set in place, through the mut.
     /// - An element of a tail field is set by writing the field again, with its other elements.
     /// - A buf is a struct that nothing holds, so the element is a level below the first.
-    /// - An absent field has no elements, & a set or a map that is absent gets its first one.
+    /// - An absent field has no elements, and a set or a map that is absent gets its first one.
     pub(crate) fn gen_buf_element_setters(&self, context: &StructContext) -> Vec<Function> {
         let mut setters: Vec<Function> = self
             .header_arrays(context)
@@ -94,7 +95,7 @@ impl RustGenerator {
         setters
     }
 
-    /// Gets how the element setters of the tail `field` get its encoding & set it again.
+    /// Gets how the element setters of the tail `field` get its encoding and set it again.
     ///
     /// # Note
     /// - A field that isn't a list, an array, a set or a map has no element setters.

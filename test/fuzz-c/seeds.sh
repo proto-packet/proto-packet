@@ -9,7 +9,7 @@ VECTORS="$TEST_DIR/vectors/encodings.jsonl"
 # Arguments: the folder of the seeds, which gets a folder for each target
 SEEDS_DIR="${1:?usage: seeds.sh <folder>}"
 
-# Seeds: the bytes of each test vector for `decode`, & its JSON for `json`
+# Seeds: the bytes of each test vector for `decode`, and its JSON for `json`
 mkdir -p "$SEEDS_DIR/decode" "$SEEDS_DIR/json"
 jq -r .hex "$VECTORS" | sort -u | while IFS= read -r hex; do
     xxd -r -p <<<"$hex" >"$SEEDS_DIR/decode/vector-$(shasum <<<"$hex" | cut -c 1-40)"

@@ -74,11 +74,12 @@ public:
         return service_error_;
     }
 
-    /// Checks if `a` & `b` are equal: their kinds & what they hold.
+    /// Checks if `a` and `b` are equal: their kinds and what they hold.
     friend bool operator==(const ClientError& a, const ClientError& b) = default;
 
 private:
-    /// Creates the error of the `kind`, with the `error` of a codec & the `message` of a transport.
+    /// Creates the error of the `kind`, with the `error` of a codec and the `message` of a
+    /// transport.
     ClientError(ClientErrorKind kind, Error error, std::string message) noexcept
         : kind_(kind), error_(error), message_(std::move(message)) {}
 

@@ -8,10 +8,10 @@ import (
 
 // BigInt is a bigint, a signed integer of any size, where nil is 0.
 //
-// A decoded bigint is never nil, & no method of the runtime changes one.
+// A decoded bigint is never nil, and no method of the runtime changes one.
 type BigInt = *big.Int
 
-// ParseBigInt parses the decimal text of an integer, an optional '-' & digits. (ex: -129)
+// ParseBigInt parses the decimal text of an integer, an optional '-' and digits. (ex: -129)
 func ParseBigInt(text string) (BigInt, bool) {
 	negative := len(text) > 0 && text[0] == '-'
 	digits := text
@@ -59,7 +59,7 @@ func bigIntText(v BigInt) string {
 
 // appendBigInt appends the encoding of an integer, its fewest little-endian two's complement bytes.
 //
-// So 0, & nil, have no bytes.
+// So 0, and nil, have no bytes.
 func appendBigInt(buf []byte, v BigInt) []byte {
 	if v == nil || v.Sign() == 0 {
 		return buf

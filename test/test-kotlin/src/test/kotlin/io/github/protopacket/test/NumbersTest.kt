@@ -22,12 +22,14 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/** Tests the generated types of the floats, the decimals, the probabilities & the big integers. */
+/**
+ * Tests the generated types of the floats, the decimals, the probabilities and the big integers.
+ */
 class NumbersTest {
 
     @Test
     fun floats() {
-        // an `f16` is a number in JSON, & an `f128` is text so it keeps its precision
+        // an `f16` is a number in JSON, and an `f128` is text so it keeps its precision
         val message =
             FloatMessage(
                 one = Float16.of(0.1),
@@ -40,7 +42,7 @@ class NumbersTest {
         assertThrows(JsonException::class.java) { FloatMessage.fromJson("""{"two":0.1}""") }
         assertThrows(JsonException::class.java) { FloatMessage.fromJson("""{"one":65520}""") }
 
-        // `-0.0` & a NaN other than the one NaN aren't values
+        // `-0.0` and a NaN other than the one NaN aren't values
         for (hex in listOf("01000080", "0100017e")) {
             val error: DecodeException =
                 assertThrows(DecodeException::class.java) { FloatCase.decode(HEX.parseHex(hex)) }
@@ -50,7 +52,7 @@ class NumbersTest {
 
     @Test
     fun decimals() {
-        // a decimal is given the scale of its type, & one with more digits is rejected
+        // a decimal is given the scale of its type, and one with more digits is rejected
         val prices = Prices(BigDecimal("9.9"), BigDecimal.ONE)
         assertEquals(BigDecimal("9.90"), prices.low)
         assertEquals(BigDecimal("1.00"), prices.copy(low = BigDecimal("1")).low)
@@ -103,7 +105,7 @@ class NumbersTest {
             FixedMessage(three = mapOf(BigDecimal("0.001") to "bad"))
         }
 
-        // a decimal is its text, & it is a text key
+        // a decimal is its text, and it is a text key
         val message =
             FixedMessage(
                 one = BigDecimal("-0.5"),
@@ -117,7 +119,7 @@ class NumbersTest {
         assertEquals(message, FixedMessage.fromJson(message.toJson()))
         assertEquals(message, FixedMessage.decode(message.encode()))
 
-        // shorter text & an integer are read, & a float number or more digits aren't
+        // shorter text and an integer are read, and a float number or more digits aren't
         assertEquals(BigDecimal("7.50"), FixedMessage.fromJson("""{"one":"7.5"}""").one)
         assertEquals(BigDecimal("-7.00"), FixedMessage.fromJson("""{"one":-7}""").one)
         for (json in listOf("\"7.555\"", "7.5", "\"1000000000\"", "10000000000", "\"x\"")) {
@@ -157,7 +159,7 @@ class NumbersTest {
 
     @Test
     fun bigInts() {
-        // a `bigint` is its decimal text, & it is a text key
+        // a `bigint` is its decimal text, and it is a text key
         val max: BigInteger = BigInteger.TWO.pow(128) - BigInteger.ONE
         val message =
             BigIntMessage(

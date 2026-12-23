@@ -10,10 +10,10 @@
 /// encoded bytes.
 ///
 /// # Note
-/// - The forms are the native type, the ref, the buf & the view of each of them.
-/// - Every form encodes to the same bytes, & every one of them writes every byte of it.
+/// - The forms are the native type, the ref, the buf and the view of each of them.
+/// - Every form encodes to the same bytes, and every one of them writes every byte of it.
 /// - The encoding of the `value` is also checked to be its only one.
-/// - The `value` & its bytes are a test vector, of the type with the schema name of the
+/// - The `value` and its bytes are a test vector, of the type with the schema name of the
 ///   `native` type, or the `schema_name` of a type renamed in Rust. (see [record_vector])
 macro_rules! check_forms {
     ($value:expr, $native:ident, $ref:ident, $buf:ident, $view:ident) => {
@@ -84,13 +84,13 @@ macro_rules! encode {
     }};
 }
 
-/// Checks that the `value` encodes to the `bytes` whatever the target holds first, & never
+/// Checks that the `value` encodes to the `bytes` whatever the target holds first, and never
 /// past them.
 ///
 /// # Note
-/// - A byte an encoder doesn't write keeps what the target held, so targets of zeros, of ones &
+/// - A byte an encoder doesn't write keeps what the target held, so targets of zeros, of ones and
 ///   of a pattern would differ.
-/// - A target that is a byte too short is an error, & nothing is written to it.
+/// - A target that is a byte too short is an error, and nothing is written to it.
 macro_rules! check_every_byte_written {
     ($value:expr, $bytes:expr) => {{
         let bytes: &[u8] = $bytes;
@@ -192,7 +192,7 @@ pub fn label(text: &str) -> proto_packet_test::messages::nested::Label {
     proto_packet_test::messages::nested::Label::default().with_text(Some(s(text)))
 }
 
-/// Creates an `Entry` with the `key` & the `value`.
+/// Creates an `Entry` with the `key` and the `value`.
 pub fn entry(key: &str, value: u32) -> proto_packet_test::messages::collections::Entry {
     proto_packet_test::messages::collections::Entry::default()
         .with_key(Some(s(key)))
@@ -270,8 +270,8 @@ pub const fn uuid() -> proto_packet::types::Uuid {
     proto_packet::types::Uuid::from_bytes(UUID_BYTES)
 }
 
-/// Checks that the `value` reads back the same from each format of serde the tests use: JSON &
-/// YAML as text formats, & CBOR & postcard as binary ones. Gets its JSON.
+/// Checks that the `value` reads back the same from each format of serde the tests use: JSON and
+/// YAML as text formats, and CBOR and postcard as binary ones. Gets its JSON.
 ///
 /// # Note
 /// - Postcard isn't self-describing, so it reads a struct as its fields in order.
@@ -333,12 +333,12 @@ where
     serde_json::from_str(json)
 }
 
-/// Records the `value` of the type with the `schema_name` & its `bytes` as a test vector, which
+/// Records the `value` of the type with the `schema_name` and its `bytes` as a test vector, which
 /// the tests of every language check against, after checking that the JSON of the `value` reads
 /// back to it.
 ///
 /// # Note
-/// - A vector is a line of JSON with the schema name of the type, the JSON of the value & the hex
+/// - A vector is a line of JSON with the schema name of the type, the JSON of the value and the hex
 ///   of its bytes. (ex: `{"type":"a.Point","json":"{\"x\":1}","hex":"01"}`)
 /// - Nothing is recorded unless `PACKET_VECTORS` names the file to add the vectors to.
 pub fn record_vector<T>(schema_name: &str, value: &T, bytes: &[u8])
@@ -381,7 +381,7 @@ where
 /// (ex: `structs.fields.GeneralFields`)
 ///
 /// # Note
-/// - The generated type is in a folder & a file of its own, which aren't in its mod path.
+/// - The generated type is in a folder and a file of its own, which aren't in its mod path.
 /// - A type renamed in Rust has its Rust name.
 pub fn schema_name<T>() -> String {
     let path: &str = std::any::type_name::<T>();

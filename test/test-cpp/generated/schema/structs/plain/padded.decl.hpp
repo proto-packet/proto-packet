@@ -27,10 +27,10 @@ struct Padded {
     std::uint32_t large = {};
 };
 
-/// Checks if `a` & `b` are equal, as the format sees them.
+/// Checks if `a` and `b` are equal, as the format sees them.
 inline bool operator==(const Padded& a, const Padded& b);
 
-/// Compares `a` & `b`, field by field.
+/// Compares `a` and `b`, field by field.
 inline std::strong_ordering operator<=>(const Padded& a, const Padded& b);
 
 /// A view of an encoded `Padded`, whose bytes were checked like decoding.

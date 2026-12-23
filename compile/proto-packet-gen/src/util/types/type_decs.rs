@@ -4,7 +4,7 @@ use proto_packet_tree::{
 };
 use std::collections::BTreeSet;
 
-/// Gets the type tag of each field or case of the `type_dec`, & if the member is boxed.
+/// Gets the type tag of each field or case of the `type_dec`, and if the member is boxed.
 ///
 /// # Note
 /// - A case without a value has no type tag, so it isn't there.
@@ -30,10 +30,10 @@ pub(crate) fn member_types(type_dec: &TypeDec) -> Vec<(&TypeTag, bool)> {
     }
 }
 
-/// Gets the type tags the `type_dec` uses: those of its members, & those of its calls.
+/// Gets the type tags the members and the calls of the `type_dec` use.
 ///
 /// # Note
-/// - The type tags of a call are its request's & its response's.
+/// - The type tags of a call are its request's and its response's.
 pub(crate) fn used_types(type_dec: &TypeDec) -> Vec<&TypeTag> {
     match type_dec {
         TypeDec::Service(service) => service

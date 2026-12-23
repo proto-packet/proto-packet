@@ -29,7 +29,7 @@ export interface ProbabilityFields {
   /** An array of `p16` values. */
   six: number[];
 
-  /** A map of `p8` keys & `p32` values. */
+  /** A map of `p8` keys and `p32` values. */
   seven: [number, number][];
 
   /** A list of plain structs of probabilities. */

@@ -1,7 +1,7 @@
 use crate::c::{CContext, CGenerator, CType};
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType, TypeTag};
 
-/// A value that a codec measures, writes & reads, with the C expression of its place.
+/// A value that a codec measures, writes and reads, with the C expression of its place.
 #[must_use]
 #[derive(Clone, Debug)]
 pub(crate) struct CValue {
@@ -11,11 +11,11 @@ pub(crate) struct CValue {
     is_nullable: bool,
 }
 
-/// How a codec measures, writes & reads a value of a C type.
+/// How a codec measures, writes and reads a value of a C type.
 #[must_use]
 #[derive(Clone, Debug)]
 enum CCodec {
-    /// A scalar, with the suffix of its runtime helpers, its check & whether its read checks it.
+    /// A scalar, with the suffix of its runtime helpers, its check and whether its read checks it.
     Scalar {
         kind: &'static str,
         check: Option<&'static str>,
@@ -28,7 +28,7 @@ enum CCodec {
     /// A struct, a message or a variant, with its C name.
     Named(String),
 
-    /// Any other C type, with the name of its `pp_type`, which the runtime measures & writes.
+    /// Any other C type, with the name of its `pp_type`, which the runtime measures and writes.
     Runtime(String),
 }
 
@@ -111,7 +111,7 @@ impl CValue {
         }
     }
 
-    /// Gets how the value is measured, written & read.
+    /// Gets how the value is measured, written and read.
     ///
     /// # Note
     /// - A scalar or an enum in a box is read by the runtime, since its box is `NULL` with no arena.
@@ -140,7 +140,7 @@ impl CValue {
     /// Gets how a value of the `c_type` is read in place.
     ///
     /// # Note
-    /// - It is the suffix of its `pp_read_` function & the C expression of its zero.
+    /// - It is the suffix of its `pp_read_` function and the C expression of its zero.
     /// - It is `None` for a type that the runtime reads, which isn't a number, a `bool` or an enum.
     pub(crate) fn in_place(
         context: &CContext<'_>,
@@ -214,7 +214,7 @@ impl CValue {
 impl CValue {
     //! Codec
 
-    /// Gets the statements that check the value & add its encoded length to the `len`.
+    /// Gets the statements that check the value and add its encoded length to the `len`.
     ///
     /// # Note
     /// - A value in the header of a struct has no `len`, since it is only checked.
@@ -259,7 +259,7 @@ impl CValue {
         Some(format!("{} += {size};", len?))
     }
 
-    /// Gets the C expression that writes the checked value at the `to`, & gets the end.
+    /// Gets the C expression that writes the checked value at the `to`, and gets the end.
     pub(crate) fn put(&self, context: &CContext<'_>, to: &str) -> String {
         match self.codec(context) {
             CCodec::Scalar { kind, .. } => {
@@ -281,10 +281,10 @@ impl CValue {
         }
     }
 
-    /// Gets the statements that check & read the value of the `n` bytes at the `p`.
+    /// Gets the statements that check and read the value of the `n` bytes at the `p`.
     ///
     /// # Note
-    /// - The `n` of a fixed-size value that `is_exact` is its size, & is checked otherwise.
+    /// - The `n` of a fixed-size value that `is_exact` is its size, and is checked otherwise.
     /// - A box gets new memory first, which is `NULL` with no arena.
     pub(crate) fn load(
         &self,

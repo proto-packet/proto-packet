@@ -14,14 +14,14 @@ pub trait Generator: Send + Sync {
     ///
     /// # Note
     /// - A project whose names conflict in the generated code fails before generating any file.
-    /// - The structs of the `project` must be within the size & depth limits the compiler checks.
+    /// - The structs of the `project` must be within the size and depth limits the compiler checks.
     fn generate(&self, project: &LinkedProject, queue: &GeneratedFileQueue)
     -> Result<(), GenError>;
 
-    /// Gets the paths of the files & folders written for the types of a schema file.
+    /// Gets the paths of the files and folders written for the types of a schema file.
     ///
     /// # Note
-    /// - The schema file has the `mod_path` & is the `schema_file`.
-    /// - A path is in the target folder, & a folder holds every file in it.
+    /// - The schema file has the `mod_path` and is the `schema_file`.
+    /// - A path is in the target folder, and a folder holds every file in it.
     fn type_paths(&self, mod_path: ModPathRef<'_>, schema_file: &SchemaFile) -> Vec<PathBuf>;
 }

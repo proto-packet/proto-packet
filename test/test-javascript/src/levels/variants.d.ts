@@ -53,10 +53,10 @@ export type Fruit =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link Fruit}, with its binary & JSON functions. */
+/** The codec of {@link Fruit}, with its binary and JSON functions. */
 export declare const Fruit: pp.Variant<Fruit, FruitRef, FruitBuf>;
 
-/** The read-only cases of {@link Fruit}, which its native value & its forms have. */
+/** The read-only cases of {@link Fruit}, which its native value and its forms have. */
 export type FruitView =
   | {
       /** A number, which has no levels. */
@@ -85,7 +85,7 @@ export type FruitView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Fruit}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Fruit}, with its case and the ref of its value. */
 export type FruitRef = pp.VariantRef<Fruit> &
   (
     | { readonly case: 'Seed'; readonly value: number }
@@ -96,7 +96,7 @@ export type FruitRef = pp.VariantRef<Fruit> &
     | pp.UnknownCase
   );
 
-/** A buf of an encoded {@link Fruit}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Fruit}, which owns its bytes and is set to a value. */
 export type FruitBuf = pp.VariantBuf<Fruit> & FruitRef;
 
 /** The class of the refs of {@link Fruit}. */

@@ -7,8 +7,8 @@ impl PythonGenerator {
     /// Adds the body of the `encode` method of the struct of the `plan`.
     ///
     /// # Note
-    /// - The header is written in order: its segments, & the fields in whole bytes between them.
-    /// - The ends are written as zeros, & set once the tail is written.
+    /// - The header is written in order, with the fields in whole bytes between its segments.
+    /// - The ends are written as zeros, and set once the tail is written.
     /// - A struct without fields writes no bytes, so its body is `pass` when it has no level check.
     pub(crate) fn gen_struct_encode(&self, code: &mut PyCode, plan: &StructPlan<'_>) {
         if plan.levels.is_counted() {
@@ -110,7 +110,7 @@ impl PythonGenerator {
         }
     }
 
-    /// Adds the code that packs the segment with the `index` & the `items`.
+    /// Adds the code that packs the segment with the `index` and the `items`.
     fn gen_pack_segment(
         &self,
         code: &mut PyCode,
@@ -186,7 +186,7 @@ impl PythonGenerator {
         )
     }
 
-    /// Adds the code that writes the tail & then sets the ends of its entries.
+    /// Adds the code that writes the tail and then sets the ends of its entries.
     fn gen_encode_tail(&self, code: &mut PyCode, plan: &StructPlan<'_>) {
         let tail: Vec<&FieldPlan<'_>> = plan
             .fields

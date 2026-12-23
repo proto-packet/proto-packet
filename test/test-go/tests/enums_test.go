@@ -9,7 +9,7 @@ import (
 	enumFields "github.com/proto-packet/proto-packet/test/test-go/schema/enums/fields"
 )
 
-// TestEnumNames checks the names & the tag numbers as text.
+// TestEnumNames checks the names and the tag numbers as text.
 func TestEnumNames(t *testing.T) {
 	if colors.ColorRed.String() != "Red" || colors.Color(9).String() != "9" {
 		t.Fatal(colors.ColorRed.String(), colors.Color(9).String())

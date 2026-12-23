@@ -29,11 +29,22 @@ where
 /// The expected length of an array.
 #[must_use]
 #[derive(Copy, Clone, Debug)]
-pub(crate) struct ArrayLen(pub(crate) usize);
+pub(crate) struct ArrayLen {
+    len: usize,
+}
+
+impl ArrayLen {
+    //! Construction
+
+    /// Creates the [ArrayLen].
+    pub(crate) const fn new(len: usize) -> Self {
+        Self { len }
+    }
+}
 
 impl Expected for ArrayLen {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        write!(f, "an array of length {}", self.0)
+        write!(f, "an array of length {}", self.len)
     }
 }
 
@@ -65,7 +76,7 @@ where
 
     fn expecting(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self.max_len {
-            Some(max) => ArrayLen(max).fmt(f),
+            Some(max) => ArrayLen::new(max).fmt(f),
             None => f.write_str("a list"),
         }
     }
@@ -85,7 +96,7 @@ where
                     elements.push(element.into_value());
                 }
                 if seq.next_element::<IgnoredAny>()?.is_some() {
-                    return Err(A::Error::invalid_length(max + 1, &ArrayLen(max)));
+                    return Err(A::Error::invalid_length(max + 1, &ArrayLen::new(max)));
                 }
                 Ok(elements)
             }
@@ -119,7 +130,7 @@ where
     {
         let elements: Vec<T> = T::deserialize_values(deserializer, Some(N))?;
         let len: usize = elements.len();
-        <[T; N]>::try_from(elements).map_err(|_| D::Error::invalid_length(len, &ArrayLen(N)))
+        <[T; N]>::try_from(elements).map_err(|_| D::Error::invalid_length(len, &ArrayLen::new(N)))
     }
 
     fn deserialize_serial_boxed<'de, D>(deserializer: D) -> Result<Box<Self>, D::Error>
@@ -128,7 +139,8 @@ where
     {
         let elements: Vec<T> = T::deserialize_values(deserializer, Some(N))?;
         let len: usize = elements.len();
-        Box::<[T; N]>::try_from(elements).map_err(|_| D::Error::invalid_length(len, &ArrayLen(N)))
+        Box::<[T; N]>::try_from(elements)
+            .map_err(|_| D::Error::invalid_length(len, &ArrayLen::new(N)))
     }
 }
 
@@ -136,7 +148,7 @@ where
 ///
 /// # Note
 /// - In a text format, a map whose key isn't text or an integer is a list of its entries.
-/// - Each entry is a key & then its value.
+/// - Each entry is a key and then its value.
 impl<K, V> Serial for BTreeMap<K, V>
 where
     K: Serial + Ord,

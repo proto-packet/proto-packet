@@ -11,7 +11,7 @@ export interface BitsetFields {
   /** A list of bitsets. */
   three: boolean[][];
 
-  /** A map of bitset keys & values. */
+  /** A map of bitset keys and values. */
   four: [boolean[], boolean[]][];
 }
 

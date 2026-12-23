@@ -17,7 +17,7 @@ const (
 
 // Encoder appends the encoding of values to a buffer.
 //
-// The first error is kept & returned by Finish, & the writes after it are of no use.
+// The first error is kept and returned by Finish, and the writes after it are of no use.
 type Encoder struct {
 	buf    []byte
 	err    error
@@ -29,7 +29,7 @@ func NewEncoder(buf []byte) Encoder {
 	return Encoder{buf: buf, levels: MaxLevels}
 }
 
-// Finish gets the buffer, or the original buffer & the first error.
+// Finish gets the buffer, or the original buffer and the first error.
 func (e *Encoder) Finish(original []byte) ([]byte, error) {
 	if e.err != nil {
 		return original, e.err
@@ -129,12 +129,12 @@ func (e *Encoder) Int128(v Int128) {
 	e.buf = binary.LittleEndian.AppendUint64(e.buf, uint64(v.Hi))
 }
 
-// Float32 writes an f32, with any NaN as the canonical one & -0.0 as 0.0.
+// Float32 writes an f32, with any NaN as the canonical one and -0.0 as 0.0.
 func (e *Encoder) Float32(v float32) {
 	e.buf = binary.LittleEndian.AppendUint32(e.buf, float32Bits(v))
 }
 
-// Float64 writes an f64, with any NaN as the canonical one & -0.0 as 0.0.
+// Float64 writes an f64, with any NaN as the canonical one and -0.0 as 0.0.
 func (e *Encoder) Float64(v float64) {
 	e.buf = binary.LittleEndian.AppendUint64(e.buf, float64Bits(v))
 }
@@ -216,7 +216,7 @@ func (e *Encoder) Zeros(n int) {
 	e.buf = append(e.buf, make([]byte, n)...)
 }
 
-// Reserve writes n zero bytes to set later, & gets the offset of the first.
+// Reserve writes n zero bytes to set later, and gets the offset of the first.
 func (e *Encoder) Reserve(n int) int {
 	offset := len(e.buf)
 	e.buf = append(e.buf, make([]byte, n)...)
@@ -250,7 +250,7 @@ func (e *Encoder) Limit(start int) {
 	}
 }
 
-// Variant writes a variant, or a builder of one, & fails when it has no case.
+// Variant writes a variant, or a builder of one, and fails when it has no case.
 func (e *Encoder) Variant(v Encodable) {
 	if v == nil {
 		e.Fail(ErrInvalidVariant)
@@ -259,7 +259,7 @@ func (e *Encoder) Variant(v Encodable) {
 	v.EncodePacket(e)
 }
 
-// Case writes the tag of a variant's case & enters its level, for the value of the case after it.
+// Case writes the tag of a variant's case and enters its level, for the value of the case after it.
 func (e *Encoder) Case(tag uint16) (start int, ok bool) {
 	if !e.Enter() {
 		return 0, false
@@ -272,7 +272,7 @@ func (e *Encoder) Case(tag uint16) (start int, ok bool) {
 	return start, true
 }
 
-// EndCase checks the length of the variant from the start, & exits its level.
+// EndCase checks the length of the variant from the start, and exits its level.
 func (e *Encoder) EndCase(start int) {
 	e.Limit(start)
 	e.levels++
@@ -294,7 +294,7 @@ func Bit(v bool, index uint8) byte {
 	return 0
 }
 
-// float32Bits gets the bits of an f32, with any NaN as the canonical one & -0.0 as 0.0.
+// float32Bits gets the bits of an f32, with any NaN as the canonical one and -0.0 as 0.0.
 func float32Bits(v float32) uint32 {
 	if v != v {
 		return nan32
@@ -305,7 +305,7 @@ func float32Bits(v float32) uint32 {
 	return math.Float32bits(v)
 }
 
-// float64Bits gets the bits of an f64, with any NaN as the canonical one & -0.0 as 0.0.
+// float64Bits gets the bits of an f64, with any NaN as the canonical one and -0.0 as 0.0.
 func float64Bits(v float64) uint64 {
 	if v != v {
 		return nan64

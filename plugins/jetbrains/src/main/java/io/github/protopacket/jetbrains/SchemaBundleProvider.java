@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Provides the TextMate bundle of schema files, with their comments & their brackets.
+ * Provides the TextMate bundle of schema files, with their comments and their brackets.
  *
  * <p>The bundle is the {@code textmate} folder of the installed plugin, since the IDE reads a
  * bundle from a folder and not from a jar. The IDE gives the provider the plugin's descriptor,

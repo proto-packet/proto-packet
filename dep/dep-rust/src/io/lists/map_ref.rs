@@ -10,7 +10,7 @@ use core::marker::PhantomData;
 /// An encoded map.
 ///
 /// # Note
-/// - A map is the offset where its keys end, then its keys as a list & its values.
+/// - A map is the offset where its keys end, then its keys as a list and its values.
 /// - The values are stored like an array as long as the keys, so only the keys have a count.
 /// - The keys are strictly increasing, so a value is found by a binary search.
 /// - A map has one encoding, so two maps are equal when their bytes are.
@@ -50,10 +50,10 @@ where
         )
     }
 
-    /// Validates the `bytes` of a map, with the `levels` that are left for each key & value.
+    /// Validates the `bytes` of a map, with the `levels` that are left for each key and value.
     ///
     /// # Note
-    /// - A map isn't a level, so its keys & values have the `levels` of what holds it.
+    /// - A map isn't a level, so its keys and values have the `levels` of what holds it.
     ///
     /// # Errors
     /// - The `bytes` are not a valid encoding.
@@ -68,7 +68,7 @@ where
         )
     }
 
-    /// Validates the `bytes` of a map with the `validate_keys` & the `validate_values` functions.
+    /// Validates the `bytes` of a map with the `validate_keys` and the `validate_values` functions.
     ///
     /// # Note
     /// - The `validate_keys` function validates the list of the keys.

@@ -33,10 +33,10 @@ impl StructLayout {
     /// - An optional field is laid out as its base type.
     /// - The fields stored in whole bytes go first, in the declared order.
     /// - The bits are after them, in the declared order of their fields.
-    /// - An optional field has a presence bit, & a `bool` field has its own bit after that.
+    /// - An optional field has a presence bit, and a `bool` field has its own bit after that.
     /// - An optional enum or variant has no presence bit.
     /// - The end list goes after the bits, with an end for each entry of the tail but the last.
-    /// - The end list ends the header, & the tail starts after it.
+    /// - The end list ends the header, and the tail starts after it.
     /// - The variable-size fields are the entries of the tail, in the declared order.
     /// - A size too large for a `usize` stays at its maximum.
     pub fn new(project_layout: &ProjectLayout, structure: &Struct) -> Self {
@@ -108,7 +108,7 @@ impl StructLayout {
     /// Adds the fields stored as bits to the `fields`, where the bits start at the `offset`.
     ///
     /// # Note
-    /// - Returns how each field of the `structure` tells that it is present, & the bit count.
+    /// - Returns how each field of the `structure` tells that it is present, and the bit count.
     fn add_bit_fields(
         project_layout: &ProjectLayout,
         structure: &Struct,
@@ -164,7 +164,7 @@ impl StructLayout {
     /// Gets how the `field` tells that it is present, in the project with the `project_layout`.
     ///
     /// # Note
-    /// - The bits start at the `offset`, & the next bit is at the `index`.
+    /// - The bits start at the `offset`, and the next bit is at the `index`.
     /// - An optional enum has no presence bit, since an absent enum is zeros.
     /// - An optional variant has no presence bit, since an absent variant is an empty entry.
     /// - Every other optional field has a presence bit.
@@ -191,7 +191,7 @@ impl StructLayout {
 impl StructLayout {
     //! Bits
 
-    /// Gets the offset of the byte & the bit in it of the bit at the `index` after the `offset`.
+    /// Gets the offset of the byte and the bit in it of the bit at the `index` after the `offset`.
     const fn bit(offset: usize, index: usize) -> (usize, u8) {
         (offset.saturating_add(index / 8), (index % 8) as u8)
     }

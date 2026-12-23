@@ -27,7 +27,7 @@ namespace ProtoPacket.Test.Numbers.Probabilities;
 ///     // An array of `p16` values.
 ///     six: [3]p16;
 ///
-///     // A map of `p8` keys &amp; `p32` values.
+///     // A map of `p8` keys and `p32` values.
 ///     seven: map&lt;p8, p32&gt;;
 ///
 ///     // A list of plain structs of probabilities.
@@ -68,7 +68,7 @@ public sealed partial class ProbabilityFields : global::System.IEquatable<global
     public required global::ProtoPacket.Probability16[] Six { get; set; }
 
     /// <summary>
-    /// A map of `p8` keys &amp; `p32` values.
+    /// A map of `p8` keys and `p32` values.
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Probability8, global::ProtoPacket.Probability32> Seven { get; set; }
 
@@ -591,7 +591,7 @@ public readonly struct ProbabilityFieldsRef : global::ProtoPacket.Test.Numbers.P
     public global::ProtoPacket.ListRef<global::ProtoPacket.Probability16, global::ProtoPacket.Probability16, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Probability16, global::ProtoPacket.Codecs.P16Codec>> Six => global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Probability16, global::ProtoPacket.Probability16, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Probability16, global::ProtoPacket.Codecs.P16Codec>, global::ProtoPacket.Codecs.Digit3>.ReadRef(_bytes.Slice(8, 6));
 
     /// <summary>
-    /// A map of `p8` keys &amp; `p32` values.
+    /// A map of `p8` keys and `p32` values.
     /// </summary>
     public global::ProtoPacket.MapRef<global::ProtoPacket.Probability8, global::ProtoPacket.Probability8, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Probability8, global::ProtoPacket.Codecs.P8Codec>, global::ProtoPacket.Probability32, global::ProtoPacket.Probability32, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Probability32, global::ProtoPacket.Codecs.P32Codec>> Seven => global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Probability8, global::ProtoPacket.Probability8, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Probability8, global::ProtoPacket.Codecs.P8Codec>, global::ProtoPacket.Probability32, global::ProtoPacket.Probability32, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Probability32, global::ProtoPacket.Codecs.P32Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[15..], 3, 1));
 
@@ -1009,7 +1009,7 @@ public readonly struct ProbabilityFieldsBuilder : global::ProtoPacket.Codecs.IEn
     public required global::ProtoPacket.BuildArray<global::ProtoPacket.Probability16, global::ProtoPacket.Codecs.P16Codec, global::ProtoPacket.Codecs.Digit3> Six { get; init; }
 
     /// <summary>
-    /// A map of `p8` keys &amp; `p32` values.
+    /// A map of `p8` keys and `p32` values.
     /// </summary>
     public required global::ProtoPacket.BuildMap<global::ProtoPacket.Probability8, global::ProtoPacket.Codecs.P8Codec, global::ProtoPacket.Probability32, global::ProtoPacket.Codecs.P32Codec> Seven { get; init; }
 
@@ -1111,7 +1111,7 @@ public interface IProbabilityFieldsView
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Probability16> Six { get; }
 
     /// <summary>
-    /// A map of `p8` keys &amp; `p32` values.
+    /// A map of `p8` keys and `p32` values.
     /// </summary>
     global::ProtoPacket.IMapView<global::ProtoPacket.Probability8, global::ProtoPacket.Probability8, global::ProtoPacket.Probability32> Seven { get; }
 

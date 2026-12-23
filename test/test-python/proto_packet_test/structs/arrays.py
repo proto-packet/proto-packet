@@ -99,7 +99,7 @@ class ArrayFieldsView(typing.Protocol):
 
 
 class ArrayFieldsViewMut(ArrayFieldsView, typing.Protocol):
-    """The fields of a `ArrayFields` that are set in place, which its `Mut` & its `Buf` set."""
+    """The fields of a `ArrayFields` that are set in place, which its `Mut` and its `Buf` set."""
 
     @property
     def one(self) -> pp.ListView[float]: ...

@@ -48,7 +48,8 @@ func readInvalid(t *testing.T) []invalid {
 	return vectors
 }
 
-// TestInvalid checks that the bytes of each invalid vector fail to decode, to a ref & to a buf, with its error.
+// TestInvalid checks that the bytes of each invalid vector fail to decode, to a ref and to a buf,
+// with its error.
 func TestInvalid(t *testing.T) {
 	vectors := readInvalid(t)
 	if len(vectors) == 0 {

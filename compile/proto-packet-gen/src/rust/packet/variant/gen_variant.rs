@@ -91,7 +91,7 @@ impl RustGenerator {
     /// Creates the context of the `case`, in the `project_context`, if it has a value.
     ///
     /// # Note
-    /// - The getter of a case is `as_` & the snake case of its name. (ex: `as_circle`)
+    /// - The getter of a case is `as_` and the snake case of its name. (ex: `as_circle`)
     fn variant_case_context(
         &self,
         project_context: &ProjectContext,
@@ -112,7 +112,7 @@ impl RustGenerator {
     /// Creates the context of the `case` without a value.
     ///
     /// # Note
-    /// - The check of a case is `is_` & the snake case of its name. (ex: `is_none`)
+    /// - The check of a case is `is_` and the snake case of its name. (ex: `is_none`)
     fn empty_case_context(&self, case: &VariantCase) -> EmptyCaseContext {
         let name: &str = case.case_name().value();
         let rust_name: &str = Self::LANGUAGE.case_name(case);

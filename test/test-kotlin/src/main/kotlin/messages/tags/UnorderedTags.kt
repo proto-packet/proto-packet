@@ -18,8 +18,8 @@ import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
 
 /**
- * A message whose fields aren't declared in the order of their tag numbers, with the tag numbers &
- * the names of removed fields reserved.
+ * A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
+ * and the names of removed fields reserved.
  *
  * ```
  * message UnorderedTags {
@@ -180,7 +180,7 @@ private constructor(
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
+        /** The codec of the values, for the collections and the options of them. */
         @JvmField
         val CODEC: Codec<UnorderedTags> =
             Named.message(

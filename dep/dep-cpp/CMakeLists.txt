@@ -88,7 +88,7 @@ if(CURL_FOUND)
 endif()
 
 # The HTTP server adapter of services in `proto_packet/httplib.hpp`, with cpp-httplib when it is found
-# - Its CMake package is first, & then its pkg-config module, which is all that Debian & Ubuntu have.
+# - Its CMake package is first, and then its pkg-config module, which is all that Debian and Ubuntu have.
 find_package(httplib CONFIG QUIET)
 if(TARGET httplib::httplib)
     set(PROTO_PACKET_HTTPLIB httplib::httplib)

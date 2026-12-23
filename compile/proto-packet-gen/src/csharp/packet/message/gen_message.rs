@@ -13,7 +13,7 @@ use proto_packet_tree::{
 impl CSharpGenerator {
     //! Message
 
-    /// Generates the class, the codec & the forms of the `message` with the linked `name`.
+    /// Generates the class, the codec and the forms of the `message` with the linked `name`.
     pub(crate) fn gen_message(
         &self,
         context: &CSharpContext,
@@ -93,7 +93,7 @@ impl CSharpGenerator {
             .with_expression("_unknownFields ??= new global::ProtoPacket.UnknownFields()")
     }
 
-    /// Generates the codec of a message with the `fields` & the `names`.
+    /// Generates the codec of a message with the `fields` and the `names`.
     fn gen_message_codec(
         &self,
         context: &CSharpContext,

@@ -132,7 +132,7 @@ impl TypeTagTree {
         }
     }
 
-    /// Gets each name in the type tag, in order. (ex: `u8` & `Point` in `map<u8, Point>`)
+    /// Gets each name in the type tag, in order. (ex: `u8` and `Point` in `map<u8, Point>`)
     pub fn names(&self) -> Vec<&NameTree> {
         match self {
             Self::Name(name) => vec![name],

@@ -26,7 +26,7 @@ pub const fn check_len(bytes: &[u8], size: usize) -> Result<(), Error> {
 /// - The end of the value is never added up, so a huge `offset` can't wrap.
 ///
 /// # Errors
-/// Returns an error if the `bytes` are shorter than the `offset` & the `size`.
+/// Returns an error if the `bytes` are shorter than the `offset` and the `size`.
 #[inline]
 pub(crate) const fn check_len_at(bytes: &[u8], offset: usize, size: usize) -> Result<(), Error> {
     if bytes.len() < offset || bytes.len() - offset < size {
@@ -119,10 +119,10 @@ const fn check_short_utf8(bytes: &[u8]) -> Result<(), Error> {
 /// Tests the `bytes` of a string of at most 32 bytes for UTF-8.
 ///
 /// # Note
-/// - The bytes are copied into 32 bytes of zeros, & an automaton takes all 32.
+/// - The bytes are copied into 32 bytes of zeros, and an automaton takes all 32.
 /// - So the test has no branch on the length or on the characters.
 /// - A zero after a character that isn't done ends in the reject state, so the end is checked.
-/// - A loop over the characters mispredicts on their sizes & on its end.
+/// - A loop over the characters mispredicts on their sizes and on its end.
 #[inline(always)]
 const fn is_short_utf8(bytes: &[u8]) -> bool {
     debug_assert!(bytes.len() <= 32);
@@ -140,7 +140,7 @@ const fn is_short_utf8(bytes: &[u8]) -> bool {
 /// Copies the `bytes` of a string of at most 32 bytes into 32 bytes of zeros.
 ///
 /// # Note
-/// - The loads & stores overlap, so a length only picks one of 4 ways.
+/// - The loads and stores overlap, so a length only picks one of 4 ways.
 #[inline(always)]
 const fn copy_short(bytes: &[u8]) -> [u8; 32] {
     debug_assert!(bytes.len() <= 32);
@@ -173,7 +173,7 @@ const fn copy_short(bytes: &[u8]) -> [u8; 32] {
 ///
 /// # Note
 /// - A state is the shift of its next state in a row.
-/// - So the next state is the row shifted by the state, & the steps chain by a shift.
+/// - So the next state is the row shifted by the state, and the steps chain by a shift.
 /// - The states follow the table of well-formed byte sequences of the Unicode standard (3-7).
 struct Utf8;
 
@@ -464,7 +464,8 @@ pub(crate) const fn check_struct_len(len: usize) -> Result<usize, Error> {
     }
 }
 
-/// Checks the `lens` of the header & of the tail entries of a variable-size struct. Returns their sum.
+/// Checks the `lens` of the header and of the tail entries of a variable-size struct. Returns their
+/// sum.
 ///
 /// # Note
 /// - A length isn't bounded by memory, so the sum is checked. (ex: a list of zero-size elements)

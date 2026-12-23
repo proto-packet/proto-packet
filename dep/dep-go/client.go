@@ -5,13 +5,13 @@ import (
 	"errors"
 )
 
-// Transport sends the calls of a client to their service, & gets their responses.
+// Transport sends the calls of a client to their service, and gets their responses.
 //
-// The request & the response are in the format of the transport.
+// The request and the response are in the format of the transport.
 // A transport that isn't a FormatTransport is binary.
 // The generated client of a Greeter is a *GreeterClient, which NewGreeterClient creates with a transport.
 type Transport interface {
-	// Call calls the call of the service with the request. (ex: services.Greeter & greet)
+	// Call calls the call of the service with the request. (ex: services.Greeter and greet)
 	//
 	// Gets the response, or fails with a *ClientError:
 	//   - ClientTransport: the call didn't reach the service, or its response didn't come back.
@@ -19,11 +19,11 @@ type Transport interface {
 	Call(ctx context.Context, service, call string, request []byte) ([]byte, error)
 }
 
-// FormatTransport is a transport that gives the format of its requests & its responses.
+// FormatTransport is a transport that gives the format of its requests and its responses.
 type FormatTransport interface {
 	Transport
 
-	// Format gets the format of the requests & the responses.
+	// Format gets the format of the requests and the responses.
 	Format() Format
 }
 
@@ -36,7 +36,7 @@ var errUnsupportedFormat = errors.New("unsupported format")
 type LocalTransport struct {
 	service Service
 
-	// format is the format of the requests & the responses.
+	// format is the format of the requests and the responses.
 	format Format
 }
 
@@ -50,7 +50,7 @@ func (t *LocalTransport) WithFormat(format Format) *LocalTransport {
 	return &LocalTransport{service: t.service, format: format}
 }
 
-// Format gets the format of the requests & the responses.
+// Format gets the format of the requests and the responses.
 func (t *LocalTransport) Format() Format {
 	return t.format
 }
@@ -81,8 +81,8 @@ func (t *LocalTransport) Call(
 //   - ClientTransport or ClientService: the error of the transport.
 //   - ClientInvalidResponse: the response isn't a valid value of the type.
 //
-// The fns encode the request & decode the response, in binary & in JSON.
-// The request & the response are in the format of the transport.
+// The fns encode the request and decode the response, in binary and in JSON.
+// The request and the response are in the format of the transport.
 // An error of the transport that isn't a *ClientError is a ClientTransport error.
 func MakeCall[T any](
 	ctx context.Context,

@@ -1,4 +1,4 @@
-"""The `p8`, `p16` & `p32` types: a `pp.Probability8`, `pp.Probability16` or `pp.Probability32`."""
+"""The `p8`, `p16` and `p32` types: a `pp.Probability8`, `pp.Probability16` or `pp.Probability32`."""
 
 from __future__ import annotations
 
@@ -20,10 +20,10 @@ type Probability = pp.Probability8 | pp.Probability16 | pp.Probability32
 
 
 class TestProbabilities(unittest.TestCase):
-    """The `p8`, `p16` & `p32` types."""
+    """The `p8`, `p16` and `p32` types."""
 
     def test_conversions(self) -> None:
-        """A number is the nearest probability, clamped from 0 to 1, & its bits are exact."""
+        """A number is the nearest probability, clamped from 0 to 1, and its bits are exact."""
         test_cases: list[tuple[type[Probability], float, int]] = [
             (P8, 0.0, 0),
             (P8, 1.0, 0xFF),
@@ -71,7 +71,7 @@ class TestProbabilities(unittest.TestCase):
                 width.from_bits(bits)
 
     def test_order(self) -> None:
-        """A probability is ordered by its bits, & equals only one of its own width."""
+        """A probability is ordered by its bits, and equals only one of its own width."""
         ordered: list[pp.Probability8] = [P8.from_bits(b) for b in [0, 1, 128, 0xFF]]
         for low, high in itertools.pairwise(ordered):
             self.assertLess(low, high)
@@ -82,7 +82,7 @@ class TestProbabilities(unittest.TestCase):
         self.assertEqual(repr(P8(1.0)), "Probability8(1.0)")
 
     def test_json(self) -> None:
-        """A probability is its nearest number, & a number from 0 to 1 is read as the nearest."""
+        """A probability is its nearest number, and a number from 0 to 1 is read as the nearest."""
         check_codec(
             self,
             probabilities.ProbabilityCaseEight(P8(1.0)),
@@ -125,7 +125,7 @@ class TestProbabilities(unittest.TestCase):
                 probabilities.ProbabilityCaseEight(value).to_json()  # type: ignore[arg-type]
 
     def test_fields(self) -> None:
-        """Each field is its little-endian bits, & a map of probability keys is a list of entries."""
+        """Each field is its little-endian bits, and a map of probability keys is a list of entries."""
         value = probabilities.ProbabilityFields(
             P8.from_bits(1),
             P16.from_bits(0x0203),

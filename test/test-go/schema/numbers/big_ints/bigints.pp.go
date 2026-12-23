@@ -24,7 +24,7 @@ import (
 //	    // A set of `bigint` values.
 //	    five: set<bigint>;
 //
-//	    // A map of `bigint` keys & values.
+//	    // A map of `bigint` keys and values.
 //	    six: map<bigint, bigint>;
 //	}
 type BigIntFields struct {
@@ -43,7 +43,7 @@ type BigIntFields struct {
 	// A set of `bigint` values.
 	Five []protopacket.BigInt
 
-	// A map of `bigint` keys & values.
+	// A map of `bigint` keys and values.
 	Six []protopacket.Entry[protopacket.BigInt, protopacket.BigInt]
 }
 
@@ -458,7 +458,7 @@ func (v *BigIntFields) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type BigIntFieldsRef []byte
 
-// NewBigIntFieldsRef checks the bytes of a struct like its decoding, & views them.
+// NewBigIntFieldsRef checks the bytes of a struct like its decoding, and views them.
 func NewBigIntFieldsRef(b []byte) (BigIntFieldsRef, error) {
 	if err := BigIntFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -617,7 +617,7 @@ type BigIntFieldsBuf struct {
 	b []byte
 }
 
-// NewBigIntFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+// NewBigIntFieldsBuf checks the bytes of a struct, and gets a buf of a copy of them.
 func NewBigIntFieldsBuf(b []byte) (BigIntFieldsBuf, error) {
 	r, err := NewBigIntFieldsRef(b)
 	if err != nil {
@@ -863,7 +863,7 @@ func (b *BigIntFieldsBuf) SetFourAt(i int, v protopacket.BigInt) error {
 	return nil
 }
 
-// AddFiveElement adds the value to the field `five`, & gets if it is new.
+// AddFiveElement adds the value to the field `five`, and gets if it is new.
 func (b *BigIntFieldsBuf) AddFiveElement(v protopacket.BigInt) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.BigInt(v)
@@ -932,7 +932,7 @@ func (b *BigIntFieldsBuf) SetSixEntry(k protopacket.BigInt, v protopacket.BigInt
 	return nil
 }
 
-// RemoveSixEntry removes the key from the field `six`, & gets if it was there.
+// RemoveSixEntry removes the key from the field `six`, and gets if it was there.
 func (b *BigIntFieldsBuf) RemoveSixEntry(k protopacket.BigInt) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.BigInt(k)
@@ -956,7 +956,7 @@ func (b *BigIntFieldsBuf) RemoveSixEntry(k protopacket.BigInt) (bool, error) {
 // BigIntFieldsMut is a view of the encoded bytes of a [BigIntFields], which sets its fixed-size fields in place.
 type BigIntFieldsMut []byte
 
-// NewBigIntFieldsMut checks the bytes of a struct, & views them to set fields.
+// NewBigIntFieldsMut checks the bytes of a struct, and views them to set fields.
 func NewBigIntFieldsMut(b []byte) (BigIntFieldsMut, error) {
 	if err := BigIntFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1128,7 +1128,7 @@ type BigIntFieldsBuilder struct {
 	// A set of `bigint` values.
 	Five protopacket.Elements[protopacket.BigInt]
 
-	// A map of `bigint` keys & values.
+	// A map of `bigint` keys and values.
 	Six protopacket.Entries[protopacket.BigInt, protopacket.BigInt]
 }
 
@@ -1574,7 +1574,7 @@ func (v *BigIntMessage) DecodeJSON(r *protopacket.JSONReader) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type BigIntMessageRef []byte
 
-// NewBigIntMessageRef checks the bytes of a message like its decoding, & views them.
+// NewBigIntMessageRef checks the bytes of a message like its decoding, and views them.
 func NewBigIntMessageRef(b []byte) (BigIntMessageRef, error) {
 	if err := BigIntMessageRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -1695,7 +1695,7 @@ type BigIntMessageBuf struct {
 	b []byte
 }
 
-// NewBigIntMessageBuf checks the bytes of a message, & gets a buf of a copy of them.
+// NewBigIntMessageBuf checks the bytes of a message, and gets a buf of a copy of them.
 func NewBigIntMessageBuf(b []byte) (BigIntMessageBuf, error) {
 	r, err := NewBigIntMessageRef(b)
 	if err != nil {
@@ -1878,7 +1878,7 @@ func (b *BigIntMessageBuf) SetThreeEntry(k protopacket.BigInt, v string) error {
 	return nil
 }
 
-// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+// RemoveThreeEntry removes the key from the field `three`, and gets if it was there.
 func (b *BigIntMessageBuf) RemoveThreeEntry(k protopacket.BigInt) (bool, error) {
 	e := protopacket.FieldEncoder(nil)
 	e.BigInt(k)
@@ -2368,7 +2368,7 @@ func DecodeBigIntCaseJSON(r *protopacket.JSONReader, dst *BigIntCase) {
 // A ref converted from bytes that weren't checked may panic when it is read.
 type BigIntCaseRef []byte
 
-// NewBigIntCaseRef checks the bytes of a variant like its decoding, & views them.
+// NewBigIntCaseRef checks the bytes of a variant like its decoding, and views them.
 func NewBigIntCaseRef(b []byte) (BigIntCaseRef, error) {
 	if err := BigIntCaseRef(b).Validate(protopacket.MaxLevels); err != nil {
 		return nil, err
@@ -2456,7 +2456,7 @@ type BigIntCaseBuf struct {
 	b []byte
 }
 
-// NewBigIntCaseBuf checks the bytes of a variant, & gets a buf of a copy of them.
+// NewBigIntCaseBuf checks the bytes of a variant, and gets a buf of a copy of them.
 func NewBigIntCaseBuf(b []byte) (BigIntCaseBuf, error) {
 	r, err := NewBigIntCaseRef(b)
 	if err != nil {

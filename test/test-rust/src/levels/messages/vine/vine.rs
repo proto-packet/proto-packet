@@ -198,7 +198,7 @@ impl Vine {
 
     /// Sets the element at the `index` of the `buds` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     /// An absent field returns `None` too.
     pub fn set_buds_at(
         &mut self,
@@ -412,7 +412,7 @@ impl Vine {
     /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
+    /// The `fields` must be a valid encoding, and the `walk` must be a new walk of them.
     #[inline]
     unsafe fn decode_by_tag_(
         fields: proto_packet::message::MessageRef<'_>,

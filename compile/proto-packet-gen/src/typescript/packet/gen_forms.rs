@@ -12,7 +12,7 @@ pub(crate) enum ClassMode {
     /// In JavaScript, without types.
     Untyped,
 
-    /// In a declaration file, with its types & without its code.
+    /// In a declaration file, with its types and without its code.
     Declared,
 }
 
@@ -25,7 +25,7 @@ impl ClassMode {
     }
 }
 
-/// A property of a class of a form: a getter, & a setter in a mut or a buf.
+/// A property of a class of a form, which has a setter in a mut or a buf.
 pub(crate) struct FormProperty {
     /// The lines of the doc comment.
     pub(crate) doc: Vec<String>,
@@ -42,7 +42,7 @@ pub(crate) struct FormProperty {
     /// The value of the getter.
     pub(crate) value: ScriptExpr,
 
-    /// The setter: the type of its value & its statement, when it has one.
+    /// The type of the value of the setter, and its statement.
     pub(crate) setter: Option<(String, ScriptExpr)>,
 }
 
@@ -54,20 +54,21 @@ pub(crate) struct FormMethod {
     /// The name in the code.
     pub(crate) name: String,
 
-    /// The parameters, each with its name & its type.
+    /// The parameters, each with its name and its type.
     pub(crate) params: Vec<(&'static str, String)>,
 
     /// The type of the result. (ex: `void`)
     pub(crate) result: &'static str,
 
-    /// The call of the runtime that the method makes, & returns unless the result is `void`.
+    /// The call of the runtime that the method makes, and returns unless the result is `void`.
     pub(crate) call: ScriptExpr,
 }
 
 impl FileContext<'_> {
     //! Forms
 
-    /// Generates the forms code, with the `types` & each class the `gen_classes` fn writes in a mode.
+    /// Generates the forms code, with the `types` and each class the `gen_classes` fn writes in a
+    /// mode.
     ///
     /// # Note
     /// - The classes of a code file are typed in TypeScript.
@@ -95,14 +96,14 @@ impl FileContext<'_> {
     /// Gets the doc comment of the view of the type with the `name`, of its `members`. (ex: `fields`)
     pub(crate) fn view_doc(name: &str, members: &str) -> Vec<String> {
         vec![format!(
-            "The read-only {members} of {{@link {name}}}, which its native value & its forms have."
+            "The read-only {members} of {{@link {name}}}, which its native value and its forms have."
         )]
     }
 
     /// Opens the class with the `class_name` in the `mode`, which `extends` a class.
     ///
     /// # Note
-    /// - The class `extends` a typed class, & an untyped one in JavaScript.
+    /// - The class `extends` a typed class, and an untyped one in JavaScript.
     /// - A typed class `implements` its view, when it has one.
     /// - The heritage clauses are on their own lines when the head doesn't fit, like Prettier does.
     /// - A class with no members is closed on the same line.
@@ -202,7 +203,7 @@ impl FileContext<'_> {
         code.close("}");
     }
 
-    /// Writes the getter & the setter of the `property` in the `mode`, in a subclass.
+    /// Writes the getter and the setter of the `property` in the `mode`, in a subclass.
     ///
     /// # Note
     /// - The getter gets the getter of the superclass, since a setter alone would hide it.

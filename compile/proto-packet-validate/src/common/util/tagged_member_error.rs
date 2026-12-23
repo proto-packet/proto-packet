@@ -9,7 +9,7 @@ impl SchemaFileValidator<'_> {
     /// Creates the error of the tree `error` of a member with a tag number.
     ///
     /// # Note
-    /// - An error of a tag number is at the `tag_number`, & any other error at the `name`.
+    /// - An error of a tag number is at the `tag_number`, and any other error at the `name`.
     /// - The error also points at the `earlier` member or the `reserved` item it conflicts with.
     pub(crate) fn tagged_member_error<I>(
         &self,

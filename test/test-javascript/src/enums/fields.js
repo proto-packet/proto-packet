@@ -155,7 +155,7 @@ export class EnumFieldsMut extends EnumFieldsRef {
   }
 }
 
-/** A buf of an encoded {@link EnumFields}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link EnumFields}, which owns its bytes and sets each field. */
 export class EnumFieldsBuf extends EnumFieldsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -174,7 +174,7 @@ export class EnumFieldsBuf extends EnumFieldsMut {
  *     // An array of enums.
  *     two: [3]enums.colors.Color;
  *
- *     // A map of enum keys & values.
+ *     // A map of enum keys and values.
  *     three: map<enums.colors.Level, enums.colors.Color>;
  *
  *     // An optional array of enums.
@@ -307,7 +307,7 @@ export class EnumCollectionsMut extends EnumCollectionsRef {
   }
 }
 
-/** A buf of an encoded {@link EnumCollections}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link EnumCollections}, which owns its bytes and sets each field. */
 export class EnumCollectionsBuf extends EnumCollectionsMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {
@@ -354,7 +354,7 @@ export class EnumCollectionsBuf extends EnumCollectionsMut {
  *     // A list of enums.
  *     two: []enums.colors.Color = 2;
  *
- *     // A map of enum keys & values.
+ *     // A map of enum keys and values.
  *     three: map<enums.colors.Color, enums.colors.Level> = 3;
  * }
  * ```
@@ -462,7 +462,7 @@ export class EnumMessageRef extends pp.MessageRef {
   }
 }
 
-/** A buf of an encoded {@link EnumMessage}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link EnumMessage}, which owns its bytes and sets each field. */
 export class EnumMessageBuf extends EnumMessageRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes) {

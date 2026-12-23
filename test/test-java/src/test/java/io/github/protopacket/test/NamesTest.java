@@ -8,7 +8,7 @@ import structs.names.ClearNames;
 import structs.names.FunctionNames;
 import structs.names.KeywordNames;
 
-/** Tests the names that are escaped with a trailing {@code _}, & their JSON names. */
+/** Tests the names that are escaped with a trailing {@code _}, and their JSON names. */
 class NamesTest {
 
     @Test

@@ -74,7 +74,7 @@ class LevelsTest {
     }
 
     /**
-     * Creates a branch with no buds & no labels.
+     * Creates a branch with no buds and no labels.
      *
      * @return the branch
      */

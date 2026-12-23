@@ -6,10 +6,10 @@ use std::path::PathBuf;
 /// A generator of C code.
 ///
 /// # Note
-/// - The code is a header & a source file for the whole project, since C has no modules.
-/// - A type is a C struct, & a `pp_type` that tells the runtime how to encode it.
-/// - The runtime encodes, decodes, compares & writes JSON for every type with one codec.
-/// - A service is a C struct of a function for each call, & a `pp_service_info` of its calls.
+/// - The code is a header and a source file for the whole project, since C has no modules.
+/// - A type is a C struct, and a `pp_type` that tells the runtime how to encode it.
+/// - The runtime encodes, decodes, compares and writes JSON for every type with one codec.
+/// - A service is a C struct of a function for each call, and a `pp_service_info` of its calls.
 #[must_use]
 #[derive(Clone, Debug, Default)]
 pub struct CGenerator {
@@ -50,7 +50,7 @@ impl CGenerator {
             && !package.contains("__")
     }
 
-    /// Gets the prefix of every global name: the package & a `_`, or nothing.
+    /// Gets the prefix of every global name, which is empty without a package.
     fn prefix(&self) -> String {
         self.package
             .as_deref()
@@ -80,7 +80,7 @@ impl CGenerator {
     /// Creates the generated file at the `path` with the `code`.
     ///
     /// # Note
-    /// - The code is under the line that marks the file as generated, & the runtime it needs.
+    /// - The code is under the line that marks the file as generated, and the runtime it needs.
     pub(crate) fn generated_file(&self, path: PathBuf, code: String) -> GeneratedFile {
         let marker: String = GeneratedFile::marker_line("//");
         let version: &str = env!("CARGO_PKG_VERSION");

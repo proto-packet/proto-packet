@@ -1,8 +1,8 @@
 /**
  * The HTTP server of the services of the C runtime, with libmicrohttpd.
  *
- * - It is the library `proto_packet_microhttpd`, which links libmicrohttpd & the runtime.
- * - A daemon serves one service, & answers each request like `pp_http_handle_authorized`.
+ * - It is the library `proto_packet_microhttpd`, which links libmicrohttpd and the runtime.
+ * - A daemon serves one service, and answers each request like `pp_http_handle_authorized`.
  */
 
 #ifndef PROTO_PACKET_MICROHTTPD_H
@@ -34,12 +34,12 @@ typedef struct pp_microhttpd_server {
 /**
  * Starts a daemon of libmicrohttpd that serves the `server`, which must outlive it.
  *
- * - The `flags`, the `port` & the `options` are those of `MHD_start_daemon`.
- * - The `options` end with `MHD_OPTION_END`, & can be `NULL`. (ex: a timeout or TLS)
- * - The daemon uses `MHD_OPTION_URI_LOG_CALLBACK` & `MHD_OPTION_NOTIFY_COMPLETED` of its own.
- * - The request of a call is its path & its query as they were sent, its headers & its body.
- * - A body of more than the limit is `413 Content Too Large`, & a 405 has `Allow: POST`.
- * - The service & the authorizer are called from the threads of the daemon.
+ * - The `flags`, the `port` and the `options` are those of `MHD_start_daemon`.
+ * - The `options` end with `MHD_OPTION_END`, and can be `NULL`. (ex: a timeout or TLS)
+ * - The daemon uses `MHD_OPTION_URI_LOG_CALLBACK` and `MHD_OPTION_NOTIFY_COMPLETED` of its own.
+ * - The request of a call is its path and its query as they were sent, its headers and its body.
+ * - A body of more than the limit is `413 Content Too Large`, and a 405 has `Allow: POST`.
+ * - The service and the authorizer are called from the threads of the daemon.
  *
  * Gets the daemon, which `MHD_stop_daemon` stops, or `NULL` when it can't start.
  */

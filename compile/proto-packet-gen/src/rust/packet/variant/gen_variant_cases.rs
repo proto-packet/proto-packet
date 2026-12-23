@@ -19,7 +19,7 @@ impl RustGenerator {
     pub(crate) fn gen_variant_case_enum(&self, context: &VariantContext, form: Form) -> Enum {
         let form_ident: String = self.form_ident(context, form);
         let unrecognized: EnumCase = EnumCase::from(Self::UNRECOGNIZED)
-            .with_comment(" An unrecognized case, with its tag number & the bytes of its value.")
+            .with_comment(" An unrecognized case, with its tag number and the bytes of its value.")
             .with_fields(EnumFields::Named(vec![
                 Var::from(("tag_number", Self::TAG_NUMBER)),
                 Var::from(("value", "&'a [u8]")),

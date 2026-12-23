@@ -5,13 +5,13 @@
 /// service Greeter {
 ///     reserved farewell;
 ///
-///     // Greets the name. (a message request & response)
+///     // Greets the name. (a message request and response)
 ///     greet: services.GreetRequest returns services.GreetResponse;
 ///
-///     // Moves the point by one in both coordinates. (a struct request & response)
+///     // Moves the point by one in both coordinates. (a struct request and response)
 ///     step: structs.nested.Point returns structs.nested.Point;
 ///
-///     // Gets the color with the tag number. (a number request & an optional enum response)
+///     // Gets the color with the tag number. (a number request and an optional enum response)
 ///     color: u16 returns option<enums.colors.Color>;
 ///
 ///     // Adds the numbers. (a list request)

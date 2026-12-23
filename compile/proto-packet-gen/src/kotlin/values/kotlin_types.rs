@@ -208,8 +208,8 @@ impl KotlinGenerator {
     /// Gets the stored value of the non-null `value` of the parameter type of the `type_tag`.
     ///
     /// # Note
-    /// - A float is normalized, so `-0.0` is `0.0` & each NaN is the same.
-    /// - A decimal is checked & given the scale of its type, including in collections.
+    /// - A float is normalized, so `-0.0` is `0.0` and each NaN is the same.
+    /// - A decimal is checked and given the scale of its type, including in collections.
     /// - A list, a set or a map is copied to an immutable one, in the order of its type.
     /// - The length of an array is checked.
     /// - The `codec` gets the expression of the codec of an element or of a key.

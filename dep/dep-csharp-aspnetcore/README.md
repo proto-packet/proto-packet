@@ -21,7 +21,7 @@ app.MapGroup("/api").MapProtoPacket(router).RequireAuthorization();
 ```
 
 - `MapProtoPacket` maps `/{service}/{call}` with any method, so the router answers each call.
-- The router gets the method, the path, the query, every header & the body of the request.
+- The router gets the method, the path, the query, every header and the body of the request.
 - The path is the call's, without the prefix of a group. (ex: `/services.Greeter/greet`)
 - It returns the builder of the endpoint's conventions, like `RequireAuthorization`.
 - An exception that the router answers with a `500` is logged as an error.

@@ -50,7 +50,7 @@ impl FileContext<'_> {
     /// Gets the lines of the doc comment of the interface of the `service` with the `docs`.
     ///
     /// # Note
-    /// - The type parameter of the `context` is after the schema text, & before `@deprecated`.
+    /// - The type parameter of the `context` is after the schema text, and before `@deprecated`.
     pub(crate) fn service_doc(docs: &Docs, context: &str, service: &Service) -> Vec<String> {
         let mut doc: Vec<String> = ScriptCode::doc_lines(docs);
         if service.calls().is_empty() {
@@ -69,7 +69,7 @@ impl FileContext<'_> {
     /// Writes the interface of the `service` with the `name`, with a method for each call.
     ///
     /// # Note
-    /// - A method takes the `context` of its call & the request, & gets the response.
+    /// - A method takes the `context` of its call and the request, and gets the response.
     /// - It fails with a `pp.ServiceError`.
     /// - The context is `void` by default, for a service without authorization.
     pub(crate) fn gen_service_type(
@@ -116,7 +116,8 @@ impl FileContext<'_> {
 impl FileContext<'_> {
     //! Service Classes
 
-    /// Gets the string of the name of the `service`, which is its mod path & its type name in the schema.
+    /// Gets the string of the name of the `service`, which is its mod path and its type name in the
+    /// schema.
     ///
     /// # Note
     /// - A transport uses the name. (ex: `'services.Greeter'`)
@@ -147,7 +148,7 @@ impl FileContext<'_> {
     ///
     /// # Note
     /// - The class is a service of the runtime, which dispatches each call to an implementation.
-    /// - Its name & its calls are the names in the schema, which a transport uses.
+    /// - Its name and its calls are the names in the schema, which a transport uses.
     /// - It has the `context` type parameter of the interface.
     pub(crate) fn gen_service_class(
         &mut self,
@@ -210,7 +211,7 @@ impl FileContext<'_> {
     /// Writes the properties of the class of the `service`, of the `implementation` type.
     ///
     /// # Note
-    /// - The name is the mod path & the type name in the schema. (ex: `services.Greeter`)
+    /// - The name is the mod path and the type name in the schema. (ex: `services.Greeter`)
     /// - The `implementation` is the interface with the context. (ex: `Greeter<C>`)
     fn gen_service_properties(
         &self,
@@ -299,7 +300,7 @@ impl FileContext<'_> {
     /// Writes the case of the `call` in the method that handles a call.
     ///
     /// # Note
-    /// - The request is decoded & the response encoded in the format of the call.
+    /// - The request is decoded and the response encoded in the format of the call.
     /// - The context of the call is passed on as it is.
     fn gen_call_case(&mut self, code: &mut ScriptCode, call: &ServiceCall) {
         code.open(format!("case '{}': {{", call.call_name()));
@@ -324,7 +325,8 @@ impl FileContext<'_> {
     /// Writes the declaration of the class with the `class_name` in a declaration file.
     ///
     /// # Note
-    /// - The class has the `context` type parameter, & an implementation of the `implementation` type.
+    /// - The class has the `context` type parameter, and an implementation of the `implementation`
+    ///   type.
     /// - Its doc comment isn't written.
     pub(crate) fn gen_declared_service_class(
         code: &mut ScriptCode,

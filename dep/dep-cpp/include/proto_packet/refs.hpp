@@ -152,7 +152,7 @@ constexpr Error check_unknown_case(std::uint16_t tag) noexcept {
 ///
 /// # Note
 /// - The `bytes` start with the end list of the entries.
-/// - The `bytes` were checked, so the ends are in order & in the bytes.
+/// - The `bytes` were checked, so the ends are in order and in the bytes.
 inline Bytes entry_at(Bytes bytes, std::size_t count, std::size_t index) noexcept {
     const std::uint8_t* const ends = bytes.data();
     const std::size_t start =
@@ -258,7 +258,7 @@ Error check_list(Bytes bytes, int levels) {
     }
 }
 
-/// Checks if the views of the codec `E` are compared as they are: a string's & a `bigint`'s.
+/// Checks if the views of the codec `E` are compared as they are: a string's and a `bigint`'s.
 template <typename E>
 inline constexpr bool is_view_key =
     std::is_same_v<RefOf<E>, std::string_view> || std::is_same_v<RefOf<E>, BigIntRef>;
@@ -267,7 +267,7 @@ inline constexpr bool is_view_key =
 template <typename E>
 using KeyOf = std::conditional_t<is_view_key<E>, RefOf<E>, typename E::Value>;
 
-/// Compares the checked encoded values `a` & `b` of the codec `E`, in the order of the format.
+/// Compares the checked encoded values `a` and `b` of the codec `E`, in the order of the format.
 ///
 /// # Note
 /// - A value that isn't ordered by its bytes, a view key or a scalar is decoded to be compared.
@@ -284,7 +284,7 @@ std::strong_ordering compare_bytes(Bytes a, Bytes b) {
     }
 }
 
-/// Compares the elements at `i` & `j` of the `elements`, in the order of the format.
+/// Compares the elements at `i` and `j` of the `elements`, in the order of the format.
 template <typename E>
 std::strong_ordering compare_at(const ListRef<E>& elements, std::size_t i, std::size_t j) {
     if constexpr (E::is_bool) {
@@ -305,7 +305,7 @@ Error check_increasing(const ListRef<E>& elements, Error error) {
     return Error::None;
 }
 
-/// Searches the `elements`, which are in order, with `compare(i)` of the element at `i` & a key.
+/// Searches the `elements`, which are in order, with `compare(i)` of the element at `i` and a key.
 ///
 /// Returns the index of the element that is the key, or `std::nullopt` if there is none.
 template <typename F>
@@ -332,7 +332,7 @@ std::optional<std::size_t> search_with(std::size_t size, F&& compare) {
 /// Returns the index of the element, or `std::nullopt` if no element is the `key`.
 ///
 /// # Note
-/// - A key ordered by its bytes is encoded once, & a key that can't be encoded isn't there.
+/// - A key ordered by its bytes is encoded once, and a key that can't be encoded isn't there.
 template <typename E>
 std::optional<std::size_t> search(const ListRef<E>& elements, const KeyOf<E>& key) {
     if constexpr (E::is_ordered_by_bytes) {
@@ -669,8 +669,8 @@ private:
 /// A view of encoded elements of the codec `E`: a list, an array, or the values of a map.
 ///
 /// # Note
-/// - An element is read when it is got, & the others aren't decoded.
-/// - A `bool` element is a bit, fixed-size elements are back to back, & others are after ends.
+/// - An element is read when it is got, and the others aren't decoded.
+/// - A `bool` element is a bit, fixed-size elements are back to back, and others are after ends.
 /// - A default view has no elements.
 template <typename E>
 class ListRef {
@@ -810,11 +810,11 @@ private:
     ListRef<E> elements_;
 };
 
-/// A view of an encoded map of the keys of the codec `K` & the values of the codec `V`.
+/// A view of an encoded map of the keys of the codec `K` and the values of the codec `V`.
 ///
 /// # Note
-/// - The keys are in the order of the format, & a lookup is a binary search of them.
-/// - An entry is a pair of the view of its key & the view of its value.
+/// - The keys are in the order of the format, and a lookup is a binary search of them.
+/// - An entry is a pair of the view of its key and the view of its value.
 /// - A default view has no entries.
 template <typename K, typename V>
 class MapRef {
@@ -896,7 +896,7 @@ private:
     ListRef<V> values_;
 };
 
-/// A field of an encoded message: its tag number & its encoded value.
+/// A field of an encoded message: its tag number and its encoded value.
 struct FieldRef {
     /// The tag number.
     std::uint16_t tag = 0;
@@ -1008,7 +1008,7 @@ private:
         return detail::load_u16(bytes_.data() + codec::high_tags_offset + 2 * index);
     }
 
-    /// Gets the end list & the values.
+    /// Gets the end list and the values.
     Bytes entries() const noexcept {
         return bytes_.subspan(codec::high_tags_offset + 2 * high());
     }

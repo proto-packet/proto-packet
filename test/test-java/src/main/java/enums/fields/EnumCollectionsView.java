@@ -32,7 +32,7 @@ public interface EnumCollectionsView extends Source<EnumCollections> {
     List<Color> two();
 
     /**
-     * A map of enum keys &amp; values.
+     * A map of enum keys and values.
      *
      * @return the value
      */

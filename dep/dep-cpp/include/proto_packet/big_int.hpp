@@ -26,7 +26,7 @@ class BigInt;
 /// A view of an encoded `bigint`, its fewest little-endian two's complement bytes.
 ///
 /// # Note
-/// - So 0 has no bytes, & the last byte is only `0x00` or `0xFF` when it holds the sign.
+/// - So 0 has no bytes, and the last byte is only `0x00` or `0xFF` when it holds the sign.
 /// - The bytes of each integer are one encoding, so equal integers have equal bytes.
 /// - It is ordered by number.
 /// - A default view is 0.
@@ -187,7 +187,7 @@ private:
 ///
 /// # Note
 /// - It is kept as its encoding, its fewest little-endian two's complement bytes.
-/// - So 0 has no bytes, & it is viewed as a [BigIntRef] as it is.
+/// - So 0 has no bytes, and it is viewed as a [BigIntRef] as it is.
 /// - It is ordered by number.
 class BigInt {
 public:
@@ -244,7 +244,7 @@ public:
         return BigInt(detail::trusted, std::move(bytes));
     }
 
-    /// Creates the integer of the `magnitude` & the sign.
+    /// Creates the integer of the `magnitude` and the sign.
     static BigInt from_magnitude(bool negative, const detail::BigUint& magnitude) {
         std::vector<std::uint8_t> bytes = magnitude.to_le_bytes();
         bytes.push_back(0);
@@ -261,7 +261,7 @@ public:
     /// Parses the decimal `text` of an integer. (ex: `-123`)
     ///
     /// # Note
-    /// - The text is an optional `-` & digits.
+    /// - The text is an optional `-` and digits.
     static std::optional<BigInt> from_text(std::string_view text) {
         const bool negative = !text.empty() && text[0] == '-';
         text.remove_prefix(negative ? 1 : 0);

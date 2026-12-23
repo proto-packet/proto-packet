@@ -12,7 +12,7 @@ import (
 	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
 )
 
-// vector is a line of the test vectors: a value of a type, as JSON & as hex.
+// vector is a line of the test vectors: a value of a type, as JSON and as hex.
 type vector struct {
 	Type string `json:"type"`
 	JSON string `json:"json"`

@@ -27,10 +27,10 @@ export interface Vec3 {
   setY: number;
 }
 
-/** The codec of {@link Vec3}, with its binary & JSON functions. */
+/** The codec of {@link Vec3}, with its binary and JSON functions. */
 export declare const Vec3: pp.Struct<Vec3, Vec3Ref>;
 
-/** The read-only fields of {@link Vec3}, which its native value & its forms have. */
+/** The read-only fields of {@link Vec3}, which its native value and its forms have. */
 export interface Vec3View {
   /** A field renamed in JavaScript. */
   readonly first: number;
@@ -39,7 +39,7 @@ export interface Vec3View {
   readonly setY: number;
 }
 
-/** The fields of {@link Vec3}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Vec3}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface Vec3ViewMut extends Vec3View {
   /** A field renamed in JavaScript. */
   first: number;
@@ -68,7 +68,7 @@ export declare class Vec3Mut extends Vec3Ref {
   set setY(value: number);
 }
 
-/** A buf of an encoded {@link Vec3}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Vec3}, which owns its bytes and sets each field. */
 export declare class Vec3Buf extends Vec3Mut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -95,10 +95,10 @@ export interface Map_ {
   constructor_: number;
 }
 
-/** The codec of {@link Map_}, with its binary & JSON functions. */
+/** The codec of {@link Map_}, with its binary and JSON functions. */
 export declare const Map_: pp.Struct<Map_, MapRef>;
 
-/** The read-only fields of {@link Map_}, which its native value & its forms have. */
+/** The read-only fields of {@link Map_}, which its native value and its forms have. */
 export interface MapView {
   /** A field named like a member of every object. */
   readonly toString_: number;
@@ -107,7 +107,7 @@ export interface MapView {
   readonly constructor_: number;
 }
 
-/** The fields of {@link Map_}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link Map_}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface MapViewMut extends MapView {
   /** A field named like a member of every object. */
   toString_: number;
@@ -136,14 +136,14 @@ export declare class MapMut extends MapRef {
   set constructor_(value: number);
 }
 
-/** A buf of an encoded {@link Map_}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Map_}, which owns its bytes and sets each field. */
 export declare class MapBuf extends MapMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
 }
 
 /**
- * A message with a renamed field & a field of a renamed type.
+ * A message with a renamed field and a field of a renamed type.
  *
  * ```pps
  * message Labeled {
@@ -174,10 +174,10 @@ export interface Labeled {
   $unknown?: pp.UnknownField[] | undefined;
 }
 
-/** The codec of {@link Labeled}, with its binary & JSON functions. */
+/** The codec of {@link Labeled}, with its binary and JSON functions. */
 export declare const Labeled: pp.Message<Labeled, LabeledRef>;
 
-/** The read-only fields of {@link Labeled}, which its native value & its forms have. */
+/** The read-only fields of {@link Labeled}, which its native value and its forms have. */
 export interface LabeledView {
   /** A field renamed in JavaScript, with a rename in snake case like a name in the schema. */
   readonly pageTitle?: string | undefined;
@@ -206,7 +206,7 @@ export declare class LabeledRef extends pp.MessageRef<Labeled> implements Labele
   get map(): MapRef | undefined;
 }
 
-/** A buf of an encoded {@link Labeled}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link Labeled}, which owns its bytes and sets each field. */
 export declare class LabeledBuf extends LabeledRef {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);
@@ -245,7 +245,7 @@ export type Tone =
   | 'Deep'
   | number;
 
-/** The codec of {@link Tone}, with its binary & JSON functions. */
+/** The codec of {@link Tone}, with its binary and JSON functions. */
 export declare const Tone: pp.Enum<Tone>;
 
 /**
@@ -276,10 +276,10 @@ export type Value =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link Value}, with its binary & JSON functions. */
+/** The codec of {@link Value}, with its binary and JSON functions. */
 export declare const Value: pp.Variant<Value, ValueRef, ValueBuf>;
 
-/** The read-only cases of {@link Value}, which its native value & its forms have. */
+/** The read-only cases of {@link Value}, which its native value and its forms have. */
 export type ValueView =
   | {
       /** A case renamed in JavaScript. */
@@ -293,10 +293,10 @@ export type ValueView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Value}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Value}, with its case and the ref of its value. */
 export type ValueRef = pp.VariantRef<Value> & ValueView;
 
-/** A buf of an encoded {@link Value}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Value}, which owns its bytes and is set to a value. */
 export type ValueBuf = pp.VariantBuf<Value> & ValueView;
 
 /** The class of the refs of {@link Value}. */
@@ -306,7 +306,8 @@ export declare const ValueRef: pp.PacketClass<Value, ValueRef>;
 export declare const ValueBuf: pp.PacketClass<Value, ValueBuf>;
 
 /**
- * A service renamed in JavaScript, with a renamed call & calls named like members of every object.
+ * A service renamed in JavaScript, with a renamed call and calls named like members of every
+ * object.
  *
  * ```pps
  * service Lookup {
@@ -383,16 +384,16 @@ export interface C {
   value: number;
 }
 
-/** The codec of {@link C}, with its binary & JSON functions. */
+/** The codec of {@link C}, with its binary and JSON functions. */
 export declare const C: pp.Struct<C, CRef>;
 
-/** The read-only fields of {@link C}, which its native value & its forms have. */
+/** The read-only fields of {@link C}, which its native value and its forms have. */
 export interface CView {
   /** A field. */
   readonly value: number;
 }
 
-/** The fields of {@link C}, whose fixed-size fields its native value, its mut & its buf set. */
+/** The fields of {@link C}, whose fixed-size fields its native value, its mut and its buf set. */
 export interface CViewMut extends CView {
   /** A field. */
   value: number;
@@ -412,7 +413,7 @@ export declare class CMut extends CRef {
   set value(value: number);
 }
 
-/** A buf of an encoded {@link C}, which owns its bytes & sets each field. */
+/** A buf of an encoded {@link C}, which owns its bytes and sets each field. */
 export declare class CBuf extends CMut {
   /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
   constructor(bytes: Uint8Array);

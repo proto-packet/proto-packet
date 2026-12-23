@@ -6,7 +6,7 @@ use std::path::Path;
 impl Command {
     //! Check
 
-    /// Checks the project in the `source` folder & prints its warnings, without generating code.
+    /// Checks the project in the `source` folder and prints its warnings, without generating code.
     pub(crate) fn check(&self, source: &Path) -> Result<(), Vec<Report>> {
         let warnings: Vec<FileWarnings> = self
             .compiler(Some(source))?

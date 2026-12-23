@@ -11,7 +11,7 @@ impl RustGenerator {
     /// Generates the impl block with the encoding of the `target` type of a `noun`.
     ///
     /// # Note
-    /// - The block has the `encoded_len` & the `unchecked` encoding functions.
+    /// - The block has the `encoded_len` and the `unchecked` encoding functions.
     /// - The function that checks the `target` slice is the same for every form.
     pub(crate) fn gen_encoding<T>(
         &self,
@@ -108,8 +108,10 @@ impl RustGenerator {
     /// Generates the function that encodes a `noun` to a slice without checking it.
     ///
     /// # Note
-    /// - The function runs the unsafe `statements` on the `target` slice & ends with the `result`.
-    /// - The statements are one unsafe block, & the `support` module is imported when they use it.
+    /// - The function runs the unsafe `statements` on the `target` slice and ends with the
+    ///   `result`.
+    /// - The statements are one unsafe block, and the `support` module is imported when they use
+    ///   it.
     pub(crate) fn gen_encode_to_slice_unchecked_with(
         &self,
         noun: &str,
@@ -164,7 +166,7 @@ impl RustGenerator {
     /// Generates the impl block with the decoding of the native type of the `context`.
     ///
     /// # Note
-    /// - A slice is validated & decoded by the ref.
+    /// - A slice is validated and decoded by the ref.
     /// - The `decode_unchecked` function decodes bytes that are already validated.
     pub(crate) fn gen_native_decoding<C>(
         &self,

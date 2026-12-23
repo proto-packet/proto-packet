@@ -9,7 +9,7 @@
 ///     // An array of enums.
 ///     two: [3]enums.colors.Color;
 ///
-///     // A map of enum keys & values.
+///     // A map of enum keys and values.
 ///     three: map<enums.colors.Level, enums.colors.Color>;
 ///
 ///     // An optional array of enums.
@@ -87,7 +87,7 @@ impl EnumCollections {
 
     /// Sets the element at the `index` of the `one` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_one_at(
         &mut self,
         index: usize,
@@ -122,7 +122,7 @@ impl EnumCollections {
 
     /// Sets the element at the `index` of the `two` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     pub fn set_two_at(
         &mut self,
         index: usize,
@@ -204,7 +204,7 @@ impl EnumCollections {
 
     /// Sets the element at the `index` of the `four` field. Returns the previous element.
     ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An `index` past the last element returns `None` and leaves the field as it is.
     /// An absent field returns `None` too.
     pub fn set_four_at(
         &mut self,

@@ -8,9 +8,9 @@ import io.github.protopacket.types.Probability32
 import io.github.protopacket.types.Probability8
 
 /**
- * The getters of a [ProbabilityFields], which its ref & its buf share.
+ * The getters of a [ProbabilityFields], which its ref and its buf share.
  *
- * A collection of a value holds its values, & of a form holds their forms.
+ * A collection of a value holds its values, and of a form holds their forms.
  */
 interface ProbabilityFieldsView : Source<ProbabilityFields> {
     /** A `p8` field. */
@@ -31,7 +31,7 @@ interface ProbabilityFieldsView : Source<ProbabilityFields> {
     /** An array of `p16` values. */
     val six: List<Probability16>
 
-    /** A map of `p8` keys & `p32` values. */
+    /** A map of `p8` keys and `p32` values. */
     val seven: Map<Probability8, Probability32>
 
     /** A list of plain structs of probabilities. */

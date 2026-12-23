@@ -32,7 +32,7 @@ pub fn mix(h: u64, value: u64) -> u64 {
         .rotate_left(23)
 }
 
-/// Folds the `text` into the checksum `h`: its length, its first byte & its last byte.
+/// Folds the `text` into the checksum `h`: its length, its first byte and its last byte.
 ///
 /// # Note
 /// - The bytes in between aren't read. Reading them costs the same in every format, so it would
@@ -311,7 +311,7 @@ pub struct Vec3 {
     pub z: f32,
 }
 
-/// A triangle of 3 points & its normal.
+/// A triangle of 3 points and its normal.
 #[derive(
     Copy,
     Clone,
@@ -491,7 +491,7 @@ pub enum Payment {
     Cash(i64),
 }
 
-/// An order, which is a document with nested records, a list, a map, an enum & a variant.
+/// An order, which is a document with nested records, a list, a map, an enum and a variant.
 #[derive(
     Clone,
     PartialEq,
@@ -653,7 +653,7 @@ impl<const N: usize> Model for Order<N> {
 /// that has few of its fields, which is the usual shape of a value that can get new fields.
 ///
 /// # Note
-/// - The fields are a list here, & each format has a field of its own for each of them.
+/// - The fields are a list here, and each format has a field of its own for each of them.
 #[derive(
     Clone,
     PartialEq,

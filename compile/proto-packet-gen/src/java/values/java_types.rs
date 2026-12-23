@@ -201,7 +201,7 @@ impl JavaGenerator {
     /// # Note
     /// - A list, a set or a map is copied to an immutable one, in the order of its type.
     /// - The length of an array is checked.
-    /// - A decimal is checked & given the scale of its type, including in collections.
+    /// - A decimal is checked and given the scale of its type, including in collections.
     pub(crate) fn stored_ref(&self, file: &JavaFile, type_tag: &TypeTag, value: &str) -> String {
         let containers: String = file.rt("codec.Containers");
         match type_tag {

@@ -30,9 +30,9 @@ static void decode_check_encodes(
 /**
  * Checks the `len` `bytes` as an encoding of the `type`.
  *
- * - A ref & a buf accept the bytes when decoding does, & fail with the same error otherwise.
+ * - A ref and a buf accept the bytes when decoding does, and fail with the same error otherwise.
  * - Bytes that decode are the one encoding of their value, so the value encodes back to them.
- * - The ref, the bufs & the mut of bytes that decode agree with the value.
+ * - The ref, the bufs and the mut of bytes that decode agree with the value.
  */
 static void decode_check(const pp_type *type, const uint8_t *bytes, size_t len) {
     pp_arena arena;

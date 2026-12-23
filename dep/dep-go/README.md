@@ -26,16 +26,16 @@ The code of a project imports the generated packages of the projects it depends 
 
 Each schema file is a package, in the folder of its mod path under the target folder.
 
-| Schema               | Go                                                                       |
-|----------------------|--------------------------------------------------------------------------|
-| `struct`, `message`  | A struct, with `MarshalBinary`, `UnmarshalBinary`, `MarshalJSON` & more. |
-| `enum`               | A `uint16` type, with a constant for each case.                          |
-| `variant`            | An interface, with a struct for each case.                               |
-| `option<T>`          | `protopacket.Option[T]`.                                                 |
-| `[]T`, `set<T>`      | `[]T`, with a set's elements sorted when it is written.                  |
-| `map<K, V>`          | `map[K]V`, or `[]protopacket.Entry[K, V]` for keys Go can't compare.     |
-| `box T`              | `*T`, where `nil` is the zero value, or absent for `box option<T>`.      |
-| `service`            | An interface, with a wrapper that is a `protopacket.Service` & a client. |
+| Schema              | Go                                                                         |
+|---------------------|----------------------------------------------------------------------------|
+| `struct`, `message` | A struct, with `MarshalBinary`, `UnmarshalBinary`, `MarshalJSON` and more. |
+| `enum`              | A `uint16` type, with a constant for each case.                            |
+| `variant`           | An interface, with a struct for each case.                                 |
+| `option<T>`         | `protopacket.Option[T]`.                                                   |
+| `[]T`, `set<T>`     | `[]T`, with a set's elements sorted when it is written.                    |
+| `map<K, V>`         | `map[K]V`, or `[]protopacket.Entry[K, V]` for keys Go can't compare.       |
+| `box T`             | `*T`, where `nil` is the zero value, or absent for `box option<T>`.        |
+| `service`           | An interface, with a wrapper that is a `protopacket.Service` and a client. |
 
 ## Number Types
 
@@ -48,24 +48,24 @@ The numbers Go doesn't have are types of this module.
 | `p8`, `p16`, `p32` | `protopacket.Probability8`, `protopacket.Probability16`, `protopacket.Probability32`. |
 | `bigint`           | `protopacket.BigInt`, which is a `*big.Int` where `nil` is 0.                         |
 
-- A float has no `-0.0`, & is ordered by number with the NaN last. (ex: `Float16From(0.1)`)
+- A float has no `-0.0`, and is ordered by number with the NaN last. (ex: `Float16From(0.1)`)
 - The text of a float is its shortest decimal that reads back as it, like its JSON. (ex: `65500.0`)
-- An `f128` converts to & from an `f64` & text, with ties to even. (ex: `ParseFloat128("0.1")`)
+- An `f128` converts to and from an `f64` and text, with ties to even. (ex: `ParseFloat128("0.1")`)
 - A decimal is its scaled integer, so it is exact. (ex: `Fixed64[D10, D2]` of `1250` is `12.50`)
-- The digits `P` & `S` are the types `D0` to `D38`, & a decimal of more than `P` digits isn't created.
-- A probability is its bits `n` over the largest `n`, & converts to & from an `f64`. (ex: `Probability8Of(0.2)`)
-- A decoded `bigint` is never `nil`, & a `bigint` key is in a `[]protopacket.Entry[K, V]`.
+- The digits `P` and `S` are the types `D0` to `D38`, and a decimal of more than `P` digits isn't created.
+- A probability is its bits `n` over the largest `n`, and converts to and from an `f64`. (ex: `Probability8Of(0.2)`)
+- A decoded `bigint` is never `nil`, and a `bigint` key is in a `[]protopacket.Entry[K, V]`.
 
 ## Values
 
 - The zero value of an enum isn't a case, so an enum field is set before its value is encoded.
-- A variant field holds a case, & a case of a tag the schema doesn't have is kept as it is.
-- A message keeps the fields of the tags the schema doesn't have, & writes them back.
+- A variant field holds a case, and a case of a tag the schema doesn't have is kept as it is.
+- A message keeps the fields of the tags the schema doesn't have, and writes them back.
 - A value is encoded in one pass, with no reflection, by the methods generated for its type.
 
 ## Forms
 
-A struct, a message or a variant `Point` has forms that read & write its bytes without decoding them.
+A struct, a message or a variant `Point` has forms that read and write its bytes without decoding them.
 
 | Form             | Go                                                                                 |
 |------------------|------------------------------------------------------------------------------------|
@@ -76,32 +76,32 @@ A struct, a message or a variant `Point` has forms that read & write its bytes w
 | `PointView`      | A read-only interface that native values, refs, bufs and muts share via `PointViewOf` and `View()`. |
 | `PointViewMut`   | An interface of a struct's fixed-size setters and `View()`, which its mut and its buf satisfy.      |
 
-- A getter of a struct, a message or a variant gets its ref, & a getter of a list, a set or a map
+- A getter of a struct, a message or a variant gets its ref, and a getter of a list, a set or a map
   gets a `protopacket.ListRef`, `SetRef` or `MapRef`, which reads an element when it is got.
-- A getter of a `string` copies it, since Go can't borrow one from bytes the caller can change, &
+- A getter of a `string` copies it, since Go can't borrow one from bytes the caller can change, and
   a getter of `[]byte` is a slice of the bytes.
 - A `PointRef(b)` conversion doesn't check the bytes, so it is only for bytes already checked.
-- A setter of a buf rewrites the bytes after the field when its size changes, & a setter of a mut
+- A setter of a buf rewrites the bytes after the field when its size changes, and a setter of a mut
   is only for a field of a fixed size, so the bytes never move.
 - A buf sets an element of a list or an array with `SetStepsAt(i, v)`, an entry of a map with
-  `SetScoresEntry(k, v)` & `RemoveScoresEntry(k)`, & an element of a set with `AddTagsElement(v)`
-  & `RemoveTagsElement(v)`. A mut has `SetStepsAt` for an array of a fixed size.
+  `SetScoresEntry(k, v)` and `RemoveScoresEntry(k)`, and an element of a set with `AddTagsElement(v)`
+  and `RemoveTagsElement(v)`. A mut has `SetStepsAt` for an array of a fixed size.
 - An index past the last element, or of an absent array, fails with `protopacket.ErrIndexOutOfRange`.
-  An absent map or set gets its first entry, & a remover gets if the entry was there.
+  An absent map or set gets its first entry, and a remover gets if the entry was there.
 - `PointViewOf(&point)` gets the shared view of a native value, and `Ref.View()`, `Buf.View()`,
   `Mut.View()` and `ViewMut.View()` get the shared view of encoded forms.
 - Collection getters on a shared view return `protopacket.ListView`, `SetView` or `MapView`.
 - `PointViewMutOf(&point)` gets the view mut of a native value. A native struct has no setters of
   its own, since a method on it could clash with a field.
-- A builder holds `protopacket.Elements` & `Entries`, so a list of the program is mapped when it is
+- A builder holds `protopacket.Elements` and `Entries`, so a list of the program is mapped when it is
   written, with `protopacket.MapList`, `MapEntries`, `MapOption` or `MapPointer`.
-- A type with nothing to map, & a case of a variant without a builder, is its own builder.
-- A map of a builder is in any order, & is sorted when it is written.
+- A type with nothing to map, and a case of a variant without a builder, is its own builder.
+- A map of a builder is in any order, and is sorted when it is written.
 
 ## Services
 
-A service `Greeter` is an interface with a method for each call, which takes a `context.Context` &
-the request, & gets the response or an error. `NewGreeterService` wraps an implementation in a
+A service `Greeter` is an interface with a method for each call, which takes a `context.Context` and
+the request, and gets the response or an error. `NewGreeterService` wraps an implementation in a
 `*GreeterService`, a `protopacket.Service` that handles a call by its name, in binary or in JSON.
 
 - A call that fails with a `*protopacket.ServiceError` fails with its reason, an HTTP status.
@@ -113,7 +113,7 @@ The `packethttp` package serves a service with `net/http`:
 http.Handle("/services.Greeter/", packethttp.Handler(services.NewGreeterService(greeter)))
 ```
 
-- A call is a `POST` to `/{service}/{call}`, with the request & the response as the bodies.
+- A call is a `POST` to `/{service}/{call}`, with the request and the response as the bodies.
 - Its format is the `fmt` query parameter, else the `Content-Type` of the request, else binary.
 - A request has at most `DefaultBodyLimit` bytes, or the limit given to `HandlerWithBodyLimit`.
 - `AuthorizedHandler` runs an `Authorizer` before each call, which gets the `ctx` the call runs with.
@@ -121,7 +121,7 @@ http.Handle("/services.Greeter/", packethttp.Handler(services.NewGreeterService(
 - It is a package of its own, so a program that doesn't use HTTP doesn't link `net/http`.
 
 A service with calls has a client: `NewGreeterClient` makes a `*GreeterClient` with a
-`protopacket.Transport`, & each of its methods makes a call in the format of the transport.
+`protopacket.Transport`, and each of its methods makes a call in the format of the transport.
 
 ```go
 client := services.NewGreeterClient(packethttp.NewTransport("https://example.com/api"))
@@ -130,12 +130,12 @@ response, err := client.Greet(ctx, request)
 
 - `protopacket.NewLocalTransport` calls a service in this process, with the `ctx` of each call.
 - `packethttp.NewTransport` calls the services that `packethttp` serves, with `http.DefaultClient`.
-- `NewTransportWithClient` calls with another `*http.Client`, & `WithHeader` adds a header to every call.
-- Both transports are binary by default, & `WithFormat(protopacket.FormatJSON)` makes their calls in JSON.
+- `NewTransportWithClient` calls with another `*http.Client`, and `WithHeader` adds a header to every call.
+- Both transports are binary by default, and `WithFormat(protopacket.FormatJSON)` makes their calls in JSON.
 - Another transport is binary, unless it is a `protopacket.FormatTransport` with a `Format` method.
 - A call fails with a `*protopacket.ClientError`, whose `Kind` is `ClientInvalidRequest`,
   `ClientTransport`, `ClientService` or `ClientInvalidResponse`.
 - The error of a `ClientService` error is the error of the service, which `errors.As` finds.
-- Over HTTP, an error is the reason of its status, & a status that isn't a reason is `ClientTransport`.
+- Over HTTP, an error is the reason of its status, and a status that isn't a reason is `ClientTransport`.
 
-The binary format & JSON are on [protopacket.com](https://protopacket.com).
+The binary format and JSON are on [protopacket.com](https://protopacket.com).

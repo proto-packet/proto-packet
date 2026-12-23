@@ -97,7 +97,7 @@ impl GoFile<'_> {
         code.close();
     }
 
-    /// Gets the slot of the field at the `place`, if it is optional, & the place of its value,
+    /// Gets the slot of the field at the `place`, if it is optional, and the place of its value,
     /// which is there when it is present.
     pub(super) fn struct_value(
         &self,
@@ -124,7 +124,7 @@ impl GoFile<'_> {
     /// Writes the `EncodePacket` method of the struct or its builder, in the `form`.
     ///
     /// # Note
-    /// - The header has the fixed-size fields in their order, then the bits & the end list.
+    /// - The header has the fixed-size fields in their order, then the bits and the end list.
     /// - The tail has the variable-size fields in their order.
     pub(super) fn gen_struct_encode(
         &self,
@@ -205,7 +205,7 @@ impl GoFile<'_> {
         }
     }
 
-    /// Writes the bytes of the bits of the struct: the presence bits & the `bool` values.
+    /// Writes the bytes of the presence bits and the `bool` values of the struct.
     fn encode_struct_bits(
         &self,
         code: &mut GoCode,
@@ -468,7 +468,7 @@ impl GoFile<'_> {
     /// Writes the JSON reading of the object of the struct's fields.
     ///
     /// # Note
-    /// - A field that isn't optional can't be missing, & a key of another name is skipped.
+    /// - A field that isn't optional can't be missing, and a key of another name is skipped.
     /// - An optional field of a type that isn't optional is absent when it is null.
     fn read_struct_json_object(
         &self,

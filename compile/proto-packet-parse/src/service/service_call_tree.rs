@@ -31,7 +31,7 @@ pub struct ServiceCallTree {
 impl ServiceCallTree {
     //! Constants
 
-    /// The keyword between the request & the response.
+    /// The keyword between the request and the response.
     pub const RETURNS_KEYWORD: &'static str = "returns";
 }
 

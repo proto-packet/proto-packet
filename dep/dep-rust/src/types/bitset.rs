@@ -8,7 +8,7 @@ use core::fmt::{Debug, Formatter};
 /// # Note
 /// - The bits are kept as their encoding, with a 1 bit after them, so it is borrowed as is.
 /// - A bitset is ordered like a list of `bool` values.
-/// - So a bitset is ordered by its first bit that differs, & then by its length.
+/// - So a bitset is ordered by its first bit that differs, and then by its length.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Default)]
 pub struct Bitset {
@@ -91,7 +91,7 @@ impl Bitset {
     /// Sets the bit at the `index` to the `bit`. Returns the previous bit.
     ///
     /// # Note
-    /// - An `index` past the last bit leaves the bitset as it is, & returns `None`.
+    /// - An `index` past the last bit leaves the bitset as it is, and returns `None`.
     pub fn set(&mut self, index: usize, bit: bool) -> Option<bool> {
         let previous: bool = self.get(index)?;
         let mask: u8 = 1 << (index % 8);
@@ -131,7 +131,7 @@ impl Bitset {
         self.as_encoded().iter()
     }
 
-    /// Gets the encoded bytes: the bits, 8 to a byte, & then a 1 bit.
+    /// Gets the encoded bytes, which are the bits, 8 to a byte, and then a 1 bit.
     #[must_use]
     pub fn as_bytes(&self) -> &[u8] {
         self.bytes.as_slice()

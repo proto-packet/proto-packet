@@ -20,7 +20,9 @@ static uint64_t builders_next_bits(builders_steps *steps) {
     return high | middle | builders_next(steps, 4);
 }
 
-/** Checks that the `len` `bytes` are the encoding of the `value` of the `type`, & decode to it. */
+/**
+ * Checks that the `len` `bytes` are the encoding of the `value` of the `type`, and decode to it.
+ */
 static void builders_check_bytes(
     const pp_type *type,
     const uint8_t *bytes,
@@ -46,7 +48,7 @@ static void builders_check_bytes(
 /**
  * Checks a C value that borrows the data of the program, as a builder does.
  *
- * - It encodes in one pass to a target of any fill, writing each of its bytes & no others.
+ * - It encodes in one pass to a target of any fill, writing each of its bytes and no others.
  * - Its buf has its bytes.
  */
 static void builders_check(const pp_type *type, const void *value) {
@@ -82,7 +84,7 @@ static void builders_check(const pp_type *type, const void *value) {
 
 /* Refs */
 
-/** A ref of a message gets its fields in place, & lists the ones its type doesn't know. */
+/** A ref of a message gets its fields in place, and lists the ones its type doesn't know. */
 static void test_message_ref(void) {
     test_services_GreetRequest request = {{true, {"Ada", 3}}, {NULL, 0}};
     test_services_GreetRequestBuf buf;
@@ -122,7 +124,7 @@ static void test_message_ref(void) {
     test_services_GreetRequestBuf_free(&buf);
 }
 
-/** A ref of a struct gets its nested structs as refs, & its optional fields as options. */
+/** A ref of a struct gets its nested structs as refs, and its optional fields as options. */
 static void test_struct_ref(void) {
     test_structs_nested_StructFields value = {
         {1, 2},
@@ -201,7 +203,7 @@ static void test_struct_mut(void) {
     test_structs_nested_StructFieldsBuf_free(&buf);
 }
 
-/** A ref of a variant gets its tag & the value of its case, or the bytes of an unknown case. */
+/** A ref of a variant gets its tag and the value of its case, or the bytes of an unknown case. */
 static void test_variant_ref(void) {
     test_variants_shapes_ShapeBuf buf = {NULL, 0, 0};
     CHECK_OK(test_variants_shapes_ShapeBuf_set_circle(&buf, 7));
@@ -229,7 +231,7 @@ static void test_variant_ref(void) {
     }
 }
 
-/** The views of collections get their elements & entries, & find keys. */
+/** The views of collections get their elements and entries, and find keys. */
 static void test_collection_views(void) {
     uint32_t numbers[] = {1, 2, 3};
     test_Map_string_u32_Entry entries[] = {{{"a", 1}, 10}, {{"bb", 2}, 20}};
@@ -285,7 +287,7 @@ static void test_collection_views(void) {
 
 /* Bufs */
 
-/** A field that is added or removed moves the others in place, & the buf stays the encoding. */
+/** A field that is added or removed moves the others in place, and the buf stays the encoding. */
 static void test_integer_fields(void) {
     builders_steps steps = {7};
     for (int run = 0; run < 20; run++) {
@@ -483,7 +485,7 @@ static void test_variants(void) {
     builders_check(&test_variants_cases_ListCases_type, &cases);
 }
 
-/** An optional value holds the source of its value, & the keys of a map must be in order. */
+/** An optional value holds the source of its value, and the keys of a map must be in order. */
 static void test_sources_of_values(void) {
     uint8_t bytes[] = {4, 5};
     test_messages_optional_fields_ListFields lists;

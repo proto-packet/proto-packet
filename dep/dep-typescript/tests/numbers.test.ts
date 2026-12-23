@@ -70,7 +70,7 @@ test('an f16 is the nearest f16, with ties to even', (): void => {
     assert.equal(f16Bits(value), bits, String(value));
   }
 
-  // every f16 is exact as a number, & is read back from its shortest number
+  // every f16 is exact as a number, and is read back from its shortest number
   for (let bits: number = 0; bits <= 0xffff; bits++) {
     if (isF16Bits(bits)) {
       assert.equal(f16Bits(f16FromBits(bits)), bits, bits.toString(16));
@@ -223,7 +223,7 @@ test('the text of an f128 is its shortest decimal, & is read back as it', (): vo
     assert.equal(quadText(float.toString()).bits, float.bits, String(value));
   }
 
-  // asymmetric power of 2, >1000 digits, & large zero-runs canceling large exponents
+  // asymmetric power of 2, >1000 digits, and large zero-runs canceling large exponents
   assert.equal(quadText('0.' + '0'.repeat(1_000_000) + '1e+1000001').toString(), '1.0');
   assert.equal(quadText('1' + '0'.repeat(1_000_001) + 'e-1000001').toString(), '1.0');
   assert.equal(quadText('1.' + '0'.repeat(1_500) + '5').bits, Float128.fromNumber(1).bits);
@@ -296,7 +296,7 @@ test('a fixed<P, S> is its scaled bigint, & its text has exactly S digits after 
   assert.equal(fixed(38, 0).text(10n ** 38n - 1n), '9'.repeat(38));
   assert.equal(price.toNumber(1250n), 12.5);
 
-  // fewer digits after the point are read too, & nothing is rounded
+  // fewer digits after the point are read too, and nothing is rounded
   const parsed: [string, bigint | undefined][] = [
     ['12', 1200n],
     ['12.5', 1250n],
@@ -327,7 +327,7 @@ test('a fixed<P, S> is its scaled bigint, & its text has exactly S digits after 
   new DataView(bytes.buffer).setBigInt64(0, -10_000_000_000n, true);
   throwsReason(() => price.read(new Reader(bytes), 0, 8, 1), 'InvalidFixed');
 
-  // its JSON is its text, & shorter text & an integer number are read, but a float number or more digits aren't
+  // its JSON is its text, and shorter text and an integer number are read, but a float number or more digits aren't
   assert.equal(price.toJson(-50n), '"-0.50"');
   assert.equal(price.readJson(parseJson('"7.5"'), 1), 750n);
   assert.equal(price.readJson(parseJson('-7'), 1), -700n);
@@ -346,7 +346,7 @@ test('a probability is a number from 0 to 1, written as the nearest bits / max',
   assert.equal(p16.fromBits(32768), 32768 / 65535);
   throwsReason(() => p8.fromBits(256), 'InvalidValue');
 
-  // the nearest probability, clamped to 0 & 1
+  // the nearest probability, clamped to 0 and 1
   const testCases: [number, number][] = [
     [0, 0],
     [1, 255],
@@ -379,7 +379,7 @@ test('a probability is a number from 0 to 1, written as the nearest bits / max',
   assert.equal(p8.compare(p8.fromBits(1), p8.fromBits(2)), -1);
   assert.equal(p8.compare(0.2, 0.2001), 0);
 
-  // its JSON is its number, & a number from 0 to 1 is read as the nearest probability
+  // its JSON is its number, and a number from 0 to 1 is read as the nearest probability
   assert.equal(p8.toJson(p8.fromBits(51)), '0.2');
   assert.equal(p32.toJson(1), '1.0');
   assert.equal(p32.toJson(p32.fromBits(Math.floor(0xffff_ffff / 3))), '0.3333333333333333');
@@ -418,7 +418,7 @@ test("a bigint is its fewest two's complement bytes, & 0 has none", (): void => 
     throwsReason(() => bigint.check(new Reader(encoded), 0, encoded.length, 1), 'InvalidBigInt');
   }
 
-  // a large one, & every one near the edges of its bytes
+  // a large one, and every one near the edges of its bytes
   const large: bigint = -123456789012345678901234567890123456789012345678901234567890n;
   for (let bits: bigint = 0n; bits <= 200n; bits++) {
     for (const value of [2n ** bits, 2n ** bits - 1n, -(2n ** bits), -(2n ** bits) - 1n, large]) {
@@ -427,7 +427,7 @@ test("a bigint is its fewest two's complement bytes, & 0 has none", (): void => 
     }
   }
 
-  // its JSON is its decimal text, & an integer number is read too
+  // its JSON is its decimal text, and an integer number is read too
   assert.equal(bigint.toJson(-129n), '"-129"');
   assert.equal(bigint.readJson(parseJson('"-0"'), 1), 0n);
   assert.equal(bigint.readJson(parseJson('"007"'), 1), 7n);

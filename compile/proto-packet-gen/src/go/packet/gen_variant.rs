@@ -40,7 +40,7 @@ impl GoFile<'_> {
         escape(case_type.as_str(), is_reserved)
     }
 
-    /// Writes the variant: an interface, & a struct for each case that implements it.
+    /// Writes the variant, which is an interface with a struct for each case.
     pub(crate) fn gen_variant(&self, code: &mut GoCode, variant: &Variant) {
         let type_name: String = GoNames.type_name(variant);
         let cases: Vec<GoCase<'_>> = variant
@@ -66,7 +66,7 @@ impl GoFile<'_> {
         self.gen_variant_forms(code, variant, type_name.as_str(), &cases);
     }
 
-    /// Writes the type of a case & its methods.
+    /// Writes the type of a case and its methods.
     fn gen_case(&self, code: &mut GoCode, type_name: &str, case: &GoCase<'_>) {
         let case_type: &str = case.type_name.as_str();
         code.blank();
@@ -175,7 +175,7 @@ impl GoFile<'_> {
         code.close();
     }
 
-    /// Writes the fns that decode a variant from binary & from JSON.
+    /// Writes the fns that decode a variant from binary and from JSON.
     fn gen_variant_unmarshal(&self, code: &mut GoCode, type_name: &str) {
         code.blank();
         code.line(
@@ -283,7 +283,7 @@ impl GoFile<'_> {
     /// Writes the fn that reads a variant from JSON.
     ///
     /// # Note
-    /// - A case is an object of its name & its value, or the name of a case without a value.
+    /// - A case is an object of its name and its value, or the name of a case without a value.
     /// - A case can also be read as base-64 bytes by its tag. (ex: `{"1": "AQ=="}`)
     fn gen_variant_decode_json(&self, code: &mut GoCode, type_name: &str, cases: &[GoCase<'_>]) {
         code.start_fn();

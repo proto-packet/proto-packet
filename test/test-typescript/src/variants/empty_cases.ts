@@ -34,7 +34,7 @@ export type Value =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link Value}, with its binary & JSON functions. */
+/** The codec of {@link Value}, with its binary and JSON functions. */
 export const Value: pp.Variant<Value, ValueRef, ValueBuf> = pp.variant({
   cases: ['None:1', 'Number:2', 'Unknown:3'],
   write(w, value, levels) {
@@ -122,7 +122,7 @@ export const Value: pp.Variant<Value, ValueRef, ValueBuf> = pp.variant({
   },
 });
 
-/** The read-only cases of {@link Value}, which its native value & its forms have. */
+/** The read-only cases of {@link Value}, which its native value and its forms have. */
 export type ValueView =
   | {
       /** No value. */
@@ -139,10 +139,10 @@ export type ValueView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Value}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Value}, with its case and the ref of its value. */
 export type ValueRef = pp.VariantRef<Value> & ValueView;
 
-/** A buf of an encoded {@link Value}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Value}, which owns its bytes and is set to a value. */
 export type ValueBuf = pp.VariantBuf<Value> & ValueView;
 
 /** The class of the refs of {@link Value}. */
@@ -175,7 +175,7 @@ export type Signal =
     }
   | pp.UnknownCase;
 
-/** The codec of {@link Signal}, with its binary & JSON functions. */
+/** The codec of {@link Signal}, with its binary and JSON functions. */
 export const Signal: pp.Variant<Signal, SignalRef, SignalBuf> = pp.variant({
   cases: ['Start:1', 'Stop:2'],
   write(w, value, levels) {
@@ -248,7 +248,7 @@ export const Signal: pp.Variant<Signal, SignalRef, SignalBuf> = pp.variant({
   },
 });
 
-/** The read-only cases of {@link Signal}, which its native value & its forms have. */
+/** The read-only cases of {@link Signal}, which its native value and its forms have. */
 export type SignalView =
   | {
       /** A start. */
@@ -260,10 +260,10 @@ export type SignalView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Signal}, with its case & the ref of its value. */
+/** A ref of an encoded {@link Signal}, with its case and the ref of its value. */
 export type SignalRef = pp.VariantRef<Signal> & SignalView;
 
-/** A buf of an encoded {@link Signal}, which owns its bytes & is set to a value. */
+/** A buf of an encoded {@link Signal}, which owns its bytes and is set to a value. */
 export type SignalBuf = pp.VariantBuf<Signal> & SignalView;
 
 /** The class of the refs of {@link Signal}. */
