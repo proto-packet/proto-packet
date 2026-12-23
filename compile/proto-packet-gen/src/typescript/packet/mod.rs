@@ -1,7 +1,9 @@
+mod gen_cases;
 mod gen_client;
 mod gen_element_setters;
 mod gen_enum;
 mod gen_forms;
+mod gen_json_types;
 mod gen_members;
 mod gen_message;
 mod gen_message_forms;

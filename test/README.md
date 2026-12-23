@@ -44,4 +44,5 @@ run each over its seeds, & test the language server.
 The project of each language has a `build.sh`, which generates its code, then formats, lints &
 tests its runtime & its project, except `test-rust/`, which the `build.sh` here builds. The root
 `build.sh` runs them all. The one of `test-typescript/` also formats & lints its benchmarks & its
-fuzz targets, & runs each target over its seeds.
+fuzz targets, & runs each target over its seeds. Its `json/` folder has the types of the JSON of the
+same projects, which its tests check against the JSON that the codecs write.

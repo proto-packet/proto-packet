@@ -32,6 +32,9 @@ pub(crate) enum ScriptType {
     /// A tuple of the element types. (ex: `[Point | null]`)
     Tuple(Vec<ScriptType>),
 
+    /// An object with a type for each key. (ex: `[key: string]` & `Point`)
+    Indexed(String, Box<ScriptType>),
+
     /// A type in parentheses. (ex: `(number | null)`)
     Parens(Box<ScriptType>),
 
@@ -77,7 +80,7 @@ impl ScriptType {
     ///
     /// # Note
     /// - The type arguments are each on a line when they don't fit, unless one is a simple type.
-    /// - A union of a named type & `null` is never broken, & any other has a line for each type.
+    /// - A union of an object & `null` is never broken, & any other has a line for each type.
     fn doc(&self) -> ScriptDoc {
         match self {
             Self::Name(name) => ScriptDoc::text(name),
@@ -93,9 +96,21 @@ impl ScriptType {
                 ScriptDoc::Concat(vec![ScriptDoc::text(name), args_doc])
             }
             Self::Array(element) => ScriptDoc::Concat(vec![element.doc(), ScriptDoc::text("[]")]),
+            Self::Tuple(elements) if elements.is_empty() => ScriptDoc::text("[]"),
             Self::Tuple(elements) => {
                 ScriptDoc::bracketed("[", elements.iter().map(Self::doc).collect(), ",", "]")
             }
+            Self::Indexed(index, value) => ScriptDoc::Group(vec![
+                ScriptDoc::text("{"),
+                ScriptDoc::Indent(vec![
+                    ScriptDoc::Line,
+                    ScriptDoc::text(format!("{index}: ")),
+                    value.annotation_doc(),
+                ]),
+                ScriptDoc::IfBroken(";"),
+                ScriptDoc::Line,
+                ScriptDoc::text("}"),
+            ]),
             Self::Parens(inner) => {
                 let inner: ScriptDoc = match inner.as_ref() {
                     Self::Union(members) if !inner.is_hugged_union() => ScriptDoc::Group(vec![
@@ -138,28 +153,28 @@ impl ScriptType {
         matches!(self, Self::Name(_))
     }
 
-    /// Checks if the type is a named type, with or without type arguments.
-    fn is_named(&self) -> bool {
+    /// Checks if the type is an object: a named type, or an object with a type for each key.
+    fn is_object(&self) -> bool {
         match self {
             Self::Name(name) => !KEYWORDS.contains(&name.as_str()) && !name.starts_with('\''),
-            Self::Generic(..) => true,
+            Self::Generic(..) | Self::Indexed(..) => true,
             _ => false,
         }
     }
 
-    /// Checks if the type is a union of a named type & of `null` or `void`, which Prettier never breaks.
+    /// Checks if the type is a union of an object & of `null` or `void`, which Prettier never breaks.
     fn is_hugged_union(&self) -> bool {
         let Self::Union(members) = self else {
             return false;
         };
-        let Some(named) = members.iter().position(Self::is_named) else {
+        let Some(object) = members.iter().position(Self::is_object) else {
             return false;
         };
         members
             .iter()
             .enumerate()
             .all(|(index, member): (usize, &Self)| {
-                index == named
+                index == object
                     || matches!(member, Self::Name(name) if name == "null" || name == "void")
             })
     }
@@ -189,10 +204,20 @@ impl TypeParser<'_> {
         Some(parsed)
     }
 
-    /// Parses a tuple, a type in parentheses, or a name with its type arguments.
+    /// Parses a tuple, an object, a type in parentheses, or a name with its type arguments.
     fn primary(&mut self) -> Option<ScriptType> {
+        if self.eat("[]") {
+            return Some(ScriptType::Tuple(Vec::default()));
+        }
         if self.eat("[") {
             return Some(ScriptType::Tuple(self.list("]")?));
+        }
+        if self.eat("{") {
+            let index: String = self.index()?;
+            let value: ScriptType = self.eat(":").then(|| self.union())??;
+            return self
+                .eat("}")
+                .then(|| ScriptType::Indexed(index, Box::new(value)));
         }
         if self.eat("(") {
             let inner: ScriptType = self.union()?;
@@ -213,6 +238,16 @@ impl TypeParser<'_> {
             items.push(self.union()?);
         }
         self.eat(close).then_some(items)
+    }
+
+    /// Parses the key of an object in brackets. (ex: `[key: string]` or `[key in Color]?`)
+    fn index(&mut self) -> Option<String> {
+        self.skip_spaces();
+        let rest: &str = &self.text[self.at..];
+        let key: usize = rest.starts_with('[').then(|| rest.find(']'))?? + 1;
+        let len: usize = key + usize::from(rest[key..].starts_with('?'));
+        self.at += len;
+        Some(rest[..len].to_string())
     }
 
     /// Parses a name or a string literal. (ex: `pp.Point` or `'Circle'`)

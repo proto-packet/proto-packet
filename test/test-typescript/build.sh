@@ -26,6 +26,14 @@ node --test
 "$PACKET" compile --lang typescript "$ROOT_DIR/test/test-dependencies/cards/schema" "$TS_DIR/dependencies/cards/src"
 "$PACKET" compile --lang typescript "$ROOT_DIR/test/test-dependencies/game/schema" "$TS_DIR/dependencies/game/src"
 
+# Compile JSON Types: the types of the JSON of the same projects
+"$PACKET" compile --lang typescript --json-types "$ROOT_DIR/test/schema" "$TS_DIR/json/src"
+"$PACKET" compile --lang typescript --json-types "$TS_DIR/schema" "$TS_DIR/json/renames"
+for project in core cards game; do
+    "$PACKET" compile --lang typescript --json-types "$ROOT_DIR/test/test-dependencies/$project/schema" \
+        "$TS_DIR/json/dependencies/$project"
+done
+
 # Name Errors: each schema file or project fails with the error code on its first line
 for file in "$TS_DIR/errors/"*.pps; do
     code="$(head -n 1 "$file" | sed -n 's|^// error: ||p')"
@@ -35,6 +43,9 @@ for file in "$TS_DIR/errors/"*.pps; do
         echo "$output" >&2
         exit 1
     fi
+
+    # The names only conflict in the code, which the JSON types don't have
+    "$PACKET" gen --lang typescript --json-types "$file" >/dev/null
 done
 for dir in "$TS_DIR/errors/"*/; do
     file="$(find "$dir" -maxdepth 1 -name '*.pps' | head -n 1)"
@@ -51,8 +62,10 @@ done
 cd "$TS_DIR"
 npm ci --no-audit --no-fund --loglevel=error
 npx prettier --check --log-level=warn src renames dependencies/core/src dependencies/cards/src dependencies/game/src
+npx prettier --check --log-level=warn json/src json/renames json/dependencies
 npx prettier --write --log-level=warn .
 npx tsc -p .
+npx tsc -p json
 node --test
 
 # Changed Dependency: a dependency compiled from another version of its schema fails at load

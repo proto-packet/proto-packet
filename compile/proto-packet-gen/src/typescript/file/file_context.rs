@@ -111,6 +111,14 @@ impl FileContext<'_> {
         self.named_with_usage(name, true, true)
     }
 
+    /// Gets the name in this module of the type with the `name`, & imports only its type.
+    ///
+    /// # Note
+    /// - Used for the JSON types, which have no values.
+    pub(crate) fn named_type(&mut self, name: QualifiedNameRef<'_>) -> String {
+        self.named_with_usage(name, false, true)
+    }
+
     /// Gets the name in this module of the type with the `name` for a value-only check.
     ///
     /// # Note

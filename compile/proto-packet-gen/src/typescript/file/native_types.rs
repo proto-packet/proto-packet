@@ -69,7 +69,7 @@ impl FileContext<'_> {
     }
 
     /// Gets the native type of the `integer` type.
-    const fn integer_type(integer: IntegerType) -> &'static str {
+    pub(super) const fn integer_type(integer: IntegerType) -> &'static str {
         match integer {
             IntegerType::UnsignedInt64
             | IntegerType::UnsignedInt128

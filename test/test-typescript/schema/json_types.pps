@@ -1,0 +1,51 @@
+// An enum of the keys of a map.
+enum Key {
+
+    // The first key.
+    One = 1;
+
+    // The second key.
+    Two = 2;
+}
+
+// A struct of the types whose JSON is unlike the JSON of their elements.
+struct JsonFields {
+
+    // Optional values of an optional type, which are arrays of zero or one values.
+    nested_options: []option<option<u8>>;
+
+    // An optional field of an optional value of an optional type.
+    optional_nested_option: option<option<option<f32>>>;
+
+    // Optional floats, which are numbers or the names of values that aren't finite.
+    optional_floats: []option<f64>;
+
+    // A set of `u8` values, which is an array of numbers & not bytes.
+    byte_set: set<u8>;
+
+    // A map whose keys aren't text, which is an array of entries.
+    entries: map<bool, option<u8>>;
+
+    // A map of optional enums, whose keys aren't text either.
+    optional_keys: map<option<Key>, u8>;
+
+    // A map of integers that are text.
+    wide: map<u64, u64>;
+
+    // A map of an enum to maps of bytes.
+    by_enum: map<Key, map<string, []u8>>;
+}
+
+// A message with an optional value of an optional type.
+message JsonMessage {
+
+    // The value.
+    nested_option: option<option<Key>> = 1;
+}
+
+// A variant with an optional value of an optional type.
+variant JsonCase {
+
+    // The value.
+    NestedOption: option<option<u64>> = 1;
+}
