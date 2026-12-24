@@ -132,6 +132,15 @@ impl MessageEncoder<'_> {
         }
     }
 
+    /// Writes the encoded `field`.
+    ///
+    /// # Safety
+    /// The same as [MessageEncoder::encode_field].
+    #[inline]
+    pub(crate) unsafe fn encode_ref(&mut self, field: FieldRef<'_>) {
+        self.at = unsafe { Self::encode_bytes(self.target, self.count, self.ends, self.at, field) };
+    }
+
     /// Writes the unknown fields with a tag number less than the `tag`.
     ///
     /// # Note

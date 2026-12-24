@@ -111,6 +111,26 @@ impl Mesh {
 }
 
 impl Mesh {
+    //! Removal
+
+    /// Removes the field with the `tag`. Returns if the message had it.
+    pub fn remove_field(&mut self, tag: u16) -> bool {
+        match tag {
+            1 => self.triangles.take().is_some(),
+            _ => self.unknown_fields_.remove(tag),
+        }
+    }
+
+    /// Removes the fields the message type doesn't have.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    pub fn remove_unknown_fields(&mut self) {
+        self.unknown_fields_ = proto_packet::message::UnknownFields::default();
+    }
+}
+
+impl Mesh {
     //! Encoding
 
     /// Gets the encoded length.

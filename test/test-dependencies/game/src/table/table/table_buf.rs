@@ -97,12 +97,7 @@ impl TableBuf {
 
     /// Clears the `seats` field, so it is absent.
     pub fn clear_seats(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(1).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 1) };
     }
 
     /// Sets the `deck` field.
@@ -124,12 +119,7 @@ impl TableBuf {
 
     /// Clears the `deck` field, so it is absent.
     pub fn clear_deck(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(2).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 2) };
     }
 
     /// Sets the `bills` field.
@@ -151,12 +141,7 @@ impl TableBuf {
 
     /// Clears the `bills` field, so it is absent.
     pub fn clear_bills(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(3).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 3) };
     }
 
     /// Sets the `payments` field.
@@ -183,12 +168,7 @@ impl TableBuf {
 
     /// Clears the `payments` field, so it is absent.
     pub fn clear_payments(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(4).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 4) };
     }
 
     /// Sets the `paid` field.
@@ -211,12 +191,7 @@ impl TableBuf {
 
     /// Clears the `paid` field, so it is absent.
     pub fn clear_paid(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(5).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 5) };
     }
 
     /// Sets the `tree` field.
@@ -238,12 +213,7 @@ impl TableBuf {
 
     /// Clears the `tree` field, so it is absent.
     pub fn clear_tree(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(6).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 6) };
     }
 
     /// Sets the `boxed` field.
@@ -265,12 +235,7 @@ impl TableBuf {
 
     /// Clears the `boxed` field, so it is absent.
     pub fn clear_boxed(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(7).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 7) };
     }
 
     /// Sets the element at the `index` of the `seats` field.
@@ -455,6 +420,28 @@ impl TableBuf {
                 None => Ok(false),
             }
         }
+    }
+}
+
+impl TableBuf {
+    //! Removal
+
+    /// Removes the field with the `tag`. Returns if the message had it.
+    pub fn remove_field(&mut self, tag: u16) -> bool {
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, tag) }
+    }
+
+    /// Removes the fields the message type doesn't have.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    pub fn remove_unknown_fields(&mut self) {
+        unsafe {
+            proto_packet::support::remove_unknown_fields_unchecked(
+                &mut self.bytes,
+                &[1, 2, 3, 4, 5, 6, 7],
+            )
+        };
     }
 }
 

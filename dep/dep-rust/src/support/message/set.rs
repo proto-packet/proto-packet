@@ -1,11 +1,12 @@
 use crate::Error;
 use crate::io::Source;
-use crate::message::MessageRef;
+use crate::message::{FieldRef, MessageRef};
 use crate::support::{
-    FIELD_LEVELS, check_struct_len, decode_u32_unchecked, encode_u16_unchecked,
+    FIELD_LEVELS, MessageEncoder, check_struct_len, decode_u32_unchecked, encode_u16_unchecked,
     encode_u32_unchecked, encode_u64_unchecked, set_encoded, set_tail_unchecked,
 };
 use alloc::collections::TryReserveError;
+use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering;
 use core::num::NonZeroU16;
@@ -79,24 +80,65 @@ pub unsafe fn set_field_value_unchecked(
         }
         (Err(_), None) => Ok(()),
         (Ok(index), None) => {
-            unsafe { remove_field_unchecked(bytes, index, tag) };
+            unsafe { remove_field_at_unchecked(bytes, index, tag) };
             Ok(())
         }
         (Err(index), Some(value)) => unsafe { add_field_unchecked(bytes, index, tag, value) },
     }
 }
 
-/// Removes the field with the `tag` from the encoded message in the `bytes`, if it has the field.
+/// Removes the field with the `tag` from the encoded message in the `bytes`.
+///
+/// Returns if it was in the message.
 ///
 /// # Note
 /// - The bytes after the field move in place, so nothing is allocated.
+/// - The `tag` can be any number, and no message has a field with the tag number 0.
 ///
 /// # Safety
 /// The `bytes` must be a valid message.
-pub unsafe fn clear_field_unchecked(bytes: &mut Vec<u8>, tag: NonZeroU16) {
+pub unsafe fn remove_field_unchecked(bytes: &mut Vec<u8>, tag: u16) -> bool {
     let message: MessageRef<'_> = unsafe { MessageRef::new_unchecked(bytes.as_slice()) };
-    if let Ok(index) = message.search(tag.get()) {
-        unsafe { remove_field_unchecked(bytes, index, tag.get()) };
+    let index: Result<usize, usize> = message.search(tag);
+    if let Ok(index) = index {
+        unsafe { remove_field_at_unchecked(bytes, index, tag) };
+    }
+    index.is_ok()
+}
+
+/// Removes the fields whose tag isn't in the `known_tags` from the encoded message in the `bytes`.
+///
+/// # Note
+/// - The other fields are encoded again in one pass, however many fields are removed.
+///
+/// # Safety
+/// - The `bytes` must be a valid message.
+/// - The `known_tags` must be from smallest to largest.
+pub unsafe fn remove_unknown_fields_unchecked(bytes: &mut Vec<u8>, known_tags: &[u16]) {
+    debug_assert!(known_tags.is_sorted());
+
+    let message: MessageRef<'_> = unsafe { MessageRef::new_unchecked(bytes.as_slice()) };
+    let known = message
+        .iter()
+        .filter(|field: &FieldRef<'_>| known_tags.binary_search(&field.tag()).is_ok());
+    let (mut count, mut high, mut values): (usize, usize, usize) = (0, 0, 0);
+    for field in known.clone() {
+        count += 1;
+        high += usize::from(!MessageRef::is_bit_tag(field.tag()));
+        values += field.value().len();
+    }
+    if count == 0 {
+        bytes.clear();
+    } else if count < message.len() {
+        let mut encoded: Vec<u8> = vec![0; MessageRef::header_size(count, high) + values];
+        let mut encoder: MessageEncoder<'_> =
+            unsafe { MessageEncoder::new(encoded.as_mut_slice(), count, high) };
+        for field in known {
+            unsafe { encoder.encode_ref(field) };
+        }
+        let len: usize = encoder.finish();
+        debug_assert!(len == encoded.len());
+        *bytes = encoded;
     }
 }
 
@@ -171,7 +213,7 @@ fn add_first_field(bytes: &mut Vec<u8>, tag: u16, value: &[u8]) -> Result<(), Er
     Ok(())
 }
 
-/// Removes the field with the `tag` at the `index` of the encoded message in the `bytes`.
+/// Removes the field with the `tag`, which is at the `index` of the encoded message in the `bytes`.
 ///
 /// # Note
 /// - The values after the field move by the size of its high tag, an end and the value.
@@ -181,7 +223,7 @@ fn add_first_field(bytes: &mut Vec<u8>, tag: u16, value: &[u8]) -> Result<(), Er
 ///
 /// # Safety
 /// The `bytes` must be a valid message, and the `index` must be of the field with the `tag`.
-unsafe fn remove_field_unchecked(bytes: &mut Vec<u8>, index: usize, tag: u16) {
+unsafe fn remove_field_at_unchecked(bytes: &mut Vec<u8>, index: usize, tag: u16) {
     let count: usize = unsafe { MessageRef::new_unchecked(bytes.as_slice()) }.len();
     debug_assert!(index < count);
 

@@ -539,6 +539,35 @@ impl Collections {
 }
 
 impl Collections {
+    //! Removal
+
+    /// Removes the field with the `tag`. Returns if the message had it.
+    pub fn remove_field(&mut self, tag: u16) -> bool {
+        match tag {
+            1 => self.one.take().is_some(),
+            2 => self.two.take().is_some(),
+            3 => self.three.take().is_some(),
+            4 => self.four.take().is_some(),
+            5 => self.five.take().is_some(),
+            6 => self.six.take().is_some(),
+            7 => self.seven.take().is_some(),
+            8 => self.eight.take().is_some(),
+            9 => self.nine.take().is_some(),
+            10 => self.ten.take().is_some(),
+            _ => self.unknown_fields_.remove(tag),
+        }
+    }
+
+    /// Removes the fields the message type doesn't have.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    pub fn remove_unknown_fields(&mut self) {
+        self.unknown_fields_ = proto_packet::message::UnknownFields::default();
+    }
+}
+
+impl Collections {
     //! Encoding
 
     /// Gets the encoded length.

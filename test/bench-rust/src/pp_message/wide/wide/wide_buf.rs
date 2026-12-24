@@ -528,6 +528,31 @@ impl WideBuf {
 }
 
 impl WideBuf {
+    //! Removal
+
+    /// Removes the field with the `tag`. Returns if the message had it.
+    pub fn remove_field(&mut self, tag: u16) -> bool {
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, tag) }
+    }
+
+    /// Removes the fields the message type doesn't have.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    pub fn remove_unknown_fields(&mut self) {
+        unsafe {
+            proto_packet::support::remove_unknown_fields_unchecked(
+                &mut self.bytes,
+                &[
+                    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+                    23, 24, 25, 26, 27, 28, 29, 30, 31, 32,
+                ],
+            )
+        };
+    }
+}
+
+impl WideBuf {
     //! Encoding
 
     /// Gets the encoded length.

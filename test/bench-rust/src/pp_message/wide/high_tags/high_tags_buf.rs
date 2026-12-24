@@ -528,6 +528,31 @@ impl HighTagsBuf {
 }
 
 impl HighTagsBuf {
+    //! Removal
+
+    /// Removes the field with the `tag`. Returns if the message had it.
+    pub fn remove_field(&mut self, tag: u16) -> bool {
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, tag) }
+    }
+
+    /// Removes the fields the message type doesn't have.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    pub fn remove_unknown_fields(&mut self) {
+        unsafe {
+            proto_packet::support::remove_unknown_fields_unchecked(
+                &mut self.bytes,
+                &[
+                    101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116,
+                    117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132,
+                ],
+            )
+        };
+    }
+}
+
+impl HighTagsBuf {
     //! Encoding
 
     /// Gets the encoded length.

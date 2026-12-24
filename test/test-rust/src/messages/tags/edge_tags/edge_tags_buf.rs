@@ -108,6 +108,25 @@ impl EdgeTagsBuf {
 }
 
 impl EdgeTagsBuf {
+    //! Removal
+
+    /// Removes the field with the `tag`. Returns if the message had it.
+    pub fn remove_field(&mut self, tag: u16) -> bool {
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, tag) }
+    }
+
+    /// Removes the fields the message type doesn't have.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    pub fn remove_unknown_fields(&mut self) {
+        unsafe {
+            proto_packet::support::remove_unknown_fields_unchecked(&mut self.bytes, &[1, 65535])
+        };
+    }
+}
+
+impl EdgeTagsBuf {
     //! Encoding
 
     /// Gets the encoded length.

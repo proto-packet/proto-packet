@@ -932,6 +932,57 @@ impl Wide {
 }
 
 impl Wide {
+    //! Removal
+
+    /// Removes the field with the `tag`. Returns if the message had it.
+    pub fn remove_field(&mut self, tag: u16) -> bool {
+        match tag {
+            1 => self.f01.take().is_some(),
+            2 => self.f02.take().is_some(),
+            3 => self.f03.take().is_some(),
+            4 => self.f04.take().is_some(),
+            5 => self.f05.take().is_some(),
+            6 => self.f06.take().is_some(),
+            7 => self.f07.take().is_some(),
+            8 => self.f08.take().is_some(),
+            9 => self.f09.take().is_some(),
+            10 => self.f10.take().is_some(),
+            11 => self.f11.take().is_some(),
+            12 => self.f12.take().is_some(),
+            13 => self.f13.take().is_some(),
+            14 => self.f14.take().is_some(),
+            15 => self.f15.take().is_some(),
+            16 => self.f16.take().is_some(),
+            17 => self.f17.take().is_some(),
+            18 => self.f18.take().is_some(),
+            19 => self.f19.take().is_some(),
+            20 => self.f20.take().is_some(),
+            21 => self.f21.take().is_some(),
+            22 => self.f22.take().is_some(),
+            23 => self.f23.take().is_some(),
+            24 => self.f24.take().is_some(),
+            25 => self.f25.take().is_some(),
+            26 => self.f26.take().is_some(),
+            27 => self.f27.take().is_some(),
+            28 => self.f28.take().is_some(),
+            29 => self.f29.take().is_some(),
+            30 => self.f30.take().is_some(),
+            31 => self.f31.take().is_some(),
+            32 => self.f32.take().is_some(),
+            _ => self.unknown_fields_.remove(tag),
+        }
+    }
+
+    /// Removes the fields the message type doesn't have.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    pub fn remove_unknown_fields(&mut self) {
+        self.unknown_fields_ = proto_packet::message::UnknownFields::default();
+    }
+}
+
+impl Wide {
     //! Encoding
 
     /// Gets the encoded length.

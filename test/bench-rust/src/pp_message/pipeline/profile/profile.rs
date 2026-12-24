@@ -541,6 +541,41 @@ impl Profile {
 }
 
 impl Profile {
+    //! Removal
+
+    /// Removes the field with the `tag`. Returns if the message had it.
+    pub fn remove_field(&mut self, tag: u16) -> bool {
+        match tag {
+            1 => self.id.take().is_some(),
+            2 => self.name.take().is_some(),
+            3 => self.email.take().is_some(),
+            4 => self.age.take().is_some(),
+            5 => self.country.take().is_some(),
+            6 => self.city.take().is_some(),
+            7 => self.score.take().is_some(),
+            8 => self.level.take().is_some(),
+            9 => self.created.take().is_some(),
+            10 => self.updated.take().is_some(),
+            11 => self.plan.take().is_some(),
+            12 => self.visits.take().is_some(),
+            13 => self.spent.take().is_some(),
+            14 => self.referrer.take().is_some(),
+            15 => self.lang.take().is_some(),
+            16 => self.active.take().is_some(),
+            _ => self.unknown_fields_.remove(tag),
+        }
+    }
+
+    /// Removes the fields the message type doesn't have.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    pub fn remove_unknown_fields(&mut self) {
+        self.unknown_fields_ = proto_packet::message::UnknownFields::default();
+    }
+}
+
+impl Profile {
     //! Encoding
 
     /// Gets the encoded length.

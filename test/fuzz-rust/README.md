@@ -29,6 +29,7 @@ generated code. The `fmt` target checks the formatter of the compiler.
     - A field, an element, a map entry or a set element that is set must read back.
     - A change that is undone or that fails must leave the bytes as they were.
     - A variant that is set to the case of another one must have its bytes.
+    - A message with fields removed must have the bytes of its native message without them.
     - The `Mut` of a struct is checked like its buf.
     - The `ViewMut` of a struct must leave the same value in a buf and in a native struct.
 

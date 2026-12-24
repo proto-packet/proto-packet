@@ -4,6 +4,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
+use proto_packet::message::FieldRef;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// What a getter of a native type gets, as the value its field holds.
@@ -131,6 +132,49 @@ macro_rules! check_muts {
                     [$first, $index, $native, $ref, $view_mut]
                 );
             )*
+        }
+    }};
+}
+
+/// Checks the functions that remove fields from the `native` message and its `buf`.
+///
+/// # Note
+/// - The message is the `first` bytes, and a field of each message is removed from it.
+/// - The field of the `second` message can be one that the message doesn't have.
+macro_rules! check_removal {
+    ($first:expr, $second:expr, $index:expr, $native:ty, $ref:ty, $buf:ty) => {{
+        if let (Ok(first), Ok(second)) = (<$ref>::new($first), <$ref>::new($second)) {
+            let name: &str = concat!(stringify!($native), "::remove_field");
+            let mut native: $native = first.decode();
+            let mut buf: $buf = first.to_buf();
+            for message in [first.as_message(), second.as_message()] {
+                let tag: u16 = message
+                    .get($index % message.len().max(1))
+                    .map_or(0, |field: FieldRef<'_>| field.tag());
+                let is_present: bool = buf.as_ref().as_message().field(tag).is_some();
+                assert_eq!(native.remove_field(tag), is_present, "{}", name);
+                assert_eq!(buf.remove_field(tag), is_present, "{}", name);
+                assert_eq!(buf, native, "{}", name);
+                assert_eq!(
+                    buf.as_bytes(),
+                    native.encode_to_vec().expect(name),
+                    "{}",
+                    name
+                );
+            }
+
+            let name: &str = concat!(stringify!($native), "::remove_unknown_fields");
+            native.remove_unknown_fields();
+            buf.remove_unknown_fields();
+            assert_eq!(buf, native, "{}", name);
+            assert_eq!(
+                buf.as_bytes(),
+                native.encode_to_vec().expect(name),
+                "{}",
+                name
+            );
+            let after: $native = <$ref>::new(buf.as_bytes()).expect(name).decode();
+            assert!(after.unknown_fields().is_empty(), "{}", name);
         }
     }};
 }

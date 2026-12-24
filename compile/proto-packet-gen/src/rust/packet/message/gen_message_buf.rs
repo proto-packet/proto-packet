@@ -31,6 +31,8 @@ impl RustGenerator {
             block.add_statement(self.gen_message_buf_fields(context));
         }
         block.add_empty_line();
+        block.add_statement(self.gen_message_buf_removal(context));
+        block.add_empty_line();
         block.add_statement(self.gen_encoded_form_encoding(context, buf.as_str()));
         block.add_empty_line();
         block.add_statement(self.gen_buf_decoding(context));
@@ -103,8 +105,8 @@ impl RustGenerator {
     fn gen_message_buf_clear(&self, field: &MessageFieldContext) -> Function {
         self.gen_clear_function(field, |support: &str| {
             vec![format!(
-                "{support}::clear_field_unchecked(&mut self.bytes, {})",
-                self.tag_number_expression(field.tag_number())
+                "{support}::remove_field_unchecked(&mut self.bytes, {})",
+                field.tag_number()
             )]
         })
     }
@@ -132,5 +134,19 @@ impl RustGenerator {
             setters.extend(self.rewritten_element_setters(field, &rewrite));
         }
         setters
+    }
+
+    /// Generates the impl block with the functions that remove fields.
+    fn gen_message_buf_removal(&self, context: &MessageContext) -> ImplBlock {
+        let remove_field: String = format!(
+            "unsafe {{ {}::remove_field_unchecked(&mut self.bytes, tag) }}",
+            Self::SUPPORT
+        );
+        let remove_unknown_fields: String = format!(
+            "unsafe {{ {}::remove_unknown_fields_unchecked(&mut self.bytes, &[{}]) }}",
+            Self::SUPPORT,
+            self.tag_numbers(context).join(", ")
+        );
+        self.gen_message_removal(context, Form::Buf, remove_field, remove_unknown_fields)
     }
 }
