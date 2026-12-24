@@ -179,7 +179,9 @@ Each form has `new` from bytes, which checks them like `decode` does, and `decod
   `unknown` for the bytes of an unknown case.
 - A buf also has `from_value`, `from_ref`, `ref` and `free`, a `set_` for each field, and a `clear_`
   for each optional field. A field whose length stays the same is set in place, and else the bytes
-  after it are moved. A message keeps the fields its type doesn't know.
+  after it are moved. A message keeps the fields its type doesn't know. A field can be set to a
+  value from the buf's own bytes, like a string of its ref. Get a new ref after a setter, since it
+  can move the bytes.
 - A mut is only of a struct, with a `set_` for each field of a fixed size, and a `clear_` for each
   optional one, so its length never changes. A buf of a struct gets one with `mut`.
 - A view mut is only of a struct, with the setters of a mut, which change its C value or its mut
