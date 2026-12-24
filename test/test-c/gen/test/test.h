@@ -15068,7 +15068,9 @@ static inline test_boxing_PointRef test_boxing_BoxedFieldsRef_get_one(
     test_boxing_BoxedFieldsRef ref
 ) {
     test_boxing_PointRef value;
-    pp_ref_struct_field(&test_boxing_BoxedFields_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 8);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -15076,7 +15078,13 @@ static inline test_Option_boxing_PointRef test_boxing_BoxedFieldsRef_get_two(
     test_boxing_BoxedFieldsRef ref
 ) {
     test_Option_boxing_PointRef value;
-    pp_ref_struct_field(&test_boxing_BoxedFields_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 8, 8);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 24, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -15084,7 +15092,9 @@ static inline test_Array3_u16Ref test_boxing_BoxedFieldsRef_get_three(
     test_boxing_BoxedFieldsRef ref
 ) {
     test_Array3_u16Ref value;
-    pp_ref_struct_field(&test_boxing_BoxedFields_type, ref.data, ref.len, 2, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 16, 6);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -15092,7 +15102,13 @@ static inline test_Option_Array2_stringRef test_boxing_BoxedFieldsRef_get_four(
     test_boxing_BoxedFieldsRef ref
 ) {
     test_Option_Array2_stringRef value;
-    pp_ref_struct_field(&test_boxing_BoxedFields_type, ref.data, ref.len, 3, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 25, 1, 0, 0);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 24, 1)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -15513,7 +15529,9 @@ static inline test_boxing_PointRef test_boxing_BoxedPointRef_get_point(
     test_boxing_BoxedPointRef ref
 ) {
     test_boxing_PointRef value;
-    pp_ref_struct_field(&test_boxing_BoxedPoint_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 8);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -15769,7 +15787,9 @@ static inline test_List_boxing_BoxedPointRef test_boxing_BoxedPointsRef_get_poin
     test_boxing_BoxedPointsRef ref
 ) {
     test_List_boxing_BoxedPointRef value;
-    pp_ref_struct_field(&test_boxing_BoxedPoints_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 1, 0, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -16014,7 +16034,13 @@ static inline uint32_t test_boxing_NodeRef_get_value(test_boxing_NodeRef ref) {
 
 static inline test_Option_boxing_NodeRef test_boxing_NodeRef_get_next(test_boxing_NodeRef ref) {
     test_Option_boxing_NodeRef value;
-    pp_ref_struct_field(&test_boxing_Node_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 5, 1, 0, 0);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 4, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -16267,7 +16293,13 @@ static inline test_Option_Array2_boxing_ForkRef test_boxing_ForkRef_get_branches
     test_boxing_ForkRef ref
 ) {
     test_Option_Array2_boxing_ForkRef value;
-    pp_ref_struct_field(&test_boxing_Fork_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 5, 1, 0, 0);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 4, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -16524,14 +16556,13 @@ static inline test_Option_boxing_PointRef test_boxing_BoxedMessageRef_get_one(
     test_boxing_BoxedMessageRef ref
 ) {
     test_Option_boxing_PointRef value;
-    pp_ref_message_field(
-        &test_boxing_BoxedMessage_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -16539,14 +16570,13 @@ static inline test_Option_Array2_u8Ref test_boxing_BoxedMessageRef_get_two(
     test_boxing_BoxedMessageRef ref
 ) {
     test_Option_Array2_u8Ref value;
-    pp_ref_message_field(
-        &test_boxing_BoxedMessage_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -16762,19 +16792,36 @@ static inline pp_error test_boxing_TreeRef_encode(
 
 static inline test_Option_u32 test_boxing_TreeRef_get_value(test_boxing_TreeRef ref) {
     test_Option_u32 value;
-    pp_ref_message_field(&test_boxing_Tree_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
 static inline test_Option_boxing_TreeRef test_boxing_TreeRef_get_left(test_boxing_TreeRef ref) {
     test_Option_boxing_TreeRef value;
-    pp_ref_message_field(&test_boxing_Tree_type, ref.data, ref.len, 2, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline test_Option_boxing_TreeRef test_boxing_TreeRef_get_right(test_boxing_TreeRef ref) {
     test_Option_boxing_TreeRef value;
-    pp_ref_message_field(&test_boxing_Tree_type, ref.data, ref.len, 3, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -17469,7 +17516,9 @@ static inline test_Array4194304_u8Ref test_boxing_LargeStructRef_get_large(
     test_boxing_LargeStructRef ref
 ) {
     test_Array4194304_u8Ref value;
-    pp_ref_struct_field(&test_boxing_LargeStruct_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 4194304);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -17757,14 +17806,13 @@ static inline test_Option_Array4194304_u8Ref test_boxing_LargeMessageRef_get_lar
     test_boxing_LargeMessageRef ref
 ) {
     test_Option_Array4194304_u8Ref value;
-    pp_ref_message_field(
-        &test_boxing_LargeMessage_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -18324,7 +18372,9 @@ static inline uint32_t test_boxing_LinkRef_get_value(test_boxing_LinkRef ref) {
 
 static inline test_boxing_ChainRef test_boxing_LinkRef_get_rest(test_boxing_LinkRef ref) {
     test_boxing_ChainRef value;
-    pp_ref_struct_field(&test_boxing_Link_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 4, 1, 0, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -18824,7 +18874,9 @@ static inline test_deprecated_OldPointRef test_deprecated_HolderRef_get_point(
     test_deprecated_HolderRef ref
 ) {
     test_deprecated_OldPointRef value;
-    pp_ref_struct_field(&test_deprecated_Holder_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -19094,7 +19146,9 @@ static inline test_List_stringRef test_deprecated_SizesRef_get_old_names(
     test_deprecated_SizesRef ref
 ) {
     test_List_stringRef value;
-    pp_ref_struct_field(&test_deprecated_Sizes_type, ref.data, ref.len, 2, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 2, 1, 0, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -19389,14 +19443,13 @@ static inline test_Option_string test_deprecated_OldLabelRef_get_text(
     test_deprecated_OldLabelRef ref
 ) {
     test_Option_string value;
-    pp_ref_message_field(
-        &test_deprecated_OldLabel_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -19570,7 +19623,13 @@ static inline pp_error test_deprecated_LabelRef_encode(
 
 static inline test_Option_string test_deprecated_LabelRef_get_text(test_deprecated_LabelRef ref) {
     test_Option_string value;
-    pp_ref_message_field(&test_deprecated_Label_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -19578,7 +19637,13 @@ static inline test_Option_string test_deprecated_LabelRef_get_old_text(
     test_deprecated_LabelRef ref
 ) {
     test_Option_string value;
-    pp_ref_message_field(&test_deprecated_Label_type, ref.data, ref.len, 2, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -21247,14 +21312,9 @@ static inline test_List_enums_colors_ColorRef test_enums_fields_EnumCollectionsR
     test_enums_fields_EnumCollectionsRef ref
 ) {
     test_List_enums_colors_ColorRef value;
-    pp_ref_struct_field(
-        &test_enums_fields_EnumCollections_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 11, 2, 4, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -21262,42 +21322,31 @@ static inline test_Array3_enums_colors_ColorRef test_enums_fields_EnumCollection
     test_enums_fields_EnumCollectionsRef ref
 ) {
     test_Array3_enums_colors_ColorRef value;
-    pp_ref_struct_field(
-        &test_enums_fields_EnumCollections_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 6);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
 static inline test_Map_enums_colors_Level_enums_colors_ColorRef
 test_enums_fields_EnumCollectionsRef_get_three(test_enums_fields_EnumCollectionsRef ref) {
     test_Map_enums_colors_Level_enums_colors_ColorRef value;
-    pp_ref_struct_field(
-        &test_enums_fields_EnumCollections_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 11, 2, 4, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
 static inline test_Option_Array2_enums_colors_LevelRef
 test_enums_fields_EnumCollectionsRef_get_four(test_enums_fields_EnumCollectionsRef ref) {
     test_Option_Array2_enums_colors_LevelRef value;
-    pp_ref_struct_field(
-        &test_enums_fields_EnumCollections_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 6, 4);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 10, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -21740,14 +21789,12 @@ static inline test_Option_enums_colors_Color test_enums_fields_EnumMessageRef_ge
     test_enums_fields_EnumMessageRef ref
 ) {
     test_Option_enums_colors_Color value;
-    pp_ref_message_field(
-        &test_enums_fields_EnumMessage_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_u16(slice.data);
+    }
     return value;
 }
 
@@ -21755,28 +21802,26 @@ static inline test_Option_List_enums_colors_ColorRef test_enums_fields_EnumMessa
     test_enums_fields_EnumMessageRef ref
 ) {
     test_Option_List_enums_colors_ColorRef value;
-    pp_ref_message_field(
-        &test_enums_fields_EnumMessage_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline test_Option_Map_enums_colors_Color_enums_colors_LevelRef
 test_enums_fields_EnumMessageRef_get_three(test_enums_fields_EnumMessageRef ref) {
     test_Option_Map_enums_colors_Color_enums_colors_LevelRef value;
-    pp_ref_message_field(
-        &test_enums_fields_EnumMessage_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -22010,14 +22055,12 @@ static inline test_Option_u8 test_generic_names_messages_ARef_get_one(
     test_generic_names_messages_ARef ref
 ) {
     test_Option_u8 value;
-    pp_ref_message_field(
-        &test_generic_names_messages_A_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_u8(slice.data);
+    }
     return value;
 }
 
@@ -22856,7 +22899,13 @@ static inline test_Option_structs_empty_EmptyRef test_imports_AliasesRef_get_emp
     test_imports_AliasesRef ref
 ) {
     test_Option_structs_empty_EmptyRef value;
-    pp_ref_message_field(&test_imports_Aliases_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -22864,7 +22913,13 @@ static inline test_Option_messages_empty_EmptyRef test_imports_AliasesRef_get_em
     test_imports_AliasesRef ref
 ) {
     test_Option_messages_empty_EmptyRef value;
-    pp_ref_message_field(&test_imports_Aliases_type, ref.data, ref.len, 2, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -22872,7 +22927,13 @@ static inline test_Option_structs_nested_PointRef test_imports_AliasesRef_get_po
     test_imports_AliasesRef ref
 ) {
     test_Option_structs_nested_PointRef value;
-    pp_ref_message_field(&test_imports_Aliases_type, ref.data, ref.len, 3, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -22880,7 +22941,13 @@ static inline test_Option_boxing_PointRef test_imports_AliasesRef_get_boxing_poi
     test_imports_AliasesRef ref
 ) {
     test_Option_boxing_PointRef value;
-    pp_ref_message_field(&test_imports_Aliases_type, ref.data, ref.len, 4, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 4, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -23089,14 +23156,12 @@ static inline test_Option_u32 test_levels_messages_VineRef_get_length(
     test_levels_messages_VineRef ref
 ) {
     test_Option_u32 value;
-    pp_ref_message_field(
-        &test_levels_messages_Vine_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
@@ -23104,14 +23169,13 @@ static inline test_Option_levels_structs_LeafRef test_levels_messages_VineRef_ge
     test_levels_messages_VineRef ref
 ) {
     test_Option_levels_structs_LeafRef value;
-    pp_ref_message_field(
-        &test_levels_messages_Vine_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -23119,14 +23183,13 @@ static inline test_Option_levels_structs_BudRef test_levels_messages_VineRef_get
     test_levels_messages_VineRef ref
 ) {
     test_Option_levels_structs_BudRef value;
-    pp_ref_message_field(
-        &test_levels_messages_Vine_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -23134,14 +23197,13 @@ static inline test_Option_List_levels_structs_BudRef test_levels_messages_VineRe
     test_levels_messages_VineRef ref
 ) {
     test_Option_List_levels_structs_BudRef value;
-    pp_ref_message_field(
-        &test_levels_messages_Vine_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 4, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -23149,14 +23211,13 @@ static inline test_Option_levels_messages_VineRef test_levels_messages_VineRef_g
     test_levels_messages_VineRef ref
 ) {
     test_Option_levels_messages_VineRef value;
-    pp_ref_message_field(
-        &test_levels_messages_Vine_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 5, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -23641,7 +23702,9 @@ static inline test_levels_structs_LeafRef test_levels_structs_TwigRef_get_leaf(
     test_levels_structs_TwigRef ref
 ) {
     test_levels_structs_LeafRef value;
-    pp_ref_struct_field(&test_levels_structs_Twig_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 4);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -23897,7 +23960,13 @@ static inline test_Option_levels_structs_LeafRef test_levels_structs_BudRef_get_
     test_levels_structs_BudRef ref
 ) {
     test_Option_levels_structs_LeafRef value;
-    pp_ref_struct_field(&test_levels_structs_Bud_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 4);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 4, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -24174,7 +24243,9 @@ static inline test_levels_structs_BudRef test_levels_structs_PotRef_get_bud(
     test_levels_structs_PotRef ref
 ) {
     test_levels_structs_BudRef value;
-    pp_ref_struct_field(&test_levels_structs_Pot_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 5);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -24182,7 +24253,9 @@ static inline test_List_levels_structs_BudRef test_levels_structs_PotRef_get_bud
     test_levels_structs_PotRef ref
 ) {
     test_List_levels_structs_BudRef value;
-    pp_ref_struct_field(&test_levels_structs_Pot_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 5, 1, 0, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -24453,14 +24526,13 @@ static inline test_Option_levels_structs_LeafRef test_levels_structs_BranchRef_g
     test_levels_structs_BranchRef ref
 ) {
     test_Option_levels_structs_LeafRef value;
-    pp_ref_struct_field(
-        &test_levels_structs_Branch_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 4);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 23, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -24468,14 +24540,13 @@ static inline test_Option_levels_structs_TwigRef test_levels_structs_BranchRef_g
     test_levels_structs_BranchRef ref
 ) {
     test_Option_levels_structs_TwigRef value;
-    pp_ref_struct_field(
-        &test_levels_structs_Branch_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 4, 4);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 23, 1)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -24483,14 +24554,13 @@ static inline test_Option_levels_structs_BudRef test_levels_structs_BranchRef_ge
     test_levels_structs_BranchRef ref
 ) {
     test_Option_levels_structs_BudRef value;
-    pp_ref_struct_field(
-        &test_levels_structs_Branch_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 8, 5);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 23, 2)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -24498,14 +24568,13 @@ static inline test_Option_Array2_levels_structs_BudRef test_levels_structs_Branc
     test_levels_structs_BranchRef ref
 ) {
     test_Option_Array2_levels_structs_BudRef value;
-    pp_ref_struct_field(
-        &test_levels_structs_Branch_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 13, 10);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 23, 3)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -24513,14 +24582,9 @@ static inline test_List_levels_structs_BudRef test_levels_structs_BranchRef_get_
     test_levels_structs_BranchRef ref
 ) {
     test_List_levels_structs_BudRef value;
-    pp_ref_struct_field(
-        &test_levels_structs_Branch_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 24, 3, 8, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -24528,14 +24592,9 @@ static inline test_Map_u8_levels_structs_BudRef test_levels_structs_BranchRef_ge
     test_levels_structs_BranchRef ref
 ) {
     test_Map_u8_levels_structs_BudRef value;
-    pp_ref_struct_field(
-        &test_levels_structs_Branch_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 24, 3, 8, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -24543,14 +24602,13 @@ static inline test_Option_levels_structs_BranchRef test_levels_structs_BranchRef
     test_levels_structs_BranchRef ref
 ) {
     test_Option_levels_structs_BranchRef value;
-    pp_ref_struct_field(
-        &test_levels_structs_Branch_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 24, 3, 8, 2);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 23, 4)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -25353,14 +25411,13 @@ static inline test_Option_string test_messages_collections_EntryRef_get_key(
     test_messages_collections_EntryRef ref
 ) {
     test_Option_string value;
-    pp_ref_message_field(
-        &test_messages_collections_Entry_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -25368,14 +25425,12 @@ static inline test_Option_u32 test_messages_collections_EntryRef_get_value(
     test_messages_collections_EntryRef ref
 ) {
     test_Option_u32 value;
-    pp_ref_message_field(
-        &test_messages_collections_Entry_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
@@ -25574,14 +25629,13 @@ static inline test_Option_List_u32Ref test_messages_collections_CollectionsRef_g
     test_messages_collections_CollectionsRef ref
 ) {
     test_Option_List_u32Ref value;
-    pp_ref_message_field(
-        &test_messages_collections_Collections_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -25589,28 +25643,26 @@ static inline test_Option_List_stringRef test_messages_collections_CollectionsRe
     test_messages_collections_CollectionsRef ref
 ) {
     test_Option_List_stringRef value;
-    pp_ref_message_field(
-        &test_messages_collections_Collections_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline test_Option_List_messages_collections_EntryRef
 test_messages_collections_CollectionsRef_get_three(test_messages_collections_CollectionsRef ref) {
     test_Option_List_messages_collections_EntryRef value;
-    pp_ref_message_field(
-        &test_messages_collections_Collections_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -25618,14 +25670,13 @@ static inline test_Option_Array3_u16Ref test_messages_collections_CollectionsRef
     test_messages_collections_CollectionsRef ref
 ) {
     test_Option_Array3_u16Ref value;
-    pp_ref_message_field(
-        &test_messages_collections_Collections_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 4, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -25633,14 +25684,13 @@ static inline test_Option_Array10_boolRef test_messages_collections_CollectionsR
     test_messages_collections_CollectionsRef ref
 ) {
     test_Option_Array10_boolRef value;
-    pp_ref_message_field(
-        &test_messages_collections_Collections_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 5, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -25648,14 +25698,13 @@ static inline test_Option_Array2_stringRef test_messages_collections_Collections
     test_messages_collections_CollectionsRef ref
 ) {
     test_Option_Array2_stringRef value;
-    pp_ref_message_field(
-        &test_messages_collections_Collections_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 6, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -25663,56 +25712,52 @@ static inline test_Option_Map_string_u32Ref test_messages_collections_Collection
     test_messages_collections_CollectionsRef ref
 ) {
     test_Option_Map_string_u32Ref value;
-    pp_ref_message_field(
-        &test_messages_collections_Collections_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 7, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline test_Option_Map_messages_collections_Entry_messages_collections_EntryRef
 test_messages_collections_CollectionsRef_get_eight(test_messages_collections_CollectionsRef ref) {
     test_Option_Map_messages_collections_Entry_messages_collections_EntryRef value;
-    pp_ref_message_field(
-        &test_messages_collections_Collections_type,
-        ref.data,
-        ref.len,
-        8,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 8, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline test_Option_Array2_messages_collections_EntryRef
 test_messages_collections_CollectionsRef_get_nine(test_messages_collections_CollectionsRef ref) {
     test_Option_Array2_messages_collections_EntryRef value;
-    pp_ref_message_field(
-        &test_messages_collections_Collections_type,
-        ref.data,
-        ref.len,
-        9,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 9, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline test_Option_Set_messages_collections_EntryRef
 test_messages_collections_CollectionsRef_get_ten(test_messages_collections_CollectionsRef ref) {
     test_Option_Set_messages_collections_EntryRef value;
-    pp_ref_message_field(
-        &test_messages_collections_Collections_type,
-        ref.data,
-        ref.len,
-        10,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 10, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -26288,14 +26333,12 @@ static inline test_Option_bool test_messages_fields_GeneralFieldsRef_get_one(
     test_messages_fields_GeneralFieldsRef ref
 ) {
     test_Option_bool value;
-    pp_ref_message_field(
-        &test_messages_fields_GeneralFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = slice.data[0] == 1;
+    }
     return value;
 }
 
@@ -26303,14 +26346,12 @@ static inline test_Option_uuid test_messages_fields_GeneralFieldsRef_get_two(
     test_messages_fields_GeneralFieldsRef ref
 ) {
     test_Option_uuid value;
-    pp_ref_message_field(
-        &test_messages_fields_GeneralFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value = pp_read_uuid(slice.data);
+    }
     return value;
 }
 
@@ -26318,14 +26359,12 @@ static inline test_Option_char test_messages_fields_GeneralFieldsRef_get_three(
     test_messages_fields_GeneralFieldsRef ref
 ) {
     test_Option_char value;
-    pp_ref_message_field(
-        &test_messages_fields_GeneralFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
@@ -26333,14 +26372,13 @@ static inline test_Option_string test_messages_fields_GeneralFieldsRef_get_four(
     test_messages_fields_GeneralFieldsRef ref
 ) {
     test_Option_string value;
-    pp_ref_message_field(
-        &test_messages_fields_GeneralFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 4, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -26565,14 +26603,12 @@ static inline test_Option_u8 test_messages_fields_IntegerFieldsRef_get_one(
     test_messages_fields_IntegerFieldsRef ref
 ) {
     test_Option_u8 value;
-    pp_ref_message_field(
-        &test_messages_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_u8(slice.data);
+    }
     return value;
 }
 
@@ -26580,14 +26616,12 @@ static inline test_Option_u16 test_messages_fields_IntegerFieldsRef_get_two(
     test_messages_fields_IntegerFieldsRef ref
 ) {
     test_Option_u16 value;
-    pp_ref_message_field(
-        &test_messages_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value = pp_read_u16(slice.data);
+    }
     return value;
 }
 
@@ -26595,14 +26629,12 @@ static inline test_Option_u32 test_messages_fields_IntegerFieldsRef_get_three(
     test_messages_fields_IntegerFieldsRef ref
 ) {
     test_Option_u32 value;
-    pp_ref_message_field(
-        &test_messages_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
@@ -26610,14 +26642,12 @@ static inline test_Option_u64 test_messages_fields_IntegerFieldsRef_get_four(
     test_messages_fields_IntegerFieldsRef ref
 ) {
     test_Option_u64 value;
-    pp_ref_message_field(
-        &test_messages_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 4, &slice)) {
+        value.present = true;
+        value.value = pp_read_u64(slice.data);
+    }
     return value;
 }
 
@@ -26625,14 +26655,12 @@ static inline test_Option_u128 test_messages_fields_IntegerFieldsRef_get_five(
     test_messages_fields_IntegerFieldsRef ref
 ) {
     test_Option_u128 value;
-    pp_ref_message_field(
-        &test_messages_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 5, &slice)) {
+        value.present = true;
+        value.value = pp_read_u128(slice.data);
+    }
     return value;
 }
 
@@ -26640,14 +26668,12 @@ static inline test_Option_i8 test_messages_fields_IntegerFieldsRef_get_six(
     test_messages_fields_IntegerFieldsRef ref
 ) {
     test_Option_i8 value;
-    pp_ref_message_field(
-        &test_messages_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 6, &slice)) {
+        value.present = true;
+        value.value = pp_read_i8(slice.data);
+    }
     return value;
 }
 
@@ -26655,14 +26681,12 @@ static inline test_Option_i16 test_messages_fields_IntegerFieldsRef_get_seven(
     test_messages_fields_IntegerFieldsRef ref
 ) {
     test_Option_i16 value;
-    pp_ref_message_field(
-        &test_messages_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 7, &slice)) {
+        value.present = true;
+        value.value = pp_read_i16(slice.data);
+    }
     return value;
 }
 
@@ -26670,14 +26694,12 @@ static inline test_Option_i32 test_messages_fields_IntegerFieldsRef_get_eight(
     test_messages_fields_IntegerFieldsRef ref
 ) {
     test_Option_i32 value;
-    pp_ref_message_field(
-        &test_messages_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        8,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 8, &slice)) {
+        value.present = true;
+        value.value = pp_read_i32(slice.data);
+    }
     return value;
 }
 
@@ -26685,14 +26707,12 @@ static inline test_Option_i64 test_messages_fields_IntegerFieldsRef_get_nine(
     test_messages_fields_IntegerFieldsRef ref
 ) {
     test_Option_i64 value;
-    pp_ref_message_field(
-        &test_messages_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        9,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 9, &slice)) {
+        value.present = true;
+        value.value = pp_read_i64(slice.data);
+    }
     return value;
 }
 
@@ -26700,14 +26720,12 @@ static inline test_Option_i128 test_messages_fields_IntegerFieldsRef_get_ten(
     test_messages_fields_IntegerFieldsRef ref
 ) {
     test_Option_i128 value;
-    pp_ref_message_field(
-        &test_messages_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        10,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 10, &slice)) {
+        value.present = true;
+        value.value = pp_read_i128(slice.data);
+    }
     return value;
 }
 
@@ -27010,14 +27028,12 @@ static inline test_Option_f32 test_messages_fields_FloatFieldsRef_get_one(
     test_messages_fields_FloatFieldsRef ref
 ) {
     test_Option_f32 value;
-    pp_ref_message_field(
-        &test_messages_fields_FloatFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_f32(slice.data);
+    }
     return value;
 }
 
@@ -27025,14 +27041,12 @@ static inline test_Option_f64 test_messages_fields_FloatFieldsRef_get_two(
     test_messages_fields_FloatFieldsRef ref
 ) {
     test_Option_f64 value;
-    pp_ref_message_field(
-        &test_messages_fields_FloatFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value = pp_read_f64(slice.data);
+    }
     return value;
 }
 
@@ -27231,14 +27245,12 @@ static inline test_Option_nanotime test_messages_fields_TimeFieldsRef_get_one(
     test_messages_fields_TimeFieldsRef ref
 ) {
     test_Option_nanotime value;
-    pp_ref_message_field(
-        &test_messages_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_i64(slice.data);
+    }
     return value;
 }
 
@@ -27246,14 +27258,12 @@ static inline test_Option_microtime test_messages_fields_TimeFieldsRef_get_two(
     test_messages_fields_TimeFieldsRef ref
 ) {
     test_Option_microtime value;
-    pp_ref_message_field(
-        &test_messages_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value = pp_read_i64(slice.data);
+    }
     return value;
 }
 
@@ -27261,14 +27271,12 @@ static inline test_Option_millitime test_messages_fields_TimeFieldsRef_get_three
     test_messages_fields_TimeFieldsRef ref
 ) {
     test_Option_millitime value;
-    pp_ref_message_field(
-        &test_messages_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value = pp_read_i64(slice.data);
+    }
     return value;
 }
 
@@ -27276,14 +27284,12 @@ static inline test_Option_date test_messages_fields_TimeFieldsRef_get_four(
     test_messages_fields_TimeFieldsRef ref
 ) {
     test_Option_date value;
-    pp_ref_message_field(
-        &test_messages_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 4, &slice)) {
+        value.present = true;
+        value.value = pp_read_i32(slice.data);
+    }
     return value;
 }
 
@@ -27291,14 +27297,12 @@ static inline test_Option_duration test_messages_fields_TimeFieldsRef_get_five(
     test_messages_fields_TimeFieldsRef ref
 ) {
     test_Option_duration value;
-    pp_ref_message_field(
-        &test_messages_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 5, &slice)) {
+        value.present = true;
+        value.value = pp_read_i64(slice.data);
+    }
     return value;
 }
 
@@ -27536,14 +27540,13 @@ static inline test_Option_Array3_u8Ref test_messages_fields_ListFieldsRef_get_on
     test_messages_fields_ListFieldsRef ref
 ) {
     test_Option_Array3_u8Ref value;
-    pp_ref_message_field(
-        &test_messages_fields_ListFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -27551,14 +27554,13 @@ static inline test_Option_List_u8Ref test_messages_fields_ListFieldsRef_get_two(
     test_messages_fields_ListFieldsRef ref
 ) {
     test_Option_List_u8Ref value;
-    pp_ref_message_field(
-        &test_messages_fields_ListFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -27566,14 +27568,13 @@ static inline test_Option_Map_string_u8Ref test_messages_fields_ListFieldsRef_ge
     test_messages_fields_ListFieldsRef ref
 ) {
     test_Option_Map_string_u8Ref value;
-    pp_ref_message_field(
-        &test_messages_fields_ListFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -27816,14 +27817,13 @@ static inline pp_error test_messages_fields_NamedFieldsRef_encode(
 static inline test_Option_messages_fields_GeneralFieldsRef
 test_messages_fields_NamedFieldsRef_get_one(test_messages_fields_NamedFieldsRef ref) {
     test_Option_messages_fields_GeneralFieldsRef value;
-    pp_ref_message_field(
-        &test_messages_fields_NamedFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -28009,14 +28009,12 @@ static inline test_Option_u8 test_messages_names_FunctionNamesRef_get_default_(
     test_messages_names_FunctionNamesRef ref
 ) {
     test_Option_u8 value;
-    pp_ref_message_field(
-        &test_messages_names_FunctionNames_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_u8(slice.data);
+    }
     return value;
 }
 
@@ -28024,14 +28022,12 @@ static inline test_Option_u8 test_messages_names_FunctionNamesRef_get_new_(
     test_messages_names_FunctionNamesRef ref
 ) {
     test_Option_u8 value;
-    pp_ref_message_field(
-        &test_messages_names_FunctionNames_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value = pp_read_u8(slice.data);
+    }
     return value;
 }
 
@@ -28039,14 +28035,12 @@ static inline test_Option_u8 test_messages_names_FunctionNamesRef_get_validate(
     test_messages_names_FunctionNamesRef ref
 ) {
     test_Option_u8 value;
-    pp_ref_message_field(
-        &test_messages_names_FunctionNames_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value = pp_read_u8(slice.data);
+    }
     return value;
 }
 
@@ -28054,14 +28048,12 @@ static inline test_Option_u8 test_messages_names_FunctionNamesRef_get_as_bytes(
     test_messages_names_FunctionNamesRef ref
 ) {
     test_Option_u8 value;
-    pp_ref_message_field(
-        &test_messages_names_FunctionNames_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 4, &slice)) {
+        value.present = true;
+        value.value = pp_read_u8(slice.data);
+    }
     return value;
 }
 
@@ -28069,14 +28061,12 @@ static inline test_Option_u8 test_messages_names_FunctionNamesRef_get_unknown_fi
     test_messages_names_FunctionNamesRef ref
 ) {
     test_Option_u8 value;
-    pp_ref_message_field(
-        &test_messages_names_FunctionNames_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 5, &slice)) {
+        value.present = true;
+        value.value = pp_read_u8(slice.data);
+    }
     return value;
 }
 
@@ -28084,14 +28074,12 @@ static inline test_Option_u8 test_messages_names_FunctionNamesRef_get_encode_to_
     test_messages_names_FunctionNamesRef ref
 ) {
     test_Option_u8 value;
-    pp_ref_message_field(
-        &test_messages_names_FunctionNames_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 6, &slice)) {
+        value.present = true;
+        value.value = pp_read_u8(slice.data);
+    }
     return value;
 }
 
@@ -28099,14 +28087,12 @@ static inline test_Option_u8 test_messages_names_FunctionNamesRef_get_min(
     test_messages_names_FunctionNamesRef ref
 ) {
     test_Option_u8 value;
-    pp_ref_message_field(
-        &test_messages_names_FunctionNames_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 7, &slice)) {
+        value.present = true;
+        value.value = pp_read_u8(slice.data);
+    }
     return value;
 }
 
@@ -28114,14 +28100,12 @@ static inline test_Option_u8 test_messages_names_FunctionNamesRef_get_into(
     test_messages_names_FunctionNamesRef ref
 ) {
     test_Option_u8 value;
-    pp_ref_message_field(
-        &test_messages_names_FunctionNames_type,
-        ref.data,
-        ref.len,
-        8,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 8, &slice)) {
+        value.present = true;
+        value.value = pp_read_u8(slice.data);
+    }
     return value;
 }
 
@@ -28398,14 +28382,12 @@ static inline test_Option_u8 test_messages_names_ClearNamesRef_get_name(
     test_messages_names_ClearNamesRef ref
 ) {
     test_Option_u8 value;
-    pp_ref_message_field(
-        &test_messages_names_ClearNames_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_u8(slice.data);
+    }
     return value;
 }
 
@@ -28413,14 +28395,12 @@ static inline test_Option_u8 test_messages_names_ClearNamesRef_get_clear_name(
     test_messages_names_ClearNamesRef ref
 ) {
     test_Option_u8 value;
-    pp_ref_message_field(
-        &test_messages_names_ClearNames_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value = pp_read_u8(slice.data);
+    }
     return value;
 }
 
@@ -28617,14 +28597,13 @@ static inline test_Option_string test_messages_nested_LabelRef_get_text(
     test_messages_nested_LabelRef ref
 ) {
     test_Option_string value;
-    pp_ref_message_field(
-        &test_messages_nested_Label_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -28808,14 +28787,13 @@ static inline test_Option_structs_nested_PointRef test_messages_nested_NamedFiel
     test_messages_nested_NamedFieldsRef ref
 ) {
     test_Option_structs_nested_PointRef value;
-    pp_ref_message_field(
-        &test_messages_nested_NamedFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -28823,14 +28801,13 @@ static inline test_Option_structs_types_SpecialTypesRef test_messages_nested_Nam
     test_messages_nested_NamedFieldsRef ref
 ) {
     test_Option_structs_types_SpecialTypesRef value;
-    pp_ref_message_field(
-        &test_messages_nested_NamedFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -28838,14 +28815,13 @@ static inline test_Option_messages_nested_LabelRef test_messages_nested_NamedFie
     test_messages_nested_NamedFieldsRef ref
 ) {
     test_Option_messages_nested_LabelRef value;
-    pp_ref_message_field(
-        &test_messages_nested_NamedFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -28853,28 +28829,26 @@ static inline test_Option_structs_empty_EmptyRef test_messages_nested_NamedField
     test_messages_nested_NamedFieldsRef ref
 ) {
     test_Option_structs_empty_EmptyRef value;
-    pp_ref_message_field(
-        &test_messages_nested_NamedFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 4, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline test_Option_messages_nested_NamedFieldsRef
 test_messages_nested_NamedFieldsRef_get_five(test_messages_nested_NamedFieldsRef ref) {
     test_Option_messages_nested_NamedFieldsRef value;
-    pp_ref_message_field(
-        &test_messages_nested_NamedFields_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 5, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -29112,14 +29086,9 @@ static inline test_messages_nested_LabelRef test_messages_nested_MessageFieldsRe
     test_messages_nested_MessageFieldsRef ref
 ) {
     test_messages_nested_LabelRef value;
-    pp_ref_struct_field(
-        &test_messages_nested_MessageFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 5, 2, 4, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -29127,14 +29096,13 @@ static inline test_Option_messages_nested_LabelRef test_messages_nested_MessageF
     test_messages_nested_MessageFieldsRef ref
 ) {
     test_Option_messages_nested_LabelRef value;
-    pp_ref_struct_field(
-        &test_messages_nested_MessageFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 5, 2, 4, 1);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 4, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -31393,14 +31361,12 @@ static inline test_Option_u32 test_messages_tags_EdgeTagsRef_get_min(
     test_messages_tags_EdgeTagsRef ref
 ) {
     test_Option_u32 value;
-    pp_ref_message_field(
-        &test_messages_tags_EdgeTags_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
@@ -31408,14 +31374,12 @@ static inline test_Option_u32 test_messages_tags_EdgeTagsRef_get_max(
     test_messages_tags_EdgeTagsRef ref
 ) {
     test_Option_u32 value;
-    pp_ref_message_field(
-        &test_messages_tags_EdgeTags_type,
-        ref.data,
-        ref.len,
-        65535,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 65535, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
@@ -31612,14 +31576,13 @@ static inline test_Option_string test_messages_tags_UnorderedTagsRef_get_three(
     test_messages_tags_UnorderedTagsRef ref
 ) {
     test_Option_string value;
-    pp_ref_message_field(
-        &test_messages_tags_UnorderedTags_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -31627,14 +31590,13 @@ static inline test_Option_string test_messages_tags_UnorderedTagsRef_get_one(
     test_messages_tags_UnorderedTagsRef ref
 ) {
     test_Option_string value;
-    pp_ref_message_field(
-        &test_messages_tags_UnorderedTags_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -31642,14 +31604,13 @@ static inline test_Option_string test_messages_tags_UnorderedTagsRef_get_two(
     test_messages_tags_UnorderedTagsRef ref
 ) {
     test_Option_string value;
-    pp_ref_message_field(
-        &test_messages_tags_UnorderedTags_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -31861,14 +31822,12 @@ static inline test_Option_u32 test_messages_versions_VersionOneRef_get_id(
     test_messages_versions_VersionOneRef ref
 ) {
     test_Option_u32 value;
-    pp_ref_message_field(
-        &test_messages_versions_VersionOne_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
@@ -31876,14 +31835,13 @@ static inline test_Option_string test_messages_versions_VersionOneRef_get_name(
     test_messages_versions_VersionOneRef ref
 ) {
     test_Option_string value;
-    pp_ref_message_field(
-        &test_messages_versions_VersionOne_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 4, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -32082,14 +32040,12 @@ static inline test_Option_bool test_messages_versions_VersionTwoRef_get_is_new(
     test_messages_versions_VersionTwoRef ref
 ) {
     test_Option_bool value;
-    pp_ref_message_field(
-        &test_messages_versions_VersionTwo_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = slice.data[0] == 1;
+    }
     return value;
 }
 
@@ -32097,14 +32053,12 @@ static inline test_Option_u32 test_messages_versions_VersionTwoRef_get_id(
     test_messages_versions_VersionTwoRef ref
 ) {
     test_Option_u32 value;
-    pp_ref_message_field(
-        &test_messages_versions_VersionTwo_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
@@ -32112,14 +32066,12 @@ static inline test_Option_f32 test_messages_versions_VersionTwoRef_get_score(
     test_messages_versions_VersionTwoRef ref
 ) {
     test_Option_f32 value;
-    pp_ref_message_field(
-        &test_messages_versions_VersionTwo_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value = pp_read_f32(slice.data);
+    }
     return value;
 }
 
@@ -32127,14 +32079,13 @@ static inline test_Option_string test_messages_versions_VersionTwoRef_get_name(
     test_messages_versions_VersionTwoRef ref
 ) {
     test_Option_string value;
-    pp_ref_message_field(
-        &test_messages_versions_VersionTwo_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 4, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -32142,14 +32093,13 @@ static inline test_Option_List_stringRef test_messages_versions_VersionTwoRef_ge
     test_messages_versions_VersionTwoRef ref
 ) {
     test_Option_List_stringRef value;
-    pp_ref_message_field(
-        &test_messages_versions_VersionTwo_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 5, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -32395,14 +32345,9 @@ static inline pp_bigint test_numbers_big_ints_BigIntFieldsRef_get_one(
     test_numbers_big_ints_BigIntFieldsRef ref
 ) {
     pp_bigint value;
-    pp_ref_struct_field(
-        &test_numbers_big_ints_BigIntFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 6, 20, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -32410,14 +32355,13 @@ static inline test_Option_bigint test_numbers_big_ints_BigIntFieldsRef_get_two(
     test_numbers_big_ints_BigIntFieldsRef ref
 ) {
     test_Option_bigint value;
-    pp_ref_struct_field(
-        &test_numbers_big_ints_BigIntFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 6, 20, 1);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 0, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -32425,14 +32369,9 @@ static inline test_List_bigintRef test_numbers_big_ints_BigIntFieldsRef_get_thre
     test_numbers_big_ints_BigIntFieldsRef ref
 ) {
     test_List_bigintRef value;
-    pp_ref_struct_field(
-        &test_numbers_big_ints_BigIntFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 6, 20, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -32440,14 +32379,9 @@ static inline test_Array2_bigintRef test_numbers_big_ints_BigIntFieldsRef_get_fo
     test_numbers_big_ints_BigIntFieldsRef ref
 ) {
     test_Array2_bigintRef value;
-    pp_ref_struct_field(
-        &test_numbers_big_ints_BigIntFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 6, 20, 3);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -32455,14 +32389,9 @@ static inline test_Set_bigintRef test_numbers_big_ints_BigIntFieldsRef_get_five(
     test_numbers_big_ints_BigIntFieldsRef ref
 ) {
     test_Set_bigintRef value;
-    pp_ref_struct_field(
-        &test_numbers_big_ints_BigIntFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 6, 20, 4);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -32470,14 +32399,9 @@ static inline test_Map_bigint_bigintRef test_numbers_big_ints_BigIntFieldsRef_ge
     test_numbers_big_ints_BigIntFieldsRef ref
 ) {
     test_Map_bigint_bigintRef value;
-    pp_ref_struct_field(
-        &test_numbers_big_ints_BigIntFields_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 6, 20, 5);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -32801,14 +32725,13 @@ static inline test_Option_bigint test_numbers_big_ints_BigIntMessageRef_get_one(
     test_numbers_big_ints_BigIntMessageRef ref
 ) {
     test_Option_bigint value;
-    pp_ref_message_field(
-        &test_numbers_big_ints_BigIntMessage_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -32816,14 +32739,13 @@ static inline test_Option_List_bigintRef test_numbers_big_ints_BigIntMessageRef_
     test_numbers_big_ints_BigIntMessageRef ref
 ) {
     test_Option_List_bigintRef value;
-    pp_ref_message_field(
-        &test_numbers_big_ints_BigIntMessage_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -32831,14 +32753,13 @@ static inline test_Option_Map_bigint_stringRef test_numbers_big_ints_BigIntMessa
     test_numbers_big_ints_BigIntMessageRef ref
 ) {
     test_Option_Map_bigint_stringRef value;
-    pp_ref_message_field(
-        &test_numbers_big_ints_BigIntMessage_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -33667,14 +33588,9 @@ static inline test_List_Fixed10_2Ref test_numbers_fixed_FixedFieldsRef_get_six(
     test_numbers_fixed_FixedFieldsRef ref
 ) {
     test_List_Fixed10_2Ref value;
-    pp_ref_struct_field(
-        &test_numbers_fixed_FixedFields_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 89, 4, 12, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -33682,14 +33598,9 @@ static inline test_Array2_Fixed30_10Ref test_numbers_fixed_FixedFieldsRef_get_se
     test_numbers_fixed_FixedFieldsRef ref
 ) {
     test_Array2_Fixed30_10Ref value;
-    pp_ref_struct_field(
-        &test_numbers_fixed_FixedFields_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 56, 32);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -33697,14 +33608,9 @@ static inline test_Set_Fixed5_0Ref test_numbers_fixed_FixedFieldsRef_get_eight(
     test_numbers_fixed_FixedFieldsRef ref
 ) {
     test_Set_Fixed5_0Ref value;
-    pp_ref_struct_field(
-        &test_numbers_fixed_FixedFields_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 89, 4, 12, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -33712,14 +33618,9 @@ static inline test_Map_Fixed10_2_Fixed20_5Ref test_numbers_fixed_FixedFieldsRef_
     test_numbers_fixed_FixedFieldsRef ref
 ) {
     test_Map_Fixed10_2_Fixed20_5Ref value;
-    pp_ref_struct_field(
-        &test_numbers_fixed_FixedFields_type,
-        ref.data,
-        ref.len,
-        8,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 89, 4, 12, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -33727,14 +33628,9 @@ static inline test_List_numbers_fixed_PricesRef test_numbers_fixed_FixedFieldsRe
     test_numbers_fixed_FixedFieldsRef ref
 ) {
     test_List_numbers_fixed_PricesRef value;
-    pp_ref_struct_field(
-        &test_numbers_fixed_FixedFields_type,
-        ref.data,
-        ref.len,
-        9,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 89, 4, 12, 3);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -34342,14 +34238,13 @@ static inline test_Option_Map_Fixed10_2_stringRef test_numbers_fixed_FixedMessag
     test_numbers_fixed_FixedMessageRef ref
 ) {
     test_Option_Map_Fixed10_2_stringRef value;
-    pp_ref_message_field(
-        &test_numbers_fixed_FixedMessage_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -35453,14 +35348,9 @@ static inline test_List_f16Ref test_numbers_floats_FloatFieldsRef_get_five(
     test_numbers_floats_FloatFieldsRef ref
 ) {
     test_List_f16Ref value;
-    pp_ref_struct_field(
-        &test_numbers_floats_FloatFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 69, 5, 16, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -35468,14 +35358,9 @@ static inline test_Array2_f128Ref test_numbers_floats_FloatFieldsRef_get_six(
     test_numbers_floats_FloatFieldsRef ref
 ) {
     test_Array2_f128Ref value;
-    pp_ref_struct_field(
-        &test_numbers_floats_FloatFields_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 36, 32);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -35483,14 +35368,9 @@ static inline test_Set_f16Ref test_numbers_floats_FloatFieldsRef_get_seven(
     test_numbers_floats_FloatFieldsRef ref
 ) {
     test_Set_f16Ref value;
-    pp_ref_struct_field(
-        &test_numbers_floats_FloatFields_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 69, 5, 16, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -35498,14 +35378,9 @@ static inline test_Map_f128_f16Ref test_numbers_floats_FloatFieldsRef_get_eight(
     test_numbers_floats_FloatFieldsRef ref
 ) {
     test_Map_f128_f16Ref value;
-    pp_ref_struct_field(
-        &test_numbers_floats_FloatFields_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 69, 5, 16, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -35513,14 +35388,9 @@ static inline test_List_numbers_floats_HalvesRef test_numbers_floats_FloatFields
     test_numbers_floats_FloatFieldsRef ref
 ) {
     test_List_numbers_floats_HalvesRef value;
-    pp_ref_struct_field(
-        &test_numbers_floats_FloatFields_type,
-        ref.data,
-        ref.len,
-        8,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 69, 5, 16, 3);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -35528,14 +35398,9 @@ static inline test_List_numbers_floats_QuadsRef test_numbers_floats_FloatFieldsR
     test_numbers_floats_FloatFieldsRef ref
 ) {
     test_List_numbers_floats_QuadsRef value;
-    pp_ref_struct_field(
-        &test_numbers_floats_FloatFields_type,
-        ref.data,
-        ref.len,
-        9,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 69, 5, 16, 4);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -36157,14 +36022,13 @@ static inline test_Option_List_f128Ref test_numbers_floats_FloatMessageRef_get_t
     test_numbers_floats_FloatMessageRef ref
 ) {
     test_Option_List_f128Ref value;
-    pp_ref_message_field(
-        &test_numbers_floats_FloatMessage_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -36596,14 +36460,11 @@ static inline pp_p16 test_numbers_probabilities_OddsRef_get_win(
     test_numbers_probabilities_OddsRef ref
 ) {
     pp_p16 value;
-    pp_ref_struct_field(
-        &test_numbers_probabilities_Odds_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 2);
+    memset(&value, 0, sizeof value);
+    if (slice.data != NULL) {
+        value = pp_read_p16(slice.data);
+    }
     return value;
 }
 
@@ -36611,14 +36472,11 @@ static inline pp_p16 test_numbers_probabilities_OddsRef_get_loss(
     test_numbers_probabilities_OddsRef ref
 ) {
     pp_p16 value;
-    pp_ref_struct_field(
-        &test_numbers_probabilities_Odds_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 2, 2);
+    memset(&value, 0, sizeof value);
+    if (slice.data != NULL) {
+        value = pp_read_p16(slice.data);
+    }
     return value;
 }
 
@@ -36945,14 +36803,11 @@ static inline pp_p8 test_numbers_probabilities_ProbabilityFieldsRef_get_one(
     test_numbers_probabilities_ProbabilityFieldsRef ref
 ) {
     pp_p8 value;
-    pp_ref_struct_field(
-        &test_numbers_probabilities_ProbabilityFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 1);
+    memset(&value, 0, sizeof value);
+    if (slice.data != NULL) {
+        value = pp_read_p8(slice.data);
+    }
     return value;
 }
 
@@ -36960,14 +36815,11 @@ static inline pp_p16 test_numbers_probabilities_ProbabilityFieldsRef_get_two(
     test_numbers_probabilities_ProbabilityFieldsRef ref
 ) {
     pp_p16 value;
-    pp_ref_struct_field(
-        &test_numbers_probabilities_ProbabilityFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 1, 2);
+    memset(&value, 0, sizeof value);
+    if (slice.data != NULL) {
+        value = pp_read_p16(slice.data);
+    }
     return value;
 }
 
@@ -36975,14 +36827,11 @@ static inline pp_p32 test_numbers_probabilities_ProbabilityFieldsRef_get_three(
     test_numbers_probabilities_ProbabilityFieldsRef ref
 ) {
     pp_p32 value;
-    pp_ref_struct_field(
-        &test_numbers_probabilities_ProbabilityFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 3, 4);
+    memset(&value, 0, sizeof value);
+    if (slice.data != NULL) {
+        value = pp_read_p32(slice.data);
+    }
     return value;
 }
 
@@ -36990,14 +36839,12 @@ static inline test_Option_p8 test_numbers_probabilities_ProbabilityFieldsRef_get
     test_numbers_probabilities_ProbabilityFieldsRef ref
 ) {
     test_Option_p8 value;
-    pp_ref_struct_field(
-        &test_numbers_probabilities_ProbabilityFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 7, 1);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 14, 0)) {
+        value.present = true;
+        value.value = pp_read_p8(slice.data);
+    }
     return value;
 }
 
@@ -37005,14 +36852,9 @@ static inline test_List_p32Ref test_numbers_probabilities_ProbabilityFieldsRef_g
     test_numbers_probabilities_ProbabilityFieldsRef ref
 ) {
     test_List_p32Ref value;
-    pp_ref_struct_field(
-        &test_numbers_probabilities_ProbabilityFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 15, 3, 8, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -37020,14 +36862,9 @@ static inline test_Array3_p16Ref test_numbers_probabilities_ProbabilityFieldsRef
     test_numbers_probabilities_ProbabilityFieldsRef ref
 ) {
     test_Array3_p16Ref value;
-    pp_ref_struct_field(
-        &test_numbers_probabilities_ProbabilityFields_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 8, 6);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -37035,14 +36872,9 @@ static inline test_Map_p8_p32Ref test_numbers_probabilities_ProbabilityFieldsRef
     test_numbers_probabilities_ProbabilityFieldsRef ref
 ) {
     test_Map_p8_p32Ref value;
-    pp_ref_struct_field(
-        &test_numbers_probabilities_ProbabilityFields_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 15, 3, 8, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -37051,14 +36883,9 @@ test_numbers_probabilities_ProbabilityFieldsRef_get_eight(
     test_numbers_probabilities_ProbabilityFieldsRef ref
 ) {
     test_List_numbers_probabilities_OddsRef value;
-    pp_ref_struct_field(
-        &test_numbers_probabilities_ProbabilityFields_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 15, 3, 8, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -37708,14 +37535,12 @@ static inline test_Option_p8 test_numbers_probabilities_ProbabilityMessageRef_ge
     test_numbers_probabilities_ProbabilityMessageRef ref
 ) {
     test_Option_p8 value;
-    pp_ref_message_field(
-        &test_numbers_probabilities_ProbabilityMessage_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_p8(slice.data);
+    }
     return value;
 }
 
@@ -37723,14 +37548,12 @@ static inline test_Option_p32 test_numbers_probabilities_ProbabilityMessageRef_g
     test_numbers_probabilities_ProbabilityMessageRef ref
 ) {
     test_Option_p32 value;
-    pp_ref_message_field(
-        &test_numbers_probabilities_ProbabilityMessage_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value = pp_read_p32(slice.data);
+    }
     return value;
 }
 
@@ -38439,7 +38262,9 @@ static inline pp_error test_renames_NodeLinkRef_encode(
 
 static inline test_renames_NodeRef test_renames_NodeLinkRef_get_node(test_renames_NodeLinkRef ref) {
     test_renames_NodeRef value;
-    pp_ref_struct_field(&test_renames_NodeLink_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -38994,7 +38819,13 @@ static inline pp_error test_renames_LabeledRef_encode(
 
 static inline test_Option_string test_renames_LabeledRef_get_name(test_renames_LabeledRef ref) {
     test_Option_string value;
-    pp_ref_message_field(&test_renames_Labeled_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -39002,7 +38833,13 @@ static inline test_Option_renames_NodeLinkRef test_renames_LabeledRef_get_link(
     test_renames_LabeledRef ref
 ) {
     test_Option_renames_NodeLinkRef value;
-    pp_ref_message_field(&test_renames_Labeled_type, ref.data, ref.len, 2, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -39702,14 +39539,13 @@ static inline test_Option_string test_services_GreetRequestRef_get_name(
     test_services_GreetRequestRef ref
 ) {
     test_Option_string value;
-    pp_ref_message_field(
-        &test_services_GreetRequest_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -39893,14 +39729,13 @@ static inline test_Option_string test_services_GreetResponseRef_get_greeting(
     test_services_GreetResponseRef ref
 ) {
     test_Option_string value;
-    pp_ref_message_field(
-        &test_services_GreetResponse_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -40084,14 +39919,9 @@ static inline test_Array3_f32Ref test_structs_arrays_ArrayFieldsRef_get_one(
     test_structs_arrays_ArrayFieldsRef ref
 ) {
     test_Array3_f32Ref value;
-    pp_ref_struct_field(
-        &test_structs_arrays_ArrayFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 12);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -40099,14 +39929,9 @@ static inline test_Array2_boolRef test_structs_arrays_ArrayFieldsRef_get_two(
     test_structs_arrays_ArrayFieldsRef ref
 ) {
     test_Array2_boolRef value;
-    pp_ref_struct_field(
-        &test_structs_arrays_ArrayFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 12, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -40114,14 +39939,9 @@ static inline test_Array2_structs_nested_PointRef test_structs_arrays_ArrayField
     test_structs_arrays_ArrayFieldsRef ref
 ) {
     test_Array2_structs_nested_PointRef value;
-    pp_ref_struct_field(
-        &test_structs_arrays_ArrayFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 13, 16);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -40129,14 +39949,9 @@ static inline test_Array2_Array3_u8Ref test_structs_arrays_ArrayFieldsRef_get_fo
     test_structs_arrays_ArrayFieldsRef ref
 ) {
     test_Array2_Array3_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_arrays_ArrayFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 29, 6);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -40144,14 +39959,13 @@ static inline test_Option_Array4_u16Ref test_structs_arrays_ArrayFieldsRef_get_f
     test_structs_arrays_ArrayFieldsRef ref
 ) {
     test_Option_Array4_u16Ref value;
-    pp_ref_struct_field(
-        &test_structs_arrays_ArrayFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 35, 8);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 43, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -40159,14 +39973,9 @@ static inline test_List_Array2_u32Ref test_structs_arrays_ArrayFieldsRef_get_six
     test_structs_arrays_ArrayFieldsRef ref
 ) {
     test_List_Array2_u32Ref value;
-    pp_ref_struct_field(
-        &test_structs_arrays_ArrayFields_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 44, 3, 8, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -40174,14 +39983,9 @@ static inline test_Array2_stringRef test_structs_arrays_ArrayFieldsRef_get_seven
     test_structs_arrays_ArrayFieldsRef ref
 ) {
     test_Array2_stringRef value;
-    pp_ref_struct_field(
-        &test_structs_arrays_ArrayFields_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 44, 3, 8, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -40189,14 +39993,13 @@ static inline test_Option_Array2_List_u8Ref test_structs_arrays_ArrayFieldsRef_g
     test_structs_arrays_ArrayFieldsRef ref
 ) {
     test_Option_Array2_List_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_arrays_ArrayFields_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 44, 3, 8, 2);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 43, 1)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -40903,14 +40706,9 @@ static inline test_List_bitsetRef test_structs_bitsets_BitsetFieldsRef_get_three
     test_structs_bitsets_BitsetFieldsRef ref
 ) {
     test_List_bitsetRef value;
-    pp_ref_struct_field(
-        &test_structs_bitsets_BitsetFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 4, 12, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -40918,14 +40716,9 @@ static inline test_Map_bitset_bitsetRef test_structs_bitsets_BitsetFieldsRef_get
     test_structs_bitsets_BitsetFieldsRef ref
 ) {
     test_Map_bitset_bitsetRef value;
-    pp_ref_struct_field(
-        &test_structs_bitsets_BitsetFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 4, 12, 3);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -41828,14 +41621,11 @@ static inline pp_uuid test_structs_fields_GeneralFieldsRef_get_two(
     test_structs_fields_GeneralFieldsRef ref
 ) {
     pp_uuid value;
-    pp_ref_struct_field(
-        &test_structs_fields_GeneralFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 16);
+    memset(&value, 0, sizeof value);
+    if (slice.data != NULL) {
+        value = pp_read_uuid(slice.data);
+    }
     return value;
 }
 
@@ -41852,14 +41642,9 @@ static inline pp_string test_structs_fields_GeneralFieldsRef_get_four(
     test_structs_fields_GeneralFieldsRef ref
 ) {
     pp_string value;
-    pp_ref_struct_field(
-        &test_structs_fields_GeneralFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 21, 1, 0, 0);
+    value.data = (const char *)slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -42232,14 +42017,11 @@ static inline pp_u128 test_structs_fields_IntegerFieldsRef_get_five(
     test_structs_fields_IntegerFieldsRef ref
 ) {
     pp_u128 value;
-    pp_ref_struct_field(
-        &test_structs_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 15, 16);
+    memset(&value, 0, sizeof value);
+    if (slice.data != NULL) {
+        value = pp_read_u128(slice.data);
+    }
     return value;
 }
 
@@ -42283,14 +42065,11 @@ static inline pp_i128 test_structs_fields_IntegerFieldsRef_get_ten(
     test_structs_fields_IntegerFieldsRef ref
 ) {
     pp_i128 value;
-    pp_ref_struct_field(
-        &test_structs_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        9,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 46, 16);
+    memset(&value, 0, sizeof value);
+    if (slice.data != NULL) {
+        value = pp_read_i128(slice.data);
+    }
     return value;
 }
 
@@ -43601,14 +43380,9 @@ static inline test_Array3_u8Ref test_structs_fields_ListFieldsRef_get_one(
     test_structs_fields_ListFieldsRef ref
 ) {
     test_Array3_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_fields_ListFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 3);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -43616,14 +43390,9 @@ static inline test_List_u8Ref test_structs_fields_ListFieldsRef_get_two(
     test_structs_fields_ListFieldsRef ref
 ) {
     test_List_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_fields_ListFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 3, 2, 4, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -43631,14 +43400,9 @@ static inline test_Map_string_u8Ref test_structs_fields_ListFieldsRef_get_three(
     test_structs_fields_ListFieldsRef ref
 ) {
     test_Map_string_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_fields_ListFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 3, 2, 4, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -43977,14 +43741,9 @@ static inline test_structs_fields_GeneralFieldsRef test_structs_fields_NamedFiel
     test_structs_fields_NamedFieldsRef ref
 ) {
     test_structs_fields_GeneralFieldsRef value;
-    pp_ref_struct_field(
-        &test_structs_fields_NamedFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 1, 0, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -44534,14 +44293,9 @@ static inline test_messages_nested_LabelRef test_structs_keys_LabeledRef_get_lab
     test_structs_keys_LabeledRef ref
 ) {
     test_messages_nested_LabelRef value;
-    pp_ref_struct_field(
-        &test_structs_keys_Labeled_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 1, 0, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -44811,14 +44565,9 @@ static inline test_Map_i32_u8Ref test_structs_keys_KeyOrderRef_get_signed_(
     test_structs_keys_KeyOrderRef ref
 ) {
     test_Map_i32_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_keys_KeyOrder_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 10, 36, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -44826,14 +44575,9 @@ static inline test_Map_char_u8Ref test_structs_keys_KeyOrderRef_get_chars(
     test_structs_keys_KeyOrderRef ref
 ) {
     test_Map_char_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_keys_KeyOrder_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 10, 36, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -44841,14 +44585,9 @@ static inline test_Map_f32_u8Ref test_structs_keys_KeyOrderRef_get_floats(
     test_structs_keys_KeyOrderRef ref
 ) {
     test_Map_f32_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_keys_KeyOrder_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 10, 36, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -44856,14 +44595,9 @@ static inline test_Map_date_u8Ref test_structs_keys_KeyOrderRef_get_dates(
     test_structs_keys_KeyOrderRef ref
 ) {
     test_Map_date_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_keys_KeyOrder_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 10, 36, 3);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -44871,14 +44605,9 @@ static inline test_Map_uuid_u8Ref test_structs_keys_KeyOrderRef_get_ids(
     test_structs_keys_KeyOrderRef ref
 ) {
     test_Map_uuid_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_keys_KeyOrder_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 10, 36, 4);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -44886,14 +44615,9 @@ static inline test_Map_List_u8_u8Ref test_structs_keys_KeyOrderRef_get_lists(
     test_structs_keys_KeyOrderRef ref
 ) {
     test_Map_List_u8_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_keys_KeyOrder_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 10, 36, 5);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -44901,14 +44625,9 @@ static inline test_Map_Array2_u16_u8Ref test_structs_keys_KeyOrderRef_get_arrays
     test_structs_keys_KeyOrderRef ref
 ) {
     test_Map_Array2_u16_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_keys_KeyOrder_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 10, 36, 6);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -44916,14 +44635,9 @@ static inline test_Map_Map_u8_u8_u8Ref test_structs_keys_KeyOrderRef_get_maps(
     test_structs_keys_KeyOrderRef ref
 ) {
     test_Map_Map_u8_u8_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_keys_KeyOrder_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 10, 36, 7);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -44931,14 +44645,9 @@ static inline test_Map_structs_keys_Pair_u8Ref test_structs_keys_KeyOrderRef_get
     test_structs_keys_KeyOrderRef ref
 ) {
     test_Map_structs_keys_Pair_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_keys_KeyOrder_type,
-        ref.data,
-        ref.len,
-        8,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 10, 36, 8);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -44946,14 +44655,9 @@ static inline test_Map_structs_keys_Labeled_u8Ref test_structs_keys_KeyOrderRef_
     test_structs_keys_KeyOrderRef ref
 ) {
     test_Map_structs_keys_Labeled_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_keys_KeyOrder_type,
-        ref.data,
-        ref.len,
-        9,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 10, 36, 9);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -46394,14 +46098,9 @@ static inline test_structs_layout_FlagsRef test_structs_layout_FlagHolderRef_get
     test_structs_layout_FlagHolderRef ref
 ) {
     test_structs_layout_FlagsRef value;
-    pp_ref_struct_field(
-        &test_structs_layout_FlagHolder_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 1, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -46738,40 +46437,25 @@ static inline pp_error test_structs_layout_TextsRef_encode(
 
 static inline pp_string test_structs_layout_TextsRef_get_one(test_structs_layout_TextsRef ref) {
     pp_string value;
-    pp_ref_struct_field(
-        &test_structs_layout_Texts_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 3, 8, 0);
+    value.data = (const char *)slice.data;
+    value.len = slice.len;
     return value;
 }
 
 static inline pp_string test_structs_layout_TextsRef_get_two(test_structs_layout_TextsRef ref) {
     pp_string value;
-    pp_ref_struct_field(
-        &test_structs_layout_Texts_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 3, 8, 1);
+    value.data = (const char *)slice.data;
+    value.len = slice.len;
     return value;
 }
 
 static inline pp_string test_structs_layout_TextsRef_get_three(test_structs_layout_TextsRef ref) {
     pp_string value;
-    pp_ref_struct_field(
-        &test_structs_layout_Texts_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 3, 8, 2);
+    value.data = (const char *)slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -47029,14 +46713,9 @@ static inline test_structs_layout_TextsRef test_structs_layout_TextHolderRef_get
     test_structs_layout_TextHolderRef ref
 ) {
     test_structs_layout_TextsRef value;
-    pp_ref_struct_field(
-        &test_structs_layout_TextHolder_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 2, 4, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -47044,14 +46723,9 @@ static inline pp_string test_structs_layout_TextHolderRef_get_note(
     test_structs_layout_TextHolderRef ref
 ) {
     pp_string value;
-    pp_ref_struct_field(
-        &test_structs_layout_TextHolder_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 2, 4, 1);
+    value.data = (const char *)slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -47327,14 +47001,9 @@ static inline test_Array2_Array3_boolRef test_structs_layout_OddArraysRef_get_fl
     test_structs_layout_OddArraysRef ref
 ) {
     test_Array2_Array3_boolRef value;
-    pp_ref_struct_field(
-        &test_structs_layout_OddArrays_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -47342,14 +47011,9 @@ static inline test_Array2_structs_empty_EmptyRef test_structs_layout_OddArraysRe
     test_structs_layout_OddArraysRef ref
 ) {
     test_Array2_structs_empty_EmptyRef value;
-    pp_ref_struct_field(
-        &test_structs_layout_OddArrays_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 2, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -47764,14 +47428,9 @@ static inline test_List_u32Ref test_structs_lists_ListFieldsRef_get_one(
     test_structs_lists_ListFieldsRef ref
 ) {
     test_List_u32Ref value;
-    pp_ref_struct_field(
-        &test_structs_lists_ListFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -47779,14 +47438,9 @@ static inline test_List_boolRef test_structs_lists_ListFieldsRef_get_two(
     test_structs_lists_ListFieldsRef ref
 ) {
     test_List_boolRef value;
-    pp_ref_struct_field(
-        &test_structs_lists_ListFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -47794,14 +47448,9 @@ static inline test_List_stringRef test_structs_lists_ListFieldsRef_get_three(
     test_structs_lists_ListFieldsRef ref
 ) {
     test_List_stringRef value;
-    pp_ref_struct_field(
-        &test_structs_lists_ListFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -47809,14 +47458,9 @@ static inline test_List_structs_nested_PointRef test_structs_lists_ListFieldsRef
     test_structs_lists_ListFieldsRef ref
 ) {
     test_List_structs_nested_PointRef value;
-    pp_ref_struct_field(
-        &test_structs_lists_ListFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 3);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -47824,14 +47468,9 @@ static inline test_List_structs_types_SpecialTypesRef test_structs_lists_ListFie
     test_structs_lists_ListFieldsRef ref
 ) {
     test_List_structs_types_SpecialTypesRef value;
-    pp_ref_struct_field(
-        &test_structs_lists_ListFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 4);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -47839,14 +47478,9 @@ static inline test_List_List_u8Ref test_structs_lists_ListFieldsRef_get_six(
     test_structs_lists_ListFieldsRef ref
 ) {
     test_List_List_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_lists_ListFields_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 5);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -47854,14 +47488,13 @@ static inline test_Option_List_u16Ref test_structs_lists_ListFieldsRef_get_seven
     test_structs_lists_ListFieldsRef ref
 ) {
     test_Option_List_u16Ref value;
-    pp_ref_struct_field(
-        &test_structs_lists_ListFields_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 6);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 0, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -47869,14 +47502,9 @@ static inline test_List_structs_empty_EmptyRef test_structs_lists_ListFieldsRef_
     test_structs_lists_ListFieldsRef ref
 ) {
     test_List_structs_empty_EmptyRef value;
-    pp_ref_struct_field(
-        &test_structs_lists_ListFields_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 7);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -48237,7 +47865,9 @@ static inline test_List_structs_lists_TreeRef test_structs_lists_TreeRef_get_chi
     test_structs_lists_TreeRef ref
 ) {
     test_List_structs_lists_TreeRef value;
-    pp_ref_struct_field(&test_structs_lists_Tree_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 4, 1, 0, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -48508,14 +48138,9 @@ static inline test_Map_u32_u64Ref test_structs_maps_MapFieldsRef_get_one(
     test_structs_maps_MapFieldsRef ref
 ) {
     test_Map_u32_u64Ref value;
-    pp_ref_struct_field(
-        &test_structs_maps_MapFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 7, 24, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -48523,28 +48148,18 @@ static inline test_Map_string_stringRef test_structs_maps_MapFieldsRef_get_two(
     test_structs_maps_MapFieldsRef ref
 ) {
     test_Map_string_stringRef value;
-    pp_ref_struct_field(
-        &test_structs_maps_MapFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 7, 24, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
 static inline test_Map_structs_nested_Point_structs_types_SpecialTypesRef
 test_structs_maps_MapFieldsRef_get_three(test_structs_maps_MapFieldsRef ref) {
     test_Map_structs_nested_Point_structs_types_SpecialTypesRef value;
-    pp_ref_struct_field(
-        &test_structs_maps_MapFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 7, 24, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -48552,14 +48167,9 @@ static inline test_Map_List_u8_List_stringRef test_structs_maps_MapFieldsRef_get
     test_structs_maps_MapFieldsRef ref
 ) {
     test_Map_List_u8_List_stringRef value;
-    pp_ref_struct_field(
-        &test_structs_maps_MapFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 7, 24, 3);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -48567,14 +48177,9 @@ static inline test_Map_u8_Map_u8_boolRef test_structs_maps_MapFieldsRef_get_five
     test_structs_maps_MapFieldsRef ref
 ) {
     test_Map_u8_Map_u8_boolRef value;
-    pp_ref_struct_field(
-        &test_structs_maps_MapFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 7, 24, 4);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -48582,14 +48187,13 @@ static inline test_Option_Map_uuid_Array2_f32Ref test_structs_maps_MapFieldsRef_
     test_structs_maps_MapFieldsRef ref
 ) {
     test_Option_Map_uuid_Array2_f32Ref value;
-    pp_ref_struct_field(
-        &test_structs_maps_MapFields_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 7, 24, 5);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 0, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -48597,14 +48201,9 @@ static inline test_Map_u32_structs_empty_EmptyRef test_structs_maps_MapFieldsRef
     test_structs_maps_MapFieldsRef ref
 ) {
     test_Map_u32_structs_empty_EmptyRef value;
-    pp_ref_struct_field(
-        &test_structs_maps_MapFields_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 7, 24, 6);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -50297,14 +49896,9 @@ static inline test_structs_nested_PointRef test_structs_nested_StructFieldsRef_g
     test_structs_nested_StructFieldsRef ref
 ) {
     test_structs_nested_PointRef value;
-    pp_ref_struct_field(
-        &test_structs_nested_StructFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 8);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -50312,14 +49906,13 @@ static inline test_Option_structs_nested_PointRef test_structs_nested_StructFiel
     test_structs_nested_StructFieldsRef ref
 ) {
     test_Option_structs_nested_PointRef value;
-    pp_ref_struct_field(
-        &test_structs_nested_StructFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 8, 8);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 16, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -50327,28 +49920,22 @@ static inline test_structs_types_SpecialTypesRef test_structs_nested_StructField
     test_structs_nested_StructFieldsRef ref
 ) {
     test_structs_types_SpecialTypesRef value;
-    pp_ref_struct_field(
-        &test_structs_nested_StructFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 17, 2, 4, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
 static inline test_Option_structs_types_SpecialTypesRef
 test_structs_nested_StructFieldsRef_get_four(test_structs_nested_StructFieldsRef ref) {
     test_Option_structs_types_SpecialTypesRef value;
-    pp_ref_struct_field(
-        &test_structs_nested_StructFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 17, 2, 4, 1);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 16, 1)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -50731,14 +50318,12 @@ static inline test_Option_uuid test_structs_optional_fields_GeneralFieldsRef_get
     test_structs_optional_fields_GeneralFieldsRef ref
 ) {
     test_Option_uuid value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_GeneralFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 16);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 20, 2)) {
+        value.present = true;
+        value.value = pp_read_uuid(slice.data);
+    }
     return value;
 }
 
@@ -50757,14 +50342,13 @@ static inline test_Option_string test_structs_optional_fields_GeneralFieldsRef_g
     test_structs_optional_fields_GeneralFieldsRef ref
 ) {
     test_Option_string value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_GeneralFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 21, 1, 0, 0);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 20, 4)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -51307,14 +50891,12 @@ static inline test_Option_u128 test_structs_optional_fields_IntegerFieldsRef_get
     test_structs_optional_fields_IntegerFieldsRef ref
 ) {
     test_Option_u128 value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 15, 16);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 62, 4)) {
+        value.present = true;
+        value.value = pp_read_u128(slice.data);
+    }
     return value;
 }
 
@@ -51366,14 +50948,12 @@ static inline test_Option_i128 test_structs_optional_fields_IntegerFieldsRef_get
     test_structs_optional_fields_IntegerFieldsRef ref
 ) {
     test_Option_i128 value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        9,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 46, 16);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 63, 1)) {
+        value.present = true;
+        value.value = pp_read_i128(slice.data);
+    }
     return value;
 }
 
@@ -53357,14 +52937,13 @@ static inline test_Option_Array3_u8Ref test_structs_optional_fields_ListFieldsRe
     test_structs_optional_fields_ListFieldsRef ref
 ) {
     test_Option_Array3_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_ListFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 3);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 3, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -53372,14 +52951,13 @@ static inline test_Option_List_u8Ref test_structs_optional_fields_ListFieldsRef_
     test_structs_optional_fields_ListFieldsRef ref
 ) {
     test_Option_List_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_ListFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 4, 2, 4, 0);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 3, 1)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -53387,14 +52965,13 @@ static inline test_Option_Map_string_u8Ref test_structs_optional_fields_ListFiel
     test_structs_optional_fields_ListFieldsRef ref
 ) {
     test_Option_Map_string_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_ListFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 4, 2, 4, 1);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 3, 2)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -53809,14 +53386,13 @@ test_structs_optional_fields_NamedFieldsRef_get_one(
     test_structs_optional_fields_NamedFieldsRef ref
 ) {
     test_Option_structs_optional_fields_GeneralFieldsRef value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_NamedFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 1, 0, 0);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 0, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -54387,14 +53963,9 @@ static inline test_List_Option_u32Ref test_structs_optional_values_OptionalValue
     test_structs_optional_values_OptionalValuesRef ref
 ) {
     test_List_Option_u32Ref value;
-    pp_ref_struct_field(
-        &test_structs_optional_values_OptionalValues_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 7, 6, 20, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -54402,14 +53973,9 @@ static inline test_Array3_Option_stringRef test_structs_optional_values_Optional
     test_structs_optional_values_OptionalValuesRef ref
 ) {
     test_Array3_Option_stringRef value;
-    pp_ref_struct_field(
-        &test_structs_optional_values_OptionalValues_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 7, 6, 20, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -54418,14 +53984,9 @@ test_structs_optional_values_OptionalValuesRef_get_three(
     test_structs_optional_values_OptionalValuesRef ref
 ) {
     test_Map_Option_u8_Option_stringRef value;
-    pp_ref_struct_field(
-        &test_structs_optional_values_OptionalValues_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 7, 6, 20, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -54464,14 +54025,9 @@ test_structs_optional_values_OptionalValuesRef_get_six(
     test_structs_optional_values_OptionalValuesRef ref
 ) {
     test_List_Option_structs_optional_values_ColorRef value;
-    pp_ref_struct_field(
-        &test_structs_optional_values_OptionalValues_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 7, 6, 20, 4);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -54480,14 +54036,9 @@ test_structs_optional_values_OptionalValuesRef_get_seven(
     test_structs_optional_values_OptionalValuesRef ref
 ) {
     test_List_Option_structs_optional_values_ShapeRef value;
-    pp_ref_struct_field(
-        &test_structs_optional_values_OptionalValues_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 7, 6, 20, 5);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -54495,14 +54046,9 @@ static inline test_Array2_Option_boolRef test_structs_optional_values_OptionalVa
     test_structs_optional_values_OptionalValuesRef ref
 ) {
     test_Array2_Option_boolRef value;
-    pp_ref_struct_field(
-        &test_structs_optional_values_OptionalValues_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 2, 4);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -55385,14 +54931,9 @@ static inline test_Array3_structs_plain_VectorRef test_structs_plain_TriangleRef
     test_structs_plain_TriangleRef ref
 ) {
     test_Array3_structs_plain_VectorRef value;
-    pp_ref_struct_field(
-        &test_structs_plain_Triangle_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 36);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -55400,14 +54941,9 @@ static inline test_structs_plain_VectorRef test_structs_plain_TriangleRef_get_no
     test_structs_plain_TriangleRef ref
 ) {
     test_structs_plain_VectorRef value;
-    pp_ref_struct_field(
-        &test_structs_plain_Triangle_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 36, 12);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -56032,7 +55568,11 @@ static inline double test_structs_plain_GlyphRef_get_width(test_structs_plain_Gl
 
 static inline pp_uuid test_structs_plain_GlyphRef_get_id(test_structs_plain_GlyphRef ref) {
     pp_uuid value;
-    pp_ref_struct_field(&test_structs_plain_Glyph_type, ref.data, ref.len, 2, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 12, 16);
+    memset(&value, 0, sizeof value);
+    if (slice.data != NULL) {
+        value = pp_read_uuid(slice.data);
+    }
     return value;
 }
 
@@ -57214,14 +56754,9 @@ static inline test_List_structs_nested_PointRef test_structs_plain_PlainListsRef
     test_structs_plain_PlainListsRef ref
 ) {
     test_List_structs_nested_PointRef value;
-    pp_ref_struct_field(
-        &test_structs_plain_PlainLists_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 8, 28, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57229,14 +56764,9 @@ static inline test_List_structs_plain_VectorRef test_structs_plain_PlainListsRef
     test_structs_plain_PlainListsRef ref
 ) {
     test_List_structs_plain_VectorRef value;
-    pp_ref_struct_field(
-        &test_structs_plain_PlainLists_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 8, 28, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57244,14 +56774,9 @@ static inline test_List_structs_plain_TriangleRef test_structs_plain_PlainListsR
     test_structs_plain_PlainListsRef ref
 ) {
     test_List_structs_plain_TriangleRef value;
-    pp_ref_struct_field(
-        &test_structs_plain_PlainLists_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 8, 28, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57259,14 +56784,9 @@ static inline test_List_structs_plain_WeightedRef test_structs_plain_PlainListsR
     test_structs_plain_PlainListsRef ref
 ) {
     test_List_structs_plain_WeightedRef value;
-    pp_ref_struct_field(
-        &test_structs_plain_PlainLists_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 8, 28, 3);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57274,14 +56794,9 @@ static inline test_List_structs_plain_GlyphRef test_structs_plain_PlainListsRef_
     test_structs_plain_PlainListsRef ref
 ) {
     test_List_structs_plain_GlyphRef value;
-    pp_ref_struct_field(
-        &test_structs_plain_PlainLists_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 8, 28, 4);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57289,14 +56804,9 @@ static inline test_List_structs_plain_PaddedRef test_structs_plain_PlainListsRef
     test_structs_plain_PlainListsRef ref
 ) {
     test_List_structs_plain_PaddedRef value;
-    pp_ref_struct_field(
-        &test_structs_plain_PlainLists_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 8, 28, 5);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57304,14 +56814,9 @@ static inline test_List_f64Ref test_structs_plain_PlainListsRef_get_seven(
     test_structs_plain_PlainListsRef ref
 ) {
     test_List_f64Ref value;
-    pp_ref_struct_field(
-        &test_structs_plain_PlainLists_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 8, 28, 6);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57319,14 +56824,9 @@ static inline test_List_charRef test_structs_plain_PlainListsRef_get_eight(
     test_structs_plain_PlainListsRef ref
 ) {
     test_List_charRef value;
-    pp_ref_struct_field(
-        &test_structs_plain_PlainLists_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 8, 28, 7);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57674,14 +57174,9 @@ static inline test_Set_u32Ref test_structs_sets_SetFieldsRef_get_one(
     test_structs_sets_SetFieldsRef ref
 ) {
     test_Set_u32Ref value;
-    pp_ref_struct_field(
-        &test_structs_sets_SetFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57689,14 +57184,9 @@ static inline test_Set_stringRef test_structs_sets_SetFieldsRef_get_two(
     test_structs_sets_SetFieldsRef ref
 ) {
     test_Set_stringRef value;
-    pp_ref_struct_field(
-        &test_structs_sets_SetFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57704,14 +57194,9 @@ static inline test_Set_structs_nested_PointRef test_structs_sets_SetFieldsRef_ge
     test_structs_sets_SetFieldsRef ref
 ) {
     test_Set_structs_nested_PointRef value;
-    pp_ref_struct_field(
-        &test_structs_sets_SetFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57719,14 +57204,9 @@ static inline test_Set_List_u8Ref test_structs_sets_SetFieldsRef_get_four(
     test_structs_sets_SetFieldsRef ref
 ) {
     test_Set_List_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_sets_SetFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 3);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57734,14 +57214,9 @@ static inline test_Set_Set_u8Ref test_structs_sets_SetFieldsRef_get_five(
     test_structs_sets_SetFieldsRef ref
 ) {
     test_Set_Set_u8Ref value;
-    pp_ref_struct_field(
-        &test_structs_sets_SetFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 4);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57749,14 +57224,13 @@ static inline test_Option_Set_uuidRef test_structs_sets_SetFieldsRef_get_six(
     test_structs_sets_SetFieldsRef ref
 ) {
     test_Option_Set_uuidRef value;
-    pp_ref_struct_field(
-        &test_structs_sets_SetFields_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 5);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 0, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -57764,14 +57238,9 @@ static inline test_Set_structs_empty_EmptyRef test_structs_sets_SetFieldsRef_get
     test_structs_sets_SetFieldsRef ref
 ) {
     test_Set_structs_empty_EmptyRef value;
-    pp_ref_struct_field(
-        &test_structs_sets_SetFields_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 6);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -57779,14 +57248,9 @@ static inline test_Set_boolRef test_structs_sets_SetFieldsRef_get_eight(
     test_structs_sets_SetFieldsRef ref
 ) {
     test_Set_boolRef value;
-    pp_ref_struct_field(
-        &test_structs_sets_SetFields_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 8, 28, 7);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -58204,14 +57668,11 @@ static inline pp_uuid test_structs_types_SpecialTypesRef_get_one(
     test_structs_types_SpecialTypesRef ref
 ) {
     pp_uuid value;
-    pp_ref_struct_field(
-        &test_structs_types_SpecialTypes_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 16);
+    memset(&value, 0, sizeof value);
+    if (slice.data != NULL) {
+        value = pp_read_uuid(slice.data);
+    }
     return value;
 }
 
@@ -58219,14 +57680,9 @@ static inline pp_string test_structs_types_SpecialTypesRef_get_two(
     test_structs_types_SpecialTypesRef ref
 ) {
     pp_string value;
-    pp_ref_struct_field(
-        &test_structs_types_SpecialTypes_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 16, 1, 0, 0);
+    value.data = (const char *)slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -58807,14 +58263,9 @@ static inline test_List_timeofdayRef test_time_of_day_TimeOfDayFieldsRef_get_thr
     test_time_of_day_TimeOfDayFieldsRef ref
 ) {
     test_List_timeofdayRef value;
-    pp_ref_struct_field(
-        &test_time_of_day_TimeOfDayFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 33, 2, 4, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -58822,14 +58273,9 @@ static inline test_Array2_timeofdayRef test_time_of_day_TimeOfDayFieldsRef_get_f
     test_time_of_day_TimeOfDayFieldsRef ref
 ) {
     test_Array2_timeofdayRef value;
-    pp_ref_struct_field(
-        &test_time_of_day_TimeOfDayFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_bytes(ref.data, 16, 16);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -58837,14 +58283,9 @@ static inline test_List_time_of_day_HoursRef test_time_of_day_TimeOfDayFieldsRef
     test_time_of_day_TimeOfDayFieldsRef ref
 ) {
     test_List_time_of_day_HoursRef value;
-    pp_ref_struct_field(
-        &test_time_of_day_TimeOfDayFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 33, 2, 4, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -59276,14 +58717,12 @@ static inline test_Option_timeofday test_time_of_day_TimeOfDayMessageRef_get_one
     test_time_of_day_TimeOfDayMessageRef ref
 ) {
     test_Option_timeofday value;
-    pp_ref_message_field(
-        &test_time_of_day_TimeOfDayMessage_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_u64(slice.data);
+    }
     return value;
 }
 
@@ -61755,14 +61194,9 @@ static inline test_variants_shapes_ShapeRef test_variants_fields_VariantFieldsRe
     test_variants_fields_VariantFieldsRef ref
 ) {
     test_variants_shapes_ShapeRef value;
-    pp_ref_struct_field(
-        &test_variants_fields_VariantFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 2, 4, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -61770,14 +61204,13 @@ static inline test_Option_variants_shapes_ShapeRef test_variants_fields_VariantF
     test_variants_fields_VariantFieldsRef ref
 ) {
     test_Option_variants_shapes_ShapeRef value;
-    pp_ref_struct_field(
-        &test_variants_fields_VariantFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 2, 4, 1);
+    memset(&value, 0, sizeof value);
+    if (slice.len > 0) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -62068,42 +61501,39 @@ static inline test_Option_variants_shapes_ShapeRef test_variants_fields_VariantM
     test_variants_fields_VariantMessageRef ref
 ) {
     test_Option_variants_shapes_ShapeRef value;
-    pp_ref_message_field(
-        &test_variants_fields_VariantMessage_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline test_Option_List_variants_shapes_ShapeRef
 test_variants_fields_VariantMessageRef_get_two(test_variants_fields_VariantMessageRef ref) {
     test_Option_List_variants_shapes_ShapeRef value;
-    pp_ref_message_field(
-        &test_variants_fields_VariantMessage_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline test_Option_Map_variants_shapes_Shape_variants_shapes_ShapeRef
 test_variants_fields_VariantMessageRef_get_three(test_variants_fields_VariantMessageRef ref) {
     test_Option_Map_variants_shapes_Shape_variants_shapes_ShapeRef value;
-    pp_ref_message_field(
-        &test_variants_fields_VariantMessage_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 

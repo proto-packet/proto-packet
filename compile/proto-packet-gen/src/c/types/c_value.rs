@@ -166,6 +166,14 @@ impl CValue {
         }
     }
 
+    /// Gets the kind of the scalar `type_tag`, which is the suffix of its functions in the runtime.
+    pub(crate) fn scalar_kind(type_tag: &TypeTag) -> Option<&'static str> {
+        match Self::scalar_codec(type_tag) {
+            CCodec::Scalar { kind, .. } => Some(kind),
+            _ => None,
+        }
+    }
+
     /// Gets the codec of the scalar `type_tag`.
     fn scalar_codec(type_tag: &TypeTag) -> CCodec {
         let (kind, check, is_loaded): (&str, Option<&str>, bool) = match type_tag {

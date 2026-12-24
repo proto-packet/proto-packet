@@ -379,7 +379,8 @@ and decodes the binary format, and the runtime calls it through the `pp_type`. S
 - Lists, sets, maps, arrays and nested options go to the runtime, which calls the codecs of their
   elements.
 - A message with unknown fields is walked by the runtime, which keeps them in tag order.
-- A ref reads a number, a `bool` or an enum of a struct in place, at its offset.
+- A ref reads most fields inline. Only a `bitset`, an `f16`, an `f128`, a `fixed` and an option in an
+  option go to the runtime.
 
 The bytes are read and written one at a time, with no unaligned reads, so the code is the same on
 little-endian and big-endian CPUs. JSON floats are written as the shortest text that reads back to
