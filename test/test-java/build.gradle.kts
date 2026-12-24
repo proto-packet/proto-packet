@@ -90,5 +90,6 @@ registerFormat(
     listOf("--dry-run", "--set-exit-if-changed"),
     fileTree(".") {
         include("src/main/**/*.java", "src/renames/**/*.java", "dependencies/*/src/main/**/*.java")
+        include("build/wide/**/*.java")
     },
 )

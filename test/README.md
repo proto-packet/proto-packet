@@ -3,6 +3,8 @@
 This folder holds the ProtoPacket end-to-end tests.
 
 - `schema/`: the test schema project, with a folder per feature.
+- `wide/`: a schema of wide types and long names. The `build.sh` of a language whose code is
+  generated formatted checks that its formatter leaves the code of these types as it is.
 - `format/`: cases of an input schema file and the output it formats to, which stays as it is.
 - `errors/`: schema files that must fail, each with its error code on its first line, and projects
   whose first schema file has its error code on its first line.

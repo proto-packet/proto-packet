@@ -63,6 +63,10 @@ cd "$TS_DIR"
 npm ci --no-audit --no-fund --loglevel=error
 npx prettier --check --log-level=warn src renames dependencies/core/src dependencies/cards/src dependencies/game/src
 npx prettier --check --log-level=warn json/src json/renames json/dependencies
+wide="$(mktemp -d)"
+"$PACKET" compile --lang typescript "$ROOT_DIR/test/wide" "$wide"
+npx prettier --config prettier.config.js --check --log-level=warn "$wide"
+rm -r "$wide"
 npx prettier --write --log-level=warn .
 npx tsc -p .
 npx tsc -p json

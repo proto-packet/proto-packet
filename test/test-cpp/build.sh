@@ -70,8 +70,11 @@ done
 "$PACKET" fmt --check "$CPP_DIR/schema" "$CPP_DIR/coroutines" "$CPP_DIR/errors"
 find "$DEP_DIR/include" "$CPP_DIR/src" \( -name '*.hpp' -o -name '*.cpp' \) -print0 |
     xargs -0 "$CLANG_FORMAT" --style="file:$DEP_DIR/.clang-format" -i
-find "$CPP_DIR/generated" -name '*.hpp' -print0 |
+wide="$(mktemp -d)"
+"$PACKET" compile --lang cpp "$ROOT_DIR/test/wide" "$wide"
+find "$CPP_DIR/generated" "$wide" -name '*.hpp' -print0 |
     xargs -0 "$CLANG_FORMAT" --style="file:$DEP_DIR/.clang-format" --dry-run --Werror
+rm -r "$wide"
 
 # Headers: each generated header compiles on its own
 # - The runtime's header is precompiled once and included first, so it isn't parsed per header.
