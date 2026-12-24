@@ -1267,9 +1267,82 @@ static void test_setter_errors(void) {
     pp_buf_free(&buf);
 }
 
+/** Checks that the `buf` has the encoding of the `value` of the `type`, and frees it. */
+static void forms_check_owned(const pp_type *type, void *buf, const void *value) {
+    forms_buf owned;
+    memcpy(&owned, buf, sizeof owned);
+    forms_check_encodes(type, value, owned.data, owned.len);
+    pp_buf_free(buf);
+}
+
+/** Checks that each text of a struct is set to each other one, which moves the bytes it is from. */
+static void test_own_field(void) {
+    const pp_string texts[] = {{"one", 3}, {"a text that is longer", 21}, {"three", 5}};
+    for (size_t from = 0; from < 3; from++) {
+        for (size_t to = 0; to < 3; to++) {
+            test_structs_layout_Texts value = {texts[0], texts[1], texts[2]};
+            test_structs_layout_TextsBuf buf;
+            CHECK_OK(test_structs_layout_TextsBuf_from_value(&value, &buf));
+            test_structs_layout_TextsRef ref = test_structs_layout_TextsBuf_ref(&buf);
+            const pp_string own[] = {
+                test_structs_layout_TextsRef_get_one(ref),
+                test_structs_layout_TextsRef_get_two(ref),
+                test_structs_layout_TextsRef_get_three(ref),
+            };
+            CHECK_OK(
+                pp_buf_set_struct_field(&test_structs_layout_Texts_type, &buf, to, &own[from])
+            );
+            pp_string *fields[] = {&value.one, &value.two, &value.three};
+            *fields[to] = texts[from];
+            forms_check_owned(&test_structs_layout_Texts_type, &buf, &value);
+        }
+    }
+}
+
+/** Checks that a list of a message is set to its own strings in another order, of the same length. */
+static void test_own_elements(void) {
+    pp_string names[] = {{"a", 1}, {"bcd", 3}};
+    test_messages_collections_Collections value = {0};
+    value.two.present = true;
+    value.two.value = (test_List_string){names, 2};
+    test_messages_collections_CollectionsBuf buf;
+    CHECK_OK(test_messages_collections_CollectionsBuf_from_value(&value, &buf));
+    test_List_stringRef own = test_messages_collections_CollectionsRef_get_two(
+                                  test_messages_collections_CollectionsBuf_ref(&buf)
+    )
+                                  .value;
+    pp_string swapped[] = {test_List_stringRef_get(own, 1), test_List_stringRef_get(own, 0)};
+    const test_List_string list = {swapped, 2};
+    CHECK_OK(test_messages_collections_CollectionsBuf_set_two(&buf, &list));
+    pp_string expected[] = {{"bcd", 3}, {"a", 1}};
+    value.two.value.data = expected;
+    forms_check_owned(&test_messages_collections_Collections_type, &buf, &value);
+}
+
+/** Checks that a variant is set to a part of its own value, which moves to the front. */
+static void test_own_case(void) {
+    pp_string names[] = {{"a", 1}, {"a text that is longer", 21}};
+    test_variants_cases_ListCases value = {test_variants_cases_ListCases_Four, {{0}}};
+    value.four = (test_Set_string){names, 2};
+    test_variants_cases_ListCasesBuf buf;
+    CHECK_OK(test_variants_cases_ListCasesBuf_from_value(&value, &buf));
+    test_Set_stringRef own = {NULL, 0};
+    CHECK(
+        test_variants_cases_ListCasesRef_get_four(test_variants_cases_ListCasesBuf_ref(&buf), &own)
+    );
+    pp_string last = test_Set_stringRef_get(own, 1);
+    const test_Set_string set = {&last, 1};
+    CHECK_OK(test_variants_cases_ListCasesBuf_set_four(&buf, &set));
+    value.four = (test_Set_string){&names[1], 1};
+    forms_check_owned(&test_variants_cases_ListCases_type, &buf, &value);
+}
+
 const test_case form_tests[] = {
     {"setters", test_setters},
     {"setter_errors", test_setter_errors},
+    {"own_field", test_own_field},
+    {"own_elements", test_own_elements},
+    {"own_case", test_own_case},
     {"element_setters", test_element_setters},
     {"view_muts", test_view_muts},
 };
