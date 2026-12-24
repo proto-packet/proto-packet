@@ -1,5 +1,9 @@
 # Future
 
+## Type System
+
+- Add generic structs, messages and variants. (ex: `Page<T>`)
+
 ## C
 
 - Change an element of a C buf in its bytes, without decoding the whole field to an arena first.
