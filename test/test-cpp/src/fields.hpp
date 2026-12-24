@@ -179,18 +179,37 @@
 ///
 /// # Note
 /// - A buf or a mut sets it with `set_<name>`, and clears it with `clear_<name>`.
-#define FIELD_AS(member, getter, name)                                          \
-    field(                                                                      \
-        &T::member,                                                             \
-        [](const auto& ref) {                                                   \
-            return ref.getter();                                                \
-        },                                                                      \
-        [](auto& form, const auto& value) -> decltype(form.set_##name(value)) { \
-            return form.set_##name(value);                                      \
-        },                                                                      \
-        [](auto& form) -> decltype(form.clear_##name()) {                       \
-            form.clear_##name();                                                \
-        })
+/// - The functions that change its elements have the `name` too. (ex: `set_<name>_at`)
+#define FIELD_AS(member, getter, name)                                                           \
+    field(                                                                                       \
+        &T::member,                                                                              \
+        [](const auto& ref) {                                                                    \
+            return ref.getter();                                                                 \
+        },                                                                                       \
+        [](auto& form, const auto& value) -> decltype(form.set_##name(value)) {                  \
+            return form.set_##name(value);                                                       \
+        },                                                                                       \
+        [](auto& form) -> decltype(form.clear_##name()) {                                        \
+            form.clear_##name();                                                                 \
+        },                                                                                       \
+        elements(                                                                                \
+            [](auto& form, std::size_t index, const auto& value)                                 \
+                -> decltype(form.set_##name##_at(index, value)) {                                \
+                return form.set_##name##_at(index, value);                                       \
+            },                                                                                   \
+            [](auto& form, const auto& value) -> decltype(form.add_##name##_element(value)) {    \
+                return form.add_##name##_element(value);                                         \
+            },                                                                                   \
+            [](auto& form, const auto& value) -> decltype(form.remove_##name##_element(value)) { \
+                return form.remove_##name##_element(value);                                      \
+            },                                                                                   \
+            [](auto& form, const auto& key, const auto& value)                                   \
+                -> decltype(form.set_##name##_entry(key, value)) {                               \
+                return form.set_##name##_entry(key, value);                                      \
+            },                                                                                   \
+            [](auto& form, const auto& key) -> decltype(form.remove_##name##_entry(key)) {       \
+                return form.remove_##name##_entry(key);                                          \
+            }))
 
 /// A field whose native member, getter and setter have the `name`.
 #define FIELD(name) FIELD_AS(name, name, name)

@@ -78,6 +78,21 @@ void check_error(const R& result, proto_packet::Error error, const char* express
     check_eq(result.error(), error, expression, file, line);
 }
 
+/// Checks that the `json` of a `T` isn't read when it is cut short.
+///
+/// # Note
+/// - Each cut text is in memory of its exact size, so a read past its end is caught.
+template <typename T>
+void check_cut_json(std::string_view json) {
+    for (std::size_t len = 0; len < json.size(); ++len) {
+        const std::string_view part = json.substr(0, len);
+        const std::vector<char> cut(part.begin(), part.end());
+        if (proto_packet::from_json<T>(std::string_view(cut.data(), cut.size()))) {
+            fail(__FILE__, __LINE__, "the cut JSON was read: " + std::string(part));
+        }
+    }
+}
+
 } // namespace test
 
 /// Defines the test with the `name`.
