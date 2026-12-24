@@ -21,10 +21,14 @@ import (
 const DefaultMaxResponseBytes int64 = 64 << 20
 
 // defaultClient is the hardened HTTP client used by NewTransport.
+//
+// It keeps the connections of up to 1,000 calls at once to a host, where the default is 2.
 var defaultClient = &http.Client{
 	Timeout: 30 * time.Second,
 	Transport: &http.Transport{
-		DialContext: (&net.Dialer{Timeout: 10 * time.Second}).DialContext,
+		DialContext:         (&net.Dialer{Timeout: 10 * time.Second}).DialContext,
+		IdleConnTimeout:     90 * time.Second,
+		MaxIdleConnsPerHost: 1000,
 	},
 	CheckRedirect: func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse

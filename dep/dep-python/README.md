@@ -207,7 +207,9 @@ response = asyncio.run(client.greet(GreetRequest(name="Ada")))
 - A client makes its calls through a `pp.Transport`, which sends the request and gets the response.
 - The request and the response are in the `format` of the transport, which is binary by default.
 - `pp.LocalTransport` calls a `pp.Service` in this process, with the same context for every call and its `format`.
-- `pp.HttpTransport` posts a call to an `asgi_app`, with `urllib` in a thread.
+- `pp.HttpTransport` posts a call to an `asgi_app`, in a thread.
 - Its `with_header` adds a header, and its `with_format` sets the format. (ex: `pp.Format.JSON`)
+- These get a copy of the transport, which shares its open connections.
+- It makes up to 100 calls at once, or the `max_connections` given to it.
 - A call fails with a `pp.ClientError`, whose `pp.ClientErrorKind` says what went wrong.
 - A `SERVICE` error has the `pp.ServiceError` the service answered with as its `service_error`.

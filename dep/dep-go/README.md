@@ -146,7 +146,7 @@ response, err := client.Greet(ctx, request)
 - A client has a method for each sub-service of its service, which gets a client with the same transport.
   (ex: `shop.Carts().GetCart(ctx, request)`)
 - `protopacket.NewLocalTransport` calls a service in this process, with the `ctx` of each call.
-- `packethttp.NewTransport` calls the services that `packethttp` serves, with `http.DefaultClient`.
+- `packethttp.NewTransport` calls the services that `packethttp` serves, and keeps its connections open.
 - `NewTransportWithClient` calls with another `*http.Client`, and `WithHeader` adds a header to every call.
 - Both transports are binary by default, and `WithFormat(protopacket.FormatJSON)` makes their calls in JSON.
 - Another transport is binary, unless it is a `protopacket.FormatTransport` with a `Format` method.
