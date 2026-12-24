@@ -24,7 +24,8 @@ jobs:
           - { part: cpp, name: "cpp, g++", compilers: g++, cpp_parts: test }
           - { part: cpp, name: "cpp, g++, portable", compilers: g++, cpp_parts: portable }
           - { part: cpp, name: "cpp, headers", compilers: clang++ g++, cpp_parts: headers }
-          - { part: cpp, name: "cpp, lint", compilers: clang++, cpp_parts: lint }
+          - { part: cpp, name: "cpp, lint, 1/2", compilers: clang++, cpp_parts: lint, shard: 1/2 }
+          - { part: cpp, name: "cpp, lint, 2/2", compilers: clang++, cpp_parts: lint, shard: 2/2 }
     # No debug info, which keeps the cache of the target folders small enough for the runner's disk
     env:
       CARGO_PROFILE_DEV_DEBUG: 0
@@ -96,6 +97,7 @@ jobs:
         env:
           COMPILERS: ${{ matrix.compilers }}
           PARTS: ${{ matrix.cpp_parts }}
+          SHARD: ${{ matrix.shard }}
           LDFLAGS: ${{ matrix.part == 'cpp' && '-fuse-ld=mold' || '' }}
       # C: built with gcc above, and with clang here (C++ has a job for each)
       - if: matrix.part == 'c'

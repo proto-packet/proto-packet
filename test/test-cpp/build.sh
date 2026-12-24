@@ -29,6 +29,9 @@ read -r -a compilers <<<"$COMPILERS"
 # Parts: `test`, `portable`, `headers` and `lint`, each on a machine of its own in CI
 read -r -a parts <<<"${PARTS:-test portable headers lint}"
 
+# Shard: a part of the files to lint, so CI lints them on several machines (ex: `SHARD=1/2`)
+SHARD="${SHARD:-1/1}"
+
 # Compile Schema: the shared schema, and the schema of the names of C++ in a package
 "$PACKET" compile --lang cpp "$ROOT_DIR/test/schema" "$CPP_DIR/generated/schema"
 "$PACKET" compile --lang cpp --package app::model "$CPP_DIR/schema" "$CPP_DIR/generated/cpp"
@@ -264,6 +267,7 @@ run_portable() {
 # - On macOS, a clang-tidy that isn't Apple's finds the standard headers in the SDK.
 # - The headers find cpp-httplib in the folder CMake found it in, unless it is the system folder.
 # - The math of `u128` and `i128` that doesn't use `__int128` is linted on its own.
+# - The shards take turns with the files, the largest first, and the last one has the headers too.
 run_lint() {
     clang=""
     for compiler in "${compilers[@]}"; do
@@ -296,13 +300,26 @@ run_lint() {
                 includes+=("-isystem$folder")
             fi
         done <"$build/httplib-includes.txt"
-        "${tidy[@]}" "$headers" -- -std=c++20 "${includes[@]}" &
-        lint_headers=$!
-        portable_header="$BUILD_DIR/headers/int128.cpp"
-        echo "#include \"$DEP_DIR/include/proto_packet/int128.hpp\"" >"$portable_header"
-        "${tidy[@]}" "$portable_header" -- -std=c++20 -DPROTO_PACKET_PORTABLE_INT128 &
-        lint_portable=$!
-        find "$CPP_DIR/src" "$FUZZ_DIR/fuzz_targets" -name '*.cpp' -print0 |
+        lint_headers=""
+        lint_portable=""
+        if [[ "${SHARD%/*}" == "${SHARD#*/}" ]]; then
+            "${tidy[@]}" "$headers" -- -std=c++20 "${includes[@]}" &
+            lint_headers=$!
+            portable_header="$BUILD_DIR/headers/int128.cpp"
+            echo "#include \"$DEP_DIR/include/proto_packet/int128.hpp\"" >"$portable_header"
+            "${tidy[@]}" "$portable_header" -- -std=c++20 -DPROTO_PACKET_PORTABLE_INT128 &
+            lint_portable=$!
+        fi
+        files=()
+        while read -r _ file; do
+            files+=("$file")
+        done < <(find "$CPP_DIR/src" "$FUZZ_DIR/fuzz_targets" -name '*.cpp' -exec wc -c {} \; |
+            sort -rn)
+        sharded=()
+        for ((i = ${SHARD%/*} - 1; i < ${#files[@]}; i += ${SHARD#*/})); do
+            sharded+=("${files[i]}")
+        done
+        printf '%s\0' "${sharded[@]}" |
             xargs -0 -P "$JOBS" -n 1 "${tidy[@]}" -p "$build" \
                 "--extra-arg-before=-isystem$DEP_DIR/include" \
                 "--extra-arg-before=-isystem$CPP_DIR/generated/schema" \
@@ -311,8 +328,10 @@ run_lint() {
                 "--extra-arg-before=-isystem$CPP_DIR/generated/dependencies/core" \
                 "--extra-arg-before=-isystem$CPP_DIR/generated/dependencies/cards" \
                 "--extra-arg-before=-isystem$CPP_DIR/generated/dependencies/game"
-        wait "$lint_headers"
-        wait "$lint_portable"
+        if [[ -n "$lint_headers" ]]; then
+            wait "$lint_headers"
+            wait "$lint_portable"
+        fi
     fi
 }
 
