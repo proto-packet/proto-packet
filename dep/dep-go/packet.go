@@ -33,14 +33,17 @@ type Variant interface {
 
 // Marshal encodes the value.
 func Marshal(v Encodable) ([]byte, error) {
-	return AppendBinary(nil, v)
+	return marshal(v.EncodePacket)
 }
 
 // AppendBinary appends the encoding of the value.
 func AppendBinary(b []byte, v Encodable) ([]byte, error) {
-	e := NewEncoder(b)
-	v.EncodePacket(&e)
-	return e.Finish(b)
+	s := scratches.Get().(*scratch)
+	s.encoder = NewEncoder(b)
+	v.EncodePacket(&s.encoder)
+	encoded, err := s.encoder.Finish(b)
+	s.release(nil)
+	return encoded, err
 }
 
 // Unmarshal decodes the struct or the message from its exact bytes.
@@ -62,9 +65,7 @@ type JSONDecoder interface {
 
 // MarshalJSON writes the value as JSON.
 func MarshalJSON(v JSONEncoder) ([]byte, error) {
-	w := NewJSONWriter(nil)
-	v.EncodeJSON(&w)
-	return w.Finish(nil)
+	return marshalJSON(v.EncodeJSON)
 }
 
 // UnmarshalJSON reads the value from JSON, which is all of the data.

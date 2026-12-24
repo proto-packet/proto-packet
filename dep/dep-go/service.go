@@ -154,13 +154,9 @@ func EncodeResponse(
 	var err error
 	switch format {
 	case FormatBinary:
-		e := NewEncoder(nil)
-		encode(&e)
-		response, err = e.Finish(nil)
+		response, err = marshal(encode)
 	case FormatJSON:
-		w := NewJSONWriter(nil)
-		encodeJSON(&w)
-		response, err = w.Finish(nil)
+		response, err = marshalJSON(encodeJSON)
 	default:
 		return nil, &ServiceError{Reason: ReasonUnsupportedMediaType}
 	}

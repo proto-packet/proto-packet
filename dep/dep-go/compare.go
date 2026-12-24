@@ -126,26 +126,16 @@ func compareEntries[K, V any](a, b []Entry[K, V], key func(K, K) int, value func
 //
 // A value that can't be encoded sorts before any value that can.
 func CompareEncoded(a, b Encodable) int {
-	ab, aOK := encodeForCompare(a)
-	bb, bOK := encodeForCompare(b)
-	if aOK != bOK {
-		return CompareBool(aOK, bOK)
+	left, right := scratches.Get().(*scratch), scratches.Get().(*scratch)
+	x, xErr := left.encode(func(e *Encoder) { e.Variant(a) })
+	y, yErr := right.encode(func(e *Encoder) { e.Variant(b) })
+	c := bytes.Compare(x, y)
+	if (xErr == nil) != (yErr == nil) {
+		c = CompareBool(xErr == nil, yErr == nil)
 	}
-	return bytes.Compare(ab, bb)
-}
-
-// encodeForCompare encodes the value and reports whether encoding succeeded.
-func encodeForCompare(v Encodable) ([]byte, bool) {
-	if v == nil {
-		return nil, false
-	}
-	e := NewEncoder(nil)
-	v.EncodePacket(&e)
-	encoded, err := e.Finish(nil)
-	if err != nil {
-		return nil, false
-	}
-	return encoded, true
+	left.release(x)
+	right.release(y)
+	return c
 }
 
 // Order gets the indexes of the n elements in increasing order, or nil when they already are.
