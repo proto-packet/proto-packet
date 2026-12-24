@@ -2,7 +2,7 @@
 
 ## Type System
 
-- Add generic structs, messages and variants. (ex: `Page<T>`)
+- Add generic structs, messages and variants.
 
 ## C
 
