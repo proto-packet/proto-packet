@@ -13,6 +13,7 @@ workspace = true
 
 [dependencies]
 proto-packet-breaking = { workspace = true }
+proto-packet-codec = { workspace = true }
 proto-packet-compile = { workspace = true }
 proto-packet-gen = { workspace = true }
 proto-packet-lsp = { workspace = true }

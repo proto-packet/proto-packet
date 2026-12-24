@@ -182,6 +182,34 @@ pub enum Command {
         deny_warnings: bool,
     },
 
+    /// Decodes a value and prints its JSON.
+    ///
+    /// The JSON is the one that the generated code of every language writes.
+    Decode {
+        /// The source folder.
+        source: PathBuf,
+
+        /// The type of the value, with its mod path. (ex: `deck.cards.Card`)
+        #[arg(value_name = "TYPE")]
+        type_text: String,
+
+        /// The file of the encoded value. Without it the value is read from the standard input.
+        file: Option<PathBuf>,
+    },
+
+    /// Encodes the JSON of a value and prints its bytes.
+    Encode {
+        /// The source folder.
+        source: PathBuf,
+
+        /// The type of the value, with its mod path. (ex: `deck.cards.Card`)
+        #[arg(value_name = "TYPE")]
+        type_text: String,
+
+        /// The file of the JSON. Without it the JSON is read from the standard input.
+        file: Option<PathBuf>,
+    },
+
     /// Runs the language server, which an editor starts to check, format and navigate schema files.
     Lsp,
 }
@@ -220,6 +248,16 @@ impl Command {
             Self::Check { source, .. } => self.check(source.as_path()),
             Self::Fmt { paths, check } => self.format(paths.as_slice(), *check),
             Self::Lsp => self.lsp(),
+            Self::Decode {
+                source,
+                type_text,
+                file,
+            } => self.decode(source.as_path(), type_text.as_str(), file.as_deref()),
+            Self::Encode {
+                source,
+                type_text,
+                file,
+            } => self.encode(source.as_path(), type_text.as_str(), file.as_deref()),
             Self::Breaking {
                 old,
                 new,
@@ -510,14 +548,17 @@ impl Command {
     }
 
     /// Prints the `text` to the standard output.
+    pub(crate) fn print(&self, text: &str) -> Result<(), Vec<Report>> {
+        self.print_bytes(text.as_bytes())
+    }
+
+    /// Prints the `bytes` to the standard output.
     ///
     /// # Note
     /// - A closed output ends the command quietly. (ex: `packet parse a.pps | head`)
-    pub(crate) fn print(&self, text: &str) -> Result<(), Vec<Report>> {
+    pub(crate) fn print_bytes(&self, bytes: &[u8]) -> Result<(), Vec<Report>> {
         let mut stdout: StdoutLock<'_> = std::io::stdout().lock();
-        let result: Result<(), Error> = stdout
-            .write_all(text.as_bytes())
-            .and_then(|()| stdout.flush());
+        let result: Result<(), Error> = stdout.write_all(bytes).and_then(|()| stdout.flush());
         match result {
             Ok(()) => Ok(()),
             Err(error) if error.kind() == ErrorKind::BrokenPipe => Ok(()),

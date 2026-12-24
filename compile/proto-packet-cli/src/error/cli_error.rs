@@ -1,4 +1,5 @@
 use clerr::{Code, Properties, Report};
+use proto_packet_codec::CodecError;
 use proto_packet_gen::Language;
 use std::fmt::{Display, Formatter};
 use std::io;
@@ -108,6 +109,42 @@ pub enum CliError {
         /// The rule the value breaks.
         message: &'static str,
     },
+
+    /// A value could not be read.
+    ReadValue {
+        /// The path of its file, or `None` for the standard input.
+        path: Option<PathBuf>,
+
+        /// The cause.
+        error: io::Error,
+    },
+
+    /// The type of a value isn't a type of the project.
+    InvalidType {
+        /// The text of the type.
+        type_text: String,
+
+        /// The cause.
+        error: CodecError,
+    },
+
+    /// A value could not be decoded.
+    DecodeValue {
+        /// The text of its type.
+        type_text: String,
+
+        /// The cause.
+        error: CodecError,
+    },
+
+    /// A value could not be encoded.
+    EncodeValue {
+        /// The text of its type.
+        type_text: String,
+
+        /// The cause.
+        error: CodecError,
+    },
 }
 
 impl CliError {
@@ -127,6 +164,10 @@ impl CliError {
             Self::UnusedOption { .. } => "CLI_UNUSED_OPTION",
             Self::MissingOption { .. } => "CLI_MISSING_OPTION",
             Self::InvalidOption { .. } => "CLI_INVALID_OPTION",
+            Self::ReadValue { .. } => "CLI_READ_VALUE",
+            Self::InvalidType { .. } => "CLI_INVALID_TYPE",
+            Self::DecodeValue { .. } => "CLI_DECODE_VALUE",
+            Self::EncodeValue { .. } => "CLI_ENCODE_VALUE",
         }
     }
 }
@@ -173,6 +214,23 @@ impl CliError {
                 properties.add_property("option", format!("--{option}"));
                 properties.add_property("value", value.as_str());
             }
+            Self::ReadValue { path, error } => {
+                if let Some(path) = path {
+                    properties.add_property("path", path.display().to_string());
+                }
+                properties.add_property("error", error.to_string());
+            }
+            Self::InvalidType { type_text, error } => {
+                properties.add_property("type", type_text.as_str());
+                properties.add_property("error", error.message());
+            }
+            Self::DecodeValue { type_text, error } | Self::EncodeValue { type_text, error } => {
+                properties.add_property("type", type_text.as_str());
+                if !error.place().is_empty() {
+                    properties.add_property("place", error.place());
+                }
+                properties.add_property("error", error.message());
+            }
         }
         Report::from(Code::error(self.code(), self.to_string())).with_entry(properties)
     }
@@ -185,7 +243,11 @@ impl std::error::Error for CliError {
             | Self::CreateTempFolder { error, .. }
             | Self::WriteSchemaFile { error, .. }
             | Self::WriteOutput { error }
-            | Self::FindPath { error, .. } => Some(error),
+            | Self::FindPath { error, .. }
+            | Self::ReadValue { error, .. } => Some(error),
+            Self::InvalidType { error, .. }
+            | Self::DecodeValue { error, .. }
+            | Self::EncodeValue { error, .. } => Some(error),
             Self::NotFormatted { .. }
             | Self::FileNotInProject { .. }
             | Self::Git { .. }
@@ -224,6 +286,10 @@ impl Display for CliError {
                 f,
                 "invalid `--{option}` of the {language} generator: {message}"
             ),
+            Self::ReadValue { .. } => f.write_str("could not read the value"),
+            Self::InvalidType { .. } => f.write_str("the type of the value isn't valid"),
+            Self::DecodeValue { .. } => f.write_str("could not decode the value"),
+            Self::EncodeValue { .. } => f.write_str("could not encode the value"),
         }
     }
 }
