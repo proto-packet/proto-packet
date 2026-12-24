@@ -88,6 +88,7 @@ impl LineDocs<'_> {
         {
             Some(i) if self.is_declaration(i) => self.declaration(i),
             Some(i) => self.assignment(i),
+            None if self.is_field() => self.field(),
             None => {
                 let expr: JavaExpr = self.parse(0, self.tokens.len() - 1)?;
                 self.expr(&expr);
@@ -189,29 +190,17 @@ impl<'a> LineDocs<'a> {
     fn declaration(&mut self, op: usize) -> Option<()> {
         let end: usize = self.tokens.len() - 1;
         let value: JavaExpr = self.parse(op + 1, end)?;
-        let mods: usize = self
-            .tokens
-            .iter()
-            .take_while(|t: &&JavaToken| Self::is_modifier(&t.text))
-            .count();
-        let t: JavaType = self.type_between(mods, op - 1)?;
-        if mods > 0 {
-            self.b
-                .token(self.line[..self.tokens[mods - 1].end].to_string());
-            self.b.space();
-        }
+        let t: JavaType = self.modifiers(op - 1)?;
         let type_tag: usize = self.b.tag();
         self.b.open_fixed(DocBuilder::CONTINUED);
-        self.b.open_fixed(0);
-        t.docs(&mut self.b);
-        self.b.tagged_brk(Fill::Independent, " ", type_tag);
-        self.b.token(self.tokens[op - 1].text.as_str());
-        self.b.close();
+        self.variable(&t, self.tokens[op - 1].text.as_str(), type_tag);
         self.b.space();
         self.b.token("=");
         if let JavaExpr::ArrayInit(elements) = &value {
+            self.b.open(Indent::Back(DocBuilder::CONTINUED));
             self.b.space();
             ExprDocs::new(&mut self.b).array_init(elements);
+            self.b.close();
         } else {
             self.b.open(Indent::If(type_tag, DocBuilder::CONTINUED, 0));
             self.b.independent(" ");
@@ -221,6 +210,56 @@ impl<'a> LineDocs<'a> {
         self.b.close();
         self.b.token(";");
         Some(())
+    }
+
+    /// Checks if the line declares a field with no value. (ex: `private Point point;`)
+    fn is_field(&self) -> bool {
+        let end: usize = self.tokens.len() - 1;
+        end >= 3
+            && Self::is_modifier(&self.tokens[0].text)
+            && self.tokens[end].is(";")
+            && self.tokens[end - 1].is_word()
+    }
+
+    /// Adds the docs of the declaration of a field with no value.
+    fn field(&mut self) -> Option<()> {
+        let name: usize = self.tokens.len() - 2;
+        let t: JavaType = self.modifiers(name)?;
+        let type_tag: usize = self.b.tag();
+        self.b.open_fixed(DocBuilder::CONTINUED);
+        self.variable(&t, self.tokens[name].text.as_str(), type_tag);
+        self.b.close();
+        self.b.token(";");
+        Some(())
+    }
+
+    /// Adds the docs of the modifiers of a declaration whose name is at the `name` index, and gets
+    /// the type after them.
+    fn modifiers(&mut self, name: usize) -> Option<JavaType> {
+        let count: usize = self
+            .tokens
+            .iter()
+            .take_while(|t: &&JavaToken| Self::is_modifier(&t.text))
+            .count();
+        let t: JavaType = self.type_between(count, name)?;
+        if count > 0 {
+            self.b
+                .token(self.line[..self.tokens[count - 1].end].to_string());
+            self.b.space();
+        }
+        Some(t)
+    }
+
+    /// Adds the docs of the type `t` and the `name` of a variable.
+    ///
+    /// # Note
+    /// - The break between them has the `type_tag`.
+    fn variable(&mut self, t: &JavaType, name: &str, type_tag: usize) {
+        self.b.open_fixed(0);
+        t.docs(&mut self.b);
+        self.b.tagged_brk(Fill::Independent, " ", type_tag);
+        self.b.token(name);
+        self.b.close();
     }
 
     /// Parses the type of the tokens from the `start` to the `end` index.
@@ -303,8 +342,26 @@ impl<'a> LineDocs<'a> {
                 self.b.token(",");
                 self.b.unified(" ");
             }
-            self.b.token(*param);
+            self.param(param);
         }
+        self.b.close();
+    }
+
+    /// Adds the docs of the `param` of a method. (ex: `Point point`)
+    ///
+    /// # Note
+    /// - The name goes on the next line when it doesn't fit after the type.
+    fn param(&mut self, param: &str) {
+        let parts: Option<(JavaType, &str)> = param
+            .rsplit_once(' ')
+            .and_then(|(t, name): (&str, &str)| Some((JavaType::parse(t)?, name)));
+        let Some((t, name)) = parts else {
+            self.b.token(param);
+            return;
+        };
+        let type_tag: usize = self.b.tag();
+        self.b.open_fixed(DocBuilder::CONTINUED);
+        self.variable(&t, name, type_tag);
         self.b.close();
     }
 

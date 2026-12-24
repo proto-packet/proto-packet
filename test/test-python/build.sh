@@ -75,6 +75,10 @@ GEN_DIRS=(
     "$PYTHON_DIR/dependencies/game/proto_packet_test_game"
 )
 ruff format --no-cache --check "${GEN_DIRS[@]}"
+wide="$(mktemp -d)"
+"$PACKET" compile --lang python "$ROOT_DIR/test/wide" "$wide"
+ruff format --no-cache --check --config "$PYTHON_DIR/pyproject.toml" "$wide"
+rm -r "$wide"
 ruff check --no-cache "${GEN_DIRS[@]}"
 
 # Runtime and Tests: Format, Lint and Type Check

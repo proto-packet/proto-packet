@@ -254,26 +254,6 @@ impl CGenerator {
         code.push_str("}\n");
     }
 
-    /// Writes the head of the inline `function` of a client with the `params`, which returns the
-    /// `result`.
-    ///
-    /// # Note
-    /// - The `result` is on a line of its own when the name of the function doesn't fit after it.
-    fn write_function_head(
-        &self,
-        code: &mut String,
-        result: &str,
-        function: &str,
-        params: &[String],
-    ) {
-        let mut head: String = format!("static inline {result} {function}(");
-        if head.chars().count() > Self::LINE_LEN {
-            code.push_str(&format!("static inline {result}\n"));
-            head = format!("{function}(");
-        }
-        self.write_list(code, 0, head.as_str(), params, ") {", false);
-    }
-
     /// Gets the lines of the doc of a part of a client, with the `text` and a deprecated note.
     fn client_doc(text: String, is_deprecated: bool) -> Vec<String> {
         let mut lines: Vec<String> = vec![text];

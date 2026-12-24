@@ -49,8 +49,11 @@ done
 style="file:$DEP_C_DIR/.clang-format"
 "$CLANG_FORMAT" --style="$style" -i "$DEP_C_DIR/include/"*.h "$DEP_C_DIR/src/"*.[ch] \
     "$C_DIR/tests/"*.[ch] "$FUZZ_DIR/fuzz_targets/"*.c "$FUZZ_DIR/fuzz_targets/support/"*.[ch]
+wide="$(mktemp -d)"
+"$PACKET" compile --lang c "$TEST_DIR/wide" "$wide"
 "$CLANG_FORMAT" --style="$style" --dry-run --Werror "$C_DIR/gen/"*/*.[ch] \
-    "$C_DIR/gen/dependencies/"*/*.[ch]
+    "$C_DIR/gen/dependencies/"*/*.[ch] "$wide/"*.[ch]
+rm -r "$wide"
 
 # Build: the runtime and the tests, with every warning an error, and with the sanitizers
 "$CMAKE" -S "$C_DIR" -B "$BUILD_DIR" -DCMAKE_C_COMPILER="$CC" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
