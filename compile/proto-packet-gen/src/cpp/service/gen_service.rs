@@ -19,6 +19,7 @@ impl CppGenerator {
     /// - Both are templates of the type of the context of a call, which is `std::monostate` by default.
     /// - Its client makes the calls through a transport of the runtime.
     /// - A service without calls has no client, unless one of its sub-services has one.
+    /// - The calls return a task of the runtime when they are coroutines.
     pub(crate) fn gen_service(
         &self,
         cx: &ProjectContext,
@@ -77,10 +78,8 @@ impl CppGenerator {
 
     /// Gets the C++ type of the result of the `call`.
     fn call_result(&self, cx: &ProjectContext, call: &ServiceCall) -> String {
-        format!(
-            "proto_packet::ServiceResult<{}>",
-            self.native_type(cx, call.response())
-        )
+        let response: String = self.native_type(cx, call.response());
+        self.returned(format!("proto_packet::ServiceResult<{response}>").as_str())
     }
 }
 
@@ -102,6 +101,11 @@ impl CppGenerator {
         let cpp_name: &str = cx.type_cpp_name(name);
         let dispatcher: String = self.dispatcher_name(cpp_name);
         let interface: String = format!("{}<{}>", self.qualified_name(cx, name), Self::CONTEXT);
+        let base: &str = if self.is_coroutines() {
+            "AsyncService"
+        } else {
+            "Service"
+        };
         let constructor: Block = Block::default()
             .with_literal(format!(
                 "/// Creates a new `{dispatcher}` of the `service`, which outlives it."
@@ -133,7 +137,7 @@ impl CppGenerator {
                 Self::CONTEXT
             ))
             .with_literal(format!(
-                "class {}{dispatcher} : public proto_packet::Service<{}> {{",
+                "class {}{dispatcher} : public proto_packet::{base}<{}> {{",
                 self.deprecated(cx.is_deprecated(name)),
                 Self::CONTEXT
             ))
@@ -192,19 +196,26 @@ impl CppGenerator {
         service: &Service,
         interface: &str,
     ) -> FunctionDef {
+        let (handle, unknown): (&str, &str) = if self.is_coroutines() {
+            ("handle_call_async", "unknown_call_async()")
+        } else {
+            ("handle_call", "ServiceErrorReason::NotFound")
+        };
         let mut body: Block = Block::default();
         for call in service.calls() {
             body.add_literal(format!("if (call == \"{}\") {{", call.call_name()));
             body.add_semi(format!(
-                "    return proto_packet::handle_call<{}, {}>(context, format, request, service_, &{interface}::{})",
+                "    return proto_packet::{handle}<{}, {}>(context, format, request, service_, &{interface}::{})",
                 self.scoped_codec(cx, call.request(), Self::CODEC_SCOPE),
                 self.scoped_codec(cx, call.response(), Self::CODEC_SCOPE),
                 self.call_ident(call)
             ));
             body.add_literal("}");
         }
-        body.add_semi("return proto_packet::ServiceErrorReason::NotFound");
-        FunctionDef::new("proto_packet::ServiceResult<std::vector<std::uint8_t>> handle")
+        body.add_semi(format!("return proto_packet::{unknown}"));
+        let result: String =
+            self.returned("proto_packet::ServiceResult<std::vector<std::uint8_t>>");
+        FunctionDef::new(format!("{result} handle"))
             .with_param(format!("const {}&", Self::CONTEXT), "context")
             .with_param("std::string_view", "call")
             .with_param("proto_packet::Format", "format")

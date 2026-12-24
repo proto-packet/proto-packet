@@ -101,7 +101,7 @@ fn check_supports_lang_package_and_serde() {
 }
 
 #[test]
-fn coroutines_are_only_kotlin() {
+fn coroutines_are_only_cpp_and_kotlin() {
     let dir: TempDir = TempDir::new("coroutines");
     let file: PathBuf = dir.path().join("pinger.pps");
     std::fs::write(
@@ -121,6 +121,12 @@ fn coroutines_are_only_kotlin() {
     let stdout: String = String::from_utf8_lossy(&kotlin.stdout).to_string();
     assert!(kotlin.status.success());
     assert!(stdout.contains("suspend fun ping("), "stdout: {stdout}");
+
+    let cpp = generate("cpp");
+    let stdout: String = String::from_utf8_lossy(&cpp.stdout).to_string();
+    assert!(cpp.status.success());
+    let call: &str = "proto_packet::Task<proto_packet::ServiceResult<std::uint32_t>> ping(";
+    assert!(stdout.contains(call), "stdout: {stdout}");
 
     for lang in ["java", "rust"] {
         let other = generate(lang);

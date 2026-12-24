@@ -9,7 +9,7 @@
 
 ## C++
 
-- Add asynchronous service calls to C++, like the Rust `Service` trait.
+- Make the asynchronous calls of the C++ HTTP transport with the multi interface of libcurl, without a thread for each.
 
 ## C#
 

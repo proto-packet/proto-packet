@@ -304,6 +304,47 @@ server.listen("0.0.0.0", 8080);
 - On macOS, httplib can include CoreFoundation, whose global names, like `Point`, can clash with the names of a program.
 - An installed runtime has no `proto_packet::httplib`, so the program links `httplib::httplib` itself.
 
+### Coroutines
+
+`packet compile --lang cpp --coroutines` generates calls that are C++20 coroutines, in the interface of a service and in
+its client. Each gets a `proto_packet::Task`, and the code includes `proto_packet/async_service.hpp`.
+
+```cpp
+class Greeter : public app::model::greeting::Greeter<> {
+public:
+    proto_packet::Task<proto_packet::ServiceResult<GreetResponse>> greet(const std::monostate& context,
+                                                                         GreetRequest request) override {
+        const std::string greeting = co_await find_greeting(request.name);
+        co_return GreetResponse{.greeting = greeting};
+    }
+};
+```
+
+- A task starts when it is awaited, and goes on where the awaited one ends. (ex: on a thread of an IO loop)
+- A task can await any awaitable, such as the ones of the program's async library.
+- A task that has started isn't destroyed until it ends, and what its arguments refer to outlives it.
+- `proto_packet::sync_wait(task)` blocks until the task ends, and `proto_packet::start(task, done)` calls back.
+
+Each type of a blocking service has one for coroutines.
+
+| Blocking         | Coroutines            | Note                                                               |
+|------------------|-----------------------|--------------------------------------------------------------------|
+| `Service`        | `AsyncService`        | A `BlockingService` of one is a `Service`, which `serve` can take. |
+| `Transport`      | `AsyncTransport`      | A `ThreadTransport` of a transport makes each call on a thread.    |
+| `LocalTransport` | `AsyncLocalTransport` |                                                                    |
+| `handle_http`    | `handle_http_async`   | It handles a request on the async HTTP server of a program.        |
+
+`proto_packet/threads.hpp` has the `ThreadTransport`, and `proto_packet::on_thread(work)`, which awaits work that blocks.
+The program links the threads of its platform. (ex: `Threads::Threads`)
+
+```cpp
+const proto_packet::HttpTransport http("https://example.com/api");
+const proto_packet::ThreadTransport transport(http);
+const app::model::greeting::GreeterClient client(transport);
+
+const proto_packet::ClientResult<GreetResponse> response = co_await client.greet(request);
+```
+
 ## Compilers
 
 The code builds with GCC and Clang, with `-Wall -Wextra -Wpedantic -Wconversion -Werror`, and with MSVC, with
