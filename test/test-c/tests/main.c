@@ -13,6 +13,7 @@ int main(void) {
     support_run("memory", memory_tests, memory_test_count);
     support_run("services", service_tests, service_test_count);
     support_run("forms", form_tests, form_test_count);
+    support_run("fields", field_tests, field_test_count);
     support_run("builders", builder_tests, builder_test_count);
     support_run("elements", element_tests, element_test_count);
     support_run("dependencies", dependency_tests, dependency_test_count);

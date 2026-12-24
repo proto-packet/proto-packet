@@ -12,6 +12,7 @@ AddressSanitizer and UndefinedBehaviorSanitizer.
       otherwise.
     - Bytes that decode must be the one encoding of their value.
     - The ref, the bufs and the mut of bytes that decode must agree with their value.
+    - A message must be the one without a field after the field is removed by its tag.
 - `json`: any bytes as the JSON of each type.
     - A value that is read must write JSON that reads back to a value with the same JSON.
     - A value that is read and can be encoded must decode back to a value with the same JSON.

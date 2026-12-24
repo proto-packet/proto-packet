@@ -81,7 +81,8 @@ impl JavaGenerator {
                         self.field_getters(file, &field.stored, true).into_vec()
                     })
                     .collect();
-                let interface: Interface = self.gen_view_interface(file, &native, &getters);
+                let interface: Interface =
+                    self.gen_view_interface(file, "Source", &native, &getters);
                 self.form_code(file, interface, type_dec, &self.view_summary(&native))
             }
             Form::Ref => {

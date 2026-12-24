@@ -215,4 +215,10 @@ inline std::uint8_t* Type<::app::model::defaults::Sum>::write(const Builder& val
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::app::model::defaults::Sum>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "left", .tag = 0}, value.left);
+    f(FieldInfo{.name = "right", .tag = 0}, value.right);
+}
+
 } // namespace proto_packet::codec

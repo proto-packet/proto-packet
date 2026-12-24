@@ -144,4 +144,9 @@ inline Error Type<::generic_names::structs::A>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::generic_names::structs::A>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 0}, value.one);
+}
+
 } // namespace proto_packet::codec

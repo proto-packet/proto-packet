@@ -74,7 +74,15 @@ impl CGenerator {
     /// - A head too long for a line is broken after the C type of the result.
     pub(crate) fn write_inline(&self, function: &CInline, code: &mut String) {
         code.push('\n');
-        let mut head: String = format!("static inline {} {}(", function.returns, function.name);
+        let space: &str = if function.returns.ends_with('*') {
+            ""
+        } else {
+            " "
+        };
+        let mut head: String = format!(
+            "static inline {}{space}{}(",
+            function.returns, function.name
+        );
         if head.chars().count() > Self::LINE_LEN {
             code.push_str(&format!("static inline {}\n", function.returns));
             head = format!("{}(", function.name);
@@ -99,15 +107,18 @@ impl CGenerator {
     }
 
     /// Gets the functions of the forms of the `type_dec`, which are none for an enum or a service.
+    ///
+    /// # Note
+    /// - The C value of a message has functions here too, for its fields by tag number.
     pub(crate) fn form_functions(context: &CContext<'_>, type_dec: &CTypeDec<'_>) -> Vec<CInline> {
         let name: &str = context.type_dec_name(type_dec);
         let members: Vec<CMember<'_>> = context.members(type_dec.type_dec);
         let mut functions: Vec<CInline> = match type_dec.type_dec {
-            TypeDec::Struct(_) | TypeDec::Message(_) | TypeDec::Variant(_) => {
-                Self::ref_functions(name)
-            }
+            TypeDec::Message(_) => Self::value_field_functions(name),
+            TypeDec::Struct(_) | TypeDec::Variant(_) => Vec::default(),
             TypeDec::Enum(_) | TypeDec::Service(_) => return Vec::default(),
         };
+        functions.extend(Self::ref_functions(name));
         match type_dec.type_dec {
             TypeDec::Struct(structure) => {
                 let layout: StructLayout = StructLayout::new(context.layout(), structure);
@@ -125,6 +136,7 @@ impl CGenerator {
                 functions.extend(Self::message_getters(context, name, &members));
                 functions.extend(Self::buf_functions(name, false));
                 functions.extend(Self::message_setters(context, name, &members));
+                functions.extend(Self::buf_field_functions(name));
                 functions.extend(Self::buf_element_setters(context, name, &members, false));
             }
             TypeDec::Variant(_) => {

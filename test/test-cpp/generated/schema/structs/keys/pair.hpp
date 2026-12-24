@@ -223,4 +223,10 @@ inline Error Type<::structs::keys::Pair>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::keys::Pair>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "first", .tag = 0}, value.first);
+    f(FieldInfo{.name = "second", .tag = 0}, value.second);
+}
+
 } // namespace proto_packet::codec

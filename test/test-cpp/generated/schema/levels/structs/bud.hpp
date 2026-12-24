@@ -188,4 +188,9 @@ inline Error Type<::levels::structs::Bud>::validate(Bytes bytes, int levels) {
     return check_exact<Type>(bytes, levels);
 }
 
+template <typename V, typename F>
+void Type<::levels::structs::Bud>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "leaf", .tag = 0}, value.leaf);
+}
+
 } // namespace proto_packet::codec

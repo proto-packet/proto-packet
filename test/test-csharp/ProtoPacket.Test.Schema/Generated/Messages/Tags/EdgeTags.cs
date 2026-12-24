@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Messages.Tags;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class EdgeTags : global::System.IEquatable<global::ProtoPacket.Test.Messages.Tags.EdgeTags>, global::System.IComparable<global::ProtoPacket.Test.Messages.Tags.EdgeTags>, global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView
+public sealed partial class EdgeTags : global::System.IEquatable<global::ProtoPacket.Test.Messages.Tags.EdgeTags>, global::System.IComparable<global::ProtoPacket.Test.Messages.Tags.EdgeTags>, global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -38,6 +38,48 @@ public sealed partial class EdgeTags : global::System.IEquatable<global::ProtoPa
 
     uint? global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView.Min => Min;
     uint? global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView.Max => Max;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Min,
+            65535 => Max,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                Min = null;
+                break;
+            case 65535:
+                Max = null;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -386,7 +428,7 @@ public readonly struct EdgeTagsRef : global::ProtoPacket.Test.Messages.Tags.IEdg
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 65535];
+    internal static readonly ushort[] _knownTags = [1, 65535];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -450,12 +492,25 @@ public readonly struct EdgeTagsRef : global::ProtoPacket.Test.Messages.Tags.IEdg
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Min,
+            65535 => Max,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="EdgeTags"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class EdgeTagsBuf : global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView
+public sealed class EdgeTagsBuf : global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -561,6 +616,30 @@ public sealed class EdgeTagsBuf : global::ProtoPacket.Test.Messages.Tags.IEdgeTa
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 65535);
         }
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Test.Messages.Tags.EdgeTagsRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -643,7 +722,7 @@ public readonly struct EdgeTagsBuilder : global::ProtoPacket.Codecs.IEncoder<glo
 /// <summary>
 /// The read access to a <see cref="EdgeTags"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface IEdgeTagsView
+public interface IEdgeTagsView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// The field with the smallest tag number.

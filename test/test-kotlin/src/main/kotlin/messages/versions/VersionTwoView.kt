@@ -2,7 +2,8 @@
 
 package messages.versions
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.UnknownField
 
 /**
@@ -10,7 +11,7 @@ import io.github.protopacket.types.UnknownField
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface VersionTwoView : Source<VersionTwo> {
+interface VersionTwoView : MessageView<VersionTwo> {
     /** If the message is new. */
     val isNew: Boolean?
 
@@ -32,4 +33,15 @@ interface VersionTwoView : Source<VersionTwo> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.isNew
+            2 -> this.id
+            3 -> this.score
+            4 -> this.name
+            5 -> this.notes
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

@@ -243,6 +243,14 @@ proto_packet::Result<bool> CollectionsBuf::remove_ten_element(const S& value) {
     return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::Type<::messages::collections::Entry>>>(proto_packet::codec::MessageField(encoded_, 10), value);
 }
 
+inline bool CollectionsBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void CollectionsBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::messages::collections::Collections>::tags);
+}
+
 inline Collections CollectionsView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -933,6 +941,20 @@ inline std::uint8_t* Type<::messages::collections::Collections>::write(const Bui
         writer.end(write_source<SetCodec<Type<::messages::collections::Entry>>>(*value.ten, writer.begin(10)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::messages::collections::Collections>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 1}, value.one);
+    f(FieldInfo{.name = "two", .tag = 2}, value.two);
+    f(FieldInfo{.name = "three", .tag = 3}, value.three);
+    f(FieldInfo{.name = "four", .tag = 4}, value.four);
+    f(FieldInfo{.name = "five", .tag = 5}, value.five);
+    f(FieldInfo{.name = "six", .tag = 6}, value.six);
+    f(FieldInfo{.name = "seven", .tag = 7}, value.seven);
+    f(FieldInfo{.name = "eight", .tag = 8}, value.eight);
+    f(FieldInfo{.name = "nine", .tag = 9}, value.nine);
+    f(FieldInfo{.name = "ten", .tag = 10}, value.ten);
 }
 
 } // namespace proto_packet::codec

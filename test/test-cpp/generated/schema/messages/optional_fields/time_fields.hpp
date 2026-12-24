@@ -108,6 +108,14 @@ inline void TimeFieldsBuf::clear_five() {
     proto_packet::codec::clear_field(encoded_, 5);
 }
 
+inline bool TimeFieldsBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void TimeFieldsBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::messages::optional_fields::TimeFields>::tags);
+}
+
 inline TimeFields TimeFieldsView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -498,6 +506,15 @@ inline std::uint8_t* Type<::messages::optional_fields::TimeFields>::write(const 
         writer.end(write_source<Option<DurationCodec>>(*value.five, writer.begin(5)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::messages::optional_fields::TimeFields>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 1}, value.one);
+    f(FieldInfo{.name = "two", .tag = 2}, value.two);
+    f(FieldInfo{.name = "three", .tag = 3}, value.three);
+    f(FieldInfo{.name = "four", .tag = 4}, value.four);
+    f(FieldInfo{.name = "five", .tag = 5}, value.five);
 }
 
 } // namespace proto_packet::codec

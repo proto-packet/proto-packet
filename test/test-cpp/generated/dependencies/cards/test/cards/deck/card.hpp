@@ -200,4 +200,10 @@ inline Error Type<::test::cards::deck::Card>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::test::cards::deck::Card>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "rank", .tag = 0}, value.rank);
+    f(FieldInfo{.name = "price", .tag = 0}, value.price);
+}
+
 } // namespace proto_packet::codec

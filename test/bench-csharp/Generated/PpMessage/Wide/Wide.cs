@@ -44,7 +44,7 @@ namespace ProtoPacket.Bench.PpMessage.Wide_;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Wide : global::System.IEquatable<global::ProtoPacket.Bench.PpMessage.Wide_.Wide>, global::System.IComparable<global::ProtoPacket.Bench.PpMessage.Wide_.Wide>, global::ProtoPacket.Bench.PpMessage.Wide_.IWideView
+public sealed partial class Wide : global::System.IEquatable<global::ProtoPacket.Bench.PpMessage.Wide_.Wide>, global::System.IComparable<global::ProtoPacket.Bench.PpMessage.Wide_.Wide>, global::ProtoPacket.Bench.PpMessage.Wide_.IWideView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -245,6 +245,168 @@ public sealed partial class Wide : global::System.IEquatable<global::ProtoPacket
     uint? global::ProtoPacket.Bench.PpMessage.Wide_.IWideView.F30 => F30;
     uint? global::ProtoPacket.Bench.PpMessage.Wide_.IWideView.F31 => F31;
     uint? global::ProtoPacket.Bench.PpMessage.Wide_.IWideView.F32 => F32;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => F01,
+            2 => F02,
+            3 => F03,
+            4 => F04,
+            5 => F05,
+            6 => F06,
+            7 => F07,
+            8 => F08,
+            9 => F09,
+            10 => F10,
+            11 => F11,
+            12 => F12,
+            13 => F13,
+            14 => F14,
+            15 => F15,
+            16 => F16,
+            17 => F17,
+            18 => F18,
+            19 => F19,
+            20 => F20,
+            21 => F21,
+            22 => F22,
+            23 => F23,
+            24 => F24,
+            25 => F25,
+            26 => F26,
+            27 => F27,
+            28 => F28,
+            29 => F29,
+            30 => F30,
+            31 => F31,
+            32 => F32,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                F01 = null;
+                break;
+            case 2:
+                F02 = null;
+                break;
+            case 3:
+                F03 = null;
+                break;
+            case 4:
+                F04 = null;
+                break;
+            case 5:
+                F05 = null;
+                break;
+            case 6:
+                F06 = null;
+                break;
+            case 7:
+                F07 = null;
+                break;
+            case 8:
+                F08 = null;
+                break;
+            case 9:
+                F09 = null;
+                break;
+            case 10:
+                F10 = null;
+                break;
+            case 11:
+                F11 = null;
+                break;
+            case 12:
+                F12 = null;
+                break;
+            case 13:
+                F13 = null;
+                break;
+            case 14:
+                F14 = null;
+                break;
+            case 15:
+                F15 = null;
+                break;
+            case 16:
+                F16 = null;
+                break;
+            case 17:
+                F17 = null;
+                break;
+            case 18:
+                F18 = null;
+                break;
+            case 19:
+                F19 = null;
+                break;
+            case 20:
+                F20 = null;
+                break;
+            case 21:
+                F21 = null;
+                break;
+            case 22:
+                F22 = null;
+                break;
+            case 23:
+                F23 = null;
+                break;
+            case 24:
+                F24 = null;
+                break;
+            case 25:
+                F25 = null;
+                break;
+            case 26:
+                F26 = null;
+                break;
+            case 27:
+                F27 = null;
+                break;
+            case 28:
+                F28 = null;
+                break;
+            case 29:
+                F29 = null;
+                break;
+            case 30:
+                F30 = null;
+                break;
+            case 31:
+                F31 = null;
+                break;
+            case 32:
+                F32 = null;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -1518,7 +1680,7 @@ public readonly struct WideRef : global::ProtoPacket.Bench.PpMessage.Wide_.IWide
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
+    internal static readonly ushort[] _knownTags = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -1762,12 +1924,55 @@ public readonly struct WideRef : global::ProtoPacket.Bench.PpMessage.Wide_.IWide
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => F01,
+            2 => F02,
+            3 => F03,
+            4 => F04,
+            5 => F05,
+            6 => F06,
+            7 => F07,
+            8 => F08,
+            9 => F09,
+            10 => F10,
+            11 => F11,
+            12 => F12,
+            13 => F13,
+            14 => F14,
+            15 => F15,
+            16 => F16,
+            17 => F17,
+            18 => F18,
+            19 => F19,
+            20 => F20,
+            21 => F21,
+            22 => F22,
+            23 => F23,
+            24 => F24,
+            25 => F25,
+            26 => F26,
+            27 => F27,
+            28 => F28,
+            29 => F29,
+            30 => F30,
+            31 => F31,
+            32 => F32,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="Wide"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class WideBuf : global::ProtoPacket.Bench.PpMessage.Wide_.IWideView
+public sealed class WideBuf : global::ProtoPacket.Bench.PpMessage.Wide_.IWideView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -2353,6 +2558,30 @@ public sealed class WideBuf : global::ProtoPacket.Bench.PpMessage.Wide_.IWideVie
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 32);
         }
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Bench.PpMessage.Wide_.WideRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -2790,7 +3019,7 @@ public readonly struct WideBuilder : global::ProtoPacket.Codecs.IEncoder<global:
 /// <summary>
 /// The read access to a <see cref="Wide"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface IWideView
+public interface IWideView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// Gets the <c>f01</c> field.

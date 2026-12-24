@@ -909,6 +909,28 @@ static inline pp_error test_core_money_Bill_read_json(
     return pp_read_json(&test_core_money_Bill_type, json, len, arena, value);
 }
 
+static inline const void *test_core_money_Bill_get_field(
+    const test_core_money_Bill *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_core_money_Bill_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_core_money_Bill_get_unknown_field(
+    const test_core_money_Bill *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_core_money_Bill_type, value, tag);
+}
+
+static inline bool test_core_money_Bill_remove_field(test_core_money_Bill *value, uint16_t tag) {
+    return pp_remove_field(&test_core_money_Bill_type, value, tag);
+}
+
+static inline void test_core_money_Bill_remove_unknown_fields(test_core_money_Bill *value) {
+    pp_remove_unknown_fields(&test_core_money_Bill_type, value);
+}
+
 static inline pp_error test_core_money_BillRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -1042,6 +1064,17 @@ static inline pp_error test_core_money_BillBuf_set_note(
 
 static inline pp_error test_core_money_BillBuf_clear_note(test_core_money_BillBuf *buf) {
     return pp_buf_set_message_field(&test_core_money_Bill_type, buf, 2, NULL);
+}
+
+static inline bool test_core_money_BillBuf_remove_field(
+    test_core_money_BillBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_core_money_Bill_type, buf, tag);
+}
+
+static inline void test_core_money_BillBuf_remove_unknown_fields(test_core_money_BillBuf *buf) {
+    pp_buf_remove_unknown_fields(&test_core_money_Bill_type, buf);
 }
 
 #define test_core_money_Payment_kind PP_KIND_VARIANT

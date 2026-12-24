@@ -29,6 +29,7 @@ impl CSharpGenerator {
             .packet_class(type_path, type_ident)
             .with_modifier(Modifier::Sealed)
             .with_base_type(names.view_path())
+            .with_base_type(Self::MESSAGE)
             .with_field(
                 Field::from(("_unknownFields", "global::ProtoPacket.UnknownFields?"))
                     .with_access(Access::Internal),
@@ -44,12 +45,17 @@ impl CSharpGenerator {
         {
             class.add_property(property);
         }
+        for function in self.native_field_functions(&fields) {
+            class.add_function(function);
+        }
         self.add_class_members(&mut class, type_path, names.codec_path());
         let codec: Struct = self.gen_message_codec(context, &fields, &names);
         let ref_struct: Struct = self.gen_message_ref(context, &names, &fields);
         let buf: Class = self.gen_message_buf(context, &names, &fields);
         let builder: Struct = self.gen_message_builder(context, &names, &fields);
-        let view: Interface = self.gen_fields_view(context, &names, &fields);
+        let view: Interface = self
+            .gen_fields_view(context, &names, &fields)
+            .with_base_type(Self::MESSAGE_VIEW);
         vec![
             class.to_code(),
             self.with_obsolete(codec, is_deprecated).to_code(),

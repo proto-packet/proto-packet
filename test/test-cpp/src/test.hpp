@@ -50,6 +50,9 @@ std::string text(const T& value) {
 /// Gets the bytes of the `hex` text.
 std::vector<std::uint8_t> bytes(std::string_view hex);
 
+/// Gets the bytes of a message with the `fields`, which are in the order of their tag numbers.
+std::vector<std::uint8_t> message(const std::vector<proto_packet::FieldRef>& fields);
+
 /// Checks that the `actual` value equals the `expected` value, where `expression` is its text.
 template <typename A, typename E>
 void check_eq(const A& actual, const E& expected, const char* expression, const char* file,

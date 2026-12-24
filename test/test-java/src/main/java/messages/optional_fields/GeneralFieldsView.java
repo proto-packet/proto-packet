@@ -2,7 +2,8 @@
 
 package messages.optional_fields;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import java.util.List;
@@ -14,7 +15,7 @@ import java.util.UUID;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface GeneralFieldsView extends Source<GeneralFields> {
+public interface GeneralFieldsView extends MessageView<GeneralFields> {
     /**
      * An optional <code>bool</code> field.
      *
@@ -77,4 +78,15 @@ public interface GeneralFieldsView extends Source<GeneralFields> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.one().orElse(null);
+            case 2 -> this.two().orElse(null);
+            case 3 -> this.three().orElse(null);
+            case 4 -> this.four().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

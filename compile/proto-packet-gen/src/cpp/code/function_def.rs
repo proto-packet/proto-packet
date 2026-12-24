@@ -75,6 +75,11 @@ impl Statement for FunctionDef {
         }
         b.push(')');
         b.write(self.tail);
+        if self.body.statements().is_empty() {
+            b.write(" {}");
+            b.end_line();
+            return;
+        }
         b.write(" {");
         b.end_line();
         self.body.write_statements(b, level + 1);

@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class BoxedMessage : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedMessage>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedMessage>, global::ProtoPacket.Test.Boxing.IBoxedMessageView
+public sealed partial class BoxedMessage : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedMessage>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedMessage>, global::ProtoPacket.Test.Boxing.IBoxedMessageView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -47,6 +47,52 @@ public sealed partial class BoxedMessage : global::System.IEquatable<global::Pro
     global::ProtoPacket.Test.Boxing.IPointView? global::ProtoPacket.Test.Boxing.IBoxedMessageView.One => One;
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Boxing.IBoxedMessageView.Two => Two is { } v0 ? (global::System.ReadOnlyMemory<byte>?)v0 : null;
     global::ProtoPacket.Option<global::ProtoPacket.Test.Boxing.IPointView?> global::ProtoPacket.Test.Boxing.IBoxedMessageView.Three => Three.TryGetValue(out global::ProtoPacket.Test.Boxing.Point? v0) ? new global::ProtoPacket.Option<global::ProtoPacket.Test.Boxing.IPointView?>(v0) : default;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => One,
+            2 => Two,
+            3 => Three is { HasValue: true } value ? value : null,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                One = null;
+                break;
+            case 2:
+                Two = null;
+                break;
+            case 3:
+                Three = default;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -421,7 +467,7 @@ public readonly struct BoxedMessageRef : global::ProtoPacket.Test.Boxing.IBoxedM
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 2, 3];
+    internal static readonly ushort[] _knownTags = [1, 2, 3];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -491,12 +537,26 @@ public readonly struct BoxedMessageRef : global::ProtoPacket.Test.Boxing.IBoxedM
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => One,
+            2 => Two,
+            3 => Three is { HasValue: true } value ? value : null,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="BoxedMessage"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class BoxedMessageBuf : global::ProtoPacket.Test.Boxing.IBoxedMessageView
+public sealed class BoxedMessageBuf : global::ProtoPacket.Test.Boxing.IBoxedMessageView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -628,6 +688,30 @@ public sealed class BoxedMessageBuf : global::ProtoPacket.Test.Boxing.IBoxedMess
         byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ArrayWith<byte, global::ProtoPacket.Codecs.U8Codec>(field.Span, isPresent ? 2 : 0, index, value);
         global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 2, encoded);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Test.Boxing.BoxedMessageRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -717,7 +801,7 @@ public readonly struct BoxedMessageBuilder : global::ProtoPacket.Codecs.IEncoder
 /// <summary>
 /// The read access to a <see cref="BoxedMessage"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface IBoxedMessageView
+public interface IBoxedMessageView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// A boxed struct field.

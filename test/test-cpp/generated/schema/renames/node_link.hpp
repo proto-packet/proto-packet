@@ -149,4 +149,9 @@ inline Error Type<::renames::NodeLink>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::renames::NodeLink>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "node", .tag = 0}, value.node);
+}
+
 } // namespace proto_packet::codec

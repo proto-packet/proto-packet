@@ -2,7 +2,8 @@
 
 package numbers.probabilities
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.Probability32
 import io.github.protopacket.types.Probability8
 import io.github.protopacket.types.UnknownField
@@ -12,7 +13,7 @@ import io.github.protopacket.types.UnknownField
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface ProbabilityMessageView : Source<ProbabilityMessage> {
+interface ProbabilityMessageView : MessageView<ProbabilityMessage> {
     /** A `p8` field. */
     val one: Probability8?
 
@@ -25,4 +26,12 @@ interface ProbabilityMessageView : Source<ProbabilityMessage> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.one
+            2 -> this.two
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

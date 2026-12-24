@@ -572,4 +572,16 @@ inline std::uint8_t* Type<::structs::optional_values::OptionalValues>::write(con
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::structs::optional_values::OptionalValues>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 0}, value.one);
+    f(FieldInfo{.name = "two", .tag = 0}, value.two);
+    f(FieldInfo{.name = "three", .tag = 0}, value.three);
+    f(FieldInfo{.name = "four", .tag = 0}, value.four);
+    f(FieldInfo{.name = "five", .tag = 0}, value.five);
+    f(FieldInfo{.name = "six", .tag = 0}, value.six);
+    f(FieldInfo{.name = "seven", .tag = 0}, value.seven);
+    f(FieldInfo{.name = "eight", .tag = 0}, value.eight);
+}
+
 } // namespace proto_packet::codec

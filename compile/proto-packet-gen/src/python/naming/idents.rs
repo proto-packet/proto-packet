@@ -44,6 +44,19 @@ impl PythonGenerator {
         "uuid",
     ];
 
+    /// The names a field of a message can't have, besides the [Self::RESERVED_FIELDS].
+    ///
+    /// # Note
+    /// - A field would hide a member that only a message or its forms have. (ex: `get_field`)
+    const RESERVED_MESSAGE_FIELDS: &[&str] = &[
+        "get_field",
+        "remove_field",
+        "remove_unknown_fields",
+        Self::UNKNOWN_FIELDS,
+        "without_field",
+        "without_unknown_fields",
+    ];
+
     /// The names a call can't have, since the class of its service or its client uses them.
     ///
     /// # Note
@@ -89,12 +102,12 @@ impl PythonGenerator {
     ///
     /// # Note
     /// - The name is in snake case, and gets a trailing `_` if it is a keyword or reserved.
-    /// - A field of a message can't be named like its unknown fields, with `is_message`.
+    /// - More names are reserved for a field of a message, with `is_message`.
     pub(crate) fn field_ident(&self, name: &str, is_message: bool) -> String {
         let name: String = snake_case(name);
         let is_reserved: bool = Self::KEYWORDS.contains(&name.as_str())
             || Self::RESERVED_FIELDS.contains(&name.as_str())
-            || (is_message && name == Self::UNKNOWN_FIELDS);
+            || (is_message && Self::RESERVED_MESSAGE_FIELDS.contains(&name.as_str()));
         escape(name.as_str(), is_reserved)
     }
 

@@ -192,4 +192,10 @@ inline Error Type<::numbers::fixed::Prices>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::numbers::fixed::Prices>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "low", .tag = 0}, value.low);
+    f(FieldInfo{.name = "high", .tag = 0}, value.high);
+}
+
 } // namespace proto_packet::codec

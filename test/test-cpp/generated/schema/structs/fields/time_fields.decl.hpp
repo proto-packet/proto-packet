@@ -318,6 +318,8 @@ struct Type<::structs::fields::TimeFields> : FixedTraits<36> {
     static Error read_json(JsonReader& in, Value& value);
     static Error validate_fixed(const std::uint8_t* p);
     static Error validate(Bytes bytes);
+    template <typename V, typename F>
+    static void for_each_field(V& value, F& f);
 };
 
 } // namespace proto_packet::codec

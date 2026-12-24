@@ -3,6 +3,7 @@
 package messages.optional_fields
 
 import io.github.protopacket.DecodeException
+import io.github.protopacket.MutableMessage
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
@@ -18,7 +19,8 @@ import java.util.Optional
  *
  * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
-class NamedFieldsBuf private constructor(private var bytes_: ByteArray) : NamedFieldsView {
+class NamedFieldsBuf private constructor(private var bytes_: ByteArray) :
+    NamedFieldsView, MutableMessage<NamedFields> {
     override val one: Optional<GeneralFieldsRef>?
         get() = asRef().one
 
@@ -27,6 +29,8 @@ class NamedFieldsBuf private constructor(private var bytes_: ByteArray) : NamedF
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): NamedFieldsRef = NamedFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
+
+    override fun getField(tagNumber: Int): Any? = asRef().getField(tagNumber)
 
     /**
      * Sets the `one` field.
@@ -44,6 +48,26 @@ class NamedFieldsBuf private constructor(private var bytes_: ByteArray) : NamedF
         }
     }
 
+    /**
+     * Drops the field with the `tagNumber`, known or not. Returns if the message had it.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropField(tagNumber: Int): Boolean {
+        val isPresent: Boolean = Messages.find(bytes_, 0, bytes_.size, tagNumber) >= 0
+        bytes_ = Messages.setField(bytes_, tagNumber, null)
+        return isPresent
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropUnknownFields() {
+        bytes_ = Messages.dropUnknownFields(bytes_, TAG_NUMBERS)
+    }
+
     /** Decodes the value. */
     fun decode(): NamedFields = Views.decode(NamedFields.CODEC, bytes_, 0, bytes_.size)
 
@@ -58,6 +82,7 @@ class NamedFieldsBuf private constructor(private var bytes_: ByteArray) : NamedF
     }
 
     companion object {
+        private val TAG_NUMBERS: IntArray = intArrayOf(1)
         private val ONE_ENCODER: Encoder<Optional<out Source<GeneralFields>>> =
             Encoders.option(Encoders.source(GeneralFields.CODEC))
 

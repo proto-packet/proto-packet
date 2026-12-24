@@ -120,6 +120,14 @@ inline void VineBuf::clear_next() {
     proto_packet::codec::clear_field(encoded_, 5);
 }
 
+inline bool VineBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void VineBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::levels::messages::Vine>::tags);
+}
+
 inline Vine VineView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -525,6 +533,15 @@ inline std::uint8_t* Type<::levels::messages::Vine>::write(const Builder& value,
         writer.end(write_source<Boxed<Type<::levels::messages::Vine>>>(*value.next, writer.begin(5)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::levels::messages::Vine>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "length", .tag = 1}, value.length);
+    f(FieldInfo{.name = "leaf", .tag = 2}, value.leaf);
+    f(FieldInfo{.name = "bud", .tag = 3}, value.bud);
+    f(FieldInfo{.name = "buds", .tag = 4}, value.buds);
+    f(FieldInfo{.name = "next", .tag = 5}, value.next);
 }
 
 } // namespace proto_packet::codec

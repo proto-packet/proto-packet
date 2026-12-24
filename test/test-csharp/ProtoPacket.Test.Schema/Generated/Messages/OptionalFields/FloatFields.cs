@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Messages.OptionalFields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class FloatFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.OptionalFields.FloatFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.OptionalFields.FloatFields>, global::ProtoPacket.Test.Messages.OptionalFields.IFloatFieldsView
+public sealed partial class FloatFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.OptionalFields.FloatFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.OptionalFields.FloatFields>, global::ProtoPacket.Test.Messages.OptionalFields.IFloatFieldsView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -38,6 +38,48 @@ public sealed partial class FloatFields : global::System.IEquatable<global::Prot
 
     global::ProtoPacket.Option<float?> global::ProtoPacket.Test.Messages.OptionalFields.IFloatFieldsView.One => One;
     global::ProtoPacket.Option<double?> global::ProtoPacket.Test.Messages.OptionalFields.IFloatFieldsView.Two => Two;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => One is { HasValue: true } value ? value : null,
+            2 => Two is { HasValue: true } value ? value : null,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                One = default;
+                break;
+            case 2:
+                Two = default;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -381,7 +423,7 @@ public readonly struct FloatFieldsRef : global::ProtoPacket.Test.Messages.Option
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 2];
+    internal static readonly ushort[] _knownTags = [1, 2];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -445,12 +487,25 @@ public readonly struct FloatFieldsRef : global::ProtoPacket.Test.Messages.Option
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => One is { HasValue: true } value ? value : null,
+            2 => Two is { HasValue: true } value ? value : null,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="FloatFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class FloatFieldsBuf : global::ProtoPacket.Test.Messages.OptionalFields.IFloatFieldsView
+public sealed class FloatFieldsBuf : global::ProtoPacket.Test.Messages.OptionalFields.IFloatFieldsView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -556,6 +611,30 @@ public sealed class FloatFieldsBuf : global::ProtoPacket.Test.Messages.OptionalF
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
         }
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Test.Messages.OptionalFields.FloatFieldsRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -633,7 +712,7 @@ public readonly struct FloatFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<
 /// <summary>
 /// The read access to a <see cref="FloatFields"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface IFloatFieldsView
+public interface IFloatFieldsView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// An optional `f32` field.

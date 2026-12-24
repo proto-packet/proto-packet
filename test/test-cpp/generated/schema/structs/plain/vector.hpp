@@ -240,4 +240,11 @@ inline Error Type<::structs::plain::Vector>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::plain::Vector>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "x", .tag = 0}, value.x);
+    f(FieldInfo{.name = "y", .tag = 0}, value.y);
+    f(FieldInfo{.name = "z", .tag = 0}, value.z);
+}
+
 } // namespace proto_packet::codec

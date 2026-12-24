@@ -1,4 +1,5 @@
 using System;
+using ProtoPacket.Renamed.Renames;
 using ProtoPacket.Test.Enums.Cases;
 using ProtoPacket.Test.GenericNames.Variants;
 using Xunit;
@@ -42,6 +43,27 @@ public class NameTests
         Assert.Equal("{\"default\":1,\"unknown_fields\":5}", value.ToJson());
         Assert.Equal(0, value.UnknownFields.Count);
         Assert.Equal(value, MessageNames.FunctionNames.Decode(value.Encode()));
+    }
+
+    [Fact]
+    public void EscapesMessageFieldsNamedLikeTheFunctionsOfFields()
+    {
+        FieldNames native = new FieldNames { GetField_ = 1, RemoveField_ = 2, RemoveUnknownFields_ = 3 };
+        Assert.Equal("{\"get_field\":1,\"remove_field\":2,\"others\":3}", native.ToJson());
+        FieldNamesBuf buf = FieldNamesBuf.From(native);
+        foreach (IFieldNamesView view in new IFieldNamesView[] { native, buf.AsRef(), buf })
+        {
+            Assert.Equal(view.GetField_, view.GetField(1));
+            Assert.Equal(view.RemoveField_, view.GetField(2));
+            Assert.Equal(view.RemoveUnknownFields_, view.GetField(3));
+        }
+        foreach (IMessage message in new IMessage[] { native, buf })
+        {
+            Assert.True(message.RemoveField(1));
+            message.RemoveUnknownFields();
+        }
+        Assert.Equal(new FieldNames { RemoveField_ = 2, RemoveUnknownFields_ = 3 }, native);
+        Assert.Equal(native, buf.Decode());
     }
 
     [Fact]

@@ -2,7 +2,8 @@
 
 package messages.fields;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.ByteList;
 import io.github.protopacket.types.UnknownField;
 
@@ -15,7 +16,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface ListFieldsView extends Source<ListFields> {
+public interface ListFieldsView extends MessageView<ListFields> {
     /**
      * An array field.
      *
@@ -64,4 +65,14 @@ public interface ListFieldsView extends Source<ListFields> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.one().orElse(null);
+            case 2 -> this.two().orElse(null);
+            case 3 -> this.three().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

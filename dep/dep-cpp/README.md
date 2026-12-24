@@ -174,6 +174,34 @@ proto_packet::Error move_right(PointViewMut point) {
 }
 ```
 
+## Fields
+
+`proto_packet::for_each_field` visits the fields of any native struct or message, for code that has any type of value.
+
+- It calls a function with the `proto_packet::FieldInfo` of each field and the field itself, in their order.
+- The info has the schema name and the tag number of the field, which is 0 for a field of a struct.
+- `proto_packet::erase_field(message, tag)` removes a field, known or not, and gets if the message had it.
+- A buf of a message has `erase_field(tag)` too, and `clear_unknown_fields()` for the fields its type doesn't know.
+- `unknown_fields` has a `find(tag)` that gets the encoded value of a field the type doesn't know.
+
+```cpp
+template <typename Message>
+void redact(Message& message, std::uint16_t tag) {
+    proto_packet::erase_field(message, tag);
+}
+
+template <typename Message>
+std::vector<std::string_view> present_fields(const Message& message) {
+    std::vector<std::string_view> names;
+    proto_packet::for_each_field(message, [&](const proto_packet::FieldInfo& info, const auto& field) {
+        if (field) {
+            names.push_back(info.name);
+        }
+    });
+    return names;
+}
+```
+
 ## Services
 
 A `service` is an abstract class with a pure virtual function for each call, in the header of the service.

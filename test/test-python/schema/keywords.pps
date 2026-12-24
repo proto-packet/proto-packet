@@ -32,6 +32,32 @@ message KeywordMessage {
     from_json: string = 3;
 }
 
+// A message with fields named like the methods of a message that get and remove fields.
+message MethodMessage {
+
+    // A field named like the method that gets a field.
+    get_field: u8 = 1;
+
+    // A field named like the method that removes a field from a `Buf`.
+    remove_field: u8 = 2;
+
+    // A field named like the method that removes the unknown fields from a `Buf`.
+    remove_unknown_fields: u8 = 3;
+
+    // A field named like the method that gets a message without a field.
+    without_field: u8 = 4;
+
+    // A field named in camel case like the method that gets a message without its unknown fields.
+    withoutUnknownFields: u8 = 5;
+}
+
+// A struct with a field named like a method that only a message has.
+struct MethodStruct {
+
+    // A field named like the method that gets a field of a message.
+    get_field: u8;
+}
+
 // An enum with cases that are upper snake case in Python.
 enum Weekday {
 

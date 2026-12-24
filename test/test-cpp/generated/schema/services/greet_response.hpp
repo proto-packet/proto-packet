@@ -56,6 +56,14 @@ inline void GreetResponseBuf::clear_greeting() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline bool GreetResponseBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void GreetResponseBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::services::GreetResponse>::tags);
+}
+
 inline GreetResponse GreetResponseView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -218,6 +226,11 @@ inline std::uint8_t* Type<::services::GreetResponse>::write(const Builder& value
         writer.end(write_source<String>(*value.greeting, writer.begin(1)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::services::GreetResponse>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "greeting", .tag = 1}, value.greeting);
 }
 
 } // namespace proto_packet::codec

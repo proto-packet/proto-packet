@@ -201,4 +201,10 @@ inline Error Type<::app::model::class_::Holder>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::app::model::class_::Holder>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "keywords", .tag = 0}, value.keywords);
+    f(FieldInfo{.name = "renamed", .tag = 0}, value.renamed);
+}
+
 } // namespace proto_packet::codec

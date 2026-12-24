@@ -96,6 +96,14 @@ inline proto_packet::Result<bool> BigIntMessageBuf::remove_three_entry(proto_pac
     return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::BigIntCodec, proto_packet::codec::String>>(proto_packet::codec::MessageField(encoded_, 3), key);
 }
 
+inline bool BigIntMessageBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void BigIntMessageBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::numbers::big_ints::BigIntMessage>::tags);
+}
+
 inline BigIntMessage BigIntMessageView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -372,6 +380,13 @@ inline std::uint8_t* Type<::numbers::big_ints::BigIntMessage>::write(const Build
         writer.end(write_source<MapCodec<BigIntCodec, String>>(*value.three, writer.begin(3)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::numbers::big_ints::BigIntMessage>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 1}, value.one);
+    f(FieldInfo{.name = "two", .tag = 2}, value.two);
+    f(FieldInfo{.name = "three", .tag = 3}, value.three);
 }
 
 } // namespace proto_packet::codec

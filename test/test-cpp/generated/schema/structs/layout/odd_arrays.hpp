@@ -282,4 +282,11 @@ inline Error Type<::structs::layout::OddArrays>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::layout::OddArrays>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "flags", .tag = 0}, value.flags);
+    f(FieldInfo{.name = "empties", .tag = 0}, value.empties);
+    f(FieldInfo{.name = "last", .tag = 0}, value.last);
+}
+
 } // namespace proto_packet::codec

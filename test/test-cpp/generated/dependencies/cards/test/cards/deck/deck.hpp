@@ -90,6 +90,14 @@ inline proto_packet::Result<bool> DeckBuf::remove_prices_entry(::test::core::mon
     return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::test::core::money::Currency>, proto_packet::codec::Type<::test::core::money::Amount>>>(proto_packet::codec::MessageField(encoded_, 2), key);
 }
 
+inline bool DeckBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void DeckBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::test::cards::deck::Deck>::tags);
+}
+
 inline Deck DeckView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -328,6 +336,12 @@ inline std::uint8_t* Type<::test::cards::deck::Deck>::write(const Builder& value
         writer.end(write_source<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(*value.prices, writer.begin(2)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::test::cards::deck::Deck>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "cards", .tag = 1}, value.cards);
+    f(FieldInfo{.name = "prices", .tag = 2}, value.prices);
 }
 
 } // namespace proto_packet::codec

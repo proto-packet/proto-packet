@@ -3,6 +3,7 @@
 package deprecated
 
 import io.github.protopacket.DecodeException
+import io.github.protopacket.MutableMessage
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
@@ -17,7 +18,8 @@ import io.github.protopacket.types.UnknownField
  */
 @Deprecated("Deprecated in the schema.")
 @Suppress("DEPRECATION")
-class OldLabelBuf private constructor(private var bytes_: ByteArray) : OldLabelView {
+class OldLabelBuf private constructor(private var bytes_: ByteArray) :
+    OldLabelView, MutableMessage<OldLabel> {
     override val text: String?
         get() = asRef().text
 
@@ -26,6 +28,8 @@ class OldLabelBuf private constructor(private var bytes_: ByteArray) : OldLabelV
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): OldLabelRef = OldLabelRef.VIEWER.view(bytes_, 0, bytes_.size)
+
+    override fun getField(tagNumber: Int): Any? = asRef().getField(tagNumber)
 
     /**
      * Sets the `text` field.
@@ -43,6 +47,26 @@ class OldLabelBuf private constructor(private var bytes_: ByteArray) : OldLabelV
         }
     }
 
+    /**
+     * Drops the field with the `tagNumber`, known or not. Returns if the message had it.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropField(tagNumber: Int): Boolean {
+        val isPresent: Boolean = Messages.find(bytes_, 0, bytes_.size, tagNumber) >= 0
+        bytes_ = Messages.setField(bytes_, tagNumber, null)
+        return isPresent
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropUnknownFields() {
+        bytes_ = Messages.dropUnknownFields(bytes_, TAG_NUMBERS)
+    }
+
     /** Decodes the value. */
     fun decode(): OldLabel = Views.decode(OldLabel.CODEC, bytes_, 0, bytes_.size)
 
@@ -57,6 +81,8 @@ class OldLabelBuf private constructor(private var bytes_: ByteArray) : OldLabelV
     }
 
     companion object {
+        private val TAG_NUMBERS: IntArray = intArrayOf(1)
+
         /**
          * Creates a buf of a copy of the encoded `bytes`, which it checks.
          *

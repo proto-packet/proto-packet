@@ -2,7 +2,8 @@
 
 package messages.optional_fields;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface NamedFieldsView extends Source<NamedFields> {
+public interface NamedFieldsView extends MessageView<NamedFields> {
     /**
      * An optional same-file field.
      *
@@ -34,4 +35,12 @@ public interface NamedFieldsView extends Source<NamedFields> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.one().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

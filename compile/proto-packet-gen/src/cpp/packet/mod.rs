@@ -6,6 +6,7 @@ mod codec_levels;
 mod gen_common;
 mod gen_element_setters;
 mod gen_enum;
+mod gen_fields;
 mod gen_forms;
 mod gen_message;
 mod gen_message_forms;

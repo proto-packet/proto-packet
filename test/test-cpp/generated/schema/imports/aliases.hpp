@@ -104,6 +104,14 @@ inline void AliasesBuf::clear_boxing_point() {
     proto_packet::codec::clear_field(encoded_, 4);
 }
 
+inline bool AliasesBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void AliasesBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::imports::Aliases>::tags);
+}
+
 inline Aliases AliasesView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -452,6 +460,14 @@ inline std::uint8_t* Type<::imports::Aliases>::write(const Builder& value, std::
         writer.end(write_source<Type<::boxing::Point>>(*value.boxing_point, writer.begin(4)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::imports::Aliases>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "empty_struct", .tag = 1}, value.empty_struct);
+    f(FieldInfo{.name = "empty_message", .tag = 2}, value.empty_message);
+    f(FieldInfo{.name = "point", .tag = 3}, value.point);
+    f(FieldInfo{.name = "boxing_point", .tag = 4}, value.boxing_point);
 }
 
 } // namespace proto_packet::codec

@@ -212,4 +212,10 @@ inline std::uint8_t* Type<::structs::keys::Labeled>::write(const Builder& value,
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::structs::keys::Labeled>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "label", .tag = 0}, value.label);
+    f(FieldInfo{.name = "number", .tag = 0}, value.number);
+}
+
 } // namespace proto_packet::codec

@@ -253,4 +253,11 @@ inline std::uint8_t* Type<::structs::layout::TextHolder>::write(const Builder& v
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::structs::layout::TextHolder>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "id", .tag = 0}, value.id);
+    f(FieldInfo{.name = "texts", .tag = 0}, value.texts);
+    f(FieldInfo{.name = "note", .tag = 0}, value.note);
+}
+
 } // namespace proto_packet::codec

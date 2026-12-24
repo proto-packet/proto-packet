@@ -2,7 +2,8 @@
 
 package io.github.protopacket.test.cards.deck
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.test.core.money.AmountView
 import io.github.protopacket.test.core.money.Currency
 import io.github.protopacket.types.UnknownField
@@ -12,7 +13,7 @@ import io.github.protopacket.types.UnknownField
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface DeckView : Source<Deck> {
+interface DeckView : MessageView<Deck> {
     /** The cards. */
     val cards: List<CardView>?
 
@@ -25,4 +26,12 @@ interface DeckView : Source<Deck> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.cards
+            2 -> this.prices
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

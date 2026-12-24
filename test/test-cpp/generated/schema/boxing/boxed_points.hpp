@@ -172,4 +172,9 @@ inline std::uint8_t* Type<::boxing::BoxedPoints>::write(const Builder& value, st
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::boxing::BoxedPoints>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "points", .tag = 0}, value.points);
+}
+
 } // namespace proto_packet::codec

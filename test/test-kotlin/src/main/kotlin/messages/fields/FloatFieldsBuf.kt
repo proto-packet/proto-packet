@@ -3,6 +3,7 @@
 package messages.fields
 
 import io.github.protopacket.DecodeException
+import io.github.protopacket.MutableMessage
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
@@ -15,7 +16,8 @@ import io.github.protopacket.types.UnknownField
  *
  * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
-class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatFieldsView {
+class FloatFieldsBuf private constructor(private var bytes_: ByteArray) :
+    FloatFieldsView, MutableMessage<FloatFields> {
     override val one: Float?
         get() = asRef().one
 
@@ -27,6 +29,8 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatF
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): FloatFieldsRef = FloatFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
+
+    override fun getField(tagNumber: Int): Any? = asRef().getField(tagNumber)
 
     /**
      * Sets the `one` field.
@@ -60,6 +64,26 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatF
         }
     }
 
+    /**
+     * Drops the field with the `tagNumber`, known or not. Returns if the message had it.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropField(tagNumber: Int): Boolean {
+        val isPresent: Boolean = Messages.find(bytes_, 0, bytes_.size, tagNumber) >= 0
+        bytes_ = Messages.setField(bytes_, tagNumber, null)
+        return isPresent
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropUnknownFields() {
+        bytes_ = Messages.dropUnknownFields(bytes_, TAG_NUMBERS)
+    }
+
     /** Decodes the value. */
     fun decode(): FloatFields = Views.decode(FloatFields.CODEC, bytes_, 0, bytes_.size)
 
@@ -74,6 +98,8 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatF
     }
 
     companion object {
+        private val TAG_NUMBERS: IntArray = intArrayOf(1, 2)
+
         /**
          * Creates a buf of a copy of the encoded `bytes`, which it checks.
          *

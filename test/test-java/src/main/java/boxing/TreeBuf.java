@@ -3,6 +3,7 @@
 package boxing;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
@@ -16,8 +17,9 @@ import java.util.Optional;
 /**
  * A buf of a {@link Tree}: its bytes, which its setters rewrite.
  */
-public final class TreeBuf implements TreeView {
+public final class TreeBuf implements TreeView, MutableMessage<Tree> {
     private byte[] bytes;
+    private static final int[] TAG_NUMBERS = {1, 2, 3};
 
     private TreeBuf(byte[] bytes) {
         this.bytes = bytes;
@@ -96,6 +98,11 @@ public final class TreeBuf implements TreeView {
         return this.asRef().unknownFields();
     }
 
+    @Override
+    public Object getField(int tagNumber) {
+        return this.asRef().getField(tagNumber);
+    }
+
     /**
      * Sets {@code value}.
      *
@@ -151,6 +158,31 @@ public final class TreeBuf implements TreeView {
      */
     public void clearRight() {
         this.bytes = Messages.setField(this.bytes, 3, null);
+    }
+
+    /**
+     * Drops the field with the tag number, known or not.
+     *
+     * <p>A ref got before keeps the old bytes.
+     *
+     * @param tagNumber the tag number
+     * @return whether the message had it
+     */
+    @Override
+    public boolean dropField(int tagNumber) {
+        boolean isPresent = Messages.find(this.bytes, 0, this.bytes.length, tagNumber) >= 0;
+        this.bytes = Messages.setField(this.bytes, tagNumber, null);
+        return isPresent;
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * <p>A ref got before keeps the old bytes.
+     */
+    @Override
+    public void dropUnknownFields() {
+        this.bytes = Messages.dropUnknownFields(this.bytes, TAG_NUMBERS);
     }
 
     /**

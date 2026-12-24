@@ -2,7 +2,8 @@
 
 package deprecated;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import java.util.List;
@@ -16,7 +17,7 @@ import java.util.Optional;
  * @deprecated The schema deprecates it.
  */
 @Deprecated
-public interface OldLabelView extends Source<OldLabel> {
+public interface OldLabelView extends MessageView<OldLabel> {
     /**
      * The text.
      *
@@ -37,4 +38,12 @@ public interface OldLabelView extends Source<OldLabel> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.text().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

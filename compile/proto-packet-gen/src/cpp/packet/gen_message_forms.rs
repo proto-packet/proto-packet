@@ -14,6 +14,7 @@ impl CppGenerator {
     /// - A message has a ref, a buf and a builder.
     /// - A buf writes the bytes again when a field is added, removed or changes its size.
     /// - A buf sets the elements of its lists, arrays, sets and maps.
+    /// - A buf removes a field by its tag number, and the fields the type doesn't know.
     pub(super) fn message_forms(
         &self,
         cx: &ProjectContext,
@@ -44,7 +45,7 @@ impl CppGenerator {
                 )));
             buf_class.add_function(set);
             let clear: FormFunction =
-                FormFunction::new("void", self.prefixed_ident("clear", field_name))
+                FormFunction::new("void", self.message_clearer_ident(field_name))
                     .with_deprecated(is_deprecated)
                     .with_comments([format!(
                         " Clears the `{field_name}` field, so it is absent."
@@ -58,6 +59,7 @@ impl CppGenerator {
                 buf_class.add_function(setter);
             }
         }
+        self.add_message_removers(&mut buf_class, &ty);
         ref_class.add_function(
             FormFunction::new("proto_packet::UnknownFieldsRef", Self::UNKNOWN_FIELDS)
                 .with_comments([" Gets the fields the type doesn't know, by their tag numbers."])
@@ -85,6 +87,34 @@ impl CppGenerator {
         forms.add_class(view_class);
         forms.add_statement(self.message_builder(cx, &ty, members));
         forms
+    }
+
+    /// Adds the functions that remove fields to the class of the buf of the message `ty`.
+    fn add_message_removers(&self, buf_class: &mut FormClass, ty: &FormType) {
+        buf_class.add_function(
+            FormFunction::new("bool", Self::ERASE_FIELD)
+                .with_comments([
+                    " Removes the field with the `tag`, known or not. Returns `true` if there was one.",
+                ])
+                .with_param("std::uint16_t", "tag")
+                .with_body(
+                    Block::default()
+                        .with_semi("return proto_packet::codec::clear_field(encoded_, tag)"),
+                ),
+        );
+        buf_class.add_function(
+            FormFunction::new("void", Self::CLEAR_UNKNOWN_FIELDS)
+                .with_comments([
+                    " Removes the fields the type doesn't know.",
+                    "",
+                    " # Note",
+                    " - A message in a field keeps its own unknown fields.",
+                ])
+                .with_body(Block::default().with_semi(format!(
+                    "proto_packet::codec::clear_unknown_fields(encoded_, {}::tags)",
+                    ty.codec
+                ))),
+        );
     }
 
     /// Gets the getter of the `member` in a shared view.

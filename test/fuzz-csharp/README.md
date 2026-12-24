@@ -38,6 +38,8 @@ An input of `router` or `services` has the path of a call in place of the type.
     - A change must leave the encoding of the value with the change, which must read back.
     - A change that is undone or that fails must leave the bytes as they were.
     - A variant that is set to the case of another one must have its bytes.
+    - A field that is got by its tag number must have the value it has in the native message.
+    - A message with fields removed must have the bytes of its native message without them.
 
 A failure is an exception that the runtime doesn't document, or a check that doesn't hold.
 

@@ -56,6 +56,14 @@ inline void LabelBuf::clear_text() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline bool LabelBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void LabelBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::messages::nested::Label>::tags);
+}
+
 inline Label LabelView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -218,6 +226,11 @@ inline std::uint8_t* Type<::messages::nested::Label>::write(const Builder& value
         writer.end(write_source<String>(*value.text, writer.begin(1)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::messages::nested::Label>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "text", .tag = 1}, value.text);
 }
 
 } // namespace proto_packet::codec

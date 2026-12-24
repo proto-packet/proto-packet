@@ -10,6 +10,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -136,6 +137,34 @@ Result<T> from_json(std::string_view text) {
     Result<T> result(std::in_place);
     result.fail(from_json(text, *result));
     return result;
+}
+
+/// Calls `f(info, field)` for each field of the native struct or message `value`, in their order.
+///
+/// # Note
+/// - The `info` is the [FieldInfo] of the field.
+/// - The `field` is the member of the `value`, which is constant if the `value` is.
+/// - A field of a message is a `std::optional`, which has no value when the field is absent.
+/// - The fields that a message doesn't know are only in its `unknown_fields`.
+template <typename T, typename F>
+void for_each_field(T& value, F&& f) {
+    codec::Type<std::remove_const_t<T>>::for_each_field(value, f);
+}
+
+/// Removes the field with the `tag` of the native `message`, known or not.
+///
+/// Returns `true` if there was one.
+template <typename T>
+    requires std::is_base_of_v<codec::MessageTraits, codec::Type<T>>
+bool erase_field(T& message, std::uint16_t tag) {
+    bool is_erased = message.unknown_fields.erase(tag);
+    for_each_field(message, [&](const FieldInfo& info, auto& field) {
+        if (info.tag == tag && field) {
+            field.reset();
+            is_erased = true;
+        }
+    });
+    return is_erased;
 }
 
 } // namespace proto_packet

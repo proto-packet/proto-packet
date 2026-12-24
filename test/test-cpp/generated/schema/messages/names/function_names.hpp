@@ -119,7 +119,7 @@ inline proto_packet::Error FunctionNamesBuf::set_unknown_fields(std::uint8_t val
     return proto_packet::codec::set_field<proto_packet::codec::U8>(encoded_, 5, value);
 }
 
-inline void FunctionNamesBuf::clear_unknown_fields() {
+inline void FunctionNamesBuf::clear_unknown_fields_() {
     proto_packet::codec::clear_field(encoded_, 5);
 }
 
@@ -145,6 +145,14 @@ inline proto_packet::Error FunctionNamesBuf::set_into(std::uint8_t value) {
 
 inline void FunctionNamesBuf::clear_into() {
     proto_packet::codec::clear_field(encoded_, 8);
+}
+
+inline bool FunctionNamesBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void FunctionNamesBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::messages::names::FunctionNames>::tags);
 }
 
 inline FunctionNames FunctionNamesView::decode() const {
@@ -694,6 +702,18 @@ inline std::uint8_t* Type<::messages::names::FunctionNames>::write(const Builder
         writer.end(write_source<U8>(*value.into, writer.begin(8)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::messages::names::FunctionNames>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "default", .tag = 1}, value.default_);
+    f(FieldInfo{.name = "new", .tag = 2}, value.new_);
+    f(FieldInfo{.name = "validate", .tag = 3}, value.validate);
+    f(FieldInfo{.name = "as_bytes", .tag = 4}, value.as_bytes);
+    f(FieldInfo{.name = "unknown_fields", .tag = 5}, value.unknown_fields_);
+    f(FieldInfo{.name = "encode_to_vec", .tag = 6}, value.encode_to_vec);
+    f(FieldInfo{.name = "min", .tag = 7}, value.min);
+    f(FieldInfo{.name = "into", .tag = 8}, value.into);
 }
 
 } // namespace proto_packet::codec

@@ -2,7 +2,8 @@
 
 package generic_names.messages
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.UnknownField
 
 /**
@@ -10,7 +11,7 @@ import io.github.protopacket.types.UnknownField
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface AView : Source<A> {
+interface AView : MessageView<A> {
     /** A field. */
     val one: Byte?
 
@@ -20,4 +21,11 @@ interface AView : Source<A> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.one
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

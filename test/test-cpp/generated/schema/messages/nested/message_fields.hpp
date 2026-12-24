@@ -272,4 +272,11 @@ inline std::uint8_t* Type<::messages::nested::MessageFields>::write(const Builde
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::messages::nested::MessageFields>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 0}, value.one);
+    f(FieldInfo{.name = "two", .tag = 0}, value.two);
+    f(FieldInfo{.name = "three", .tag = 0}, value.three);
+}
+
 } // namespace proto_packet::codec

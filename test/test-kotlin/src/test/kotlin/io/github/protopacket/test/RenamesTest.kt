@@ -1,5 +1,6 @@
 package io.github.protopacket.test
 
+import io.github.protopacket.MutableMessage
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
@@ -7,13 +8,17 @@ import io.github.protopacket.test.renames.C
 import io.github.protopacket.test.renames.Finder
 import io.github.protopacket.test.renames.FinderService
 import io.github.protopacket.test.renames.Int as Number
+import io.github.protopacket.test.renames.Message
+import io.github.protopacket.test.renames.MessageBuf
 import io.github.protopacket.test.renames.Tone
 import io.github.protopacket.test.renames.Value
 import io.github.protopacket.test.renames.Vec3
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /** Tests the renames and the escapes of the Kotlin code. */
@@ -47,6 +52,32 @@ class RenamesTest {
             Value.Unrecognized(5, io.github.protopacket.types.ByteList.of()),
             Value.decode(byteArrayOf(5, 0)),
         )
+    }
+
+    @Test
+    fun fieldsNamedLikeTheFunctionsOfAMessage() {
+        val message =
+            Message(
+                getField_ = 1,
+                dropField_ = 2,
+                dropUnknownFields_ = 3,
+                tagNumber = 4,
+                field = 5,
+            )
+        assertEquals(
+            """{"get_field":1,"drop_field":2,"drop_unknown_fields":3,"tag_number":4,"field":5}""",
+            message.toJson(),
+        )
+        assertEquals(message, Message.fromJson(message.toJson()))
+
+        val buf: MutableMessage<Message> = MessageBuf.from(message)
+        for (tagNumber in 1..5) {
+            assertEquals(tagNumber, message.getField(tagNumber))
+            assertNull(message.dropField(tagNumber).getField(tagNumber))
+            assertEquals(tagNumber, buf.getField(tagNumber))
+            assertTrue(buf.dropField(tagNumber))
+            assertNull(buf.getField(tagNumber))
+        }
     }
 
     @Test

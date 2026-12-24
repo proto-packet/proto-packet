@@ -144,6 +144,8 @@ echo "$deprecated_headers"$'\n'"void use() {
     static_cast<void>(proto_packet::encode(::deprecated::Holder{}));
     static_cast<void>(proto_packet::to_json(::deprecated::Amount{}));
     static_cast<void>(proto_packet::decode<::deprecated::Label>({}));
+    ::deprecated::Label label;
+    static_cast<void>(proto_packet::erase_field(label, 1));
 }" | "${check_header[@]}" -I"$CPP_DIR/generated/schema" -fsyntax-only -x c++ -
 
 # Build and Test: with each compiler, under AddressSanitizer and UndefinedBehaviorSanitizer

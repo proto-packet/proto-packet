@@ -227,4 +227,10 @@ inline std::uint8_t* Type<::boxing::Link>::write(const Builder& value, std::uint
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::boxing::Link>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "value", .tag = 0}, value.value);
+    f(FieldInfo{.name = "rest", .tag = 0}, value.rest);
+}
+
 } // namespace proto_packet::codec

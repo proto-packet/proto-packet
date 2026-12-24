@@ -61,7 +61,8 @@ impl JavaGenerator {
         let code: String = match form {
             Form::View => {
                 let getters: Vec<Getter> = self.variant_getters(file, &cases, None);
-                let interface: Interface = self.gen_view_interface(file, &native, &getters);
+                let interface: Interface =
+                    self.gen_view_interface(file, "Source", &native, &getters);
                 self.form_code(file, interface, type_dec, &self.view_summary(&native))
             }
             Form::Ref => {

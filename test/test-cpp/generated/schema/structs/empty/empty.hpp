@@ -95,4 +95,7 @@ inline Error Type<::structs::empty::Empty>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::empty::Empty>::for_each_field(V&, F&) {}
+
 } // namespace proto_packet::codec

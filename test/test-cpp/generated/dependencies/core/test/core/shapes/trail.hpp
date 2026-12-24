@@ -172,4 +172,9 @@ inline std::uint8_t* Type<::test::core::shapes::Trail>::write(const Builder& val
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::test::core::shapes::Trail>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "points", .tag = 0}, value.points);
+}
+
 } // namespace proto_packet::codec

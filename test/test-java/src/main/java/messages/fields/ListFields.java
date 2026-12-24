@@ -3,6 +3,7 @@
 package messages.fields;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
@@ -43,7 +44,8 @@ import java.util.SortedMap;
  * }
  * }</pre>
  */
-public final class ListFields implements Packet, Comparable<ListFields>, ListFieldsView {
+public final class ListFields
+        implements Packet, Comparable<ListFields>, ListFieldsView, MutableMessage<ListFields> {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -284,8 +286,30 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
     }
 
     /**
+     * Drops the field with the tag number, known or not.
+     *
+     * @param tagNumber the tag number
+     * @return whether the message had it
+     */
+    @Override
+    public boolean dropField(int tagNumber) {
+        if (this.getField(tagNumber) == null) {
+            return false;
+        }
+        switch (tagNumber) {
+            case 1 -> this.clearOne();
+            case 2 -> this.clearTwo();
+            case 3 -> this.clearThree();
+            default ->
+                    this.unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber);
+        }
+        return true;
+    }
+
+    /**
      * Drops the fields the message doesn't know.
      */
+    @Override
     public void dropUnknownFields() {
         this.unknownFields = List.of();
     }

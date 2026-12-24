@@ -132,6 +132,31 @@ private constructor(
     ): IntegerFields =
         IntegerFields(one, two, three, four, five, six, seven, eight, nine, ten, unknownFields)
 
+    /**
+     * Creates a copy of the message without the field with the `tagNumber`, known or not.
+     *
+     * A message that doesn't have the field is returned as it is.
+     */
+    fun dropField(tagNumber: Int): IntegerFields {
+        if (this.getField(tagNumber) == null) {
+            return this
+        }
+        return when (tagNumber) {
+            1 -> this.copy(one = null)
+            2 -> this.copy(two = null)
+            3 -> this.copy(three = null)
+            4 -> this.copy(four = null)
+            5 -> this.copy(five = null)
+            6 -> this.copy(six = null)
+            7 -> this.copy(seven = null)
+            8 -> this.copy(eight = null)
+            9 -> this.copy(nine = null)
+            10 -> this.copy(ten = null)
+            else ->
+                this.copy(unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber))
+        }
+    }
+
     /** Creates a copy of the message without the fields it doesn't know. */
     fun dropUnknownFields(): IntegerFields =
         IntegerFields(

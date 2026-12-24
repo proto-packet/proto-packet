@@ -240,4 +240,11 @@ inline Error Type<::structs::plain::Glyph>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::plain::Glyph>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "character", .tag = 0}, value.character);
+    f(FieldInfo{.name = "width", .tag = 0}, value.width);
+    f(FieldInfo{.name = "id", .tag = 0}, value.id);
+}
+
 } // namespace proto_packet::codec

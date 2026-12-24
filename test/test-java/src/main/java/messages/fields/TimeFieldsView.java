@@ -2,7 +2,8 @@
 
 package messages.fields;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.Date;
 import io.github.protopacket.types.Duration;
 import io.github.protopacket.types.Microtime;
@@ -18,7 +19,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface TimeFieldsView extends Source<TimeFields> {
+public interface TimeFieldsView extends MessageView<TimeFields> {
     /**
      * A <code>nanotime</code> field.
      *
@@ -130,4 +131,16 @@ public interface TimeFieldsView extends Source<TimeFields> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.one().orElse(null);
+            case 2 -> this.two().orElse(null);
+            case 3 -> this.three().orElse(null);
+            case 4 -> this.four().orElse(null);
+            case 5 -> this.five().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

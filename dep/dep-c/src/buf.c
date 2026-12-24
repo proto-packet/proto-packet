@@ -270,7 +270,7 @@ static void pp_merge_sources(
     pp_field_sources *fields
 ) {
     size_t count = pp_ref_message_len(buf.data, buf.len);
-    bool is_added = source->value == NULL;
+    bool is_added = false;
     for (size_t i = 0; i < count; i++) {
         pp_unknown_field field = pp_ref_message_field_at(buf.data, buf.len, i);
         if (!is_added && field.tag >= source->tag) {
@@ -295,18 +295,20 @@ pp_error pp_buf_set_message_field(const pp_type *type, void *buf, uint16_t tag, 
     if (known == NULL) {
         return PP_ERROR_INVALID_MESSAGE;
     }
+    if (value == NULL) {
+        (void)pp_buf_remove_message_field(type, buf, tag);
+        return PP_OK;
+    }
     const pp_type *base = PP_INFO(pp_option_info, known->type)->base;
     pp_field_source source = {tag, {NULL, 0}, base, value};
-    if (value != NULL) {
-        pp_error error = pp_value_len(base, value, PP_FIELD_LEVELS, &source.bytes.len);
-        if (error != PP_OK) {
-            return error;
-        }
+    pp_error error = pp_value_len(base, value, PP_FIELD_LEVELS, &source.bytes.len);
+    if (error != PP_OK) {
+        return error;
     }
     pp_buf_layout layout = pp_buf_of(buf);
     pp_bytes old = {NULL, 0};
     bool is_present = pp_ref_message_find(layout.data, layout.len, tag, &old);
-    if (is_present && value != NULL && old.len == source.bytes.len && layout.data != NULL) {
+    if (is_present && old.len == source.bytes.len && layout.data != NULL) {
         size_t offset = (size_t)(old.data - layout.data);
         pp_write_value(base, value, PP_FIELD_LEVELS, layout.data + offset, old.len);
         return PP_OK;
@@ -317,10 +319,7 @@ pp_error pp_buf_set_message_field(const pp_type *type, void *buf, uint16_t tag, 
         return PP_ERROR_OUT_OF_MEMORY;
     }
     pp_merge_sources(layout, &source, &fields);
-    pp_error error = PP_OK;
-    if (fields.len == 0) {
-        layout.len = 0;
-    } else if (fields.overflow || fields.len > UINT16_MAX) {
+    if (fields.overflow || fields.len > UINT16_MAX) {
         error = PP_ERROR_TOO_LARGE;
     } else {
         size_t len = 10 + 2 * fields.high_count + PP_END_SIZE * (fields.len - 1);
@@ -333,6 +332,79 @@ pp_error pp_buf_set_message_field(const pp_type *type, void *buf, uint16_t tag, 
     free(fields.data);
     pp_buf_store(buf, layout);
     return error;
+}
+
+/**
+ * Removes the field with the `tag` from the message in the `buf`, or the ones the `known` info
+ * doesn't have when it isn't `NULL`.
+ *
+ * - The fields that are kept are moved together after the old ends, which are read as it goes.
+ * - They are then moved to the end of the shorter header, after their ends.
+ */
+static void pp_remove_fields(void *buf, const pp_message_info *known, uint16_t tag) {
+    pp_buf_layout layout = pp_buf_of(buf);
+    size_t count = pp_ref_message_len(layout.data, layout.len);
+    if (count == 0) {
+        return;
+    }
+    uint8_t *tags = layout.data + 10;
+    uint8_t *old_ends = tags + 2 * (size_t)pp_read_u16(layout.data);
+    size_t old_first = PP_END_SIZE * (count - 1);
+    uint64_t bits = 0;
+    uint16_t high_count = 0;
+    size_t kept = 0;
+    size_t pos = old_first;
+    for (size_t i = 0; i < count; i++) {
+        pp_unknown_field field = pp_ref_message_field_at(layout.data, layout.len, i);
+        if (known == NULL ? field.tag == tag : pp_message_field_of(known, field.tag) == NULL) {
+            continue;
+        }
+        if (field.tag <= 64) {
+            bits |= (uint64_t)1 << (field.tag - 1);
+        } else {
+            pp_put_u16(tags + 2 * (size_t)high_count++, field.tag);
+        }
+        if (kept < i) {
+            memmove(old_ends + pos, field.value.data, field.value.len);
+        }
+        pos += field.value.len;
+        if (i + 1 < count) {
+            pp_put_u32(old_ends + PP_END_SIZE * kept, (uint32_t)pos);
+        }
+        kept++;
+    }
+    if (kept == 0) {
+        layout.len = 0;
+    } else if (kept < count) {
+        uint8_t *ends = tags + 2 * (size_t)high_count;
+        size_t first = PP_END_SIZE * (kept - 1);
+        for (size_t i = 0; i < first; i += PP_END_SIZE) {
+            size_t end = pp_read_u32(old_ends + i) - (old_first - first);
+            pp_put_u32(ends + i, (uint32_t)end);
+        }
+        memmove(ends + first, old_ends + old_first, pos - old_first);
+        pp_put_u16(layout.data, high_count);
+        pp_put_u64(layout.data + 2, bits);
+        layout.len = (size_t)(ends - layout.data) + first + (pos - old_first);
+    }
+    pp_buf_store(buf, layout);
+}
+
+bool pp_buf_remove_message_field(const pp_type *type, void *buf, uint16_t tag) {
+    pp_buf_layout layout = pp_buf_of(buf);
+    pp_bytes value;
+    if (type->kind != PP_KIND_MESSAGE ||
+        !pp_ref_message_find(layout.data, layout.len, tag, &value)) {
+        return false;
+    }
+    pp_remove_fields(buf, NULL, tag);
+    return true;
+}
+
+void pp_buf_remove_unknown_fields(const pp_type *type, void *buf) {
+    if (type->kind == PP_KIND_MESSAGE) {
+        pp_remove_fields(buf, PP_INFO(pp_message_info, type), 0);
+    }
 }
 
 /* Variants */

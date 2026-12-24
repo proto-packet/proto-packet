@@ -3,6 +3,7 @@
 package messages.versions;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
@@ -16,8 +17,9 @@ import java.util.Optional;
 /**
  * A buf of a {@link VersionOne}: its bytes, which its setters rewrite.
  */
-public final class VersionOneBuf implements VersionOneView {
+public final class VersionOneBuf implements VersionOneView, MutableMessage<VersionOne> {
     private byte[] bytes;
+    private static final int[] TAG_NUMBERS = {2, 4};
 
     private VersionOneBuf(byte[] bytes) {
         this.bytes = bytes;
@@ -86,6 +88,11 @@ public final class VersionOneBuf implements VersionOneView {
         return this.asRef().unknownFields();
     }
 
+    @Override
+    public Object getField(int tagNumber) {
+        return this.asRef().getField(tagNumber);
+    }
+
     /**
      * Sets {@code id}.
      *
@@ -122,6 +129,31 @@ public final class VersionOneBuf implements VersionOneView {
      */
     public void clearName() {
         this.bytes = Messages.setField(this.bytes, 4, null);
+    }
+
+    /**
+     * Drops the field with the tag number, known or not.
+     *
+     * <p>A ref got before keeps the old bytes.
+     *
+     * @param tagNumber the tag number
+     * @return whether the message had it
+     */
+    @Override
+    public boolean dropField(int tagNumber) {
+        boolean isPresent = Messages.find(this.bytes, 0, this.bytes.length, tagNumber) >= 0;
+        this.bytes = Messages.setField(this.bytes, tagNumber, null);
+        return isPresent;
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * <p>A ref got before keeps the old bytes.
+     */
+    @Override
+    public void dropUnknownFields() {
+        this.bytes = Messages.dropUnknownFields(this.bytes, TAG_NUMBERS);
     }
 
     /**

@@ -113,6 +113,14 @@ inline proto_packet::Error VersionTwoBuf::set_notes_at(std::size_t index, std::s
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::String>>(proto_packet::codec::MessageField(encoded_, 5), index, value);
 }
 
+inline bool VersionTwoBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void VersionTwoBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::messages::versions::VersionTwo>::tags);
+}
+
 inline VersionTwo VersionTwoView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -503,6 +511,15 @@ inline std::uint8_t* Type<::messages::versions::VersionTwo>::write(const Builder
         writer.end(write_source<List<String>>(*value.notes, writer.begin(5)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::messages::versions::VersionTwo>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "is_new", .tag = 1}, value.is_new);
+    f(FieldInfo{.name = "id", .tag = 2}, value.id);
+    f(FieldInfo{.name = "score", .tag = 3}, value.score);
+    f(FieldInfo{.name = "name", .tag = 4}, value.name);
+    f(FieldInfo{.name = "notes", .tag = 5}, value.notes);
 }
 
 } // namespace proto_packet::codec

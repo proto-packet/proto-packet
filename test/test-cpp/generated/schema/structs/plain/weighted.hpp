@@ -192,4 +192,10 @@ inline Error Type<::structs::plain::Weighted>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::plain::Weighted>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "id", .tag = 0}, value.id);
+    f(FieldInfo{.name = "weight", .tag = 0}, value.weight);
+}
+
 } // namespace proto_packet::codec

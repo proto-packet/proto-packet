@@ -90,6 +90,14 @@ inline void BoxedMessageBuf::clear_three() {
     proto_packet::codec::clear_field(encoded_, 3);
 }
 
+inline bool BoxedMessageBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void BoxedMessageBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::boxing::BoxedMessage>::tags);
+}
+
 inline BoxedMessage BoxedMessageView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -381,6 +389,13 @@ inline std::uint8_t* Type<::boxing::BoxedMessage>::write(const Builder& value, s
         writer.end(write_source<Option<Boxed<Type<::boxing::Point>>>>(*value.three, writer.begin(3)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::boxing::BoxedMessage>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 1}, value.one);
+    f(FieldInfo{.name = "two", .tag = 2}, value.two);
+    f(FieldInfo{.name = "three", .tag = 3}, value.three);
 }
 
 } // namespace proto_packet::codec

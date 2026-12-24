@@ -192,4 +192,10 @@ inline Error Type<::numbers::probabilities::Odds>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::numbers::probabilities::Odds>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "win", .tag = 0}, value.win);
+    f(FieldInfo{.name = "loss", .tag = 0}, value.loss);
+}
+
 } // namespace proto_packet::codec

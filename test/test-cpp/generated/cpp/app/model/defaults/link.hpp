@@ -167,4 +167,9 @@ inline std::uint8_t* Type<::app::model::defaults::Link>::write(const Builder& va
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::app::model::defaults::Link>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "rest", .tag = 0}, value.rest);
+}
+
 } // namespace proto_packet::codec

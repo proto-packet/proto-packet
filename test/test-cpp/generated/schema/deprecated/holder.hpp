@@ -151,6 +151,11 @@ inline Error Type<::deprecated::Holder>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::deprecated::Holder>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "point", .tag = 0}, value.point);
+}
+
 } // namespace proto_packet::codec
 
 PROTO_PACKET_ALLOW_DEPRECATED_END

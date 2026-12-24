@@ -30,6 +30,21 @@ message Labeled {
     coords: Coords = 2;
 }
 
+// A message with fields named like the functions of every message, so each gets a trailing `_`.
+message FieldNames {
+
+    // A field named like the function that gets a field.
+    get_field: u8 = 1;
+
+    // A field named like the function that removes a field.
+    remove_field: u8 = 2;
+
+    // A field renamed to the name of the function that removes the unknown fields.
+    others: u8 = 3 {
+        config csharp.name = "remove_unknown_fields";
+    };
+}
+
 // An enum renamed in C#, with a renamed case.
 enum Shade {
     config csharp.name = "Tone";

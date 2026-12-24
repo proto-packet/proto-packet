@@ -2,8 +2,9 @@ use crate::jvm::{CodecConstants, Form, JvmCodecs, JvmField, JvmFile, JvmNames};
 use crate::kotlin::{FormNames, Getter, KotlinGenerator, Locals, Rewrite, StoredField};
 use crate::{Docs, GenError};
 use code_gen::kotlin::{
-    Access, Class, Function, IfStatement, Interface, Object, Property, Var, WithAccess,
-    WithComments, WithCompanion, WithFunctions, WithProperties, WithSupertypes,
+    Access, Class, Function, IfStatement, Interface, Modifier, Object, Property, Signature, Var,
+    VarInit, WhenCase, WhenStatement, WithAccess, WithComments, WithCompanion, WithExpression,
+    WithFunctions, WithModifiers, WithProperties, WithSupertypes,
 };
 use code_gen::{Block, WithStatements};
 use proto_packet_tree::{Message, MessageField, ModPath, TypeDec};
@@ -47,7 +48,9 @@ impl KotlinGenerator {
         let has_deprecated: bool = self.has_deprecated(&getters);
         let code: String = match form {
             Form::View => {
-                let interface: Interface = self.gen_view_interface(file, &native, &getters);
+                let interface: Interface = self
+                    .gen_view_interface(file, "MessageView", &native, &getters)
+                    .with_function(self.gen_get_field(file, &fields));
                 self.form_code(
                     file,
                     interface,
@@ -79,6 +82,7 @@ impl KotlinGenerator {
             Form::Buf => {
                 let (mut class, mut companion): (Class, Object) =
                     self.gen_buf_class(file, type_dec, &names, &getters);
+                class.add_supertype(format!("{}<{native}>", file.rt("MutableMessage")));
                 for field in &fields {
                     class.add_function(self.gen_message_setter(file, &names, field));
                     let rewrite: Rewrite = self.message_rewrite(file, &names, field);
@@ -86,7 +90,10 @@ impl KotlinGenerator {
                         class.add_function(function);
                     }
                 }
+                class.add_function(self.gen_buf_drop_field(file, &names));
+                class.add_function(self.gen_buf_drop_unknown_fields(file, &names));
                 self.add_buf_functions(file, type_dec, &names, &mut class);
+                companion.add_property(self.gen_tag_numbers(file, &fields));
                 for property in self.gen_codec_constants(&encoders) {
                     companion.add_property(property);
                 }
@@ -189,12 +196,72 @@ impl KotlinGenerator {
                 file.rt("codec.Messages")
             )
         }));
+        if matches!(form, Form::Ref | Form::Buf) {
+            getters.push(self.tag_number_getter(file, names, form));
+        }
         getters
     }
 }
 
 impl KotlinGenerator {
+    //! Message Getters by Tag Number
+
+    /// Generates the function of a view that gets the value of a field by its tag number.
+    fn gen_get_field(&self, file: &JvmFile<'_>, fields: &[StoredField]) -> Function {
+        let tag_number: String = Locals::new(file).tag_number;
+        let unknown: String = format!(
+            "{}.unknownField(this.{}, {tag_number})",
+            file.rt("codec.Messages"),
+            Self::UNKNOWN_FIELDS
+        );
+        let function: Function = self.gen_override(
+            Self::GET_FIELD,
+            vec![Var::from((tag_number.as_str(), file.kt("Int")))],
+            format!("{}?", file.kt("Any")),
+        );
+        if fields.is_empty() {
+            return function.with_expression(unknown);
+        }
+        let mut when: WhenStatement = WhenStatement::from(tag_number).with_return();
+        for field in fields {
+            let tag_number: u16 = field.field.tag_number.expect("a message field");
+            when.add_when_case(
+                WhenCase::from(tag_number.to_string()).with_expression(field.stored("this")),
+            );
+        }
+        when.add_when_case(WhenCase::from("else").with_expression(unknown));
+        function.with_statement(when)
+    }
+
+    /// Gets the getter of a field of a message by its tag number, for a ref or a buf.
+    ///
+    /// # Note
+    /// - A ref finds an unknown field in the bytes, and its view gets any other field.
+    fn tag_number_getter(&self, file: &JvmFile<'_>, names: &FormNames, form: Form) -> Getter {
+        let tag_number: String = Locals::new(file).tag_number;
+        Getter::new(Self::GET_FIELD, Vec::default(), false)
+            .with_function()
+            .with_param(tag_number.clone())
+            .with_type(format!("{}?", file.kt("Any")))
+            .with_value(form, || {
+                format!(
+                    "if ({tag_number} in {TAG_NUMBERS}) super.{}({tag_number}) \
+                     else {}.fieldBytes({}, {}, {}, {tag_number})",
+                    Self::GET_FIELD,
+                    file.rt("codec.Messages"),
+                    names.bytes,
+                    names.start,
+                    names.end
+                )
+            })
+    }
+}
+
+impl KotlinGenerator {
     //! Message Setters
+
+    /// The doc comment of a function of a buf that drops fields.
+    const BUF_DROP_COMMENT: &str = " A ref got before keeps the old bytes.";
 
     /// Generates the setter of the `field` of a buf, which a `null` clears.
     fn gen_message_setter(
@@ -233,6 +300,46 @@ impl KotlinGenerator {
             self.add_deprecated(file, &mut function);
         }
         function
+    }
+
+    /// Generates the function of a buf that drops a field by its tag number.
+    fn gen_buf_drop_field(&self, file: &JvmFile<'_>, names: &FormNames) -> Function {
+        let tag_number: String = Locals::new(file).tag_number;
+        let is_present: String = file.local("isPresent");
+        let messages: String = file.rt("codec.Messages");
+        let bytes: &str = names.bytes.as_str();
+        self.gen_override(
+            Self::DROP_FIELD,
+            vec![Var::from((tag_number.as_str(), file.kt("Int")))],
+            file.kt("Boolean"),
+        )
+        .with_comment(format!(
+            " Drops the field with the `{tag_number}`, known or not. Returns if the message had it."
+        ))
+        .with_comment("")
+        .with_comment(Self::BUF_DROP_COMMENT)
+        .with_statement(VarInit::from((
+            Var::from((is_present.as_str(), file.kt("Boolean"))),
+            format!("{messages}.find({bytes}, 0, {bytes}.size, {tag_number}) >= 0"),
+        )))
+        .with_literal(format!(
+            "{bytes} = {messages}.setField({bytes}, {tag_number}, null)"
+        ))
+        .with_literal(format!("return {is_present}"))
+    }
+
+    /// Generates the function of a buf that drops the unknown fields.
+    fn gen_buf_drop_unknown_fields(&self, file: &JvmFile<'_>, names: &FormNames) -> Function {
+        let bytes: &str = names.bytes.as_str();
+        Function::from(Signature::from(Self::DROP_UNKNOWN_FIELDS))
+            .with_modifier(Modifier::Override)
+            .with_comment(" Drops the fields the message doesn't know.")
+            .with_comment("")
+            .with_comment(Self::BUF_DROP_COMMENT)
+            .with_literal(format!(
+                "{bytes} = {}.dropUnknownFields({bytes}, {TAG_NUMBERS})",
+                file.rt("codec.Messages")
+            ))
     }
 
     /// Gets how a buf of a message writes the `field` again with one element changed.

@@ -2,7 +2,8 @@
 
 package messages.fields
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.UnknownField
 import java.util.UUID
 
@@ -11,7 +12,7 @@ import java.util.UUID
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface GeneralFieldsView : Source<GeneralFields> {
+interface GeneralFieldsView : MessageView<GeneralFields> {
     /** A `bool` field. */
     val one: Boolean?
 
@@ -30,4 +31,14 @@ interface GeneralFieldsView : Source<GeneralFields> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.one
+            2 -> this.two
+            3 -> this.three
+            4 -> this.four
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

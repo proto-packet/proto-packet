@@ -3,6 +3,7 @@
 package messages.names
 
 import io.github.protopacket.DecodeException
+import io.github.protopacket.MutableMessage
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
@@ -15,7 +16,8 @@ import io.github.protopacket.types.UnknownField
  *
  * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
-class FunctionNamesBuf private constructor(private var bytes_: ByteArray) : FunctionNamesView {
+class FunctionNamesBuf private constructor(private var bytes_: ByteArray) :
+    FunctionNamesView, MutableMessage<FunctionNames> {
     override val default: Byte?
         get() = asRef().default
 
@@ -45,6 +47,8 @@ class FunctionNamesBuf private constructor(private var bytes_: ByteArray) : Func
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): FunctionNamesRef = FunctionNamesRef.VIEWER.view(bytes_, 0, bytes_.size)
+
+    override fun getField(tagNumber: Int): Any? = asRef().getField(tagNumber)
 
     /**
      * Sets the `default` field.
@@ -174,6 +178,26 @@ class FunctionNamesBuf private constructor(private var bytes_: ByteArray) : Func
         }
     }
 
+    /**
+     * Drops the field with the `tagNumber`, known or not. Returns if the message had it.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropField(tagNumber: Int): Boolean {
+        val isPresent: Boolean = Messages.find(bytes_, 0, bytes_.size, tagNumber) >= 0
+        bytes_ = Messages.setField(bytes_, tagNumber, null)
+        return isPresent
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropUnknownFields() {
+        bytes_ = Messages.dropUnknownFields(bytes_, TAG_NUMBERS)
+    }
+
     /** Decodes the value. */
     fun decode(): FunctionNames = Views.decode(FunctionNames.CODEC, bytes_, 0, bytes_.size)
 
@@ -188,6 +212,8 @@ class FunctionNamesBuf private constructor(private var bytes_: ByteArray) : Func
     }
 
     companion object {
+        private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5, 6, 7, 8)
+
         /**
          * Creates a buf of a copy of the encoded `bytes`, which it checks.
          *

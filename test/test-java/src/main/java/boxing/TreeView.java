@@ -2,7 +2,8 @@
 
 package boxing;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface TreeView extends Source<Tree> {
+public interface TreeView extends MessageView<Tree> {
     /**
      * The value.
      *
@@ -69,4 +70,14 @@ public interface TreeView extends Source<Tree> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.value().orElse(null);
+            case 2 -> this.left().orElse(null);
+            case 3 -> this.right().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

@@ -152,4 +152,9 @@ inline std::uint8_t* Type<::structs::fields::NamedFields>::write(const Builder& 
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::structs::fields::NamedFields>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 0}, value.one);
+}
+
 } // namespace proto_packet::codec
