@@ -43,15 +43,15 @@ internal static class Program
     /// </summary>
     private static int Run(string target, string[] paths)
     {
-        Target check = Targets.Find(target);
         using Coverage coverage = new Coverage();
+        Target check = Targets.Find(target);
         List<string> files = [.. paths.SelectMany(Files)];
         foreach (string file in files)
         {
             byte[] input = File.ReadAllBytes(file);
             if (!check.HasType(input))
             {
-                Console.Error.WriteLine($"{file}: the input doesn't start with the line of a type");
+                Console.Error.WriteLine($"{file}: the input doesn't start with the line of a type or a call");
                 return 1;
             }
             if (check.Run(input) is { } failure)
@@ -69,8 +69,9 @@ internal static class Program
     /// </summary>
     private static int Fuzz(string target, int seconds, string corpus, string artifacts)
     {
-        Target check = Targets.Find(target);
+        // the coverage is first, since a target of services creates them with instrumented code
         using Coverage coverage = new Coverage();
+        Target check = Targets.Find(target);
         Campaign campaign = new Campaign(check, coverage, corpus, artifacts);
         return campaign.Run(TimeSpan.FromSeconds(seconds)) ? 0 : 1;
     }

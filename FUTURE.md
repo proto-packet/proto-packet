@@ -17,7 +17,6 @@
 
 - Add a `ref struct` ref over a span, for encoded bytes on the stack.
 - Add the pipeline and the setters of the Rust benchmarks to the C# benchmarks.
-- Fuzz the services, the setters and the builders of the C# runtime.
 - Publish the C# runtime to NuGet.
 
 ## Go
@@ -54,7 +53,6 @@
 
 - Add generic access to the fields of any packet by tag or by name.
 - Add YAML and the other text forms that Rust has through serde.
-- Add fuzz targets of the services and of the setters of a buf, like the Rust ones.
 - Fuzz the generated code with its coverage too, which Jazzer.js only instruments in JavaScript.
 - Write `f32` values to JSON faster, which takes about 2 µs a value. (ex: the `mesh` benchmark)
 - Publish the runtime to npm with each release.

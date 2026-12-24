@@ -7,16 +7,17 @@ using ProtoPacket.Test.Tests.Support;
 namespace ProtoPacket.Fuzz;
 
 /// <summary>
-/// A fuzz target: a check of any input as a value of a generated struct, message or variant.
+/// A fuzz target: a check of any input as a value of a generated type, or as a request of a service.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
 /// <item>An input is the name of the type in the schema, then a line feed, then the value.</item>
-/// <item>An input without a line feed, or with the name of no type, passes.</item>
+/// <item>A target of services has the path of a call in place of the type. (ex: <c>services.Greeter/greet</c>)</item>
+/// <item>An input without a line feed, or with the name of no check, passes.</item>
 /// </list>
 /// </remarks>
 /// <param name="name">The name of the target.</param>
-/// <param name="checks">The check of each type, by the name of the type in the schema.</param>
+/// <param name="checks">The check of each type or call, by its name.</param>
 /// <param name="dictionary">The tokens the mutator inserts, besides random bytes.</param>
 internal sealed class Target(string name, Dictionary<string, Action<byte[]>> checks, byte[][] dictionary)
 {
