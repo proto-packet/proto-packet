@@ -1,7 +1,7 @@
 # Runs the build on each pull request and on `master`, with a job for each part of `build.sh` and
 # one for each plugin. The build formats the code and regenerates the generated code, so it fails if
 # it changes a file. C++ has a job for each compiler and part of its build, since they take a long
-# time, and one on Windows for MSVC.
+# time, and two on Windows for MSVC.
 name: Build
 
 on:
@@ -108,14 +108,19 @@ jobs:
 
   # The C++ runtime and the generated code with MSVC, which needs no compiler, since the generated code
   # is checked in
+  # - The vectors take as long to compile as all the other tests, so they have their own job.
   msvc:
-    name: Build (cpp, msvc)
+    name: Build (cpp, msvc, ${{ matrix.target }})
     runs-on: windows-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [tests, vectors]
     steps:
       - uses: actions/checkout@v5
-      # The HTTP transport of clients needs libcurl, and the HTTP server of services cpp-httplib, both
-      # without their debug builds
+      # The HTTP transport of clients needs libcurl, and the HTTP server of services cpp-httplib
+      # - The triplet leaves out their debug builds.
       - run: vcpkg install curl "cpp-httplib[core]" --triplet x64-windows-release
       - name: Configure
         run: >
@@ -123,9 +128,9 @@ jobs:
           "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
           "-DVCPKG_TARGET_TRIPLET=x64-windows-release"
       - name: Build
-        run: cmake --build test/test-cpp/build/msvc --config Release
+        run: cmake --build test/test-cpp/build/msvc --config Release --target ${{ matrix.target }}
       - name: Test
-        run: test/test-cpp/build/msvc/Release/tests.exe
+        run: test/test-cpp/build/msvc/Release/${{ matrix.target }}.exe
 
   # The JetBrains plugin, built and verified against a downloaded RustRover, whose platform is Java
   # 25

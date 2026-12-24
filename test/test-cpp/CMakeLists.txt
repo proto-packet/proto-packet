@@ -50,7 +50,7 @@ endif()
 # Runtime
 add_subdirectory(../../dep/dep-cpp proto_packet)
 
-# Checks: the checks of each type of the test schema, for the tests and the fuzz targets
+# Checks: the checks of each type of the test schema, for the vectors and the fuzz targets
 set(CHECK_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/test.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/vectors_messages.cpp
@@ -92,6 +92,17 @@ if(PROTO_PACKET_LIBFUZZER)
     return()
 endif()
 
+# Vectors: the tests of the shared test vectors, which take as long to compile as all the others
+add_executable(vectors
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/vectors_test.cpp
+)
+target_link_libraries(vectors PRIVATE type_checks)
+target_compile_definitions(vectors PRIVATE
+    PROTO_PACKET_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/encodings.jsonl"
+    PROTO_PACKET_INVALID_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/invalid.jsonl"
+)
+
 # HTTP: the transport and the server adapter, which the tests call each other with
 if(NOT TARGET proto_packet::curl)
     message(FATAL_ERROR "the tests need libcurl, for the HTTP transport")
@@ -108,12 +119,13 @@ file(GENERATE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/httplib-includes.txt
 
 # Tests: the generated code of the test schema, and the tests of it and of the runtime
 file(GLOB TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
-list(REMOVE_ITEM TEST_SOURCES ${CHECK_SOURCES})
+list(FILTER TEST_SOURCES EXCLUDE REGEX "/vectors_[a-z_]+\\.cpp$")
 add_executable(tests ${TEST_SOURCES})
 target_link_libraries(tests PRIVATE
-    type_checks proto_packet::curl proto_packet::httplib Threads::Threads
+    proto_packet::proto_packet proto_packet::curl proto_packet::httplib Threads::Threads
 )
 target_include_directories(tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/generated/schema
     ${CMAKE_CURRENT_SOURCE_DIR}/generated/cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/generated/coroutines
     ${CMAKE_CURRENT_SOURCE_DIR}/generated/dependencies/core
@@ -122,10 +134,9 @@ target_include_directories(tests PRIVATE
 )
 target_precompile_headers(tests PRIVATE ${PRECOMPILED_HEADERS})
 target_compile_definitions(tests PRIVATE
-    PROTO_PACKET_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/encodings.jsonl"
-    PROTO_PACKET_INVALID_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/invalid.jsonl"
     PROTO_PACKET_SERVICE_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/services.jsonl"
 )
 
 enable_testing()
 add_test(NAME tests COMMAND tests)
+add_test(NAME vectors COMMAND vectors)

@@ -106,6 +106,7 @@ run_test() {
         configure "$build" "$compiler"
         "$CMAKE" --build "$build" --parallel "$JOBS"
         "$build/tests"
+        "$build/vectors"
         for target in decode json setters; do
             "$build/fuzz_$target" "$seeds/$target/"*
         done
@@ -249,8 +250,9 @@ run_headers() {
 run_portable() {
     portable="$BUILD_DIR/portable"
     configure "$portable" "${compilers[0]}" -DPROTO_PACKET_PORTABLE_INT128=ON
-    "$CMAKE" --build "$portable" --parallel "$JOBS" --target tests
+    "$CMAKE" --build "$portable" --parallel "$JOBS" --target tests vectors
     "$portable/tests"
+    "$portable/vectors"
 }
 
 # Lint: the runtime and the generated code in one file of their headers, the tests and the fuzz
