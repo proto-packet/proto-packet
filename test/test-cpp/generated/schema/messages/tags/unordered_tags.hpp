@@ -82,6 +82,14 @@ inline void UnorderedTagsBuf::clear_two() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline bool UnorderedTagsBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void UnorderedTagsBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::messages::tags::UnorderedTags>::tags);
+}
+
 inline UnorderedTags UnorderedTagsView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -354,6 +362,13 @@ inline std::uint8_t* Type<::messages::tags::UnorderedTags>::write(const Builder&
         writer.end(write_source<String>(*value.three, writer.begin(3)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::messages::tags::UnorderedTags>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "three", .tag = 3}, value.three);
+    f(FieldInfo{.name = "one", .tag = 1}, value.one);
+    f(FieldInfo{.name = "two", .tag = 2}, value.two);
 }
 
 } // namespace proto_packet::codec

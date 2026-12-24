@@ -333,6 +333,106 @@ static void forms_check_ref(const pp_type *type, pp_bytes ref, const void *value
     }
 }
 
+/* Fields */
+
+/** Checks that the `buf` of a message is the `expected` bytes, still at the `data`. */
+static void forms_check_removed(const forms_buf *buf, const uint8_t *data, pp_bytes expected) {
+    CHECK(buf->data == data && buf->len == expected.len);
+    CHECK(expected.len == 0 || memcmp(buf->data, expected.data, expected.len) == 0);
+}
+
+void support_check_remove(
+    const pp_type *type,
+    pp_bytes bytes,
+    uint16_t tag,
+    bool is_present,
+    pp_bytes expected
+) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    void *value = support_alloc(type->size);
+    forms_buf buf = {NULL, 0, 0};
+    if (CHECK_OK(pp_decode(type, bytes.data, bytes.len, &arena, value)) &&
+        CHECK_OK(pp_buf_new(type, bytes.data, bytes.len, &buf))) {
+        const uint8_t *data = buf.data;
+        CHECK(pp_remove_field(type, value, tag) == is_present);
+        CHECK(pp_buf_remove_message_field(type, &buf, tag) == is_present);
+        support_check_bytes(type, value, expected.data, expected.len);
+        forms_check_removed(&buf, data, expected);
+        CHECK(pp_get_field(type, value, tag) == NULL);
+        CHECK(pp_get_unknown_field(type, value, tag) == NULL);
+        CHECK(!pp_remove_field(type, value, tag));
+        CHECK(!pp_buf_remove_message_field(type, &buf, tag));
+        support_check_bytes(type, value, expected.data, expected.len);
+        forms_check_removed(&buf, data, expected);
+    }
+    pp_buf_free(&buf);
+    free(value);
+    pp_arena_free(&arena);
+}
+
+void support_check_remove_unknown(const pp_type *type, pp_bytes bytes, pp_bytes expected) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    void *value = support_alloc(type->size);
+    forms_buf buf = {NULL, 0, 0};
+    if (CHECK_OK(pp_decode(type, bytes.data, bytes.len, &arena, value)) &&
+        CHECK_OK(pp_buf_new(type, bytes.data, bytes.len, &buf))) {
+        const uint8_t *data = buf.data;
+        pp_remove_unknown_fields(type, value);
+        pp_buf_remove_unknown_fields(type, &buf);
+        support_check_bytes(type, value, expected.data, expected.len);
+        forms_check_removed(&buf, data, expected);
+    }
+    pp_buf_free(&buf);
+    free(value);
+    pp_arena_free(&arena);
+}
+
+/**
+ * Checks getting and removing each field of the message `ref` by its tag.
+ *
+ * - A known field is the value of its member in the C `value`.
+ * - An unknown field is the one in the list of the `value`.
+ */
+static void forms_check_fields(const pp_type *type, pp_bytes ref, const void *value) {
+    const pp_message_info *info = type->info;
+    for (size_t i = 0; i < info->count; i++) {
+        const pp_message_field *field = &info->fields[i];
+        const void *member = forms_set_value(field->type, forms_at(value, field->offset));
+        CHECK(pp_get_field(type, value, field->tag) == member);
+        CHECK(pp_get_unknown_field(type, value, field->tag) == NULL);
+    }
+    pp_unknown_fields unknown;
+    memcpy(&unknown, forms_at(value, info->unknown_offset), sizeof unknown);
+    size_t count = pp_ref_message_len(ref.data, ref.len);
+    pp_unknown_field *fields = support_alloc((count + 1) * sizeof *fields);
+    pp_unknown_field *left = support_alloc((count + 1) * sizeof *left);
+    size_t known_count = 0;
+    for (size_t i = 0; i < count; i++) {
+        fields[i] = pp_ref_message_field_at(ref.data, ref.len, i);
+        size_t index = i - known_count;
+        if (index < unknown.len && unknown.data[index].tag == fields[i].tag) {
+            CHECK(pp_get_unknown_field(type, value, fields[i].tag) == &unknown.data[index]);
+            CHECK(pp_get_field(type, value, fields[i].tag) == NULL);
+        } else {
+            left[known_count++] = fields[i];
+        }
+    }
+    pp_arena arena;
+    pp_arena_init(&arena);
+    support_check_remove_unknown(type, ref, support_message(left, known_count, &arena));
+    for (size_t i = 0; i < count; i++) {
+        memcpy(left, fields, i * sizeof *left);
+        memcpy(left + i, fields + i + 1, (count - i - 1) * sizeof *left);
+        pp_bytes expected = support_message(left, count - 1, &arena);
+        support_check_remove(type, ref, fields[i].tag, true, expected);
+    }
+    pp_arena_free(&arena);
+    free(left);
+    free(fields);
+}
+
 /* Forms */
 
 void support_check_written(const uint8_t *data, size_t len, const uint8_t *bytes, size_t size) {
@@ -387,6 +487,9 @@ void support_check_forms(const pp_type *type, const uint8_t *bytes, size_t len, 
     }
     CHECK(ref.data == bytes && ref.len == len);
     forms_check_ref(type, ref, value);
+    if (type->kind == PP_KIND_MESSAGE) {
+        forms_check_fields(type, ref, value);
+    }
     support_check_written(ref.data, ref.len, bytes, len);
 
     forms_buf buf = {NULL, 0, 0};

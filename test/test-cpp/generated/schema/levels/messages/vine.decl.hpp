@@ -178,6 +178,15 @@ public:
     /// Clears the `next` field, so it is absent.
     void clear_next();
 
+    /// Removes the field with the `tag`, known or not. Returns `true` if there was one.
+    bool erase_field(std::uint16_t tag);
+
+    /// Removes the fields the type doesn't know.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    void clear_unknown_fields();
+
 private:
     friend class proto_packet::Result<VineBuf>;
 
@@ -272,6 +281,8 @@ struct Type<::levels::messages::Vine> : MessageTraits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+    template <typename V, typename F>
+    static void for_each_field(V& value, F& f);
 };
 
 template <>

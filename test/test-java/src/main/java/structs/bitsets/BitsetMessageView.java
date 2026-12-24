@@ -2,7 +2,8 @@
 
 package structs.bitsets;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.Bitset;
 import io.github.protopacket.types.UnknownField;
 
@@ -14,7 +15,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface BitsetMessageView extends Source<BitsetMessage> {
+public interface BitsetMessageView extends MessageView<BitsetMessage> {
     /**
      * A bitset field.
      *
@@ -35,4 +36,12 @@ public interface BitsetMessageView extends Source<BitsetMessage> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.one().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

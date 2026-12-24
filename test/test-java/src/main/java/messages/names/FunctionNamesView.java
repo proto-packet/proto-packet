@@ -2,7 +2,8 @@
 
 package messages.names;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface FunctionNamesView extends Source<FunctionNames> {
+public interface FunctionNamesView extends MessageView<FunctionNames> {
     /**
      * A field named like the function that creates a native message.
      *
@@ -188,4 +189,19 @@ public interface FunctionNamesView extends Source<FunctionNames> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.default_().orElse(null);
+            case 2 -> this.new_().orElse(null);
+            case 3 -> this.validate().orElse(null);
+            case 4 -> this.asBytes().orElse(null);
+            case 5 -> this.unknownFields_().orElse(null);
+            case 6 -> this.encodeToVec().orElse(null);
+            case 7 -> this.min().orElse(null);
+            case 8 -> this.into().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

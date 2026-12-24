@@ -145,7 +145,8 @@ impl CGenerator {
         let end: String = format!("{function}({}) {{", params.join(", "));
         let fits: bool = end.chars().count() <= Self::LINE_LEN;
         let max_len: usize = Self::LINE_LEN + usize::from(!fits);
-        let mut head: String = format!("static inline {result} {function}(");
+        let space: &str = if result.ends_with('*') { "" } else { " " };
+        let mut head: String = format!("static inline {result}{space}{function}(");
         if head.chars().count() > max_len {
             code.push_str(&format!("static inline {result}\n"));
             head = format!("{function}(");

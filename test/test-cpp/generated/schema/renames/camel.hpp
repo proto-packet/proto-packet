@@ -144,4 +144,9 @@ inline Error Type<::renames::Camel>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::renames::Camel>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "fooBar", .tag = 0}, value.fooBar);
+}
+
 } // namespace proto_packet::codec

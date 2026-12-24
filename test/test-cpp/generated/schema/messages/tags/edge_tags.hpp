@@ -69,6 +69,14 @@ inline void EdgeTagsBuf::clear_max() {
     proto_packet::codec::clear_field(encoded_, 65535);
 }
 
+inline bool EdgeTagsBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void EdgeTagsBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::messages::tags::EdgeTags>::tags);
+}
+
 inline EdgeTags EdgeTagsView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -286,6 +294,12 @@ inline std::uint8_t* Type<::messages::tags::EdgeTags>::write(const Builder& valu
         writer.end(write_source<U32>(*value.max, writer.begin(65535)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::messages::tags::EdgeTags>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "min", .tag = 1}, value.min);
+    f(FieldInfo{.name = "max", .tag = 65535}, value.max);
 }
 
 } // namespace proto_packet::codec

@@ -2,7 +2,8 @@
 
 package numbers.big_ints
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.UnknownField
 import java.math.BigInteger
 
@@ -11,7 +12,7 @@ import java.math.BigInteger
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface BigIntMessageView : Source<BigIntMessage> {
+interface BigIntMessageView : MessageView<BigIntMessage> {
     /** A `bigint` field. */
     val one: BigInteger?
 
@@ -27,4 +28,13 @@ interface BigIntMessageView : Source<BigIntMessage> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.one
+            2 -> this.two
+            3 -> this.three
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

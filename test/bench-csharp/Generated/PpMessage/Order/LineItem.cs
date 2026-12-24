@@ -17,7 +17,7 @@ namespace ProtoPacket.Bench.PpMessage.Order_;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class LineItem : global::System.IEquatable<global::ProtoPacket.Bench.PpMessage.Order_.LineItem>, global::System.IComparable<global::ProtoPacket.Bench.PpMessage.Order_.LineItem>, global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView
+public sealed partial class LineItem : global::System.IEquatable<global::ProtoPacket.Bench.PpMessage.Order_.LineItem>, global::System.IComparable<global::ProtoPacket.Bench.PpMessage.Order_.LineItem>, global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -56,6 +56,60 @@ public sealed partial class LineItem : global::System.IEquatable<global::ProtoPa
     uint? global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView.Quantity => Quantity;
     long? global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView.UnitPrice => UnitPrice;
     uint? global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView.Discount => Discount;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Sku,
+            2 => Description,
+            3 => Quantity,
+            4 => UnitPrice,
+            5 => Discount,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                Sku = null;
+                break;
+            case 2:
+                Description = null;
+                break;
+            case 3:
+                Quantity = null;
+                break;
+            case 4:
+                UnitPrice = null;
+                break;
+            case 5:
+                Discount = null;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -492,7 +546,7 @@ public readonly struct LineItemRef : global::ProtoPacket.Bench.PpMessage.Order_.
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5];
+    internal static readonly ushort[] _knownTags = [1, 2, 3, 4, 5];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -574,12 +628,28 @@ public readonly struct LineItemRef : global::ProtoPacket.Bench.PpMessage.Order_.
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Sku,
+            2 => Description,
+            3 => Quantity,
+            4 => UnitPrice,
+            5 => Discount,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="LineItem"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class LineItemBuf : global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView
+public sealed class LineItemBuf : global::ProtoPacket.Bench.PpMessage.Order_.ILineItemView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -733,6 +803,30 @@ public sealed class LineItemBuf : global::ProtoPacket.Bench.PpMessage.Order_.ILi
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 5);
         }
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Bench.PpMessage.Order_.LineItemRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -846,7 +940,7 @@ public readonly struct LineItemBuilder : global::ProtoPacket.Codecs.IEncoder<glo
 /// <summary>
 /// The read access to a <see cref="LineItem"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface ILineItemView
+public interface ILineItemView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// Gets the <c>sku</c> field.

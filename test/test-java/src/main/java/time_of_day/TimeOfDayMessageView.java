@@ -2,7 +2,8 @@
 
 package time_of_day;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.TimeOfDay;
 import io.github.protopacket.types.UnknownField;
 
@@ -14,7 +15,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface TimeOfDayMessageView extends Source<TimeOfDayMessage> {
+public interface TimeOfDayMessageView extends MessageView<TimeOfDayMessage> {
     /**
      * A <code>timeofday</code> field.
      *
@@ -42,4 +43,12 @@ public interface TimeOfDayMessageView extends Source<TimeOfDayMessage> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.one().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

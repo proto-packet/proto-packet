@@ -5,9 +5,9 @@ use crate::jvm::{CodecConstants, Form, JvmCodecs, JvmField, JvmFile, JvmNames};
 use crate::{Docs, GenError};
 use code_gen::WithStatements;
 use code_gen::java::{
-    Access, Class, Constructor, Field, Function, Interface, Modifier, Var, WithAccess,
-    WithComments, WithConstructors, WithFields, WithFunctions, WithImplements, WithModifiers,
-    WithVarParams,
+    Access, Class, Constructor, Field, Function, Interface, Modifier, Signature, SwitchCase,
+    SwitchStatement, Var, WithAccess, WithAnnotations, WithComments, WithConstructors, WithFields,
+    WithFunctions, WithImplements, WithModifiers, WithResult, WithVarParams,
 };
 use proto_packet_tree::{Message, MessageField, ModPath, TypeDec};
 
@@ -44,7 +44,9 @@ impl JavaGenerator {
                     })
                     .collect();
                 getters.push(self.unknown_fields_getter(file));
-                let interface: Interface = self.gen_view_interface(file, &native, &getters);
+                let interface: Interface = self
+                    .gen_view_interface(file, "MessageView", &native, &getters)
+                    .with_function(self.gen_get_field(file, &fields));
                 self.form_code(file, interface, type_dec, &self.view_summary(&native))
             }
             Form::Ref => {
@@ -56,6 +58,7 @@ impl JavaGenerator {
                     "return {}.unknownFields(this.bytes, this.start, this.end, TAG_NUMBERS)",
                     file.rt("codec.Messages")
                 )));
+                getters.push(self.tag_number_ref_getter(file, type_dec));
                 let validate: Function =
                     self.gen_message_validate(file, &locals, &constants, &fields);
                 let mut class: Class =
@@ -76,7 +79,9 @@ impl JavaGenerator {
                     })
                     .collect();
                 getters.push(self.unknown_fields_getter(file));
+                getters.push(self.tag_number_getter(file));
                 let mut class: Class = self.gen_buf_class(file, type_dec, &getters);
+                class.add_implements(format!("{}<{native}>", file.rt("MutableMessage")));
                 for field in &fields {
                     for function in self.gen_message_setters(file, &encoders, field) {
                         class.add_function(function);
@@ -86,7 +91,16 @@ impl JavaGenerator {
                         class.add_function(function);
                     }
                 }
+                class.add_function(self.gen_buf_drop_field(file));
+                class.add_function(self.gen_drop_unknown_fields(
+                    format!(
+                        "this.bytes = {}.dropUnknownFields(this.bytes, TAG_NUMBERS)",
+                        file.rt("codec.Messages")
+                    ),
+                    true,
+                ));
                 self.add_buf_functions(file, type_dec, &mut class);
+                class.add_field(self.gen_tag_numbers(&fields));
                 for constant in self.gen_codec_constants(&encoders) {
                     class.add_field(constant);
                 }
@@ -193,6 +207,64 @@ impl JavaGenerator {
 }
 
 impl JavaGenerator {
+    //! Message Getters by Tag Number
+
+    /// Generates the function of a view that gets the value of a field by its tag number.
+    fn gen_get_field(&self, file: &JvmFile<'_>, fields: &[StoredField]) -> Function {
+        let tag_number: String = file.local("tagNumber");
+        let unknown: String = format!(
+            "{}.unknownField(this.{}(), {tag_number})",
+            file.rt("codec.Messages"),
+            Self::UNKNOWN_FIELDS
+        );
+        let function: Function = Function::from(
+            Signature::from(Self::GET_FIELD)
+                .with_result("Object")
+                .with_param(Var::from((tag_number.as_str(), "int"))),
+        )
+        .with_modifier(Modifier::Default)
+        .with_annotation("Override");
+        if fields.is_empty() {
+            return function.with_semi(format!("return {unknown}"));
+        }
+        let mut switch: SwitchStatement =
+            SwitchStatement::from(tag_number.as_str()).with_return(true);
+        for field in fields {
+            let tag_number: u16 = field.field.tag_number.expect("a message field");
+            switch.add_switch_case(
+                SwitchCase::from(tag_number.to_string())
+                    .with_expression(format!("{}().orElse(null)", field.stored("this"))),
+            );
+        }
+        switch.add_switch_case(SwitchCase::default().with_expression(unknown));
+        function.with_statement(switch)
+    }
+
+    /// Gets the getter of a field of a message by its tag number, without its code.
+    fn tag_number_getter(&self, file: &JvmFile<'_>) -> Getter {
+        Getter::new(Self::GET_FIELD, "Object".to_string(), "Object".to_string())
+            .with_param(file.local("tagNumber"))
+    }
+
+    /// Gets the getter of a ref of a message that gets a field by its tag number.
+    ///
+    /// # Note
+    /// - An unknown field is found in the bytes, and the view interface gets any other field.
+    fn tag_number_ref_getter(&self, file: &JvmFile<'_>, type_dec: &TypeDec) -> Getter {
+        let tag_number: String = file.local("tagNumber");
+        self.tag_number_getter(file).with_semi(format!(
+            "return {}.binarySearch(TAG_NUMBERS, {tag_number}) < 0 \
+             ? {}.fieldBytes(this.bytes, this.start, this.end, {tag_number}) \
+             : {}.super.{}({tag_number})",
+            file.util("Arrays"),
+            file.rt("codec.Messages"),
+            self.form_name(file, type_dec, Form::View),
+            Self::GET_FIELD
+        ))
+    }
+}
+
+impl JavaGenerator {
     //! Message Setters
 
     /// Generates the setter and the clear function of the `field` of a buf of a message.
@@ -246,6 +318,22 @@ impl JavaGenerator {
             self.deprecate_if(setter, is_deprecated),
             self.deprecate_if(clear, is_deprecated),
         ]
+    }
+
+    /// Generates the function of a buf that drops a field by its tag number.
+    fn gen_buf_drop_field(&self, file: &JvmFile<'_>) -> Function {
+        let tag_number: String = file.local("tagNumber");
+        let is_present: String = file.local("isPresent");
+        let messages: String = file.rt("codec.Messages");
+        self.gen_drop_field_signature(file, true)
+            .with_semi(format!(
+                "boolean {is_present} = \
+                 {messages}.find(this.bytes, 0, this.bytes.length, {tag_number}) >= 0"
+            ))
+            .with_semi(format!(
+                "this.bytes = {messages}.setField(this.bytes, {tag_number}, null)"
+            ))
+            .with_semi(format!("return {is_present}"))
     }
 
     /// Gets how a buf of a message writes the `field` again with one element changed.

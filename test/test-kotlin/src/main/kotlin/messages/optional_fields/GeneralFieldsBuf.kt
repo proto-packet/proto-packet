@@ -3,6 +3,7 @@
 package messages.optional_fields
 
 import io.github.protopacket.DecodeException
+import io.github.protopacket.MutableMessage
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
@@ -20,7 +21,8 @@ import java.util.UUID
  *
  * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
-class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) : GeneralFieldsView {
+class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) :
+    GeneralFieldsView, MutableMessage<GeneralFields> {
     override val one: Optional<Boolean>?
         get() = asRef().one
 
@@ -38,6 +40,8 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) : Gene
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): GeneralFieldsRef = GeneralFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
+
+    override fun getField(tagNumber: Int): Any? = asRef().getField(tagNumber)
 
     /**
      * Sets the `one` field.
@@ -103,6 +107,26 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) : Gene
         }
     }
 
+    /**
+     * Drops the field with the `tagNumber`, known or not. Returns if the message had it.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropField(tagNumber: Int): Boolean {
+        val isPresent: Boolean = Messages.find(bytes_, 0, bytes_.size, tagNumber) >= 0
+        bytes_ = Messages.setField(bytes_, tagNumber, null)
+        return isPresent
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropUnknownFields() {
+        bytes_ = Messages.dropUnknownFields(bytes_, TAG_NUMBERS)
+    }
+
     /** Decodes the value. */
     fun decode(): GeneralFields = Views.decode(GeneralFields.CODEC, bytes_, 0, bytes_.size)
 
@@ -117,6 +141,7 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) : Gene
     }
 
     companion object {
+        private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4)
         private val ONE_ENCODER: Codec<Optional<Boolean>> = Containers.option(Scalars.BOOL)
         private val TWO_ENCODER: Codec<Optional<UUID>> = Containers.option(Scalars.UUID_CODEC)
         private val THREE_ENCODER: Codec<Optional<Int>> = Containers.option(Scalars.CHAR)

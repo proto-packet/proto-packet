@@ -2,7 +2,8 @@
 
 package imports;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import structs.empty.EmptyView;
@@ -16,7 +17,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface AliasesView extends Source<Aliases> {
+public interface AliasesView extends MessageView<Aliases> {
     /**
      * An imported struct.
      *
@@ -79,4 +80,15 @@ public interface AliasesView extends Source<Aliases> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.emptyStruct().orElse(null);
+            case 2 -> this.emptyMessage().orElse(null);
+            case 3 -> this.point().orElse(null);
+            case 4 -> this.boxingPoint().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

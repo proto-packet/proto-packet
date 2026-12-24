@@ -128,6 +128,15 @@ constexpr std::array<T, N> filled(const T& value) {
     return result;
 }
 
+/// The name and the tag number of a field of a struct or a message.
+struct FieldInfo {
+    /// The name in the schema.
+    std::string_view name;
+
+    /// The tag number, which is 0 for a field of a struct.
+    std::uint16_t tag = 0;
+};
+
 /// A field of a message that its type doesn't know, which it keeps and writes back.
 struct UnknownField {
     /// The tag number.

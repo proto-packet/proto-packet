@@ -84,6 +84,64 @@ class KeywordMessage(pp.Message):
     unknown_fields: tuple[pp.UnknownField, ...] = ()
 
 
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
+class MethodMessage(pp.Message):
+    """A message with fields named like the methods of a message that get and remove fields.
+
+    ```pps
+    message MethodMessage {
+        // A field named like the method that gets a field.
+        get_field: u8 = 1;
+
+        // A field named like the method that removes a field from a `Buf`.
+        remove_field: u8 = 2;
+
+        // A field named like the method that removes the unknown fields from a `Buf`.
+        remove_unknown_fields: u8 = 3;
+
+        // A field named like the method that gets a message without a field.
+        without_field: u8 = 4;
+
+        // A field named in camel case like the method that gets a message without its unknown fields.
+        withoutUnknownFields: u8 = 5;
+    }
+    ```
+    """
+
+    get_field_: int | None = None
+    """A field named like the method that gets a field."""
+
+    remove_field_: int | None = None
+    """A field named like the method that removes a field from a `Buf`."""
+
+    remove_unknown_fields_: int | None = None
+    """A field named like the method that removes the unknown fields from a `Buf`."""
+
+    without_field_: int | None = None
+    """A field named like the method that gets a message without a field."""
+
+    without_unknown_fields_: int | None = None
+    """A field named in camel case like the method that gets a message without its unknown fields."""
+
+    unknown_fields: tuple[pp.UnknownField, ...] = ()
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class MethodStruct(pp.Struct):
+    """A struct with a field named like a method that only a message has.
+
+    ```pps
+    struct MethodStruct {
+        // A field named like the method that gets a field of a message.
+        get_field: u8;
+    }
+    ```
+    """
+
+    get_field: int
+    """A field named like the method that gets a field of a message."""
+
+
 class Weekday(enum.IntEnum):
     """An enum with cases that are upper snake case in Python.
 
@@ -598,6 +656,158 @@ class KeywordMessageBuf(
         self._set(2, value)
 
 
+class MethodMessageView(typing.Protocol):
+    """The fields of a `MethodMessage`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def get_field_(self) -> int | None: ...
+
+    @property
+    def remove_field_(self) -> int | None: ...
+
+    @property
+    def remove_unknown_fields_(self) -> int | None: ...
+
+    @property
+    def without_field_(self) -> int | None: ...
+
+    @property
+    def without_unknown_fields_(self) -> int | None: ...
+
+
+class MethodMessageRef(pp.MessageRef[MethodMessage]):
+    """The encoded bytes of a `MethodMessage`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def get_field_(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @property
+    def remove_field_(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+    @property
+    def remove_unknown_fields_(self) -> int | None:
+        value: int | None = self._get(2)
+        return value
+
+    @property
+    def without_field_(self) -> int | None:
+        value: int | None = self._get(3)
+        return value
+
+    @property
+    def without_unknown_fields_(self) -> int | None:
+        value: int | None = self._get(4)
+        return value
+
+
+class MethodMessageBuf(
+    pp.MessageBuf[MethodMessage, MethodMessageView], MethodMessageRef
+):
+    """The owned encoded bytes of a `MethodMessage`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def get_field_(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @get_field_.setter
+    def get_field_(self, value: int | None) -> None:
+        self._set(0, value)
+
+    @property
+    def remove_field_(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+    @remove_field_.setter
+    def remove_field_(self, value: int | None) -> None:
+        self._set(1, value)
+
+    @property
+    def remove_unknown_fields_(self) -> int | None:
+        value: int | None = self._get(2)
+        return value
+
+    @remove_unknown_fields_.setter
+    def remove_unknown_fields_(self, value: int | None) -> None:
+        self._set(2, value)
+
+    @property
+    def without_field_(self) -> int | None:
+        value: int | None = self._get(3)
+        return value
+
+    @without_field_.setter
+    def without_field_(self, value: int | None) -> None:
+        self._set(3, value)
+
+    @property
+    def without_unknown_fields_(self) -> int | None:
+        value: int | None = self._get(4)
+        return value
+
+    @without_unknown_fields_.setter
+    def without_unknown_fields_(self, value: int | None) -> None:
+        self._set(4, value)
+
+
+class MethodStructView(typing.Protocol):
+    """The fields of a `MethodStruct`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def get_field(self) -> int: ...
+
+
+class MethodStructViewMut(MethodStructView, typing.Protocol):
+    """The fields of a `MethodStruct` that are set in place, which its `Mut` and its `Buf` set."""
+
+    @property
+    def get_field(self) -> int: ...
+
+    @get_field.setter
+    def get_field(self, value: int) -> None: ...
+
+
+class MethodStructRef(pp.StructRef[MethodStruct]):
+    """The encoded bytes of a `MethodStruct`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def get_field(self) -> int:
+        value: int = self._get(0)
+        return value
+
+
+class MethodStructMut(pp.StructMut[MethodStruct], MethodStructRef):
+    """The encoded bytes of a `MethodStruct` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def get_field(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @get_field.setter
+    def get_field(self, value: int) -> None:
+        self._set(0, value)
+
+
+class MethodStructBuf(pp.StructBuf[MethodStruct, MethodStructView], MethodStructMut):
+    """The owned encoded bytes of a `MethodStruct`, whose fields are set."""
+
+    __slots__ = ()
+
+
 type SignalView = Signal | SignalRef
 """A `Signal`, or its encoded bytes."""
 
@@ -737,6 +947,82 @@ class _KeywordMessage__Codec(pps.MessageCodec[KeywordMessage]):
         w.finish()
 
 
+class _MethodMessage__Codec(pps.MessageCodec[MethodMessage]):
+    __slots__ = ()
+
+    def decode(self, b: bytes, s: int, e: int, levels: int) -> MethodMessage:
+        get_field__ = None
+        remove_field__ = None
+        remove_unknown_fields__ = None
+        without_field__ = None
+        without_unknown_fields__ = None
+        unknown: list[pp.UnknownField] = []
+        for tag, fs, fe in pps.message_fields(b, s, e):
+            match tag:
+                case 1:
+                    get_field__ = pps.U8.decode(b, fs, fe, levels)
+                case 2:
+                    remove_field__ = pps.U8.decode(b, fs, fe, levels)
+                case 3:
+                    remove_unknown_fields__ = pps.U8.decode(b, fs, fe, levels)
+                case 4:
+                    without_field__ = pps.U8.decode(b, fs, fe, levels)
+                case 5:
+                    without_unknown_fields__ = pps.U8.decode(b, fs, fe, levels)
+                case _:
+                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
+        return MethodMessage(
+            get_field_=get_field__,
+            remove_field_=remove_field__,
+            remove_unknown_fields_=remove_unknown_fields__,
+            without_field_=without_field__,
+            without_unknown_fields_=without_unknown_fields__,
+            unknown_fields=tuple(unknown),
+        )
+
+    def encode_fields(self, v: MethodMessage, out: bytearray, levels: int) -> None:
+        tags: list[int] = []
+        if v.get_field_ is not None:
+            tags.append(1)
+        if v.remove_field_ is not None:
+            tags.append(2)
+        if v.remove_unknown_fields_ is not None:
+            tags.append(3)
+        if v.without_field_ is not None:
+            tags.append(4)
+        if v.without_unknown_fields_ is not None:
+            tags.append(5)
+        w = pps.MessageWriter(out, tags)
+        if v.get_field_ is not None:
+            pps.U8.encode(v.get_field_, out, levels)
+            w.end()
+        if v.remove_field_ is not None:
+            pps.U8.encode(v.remove_field_, out, levels)
+            w.end()
+        if v.remove_unknown_fields_ is not None:
+            pps.U8.encode(v.remove_unknown_fields_, out, levels)
+            w.end()
+        if v.without_field_ is not None:
+            pps.U8.encode(v.without_field_, out, levels)
+            w.end()
+        if v.without_unknown_fields_ is not None:
+            pps.U8.encode(v.without_unknown_fields_, out, levels)
+            w.end()
+        w.finish()
+
+
+class _MethodStruct__Codec(pps.StructCodec[MethodStruct]):
+    __slots__ = ()
+
+    def decode(self, b: bytes, s: int, e: int, levels: int) -> MethodStruct:
+        pps.check_size(s, e, 1)
+        (get_field_,) = _MethodStruct__S0.unpack_from(b, s)
+        return MethodStruct(get_field_)
+
+    def encode(self, v: MethodStruct, out: bytearray, levels: int) -> None:
+        out += _MethodStruct__S0.pack(v.get_field)
+
+
 class _C__Codec(pps.StructCodec[C]):
     __slots__ = ()
 
@@ -756,12 +1042,15 @@ _KeywordMessage = _KeywordMessage__Codec(
     levels=2,
     counted=True,
 )
+_MethodMessage = _MethodMessage__Codec(MethodMessage, MethodMessageRef, levels=1)
+_MethodStruct = _MethodStruct__Codec(MethodStruct, MethodStructRef, 1, levels=1)
 _Weekday = pps.EnumCodec(Weekday)
 _Signal = pps.VariantCodec(Signal, SignalUnrecognized, SignalRef, levels=1)
 _C = _C__Codec(C, CRef, 1, levels=1)
 
 _Keywords__S0 = struct.Struct("<BBiBB")
 _KeywordMessage__import_ = pps.Uncounted(_Keywords, 1)
+_MethodStruct__S0 = struct.Struct("<B")
 _C__S0 = struct.Struct("<B")
 _Commands__import__response = pps.OptionCodec(pps.U8)
 
@@ -776,6 +1065,16 @@ _KeywordMessage.define(
     pps.Field("import", "import_", _KeywordMessage__import_, tag=1),
     pps.Field("unknown_fields", "unknown_fields_", pps.U8, tag=2),
     pps.Field("from_json", "from_json_", pps.STRING, tag=3),
+)
+_MethodMessage.define(
+    pps.Field("get_field", "get_field_", pps.U8, tag=1),
+    pps.Field("remove_field", "remove_field_", pps.U8, tag=2),
+    pps.Field("remove_unknown_fields", "remove_unknown_fields_", pps.U8, tag=3),
+    pps.Field("without_field", "without_field_", pps.U8, tag=4),
+    pps.Field("withoutUnknownFields", "without_unknown_fields_", pps.U8, tag=5),
+)
+_MethodStruct.define(
+    pps.Field("get_field", "get_field", pps.U8, at=0),
 )
 _Weekday.define(
     (Weekday.MONDAY, "Monday"),

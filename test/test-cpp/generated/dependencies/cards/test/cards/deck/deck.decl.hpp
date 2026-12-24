@@ -147,6 +147,15 @@ public:
     /// Removes the `key` from the `prices` field. Gets if it was in the map.
     proto_packet::Result<bool> remove_prices_entry(::test::core::money::Currency key);
 
+    /// Removes the field with the `tag`, known or not. Returns `true` if there was one.
+    bool erase_field(std::uint16_t tag);
+
+    /// Removes the fields the type doesn't know.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    void clear_unknown_fields();
+
 private:
     friend class proto_packet::Result<DeckBuf>;
 
@@ -223,6 +232,8 @@ struct Type<::test::cards::deck::Deck> : MessageTraits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+    template <typename V, typename F>
+    static void for_each_field(V& value, F& f);
 };
 
 template <>

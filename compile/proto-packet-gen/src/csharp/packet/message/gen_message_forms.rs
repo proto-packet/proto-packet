@@ -29,7 +29,7 @@ impl CSharpGenerator {
         let mut result: Struct = self.ref_struct(names).with_field(
             Field::from(("_knownTags", "ushort[]"))
                 .with_comment(" The tag numbers of the fields that the type knows, in order.")
-                .with_access(Access::Private)
+                .with_access(Access::Internal)
                 .with_modifier(Modifier::Static)
                 .with_modifier(Modifier::Readonly)
                 .with_initializer(format!("[{}]", tags.join(", "))),
@@ -55,7 +55,7 @@ impl CSharpGenerator {
         for property in self.field_view_properties(context, names, fields, ViewSource::Ref, "") {
             result.add_property(property);
         }
-        result
+        result.with_function(self.ref_field_function(fields))
     }
 
     /// Generates the buffer of a message with the `names` and the `fields`.
@@ -65,7 +65,7 @@ impl CSharpGenerator {
         names: &FormNames,
         fields: &[CSharpField],
     ) -> Class {
-        let mut result: Class = self.buf_class(names, false);
+        let mut result: Class = self.buf_class(names, false).with_base_type(Self::MESSAGE);
         for field in fields {
             result.add_function(self.message_setter(context, field));
         }
@@ -76,6 +76,9 @@ impl CSharpGenerator {
             for setter in self.rewritten_element_setters(context, field, rewrite) {
                 result.add_function(setter);
             }
+        }
+        for function in self.buf_field_functions(names) {
+            result.add_function(function);
         }
         for property in
             self.field_view_properties(context, names, fields, ViewSource::Ref, "AsRef().")

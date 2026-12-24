@@ -5,7 +5,7 @@ These projects test the generated ProtoPacket C# code.
 - `ProtoPacket.Test.Schema/` is a library of the generated code, from `test/schema` and `renames/`.
 - `ProtoPacket.Test/` has the tests: the vectors of `test/vectors` and a file of tests for each
   area.
-- `renames/` is a schema of the `csharp.name` configs.
+- `renames/` is a schema of the `csharp.name` configs, and of names that conflict in C#.
 - `errors/` has the schemas the C# generator rejects, each with its error code on its first line.
 
 ## Build

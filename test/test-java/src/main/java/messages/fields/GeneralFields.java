@@ -3,6 +3,7 @@
 package messages.fields;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
@@ -41,7 +42,11 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class GeneralFields implements Packet, Comparable<GeneralFields>, GeneralFieldsView {
+public final class GeneralFields
+        implements Packet,
+                Comparable<GeneralFields>,
+                GeneralFieldsView,
+                MutableMessage<GeneralFields> {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -315,8 +320,31 @@ public final class GeneralFields implements Packet, Comparable<GeneralFields>, G
     }
 
     /**
+     * Drops the field with the tag number, known or not.
+     *
+     * @param tagNumber the tag number
+     * @return whether the message had it
+     */
+    @Override
+    public boolean dropField(int tagNumber) {
+        if (this.getField(tagNumber) == null) {
+            return false;
+        }
+        switch (tagNumber) {
+            case 1 -> this.clearOne();
+            case 2 -> this.clearTwo();
+            case 3 -> this.clearThree();
+            case 4 -> this.clearFour();
+            default ->
+                    this.unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber);
+        }
+        return true;
+    }
+
+    /**
      * Drops the fields the message doesn't know.
      */
+    @Override
     public void dropUnknownFields() {
         this.unknownFields = List.of();
     }

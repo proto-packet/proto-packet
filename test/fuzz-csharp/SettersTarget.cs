@@ -18,6 +18,7 @@ namespace ProtoPacket.Fuzz;
 /// <item>A form starts as the first encoding, and its fields are changed to the ones of the second.</item>
 /// <item>A change must leave the encoding of the native value with the same change, which every getter reads.</item>
 /// <item>A change that is undone or that fails must leave the bytes as they were.</item>
+/// <item>A field of a message is got and removed by a tag number of each encoding.</item>
 /// <item>The forms are the buffer, the mutable ref and the native value through its mutable view.</item>
 /// </list>
 /// </remarks>
@@ -130,6 +131,14 @@ internal static class SettersTarget
         if (count == 1 && Inner(name, "Set", "") is { } field)
         {
             return (form, from, to, index) => CheckField(form, method, Property<T>(field), from, to);
+        }
+        if (name == nameof(IMessage.RemoveField))
+        {
+            return (form, from, to, index) => CheckRemoval(form, method, from, to, index);
+        }
+        if (name == nameof(IMessage.RemoveUnknownFields))
+        {
+            return (form, from, to, index) => CheckUnknownRemoval(form, method);
         }
         return null;
     }
@@ -244,6 +253,56 @@ internal static class SettersTarget
         {
             form.AssertUndone(add);
         }
+    }
+
+    /// <summary>
+    /// Checks the function that removes a field of a message by its tag number, and the function that gets it.
+    /// </summary>
+    private static void CheckRemoval<T, TRef, TCodec>(
+        Changed<T, TRef, TCodec> form, MethodInfo remove, T from, T to, int index)
+        where T : notnull
+        where TCodec : IRefCodec<T, TRef>
+    {
+        MethodInfo get = remove.DeclaringType!.GetMethod(nameof(IMessage.GetField))!;
+        IMessage native = (IMessage)form.Native;
+        foreach (T source in new[] { from, to })
+        {
+            List<ushort> tags = TagNumbers<T, TCodec>(source);
+            ushort tag = tags.Count > 0 ? tags[index % tags.Count] : (ushort)0;
+            bool isPresent = TagNumbers<T, TCodec>(form.Native).Contains(tag);
+            object? value = native.GetField(tag);
+            Assert.Equal(isPresent, value is not null);
+            Forms.AssertRef(value, form.Call(get, tag), get.Name);
+            Assert.Equal(isPresent, native.RemoveField(tag));
+            form.Change(remove, isPresent, tag);
+            Assert.DoesNotContain(tag, TagNumbers<T, TCodec>(form.Native));
+        }
+    }
+
+    /// <summary>
+    /// Checks the function that removes the unknown fields of a message.
+    /// </summary>
+    private static void CheckUnknownRemoval<T, TRef, TCodec>(Changed<T, TRef, TCodec> form, MethodInfo remove)
+        where T : notnull
+        where TCodec : IRefCodec<T, TRef>
+    {
+        ((IMessage)form.Native).RemoveUnknownFields();
+        form.Change(remove, null);
+    }
+
+    /// <summary>
+    /// Gets the tag number of each field that the <paramref name="message"/> has.
+    /// </summary>
+    private static List<ushort> TagNumbers<T, TCodec>(T message)
+        where TCodec : ICodec<T>
+    {
+        List<ushort> tags = [];
+        MessageReader reader = new MessageReader(Packet.Encode<T, TCodec>(message));
+        while (reader.Next(out ushort tag, out _))
+        {
+            tags.Add(tag);
+        }
+        return tags;
     }
 
     /// <summary>

@@ -149,4 +149,9 @@ inline Error Type<::levels::structs::Twig>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::levels::structs::Twig>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "leaf", .tag = 0}, value.leaf);
+}
+
 } // namespace proto_packet::codec

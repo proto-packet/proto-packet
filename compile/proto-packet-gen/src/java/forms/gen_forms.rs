@@ -26,6 +26,9 @@ pub(crate) struct Getter {
     /// Whether the field or the case it gets is deprecated.
     pub(crate) is_deprecated: bool,
 
+    /// The name of its `int` parameter, which only the getter of a field by its tag number has.
+    pub(crate) param: Option<String>,
+
     /// The statements of its code in a ref.
     pub(crate) body: Vec<String>,
 }
@@ -44,6 +47,7 @@ impl Getter {
             view_type,
             comments: Vec::default(),
             is_deprecated: false,
+            param: None,
             body: Vec::default(),
         }
     }
@@ -70,6 +74,26 @@ impl Getter {
     pub(crate) fn with_deprecated(mut self, is_deprecated: bool) -> Self {
         self.is_deprecated = is_deprecated;
         self
+    }
+
+    /// Sets the name of its `int` parameter. Returns the getter itself.
+    pub(crate) fn with_param(mut self, param: String) -> Self {
+        self.param = Some(param);
+        self
+    }
+}
+
+impl Getter {
+    //! Properties
+
+    /// Gets the signature in a ref, a buf or a mut.
+    fn ref_signature(&self) -> Signature {
+        let mut signature: Signature =
+            Signature::from(self.name.as_str()).with_result(self.ref_type.as_str());
+        if let Some(param) = &self.param {
+            signature.add_param(Var::from((param.as_str(), "int")));
+        }
+        signature
     }
 }
 
@@ -169,15 +193,19 @@ impl JavaGenerator {
     //! View Interfaces
 
     /// Generates the view interface of the type with the `native` name, with the `getters`.
+    ///
+    /// # Note
+    /// - It extends the runtime interface with the name `extends`. (ex: `Source`)
     pub(crate) fn gen_view_interface(
         &self,
         file: &JvmFile<'_>,
+        extends: &str,
         native: &str,
         getters: &[Getter],
     ) -> Interface {
         let mut interface: Interface = Interface::from(file.type_name())
             .with_access(Access::Public)
-            .with_extends(format!("{}<{native}>", file.rt("Source")));
+            .with_extends(format!("{}<{native}>", file.rt(extends)));
         for getter in getters {
             let mut signature: SignatureDec = SignatureDec::from(
                 Signature::from(getter.name.as_str()).with_result(getter.view_type.as_str()),
@@ -264,11 +292,9 @@ impl JavaGenerator {
         );
         class.add_function(validate);
         for getter in getters {
-            let mut function: Function = Function::from(
-                Signature::from(getter.name.as_str()).with_result(getter.ref_type.as_str()),
-            )
-            .with_access(Access::Public)
-            .with_annotation("Override");
+            let mut function: Function = Function::from(getter.ref_signature())
+                .with_access(Access::Public)
+                .with_annotation("Override");
             if getter.is_deprecated {
                 function.add_annotation("Deprecated");
             }
@@ -459,15 +485,17 @@ impl JavaGenerator {
         getters
             .iter()
             .map(|getter: &Getter| {
-                let mut function: Function = Function::from(
-                    Signature::from(getter.name.as_str()).with_result(getter.ref_type.as_str()),
-                )
-                .with_access(Access::Public)
-                .with_annotation("Override");
+                let mut function: Function = Function::from(getter.ref_signature())
+                    .with_access(Access::Public)
+                    .with_annotation("Override");
                 if getter.is_deprecated {
                     function.add_annotation("Deprecated");
                 }
-                function.with_semi(format!("return this.asRef().{}()", getter.name))
+                function.with_semi(format!(
+                    "return this.asRef().{}({})",
+                    getter.name,
+                    getter.param.as_deref().unwrap_or_default()
+                ))
             })
             .collect()
     }

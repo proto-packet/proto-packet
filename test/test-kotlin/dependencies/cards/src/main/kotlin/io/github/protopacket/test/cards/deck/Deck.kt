@@ -67,6 +67,23 @@ private constructor(
         unknownFields: List<UnknownField> = this.unknownFields,
     ): Deck = Deck(cards, prices, unknownFields)
 
+    /**
+     * Creates a copy of the message without the field with the `tagNumber`, known or not.
+     *
+     * A message that doesn't have the field is returned as it is.
+     */
+    fun dropField(tagNumber: Int): Deck {
+        if (this.getField(tagNumber) == null) {
+            return this
+        }
+        return when (tagNumber) {
+            1 -> this.copy(cards = null)
+            2 -> this.copy(prices = null)
+            else ->
+                this.copy(unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber))
+        }
+    }
+
     /** Creates a copy of the message without the fields it doesn't know. */
     fun dropUnknownFields(): Deck = Deck(this.cards, this.prices, emptyList(), Unit)
 

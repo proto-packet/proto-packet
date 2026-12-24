@@ -2,7 +2,8 @@
 
 package io.github.protopacket.test.game.table;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.test.cards.deck.CardView;
 import io.github.protopacket.test.cards.deck.DeckView;
 import io.github.protopacket.test.core.money.BillView;
@@ -21,7 +22,7 @@ import java.util.Set;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface TableView extends Source<Table> {
+public interface TableView extends MessageView<Table> {
     /**
      * The seats.
      *
@@ -126,4 +127,18 @@ public interface TableView extends Source<Table> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.seats().orElse(null);
+            case 2 -> this.deck().orElse(null);
+            case 3 -> this.bills().orElse(null);
+            case 4 -> this.payments().orElse(null);
+            case 5 -> this.paid().orElse(null);
+            case 6 -> this.tree().orElse(null);
+            case 7 -> this.boxed().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

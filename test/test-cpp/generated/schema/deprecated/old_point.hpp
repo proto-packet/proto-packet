@@ -146,6 +146,11 @@ inline Error Type<::deprecated::OldPoint>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::deprecated::OldPoint>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "x", .tag = 0}, value.x);
+}
+
 } // namespace proto_packet::codec
 
 PROTO_PACKET_ALLOW_DEPRECATED_END

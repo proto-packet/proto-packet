@@ -179,6 +179,14 @@ inline void TableBuf::clear_boxed() {
     proto_packet::codec::clear_field(encoded_, 7);
 }
 
+inline bool TableBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void TableBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::test::game::table::Table>::tags);
+}
+
 inline Table TableView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -706,6 +714,17 @@ inline std::uint8_t* Type<::test::game::table::Table>::write(const Builder& valu
         writer.end(write_source<Boxed<Type<::test::cards::deck::Card>>>(*value.boxed, writer.begin(7)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::test::game::table::Table>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "seats", .tag = 1}, value.seats);
+    f(FieldInfo{.name = "deck", .tag = 2}, value.deck);
+    f(FieldInfo{.name = "bills", .tag = 3}, value.bills);
+    f(FieldInfo{.name = "payments", .tag = 4}, value.payments);
+    f(FieldInfo{.name = "paid", .tag = 5}, value.paid);
+    f(FieldInfo{.name = "tree", .tag = 6}, value.tree);
+    f(FieldInfo{.name = "boxed", .tag = 7}, value.boxed);
 }
 
 } // namespace proto_packet::codec

@@ -245,6 +245,8 @@ struct Type<::levels::structs::Bud> : FixedTraits<5> {
     static Error read_json(JsonReader& in, Value& value, int levels);
     static Error validate_fixed(const std::uint8_t* p, int levels);
     static Error validate(Bytes bytes, int levels);
+    template <typename V, typename F>
+    static void for_each_field(V& value, F& f);
 };
 
 } // namespace proto_packet::codec

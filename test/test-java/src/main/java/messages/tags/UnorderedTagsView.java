@@ -2,7 +2,8 @@
 
 package messages.tags;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface UnorderedTagsView extends Source<UnorderedTags> {
+public interface UnorderedTagsView extends MessageView<UnorderedTags> {
     /**
      * The field with the largest tag number.
      *
@@ -62,4 +63,14 @@ public interface UnorderedTagsView extends Source<UnorderedTags> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 3 -> this.three().orElse(null);
+            case 1 -> this.one().orElse(null);
+            case 2 -> this.two().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

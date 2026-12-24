@@ -59,6 +59,14 @@ inline void NamedFieldsBuf::clear_one() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline bool NamedFieldsBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void NamedFieldsBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::messages::fields::NamedFields>::tags);
+}
+
 inline NamedFields NamedFieldsView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -236,6 +244,11 @@ inline std::uint8_t* Type<::messages::fields::NamedFields>::write(const Builder&
         writer.end(write_source<Type<::messages::fields::GeneralFields>>(*value.one, writer.begin(1)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::messages::fields::NamedFields>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 1}, value.one);
 }
 
 } // namespace proto_packet::codec

@@ -3,6 +3,7 @@
 package io.github.protopacket.test.game.table;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
@@ -60,7 +61,7 @@ import java.util.SortedSet;
  * }
  * }</pre>
  */
-public final class Table implements Packet, Comparable<Table>, TableView {
+public final class Table implements Packet, Comparable<Table>, TableView, MutableMessage<Table> {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -553,8 +554,34 @@ public final class Table implements Packet, Comparable<Table>, TableView {
     }
 
     /**
+     * Drops the field with the tag number, known or not.
+     *
+     * @param tagNumber the tag number
+     * @return whether the message had it
+     */
+    @Override
+    public boolean dropField(int tagNumber) {
+        if (this.getField(tagNumber) == null) {
+            return false;
+        }
+        switch (tagNumber) {
+            case 1 -> this.clearSeats();
+            case 2 -> this.clearDeck();
+            case 3 -> this.clearBills();
+            case 4 -> this.clearPayments();
+            case 5 -> this.clearPaid();
+            case 6 -> this.clearTree();
+            case 7 -> this.clearBoxed();
+            default ->
+                    this.unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber);
+        }
+        return true;
+    }
+
+    /**
      * Drops the fields the message doesn't know.
      */
+    @Override
     public void dropUnknownFields() {
         this.unknownFields = List.of();
     }

@@ -60,11 +60,31 @@ public static class EncodedMessages
     }
 
     /// <summary>
-    /// Removes the field with the <paramref name="tag"/>, if it is present.
+    /// Removes the field with the <paramref name="tag"/>. Returns <c>false</c> if it is absent.
     /// </summary>
-    public static void Clear(ref byte[] message, ushort tag)
+    public static bool Clear(ref byte[] message, ushort tag)
     {
+        if (!TryFind(message, tag, out _, out _))
+        {
+            return false;
+        }
         Replace(ref message, tag, default, false);
+        return true;
+    }
+
+    /// <summary>
+    /// Removes the fields whose tags aren't in the <paramref name="knownTags"/>.
+    /// </summary>
+    /// <remarks>
+    /// The known tags are in increasing order.
+    /// </remarks>
+    public static void ClearUnknown(ref byte[] message, ushort[] knownTags)
+    {
+        List<(ushort Tag, int Start, int End)> fields = Fields(message);
+        if (fields.RemoveAll(field => Array.BinarySearch(knownTags, field.Tag) < 0) > 0)
+        {
+            message = Write(message, fields, -1, default);
+        }
     }
 
     /// <summary>
@@ -203,10 +223,25 @@ public static class EncodedMessages
             inserted = inserted < 0 ? fields.Count : inserted;
             fields.Insert(inserted, (tag, 0, 0));
         }
+        message = Write(message, fields, inserted, value);
+    }
+
+    /// <summary>
+    /// Writes the <paramref name="fields"/> of the <paramref name="message"/>, with the <paramref name="value"/> for the one at the <paramref name="inserted"/> index.
+    /// </summary>
+    /// <remarks>
+    /// An index of -1 is none of the fields.
+    /// </remarks>
+    /// <exception cref="PacketException">The message would be too large.</exception>
+    private static byte[] Write(
+        ReadOnlySpan<byte> message,
+        List<(ushort Tag, int Start, int End)> fields,
+        int inserted,
+        ReadOnlySpan<byte> value)
+    {
         if (fields.Count == 0)
         {
-            message = [];
-            return;
+            return [];
         }
         PacketWriter writer = new PacketWriter(message.Length + value.Length + MessageWriter.HighTagsOffset);
         try
@@ -238,13 +273,13 @@ public static class EncodedMessages
             for (int index = 0; index < fields.Count; index++)
             {
                 (_, int fieldStart, int fieldEnd) = fields[index];
-                writer.WriteBytes(index == inserted ? value : message.AsSpan(fieldStart..fieldEnd));
+                writer.WriteBytes(index == inserted ? value : message[fieldStart..fieldEnd]);
                 if (index + 1 < fields.Count)
                 {
                     writer.SetEnd(ends, index);
                 }
             }
-            message = writer.Written.ToArray();
+            return writer.Written.ToArray();
         }
         finally
         {

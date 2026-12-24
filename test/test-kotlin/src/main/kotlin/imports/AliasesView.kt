@@ -2,7 +2,8 @@
 
 package imports
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.UnknownField
 import structs.empty.EmptyView
 import structs.nested.PointView
@@ -12,7 +13,7 @@ import structs.nested.PointView
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface AliasesView : Source<Aliases> {
+interface AliasesView : MessageView<Aliases> {
     /** An imported struct. */
     val emptyStruct: EmptyView?
 
@@ -31,4 +32,14 @@ interface AliasesView : Source<Aliases> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.emptyStruct
+            2 -> this.emptyMessage
+            3 -> this.point
+            4 -> this.boxingPoint
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

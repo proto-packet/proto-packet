@@ -1092,11 +1092,28 @@ pp_error pp_buf_set_struct_field(const pp_type *type, void *buf, size_t index, c
  * Sets the field with the `tag` of the message of the `type` in the `buf` to the `value`.
  *
  * - The `value` is the C value of the value of the field, or `NULL` to clear it.
+ * - A field is cleared like `pp_buf_remove_message_field` removes it.
  * - A field of the same encoded length is written in place, and else the fields are written again.
  * - The `value` can be from the bytes of the buf, like a string of its ref.
  * - The fields the type doesn't know are kept as they are.
  */
 pp_error pp_buf_set_message_field(const pp_type *type, void *buf, uint16_t tag, const void *value);
+
+/**
+ * Removes the field with the `tag` from the message of the `type` in the `buf`, known or not.
+ *
+ * - Gets whether the message had the field.
+ * - The bytes of the other fields are moved in place, so it needs no memory.
+ */
+bool pp_buf_remove_message_field(const pp_type *type, void *buf, uint16_t tag);
+
+/**
+ * Removes the fields the `type` doesn't know from the message in the `buf`.
+ *
+ * - The bytes of the other fields are moved in place, so it needs no memory.
+ * - A message in a field keeps its own unknown fields.
+ */
+void pp_buf_remove_unknown_fields(const pp_type *type, void *buf);
 
 /**
  * Sets the variant of the `type` in the `buf` to the case with the `tag` and the `value`.
@@ -1274,6 +1291,35 @@ pp_error pp_compare(const pp_type *type, const void *a, const void *b, int *orde
  * Fails with `PP_ERROR_INVALID_SET` or `PP_ERROR_INVALID_MAP` when two are the same.
  */
 pp_error pp_sort(const pp_type *type, void *value);
+
+/* Fields */
+
+/**
+ * Gets the value of the field with the `tag` of the message `value`, or `NULL`.
+ *
+ * - The pointer is to the C value the field holds, past its presence or its box.
+ * - Gets `NULL` when the field is absent, and when the `type` has no field with the `tag`.
+ */
+const void *pp_get_field(const pp_type *type, const void *value, uint16_t tag);
+
+/** Gets the field with the `tag` of the message `value` that its `type` doesn't know, or `NULL`. */
+const pp_unknown_field *pp_get_unknown_field(const pp_type *type, const void *value, uint16_t tag);
+
+/**
+ * Removes the field with the `tag` from the message `value`, known or not.
+ *
+ * - Gets whether the message had the field.
+ * - The memory of the field stays in its arena, like the memory of any value that is replaced.
+ * - An unknown field is removed from its list in place, like `pp_sort` sorts one.
+ */
+bool pp_remove_field(const pp_type *type, void *value, uint16_t tag);
+
+/**
+ * Removes the fields of the message `value` that its `type` doesn't know.
+ *
+ * A message in a field keeps its own unknown fields.
+ */
+void pp_remove_unknown_fields(const pp_type *type, void *value);
 
 /* JSON */
 

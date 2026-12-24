@@ -209,4 +209,10 @@ inline std::uint8_t* Type<::app::coroutines::library::Book>::write(const Builder
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::app::coroutines::library::Book>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "id", .tag = 0}, value.id);
+    f(FieldInfo{.name = "title", .tag = 0}, value.title);
+}
+
 } // namespace proto_packet::codec

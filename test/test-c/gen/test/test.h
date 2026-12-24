@@ -16527,6 +16527,31 @@ static inline pp_error test_boxing_BoxedMessage_read_json(
     return pp_read_json(&test_boxing_BoxedMessage_type, json, len, arena, value);
 }
 
+static inline const void *test_boxing_BoxedMessage_get_field(
+    const test_boxing_BoxedMessage *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_boxing_BoxedMessage_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_boxing_BoxedMessage_get_unknown_field(
+    const test_boxing_BoxedMessage *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_boxing_BoxedMessage_type, value, tag);
+}
+
+static inline bool test_boxing_BoxedMessage_remove_field(
+    test_boxing_BoxedMessage *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_boxing_BoxedMessage_type, value, tag);
+}
+
+static inline void test_boxing_BoxedMessage_remove_unknown_fields(test_boxing_BoxedMessage *value) {
+    pp_remove_unknown_fields(&test_boxing_BoxedMessage_type, value);
+}
+
 static inline pp_error test_boxing_BoxedMessageRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -16688,6 +16713,19 @@ static inline pp_error test_boxing_BoxedMessageBuf_clear_three(test_boxing_Boxed
     return pp_buf_set_message_field(&test_boxing_BoxedMessage_type, buf, 3, NULL);
 }
 
+static inline bool test_boxing_BoxedMessageBuf_remove_field(
+    test_boxing_BoxedMessageBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_boxing_BoxedMessage_type, buf, tag);
+}
+
+static inline void test_boxing_BoxedMessageBuf_remove_unknown_fields(
+    test_boxing_BoxedMessageBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_boxing_BoxedMessage_type, buf);
+}
+
 static inline pp_error test_boxing_BoxedMessageBuf_set_two_at(
     test_boxing_BoxedMessageBuf *buf,
     size_t index,
@@ -16763,6 +16801,25 @@ static inline pp_error test_boxing_Tree_read_json(
     test_boxing_Tree *value
 ) {
     return pp_read_json(&test_boxing_Tree_type, json, len, arena, value);
+}
+
+static inline const void *test_boxing_Tree_get_field(const test_boxing_Tree *value, uint16_t tag) {
+    return pp_get_field(&test_boxing_Tree_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_boxing_Tree_get_unknown_field(
+    const test_boxing_Tree *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_boxing_Tree_type, value, tag);
+}
+
+static inline bool test_boxing_Tree_remove_field(test_boxing_Tree *value, uint16_t tag) {
+    return pp_remove_field(&test_boxing_Tree_type, value, tag);
+}
+
+static inline void test_boxing_Tree_remove_unknown_fields(test_boxing_Tree *value) {
+    pp_remove_unknown_fields(&test_boxing_Tree_type, value);
 }
 
 static inline pp_error test_boxing_TreeRef_new(
@@ -16911,6 +16968,14 @@ static inline pp_error test_boxing_TreeBuf_set_right(
 
 static inline pp_error test_boxing_TreeBuf_clear_right(test_boxing_TreeBuf *buf) {
     return pp_buf_set_message_field(&test_boxing_Tree_type, buf, 3, NULL);
+}
+
+static inline bool test_boxing_TreeBuf_remove_field(test_boxing_TreeBuf *buf, uint16_t tag) {
+    return pp_buf_remove_message_field(&test_boxing_Tree_type, buf, tag);
+}
+
+static inline void test_boxing_TreeBuf_remove_unknown_fields(test_boxing_TreeBuf *buf) {
+    pp_buf_remove_unknown_fields(&test_boxing_Tree_type, buf);
 }
 
 #define test_boxing_BoxedVariant_kind PP_KIND_VARIANT
@@ -17777,6 +17842,31 @@ static inline pp_error test_boxing_LargeMessage_read_json(
     return pp_read_json(&test_boxing_LargeMessage_type, json, len, arena, value);
 }
 
+static inline const void *test_boxing_LargeMessage_get_field(
+    const test_boxing_LargeMessage *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_boxing_LargeMessage_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_boxing_LargeMessage_get_unknown_field(
+    const test_boxing_LargeMessage *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_boxing_LargeMessage_type, value, tag);
+}
+
+static inline bool test_boxing_LargeMessage_remove_field(
+    test_boxing_LargeMessage *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_boxing_LargeMessage_type, value, tag);
+}
+
+static inline void test_boxing_LargeMessage_remove_unknown_fields(test_boxing_LargeMessage *value) {
+    pp_remove_unknown_fields(&test_boxing_LargeMessage_type, value);
+}
+
 static inline pp_error test_boxing_LargeMessageRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -17885,6 +17975,19 @@ static inline pp_error test_boxing_LargeMessageBuf_set_large(
 
 static inline pp_error test_boxing_LargeMessageBuf_clear_large(test_boxing_LargeMessageBuf *buf) {
     return pp_buf_set_message_field(&test_boxing_LargeMessage_type, buf, 1, NULL);
+}
+
+static inline bool test_boxing_LargeMessageBuf_remove_field(
+    test_boxing_LargeMessageBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_boxing_LargeMessage_type, buf, tag);
+}
+
+static inline void test_boxing_LargeMessageBuf_remove_unknown_fields(
+    test_boxing_LargeMessageBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_boxing_LargeMessage_type, buf);
 }
 
 static inline pp_error test_boxing_LargeMessageBuf_set_large_at(
@@ -19414,6 +19517,31 @@ static inline pp_error test_deprecated_OldLabel_read_json(
     return pp_read_json(&test_deprecated_OldLabel_type, json, len, arena, value);
 }
 
+static inline const void *test_deprecated_OldLabel_get_field(
+    const test_deprecated_OldLabel *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_deprecated_OldLabel_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_deprecated_OldLabel_get_unknown_field(
+    const test_deprecated_OldLabel *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_deprecated_OldLabel_type, value, tag);
+}
+
+static inline bool test_deprecated_OldLabel_remove_field(
+    test_deprecated_OldLabel *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_deprecated_OldLabel_type, value, tag);
+}
+
+static inline void test_deprecated_OldLabel_remove_unknown_fields(test_deprecated_OldLabel *value) {
+    pp_remove_unknown_fields(&test_deprecated_OldLabel_type, value);
+}
+
 static inline pp_error test_deprecated_OldLabelRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -19524,6 +19652,19 @@ static inline pp_error test_deprecated_OldLabelBuf_clear_text(test_deprecated_Ol
     return pp_buf_set_message_field(&test_deprecated_OldLabel_type, buf, 1, NULL);
 }
 
+static inline bool test_deprecated_OldLabelBuf_remove_field(
+    test_deprecated_OldLabelBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_deprecated_OldLabel_type, buf, tag);
+}
+
+static inline void test_deprecated_OldLabelBuf_remove_unknown_fields(
+    test_deprecated_OldLabelBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_deprecated_OldLabel_type, buf);
+}
+
 #define test_deprecated_Label_kind PP_KIND_MESSAGE
 #define test_deprecated_Label_fixed_size PP_VARIABLE_SIZE
 
@@ -19594,6 +19735,28 @@ static inline pp_error test_deprecated_Label_read_json(
     test_deprecated_Label *value
 ) {
     return pp_read_json(&test_deprecated_Label_type, json, len, arena, value);
+}
+
+static inline const void *test_deprecated_Label_get_field(
+    const test_deprecated_Label *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_deprecated_Label_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_deprecated_Label_get_unknown_field(
+    const test_deprecated_Label *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_deprecated_Label_type, value, tag);
+}
+
+static inline bool test_deprecated_Label_remove_field(test_deprecated_Label *value, uint16_t tag) {
+    return pp_remove_field(&test_deprecated_Label_type, value, tag);
+}
+
+static inline void test_deprecated_Label_remove_unknown_fields(test_deprecated_Label *value) {
+    pp_remove_unknown_fields(&test_deprecated_Label_type, value);
 }
 
 static inline pp_error test_deprecated_LabelRef_new(
@@ -19727,6 +19890,17 @@ static inline pp_error test_deprecated_LabelBuf_set_old_text(
 
 static inline pp_error test_deprecated_LabelBuf_clear_old_text(test_deprecated_LabelBuf *buf) {
     return pp_buf_set_message_field(&test_deprecated_Label_type, buf, 2, NULL);
+}
+
+static inline bool test_deprecated_LabelBuf_remove_field(
+    test_deprecated_LabelBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_deprecated_Label_type, buf, tag);
+}
+
+static inline void test_deprecated_LabelBuf_remove_unknown_fields(test_deprecated_LabelBuf *buf) {
+    pp_buf_remove_unknown_fields(&test_deprecated_Label_type, buf);
 }
 
 #define test_deprecated_Level_kind PP_KIND_ENUM
@@ -21760,6 +21934,33 @@ static inline pp_error test_enums_fields_EnumMessage_read_json(
     return pp_read_json(&test_enums_fields_EnumMessage_type, json, len, arena, value);
 }
 
+static inline const void *test_enums_fields_EnumMessage_get_field(
+    const test_enums_fields_EnumMessage *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_enums_fields_EnumMessage_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_enums_fields_EnumMessage_get_unknown_field(
+    const test_enums_fields_EnumMessage *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_enums_fields_EnumMessage_type, value, tag);
+}
+
+static inline bool test_enums_fields_EnumMessage_remove_field(
+    test_enums_fields_EnumMessage *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_enums_fields_EnumMessage_type, value, tag);
+}
+
+static inline void test_enums_fields_EnumMessage_remove_unknown_fields(
+    test_enums_fields_EnumMessage *value
+) {
+    pp_remove_unknown_fields(&test_enums_fields_EnumMessage_type, value);
+}
+
 static inline pp_error test_enums_fields_EnumMessageRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -21930,6 +22131,19 @@ static inline pp_error test_enums_fields_EnumMessageBuf_clear_three(
     return pp_buf_set_message_field(&test_enums_fields_EnumMessage_type, buf, 3, NULL);
 }
 
+static inline bool test_enums_fields_EnumMessageBuf_remove_field(
+    test_enums_fields_EnumMessageBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_enums_fields_EnumMessage_type, buf, tag);
+}
+
+static inline void test_enums_fields_EnumMessageBuf_remove_unknown_fields(
+    test_enums_fields_EnumMessageBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_enums_fields_EnumMessage_type, buf);
+}
+
 static inline pp_error test_enums_fields_EnumMessageBuf_set_two_at(
     test_enums_fields_EnumMessageBuf *buf,
     size_t index,
@@ -22024,6 +22238,33 @@ static inline pp_error test_generic_names_messages_A_read_json(
     test_generic_names_messages_A *value
 ) {
     return pp_read_json(&test_generic_names_messages_A_type, json, len, arena, value);
+}
+
+static inline const void *test_generic_names_messages_A_get_field(
+    const test_generic_names_messages_A *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_generic_names_messages_A_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_generic_names_messages_A_get_unknown_field(
+    const test_generic_names_messages_A *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_generic_names_messages_A_type, value, tag);
+}
+
+static inline bool test_generic_names_messages_A_remove_field(
+    test_generic_names_messages_A *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_generic_names_messages_A_type, value, tag);
+}
+
+static inline void test_generic_names_messages_A_remove_unknown_fields(
+    test_generic_names_messages_A *value
+) {
+    pp_remove_unknown_fields(&test_generic_names_messages_A_type, value);
 }
 
 static inline pp_error test_generic_names_messages_ARef_new(
@@ -22141,6 +22382,19 @@ static inline pp_error test_generic_names_messages_ABuf_clear_one(
     test_generic_names_messages_ABuf *buf
 ) {
     return pp_buf_set_message_field(&test_generic_names_messages_A_type, buf, 1, NULL);
+}
+
+static inline bool test_generic_names_messages_ABuf_remove_field(
+    test_generic_names_messages_ABuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_generic_names_messages_A_type, buf, tag);
+}
+
+static inline void test_generic_names_messages_ABuf_remove_unknown_fields(
+    test_generic_names_messages_ABuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_generic_names_messages_A_type, buf);
 }
 
 #define test_generic_names_structs_A_kind PP_KIND_STRUCT
@@ -22870,6 +23124,28 @@ static inline pp_error test_imports_Aliases_read_json(
     return pp_read_json(&test_imports_Aliases_type, json, len, arena, value);
 }
 
+static inline const void *test_imports_Aliases_get_field(
+    const test_imports_Aliases *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_imports_Aliases_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_imports_Aliases_get_unknown_field(
+    const test_imports_Aliases *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_imports_Aliases_type, value, tag);
+}
+
+static inline bool test_imports_Aliases_remove_field(test_imports_Aliases *value, uint16_t tag) {
+    return pp_remove_field(&test_imports_Aliases_type, value, tag);
+}
+
+static inline void test_imports_Aliases_remove_unknown_fields(test_imports_Aliases *value) {
+    pp_remove_unknown_fields(&test_imports_Aliases_type, value);
+}
+
 static inline pp_error test_imports_AliasesRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -23055,6 +23331,17 @@ static inline pp_error test_imports_AliasesBuf_clear_boxing_point(test_imports_A
     return pp_buf_set_message_field(&test_imports_Aliases_type, buf, 4, NULL);
 }
 
+static inline bool test_imports_AliasesBuf_remove_field(
+    test_imports_AliasesBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_imports_Aliases_type, buf, tag);
+}
+
+static inline void test_imports_AliasesBuf_remove_unknown_fields(test_imports_AliasesBuf *buf) {
+    pp_buf_remove_unknown_fields(&test_imports_Aliases_type, buf);
+}
+
 #define test_levels_messages_Vine_kind PP_KIND_MESSAGE
 #define test_levels_messages_Vine_fixed_size PP_VARIABLE_SIZE
 
@@ -23125,6 +23412,33 @@ static inline pp_error test_levels_messages_Vine_read_json(
     test_levels_messages_Vine *value
 ) {
     return pp_read_json(&test_levels_messages_Vine_type, json, len, arena, value);
+}
+
+static inline const void *test_levels_messages_Vine_get_field(
+    const test_levels_messages_Vine *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_levels_messages_Vine_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_levels_messages_Vine_get_unknown_field(
+    const test_levels_messages_Vine *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_levels_messages_Vine_type, value, tag);
+}
+
+static inline bool test_levels_messages_Vine_remove_field(
+    test_levels_messages_Vine *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_levels_messages_Vine_type, value, tag);
+}
+
+static inline void test_levels_messages_Vine_remove_unknown_fields(
+    test_levels_messages_Vine *value
+) {
+    pp_remove_unknown_fields(&test_levels_messages_Vine_type, value);
 }
 
 static inline pp_error test_levels_messages_VineRef_new(
@@ -23336,6 +23650,19 @@ static inline pp_error test_levels_messages_VineBuf_set_next(
 
 static inline pp_error test_levels_messages_VineBuf_clear_next(test_levels_messages_VineBuf *buf) {
     return pp_buf_set_message_field(&test_levels_messages_Vine_type, buf, 5, NULL);
+}
+
+static inline bool test_levels_messages_VineBuf_remove_field(
+    test_levels_messages_VineBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_levels_messages_Vine_type, buf, tag);
+}
+
+static inline void test_levels_messages_VineBuf_remove_unknown_fields(
+    test_levels_messages_VineBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_levels_messages_Vine_type, buf);
 }
 
 static inline pp_error test_levels_messages_VineBuf_set_buds_at(
@@ -25382,6 +25709,33 @@ static inline pp_error test_messages_collections_Entry_read_json(
     return pp_read_json(&test_messages_collections_Entry_type, json, len, arena, value);
 }
 
+static inline const void *test_messages_collections_Entry_get_field(
+    const test_messages_collections_Entry *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_collections_Entry_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_collections_Entry_get_unknown_field(
+    const test_messages_collections_Entry *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_collections_Entry_type, value, tag);
+}
+
+static inline bool test_messages_collections_Entry_remove_field(
+    test_messages_collections_Entry *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_collections_Entry_type, value, tag);
+}
+
+static inline void test_messages_collections_Entry_remove_unknown_fields(
+    test_messages_collections_Entry *value
+) {
+    pp_remove_unknown_fields(&test_messages_collections_Entry_type, value);
+}
+
 static inline pp_error test_messages_collections_EntryRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -25528,6 +25882,19 @@ static inline pp_error test_messages_collections_EntryBuf_clear_value(
     return pp_buf_set_message_field(&test_messages_collections_Entry_type, buf, 2, NULL);
 }
 
+static inline bool test_messages_collections_EntryBuf_remove_field(
+    test_messages_collections_EntryBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_collections_Entry_type, buf, tag);
+}
+
+static inline void test_messages_collections_EntryBuf_remove_unknown_fields(
+    test_messages_collections_EntryBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_collections_Entry_type, buf);
+}
+
 #define test_messages_collections_Collections_kind PP_KIND_MESSAGE
 #define test_messages_collections_Collections_fixed_size PP_VARIABLE_SIZE
 
@@ -25598,6 +25965,33 @@ static inline pp_error test_messages_collections_Collections_read_json(
     test_messages_collections_Collections *value
 ) {
     return pp_read_json(&test_messages_collections_Collections_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_collections_Collections_get_field(
+    const test_messages_collections_Collections *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_collections_Collections_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_collections_Collections_get_unknown_field(
+    const test_messages_collections_Collections *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_collections_Collections_type, value, tag);
+}
+
+static inline bool test_messages_collections_Collections_remove_field(
+    test_messages_collections_Collections *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_collections_Collections_type, value, tag);
+}
+
+static inline void test_messages_collections_Collections_remove_unknown_fields(
+    test_messages_collections_Collections *value
+) {
+    pp_remove_unknown_fields(&test_messages_collections_Collections_type, value);
 }
 
 static inline pp_error test_messages_collections_CollectionsRef_new(
@@ -25965,6 +26359,19 @@ static inline pp_error test_messages_collections_CollectionsBuf_clear_ten(
     return pp_buf_set_message_field(&test_messages_collections_Collections_type, buf, 10, NULL);
 }
 
+static inline bool test_messages_collections_CollectionsBuf_remove_field(
+    test_messages_collections_CollectionsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_collections_Collections_type, buf, tag);
+}
+
+static inline void test_messages_collections_CollectionsBuf_remove_unknown_fields(
+    test_messages_collections_CollectionsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_collections_Collections_type, buf);
+}
+
 static inline pp_error test_messages_collections_CollectionsBuf_set_one_at(
     test_messages_collections_CollectionsBuf *buf,
     size_t index,
@@ -26147,6 +26554,33 @@ static inline pp_error test_messages_empty_Empty_read_json(
     return pp_read_json(&test_messages_empty_Empty_type, json, len, arena, value);
 }
 
+static inline const void *test_messages_empty_Empty_get_field(
+    const test_messages_empty_Empty *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_empty_Empty_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_empty_Empty_get_unknown_field(
+    const test_messages_empty_Empty *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_empty_Empty_type, value, tag);
+}
+
+static inline bool test_messages_empty_Empty_remove_field(
+    test_messages_empty_Empty *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_empty_Empty_type, value, tag);
+}
+
+static inline void test_messages_empty_Empty_remove_unknown_fields(
+    test_messages_empty_Empty *value
+) {
+    pp_remove_unknown_fields(&test_messages_empty_Empty_type, value);
+}
+
 static inline pp_error test_messages_empty_EmptyRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -26232,6 +26666,19 @@ static inline pp_error test_messages_empty_EmptyBuf_encode(
     return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
 }
 
+static inline bool test_messages_empty_EmptyBuf_remove_field(
+    test_messages_empty_EmptyBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_empty_Empty_type, buf, tag);
+}
+
+static inline void test_messages_empty_EmptyBuf_remove_unknown_fields(
+    test_messages_empty_EmptyBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_empty_Empty_type, buf);
+}
+
 #define test_messages_fields_GeneralFields_kind PP_KIND_MESSAGE
 #define test_messages_fields_GeneralFields_fixed_size PP_VARIABLE_SIZE
 
@@ -26302,6 +26749,33 @@ static inline pp_error test_messages_fields_GeneralFields_read_json(
     test_messages_fields_GeneralFields *value
 ) {
     return pp_read_json(&test_messages_fields_GeneralFields_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_fields_GeneralFields_get_field(
+    const test_messages_fields_GeneralFields *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_fields_GeneralFields_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_fields_GeneralFields_get_unknown_field(
+    const test_messages_fields_GeneralFields *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_fields_GeneralFields_type, value, tag);
+}
+
+static inline bool test_messages_fields_GeneralFields_remove_field(
+    test_messages_fields_GeneralFields *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_fields_GeneralFields_type, value, tag);
+}
+
+static inline void test_messages_fields_GeneralFields_remove_unknown_fields(
+    test_messages_fields_GeneralFields *value
+) {
+    pp_remove_unknown_fields(&test_messages_fields_GeneralFields_type, value);
 }
 
 static inline pp_error test_messages_fields_GeneralFieldsRef_new(
@@ -26502,6 +26976,19 @@ static inline pp_error test_messages_fields_GeneralFieldsBuf_clear_four(
     return pp_buf_set_message_field(&test_messages_fields_GeneralFields_type, buf, 4, NULL);
 }
 
+static inline bool test_messages_fields_GeneralFieldsBuf_remove_field(
+    test_messages_fields_GeneralFieldsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_fields_GeneralFields_type, buf, tag);
+}
+
+static inline void test_messages_fields_GeneralFieldsBuf_remove_unknown_fields(
+    test_messages_fields_GeneralFieldsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_fields_GeneralFields_type, buf);
+}
+
 #define test_messages_fields_IntegerFields_kind PP_KIND_MESSAGE
 #define test_messages_fields_IntegerFields_fixed_size PP_VARIABLE_SIZE
 
@@ -26572,6 +27059,33 @@ static inline pp_error test_messages_fields_IntegerFields_read_json(
     test_messages_fields_IntegerFields *value
 ) {
     return pp_read_json(&test_messages_fields_IntegerFields_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_fields_IntegerFields_get_field(
+    const test_messages_fields_IntegerFields *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_fields_IntegerFields_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_fields_IntegerFields_get_unknown_field(
+    const test_messages_fields_IntegerFields *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_fields_IntegerFields_type, value, tag);
+}
+
+static inline bool test_messages_fields_IntegerFields_remove_field(
+    test_messages_fields_IntegerFields *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_fields_IntegerFields_type, value, tag);
+}
+
+static inline void test_messages_fields_IntegerFields_remove_unknown_fields(
+    test_messages_fields_IntegerFields *value
+) {
+    pp_remove_unknown_fields(&test_messages_fields_IntegerFields_type, value);
 }
 
 static inline pp_error test_messages_fields_IntegerFieldsRef_new(
@@ -26927,6 +27441,19 @@ static inline pp_error test_messages_fields_IntegerFieldsBuf_clear_ten(
     return pp_buf_set_message_field(&test_messages_fields_IntegerFields_type, buf, 10, NULL);
 }
 
+static inline bool test_messages_fields_IntegerFieldsBuf_remove_field(
+    test_messages_fields_IntegerFieldsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_fields_IntegerFields_type, buf, tag);
+}
+
+static inline void test_messages_fields_IntegerFieldsBuf_remove_unknown_fields(
+    test_messages_fields_IntegerFieldsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_fields_IntegerFields_type, buf);
+}
+
 #define test_messages_fields_FloatFields_kind PP_KIND_MESSAGE
 #define test_messages_fields_FloatFields_fixed_size PP_VARIABLE_SIZE
 
@@ -26997,6 +27524,33 @@ static inline pp_error test_messages_fields_FloatFields_read_json(
     test_messages_fields_FloatFields *value
 ) {
     return pp_read_json(&test_messages_fields_FloatFields_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_fields_FloatFields_get_field(
+    const test_messages_fields_FloatFields *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_fields_FloatFields_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_fields_FloatFields_get_unknown_field(
+    const test_messages_fields_FloatFields *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_fields_FloatFields_type, value, tag);
+}
+
+static inline bool test_messages_fields_FloatFields_remove_field(
+    test_messages_fields_FloatFields *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_fields_FloatFields_type, value, tag);
+}
+
+static inline void test_messages_fields_FloatFields_remove_unknown_fields(
+    test_messages_fields_FloatFields *value
+) {
+    pp_remove_unknown_fields(&test_messages_fields_FloatFields_type, value);
 }
 
 static inline pp_error test_messages_fields_FloatFieldsRef_new(
@@ -27144,6 +27698,19 @@ static inline pp_error test_messages_fields_FloatFieldsBuf_clear_two(
     return pp_buf_set_message_field(&test_messages_fields_FloatFields_type, buf, 2, NULL);
 }
 
+static inline bool test_messages_fields_FloatFieldsBuf_remove_field(
+    test_messages_fields_FloatFieldsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_fields_FloatFields_type, buf, tag);
+}
+
+static inline void test_messages_fields_FloatFieldsBuf_remove_unknown_fields(
+    test_messages_fields_FloatFieldsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_fields_FloatFields_type, buf);
+}
+
 #define test_messages_fields_TimeFields_kind PP_KIND_MESSAGE
 #define test_messages_fields_TimeFields_fixed_size PP_VARIABLE_SIZE
 
@@ -27214,6 +27781,33 @@ static inline pp_error test_messages_fields_TimeFields_read_json(
     test_messages_fields_TimeFields *value
 ) {
     return pp_read_json(&test_messages_fields_TimeFields_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_fields_TimeFields_get_field(
+    const test_messages_fields_TimeFields *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_fields_TimeFields_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_fields_TimeFields_get_unknown_field(
+    const test_messages_fields_TimeFields *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_fields_TimeFields_type, value, tag);
+}
+
+static inline bool test_messages_fields_TimeFields_remove_field(
+    test_messages_fields_TimeFields *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_fields_TimeFields_type, value, tag);
+}
+
+static inline void test_messages_fields_TimeFields_remove_unknown_fields(
+    test_messages_fields_TimeFields *value
+) {
+    pp_remove_unknown_fields(&test_messages_fields_TimeFields_type, value);
 }
 
 static inline pp_error test_messages_fields_TimeFieldsRef_new(
@@ -27439,6 +28033,19 @@ static inline pp_error test_messages_fields_TimeFieldsBuf_clear_five(
     return pp_buf_set_message_field(&test_messages_fields_TimeFields_type, buf, 5, NULL);
 }
 
+static inline bool test_messages_fields_TimeFieldsBuf_remove_field(
+    test_messages_fields_TimeFieldsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_fields_TimeFields_type, buf, tag);
+}
+
+static inline void test_messages_fields_TimeFieldsBuf_remove_unknown_fields(
+    test_messages_fields_TimeFieldsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_fields_TimeFields_type, buf);
+}
+
 #define test_messages_fields_ListFields_kind PP_KIND_MESSAGE
 #define test_messages_fields_ListFields_fixed_size PP_VARIABLE_SIZE
 
@@ -27509,6 +28116,33 @@ static inline pp_error test_messages_fields_ListFields_read_json(
     test_messages_fields_ListFields *value
 ) {
     return pp_read_json(&test_messages_fields_ListFields_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_fields_ListFields_get_field(
+    const test_messages_fields_ListFields *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_fields_ListFields_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_fields_ListFields_get_unknown_field(
+    const test_messages_fields_ListFields *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_fields_ListFields_type, value, tag);
+}
+
+static inline bool test_messages_fields_ListFields_remove_field(
+    test_messages_fields_ListFields *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_fields_ListFields_type, value, tag);
+}
+
+static inline void test_messages_fields_ListFields_remove_unknown_fields(
+    test_messages_fields_ListFields *value
+) {
+    pp_remove_unknown_fields(&test_messages_fields_ListFields_type, value);
 }
 
 static inline pp_error test_messages_fields_ListFieldsRef_new(
@@ -27685,6 +28319,19 @@ static inline pp_error test_messages_fields_ListFieldsBuf_clear_three(
     return pp_buf_set_message_field(&test_messages_fields_ListFields_type, buf, 3, NULL);
 }
 
+static inline bool test_messages_fields_ListFieldsBuf_remove_field(
+    test_messages_fields_ListFieldsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_fields_ListFields_type, buf, tag);
+}
+
+static inline void test_messages_fields_ListFieldsBuf_remove_unknown_fields(
+    test_messages_fields_ListFieldsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_fields_ListFields_type, buf);
+}
+
 static inline pp_error test_messages_fields_ListFieldsBuf_set_one_at(
     test_messages_fields_ListFieldsBuf *buf,
     size_t index,
@@ -27787,6 +28434,33 @@ static inline pp_error test_messages_fields_NamedFields_read_json(
     test_messages_fields_NamedFields *value
 ) {
     return pp_read_json(&test_messages_fields_NamedFields_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_fields_NamedFields_get_field(
+    const test_messages_fields_NamedFields *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_fields_NamedFields_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_fields_NamedFields_get_unknown_field(
+    const test_messages_fields_NamedFields *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_fields_NamedFields_type, value, tag);
+}
+
+static inline bool test_messages_fields_NamedFields_remove_field(
+    test_messages_fields_NamedFields *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_fields_NamedFields_type, value, tag);
+}
+
+static inline void test_messages_fields_NamedFields_remove_unknown_fields(
+    test_messages_fields_NamedFields *value
+) {
+    pp_remove_unknown_fields(&test_messages_fields_NamedFields_type, value);
 }
 
 static inline pp_error test_messages_fields_NamedFieldsRef_new(
@@ -27908,6 +28582,19 @@ static inline pp_error test_messages_fields_NamedFieldsBuf_clear_one(
     return pp_buf_set_message_field(&test_messages_fields_NamedFields_type, buf, 1, NULL);
 }
 
+static inline bool test_messages_fields_NamedFieldsBuf_remove_field(
+    test_messages_fields_NamedFieldsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_fields_NamedFields_type, buf, tag);
+}
+
+static inline void test_messages_fields_NamedFieldsBuf_remove_unknown_fields(
+    test_messages_fields_NamedFieldsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_fields_NamedFields_type, buf);
+}
+
 #define test_messages_names_FunctionNames_kind PP_KIND_MESSAGE
 #define test_messages_names_FunctionNames_fixed_size PP_VARIABLE_SIZE
 
@@ -27978,6 +28665,33 @@ static inline pp_error test_messages_names_FunctionNames_read_json(
     test_messages_names_FunctionNames *value
 ) {
     return pp_read_json(&test_messages_names_FunctionNames_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_names_FunctionNames_get_field(
+    const test_messages_names_FunctionNames *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_names_FunctionNames_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_names_FunctionNames_get_unknown_field(
+    const test_messages_names_FunctionNames *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_names_FunctionNames_type, value, tag);
+}
+
+static inline bool test_messages_names_FunctionNames_remove_field(
+    test_messages_names_FunctionNames *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_names_FunctionNames_type, value, tag);
+}
+
+static inline void test_messages_names_FunctionNames_remove_unknown_fields(
+    test_messages_names_FunctionNames *value
+) {
+    pp_remove_unknown_fields(&test_messages_names_FunctionNames_type, value);
 }
 
 static inline pp_error test_messages_names_FunctionNamesRef_new(
@@ -28281,6 +28995,19 @@ static inline pp_error test_messages_names_FunctionNamesBuf_clear_into(
     return pp_buf_set_message_field(&test_messages_names_FunctionNames_type, buf, 8, NULL);
 }
 
+static inline bool test_messages_names_FunctionNamesBuf_remove_field(
+    test_messages_names_FunctionNamesBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_names_FunctionNames_type, buf, tag);
+}
+
+static inline void test_messages_names_FunctionNamesBuf_remove_unknown_fields(
+    test_messages_names_FunctionNamesBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_names_FunctionNames_type, buf);
+}
+
 #define test_messages_names_ClearNames_kind PP_KIND_MESSAGE
 #define test_messages_names_ClearNames_fixed_size PP_VARIABLE_SIZE
 
@@ -28351,6 +29078,33 @@ static inline pp_error test_messages_names_ClearNames_read_json(
     test_messages_names_ClearNames *value
 ) {
     return pp_read_json(&test_messages_names_ClearNames_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_names_ClearNames_get_field(
+    const test_messages_names_ClearNames *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_names_ClearNames_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_names_ClearNames_get_unknown_field(
+    const test_messages_names_ClearNames *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_names_ClearNames_type, value, tag);
+}
+
+static inline bool test_messages_names_ClearNames_remove_field(
+    test_messages_names_ClearNames *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_names_ClearNames_type, value, tag);
+}
+
+static inline void test_messages_names_ClearNames_remove_unknown_fields(
+    test_messages_names_ClearNames *value
+) {
+    pp_remove_unknown_fields(&test_messages_names_ClearNames_type, value);
 }
 
 static inline pp_error test_messages_names_ClearNamesRef_new(
@@ -28496,6 +29250,19 @@ static inline pp_error test_messages_names_ClearNamesBuf_clear_clear_name(
     return pp_buf_set_message_field(&test_messages_names_ClearNames_type, buf, 2, NULL);
 }
 
+static inline bool test_messages_names_ClearNamesBuf_remove_field(
+    test_messages_names_ClearNamesBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_names_ClearNames_type, buf, tag);
+}
+
+static inline void test_messages_names_ClearNamesBuf_remove_unknown_fields(
+    test_messages_names_ClearNamesBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_names_ClearNames_type, buf);
+}
+
 #define test_messages_nested_Label_kind PP_KIND_MESSAGE
 #define test_messages_nested_Label_fixed_size PP_VARIABLE_SIZE
 
@@ -28566,6 +29333,33 @@ static inline pp_error test_messages_nested_Label_read_json(
     test_messages_nested_Label *value
 ) {
     return pp_read_json(&test_messages_nested_Label_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_nested_Label_get_field(
+    const test_messages_nested_Label *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_nested_Label_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_nested_Label_get_unknown_field(
+    const test_messages_nested_Label *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_nested_Label_type, value, tag);
+}
+
+static inline bool test_messages_nested_Label_remove_field(
+    test_messages_nested_Label *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_nested_Label_type, value, tag);
+}
+
+static inline void test_messages_nested_Label_remove_unknown_fields(
+    test_messages_nested_Label *value
+) {
+    pp_remove_unknown_fields(&test_messages_nested_Label_type, value);
 }
 
 static inline pp_error test_messages_nested_LabelRef_new(
@@ -28686,6 +29480,19 @@ static inline pp_error test_messages_nested_LabelBuf_clear_text(
     return pp_buf_set_message_field(&test_messages_nested_Label_type, buf, 1, NULL);
 }
 
+static inline bool test_messages_nested_LabelBuf_remove_field(
+    test_messages_nested_LabelBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_nested_Label_type, buf, tag);
+}
+
+static inline void test_messages_nested_LabelBuf_remove_unknown_fields(
+    test_messages_nested_LabelBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_nested_Label_type, buf);
+}
+
 #define test_messages_nested_NamedFields_kind PP_KIND_MESSAGE
 #define test_messages_nested_NamedFields_fixed_size PP_VARIABLE_SIZE
 
@@ -28756,6 +29563,33 @@ static inline pp_error test_messages_nested_NamedFields_read_json(
     test_messages_nested_NamedFields *value
 ) {
     return pp_read_json(&test_messages_nested_NamedFields_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_nested_NamedFields_get_field(
+    const test_messages_nested_NamedFields *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_nested_NamedFields_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_nested_NamedFields_get_unknown_field(
+    const test_messages_nested_NamedFields *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_nested_NamedFields_type, value, tag);
+}
+
+static inline bool test_messages_nested_NamedFields_remove_field(
+    test_messages_nested_NamedFields *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_nested_NamedFields_type, value, tag);
+}
+
+static inline void test_messages_nested_NamedFields_remove_unknown_fields(
+    test_messages_nested_NamedFields *value
+) {
+    pp_remove_unknown_fields(&test_messages_nested_NamedFields_type, value);
 }
 
 static inline pp_error test_messages_nested_NamedFieldsRef_new(
@@ -28983,6 +29817,19 @@ static inline pp_error test_messages_nested_NamedFieldsBuf_clear_five(
     test_messages_nested_NamedFieldsBuf *buf
 ) {
     return pp_buf_set_message_field(&test_messages_nested_NamedFields_type, buf, 5, NULL);
+}
+
+static inline bool test_messages_nested_NamedFieldsBuf_remove_field(
+    test_messages_nested_NamedFieldsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_nested_NamedFields_type, buf, tag);
+}
+
+static inline void test_messages_nested_NamedFieldsBuf_remove_unknown_fields(
+    test_messages_nested_NamedFieldsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_nested_NamedFields_type, buf);
 }
 
 #define test_messages_nested_MessageFields_kind PP_KIND_STRUCT
@@ -29381,6 +30228,33 @@ static inline pp_error test_messages_optional_fields_GeneralFields_read_json(
     return pp_read_json(&test_messages_optional_fields_GeneralFields_type, json, len, arena, value);
 }
 
+static inline const void *test_messages_optional_fields_GeneralFields_get_field(
+    const test_messages_optional_fields_GeneralFields *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_optional_fields_GeneralFields_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_optional_fields_GeneralFields_get_unknown_field(
+    const test_messages_optional_fields_GeneralFields *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_optional_fields_GeneralFields_type, value, tag);
+}
+
+static inline bool test_messages_optional_fields_GeneralFields_remove_field(
+    test_messages_optional_fields_GeneralFields *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_optional_fields_GeneralFields_type, value, tag);
+}
+
+static inline void test_messages_optional_fields_GeneralFields_remove_unknown_fields(
+    test_messages_optional_fields_GeneralFields *value
+) {
+    pp_remove_unknown_fields(&test_messages_optional_fields_GeneralFields_type, value);
+}
+
 static inline pp_error test_messages_optional_fields_GeneralFieldsRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -29639,6 +30513,19 @@ static inline pp_error test_messages_optional_fields_GeneralFieldsBuf_clear_four
     );
 }
 
+static inline bool test_messages_optional_fields_GeneralFieldsBuf_remove_field(
+    test_messages_optional_fields_GeneralFieldsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_optional_fields_GeneralFields_type, buf, tag);
+}
+
+static inline void test_messages_optional_fields_GeneralFieldsBuf_remove_unknown_fields(
+    test_messages_optional_fields_GeneralFieldsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_optional_fields_GeneralFields_type, buf);
+}
+
 #define test_messages_optional_fields_IntegerFields_kind PP_KIND_MESSAGE
 #define test_messages_optional_fields_IntegerFields_fixed_size PP_VARIABLE_SIZE
 
@@ -29726,6 +30613,33 @@ static inline pp_error test_messages_optional_fields_IntegerFields_read_json(
     test_messages_optional_fields_IntegerFields *value
 ) {
     return pp_read_json(&test_messages_optional_fields_IntegerFields_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_optional_fields_IntegerFields_get_field(
+    const test_messages_optional_fields_IntegerFields *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_optional_fields_IntegerFields_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_optional_fields_IntegerFields_get_unknown_field(
+    const test_messages_optional_fields_IntegerFields *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_optional_fields_IntegerFields_type, value, tag);
+}
+
+static inline bool test_messages_optional_fields_IntegerFields_remove_field(
+    test_messages_optional_fields_IntegerFields *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_optional_fields_IntegerFields_type, value, tag);
+}
+
+static inline void test_messages_optional_fields_IntegerFields_remove_unknown_fields(
+    test_messages_optional_fields_IntegerFields *value
+) {
+    pp_remove_unknown_fields(&test_messages_optional_fields_IntegerFields_type, value);
 }
 
 static inline pp_error test_messages_optional_fields_IntegerFieldsRef_new(
@@ -30214,6 +31128,19 @@ static inline pp_error test_messages_optional_fields_IntegerFieldsBuf_clear_ten(
     );
 }
 
+static inline bool test_messages_optional_fields_IntegerFieldsBuf_remove_field(
+    test_messages_optional_fields_IntegerFieldsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_optional_fields_IntegerFields_type, buf, tag);
+}
+
+static inline void test_messages_optional_fields_IntegerFieldsBuf_remove_unknown_fields(
+    test_messages_optional_fields_IntegerFieldsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_optional_fields_IntegerFields_type, buf);
+}
+
 #define test_messages_optional_fields_FloatFields_kind PP_KIND_MESSAGE
 #define test_messages_optional_fields_FloatFields_fixed_size PP_VARIABLE_SIZE
 
@@ -30290,6 +31217,33 @@ static inline pp_error test_messages_optional_fields_FloatFields_read_json(
     test_messages_optional_fields_FloatFields *value
 ) {
     return pp_read_json(&test_messages_optional_fields_FloatFields_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_optional_fields_FloatFields_get_field(
+    const test_messages_optional_fields_FloatFields *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_optional_fields_FloatFields_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_optional_fields_FloatFields_get_unknown_field(
+    const test_messages_optional_fields_FloatFields *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_optional_fields_FloatFields_type, value, tag);
+}
+
+static inline bool test_messages_optional_fields_FloatFields_remove_field(
+    test_messages_optional_fields_FloatFields *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_optional_fields_FloatFields_type, value, tag);
+}
+
+static inline void test_messages_optional_fields_FloatFields_remove_unknown_fields(
+    test_messages_optional_fields_FloatFields *value
+) {
+    pp_remove_unknown_fields(&test_messages_optional_fields_FloatFields_type, value);
 }
 
 static inline pp_error test_messages_optional_fields_FloatFieldsRef_new(
@@ -30454,6 +31408,19 @@ static inline pp_error test_messages_optional_fields_FloatFieldsBuf_clear_two(
     return pp_buf_set_message_field(&test_messages_optional_fields_FloatFields_type, buf, 2, NULL);
 }
 
+static inline bool test_messages_optional_fields_FloatFieldsBuf_remove_field(
+    test_messages_optional_fields_FloatFieldsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_optional_fields_FloatFields_type, buf, tag);
+}
+
+static inline void test_messages_optional_fields_FloatFieldsBuf_remove_unknown_fields(
+    test_messages_optional_fields_FloatFieldsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_optional_fields_FloatFields_type, buf);
+}
+
 #define test_messages_optional_fields_TimeFields_kind PP_KIND_MESSAGE
 #define test_messages_optional_fields_TimeFields_fixed_size PP_VARIABLE_SIZE
 
@@ -30530,6 +31497,33 @@ static inline pp_error test_messages_optional_fields_TimeFields_read_json(
     test_messages_optional_fields_TimeFields *value
 ) {
     return pp_read_json(&test_messages_optional_fields_TimeFields_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_optional_fields_TimeFields_get_field(
+    const test_messages_optional_fields_TimeFields *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_optional_fields_TimeFields_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_optional_fields_TimeFields_get_unknown_field(
+    const test_messages_optional_fields_TimeFields *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_optional_fields_TimeFields_type, value, tag);
+}
+
+static inline bool test_messages_optional_fields_TimeFields_remove_field(
+    test_messages_optional_fields_TimeFields *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_optional_fields_TimeFields_type, value, tag);
+}
+
+static inline void test_messages_optional_fields_TimeFields_remove_unknown_fields(
+    test_messages_optional_fields_TimeFields *value
+) {
+    pp_remove_unknown_fields(&test_messages_optional_fields_TimeFields_type, value);
 }
 
 static inline pp_error test_messages_optional_fields_TimeFieldsRef_new(
@@ -30778,6 +31772,19 @@ static inline pp_error test_messages_optional_fields_TimeFieldsBuf_clear_five(
     return pp_buf_set_message_field(&test_messages_optional_fields_TimeFields_type, buf, 5, NULL);
 }
 
+static inline bool test_messages_optional_fields_TimeFieldsBuf_remove_field(
+    test_messages_optional_fields_TimeFieldsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_optional_fields_TimeFields_type, buf, tag);
+}
+
+static inline void test_messages_optional_fields_TimeFieldsBuf_remove_unknown_fields(
+    test_messages_optional_fields_TimeFieldsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_optional_fields_TimeFields_type, buf);
+}
+
 #define test_messages_optional_fields_ListFields_kind PP_KIND_MESSAGE
 #define test_messages_optional_fields_ListFields_fixed_size PP_VARIABLE_SIZE
 
@@ -30854,6 +31861,33 @@ static inline pp_error test_messages_optional_fields_ListFields_read_json(
     test_messages_optional_fields_ListFields *value
 ) {
     return pp_read_json(&test_messages_optional_fields_ListFields_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_optional_fields_ListFields_get_field(
+    const test_messages_optional_fields_ListFields *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_optional_fields_ListFields_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_optional_fields_ListFields_get_unknown_field(
+    const test_messages_optional_fields_ListFields *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_optional_fields_ListFields_type, value, tag);
+}
+
+static inline bool test_messages_optional_fields_ListFields_remove_field(
+    test_messages_optional_fields_ListFields *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_optional_fields_ListFields_type, value, tag);
+}
+
+static inline void test_messages_optional_fields_ListFields_remove_unknown_fields(
+    test_messages_optional_fields_ListFields *value
+) {
+    pp_remove_unknown_fields(&test_messages_optional_fields_ListFields_type, value);
 }
 
 static inline pp_error test_messages_optional_fields_ListFieldsRef_new(
@@ -31047,6 +32081,19 @@ static inline pp_error test_messages_optional_fields_ListFieldsBuf_clear_three(
     return pp_buf_set_message_field(&test_messages_optional_fields_ListFields_type, buf, 3, NULL);
 }
 
+static inline bool test_messages_optional_fields_ListFieldsBuf_remove_field(
+    test_messages_optional_fields_ListFieldsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_optional_fields_ListFields_type, buf, tag);
+}
+
+static inline void test_messages_optional_fields_ListFieldsBuf_remove_unknown_fields(
+    test_messages_optional_fields_ListFieldsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_optional_fields_ListFields_type, buf);
+}
+
 #define test_messages_optional_fields_NamedFields_kind PP_KIND_MESSAGE
 #define test_messages_optional_fields_NamedFields_fixed_size PP_VARIABLE_SIZE
 
@@ -31123,6 +32170,33 @@ static inline pp_error test_messages_optional_fields_NamedFields_read_json(
     test_messages_optional_fields_NamedFields *value
 ) {
     return pp_read_json(&test_messages_optional_fields_NamedFields_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_optional_fields_NamedFields_get_field(
+    const test_messages_optional_fields_NamedFields *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_optional_fields_NamedFields_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_optional_fields_NamedFields_get_unknown_field(
+    const test_messages_optional_fields_NamedFields *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_optional_fields_NamedFields_type, value, tag);
+}
+
+static inline bool test_messages_optional_fields_NamedFields_remove_field(
+    test_messages_optional_fields_NamedFields *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_optional_fields_NamedFields_type, value, tag);
+}
+
+static inline void test_messages_optional_fields_NamedFields_remove_unknown_fields(
+    test_messages_optional_fields_NamedFields *value
+) {
+    pp_remove_unknown_fields(&test_messages_optional_fields_NamedFields_type, value);
 }
 
 static inline pp_error test_messages_optional_fields_NamedFieldsRef_new(
@@ -31260,6 +32334,19 @@ static inline pp_error test_messages_optional_fields_NamedFieldsBuf_clear_one(
     return pp_buf_set_message_field(&test_messages_optional_fields_NamedFields_type, buf, 1, NULL);
 }
 
+static inline bool test_messages_optional_fields_NamedFieldsBuf_remove_field(
+    test_messages_optional_fields_NamedFieldsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_optional_fields_NamedFields_type, buf, tag);
+}
+
+static inline void test_messages_optional_fields_NamedFieldsBuf_remove_unknown_fields(
+    test_messages_optional_fields_NamedFieldsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_optional_fields_NamedFields_type, buf);
+}
+
 #define test_messages_tags_EdgeTags_kind PP_KIND_MESSAGE
 #define test_messages_tags_EdgeTags_fixed_size PP_VARIABLE_SIZE
 
@@ -31330,6 +32417,33 @@ static inline pp_error test_messages_tags_EdgeTags_read_json(
     test_messages_tags_EdgeTags *value
 ) {
     return pp_read_json(&test_messages_tags_EdgeTags_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_tags_EdgeTags_get_field(
+    const test_messages_tags_EdgeTags *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_tags_EdgeTags_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_tags_EdgeTags_get_unknown_field(
+    const test_messages_tags_EdgeTags *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_tags_EdgeTags_type, value, tag);
+}
+
+static inline bool test_messages_tags_EdgeTags_remove_field(
+    test_messages_tags_EdgeTags *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_tags_EdgeTags_type, value, tag);
+}
+
+static inline void test_messages_tags_EdgeTags_remove_unknown_fields(
+    test_messages_tags_EdgeTags *value
+) {
+    pp_remove_unknown_fields(&test_messages_tags_EdgeTags_type, value);
 }
 
 static inline pp_error test_messages_tags_EdgeTagsRef_new(
@@ -31475,6 +32589,19 @@ static inline pp_error test_messages_tags_EdgeTagsBuf_clear_max(
     return pp_buf_set_message_field(&test_messages_tags_EdgeTags_type, buf, 65535, NULL);
 }
 
+static inline bool test_messages_tags_EdgeTagsBuf_remove_field(
+    test_messages_tags_EdgeTagsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_tags_EdgeTags_type, buf, tag);
+}
+
+static inline void test_messages_tags_EdgeTagsBuf_remove_unknown_fields(
+    test_messages_tags_EdgeTagsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_tags_EdgeTags_type, buf);
+}
+
 #define test_messages_tags_UnorderedTags_kind PP_KIND_MESSAGE
 #define test_messages_tags_UnorderedTags_fixed_size PP_VARIABLE_SIZE
 
@@ -31545,6 +32672,33 @@ static inline pp_error test_messages_tags_UnorderedTags_read_json(
     test_messages_tags_UnorderedTags *value
 ) {
     return pp_read_json(&test_messages_tags_UnorderedTags_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_tags_UnorderedTags_get_field(
+    const test_messages_tags_UnorderedTags *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_tags_UnorderedTags_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_tags_UnorderedTags_get_unknown_field(
+    const test_messages_tags_UnorderedTags *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_tags_UnorderedTags_type, value, tag);
+}
+
+static inline bool test_messages_tags_UnorderedTags_remove_field(
+    test_messages_tags_UnorderedTags *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_tags_UnorderedTags_type, value, tag);
+}
+
+static inline void test_messages_tags_UnorderedTags_remove_unknown_fields(
+    test_messages_tags_UnorderedTags *value
+) {
+    pp_remove_unknown_fields(&test_messages_tags_UnorderedTags_type, value);
 }
 
 static inline pp_error test_messages_tags_UnorderedTagsRef_new(
@@ -31721,6 +32875,19 @@ static inline pp_error test_messages_tags_UnorderedTagsBuf_clear_two(
     return pp_buf_set_message_field(&test_messages_tags_UnorderedTags_type, buf, 2, NULL);
 }
 
+static inline bool test_messages_tags_UnorderedTagsBuf_remove_field(
+    test_messages_tags_UnorderedTagsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_tags_UnorderedTags_type, buf, tag);
+}
+
+static inline void test_messages_tags_UnorderedTagsBuf_remove_unknown_fields(
+    test_messages_tags_UnorderedTagsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_tags_UnorderedTags_type, buf);
+}
+
 #define test_messages_versions_VersionOne_kind PP_KIND_MESSAGE
 #define test_messages_versions_VersionOne_fixed_size PP_VARIABLE_SIZE
 
@@ -31791,6 +32958,33 @@ static inline pp_error test_messages_versions_VersionOne_read_json(
     test_messages_versions_VersionOne *value
 ) {
     return pp_read_json(&test_messages_versions_VersionOne_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_versions_VersionOne_get_field(
+    const test_messages_versions_VersionOne *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_versions_VersionOne_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_versions_VersionOne_get_unknown_field(
+    const test_messages_versions_VersionOne *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_versions_VersionOne_type, value, tag);
+}
+
+static inline bool test_messages_versions_VersionOne_remove_field(
+    test_messages_versions_VersionOne *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_versions_VersionOne_type, value, tag);
+}
+
+static inline void test_messages_versions_VersionOne_remove_unknown_fields(
+    test_messages_versions_VersionOne *value
+) {
+    pp_remove_unknown_fields(&test_messages_versions_VersionOne_type, value);
 }
 
 static inline pp_error test_messages_versions_VersionOneRef_new(
@@ -31939,6 +33133,19 @@ static inline pp_error test_messages_versions_VersionOneBuf_clear_name(
     return pp_buf_set_message_field(&test_messages_versions_VersionOne_type, buf, 4, NULL);
 }
 
+static inline bool test_messages_versions_VersionOneBuf_remove_field(
+    test_messages_versions_VersionOneBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_versions_VersionOne_type, buf, tag);
+}
+
+static inline void test_messages_versions_VersionOneBuf_remove_unknown_fields(
+    test_messages_versions_VersionOneBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_versions_VersionOne_type, buf);
+}
+
 #define test_messages_versions_VersionTwo_kind PP_KIND_MESSAGE
 #define test_messages_versions_VersionTwo_fixed_size PP_VARIABLE_SIZE
 
@@ -32009,6 +33216,33 @@ static inline pp_error test_messages_versions_VersionTwo_read_json(
     test_messages_versions_VersionTwo *value
 ) {
     return pp_read_json(&test_messages_versions_VersionTwo_type, json, len, arena, value);
+}
+
+static inline const void *test_messages_versions_VersionTwo_get_field(
+    const test_messages_versions_VersionTwo *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_messages_versions_VersionTwo_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_messages_versions_VersionTwo_get_unknown_field(
+    const test_messages_versions_VersionTwo *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_messages_versions_VersionTwo_type, value, tag);
+}
+
+static inline bool test_messages_versions_VersionTwo_remove_field(
+    test_messages_versions_VersionTwo *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_messages_versions_VersionTwo_type, value, tag);
+}
+
+static inline void test_messages_versions_VersionTwo_remove_unknown_fields(
+    test_messages_versions_VersionTwo *value
+) {
+    pp_remove_unknown_fields(&test_messages_versions_VersionTwo_type, value);
 }
 
 static inline pp_error test_messages_versions_VersionTwoRef_new(
@@ -32234,6 +33468,19 @@ static inline pp_error test_messages_versions_VersionTwoBuf_clear_notes(
     test_messages_versions_VersionTwoBuf *buf
 ) {
     return pp_buf_set_message_field(&test_messages_versions_VersionTwo_type, buf, 5, NULL);
+}
+
+static inline bool test_messages_versions_VersionTwoBuf_remove_field(
+    test_messages_versions_VersionTwoBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_messages_versions_VersionTwo_type, buf, tag);
+}
+
+static inline void test_messages_versions_VersionTwoBuf_remove_unknown_fields(
+    test_messages_versions_VersionTwoBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_messages_versions_VersionTwo_type, buf);
 }
 
 static inline pp_error test_messages_versions_VersionTwoBuf_set_notes_at(
@@ -32696,6 +33943,33 @@ static inline pp_error test_numbers_big_ints_BigIntMessage_read_json(
     return pp_read_json(&test_numbers_big_ints_BigIntMessage_type, json, len, arena, value);
 }
 
+static inline const void *test_numbers_big_ints_BigIntMessage_get_field(
+    const test_numbers_big_ints_BigIntMessage *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_numbers_big_ints_BigIntMessage_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_numbers_big_ints_BigIntMessage_get_unknown_field(
+    const test_numbers_big_ints_BigIntMessage *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_numbers_big_ints_BigIntMessage_type, value, tag);
+}
+
+static inline bool test_numbers_big_ints_BigIntMessage_remove_field(
+    test_numbers_big_ints_BigIntMessage *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_numbers_big_ints_BigIntMessage_type, value, tag);
+}
+
+static inline void test_numbers_big_ints_BigIntMessage_remove_unknown_fields(
+    test_numbers_big_ints_BigIntMessage *value
+) {
+    pp_remove_unknown_fields(&test_numbers_big_ints_BigIntMessage_type, value);
+}
+
 static inline pp_error test_numbers_big_ints_BigIntMessageRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -32868,6 +34142,19 @@ static inline pp_error test_numbers_big_ints_BigIntMessageBuf_clear_three(
     test_numbers_big_ints_BigIntMessageBuf *buf
 ) {
     return pp_buf_set_message_field(&test_numbers_big_ints_BigIntMessage_type, buf, 3, NULL);
+}
+
+static inline bool test_numbers_big_ints_BigIntMessageBuf_remove_field(
+    test_numbers_big_ints_BigIntMessageBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_numbers_big_ints_BigIntMessage_type, buf, tag);
+}
+
+static inline void test_numbers_big_ints_BigIntMessageBuf_remove_unknown_fields(
+    test_numbers_big_ints_BigIntMessageBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_numbers_big_ints_BigIntMessage_type, buf);
 }
 
 static inline pp_error test_numbers_big_ints_BigIntMessageBuf_set_two_at(
@@ -34179,6 +35466,33 @@ static inline pp_error test_numbers_fixed_FixedMessage_read_json(
     return pp_read_json(&test_numbers_fixed_FixedMessage_type, json, len, arena, value);
 }
 
+static inline const void *test_numbers_fixed_FixedMessage_get_field(
+    const test_numbers_fixed_FixedMessage *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_numbers_fixed_FixedMessage_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_numbers_fixed_FixedMessage_get_unknown_field(
+    const test_numbers_fixed_FixedMessage *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_numbers_fixed_FixedMessage_type, value, tag);
+}
+
+static inline bool test_numbers_fixed_FixedMessage_remove_field(
+    test_numbers_fixed_FixedMessage *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_numbers_fixed_FixedMessage_type, value, tag);
+}
+
+static inline void test_numbers_fixed_FixedMessage_remove_unknown_fields(
+    test_numbers_fixed_FixedMessage *value
+) {
+    pp_remove_unknown_fields(&test_numbers_fixed_FixedMessage_type, value);
+}
+
 static inline pp_error test_numbers_fixed_FixedMessageRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -34353,6 +35667,19 @@ static inline pp_error test_numbers_fixed_FixedMessageBuf_clear_three(
     test_numbers_fixed_FixedMessageBuf *buf
 ) {
     return pp_buf_set_message_field(&test_numbers_fixed_FixedMessage_type, buf, 3, NULL);
+}
+
+static inline bool test_numbers_fixed_FixedMessageBuf_remove_field(
+    test_numbers_fixed_FixedMessageBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_numbers_fixed_FixedMessage_type, buf, tag);
+}
+
+static inline void test_numbers_fixed_FixedMessageBuf_remove_unknown_fields(
+    test_numbers_fixed_FixedMessageBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_numbers_fixed_FixedMessage_type, buf);
 }
 
 static inline pp_error test_numbers_fixed_FixedMessageBuf_set_three_entry(
@@ -35963,6 +37290,33 @@ static inline pp_error test_numbers_floats_FloatMessage_read_json(
     return pp_read_json(&test_numbers_floats_FloatMessage_type, json, len, arena, value);
 }
 
+static inline const void *test_numbers_floats_FloatMessage_get_field(
+    const test_numbers_floats_FloatMessage *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_numbers_floats_FloatMessage_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_numbers_floats_FloatMessage_get_unknown_field(
+    const test_numbers_floats_FloatMessage *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_numbers_floats_FloatMessage_type, value, tag);
+}
+
+static inline bool test_numbers_floats_FloatMessage_remove_field(
+    test_numbers_floats_FloatMessage *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_numbers_floats_FloatMessage_type, value, tag);
+}
+
+static inline void test_numbers_floats_FloatMessage_remove_unknown_fields(
+    test_numbers_floats_FloatMessage *value
+) {
+    pp_remove_unknown_fields(&test_numbers_floats_FloatMessage_type, value);
+}
+
 static inline pp_error test_numbers_floats_FloatMessageRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -36137,6 +37491,19 @@ static inline pp_error test_numbers_floats_FloatMessageBuf_clear_three(
     test_numbers_floats_FloatMessageBuf *buf
 ) {
     return pp_buf_set_message_field(&test_numbers_floats_FloatMessage_type, buf, 3, NULL);
+}
+
+static inline bool test_numbers_floats_FloatMessageBuf_remove_field(
+    test_numbers_floats_FloatMessageBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_numbers_floats_FloatMessage_type, buf, tag);
+}
+
+static inline void test_numbers_floats_FloatMessageBuf_remove_unknown_fields(
+    test_numbers_floats_FloatMessageBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_numbers_floats_FloatMessage_type, buf);
 }
 
 static inline pp_error test_numbers_floats_FloatMessageBuf_set_three_at(
@@ -37500,6 +38867,34 @@ static inline pp_error test_numbers_probabilities_ProbabilityMessage_read_json(
     );
 }
 
+static inline const void *test_numbers_probabilities_ProbabilityMessage_get_field(
+    const test_numbers_probabilities_ProbabilityMessage *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_numbers_probabilities_ProbabilityMessage_type, value, tag);
+}
+
+static inline const pp_unknown_field *
+test_numbers_probabilities_ProbabilityMessage_get_unknown_field(
+    const test_numbers_probabilities_ProbabilityMessage *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_numbers_probabilities_ProbabilityMessage_type, value, tag);
+}
+
+static inline bool test_numbers_probabilities_ProbabilityMessage_remove_field(
+    test_numbers_probabilities_ProbabilityMessage *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_numbers_probabilities_ProbabilityMessage_type, value, tag);
+}
+
+static inline void test_numbers_probabilities_ProbabilityMessage_remove_unknown_fields(
+    test_numbers_probabilities_ProbabilityMessage *value
+) {
+    pp_remove_unknown_fields(&test_numbers_probabilities_ProbabilityMessage_type, value);
+}
+
 static inline pp_error test_numbers_probabilities_ProbabilityMessageRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -37676,6 +39071,23 @@ static inline pp_error test_numbers_probabilities_ProbabilityMessageBuf_clear_tw
         2,
         NULL
     );
+}
+
+static inline bool test_numbers_probabilities_ProbabilityMessageBuf_remove_field(
+    test_numbers_probabilities_ProbabilityMessageBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        buf,
+        tag
+    );
+}
+
+static inline void test_numbers_probabilities_ProbabilityMessageBuf_remove_unknown_fields(
+    test_numbers_probabilities_ProbabilityMessageBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_numbers_probabilities_ProbabilityMessage_type, buf);
 }
 
 #define test_numbers_probabilities_ProbabilityCase_kind PP_KIND_VARIANT
@@ -38792,6 +40204,28 @@ static inline pp_error test_renames_Labeled_read_json(
     return pp_read_json(&test_renames_Labeled_type, json, len, arena, value);
 }
 
+static inline const void *test_renames_Labeled_get_field(
+    const test_renames_Labeled *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_renames_Labeled_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_renames_Labeled_get_unknown_field(
+    const test_renames_Labeled *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_renames_Labeled_type, value, tag);
+}
+
+static inline bool test_renames_Labeled_remove_field(test_renames_Labeled *value, uint16_t tag) {
+    return pp_remove_field(&test_renames_Labeled_type, value, tag);
+}
+
+static inline void test_renames_Labeled_remove_unknown_fields(test_renames_Labeled *value) {
+    pp_remove_unknown_fields(&test_renames_Labeled_type, value);
+}
+
 static inline pp_error test_renames_LabeledRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -38923,6 +40357,17 @@ static inline pp_error test_renames_LabeledBuf_set_link(
 
 static inline pp_error test_renames_LabeledBuf_clear_link(test_renames_LabeledBuf *buf) {
     return pp_buf_set_message_field(&test_renames_Labeled_type, buf, 2, NULL);
+}
+
+static inline bool test_renames_LabeledBuf_remove_field(
+    test_renames_LabeledBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_renames_Labeled_type, buf, tag);
+}
+
+static inline void test_renames_LabeledBuf_remove_unknown_fields(test_renames_LabeledBuf *buf) {
+    pp_buf_remove_unknown_fields(&test_renames_Labeled_type, buf);
 }
 
 #define test_renames_Shade_kind PP_KIND_ENUM
@@ -39510,6 +40955,33 @@ static inline pp_error test_services_GreetRequest_read_json(
     return pp_read_json(&test_services_GreetRequest_type, json, len, arena, value);
 }
 
+static inline const void *test_services_GreetRequest_get_field(
+    const test_services_GreetRequest *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_services_GreetRequest_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_services_GreetRequest_get_unknown_field(
+    const test_services_GreetRequest *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_services_GreetRequest_type, value, tag);
+}
+
+static inline bool test_services_GreetRequest_remove_field(
+    test_services_GreetRequest *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_services_GreetRequest_type, value, tag);
+}
+
+static inline void test_services_GreetRequest_remove_unknown_fields(
+    test_services_GreetRequest *value
+) {
+    pp_remove_unknown_fields(&test_services_GreetRequest_type, value);
+}
+
 static inline pp_error test_services_GreetRequestRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -39628,6 +41100,19 @@ static inline pp_error test_services_GreetRequestBuf_clear_name(
     return pp_buf_set_message_field(&test_services_GreetRequest_type, buf, 1, NULL);
 }
 
+static inline bool test_services_GreetRequestBuf_remove_field(
+    test_services_GreetRequestBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_services_GreetRequest_type, buf, tag);
+}
+
+static inline void test_services_GreetRequestBuf_remove_unknown_fields(
+    test_services_GreetRequestBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_services_GreetRequest_type, buf);
+}
+
 #define test_services_GreetResponse_kind PP_KIND_MESSAGE
 #define test_services_GreetResponse_fixed_size PP_VARIABLE_SIZE
 
@@ -39698,6 +41183,33 @@ static inline pp_error test_services_GreetResponse_read_json(
     test_services_GreetResponse *value
 ) {
     return pp_read_json(&test_services_GreetResponse_type, json, len, arena, value);
+}
+
+static inline const void *test_services_GreetResponse_get_field(
+    const test_services_GreetResponse *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_services_GreetResponse_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_services_GreetResponse_get_unknown_field(
+    const test_services_GreetResponse *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_services_GreetResponse_type, value, tag);
+}
+
+static inline bool test_services_GreetResponse_remove_field(
+    test_services_GreetResponse *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_services_GreetResponse_type, value, tag);
+}
+
+static inline void test_services_GreetResponse_remove_unknown_fields(
+    test_services_GreetResponse *value
+) {
+    pp_remove_unknown_fields(&test_services_GreetResponse_type, value);
 }
 
 static inline pp_error test_services_GreetResponseRef_new(
@@ -39816,6 +41328,19 @@ static inline pp_error test_services_GreetResponseBuf_clear_greeting(
     test_services_GreetResponseBuf *buf
 ) {
     return pp_buf_set_message_field(&test_services_GreetResponse_type, buf, 1, NULL);
+}
+
+static inline bool test_services_GreetResponseBuf_remove_field(
+    test_services_GreetResponseBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_services_GreetResponse_type, buf, tag);
+}
+
+static inline void test_services_GreetResponseBuf_remove_unknown_fields(
+    test_services_GreetResponseBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_services_GreetResponse_type, buf);
 }
 
 #define test_structs_arrays_ArrayFields_kind PP_KIND_STRUCT
@@ -40975,6 +42500,33 @@ static inline pp_error test_structs_bitsets_BitsetMessage_read_json(
     return pp_read_json(&test_structs_bitsets_BitsetMessage_type, json, len, arena, value);
 }
 
+static inline const void *test_structs_bitsets_BitsetMessage_get_field(
+    const test_structs_bitsets_BitsetMessage *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_structs_bitsets_BitsetMessage_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_structs_bitsets_BitsetMessage_get_unknown_field(
+    const test_structs_bitsets_BitsetMessage *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_structs_bitsets_BitsetMessage_type, value, tag);
+}
+
+static inline bool test_structs_bitsets_BitsetMessage_remove_field(
+    test_structs_bitsets_BitsetMessage *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_structs_bitsets_BitsetMessage_type, value, tag);
+}
+
+static inline void test_structs_bitsets_BitsetMessage_remove_unknown_fields(
+    test_structs_bitsets_BitsetMessage *value
+) {
+    pp_remove_unknown_fields(&test_structs_bitsets_BitsetMessage_type, value);
+}
+
 static inline pp_error test_structs_bitsets_BitsetMessageRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -41094,6 +42646,19 @@ static inline pp_error test_structs_bitsets_BitsetMessageBuf_clear_one(
     test_structs_bitsets_BitsetMessageBuf *buf
 ) {
     return pp_buf_set_message_field(&test_structs_bitsets_BitsetMessage_type, buf, 1, NULL);
+}
+
+static inline bool test_structs_bitsets_BitsetMessageBuf_remove_field(
+    test_structs_bitsets_BitsetMessageBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_structs_bitsets_BitsetMessage_type, buf, tag);
+}
+
+static inline void test_structs_bitsets_BitsetMessageBuf_remove_unknown_fields(
+    test_structs_bitsets_BitsetMessageBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_structs_bitsets_BitsetMessage_type, buf);
 }
 
 #define test_structs_bitsets_BitsetVariant_kind PP_KIND_VARIANT
@@ -58688,6 +60253,33 @@ static inline pp_error test_time_of_day_TimeOfDayMessage_read_json(
     return pp_read_json(&test_time_of_day_TimeOfDayMessage_type, json, len, arena, value);
 }
 
+static inline const void *test_time_of_day_TimeOfDayMessage_get_field(
+    const test_time_of_day_TimeOfDayMessage *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_time_of_day_TimeOfDayMessage_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_time_of_day_TimeOfDayMessage_get_unknown_field(
+    const test_time_of_day_TimeOfDayMessage *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_time_of_day_TimeOfDayMessage_type, value, tag);
+}
+
+static inline bool test_time_of_day_TimeOfDayMessage_remove_field(
+    test_time_of_day_TimeOfDayMessage *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_time_of_day_TimeOfDayMessage_type, value, tag);
+}
+
+static inline void test_time_of_day_TimeOfDayMessage_remove_unknown_fields(
+    test_time_of_day_TimeOfDayMessage *value
+) {
+    pp_remove_unknown_fields(&test_time_of_day_TimeOfDayMessage_type, value);
+}
+
 static inline pp_error test_time_of_day_TimeOfDayMessageRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -58805,6 +60397,19 @@ static inline pp_error test_time_of_day_TimeOfDayMessageBuf_clear_one(
     test_time_of_day_TimeOfDayMessageBuf *buf
 ) {
     return pp_buf_set_message_field(&test_time_of_day_TimeOfDayMessage_type, buf, 1, NULL);
+}
+
+static inline bool test_time_of_day_TimeOfDayMessageBuf_remove_field(
+    test_time_of_day_TimeOfDayMessageBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_time_of_day_TimeOfDayMessage_type, buf, tag);
+}
+
+static inline void test_time_of_day_TimeOfDayMessageBuf_remove_unknown_fields(
+    test_time_of_day_TimeOfDayMessageBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_time_of_day_TimeOfDayMessage_type, buf);
 }
 
 #define test_time_of_day_TimeOfDayCase_kind PP_KIND_VARIANT
@@ -61472,6 +63077,33 @@ static inline pp_error test_variants_fields_VariantMessage_read_json(
     return pp_read_json(&test_variants_fields_VariantMessage_type, json, len, arena, value);
 }
 
+static inline const void *test_variants_fields_VariantMessage_get_field(
+    const test_variants_fields_VariantMessage *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_variants_fields_VariantMessage_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_variants_fields_VariantMessage_get_unknown_field(
+    const test_variants_fields_VariantMessage *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_variants_fields_VariantMessage_type, value, tag);
+}
+
+static inline bool test_variants_fields_VariantMessage_remove_field(
+    test_variants_fields_VariantMessage *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&test_variants_fields_VariantMessage_type, value, tag);
+}
+
+static inline void test_variants_fields_VariantMessage_remove_unknown_fields(
+    test_variants_fields_VariantMessage *value
+) {
+    pp_remove_unknown_fields(&test_variants_fields_VariantMessage_type, value);
+}
+
 static inline pp_error test_variants_fields_VariantMessageRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -61642,6 +63274,19 @@ static inline pp_error test_variants_fields_VariantMessageBuf_clear_three(
     test_variants_fields_VariantMessageBuf *buf
 ) {
     return pp_buf_set_message_field(&test_variants_fields_VariantMessage_type, buf, 3, NULL);
+}
+
+static inline bool test_variants_fields_VariantMessageBuf_remove_field(
+    test_variants_fields_VariantMessageBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_variants_fields_VariantMessage_type, buf, tag);
+}
+
+static inline void test_variants_fields_VariantMessageBuf_remove_unknown_fields(
+    test_variants_fields_VariantMessageBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&test_variants_fields_VariantMessage_type, buf);
 }
 
 static inline pp_error test_variants_fields_VariantMessageBuf_set_two_at(

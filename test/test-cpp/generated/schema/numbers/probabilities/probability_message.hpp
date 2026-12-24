@@ -69,6 +69,14 @@ inline void ProbabilityMessageBuf::clear_two() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline bool ProbabilityMessageBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void ProbabilityMessageBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::numbers::probabilities::ProbabilityMessage>::tags);
+}
+
 inline ProbabilityMessage ProbabilityMessageView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -288,6 +296,12 @@ inline std::uint8_t* Type<::numbers::probabilities::ProbabilityMessage>::write(c
         writer.end(write_source<P32>(*value.two, writer.begin(2)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::numbers::probabilities::ProbabilityMessage>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 1}, value.one);
+    f(FieldInfo{.name = "two", .tag = 2}, value.two);
 }
 
 } // namespace proto_packet::codec

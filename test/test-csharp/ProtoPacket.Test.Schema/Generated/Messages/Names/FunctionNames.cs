@@ -35,7 +35,7 @@ namespace ProtoPacket.Test.Messages.Names;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class FunctionNames : global::System.IEquatable<global::ProtoPacket.Test.Messages.Names.FunctionNames>, global::System.IComparable<global::ProtoPacket.Test.Messages.Names.FunctionNames>, global::ProtoPacket.Test.Messages.Names.IFunctionNamesView
+public sealed partial class FunctionNames : global::System.IEquatable<global::ProtoPacket.Test.Messages.Names.FunctionNames>, global::System.IComparable<global::ProtoPacket.Test.Messages.Names.FunctionNames>, global::ProtoPacket.Test.Messages.Names.IFunctionNamesView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -92,6 +92,72 @@ public sealed partial class FunctionNames : global::System.IEquatable<global::Pr
     byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.EncodeToVec => EncodeToVec;
     byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Min => Min;
     byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Into => Into;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Default,
+            2 => New,
+            3 => Validate,
+            4 => AsBytes,
+            5 => UnknownFields_,
+            6 => EncodeToVec,
+            7 => Min,
+            8 => Into,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                Default = null;
+                break;
+            case 2:
+                New = null;
+                break;
+            case 3:
+                Validate = null;
+                break;
+            case 4:
+                AsBytes = null;
+                break;
+            case 5:
+                UnknownFields_ = null;
+                break;
+            case 6:
+                EncodeToVec = null;
+                break;
+            case 7:
+                Min = null;
+                break;
+            case 8:
+                Into = null;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -621,7 +687,7 @@ public readonly struct FunctionNamesRef : global::ProtoPacket.Test.Messages.Name
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5, 6, 7, 8];
+    internal static readonly ushort[] _knownTags = [1, 2, 3, 4, 5, 6, 7, 8];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -721,12 +787,31 @@ public readonly struct FunctionNamesRef : global::ProtoPacket.Test.Messages.Name
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Default,
+            2 => New,
+            3 => Validate,
+            4 => AsBytes,
+            5 => UnknownFields_,
+            6 => EncodeToVec,
+            7 => Min,
+            8 => Into,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="FunctionNames"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class FunctionNamesBuf : global::ProtoPacket.Test.Messages.Names.IFunctionNamesView
+public sealed class FunctionNamesBuf : global::ProtoPacket.Test.Messages.Names.IFunctionNamesView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -928,6 +1013,30 @@ public sealed class FunctionNamesBuf : global::ProtoPacket.Test.Messages.Names.I
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 8);
         }
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Test.Messages.Names.FunctionNamesRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -1077,7 +1186,7 @@ public readonly struct FunctionNamesBuilder : global::ProtoPacket.Codecs.IEncode
 /// <summary>
 /// The read access to a <see cref="FunctionNames"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface IFunctionNamesView
+public interface IFunctionNamesView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// A field named like the function that creates a native message.

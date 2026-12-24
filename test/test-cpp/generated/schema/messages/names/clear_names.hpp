@@ -69,6 +69,14 @@ inline void ClearNamesBuf::clear_clear_name() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline bool ClearNamesBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void ClearNamesBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::messages::names::ClearNames>::tags);
+}
+
 inline ClearNames ClearNamesView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -286,6 +294,12 @@ inline std::uint8_t* Type<::messages::names::ClearNames>::write(const Builder& v
         writer.end(write_source<U8>(*value.clear_name, writer.begin(2)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::messages::names::ClearNames>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "name", .tag = 1}, value.name);
+    f(FieldInfo{.name = "clear_name", .tag = 2}, value.clear_name);
 }
 
 } // namespace proto_packet::codec

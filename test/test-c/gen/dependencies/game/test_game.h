@@ -2655,6 +2655,28 @@ static inline pp_error test_game_table_Table_read_json(
     return pp_read_json(&test_game_table_Table_type, json, len, arena, value);
 }
 
+static inline const void *test_game_table_Table_get_field(
+    const test_game_table_Table *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_game_table_Table_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_game_table_Table_get_unknown_field(
+    const test_game_table_Table *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_game_table_Table_type, value, tag);
+}
+
+static inline bool test_game_table_Table_remove_field(test_game_table_Table *value, uint16_t tag) {
+    return pp_remove_field(&test_game_table_Table_type, value, tag);
+}
+
+static inline void test_game_table_Table_remove_unknown_fields(test_game_table_Table *value) {
+    pp_remove_unknown_fields(&test_game_table_Table_type, value);
+}
+
 static inline pp_error test_game_table_TableRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -2912,6 +2934,17 @@ static inline pp_error test_game_table_TableBuf_set_boxed(
 
 static inline pp_error test_game_table_TableBuf_clear_boxed(test_game_table_TableBuf *buf) {
     return pp_buf_set_message_field(&test_game_table_Table_type, buf, 7, NULL);
+}
+
+static inline bool test_game_table_TableBuf_remove_field(
+    test_game_table_TableBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_game_table_Table_type, buf, tag);
+}
+
+static inline void test_game_table_TableBuf_remove_unknown_fields(test_game_table_TableBuf *buf) {
+    pp_buf_remove_unknown_fields(&test_game_table_Table_type, buf);
 }
 
 static inline pp_error test_game_table_TableBuf_set_seats_at(

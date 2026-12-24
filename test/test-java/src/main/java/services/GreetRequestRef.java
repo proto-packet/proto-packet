@@ -105,6 +105,13 @@ public final class GreetRequestRef implements GreetRequestView {
         return Messages.unknownFields(this.bytes, this.start, this.end, TAG_NUMBERS);
     }
 
+    @Override
+    public Object getField(int tagNumber) {
+        return Arrays.binarySearch(TAG_NUMBERS, tagNumber) < 0
+                ? Messages.fieldBytes(this.bytes, this.start, this.end, tagNumber)
+                : GreetRequestView.super.getField(tagNumber);
+    }
+
     /**
      * Decodes the value.
      *

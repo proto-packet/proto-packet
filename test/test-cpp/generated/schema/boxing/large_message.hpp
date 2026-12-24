@@ -60,6 +60,14 @@ inline proto_packet::Error LargeMessageBuf::set_large_at(std::size_t index, std:
     return proto_packet::codec::set_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(proto_packet::codec::MessageField(encoded_, 1), index, value);
 }
 
+inline bool LargeMessageBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void LargeMessageBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::boxing::LargeMessage>::tags);
+}
+
 inline LargeMessage LargeMessageView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -222,6 +230,11 @@ inline std::uint8_t* Type<::boxing::LargeMessage>::write(const Builder& value, s
         writer.end(write_source<Boxed<Array<U8, 4194304>>>(*value.large, writer.begin(1)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::boxing::LargeMessage>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "large", .tag = 1}, value.large);
 }
 
 } // namespace proto_packet::codec

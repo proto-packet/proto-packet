@@ -442,7 +442,10 @@ class StructBuf[T, V](StructMut[T], _Elements):
 
 
 def _message_entry(m: memoryview, tag: int) -> tuple[int, int] | None:
-    """Gets the start and the end of the field of the valid message `m` with the `tag`."""
+    """Gets the start and the end of the field of the valid message `m` with the `tag`.
+
+    - The `tag` is at least 1.
+    """
     if not m:
         return None
     high, bits = _MESSAGE_HEAD.unpack_from(m, 0)
@@ -502,12 +505,28 @@ class MessageRef[T](Ref[T]):
     def unknown_fields(self) -> tuple[UnknownField, ...]:
         """The fields the message doesn't know, by tag."""
         m: memoryview = self._m
-        tags: frozenset[int] = self._codec._tags
+        tags: dict[int, int] = self._codec._tags
         return tuple(
             UnknownField(tag, m[s:e].tobytes())
             for tag, s, e in message_fields(m, 0, len(m))
             if tag not in tags
         )
+
+    def get_field(self, tag: int) -> Any:
+        """Reads the field with the `tag`, or gets `None` when it is absent.
+
+        - A known field has the value of its attribute.
+        - An unknown field has a copy of its encoded bytes.
+        """
+        index: int | None = self._codec._tags.get(tag)
+        if index is not None:
+            return self._get(index)
+        if tag < 1:
+            return None
+        bounds: tuple[int, int] | None = _message_entry(self._m, tag)
+        if bounds is None:
+            return None
+        return self._m[bounds[0] : bounds[1]].tobytes()
 
 
 class MessageBuf[T, V](MessageRef[T], _Elements):
@@ -516,7 +535,7 @@ class MessageBuf[T, V](MessageRef[T], _Elements):
     - A field is set in place if its size is the same, and else the bytes are written again.
     - A field set to `None` is removed.
     - An element of a list, an array, a set or a map is set with the field.
-    - A `Ref` got from it isn't kept up to date once a field is set.
+    - A `Ref` got from it isn't kept up to date once a field is set or removed.
     """
 
     __slots__ = ()
@@ -529,34 +548,58 @@ class MessageBuf[T, V](MessageRef[T], _Elements):
         """
         self._m = _owned(self._codec, source)
 
+    def remove_field(self, tag: int) -> bool:
+        """Removes the field with the `tag`, known or not. Returns if the message had it."""
+        if tag < 1 or _message_entry(self._m, tag) is None:
+            return False
+        self._write(self._others(tag))
+        return True
+
+    def remove_unknown_fields(self) -> None:
+        """Removes the fields the message doesn't know.
+
+        - A message in a field keeps its own unknown fields.
+        """
+        m: memoryview = self._m
+        tags: dict[int, int] = self._codec._tags
+        fields: list[tuple[int, int, int]] = message_fields(m, 0, len(m))
+        known: list[tuple[int, Buffer]] = [
+            (tag, m[s:e]) for tag, s, e in fields if tag in tags
+        ]
+        if len(known) < len(fields):
+            self._write(known)
+
     def _set(self, index: int, value: Any) -> None:
         """Sets the field with the `index` to the `value`, or removes it when it is `None`.
 
         - Raises `EncodeError` if the value is out of the range of its type.
         """
         field: Field = self._codec._fields[index]
-        m: memoryview = self._m
-        data: bytearray | None = None
-        if value is not None:
-            data = _encoded(field.codec, value.value if field.is_some else value)
-        bounds: tuple[int, int] | None = _message_entry(m, field.tag)
-        if bounds is None and data is None:
+        if value is None:
+            self.remove_field(field.tag)
             return
-        if (
-            bounds is not None
-            and data is not None
-            and len(data) == bounds[1] - bounds[0]
-        ):
+        m: memoryview = self._m
+        data: bytearray = _encoded(field.codec, value.value if field.is_some else value)
+        bounds: tuple[int, int] | None = _message_entry(m, field.tag)
+        if bounds is not None and len(data) == bounds[1] - bounds[0]:
             m[bounds[0] : bounds[1]] = data
             return
-        entries: list[tuple[int, Buffer]] = [
-            (tag, m[s:e])
-            for tag, s, e in message_fields(m, 0, len(m))
-            if tag != field.tag
+        entries: list[tuple[int, Buffer]] = self._others(field.tag)
+        entries.append((field.tag, data))
+        entries.sort(key=_tag)
+        self._write(entries)
+
+    def _others(self, tag: int) -> list[tuple[int, Buffer]]:
+        """Gets the tag and the bytes of each field, except the one with the `tag`."""
+        m: memoryview = self._m
+        return [
+            (other, m[s:e])
+            for other, s, e in message_fields(m, 0, len(m))
+            if other != tag
         ]
-        if data is not None:
-            entries.append((field.tag, data))
-            entries.sort(key=_tag)
+
+    def _write(self, entries: list[tuple[int, Buffer]]) -> None:
+        """Writes the bytes again with the `entries`, which are tags in order with their bytes."""
         out: bytearray = bytearray()
         writer: MessageWriter = MessageWriter(out, [tag for tag, _ in entries])
         for _, entry in entries:

@@ -145,3 +145,19 @@ def le16(value: int) -> bytes:
 def le32(value: int) -> bytes:
     """Gets the little-endian bytes of the `u32`."""
     return value.to_bytes(4, "little")
+
+
+def message(fields: dict[int, bytes]) -> bytes:
+    """Gets the bytes of a message with the `fields`, which are values by tag number in order."""
+    if not fields:
+        return b""
+    bits: int = sum(1 << (tag - 1) for tag in fields if tag <= 64)
+    high: list[int] = [tag for tag in fields if tag > 64]
+    data: bytes = le16(len(high)) + bits.to_bytes(8, "little")
+    data += b"".join(map(le16, high))
+    values: list[bytes] = list(fields.values())
+    end: int = 4 * (len(values) - 1)
+    for value in values[:-1]:
+        end += len(value)
+        data += le32(end)
+    return data + b"".join(values)

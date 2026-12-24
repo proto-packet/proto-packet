@@ -106,6 +106,26 @@ byte[] built = new PointBuilder { X = 1, Y = 2 }.Encode();
 - A builder's collection holds an array or a collection, or maps one with a function.
 - Each form encodes to the bytes of its native value.
 
+## Fields
+
+An `IMessage` gets and removes the fields of a message by their tag numbers, for code that has any type of message.
+The class and the buffer of every message are one. The ref and the view are an `IMessageView`, which only gets them.
+
+```csharp
+object? name = request.GetField(1);
+bool removed = request.RemoveField(9);
+
+static void Redact(IMessage message) => message.RemoveUnknownFields();
+```
+
+- `GetField` gets the value of the field's property, or `null` when the field is absent.
+- An `option<T>` field that is present without a value isn't `null`.
+- A field the type doesn't know is its encoded bytes.
+- The bytes are a `byte[]` of the class, or a `ReadOnlyMemory<byte>` of the ref or the buffer.
+- `RemoveField` removes a field, known or not, and returns `false` when it is absent.
+- `RemoveUnknownFields` removes the fields the type doesn't know. A message in a field keeps its own.
+- A buffer rewrites its bytes when a field is removed.
+
 ## Elements
 
 A buffer sets one element of a list, an array or a set, or one entry of a map, in its bytes.

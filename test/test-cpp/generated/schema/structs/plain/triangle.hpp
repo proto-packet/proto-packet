@@ -218,4 +218,10 @@ inline Error Type<::structs::plain::Triangle>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::plain::Triangle>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "corners", .tag = 0}, value.corners);
+    f(FieldInfo{.name = "normal", .tag = 0}, value.normal);
+}
+
 } // namespace proto_packet::codec

@@ -42,6 +42,22 @@ struct C {
     value: u8;
 }
 
+// A message whose view is named like the interface it extends, which the view names in full.
+message Message {
+
+    // A field named like the function that gets a field.
+    get_field: u32 = 1;
+
+    // A field named like the function that drops a field.
+    drop_field: u32 = 2;
+
+    // A field named like the function that drops the unknown fields.
+    drop_unknown_fields: u32 = 3;
+
+    // A field named like the parameter of the functions.
+    tag_number: u32 = 4;
+}
+
 // A renamed service.
 service Locator {
     config java.name = "Finder";

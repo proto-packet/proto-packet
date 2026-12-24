@@ -203,4 +203,10 @@ inline Error Type<::test::game::table::Segment>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::test::game::table::Segment>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "start", .tag = 0}, value.start);
+    f(FieldInfo{.name = "end", .tag = 0}, value.end);
+}
+
 } // namespace proto_packet::codec

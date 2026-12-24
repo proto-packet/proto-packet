@@ -51,6 +51,10 @@ private constructor(
     override val unknownFields: List<UnknownField>
         get() = Messages.unknownFields(bytes_, start_, end_, TAG_NUMBERS)
 
+    override fun getField(tagNumber: Int): Any? =
+        if (tagNumber in TAG_NUMBERS) super.getField(tagNumber)
+        else Messages.fieldBytes(bytes_, start_, end_, tagNumber)
+
     /** Decodes the value. */
     fun decode(): ListFields = Views.decode(ListFields.CODEC, bytes_, start_, end_)
 

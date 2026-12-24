@@ -72,6 +72,14 @@ inline void BillBuf::clear_note() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline bool BillBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void BillBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::test::core::money::Bill>::tags);
+}
+
 inline Bill BillView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -306,6 +314,12 @@ inline std::uint8_t* Type<::test::core::money::Bill>::write(const Builder& value
         writer.end(write_source<String>(*value.note, writer.begin(2)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::test::core::money::Bill>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "amount", .tag = 1}, value.amount);
+    f(FieldInfo{.name = "note", .tag = 2}, value.note);
 }
 
 } // namespace proto_packet::codec

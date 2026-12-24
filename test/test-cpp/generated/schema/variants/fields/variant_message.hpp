@@ -102,6 +102,14 @@ proto_packet::Result<bool> VariantMessageBuf::remove_three_entry(const K& key) {
     return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::variants::shapes::Shape>, proto_packet::codec::Type<::variants::shapes::Shape>>>(proto_packet::codec::MessageField(encoded_, 3), key);
 }
 
+inline bool VariantMessageBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void VariantMessageBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::variants::fields::VariantMessage>::tags);
+}
+
 inline VariantMessage VariantMessageView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -393,6 +401,13 @@ inline std::uint8_t* Type<::variants::fields::VariantMessage>::write(const Build
         writer.end(write_source<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(*value.three, writer.begin(3)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::variants::fields::VariantMessage>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 1}, value.one);
+    f(FieldInfo{.name = "two", .tag = 2}, value.two);
+    f(FieldInfo{.name = "three", .tag = 3}, value.three);
 }
 
 } // namespace proto_packet::codec

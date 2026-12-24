@@ -640,4 +640,18 @@ inline std::uint8_t* Type<::structs::keys::KeyOrder>::write(const Builder& value
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::structs::keys::KeyOrder>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "signed", .tag = 0}, value.signed_);
+    f(FieldInfo{.name = "chars", .tag = 0}, value.chars);
+    f(FieldInfo{.name = "floats", .tag = 0}, value.floats);
+    f(FieldInfo{.name = "dates", .tag = 0}, value.dates);
+    f(FieldInfo{.name = "ids", .tag = 0}, value.ids);
+    f(FieldInfo{.name = "lists", .tag = 0}, value.lists);
+    f(FieldInfo{.name = "arrays", .tag = 0}, value.arrays);
+    f(FieldInfo{.name = "maps", .tag = 0}, value.maps);
+    f(FieldInfo{.name = "pairs", .tag = 0}, value.pairs);
+    f(FieldInfo{.name = "labeled", .tag = 0}, value.labeled);
+}
+
 } // namespace proto_packet::codec

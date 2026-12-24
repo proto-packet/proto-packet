@@ -216,4 +216,10 @@ inline std::uint8_t* Type<::app::model::defaults::Blocked>::write(const Builder&
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::app::model::defaults::Blocked>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "never", .tag = 0}, value.never);
+    f(FieldInfo{.name = "leaf", .tag = 0}, value.leaf);
+}
+
 } // namespace proto_packet::codec

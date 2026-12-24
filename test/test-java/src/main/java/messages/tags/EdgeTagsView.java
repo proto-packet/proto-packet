@@ -2,7 +2,8 @@
 
 package messages.tags;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface EdgeTagsView extends Source<EdgeTags> {
+public interface EdgeTagsView extends MessageView<EdgeTags> {
     /**
      * The field with the smallest tag number.
      *
@@ -62,4 +63,13 @@ public interface EdgeTagsView extends Source<EdgeTags> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.min().orElse(null);
+            case 65535 -> this.max().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

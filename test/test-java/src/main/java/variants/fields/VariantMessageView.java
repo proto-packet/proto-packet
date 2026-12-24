@@ -2,7 +2,8 @@
 
 package variants.fields;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import variants.shapes.ShapeView;
@@ -16,7 +17,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface VariantMessageView extends Source<VariantMessage> {
+public interface VariantMessageView extends MessageView<VariantMessage> {
     /**
      * A variant field.
      *
@@ -65,4 +66,14 @@ public interface VariantMessageView extends Source<VariantMessage> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.one().orElse(null);
+            case 2 -> this.two().orElse(null);
+            case 3 -> this.three().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

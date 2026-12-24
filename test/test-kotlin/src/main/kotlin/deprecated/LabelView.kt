@@ -2,7 +2,8 @@
 
 package deprecated
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.UnknownField
 
 /**
@@ -11,7 +12,7 @@ import io.github.protopacket.types.UnknownField
  * A collection of a value holds its values, and of a form holds their forms.
  */
 @Suppress("DEPRECATION")
-interface LabelView : Source<Label> {
+interface LabelView : MessageView<Label> {
     /** The text. */
     val text: String?
 
@@ -24,4 +25,12 @@ interface LabelView : Source<Label> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.text
+            2 -> this.oldText
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

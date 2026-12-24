@@ -2,7 +2,8 @@
 
 package messages.names
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.UnknownField
 
 /**
@@ -10,7 +11,7 @@ import io.github.protopacket.types.UnknownField
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface FunctionNamesView : Source<FunctionNames> {
+interface FunctionNamesView : MessageView<FunctionNames> {
     /** A field named like the function that creates a native message. */
     val default: Byte?
 
@@ -41,4 +42,18 @@ interface FunctionNamesView : Source<FunctionNames> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.default
+            2 -> this.new
+            3 -> this.validate
+            4 -> this.asBytes
+            5 -> this.unknownFields_
+            6 -> this.encodeToVec
+            7 -> this.min
+            8 -> this.into
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

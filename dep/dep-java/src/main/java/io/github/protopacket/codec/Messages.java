@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.IntPredicate;
 
 /**
  * The functions of messages, for their unknown fields and their order.
@@ -82,6 +83,35 @@ public final class Messages {
      */
     public static List<UnknownField> freeze(List<UnknownField> fields) {
         return fields == null ? List.of() : List.copyOf(fields);
+    }
+
+    /**
+     * Gets the encoded value of the unknown field with the tag number.
+     *
+     * @param fields the unknown fields
+     * @param tagNumber the tag number
+     * @return the value, or {@code null} if there is no such field
+     */
+    public static ByteList unknownField(List<UnknownField> fields, int tagNumber) {
+        for (UnknownField field : fields) {
+            if (field.tagNumber() == tagNumber) {
+                return field.value();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Copies the unknown fields without the field with the tag number.
+     *
+     * @param fields the unknown fields
+     * @param tagNumber the tag number
+     * @return the immutable list
+     */
+    public static List<UnknownField> dropUnknownField(List<UnknownField> fields, int tagNumber) {
+        List<UnknownField> kept = new ArrayList<>(fields);
+        kept.removeIf(field -> field.tagNumber() == tagNumber);
+        return List.copyOf(kept);
     }
 
     /**
@@ -183,6 +213,8 @@ public final class Messages {
     /**
      * Finds the field with the tag number in an encoded message.
      *
+     * <p>A number that no field can have is an absent field. (ex: 0)
+     *
      * @param bytes the bytes
      * @param start the start of the message
      * @param end the end of the message
@@ -191,7 +223,7 @@ public final class Messages {
      * @see Read#range(int, int)
      */
     public static long find(byte[] bytes, int start, int end, int tagNumber) {
-        if (start == end) {
+        if (start == end || tagNumber < 1) {
             return -1;
         }
         int highCount = Short.toUnsignedInt(Read.u16(bytes, start));
@@ -232,6 +264,22 @@ public final class Messages {
                         : ends + Read.u32(bytes, ends + 4 * (index - 1));
         int fieldEnd = index + 1 < count ? ends + Read.u32(bytes, ends + 4 * index) : end;
         return Read.range(fieldStart, fieldEnd);
+    }
+
+    /**
+     * Gets the encoded value of the field with the tag number in a valid encoded message.
+     *
+     * @param bytes the bytes
+     * @param start the start of the message
+     * @param end the end of the message
+     * @param tagNumber the tag number
+     * @return a view of the value, or {@code null} if the field is absent
+     */
+    public static ByteList fieldBytes(byte[] bytes, int start, int end, int tagNumber) {
+        long range = find(bytes, start, end, tagNumber);
+        return range < 0
+                ? null
+                : ByteList.wrap(bytes, Read.rangeStart(range), Read.rangeEnd(range));
     }
 
     /**
@@ -287,12 +335,44 @@ public final class Messages {
             value.copyTo(bytes, Read.rangeStart(found));
             return bytes;
         }
+        return rewrite(bytes, tag -> tag != tagNumber, tagNumber, value);
+    }
+
+    /**
+     * Drops the unknown fields of a valid encoded message.
+     *
+     * <p>The message is written again once, however many fields it drops.
+     *
+     * @param bytes the bytes of the message
+     * @param known the tag numbers the message knows, in order
+     * @return the bytes of the message, which are the same array if it has no unknown fields
+     */
+    public static byte[] dropUnknownFields(byte[] bytes, int[] known) {
+        return unknownFields(bytes, 0, bytes.length, known).isEmpty()
+                ? bytes
+                : rewrite(bytes, tag -> Arrays.binarySearch(known, tag) >= 0, 0, null);
+    }
+
+    /**
+     * Writes a valid encoded message again, with the fields it keeps and the field it sets.
+     *
+     * @param bytes the bytes of the message
+     * @param isKept whether the message keeps its field with a tag number
+     * @param tagNumber the tag number of the field to set, which the message doesn't keep
+     * @param value the encoded value, or {@code null} to set no field
+     * @return the bytes of the message
+     * @throws EncodeException if the message would be too large
+     */
+    private static byte[] rewrite(byte[] bytes, IntPredicate isKept, int tagNumber, Writer value) {
         int[] tags = new int[0];
         long[] ranges = new long[0];
         try {
             MessageReader fields = new MessageReader(bytes, 0, bytes.length);
             int count = 0;
             while (fields.next()) {
+                if (!isKept.test(fields.tagNumber())) {
+                    continue;
+                }
                 if (count == tags.length) {
                     tags = Arrays.copyOf(tags, Math.max(2 * count, 4));
                     ranges = Arrays.copyOf(ranges, tags.length);
@@ -308,13 +388,10 @@ public final class Messages {
         }
         long bits = 0;
         int high = 0;
-        int count = 0;
+        int count = tags.length;
         for (int tag : tags) {
-            if (tag != tagNumber) {
-                bits |= tag <= 64 ? 1L << (tag - 1) : 0;
-                high += tag > 64 ? 1 : 0;
-                count++;
-            }
+            bits |= tag <= 64 ? 1L << (tag - 1) : 0;
+            high += tag > 64 ? 1 : 0;
         }
         if (value != null) {
             bits |= tagNumber <= 64 ? 1L << (tagNumber - 1) : 0;
@@ -333,7 +410,7 @@ public final class Messages {
                 writer.writeShort(tagNumber);
                 isWritten = true;
             }
-            if (tag > 64 && tag != tagNumber) {
+            if (tag > 64) {
                 writer.writeShort(tag);
             }
         }
@@ -349,11 +426,9 @@ public final class Messages {
                 writer.writeBytes(value.toByteArray());
                 isWritten = true;
             }
-            if (tags[field] != tagNumber) {
-                index = startField(writer, ends, index);
-                int start = Read.rangeStart(ranges[field]);
-                writer.writeBytes(bytes, start, Read.rangeEnd(ranges[field]) - start);
-            }
+            index = startField(writer, ends, index);
+            int start = Read.rangeStart(ranges[field]);
+            writer.writeBytes(bytes, start, Read.rangeEnd(ranges[field]) - start);
         }
         if (!isWritten) {
             startField(writer, ends, index);

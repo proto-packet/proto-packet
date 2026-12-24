@@ -3,6 +3,7 @@
 package io.github.protopacket.test.game.table
 
 import io.github.protopacket.DecodeException
+import io.github.protopacket.MutableMessage
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
@@ -29,7 +30,8 @@ import io.github.protopacket.types.UnknownField
  *
  * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
-class TableBuf private constructor(private var bytes_: ByteArray) : TableView {
+class TableBuf private constructor(private var bytes_: ByteArray) :
+    TableView, MutableMessage<Table> {
     override val seats: List<SeatRef>?
         get() = asRef().seats
 
@@ -56,6 +58,8 @@ class TableBuf private constructor(private var bytes_: ByteArray) : TableView {
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): TableRef = TableRef.VIEWER.view(bytes_, 0, bytes_.size)
+
+    override fun getField(tagNumber: Int): Any? = asRef().getField(tagNumber)
 
     /**
      * Sets the `seats` field.
@@ -257,6 +261,26 @@ class TableBuf private constructor(private var bytes_: ByteArray) : TableView {
         }
     }
 
+    /**
+     * Drops the field with the `tagNumber`, known or not. Returns if the message had it.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropField(tagNumber: Int): Boolean {
+        val isPresent: Boolean = Messages.find(bytes_, 0, bytes_.size, tagNumber) >= 0
+        bytes_ = Messages.setField(bytes_, tagNumber, null)
+        return isPresent
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropUnknownFields() {
+        bytes_ = Messages.dropUnknownFields(bytes_, TAG_NUMBERS)
+    }
+
     /** Decodes the value. */
     fun decode(): Table = Views.decode(Table.CODEC, bytes_, 0, bytes_.size)
 
@@ -271,6 +295,7 @@ class TableBuf private constructor(private var bytes_: ByteArray) : TableView {
     }
 
     companion object {
+        private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5, 6, 7)
         private val SEATS_ENCODER: Encoder<List<Source<Seat>>> =
             Encoders.list(Encoders.source(Seat.CODEC))
         private val BILLS_ENCODER: Encoder<List<Source<Bill>>> =

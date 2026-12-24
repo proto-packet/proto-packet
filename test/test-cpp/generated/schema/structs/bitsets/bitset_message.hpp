@@ -57,6 +57,14 @@ inline void BitsetMessageBuf::clear_one() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline bool BitsetMessageBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void BitsetMessageBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::structs::bitsets::BitsetMessage>::tags);
+}
+
 inline BitsetMessage BitsetMessageView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -219,6 +227,11 @@ inline std::uint8_t* Type<::structs::bitsets::BitsetMessage>::write(const Builde
         writer.end(write_source<BitsetCodec>(*value.one, writer.begin(1)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::structs::bitsets::BitsetMessage>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 1}, value.one);
 }
 
 } // namespace proto_packet::codec

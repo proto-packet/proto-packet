@@ -192,4 +192,10 @@ inline Error Type<::structs::nested::Point>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::nested::Point>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "x", .tag = 0}, value.x);
+    f(FieldInfo{.name = "y", .tag = 0}, value.y);
+}
+
 } // namespace proto_packet::codec

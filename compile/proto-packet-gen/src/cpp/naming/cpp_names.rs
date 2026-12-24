@@ -18,6 +18,12 @@ impl CppGenerator {
     /// The name of the member of a message with its unknown fields.
     pub(crate) const UNKNOWN_FIELDS: &str = "unknown_fields";
 
+    /// The name of the function of a buf that removes a field of a message by its tag number.
+    pub(crate) const ERASE_FIELD: &str = "erase_field";
+
+    /// The name of the function of a buf that removes the fields the type doesn't know.
+    pub(crate) const CLEAR_UNKNOWN_FIELDS: &str = "clear_unknown_fields";
+
     /// The template parameter of a service and its dispatcher, with the type of the context of a
     /// call.
     pub(crate) const CONTEXT: &str = "Context";
@@ -106,6 +112,16 @@ impl CppGenerator {
     /// - The name is the field name or the snake case of the case name, which isn't reserved.
     pub(crate) fn prefixed_ident(&self, prefix: &str, name: &str) -> String {
         format!("{prefix}_{}", snake_case(name))
+    }
+
+    /// Gets the name of the function that clears the field of a message with the `name`.
+    ///
+    /// # Note
+    /// - A field named like the unknown fields gets a trailing underscore, since a buf clears those
+    ///   with a function too. (ex: `clear_unknown_fields_`)
+    pub(crate) fn message_clearer_ident(&self, name: &str) -> String {
+        let ident: String = self.prefixed_ident("clear", name);
+        escape(ident.as_str(), ident == Self::CLEAR_UNKNOWN_FIELDS)
     }
 
     /// Gets the names of the functions that set the elements of a field with the `name`.

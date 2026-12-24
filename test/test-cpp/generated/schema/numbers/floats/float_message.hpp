@@ -87,6 +87,14 @@ inline proto_packet::Error FloatMessageBuf::set_three_at(std::size_t index, prot
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::F128>>(proto_packet::codec::MessageField(encoded_, 3), index, value);
 }
 
+inline bool FloatMessageBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void FloatMessageBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::numbers::floats::FloatMessage>::tags);
+}
+
 inline FloatMessage FloatMessageView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -363,6 +371,13 @@ inline std::uint8_t* Type<::numbers::floats::FloatMessage>::write(const Builder&
         writer.end(write_source<List<F128>>(*value.three, writer.begin(3)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::numbers::floats::FloatMessage>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 1}, value.one);
+    f(FieldInfo{.name = "two", .tag = 2}, value.two);
+    f(FieldInfo{.name = "three", .tag = 3}, value.three);
 }
 
 } // namespace proto_packet::codec

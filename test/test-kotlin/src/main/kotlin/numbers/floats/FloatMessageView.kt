@@ -2,7 +2,8 @@
 
 package numbers.floats
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.Float128
 import io.github.protopacket.types.Float16
 import io.github.protopacket.types.UnknownField
@@ -12,7 +13,7 @@ import io.github.protopacket.types.UnknownField
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface FloatMessageView : Source<FloatMessage> {
+interface FloatMessageView : MessageView<FloatMessage> {
     /** An `f16` field. */
     val one: Float16?
 
@@ -28,4 +29,13 @@ interface FloatMessageView : Source<FloatMessage> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.one
+            2 -> this.two
+            3 -> this.three
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

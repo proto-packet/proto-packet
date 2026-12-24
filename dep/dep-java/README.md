@@ -97,6 +97,26 @@ buf.setX(ref.x() + 1);
 byte[] line = new LineBuilder(buf, new PointBuilder(3, 4)).encode();
 ```
 
+## Fields
+
+A `MessageView<T>` gets the fields of any message by their tag numbers, for code that has any type
+of message. A message, its ref and its buf implement it.
+
+- `getField` gets the value in the `Optional` of a getter in Java and the value of a property in
+  Kotlin, and `null` for an absent field.
+- A field the schema doesn't have is the `ByteList` of its encoded bytes.
+- A `MutableMessage<T>` also drops fields, known or not. A buf implements it, and a message does in
+  Java.
+- `dropField` gets if the message had the field. `dropUnknownFields` drops the fields the schema
+  doesn't have, and a message in a field keeps its own.
+- A message is immutable in Kotlin, so its `dropField` and its `dropUnknownFields` get a copy.
+
+```java
+static void redact(MutableMessage<?> message, int tagNumber) {
+    message.dropField(tagNumber);
+}
+```
+
 ## Services
 
 A `service Greeter` is an interface `Greeter<C>`, with a function for each call, and a class

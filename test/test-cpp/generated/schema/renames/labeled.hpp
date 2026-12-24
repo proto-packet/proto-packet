@@ -72,6 +72,14 @@ inline void LabeledBuf::clear_link() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline bool LabeledBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void LabeledBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::renames::Labeled>::tags);
+}
+
 inline Labeled LabeledView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -306,6 +314,12 @@ inline std::uint8_t* Type<::renames::Labeled>::write(const Builder& value, std::
         writer.end(write_source<Type<::renames::NodeLink>>(*value.link, writer.begin(2)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::renames::Labeled>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "name", .tag = 1}, value.name);
+    f(FieldInfo{.name = "link", .tag = 2}, value.link);
 }
 
 } // namespace proto_packet::codec

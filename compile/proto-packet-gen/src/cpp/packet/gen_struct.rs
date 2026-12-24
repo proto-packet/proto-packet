@@ -67,7 +67,10 @@ impl CppGenerator {
         let codec: Specialization = Specialization::new(format!("Type<{cpp_type}>"))
             .with_comment(format!(" The codec of `{cpp_name}`."))
             .with_base(base)
-            .with_body(self.codec_body(cx, name, None, layout.is_fixed_size(), !is_plain));
+            .with_body(
+                self.codec_body(cx, name, None, layout.is_fixed_size(), !is_plain)
+                    .with_statement(self.for_each_field_dec()),
+            );
         let operators: Vec<Box<dyn Statement>> = vec![
             Box::new(self.equal_operator(cpp_name, self.struct_equal(&members))),
             Box::new(self.compare_operator(cpp_name, self.struct_compare(&members))),
@@ -88,6 +91,14 @@ impl CppGenerator {
                 self.struct_write(&layout, &members, true),
             )));
         }
+        functions.push(Box::new(
+            self.for_each_field_function(
+                &cpp_type,
+                members
+                    .iter()
+                    .map(|member: &StructMember<'_>| (member.ident.as_str(), member.name, 0)),
+            ),
+        ));
         let forms: FormsCode = self.struct_forms(cx, name, &members);
         TypeCode {
             native: self.spaced(native),

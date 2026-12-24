@@ -144,4 +144,9 @@ inline Error Type<::structs::names::KeywordNames>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::names::KeywordNames>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "option", .tag = 0}, value.option);
+}
+
 } // namespace proto_packet::codec

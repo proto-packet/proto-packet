@@ -3,6 +3,7 @@
 package messages.fields
 
 import io.github.protopacket.DecodeException
+import io.github.protopacket.MutableMessage
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
@@ -22,7 +23,8 @@ import io.github.protopacket.types.UnknownField
  *
  * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
-class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFieldsView {
+class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
+    ListFieldsView, MutableMessage<ListFields> {
     override val one: ByteList?
         get() = asRef().one
 
@@ -37,6 +39,8 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFie
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): ListFieldsRef = ListFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
+
+    override fun getField(tagNumber: Int): Any? = asRef().getField(tagNumber)
 
     /**
      * Sets the `one` field.
@@ -150,6 +154,26 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFie
         return true
     }
 
+    /**
+     * Drops the field with the `tagNumber`, known or not. Returns if the message had it.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropField(tagNumber: Int): Boolean {
+        val isPresent: Boolean = Messages.find(bytes_, 0, bytes_.size, tagNumber) >= 0
+        bytes_ = Messages.setField(bytes_, tagNumber, null)
+        return isPresent
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropUnknownFields() {
+        bytes_ = Messages.dropUnknownFields(bytes_, TAG_NUMBERS)
+    }
+
     /** Decodes the value. */
     fun decode(): ListFields = Views.decode(ListFields.CODEC, bytes_, 0, bytes_.size)
 
@@ -164,6 +188,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFie
     }
 
     companion object {
+        private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3)
         private val ONE_ENCODER: Codec<ByteList> = Lists.u8List(3)
         private val THREE_ENCODER: Encoder<Map<out String, Byte>> =
             Encoders.map(Scalars.STRING, Scalars.U8)

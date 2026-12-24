@@ -242,6 +242,15 @@ public:
     /// Clears the `ten` field, so it is absent.
     void clear_ten();
 
+    /// Removes the field with the `tag`, known or not. Returns `true` if there was one.
+    bool erase_field(std::uint16_t tag);
+
+    /// Removes the fields the type doesn't know.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    void clear_unknown_fields();
+
 private:
     friend class proto_packet::Result<IntegerFieldsBuf>;
 
@@ -369,6 +378,8 @@ struct Type<::messages::optional_fields::IntegerFields> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+    template <typename V, typename F>
+    static void for_each_field(V& value, F& f);
 };
 
 template <>

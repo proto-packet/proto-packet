@@ -48,7 +48,8 @@ impl JavaGenerator {
             .with_modifier(Modifier::Final)
             .with_implements(file.rt("Packet"))
             .with_implements(format!("Comparable<{name}>"))
-            .with_implements(self.form_name(file, type_dec, Form::View));
+            .with_implements(self.form_name(file, type_dec, Form::View))
+            .with_implements(format!("{}<{name}>", file.rt("MutableMessage")));
         class.add_field(self.gen_codec_field(
             file,
             format!(
@@ -92,7 +93,11 @@ impl JavaGenerator {
             }
         }
         class.add_function(self.gen_unknown_fields(file));
-        class.add_function(self.gen_drop_unknown_fields(file));
+        class.add_function(self.gen_drop_field(file, &fields));
+        class.add_function(self.gen_drop_unknown_fields(
+            format!("this.{} = {}.of()", Self::UNKNOWN_FIELDS, file.util("List")),
+            false,
+        ));
         class.add_function(self.gen_message_encode(file, &locals, &fields));
         class.add_function(self.gen_decode_all(file, &locals));
         class.add_function(self.gen_message_decode(file, &locals, &fields));
@@ -153,18 +158,6 @@ impl JavaGenerator {
         function.add_comment("");
         function.add_comment(" @return the immutable fields, in the order of their tag numbers");
         function.with_semi(format!("return this.{}", Self::UNKNOWN_FIELDS))
-    }
-
-    /// Generates the function that drops the unknown fields.
-    fn gen_drop_unknown_fields(&self, file: &JvmFile<'_>) -> Function {
-        Function::from(Signature::from(Self::DROP_UNKNOWN_FIELDS))
-            .with_access(Access::Public)
-            .with_comment(" Drops the fields the message doesn't know.")
-            .with_semi(format!(
-                "this.{} = {}.of()",
-                Self::UNKNOWN_FIELDS,
-                file.util("List")
-            ))
     }
 
     /// Gets the signature of the `compareTo` function of a message or a variant.
@@ -252,6 +245,79 @@ impl JavaGenerator {
             previous = tag_number;
         }
         function.with_semi(format!("return {}", unknown_values(previous, 65536)))
+    }
+}
+
+impl JavaGenerator {
+    //! Message: Dropping Fields
+
+    /// The doc comment of a function of a buf that drops fields.
+    const BUF_DROP_COMMENT: &str = " <p>A ref got before keeps the old bytes.";
+
+    /// Creates the function of a message or its buf that drops a field by its tag number.
+    pub(crate) fn gen_drop_field_signature(&self, file: &JvmFile<'_>, is_buf: bool) -> Function {
+        let tag_number: String = file.local("tagNumber");
+        let mut function: Function = Function::from(
+            Signature::from(Self::DROP_FIELD)
+                .with_result("boolean")
+                .with_param(Var::from((tag_number.as_str(), "int"))),
+        )
+        .with_access(Access::Public)
+        .with_annotation("Override")
+        .with_comment(" Drops the field with the tag number, known or not.")
+        .with_comment("");
+        if is_buf {
+            function.add_comment(Self::BUF_DROP_COMMENT);
+            function.add_comment("");
+        }
+        function
+            .with_comment(format!(" @param {tag_number} the tag number"))
+            .with_comment(" @return whether the message had it")
+    }
+
+    /// Generates the function of a message that drops a field by its tag number.
+    fn gen_drop_field(&self, file: &JvmFile<'_>, fields: &[(StoredField, ValueKind)]) -> Function {
+        let tag_number: String = file.local("tagNumber");
+        let drop_unknown: String = format!(
+            "this.{0} = {1}.dropUnknownField(this.{0}, {tag_number})",
+            Self::UNKNOWN_FIELDS,
+            file.rt("codec.Messages")
+        );
+        let mut function: Function = self.gen_drop_field_signature(file, false).with_statement(
+            IfStatement::from(format!("this.{}({tag_number}) == null", Self::GET_FIELD))
+                .with_success_statements(Block::default().with_semi("return false")),
+        );
+        if fields.is_empty() {
+            function.add_semi(drop_unknown);
+        } else {
+            let mut switch: SwitchStatement = SwitchStatement::from(tag_number.as_str());
+            for (field, _) in fields {
+                let tag_number: u16 = field.field.tag_number.expect("a message field");
+                switch.add_switch_case(
+                    SwitchCase::from(tag_number.to_string())
+                        .with_expression(format!("this.{}()", field.field.function("clear"))),
+                );
+            }
+            switch.add_switch_case(SwitchCase::default().with_expression(drop_unknown));
+            function.add_statement(switch);
+        }
+        function.with_semi("return true")
+    }
+
+    /// Generates the function of a message or its buf that drops the unknown fields.
+    ///
+    /// # Note
+    /// - The `drop` statement drops them.
+    pub(crate) fn gen_drop_unknown_fields(&self, drop: String, is_buf: bool) -> Function {
+        let mut function: Function = Function::from(Signature::from(Self::DROP_UNKNOWN_FIELDS))
+            .with_access(Access::Public)
+            .with_annotation("Override")
+            .with_comment(" Drops the fields the message doesn't know.");
+        if is_buf {
+            function.add_comment("");
+            function.add_comment(Self::BUF_DROP_COMMENT);
+        }
+        function.with_semi(drop)
     }
 }
 

@@ -608,6 +608,113 @@ void check_same(const R& ref, const N& native) {
     }
 }
 
+/// Checks that a visit of the native struct or message `value` gets each field, in their order.
+///
+/// # Note
+/// - Each field is the member itself, with the name it has in the JSON of the value.
+/// - A field of a struct has a tag number of 0. (see [check_tags] for a message)
+template <typename T>
+void check_visit(const T& value) {
+    const std::vector<const void*> members = std::apply(
+        [&](const auto&... fields) {
+            return std::vector<const void*>{&(value.*(fields.member))...};
+        },
+        Fields<T>::fields());
+    std::vector<const void*> visited;
+    std::vector<std::string> names;
+    proto_packet::for_each_field(value, [&](const proto_packet::FieldInfo& info,
+                                            const auto& field) {
+        visited.push_back(&field);
+        CHECK_EQ(info.tag == 0, !IsMessage<T>);
+        if constexpr (is_optional<std::remove_cvref_t<decltype(field)>>) {
+            if (!field) {
+                return;
+            }
+        }
+        names.emplace_back(info.name);
+    });
+    CHECK(visited == members);
+
+    if constexpr (IsMessage<T>) {
+        for (const proto_packet::UnknownField& field : value.unknown_fields) {
+            names.push_back(std::to_string(field.tag));
+        }
+    }
+    std::vector<std::string> keys;
+    const proto_packet::Result<std::string> json = proto_packet::to_json(value);
+    CHECK_OK(json);
+    proto_packet::JsonReader in(*json);
+    CHECK_EQ(proto_packet::codec::read_object(in,
+                                              [&](std::string_view key) {
+                                                  keys.emplace_back(key);
+                                                  return in.skip();
+                                              }),
+             proto_packet::Error::None);
+    CHECK(names == keys);
+}
+
+/// Checks that each field of the `bytes` of a message `T` is found and removed by its tag number.
+///
+/// # Note
+/// - The tag numbers are those of the bytes, those the type knows and some others.
+/// - The bytes without a field are the encoding of the other fields.
+template <typename T>
+void check_tags(const std::vector<std::uint8_t>& bytes) {
+    const proto_packet::MessageRef message(proto_packet::detail::trusted, bytes);
+    const std::vector<proto_packet::FieldRef> fields(message.begin(), message.end());
+    CHECK_EQ(test::message(fields), bytes);
+
+    const T value = decoded<T>(bytes);
+    const RefOf<T> ref(proto_packet::detail::trusted, bytes);
+    const std::set<std::uint16_t> known(CodecOf<T>::tags.begin(), CodecOf<T>::tags.end());
+    std::set<std::uint16_t> tags = {0, 4, 63, 66, 0xFFFF};
+    tags.insert(known.begin(), known.end());
+    for (const proto_packet::FieldRef& field : fields) {
+        tags.insert(field.tag);
+    }
+    for (const std::uint16_t tag : tags) {
+        std::vector<proto_packet::FieldRef> others;
+        std::optional<proto_packet::Bytes> found;
+        for (const proto_packet::FieldRef& field : fields) {
+            if (field.tag == tag) {
+                found = field.value;
+            } else {
+                others.push_back(field);
+            }
+        }
+        const std::vector<std::uint8_t> expected = test::message(others);
+
+        T native = value;
+        CHECK_EQ(proto_packet::erase_field(native, tag), found.has_value());
+        CHECK_EQ(encoded(native), expected);
+        BufOf<T> buf = ref.to_buf();
+        CHECK_EQ(buf.erase_field(tag), found.has_value());
+        CHECK_EQ(copy(buf.bytes()), expected);
+
+        const bool is_unknown = found && !known.contains(tag);
+        const proto_packet::UnknownField* const field = value.unknown_fields.find(tag);
+        CHECK_EQ(field != nullptr, is_unknown);
+        CHECK_EQ(ref.unknown_fields().find(tag).has_value(), is_unknown);
+        if (field != nullptr && found) {
+            CHECK_EQ(field->value, copy(*found));
+        }
+    }
+
+    std::vector<proto_packet::FieldRef> others;
+    for (const proto_packet::FieldRef& field : fields) {
+        if (known.contains(field.tag)) {
+            others.push_back(field);
+        }
+    }
+    const std::vector<std::uint8_t> expected = test::message(others);
+    T native = value;
+    native.unknown_fields.clear();
+    CHECK_EQ(encoded(native), expected);
+    BufOf<T> buf = ref.to_buf();
+    buf.clear_unknown_fields();
+    CHECK_EQ(copy(buf.bytes()), expected);
+}
+
 /// Checks that a ref, a buf and a mut of the changed `bytes` of a `T` are made iff they decode.
 template <typename T>
 void check_forms_accept(const std::vector<std::uint8_t>& bytes, bool decodes) {
@@ -626,6 +733,7 @@ void check_forms_accept(const std::vector<std::uint8_t>& bytes, bool decodes) {
 /// # Note
 /// - The ref's getters get the native fields, and every form encodes to the bytes.
 /// - The builder of the native value's fields encodes to the bytes, if it has no unknown fields.
+/// - Each field of a struct or a message is visited, and each field of a message is removed.
 template <typename T>
 void check_forms(const std::vector<std::uint8_t>& bytes) {
     if constexpr (HasForms<T>) {
@@ -661,6 +769,13 @@ void check_forms(const std::vector<std::uint8_t>& bytes) {
             CHECK_EQ(copy(mut->bytes()), bytes);
             CHECK(mut->decode() == value);
             CHECK_EQ(copy(mut->as_ref().bytes()), bytes);
+        }
+
+        if constexpr (!IsVariant<T>) {
+            check_visit(value);
+        }
+        if constexpr (IsMessage<T>) {
+            check_tags<T>(bytes);
         }
 
         if constexpr (HasBuilder<T>) {

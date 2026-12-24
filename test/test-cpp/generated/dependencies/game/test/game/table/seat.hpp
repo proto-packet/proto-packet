@@ -428,4 +428,13 @@ inline std::uint8_t* Type<::test::game::table::Seat>::write(const Builder& value
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::test::game::table::Seat>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "place", .tag = 0}, value.place);
+    f(FieldInfo{.name = "path", .tag = 0}, value.path);
+    f(FieldInfo{.name = "tip", .tag = 0}, value.tip);
+    f(FieldInfo{.name = "currency", .tag = 0}, value.currency);
+    f(FieldInfo{.name = "hand", .tag = 0}, value.hand);
+}
+
 } // namespace proto_packet::codec

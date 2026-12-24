@@ -144,4 +144,9 @@ inline Error Type<::levels::structs::Leaf>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::levels::structs::Leaf>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "value", .tag = 0}, value.value);
+}
+
 } // namespace proto_packet::codec

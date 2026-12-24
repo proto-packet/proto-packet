@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import enum
 import itertools
 import operator
@@ -214,6 +215,58 @@ class Message(Packet):
 
     unknown_fields: tuple[UnknownField, ...]
     """The fields the message doesn't know, which are written back when it is encoded."""
+
+    def get_field(self, tag: int) -> Any:
+        """Gets the value of the field with the `tag`, or `None` when it is absent.
+
+        - A known field has the value of its attribute.
+        - An unknown field has its encoded bytes.
+        """
+        attr: str | None = self._attr(tag)
+        if attr is not None:
+            return getattr(self, attr)
+        for other, value in self.unknown_fields:
+            if other == tag:
+                return value
+        return None
+
+    def without_field(self, tag: int) -> Self:
+        """Gets the message without the field with the `tag`, known or not.
+
+        - It is the message itself when the field is absent.
+        """
+        if self.get_field(tag) is None:
+            return self
+        attr: str | None = self._attr(tag)
+        if attr is not None:
+            return self._replace(attr, None)
+        unknown: tuple[UnknownField, ...] = tuple(
+            field for field in self.unknown_fields if field.tag != tag
+        )
+        return self._replace("unknown_fields", unknown)
+
+    def without_unknown_fields(self) -> Self:
+        """Gets the message without the fields it doesn't know.
+
+        - It is the message itself when it knows them all.
+        - A message in a field keeps its own unknown fields.
+        """
+        return self._replace("unknown_fields", ()) if self.unknown_fields else self
+
+    def _attr(self, tag: int) -> str | None:
+        """Gets the attribute name of the field with the `tag`, or `None` when it is unknown."""
+        codec: Any = codec_of(type(self))
+        index: int | None = codec._tags.get(tag)
+        if index is None:
+            return None
+        field: Field = codec._fields[index]
+        return field.attr
+
+    def _replace(self, attr: str, value: Any) -> Self:
+        """Gets a copy of the message with the `value` as its attribute `attr`."""
+        message: Any = self
+        copy: Self = dataclasses.replace(message, **{attr: value})
+        return copy
 
 
 class Variant(Packet):
@@ -699,14 +752,14 @@ class MessageCodec[M: Message](PacketCodec[M]):
         self._fields: tuple[Field, ...] = ()
         self._by_name: dict[str, int] = {}
         self._by_tag: dict[str, int] = {}
-        self._tags: frozenset[int] = frozenset()
+        self._tags: dict[int, int] = {}
 
     def define(self, *fields: Field) -> None:
         """Defines the fields, in the order they are declared."""
         self._fields = fields
         self._by_name = {field.name: index for index, field in enumerate(fields)}
         self._by_tag = {str(field.tag): index for index, field in enumerate(fields)}
-        self._tags = frozenset(field.tag for field in fields)
+        self._tags = {field.tag: index for index, field in enumerate(fields)}
 
     def encode(self, v: M, out: bytearray, levels: int) -> None:
         if self._counted:

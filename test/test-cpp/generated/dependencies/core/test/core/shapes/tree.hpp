@@ -235,4 +235,10 @@ inline std::uint8_t* Type<::test::core::shapes::Tree>::write(const Builder& valu
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::test::core::shapes::Tree>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "point", .tag = 0}, value.point);
+    f(FieldInfo{.name = "branches", .tag = 0}, value.branches);
+}
+
 } // namespace proto_packet::codec

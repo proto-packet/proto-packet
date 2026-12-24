@@ -22,6 +22,14 @@ public static class Messages
     }
 
     /// <summary>
+    /// Gets the bytes of the unknown field with the <paramref name="tag"/>, or <c>null</c> if there is none.
+    /// </summary>
+    public static byte[]? GetUnknown(UnknownFields? unknownFields, ushort tag)
+    {
+        return unknownFields is not null && unknownFields.TryGetValue(tag, out byte[]? value) ? value : null;
+    }
+
+    /// <summary>
     /// Checks if the unknown fields are equal, where <c>null</c> is no fields.
     /// </summary>
     public static bool AreEqual(UnknownFields? x, UnknownFields? y)

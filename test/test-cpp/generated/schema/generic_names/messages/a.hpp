@@ -56,6 +56,14 @@ inline void ABuf::clear_one() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline bool ABuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void ABuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::generic_names::messages::A>::tags);
+}
+
 inline A AView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -218,6 +226,11 @@ inline std::uint8_t* Type<::generic_names::messages::A>::write(const Builder& va
         writer.end(write_source<U8>(*value.one, writer.begin(1)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::generic_names::messages::A>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 1}, value.one);
 }
 
 } // namespace proto_packet::codec

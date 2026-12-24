@@ -2,7 +2,8 @@
 
 package boxing
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.UnknownField
 
 /**
@@ -10,7 +11,7 @@ import io.github.protopacket.types.UnknownField
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface TreeView : Source<Tree> {
+interface TreeView : MessageView<Tree> {
     /** The value. */
     val value: Int?
 
@@ -26,4 +27,13 @@ interface TreeView : Source<Tree> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.value
+            2 -> this.left
+            3 -> this.right
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

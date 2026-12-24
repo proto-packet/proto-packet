@@ -173,4 +173,9 @@ inline std::uint8_t* Type<::boxing::LargeStruct>::write(const Builder& value, st
     return out + 4194304;
 }
 
+template <typename V, typename F>
+void Type<::boxing::LargeStruct>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "large", .tag = 0}, value.large);
+}
+
 } // namespace proto_packet::codec

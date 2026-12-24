@@ -67,6 +67,12 @@ char *support_find_string(char *line, const char *key);
  */
 const char *support_unescape(char *in);
 
+/** Checks that the `value` of the `type` encodes to the `len` `bytes`. */
+void support_check_bytes(const pp_type *type, const void *value, const uint8_t *bytes, size_t len);
+
+/** Encodes the message of the `count` raw `fields`, in tag order, to new bytes of the `arena`. */
+pp_bytes support_message(const pp_unknown_field *fields, size_t count, pp_arena *arena);
+
 /**
  * Checks the encodings of the `value` of the `type`: its `hex` and its `json`.
  *
@@ -98,8 +104,26 @@ size_t support_change_count(void);
  * - The ref of the bytes has the views of the parts of the C `value`, deeply.
  * - A buf of the bytes, of the value and of the ref has the bytes, and so does a mut of a struct.
  * - Each form decodes to the value, and encodes to the bytes, writing each byte of them.
+ * - A message gets and removes each of its fields by its tag, in its C value and in a buf.
  */
 void support_check_forms(const pp_type *type, const uint8_t *bytes, size_t len, const void *value);
+
+/**
+ * Checks that the field with the `tag` is removed from the message `bytes` when it `is_present`.
+ *
+ * - The C value and a buf of the `bytes` are the `expected` bytes after it is removed.
+ * - Removing it again changes nothing.
+ */
+void support_check_remove(
+    const pp_type *type,
+    pp_bytes bytes,
+    uint16_t tag,
+    bool is_present,
+    pp_bytes expected
+);
+
+/** Checks that the message `bytes` without its unknown fields are the `expected` bytes. */
+void support_check_remove_unknown(const pp_type *type, pp_bytes bytes, pp_bytes expected);
 
 /**
  * Checks that the `len` encoded bytes at the `data` are copied as the `size` `bytes`.

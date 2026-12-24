@@ -240,4 +240,11 @@ inline Error Type<::renames::Coords>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::renames::Coords>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "x", .tag = 0}, value.x);
+    f(FieldInfo{.name = "y", .tag = 0}, value.y);
+    f(FieldInfo{.name = "set_y", .tag = 0}, value.set_y);
+}
+
 } // namespace proto_packet::codec

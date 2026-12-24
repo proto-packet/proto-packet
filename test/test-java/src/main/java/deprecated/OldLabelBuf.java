@@ -3,6 +3,7 @@
 package deprecated;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
@@ -19,8 +20,9 @@ import java.util.Optional;
  * @deprecated The schema deprecates it.
  */
 @Deprecated
-public final class OldLabelBuf implements OldLabelView {
+public final class OldLabelBuf implements OldLabelView, MutableMessage<OldLabel> {
     private byte[] bytes;
+    private static final int[] TAG_NUMBERS = {1};
 
     private OldLabelBuf(byte[] bytes) {
         this.bytes = bytes;
@@ -72,6 +74,11 @@ public final class OldLabelBuf implements OldLabelView {
         return this.asRef().unknownFields();
     }
 
+    @Override
+    public Object getField(int tagNumber) {
+        return this.asRef().getField(tagNumber);
+    }
+
     /**
      * Sets {@code text}.
      *
@@ -89,6 +96,31 @@ public final class OldLabelBuf implements OldLabelView {
      */
     public void clearText() {
         this.bytes = Messages.setField(this.bytes, 1, null);
+    }
+
+    /**
+     * Drops the field with the tag number, known or not.
+     *
+     * <p>A ref got before keeps the old bytes.
+     *
+     * @param tagNumber the tag number
+     * @return whether the message had it
+     */
+    @Override
+    public boolean dropField(int tagNumber) {
+        boolean isPresent = Messages.find(this.bytes, 0, this.bytes.length, tagNumber) >= 0;
+        this.bytes = Messages.setField(this.bytes, tagNumber, null);
+        return isPresent;
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * <p>A ref got before keeps the old bytes.
+     */
+    @Override
+    public void dropUnknownFields() {
+        this.bytes = Messages.dropUnknownFields(this.bytes, TAG_NUMBERS);
     }
 
     /**

@@ -69,6 +69,14 @@ inline void VersionOneBuf::clear_name() {
     proto_packet::codec::clear_field(encoded_, 4);
 }
 
+inline bool VersionOneBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void VersionOneBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::messages::versions::VersionOne>::tags);
+}
+
 inline VersionOne VersionOneView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -288,6 +296,12 @@ inline std::uint8_t* Type<::messages::versions::VersionOne>::write(const Builder
         writer.end(write_source<String>(*value.name, writer.begin(4)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::messages::versions::VersionOne>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "id", .tag = 2}, value.id);
+    f(FieldInfo{.name = "name", .tag = 4}, value.name);
 }
 
 } // namespace proto_packet::codec

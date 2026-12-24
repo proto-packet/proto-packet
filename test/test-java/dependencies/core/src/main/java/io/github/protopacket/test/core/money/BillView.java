@@ -2,7 +2,8 @@
 
 package io.github.protopacket.test.core.money;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface BillView extends Source<Bill> {
+public interface BillView extends MessageView<Bill> {
     /**
      * The amount.
      *
@@ -48,4 +49,13 @@ public interface BillView extends Source<Bill> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.amount().orElse(null);
+            case 2 -> this.note().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

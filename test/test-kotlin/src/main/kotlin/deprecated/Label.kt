@@ -65,6 +65,23 @@ private constructor(
         unknownFields: List<UnknownField> = this.unknownFields,
     ): Label = Label(text, oldText, unknownFields)
 
+    /**
+     * Creates a copy of the message without the field with the `tagNumber`, known or not.
+     *
+     * A message that doesn't have the field is returned as it is.
+     */
+    fun dropField(tagNumber: Int): Label {
+        if (this.getField(tagNumber) == null) {
+            return this
+        }
+        return when (tagNumber) {
+            1 -> this.copy(text = null)
+            2 -> this.copy(oldText = null)
+            else ->
+                this.copy(unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber))
+        }
+    }
+
     /** Creates a copy of the message without the fields it doesn't know. */
     fun dropUnknownFields(): Label = Label(this.text, this.oldText, emptyList(), Unit)
 

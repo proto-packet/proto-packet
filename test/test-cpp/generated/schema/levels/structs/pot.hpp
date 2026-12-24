@@ -235,4 +235,10 @@ inline std::uint8_t* Type<::levels::structs::Pot>::write(const Builder& value, s
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::levels::structs::Pot>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "bud", .tag = 0}, value.bud);
+    f(FieldInfo{.name = "buds", .tag = 0}, value.buds);
+}
+
 } // namespace proto_packet::codec

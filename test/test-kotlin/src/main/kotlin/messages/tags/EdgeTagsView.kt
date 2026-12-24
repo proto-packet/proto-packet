@@ -2,7 +2,8 @@
 
 package messages.tags
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.UnknownField
 
 /**
@@ -10,7 +11,7 @@ import io.github.protopacket.types.UnknownField
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface EdgeTagsView : Source<EdgeTags> {
+interface EdgeTagsView : MessageView<EdgeTags> {
     /** The field with the smallest tag number. */
     val min: Int?
 
@@ -23,4 +24,12 @@ interface EdgeTagsView : Source<EdgeTags> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.min
+            65535 -> this.max
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

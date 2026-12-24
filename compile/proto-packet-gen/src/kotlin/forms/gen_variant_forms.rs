@@ -170,7 +170,8 @@ impl KotlinGenerator {
         let has_deprecated: bool = self.has_deprecated(&getters);
         let code: String = match form {
             Form::View => {
-                let interface: Interface = self.gen_view_interface(file, &native, &getters);
+                let interface: Interface =
+                    self.gen_view_interface(file, "Source", &native, &getters);
                 self.form_code(
                     file,
                     interface,

@@ -230,4 +230,10 @@ inline std::uint8_t* Type<::structs::lists::Tree>::write(const Builder& value, s
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::structs::lists::Tree>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "value", .tag = 0}, value.value);
+    f(FieldInfo{.name = "children", .tag = 0}, value.children);
+}
+
 } // namespace proto_packet::codec
