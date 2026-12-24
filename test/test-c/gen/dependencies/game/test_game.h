@@ -1034,7 +1034,9 @@ static inline test_core_shapes_PointRef test_game_table_SeatRef_get_place(
     test_game_table_SeatRef ref
 ) {
     test_core_shapes_PointRef value;
-    pp_ref_struct_field(&test_game_table_Seat_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 8);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -1042,7 +1044,9 @@ static inline test_game_List_test_core_shapes_PointRef test_game_table_SeatRef_g
     test_game_table_SeatRef ref
 ) {
     test_game_List_test_core_shapes_PointRef value;
-    pp_ref_struct_field(&test_game_table_Seat_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 17, 2, 4, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -1050,7 +1054,13 @@ static inline test_game_Option_test_core_money_AmountRef test_game_table_SeatRef
     test_game_table_SeatRef ref
 ) {
     test_game_Option_test_core_money_AmountRef value;
-    pp_ref_struct_field(&test_game_table_Seat_type, ref.data, ref.len, 2, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 8, 6);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 16, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -1067,7 +1077,9 @@ static inline test_game_List_test_cards_deck_CardRef test_game_table_SeatRef_get
     test_game_table_SeatRef ref
 ) {
     test_game_List_test_cards_deck_CardRef value;
-    pp_ref_struct_field(&test_game_table_Seat_type, ref.data, ref.len, 4, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 17, 2, 4, 1);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -1424,7 +1436,9 @@ static inline test_core_money_AmountRef test_game_table_StakeRef_get_amount(
     test_game_table_StakeRef ref
 ) {
     test_core_money_AmountRef value;
-    pp_ref_struct_field(&test_game_table_Stake_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 6);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -1676,7 +1690,9 @@ static inline test_core_shapes_PointRef test_game_table_SegmentRef_get_start(
     test_game_table_SegmentRef ref
 ) {
     test_core_shapes_PointRef value;
-    pp_ref_struct_field(&test_game_table_Segment_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 8);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -1684,7 +1700,9 @@ static inline test_core_shapes_PointRef test_game_table_SegmentRef_get_end(
     test_game_table_SegmentRef ref
 ) {
     test_core_shapes_PointRef value;
-    pp_ref_struct_field(&test_game_table_Segment_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 8, 8);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -1968,7 +1986,13 @@ static inline test_game_Option_table_ChainRef test_game_table_ChainRef_get_next(
     test_game_table_ChainRef ref
 ) {
     test_game_Option_table_ChainRef value;
-    pp_ref_struct_field(&test_game_table_Chain_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 2, 4, 0);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 0, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -1976,7 +2000,13 @@ static inline test_game_Option_test_core_shapes_TrailRef test_game_table_ChainRe
     test_game_table_ChainRef ref
 ) {
     test_game_Option_test_core_shapes_TrailRef value;
-    pp_ref_struct_field(&test_game_table_Chain_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 1, 2, 4, 1);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 0, 1)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -2222,7 +2252,13 @@ static inline test_game_Option_table_StakeRef test_game_table_RoundRef_get_stake
     test_game_table_RoundRef ref
 ) {
     test_game_Option_table_StakeRef value;
-    pp_ref_struct_field(&test_game_table_Round_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 6);
+    memset(&value, 0, sizeof value);
+    if (ref.data != NULL && pp_read_bit(ref.data, 10, 0)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -2230,7 +2266,9 @@ static inline test_game_Array2_test_core_shapes_StrideRef test_game_table_RoundR
     test_game_table_RoundRef ref
 ) {
     test_game_Array2_test_core_shapes_StrideRef value;
-    pp_ref_struct_field(&test_game_table_Round_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 6, 2);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -2249,7 +2287,13 @@ static inline test_game_Option_test_core_money_PaymentRef test_game_table_RoundR
     test_game_table_RoundRef ref
 ) {
     test_game_Option_test_core_money_PaymentRef value;
-    pp_ref_struct_field(&test_game_table_Round_type, ref.data, ref.len, 3, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 11, 1, 0, 0);
+    memset(&value, 0, sizeof value);
+    if (slice.len > 0) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -2640,7 +2684,13 @@ static inline test_game_Option_List_table_SeatRef test_game_table_TableRef_get_s
     test_game_table_TableRef ref
 ) {
     test_game_Option_List_table_SeatRef value;
-    pp_ref_message_field(&test_game_table_Table_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -2648,7 +2698,13 @@ static inline test_game_Option_test_cards_deck_DeckRef test_game_table_TableRef_
     test_game_table_TableRef ref
 ) {
     test_game_Option_test_cards_deck_DeckRef value;
-    pp_ref_message_field(&test_game_table_Table_type, ref.data, ref.len, 2, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -2656,14 +2712,26 @@ static inline test_game_Option_List_test_core_money_BillRef test_game_table_Tabl
     test_game_table_TableRef ref
 ) {
     test_game_Option_List_test_core_money_BillRef value;
-    pp_ref_message_field(&test_game_table_Table_type, ref.data, ref.len, 3, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline test_game_Option_Map_test_core_money_Currency_test_core_money_PaymentRef
 test_game_table_TableRef_get_payments(test_game_table_TableRef ref) {
     test_game_Option_Map_test_core_money_Currency_test_core_money_PaymentRef value;
-    pp_ref_message_field(&test_game_table_Table_type, ref.data, ref.len, 4, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 4, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -2671,7 +2739,13 @@ static inline test_game_Option_Set_test_core_money_BillRef test_game_table_Table
     test_game_table_TableRef ref
 ) {
     test_game_Option_Set_test_core_money_BillRef value;
-    pp_ref_message_field(&test_game_table_Table_type, ref.data, ref.len, 5, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 5, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -2679,7 +2753,13 @@ static inline test_game_Option_test_core_shapes_TreeRef test_game_table_TableRef
     test_game_table_TableRef ref
 ) {
     test_game_Option_test_core_shapes_TreeRef value;
-    pp_ref_message_field(&test_game_table_Table_type, ref.data, ref.len, 6, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 6, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -2687,7 +2767,13 @@ static inline test_game_Option_test_cards_deck_CardRef test_game_table_TableRef_
     test_game_table_TableRef ref
 ) {
     test_game_Option_test_cards_deck_CardRef value;
-    pp_ref_message_field(&test_game_table_Table_type, ref.data, ref.len, 7, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 7, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 

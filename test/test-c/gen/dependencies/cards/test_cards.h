@@ -360,7 +360,9 @@ static inline test_core_money_AmountRef test_cards_deck_CardRef_get_price(
     test_cards_deck_CardRef ref
 ) {
     test_core_money_AmountRef value;
-    pp_ref_struct_field(&test_cards_deck_Card_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 1, 6);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -640,14 +642,26 @@ static inline test_cards_Option_List_deck_CardRef test_cards_deck_DeckRef_get_ca
     test_cards_deck_DeckRef ref
 ) {
     test_cards_Option_List_deck_CardRef value;
-    pp_ref_message_field(&test_cards_deck_Deck_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline test_cards_Option_Map_test_core_money_Currency_test_core_money_AmountRef
 test_cards_deck_DeckRef_get_prices(test_cards_deck_DeckRef ref) {
     test_cards_Option_Map_test_core_money_Currency_test_core_money_AmountRef value;
-    pp_ref_message_field(&test_cards_deck_Deck_type, ref.data, ref.len, 2, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 

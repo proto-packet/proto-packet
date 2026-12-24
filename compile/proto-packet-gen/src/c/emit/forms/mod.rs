@@ -1,6 +1,8 @@
 use c_inline::*;
+use c_slice::*;
 
 mod c_inline;
+mod c_slice;
 
 mod gen_element_setters;
 mod gen_form_getters;

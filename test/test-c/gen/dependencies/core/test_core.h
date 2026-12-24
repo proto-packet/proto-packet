@@ -938,7 +938,13 @@ static inline test_core_Option_money_AmountRef test_core_money_BillRef_get_amoun
     test_core_money_BillRef ref
 ) {
     test_core_Option_money_AmountRef value;
-    pp_ref_message_field(&test_core_money_Bill_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -946,7 +952,13 @@ static inline test_core_Option_string test_core_money_BillRef_get_note(
     test_core_money_BillRef ref
 ) {
     test_core_Option_string value;
-    pp_ref_message_field(&test_core_money_Bill_type, ref.data, ref.len, 2, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
@@ -1629,7 +1641,9 @@ static inline test_core_shapes_PointRef test_core_shapes_TreeRef_get_point(
     test_core_shapes_TreeRef ref
 ) {
     test_core_shapes_PointRef value;
-    pp_ref_struct_field(&test_core_shapes_Tree_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_bytes(ref.data, 0, 8);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -1637,7 +1651,9 @@ static inline test_core_List_shapes_TreeRef test_core_shapes_TreeRef_get_branche
     test_core_shapes_TreeRef ref
 ) {
     test_core_List_shapes_TreeRef value;
-    pp_ref_struct_field(&test_core_shapes_Tree_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 8, 1, 0, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 
@@ -1904,7 +1920,9 @@ static inline test_core_List_shapes_PointRef test_core_shapes_TrailRef_get_point
     test_core_shapes_TrailRef ref
 ) {
     test_core_List_shapes_PointRef value;
-    pp_ref_struct_field(&test_core_shapes_Trail_type, ref.data, ref.len, 0, &value, sizeof value);
+    pp_bytes slice = pp_ref_tail(ref.data, ref.len, 0, 1, 0, 0);
+    value.data = slice.data;
+    value.len = slice.len;
     return value;
 }
 

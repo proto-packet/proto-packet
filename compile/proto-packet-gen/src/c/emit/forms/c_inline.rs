@@ -1,3 +1,5 @@
+use super::CSlice;
+
 /// A statement of the body of an inline function.
 pub(crate) enum CStatement {
     /// A statement on a line of its own, without its `;`. (ex: `return value`)
@@ -113,6 +115,71 @@ impl CInline {
             returns: view.to_string(),
             params,
             body,
+        }
+    }
+
+    /// Creates the getter of a field of a struct ref, which gets its slice with the `source` and its
+    /// `view` from the `slice`.
+    ///
+    /// # Note
+    /// - The getter of an optional field gets the `view` of its option when it is `present`.
+    /// - A ref with no data has a slice with no data, whose view is zeros.
+    pub(crate) fn slice_field(
+        name: String,
+        view: &str,
+        params: Vec<String>,
+        source: CStatement,
+        slice: &CSlice,
+        present: Option<String>,
+    ) -> Self {
+        let mut body: Vec<CStatement> = vec![CStatement::Line(format!("{view} value")), source];
+        let condition: Option<(String, Vec<String>)> = match (present, slice) {
+            (Some(present), _) => Some((present, slice.option_statements())),
+            (None, CSlice::Scalar(_)) => {
+                Some(("slice.data != NULL".to_string(), slice.statements("value")))
+            }
+            (None, CSlice::Pointer { .. }) => None,
+        };
+        match condition {
+            Some((condition, statements)) => {
+                let zeros: &str = "memset(&value, 0, sizeof value)";
+                body.push(CStatement::Line(zeros.to_string()));
+                body.push(CStatement::If(condition, statements));
+            }
+            None => body.extend(slice.statements("value").into_iter().map(CStatement::Line)),
+        }
+        body.push(CStatement::Line("return value".to_string()));
+        Self {
+            name,
+            returns: view.to_string(),
+            params,
+            body,
+        }
+    }
+
+    /// Creates the getter of a field of a message ref, which finds the field with the `tag` and gets
+    /// the `view` of its option from its `slice`.
+    pub(crate) fn message_field(
+        name: String,
+        view: &str,
+        params: Vec<String>,
+        tag: u16,
+        slice: &CSlice,
+    ) -> Self {
+        Self {
+            name,
+            returns: view.to_string(),
+            params,
+            body: vec![
+                CStatement::Line(format!("{view} value")),
+                CStatement::Line("pp_bytes slice".to_string()),
+                CStatement::Line("memset(&value, 0, sizeof value)".to_string()),
+                CStatement::If(
+                    format!("pp_ref_message_slice(ref.data, ref.len, {tag}, &slice)"),
+                    slice.option_statements(),
+                ),
+                CStatement::Line("return value".to_string()),
+            ],
         }
     }
 

@@ -647,7 +647,12 @@ static inline pp_error high_tags_SingleHighRef_encode(
 
 static inline Option_u32 high_tags_SingleHighRef_get_first(high_tags_SingleHighRef ref) {
     Option_u32 value;
-    pp_ref_message_field(&high_tags_SingleHigh_type, ref.data, ref.len, 65, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 65, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
@@ -821,33 +826,35 @@ static inline pp_error high_tags_OnlyHighTagsRef_encode(
 
 static inline Option_u32 high_tags_OnlyHighTagsRef_get_first(high_tags_OnlyHighTagsRef ref) {
     Option_u32 value;
-    pp_ref_message_field(&high_tags_OnlyHighTags_type, ref.data, ref.len, 65, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 65, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
 static inline Option_string high_tags_OnlyHighTagsRef_get_second(high_tags_OnlyHighTagsRef ref) {
     Option_string value;
-    pp_ref_message_field(
-        &high_tags_OnlyHighTags_type,
-        ref.data,
-        ref.len,
-        100,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 100, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline Option_u64 high_tags_OnlyHighTagsRef_get_last(high_tags_OnlyHighTagsRef ref) {
     Option_u64 value;
-    pp_ref_message_field(
-        &high_tags_OnlyHighTags_type,
-        ref.data,
-        ref.len,
-        65535,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 65535, &slice)) {
+        value.present = true;
+        value.value = pp_read_u64(slice.data);
+    }
     return value;
 }
 
@@ -1043,59 +1050,57 @@ static inline pp_error high_tags_MixedHighTagsRef_encode(
 
 static inline Option_u32 high_tags_MixedHighTagsRef_get_low(high_tags_MixedHighTagsRef ref) {
     Option_u32 value;
-    pp_ref_message_field(&high_tags_MixedHighTags_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
 static inline Option_bool high_tags_MixedHighTagsRef_get_boundary(high_tags_MixedHighTagsRef ref) {
     Option_bool value;
-    pp_ref_message_field(
-        &high_tags_MixedHighTags_type,
-        ref.data,
-        ref.len,
-        64,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 64, &slice)) {
+        value.present = true;
+        value.value = slice.data[0] == 1;
+    }
     return value;
 }
 
 static inline Option_u32 high_tags_MixedHighTagsRef_get_first_high(high_tags_MixedHighTagsRef ref) {
     Option_u32 value;
-    pp_ref_message_field(
-        &high_tags_MixedHighTags_type,
-        ref.data,
-        ref.len,
-        65,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 65, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
 static inline Option_string high_tags_MixedHighTagsRef_get_middle(high_tags_MixedHighTagsRef ref) {
     Option_string value;
-    pp_ref_message_field(
-        &high_tags_MixedHighTags_type,
-        ref.data,
-        ref.len,
-        300,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 300, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline Option_u32 high_tags_MixedHighTagsRef_get_last_high(high_tags_MixedHighTagsRef ref) {
     Option_u32 value;
-    pp_ref_message_field(
-        &high_tags_MixedHighTags_type,
-        ref.data,
-        ref.len,
-        65535,
-        &value,
-        sizeof value
-    );
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 65535, &slice)) {
+        value.present = true;
+        value.value = pp_read_u32(slice.data);
+    }
     return value;
 }
 
@@ -1994,19 +1999,36 @@ static inline pp_error names_LabelsRef_encode(
 
 static inline Option_u8 names_LabelsRef_get_unknown_fields_(names_LabelsRef ref) {
     Option_u8 value;
-    pp_ref_message_field(&names_Labels_type, ref.data, ref.len, 1, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 1, &slice)) {
+        value.present = true;
+        value.value = pp_read_u8(slice.data);
+    }
     return value;
 }
 
 static inline Option_string names_LabelsRef_get_title(names_LabelsRef ref) {
     Option_string value;
-    pp_ref_message_field(&names_Labels_type, ref.data, ref.len, 2, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 2, &slice)) {
+        value.present = true;
+        value.value.data = (const char *)slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 
 static inline Option_names_Vec2Ref names_LabelsRef_get_point(names_LabelsRef ref) {
     Option_names_Vec2Ref value;
-    pp_ref_message_field(&names_Labels_type, ref.data, ref.len, 3, &value, sizeof value);
+    pp_bytes slice;
+    memset(&value, 0, sizeof value);
+    if (pp_ref_message_slice(ref.data, ref.len, 3, &slice)) {
+        value.present = true;
+        value.value.data = slice.data;
+        value.value.len = slice.len;
+    }
     return value;
 }
 

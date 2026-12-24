@@ -1868,6 +1868,65 @@ static inline size_t pp_count_bits(uint64_t bits) {
 #endif
 }
 
+/** Gets the `size` bytes at the `offset` of a valid encoded struct, or none with no `data`. */
+static inline pp_bytes pp_ref_bytes(const uint8_t *data, size_t offset, size_t size) {
+    pp_bytes value = {NULL, 0};
+    if (data != NULL) {
+        value.data = data + offset;
+        value.len = size;
+    }
+    return value;
+}
+
+/**
+ * Gets the bytes of the field `index` of the `count` variable-size fields of a valid encoded struct.
+ *
+ * - The end list is at the `ends_offset`, and the fields start at the `first` from there.
+ * - A struct with no `data` has fields with no bytes.
+ */
+static inline pp_bytes pp_ref_tail(
+    const uint8_t *data,
+    size_t len,
+    size_t ends_offset,
+    size_t count,
+    size_t first,
+    size_t index
+) {
+    pp_bytes value = {NULL, 0};
+    if (data != NULL) {
+        value = pp_entry_at(data + ends_offset, len - ends_offset, count, first, index);
+    }
+    return value;
+}
+
+/** Finds the field with the `tag` of a valid encoded message inline, like `pp_ref_message_find`. */
+static inline bool pp_ref_message_slice(
+    const uint8_t *data,
+    size_t len,
+    uint16_t tag,
+    pp_bytes *value
+) {
+    if (tag == 0 || tag > 64) {
+        return pp_ref_message_find(data, len, tag, value);
+    }
+    value->data = NULL;
+    value->len = 0;
+    if (data == NULL || len == 0) {
+        return false;
+    }
+    uint64_t bits = pp_read_u64(data + 2);
+    if (!pp_has_tag(bits, tag)) {
+        return false;
+    }
+    size_t high = pp_read_u16(data);
+    size_t count = pp_count_bits(bits) + high;
+    size_t index = pp_count_bits(bits & (((uint64_t)1 << (tag - 1)) - 1));
+    size_t ends_offset = 10 + 2 * high;
+    size_t first = PP_END_SIZE * (count - 1);
+    *value = pp_entry_at(data + ends_offset, len - ends_offset, count, first, index);
+    return true;
+}
+
 /* Services */
 
 /** The format of the request and the response of a call. */
