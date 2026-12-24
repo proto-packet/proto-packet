@@ -10,6 +10,7 @@ use std::path::PathBuf;
 #[derive(Clone, Debug, Default)]
 pub struct CppGenerator {
     package: Option<String>,
+    coroutines: bool,
 }
 
 impl CppGenerator {
@@ -48,6 +49,38 @@ impl CppGenerator {
                 && !name.contains("__")
                 && !Self::is_reserved(name)
         })
+    }
+}
+
+impl CppGenerator {
+    //! Coroutines
+
+    /// Checks if the calls of the services and the clients are coroutines.
+    ///
+    /// # Note
+    /// - The code of a service then includes `proto_packet/async_service.hpp`.
+    #[must_use]
+    pub const fn is_coroutines(&self) -> bool {
+        self.coroutines
+    }
+
+    /// Sets if the calls are `coroutines`. Returns the generator itself. (see
+    /// [Self::is_coroutines])
+    pub const fn with_coroutines(mut self, coroutines: bool) -> Self {
+        self.coroutines = coroutines;
+        self
+    }
+
+    /// Gets the C++ type that a function returns for a `result`.
+    ///
+    /// # Note
+    /// - It is a task of the `result` when the calls are coroutines.
+    pub(crate) fn returned(&self, result: &str) -> String {
+        if self.coroutines {
+            format!("proto_packet::Task<{result}>")
+        } else {
+            result.to_string()
+        }
     }
 }
 

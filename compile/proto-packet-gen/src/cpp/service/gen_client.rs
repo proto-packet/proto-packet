@@ -23,6 +23,7 @@ impl CppGenerator {
     /// - It holds a reference to a transport of the runtime, and makes each call in the format of
     ///   the transport.
     /// - It isn't a template, since a call through a transport has no context.
+    /// - The transport is one of coroutines when the calls are.
     pub(crate) fn client_class(
         &self,
         cx: &ProjectContext,
@@ -31,12 +32,17 @@ impl CppGenerator {
     ) -> Block {
         let cpp_name: &str = cx.type_cpp_name(name);
         let client: String = self.client_name(cpp_name);
+        let transport: &str = if self.is_coroutines() {
+            "AsyncTransport"
+        } else {
+            "Transport"
+        };
         let constructor: Block = Block::default()
             .with_literal(format!(
                 "/// Creates a new `{client}` of the `transport`, which outlives it."
             ))
             .with_literal(format!(
-                "explicit {client}(const proto_packet::Transport& transport) noexcept"
+                "explicit {client}(const proto_packet::{transport}& transport) noexcept"
             ))
             .with_literal(format!("    : {}(transport) {{}}", Self::TRANSPORT));
         let mut public: Vec<Box<dyn Statement>> = vec![Box::new(constructor)];
@@ -63,7 +69,7 @@ impl CppGenerator {
             .with_empty_line()
             .with_literal("private:")
             .with_statement(Indented::new(Block::default().with_semi(format!(
-                "const proto_packet::Transport& {}",
+                "const proto_packet::{transport}& {}",
                 Self::TRANSPORT
             ))))
             .with_literal("};")
@@ -114,17 +120,23 @@ impl CppGenerator {
             block.add_literal("///");
             block.add_literal("/// @deprecated");
         }
+        let make_call: &str = if self.is_coroutines() {
+            "make_call_async"
+        } else {
+            "make_call"
+        };
         let body: Block = Block::default().with_semi(format!(
-            "return proto_packet::make_call<{}, {}>({}, \"{name}\", \"{}\", request)",
+            "return proto_packet::{make_call}<{}, {}>({}, \"{name}\", \"{}\", request)",
             self.scoped_codec(cx, call.request(), Self::CODEC_SCOPE),
             self.scoped_codec(cx, call.response(), Self::CODEC_SCOPE),
             Self::TRANSPORT,
             call.call_name()
         ));
+        let response: String = self.native_type(cx, call.response());
         let head: String = format!(
-            "{}proto_packet::ClientResult<{}> {}",
+            "{}{} {}",
             self.deprecated(call.is_deprecated()),
-            self.native_type(cx, call.response()),
+            self.returned(format!("proto_packet::ClientResult<{response}>").as_str()),
             self.call_ident(call)
         );
         block.with_statement(

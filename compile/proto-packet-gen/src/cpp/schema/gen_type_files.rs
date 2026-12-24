@@ -20,6 +20,9 @@ impl CppGenerator {
     /// The header of the runtime with the services.
     const SERVICE_HEADER: &str = "proto_packet/service.hpp";
 
+    /// The header of the runtime with the services whose calls are coroutines.
+    const ASYNC_SERVICE_HEADER: &str = "proto_packet/async_service.hpp";
+
     /// The extension of the header with the declaration of a type.
     const DECL_EXTENSION: &str = "decl.hpp";
 
@@ -140,7 +143,12 @@ impl CppGenerator {
         type_dec: &TypeDec,
         service: &Service,
     ) -> GeneratedFile {
-        let mut angle_includes: Vec<String> = vec![Self::SERVICE_HEADER.to_string()];
+        let service_header: &str = if self.is_coroutines() {
+            Self::ASYNC_SERVICE_HEADER
+        } else {
+            Self::SERVICE_HEADER
+        };
+        let mut angle_includes: Vec<String> = vec![service_header.to_string()];
         let mut quoted_includes: Vec<String> = Vec::default();
         let mut dep_checks: BTreeSet<QualifiedName> = BTreeSet::default();
         for dep in service

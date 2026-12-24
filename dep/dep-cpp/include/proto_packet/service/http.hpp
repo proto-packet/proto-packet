@@ -84,8 +84,8 @@ namespace proto_packet::detail {
 inline constexpr std::string_view format_param_prefix = "fmt=";
 
 /// Gets the call of the `service` that the `path` is the path of. (ex: `greet` of `/a.B/greet`)
-template <typename Context>
-std::optional<std::string_view> path_call(const Service<Context>& service, std::string_view path) {
+template <typename S>
+std::optional<std::string_view> path_call(const S& service, std::string_view path) {
     const std::string_view name = service.name();
     if (slice(path, 0, 1) != "/" || slice(path, 1, name.size()) != name ||
         slice(path, name.size() + 1, 1) != "/") {
@@ -157,6 +157,26 @@ inline HttpResponse http_response(const ServiceError& error) {
     };
 }
 
+} // namespace proto_packet
+
+namespace proto_packet::detail {
+
+/// Gets the HTTP response of the `result` of a call in the `format`.
+inline HttpResponse http_result(Format format, ServiceResult<std::vector<std::uint8_t>> result) {
+    if (!result) {
+        return http_response(result.error());
+    }
+    return {
+        .status = 200,
+        .content_type = media_type(format),
+        .body = std::move(*result),
+    };
+}
+
+} // namespace proto_packet::detail
+
+namespace proto_packet {
+
 /// Handles the HTTP `request` of a call of the `service`, once the `authorizer` authorizes it.
 ///
 /// The `authorizer` gets the context of a call from the name of the service, the name of the call
@@ -195,16 +215,8 @@ HttpResponse handle_http(const Service<Context>& service, const A& authorizer,
         if (!format) {
             return http_response(ServiceErrorReason::UnsupportedMediaType);
         }
-        ServiceResult<std::vector<std::uint8_t>> response =
-            service.handle(*context, *call, *format, request.body);
-        if (!response) {
-            return http_response(response.error());
-        }
-        return {
-            .status = 200,
-            .content_type = media_type(*format),
-            .body = std::move(*response),
-        };
+        return detail::http_result(*format,
+                                   service.handle(*context, *call, *format, request.body));
     } catch (...) {
         return http_response(ServiceErrorReason::InternalServerError);
     }

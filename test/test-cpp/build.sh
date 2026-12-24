@@ -26,6 +26,10 @@ read -r -a compilers <<<"$COMPILERS"
 "$PACKET" compile --lang cpp "$ROOT_DIR/test/schema" "$CPP_DIR/generated/schema"
 "$PACKET" compile --lang cpp --package app::model "$CPP_DIR/schema" "$CPP_DIR/generated/cpp"
 
+# Compile Coroutines: the services whose calls are coroutines
+"$PACKET" compile --lang cpp --coroutines --package app::coroutines "$CPP_DIR/coroutines" \
+    "$CPP_DIR/generated/coroutines"
+
 # Compile Dependencies: each project in its own folder under `generated/dependencies/`
 LINKED_DIR="$ROOT_DIR/test/test-dependencies"
 for project in core cards game; do
@@ -63,7 +67,7 @@ for project in "$CPP_DIR/errors/"*/; do
 done
 
 # Format: the runtime and the tests are formatted, and the style leaves the generated code as it is
-"$PACKET" fmt --check "$CPP_DIR/schema" "$CPP_DIR/errors"
+"$PACKET" fmt --check "$CPP_DIR/schema" "$CPP_DIR/coroutines" "$CPP_DIR/errors"
 find "$DEP_DIR/include" "$CPP_DIR/src" \( -name '*.hpp' -o -name '*.cpp' \) -print0 |
     xargs -0 "$CLANG_FORMAT" --style="file:$DEP_DIR/.clang-format" -i
 find "$CPP_DIR/generated" -name '*.hpp' -print0 |
@@ -183,6 +187,7 @@ if [[ -n "$clang_build" ]]; then
         -I"$DEP_DIR/include"
         -I"$CPP_DIR/generated/schema"
         -I"$CPP_DIR/generated/cpp"
+        -I"$CPP_DIR/generated/coroutines"
         -I"$CPP_DIR/generated/dependencies/core"
         -I"$CPP_DIR/generated/dependencies/cards"
         -I"$CPP_DIR/generated/dependencies/game"
@@ -203,6 +208,7 @@ if [[ -n "$clang_build" ]]; then
             "--extra-arg-before=-isystem$DEP_DIR/include" \
             "--extra-arg-before=-isystem$CPP_DIR/generated/schema" \
             "--extra-arg-before=-isystem$CPP_DIR/generated/cpp" \
+            "--extra-arg-before=-isystem$CPP_DIR/generated/coroutines" \
             "--extra-arg-before=-isystem$CPP_DIR/generated/dependencies/core" \
             "--extra-arg-before=-isystem$CPP_DIR/generated/dependencies/cards" \
             "--extra-arg-before=-isystem$CPP_DIR/generated/dependencies/game"

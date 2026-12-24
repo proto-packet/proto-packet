@@ -31,7 +31,7 @@ cargo install proto-packet-cli
 - `--root` sets the project root folder for `gen`.
 - `--serde` implements serde for generated Rust types, and `--serde-feature` gates those impls behind a Cargo feature.
 - `--json-types` generates only the TypeScript types of the JSON, with no codecs and no runtime.
-- `--coroutines` generates `suspend` calls for the Kotlin services and clients, which need the `proto-packet-coroutines` library.
+- `--coroutines` generates coroutines for the calls of the C++ and Kotlin services and clients. The `suspend` calls of Kotlin need the `proto-packet-coroutines` library.
 - `--deny-warnings` makes `compile`, `check`, and `gen` fail on any warning, and `compile` writes nothing.
 - `--ignore-renames` stops `breaking` from reporting a renamed field or case, or a removed or changed sub-service.
 - `--check` makes `fmt` change nothing and fail on any schema file that isn't formatted.

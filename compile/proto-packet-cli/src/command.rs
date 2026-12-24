@@ -66,8 +66,9 @@ pub enum Command {
         #[arg(long)]
         json_types: bool,
 
-        /// Generates `suspend` calls for the Kotlin services and clients, which need the
-        /// `proto-packet-coroutines` library.
+        /// Generates coroutines for the calls of the C++ and Kotlin services and clients.
+        ///
+        /// The `suspend` calls of Kotlin need the `proto-packet-coroutines` library.
         #[arg(long)]
         coroutines: bool,
 
@@ -98,7 +99,8 @@ pub enum Command {
         #[arg(long)]
         json_types: bool,
 
-        /// Checks the generation of `suspend` calls for the Kotlin services and clients.
+        /// Checks the generation of coroutines for the calls of the C++ and Kotlin services and
+        /// clients.
         #[arg(long)]
         coroutines: bool,
 
@@ -169,8 +171,9 @@ pub enum Command {
         #[arg(long)]
         json_types: bool,
 
-        /// Generates `suspend` calls for the Kotlin services and clients, which need the
-        /// `proto-packet-coroutines` library.
+        /// Generates coroutines for the calls of the C++ and Kotlin services and clients.
+        ///
+        /// The `suspend` calls of Kotlin need the `proto-packet-coroutines` library.
         #[arg(long)]
         coroutines: bool,
 
@@ -348,7 +351,11 @@ impl Command {
         .map_err(|error: CliError| vec![error.report()])?;
         Ok(match language {
             Language::C => Box::new(CGenerator::default().with_package(package)),
-            Language::Cpp => Box::new(CppGenerator::default().with_package(package)),
+            Language::Cpp => Box::new(
+                CppGenerator::default()
+                    .with_package(package)
+                    .with_coroutines(options.coroutines),
+            ),
             Language::CSharp => Box::new(CSharpGenerator::default().with_package(package)),
             Language::Go => Box::new(GoGenerator::default().with_package(package)),
             Language::Java => Box::new(JavaGenerator::default().with_package(package)),
@@ -442,7 +449,7 @@ impl Command {
                 option: "json-types",
             });
         }
-        if coroutines && language != Language::Kotlin {
+        if coroutines && !matches!(language, Language::Cpp | Language::Kotlin) {
             return Err(CliError::UnusedOption {
                 language,
                 option: "coroutines",

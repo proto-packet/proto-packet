@@ -44,6 +44,16 @@ Error decode_payload(Format format, Bytes payload, typename C::Value& value) {
     return codec::read_value<C>(payload, value);
 }
 
+/// Decodes the `response` a client got in the `format`, as a value of the codec `C`.
+template <typename C>
+ClientResult<typename C::Value> decode_response(Format format, Bytes response) {
+    ClientResult<typename C::Value> result(std::in_place);
+    if (const Error error = decode_payload<C>(format, response, *result); error != Error::None) {
+        return ClientError::invalid_response(error);
+    }
+    return result;
+}
+
 } // namespace proto_packet::detail
 
 namespace proto_packet {
@@ -126,12 +136,7 @@ ClientResult<typename R::Value> make_call(const Transport& transport, std::strin
     if (!response) {
         return response.error();
     }
-    ClientResult<typename R::Value> result(std::in_place);
-    if (const Error error = detail::decode_payload<R>(format, *response, *result);
-        error != Error::None) {
-        return ClientError::invalid_response(error);
-    }
-    return result;
+    return detail::decode_response<R>(format, *response);
 }
 
 } // namespace proto_packet
