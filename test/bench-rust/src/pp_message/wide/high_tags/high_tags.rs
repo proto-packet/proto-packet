@@ -932,6 +932,57 @@ impl HighTags {
 }
 
 impl HighTags {
+    //! Removal
+
+    /// Removes the field with the `tag`. Returns if the message had it.
+    pub fn remove_field(&mut self, tag: u16) -> bool {
+        match tag {
+            101 => self.f01.take().is_some(),
+            102 => self.f02.take().is_some(),
+            103 => self.f03.take().is_some(),
+            104 => self.f04.take().is_some(),
+            105 => self.f05.take().is_some(),
+            106 => self.f06.take().is_some(),
+            107 => self.f07.take().is_some(),
+            108 => self.f08.take().is_some(),
+            109 => self.f09.take().is_some(),
+            110 => self.f10.take().is_some(),
+            111 => self.f11.take().is_some(),
+            112 => self.f12.take().is_some(),
+            113 => self.f13.take().is_some(),
+            114 => self.f14.take().is_some(),
+            115 => self.f15.take().is_some(),
+            116 => self.f16.take().is_some(),
+            117 => self.f17.take().is_some(),
+            118 => self.f18.take().is_some(),
+            119 => self.f19.take().is_some(),
+            120 => self.f20.take().is_some(),
+            121 => self.f21.take().is_some(),
+            122 => self.f22.take().is_some(),
+            123 => self.f23.take().is_some(),
+            124 => self.f24.take().is_some(),
+            125 => self.f25.take().is_some(),
+            126 => self.f26.take().is_some(),
+            127 => self.f27.take().is_some(),
+            128 => self.f28.take().is_some(),
+            129 => self.f29.take().is_some(),
+            130 => self.f30.take().is_some(),
+            131 => self.f31.take().is_some(),
+            132 => self.f32.take().is_some(),
+            _ => self.unknown_fields_.remove(tag),
+        }
+    }
+
+    /// Removes the fields the message type doesn't have.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    pub fn remove_unknown_fields(&mut self) {
+        self.unknown_fields_ = proto_packet::message::UnknownFields::default();
+    }
+}
+
+impl HighTags {
     //! Encoding
 
     /// Gets the encoded length.

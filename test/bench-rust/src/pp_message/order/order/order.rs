@@ -355,6 +355,33 @@ impl Order {
 }
 
 impl Order {
+    //! Removal
+
+    /// Removes the field with the `tag`. Returns if the message had it.
+    pub fn remove_field(&mut self, tag: u16) -> bool {
+        match tag {
+            1 => self.id.take().is_some(),
+            2 => self.customer.take().is_some(),
+            3 => self.items.take().is_some(),
+            4 => self.attributes.take().is_some(),
+            5 => self.status.take().is_some(),
+            6 => self.payment.take().is_some(),
+            7 => self.created.take().is_some(),
+            8 => self.notes.take().is_some(),
+            _ => self.unknown_fields_.remove(tag),
+        }
+    }
+
+    /// Removes the fields the message type doesn't have.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    pub fn remove_unknown_fields(&mut self) {
+        self.unknown_fields_ = proto_packet::message::UnknownFields::default();
+    }
+}
+
+impl Order {
     //! Encoding
 
     /// Gets the encoded length.

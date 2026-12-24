@@ -260,6 +260,27 @@ pub fn bits(tags: &[u16]) -> [u8; 8] {
     )
 }
 
+/// Gets the bytes of a message with the `fields`, which are tag numbers in order with their values.
+pub fn message(fields: &[(u16, &[u8])]) -> Vec<u8> {
+    let Some((_, first)) = fields.split_last() else {
+        return Vec::default();
+    };
+    let (low, high): (Vec<u16>, Vec<u16>) = fields
+        .iter()
+        .map(|(tag, _): &(u16, &[u8])| *tag)
+        .partition(|tag: &u16| *tag <= 64);
+
+    let mut bytes: Vec<u8> = join(&[&le16(high.len() as u16), &bits(low.as_slice())]);
+    bytes.extend(high.into_iter().flat_map(le16));
+    let mut end: u32 = 4 * first.len() as u32;
+    for (_, value) in first {
+        end += value.len() as u32;
+        bytes.extend(le32(end));
+    }
+    bytes.extend(fields.iter().flat_map(|(_, value): &(u16, &[u8])| *value));
+    bytes
+}
+
 /// The bytes of the `uuid` used by the tests, in the order of its string form.
 pub const UUID_BYTES: [u8; 16] = [
     0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF,

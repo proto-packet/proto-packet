@@ -97,12 +97,7 @@ impl AliasesBuf {
 
     /// Clears the `empty_struct` field, so it is absent.
     pub fn clear_empty_struct(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(1).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 1) };
     }
 
     /// Sets the `empty_message` field.
@@ -124,12 +119,7 @@ impl AliasesBuf {
 
     /// Clears the `empty_message` field, so it is absent.
     pub fn clear_empty_message(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(2).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 2) };
     }
 
     /// Sets the `point` field.
@@ -151,12 +141,7 @@ impl AliasesBuf {
 
     /// Clears the `point` field, so it is absent.
     pub fn clear_point(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(3).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 3) };
     }
 
     /// Sets the `boxing_point` field.
@@ -178,11 +163,25 @@ impl AliasesBuf {
 
     /// Clears the `boxing_point` field, so it is absent.
     pub fn clear_boxing_point(&mut self) {
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 4) };
+    }
+}
+
+impl AliasesBuf {
+    //! Removal
+
+    /// Removes the field with the `tag`. Returns if the message had it.
+    pub fn remove_field(&mut self, tag: u16) -> bool {
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, tag) }
+    }
+
+    /// Removes the fields the message type doesn't have.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    pub fn remove_unknown_fields(&mut self) {
         unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(4).unwrap() },
-            )
+            proto_packet::support::remove_unknown_fields_unchecked(&mut self.bytes, &[1, 2, 3, 4])
         };
     }
 }

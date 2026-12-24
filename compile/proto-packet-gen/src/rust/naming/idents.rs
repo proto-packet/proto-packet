@@ -41,6 +41,8 @@ impl RustGenerator {
         "into_bytes",
         "new",
         "new_unchecked",
+        Self::REMOVE_FIELD,
+        Self::REMOVE_UNKNOWN_FIELDS,
         "tag_number",
         "to_buf",
         Self::UNKNOWN_FIELDS_GETTER,

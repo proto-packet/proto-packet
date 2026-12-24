@@ -111,12 +111,7 @@ impl OrderBuf {
 
     /// Clears the `customer` field, so it is absent.
     pub fn clear_customer(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(2).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 2) };
     }
 
     /// Sets the `items` field.
@@ -138,12 +133,7 @@ impl OrderBuf {
 
     /// Clears the `items` field, so it is absent.
     pub fn clear_items(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(3).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 3) };
     }
 
     /// Sets the `attributes` field.
@@ -165,12 +155,7 @@ impl OrderBuf {
 
     /// Clears the `attributes` field, so it is absent.
     pub fn clear_attributes(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(4).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 4) };
     }
 
     /// Sets the `status` field.
@@ -209,12 +194,7 @@ impl OrderBuf {
 
     /// Clears the `payment` field, so it is absent.
     pub fn clear_payment(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(6).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 6) };
     }
 
     /// Sets the `created` field.
@@ -337,6 +317,28 @@ impl OrderBuf {
                 None => Ok(false),
             }
         }
+    }
+}
+
+impl OrderBuf {
+    //! Removal
+
+    /// Removes the field with the `tag`. Returns if the message had it.
+    pub fn remove_field(&mut self, tag: u16) -> bool {
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, tag) }
+    }
+
+    /// Removes the fields the message type doesn't have.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    pub fn remove_unknown_fields(&mut self) {
+        unsafe {
+            proto_packet::support::remove_unknown_fields_unchecked(
+                &mut self.bytes,
+                &[1, 2, 3, 4, 5, 6, 7, 8],
+            )
+        };
     }
 }
 

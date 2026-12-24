@@ -32,6 +32,8 @@ impl RustGenerator {
         block.add_empty_line();
         block.add_statement(self.gen_message_unknown_fields(context));
         block.add_empty_line();
+        block.add_statement(self.gen_message_native_removal(context));
+        block.add_empty_line();
         let (encoded_len, len_nested): (Function, Option<Function>) =
             self.gen_len_functions(context, context.noun(), |len: &mut Function| {
                 self.add_message_len(context, len);
@@ -70,6 +72,33 @@ impl RustGenerator {
         ImplBlock::from(self.form_ident(context, Form::Native))
             .with_comment(" Unknown Fields")
             .with_function(getter)
+    }
+
+    /// Generates the impl block with the functions that remove fields.
+    fn gen_message_native_removal(&self, context: &MessageContext) -> ImplBlock {
+        let remove_unknown_field: String = format!("self.{}.remove(tag)", Self::UNKNOWN_FIELDS);
+        let remove_field: String = if context.fields().is_empty() {
+            remove_unknown_field
+        } else {
+            let arms: String = context
+                .fields_by_tag()
+                .map(|field: &MessageFieldContext| {
+                    format!(
+                        "{} => self.{}.take().is_some(),",
+                        field.tag_number(),
+                        field.ident()
+                    )
+                })
+                .collect::<Vec<String>>()
+                .join("\n");
+            format!("match tag {{ {arms}\n_ => {remove_unknown_field}, }}")
+        };
+        let remove_unknown_fields: String = format!(
+            "self.{} = {}::UnknownFields::default()",
+            Self::UNKNOWN_FIELDS,
+            Self::MESSAGE
+        );
+        self.gen_message_removal(context, Form::Native, remove_field, remove_unknown_fields)
     }
 
     /// Generates the declaration.
@@ -233,7 +262,7 @@ impl RustGenerator {
     }
 
     /// Gets the tag number of each field of the message, from smallest to largest.
-    fn tag_numbers(&self, context: &MessageContext) -> Vec<String> {
+    pub(crate) fn tag_numbers(&self, context: &MessageContext) -> Vec<String> {
         context
             .fields_by_tag()
             .map(|field: &MessageFieldContext| field.tag_number().to_string())

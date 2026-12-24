@@ -73,6 +73,22 @@ impl UnknownFields {
             .map(|(tag, value): &(u16, Vec<u8>)| FieldRef::new(*tag, value.as_slice()))
     }
 
+    /// Gets the field with the `tag`.
+    #[must_use]
+    pub fn get(&self, tag: u16) -> Option<FieldRef<'_>> {
+        let index: usize = self.search(tag).ok()?;
+        Some(FieldRef::new(tag, self.fields[index].1.as_slice()))
+    }
+
+    /// Removes the field with the `tag`. Returns if there was one.
+    pub fn remove(&mut self, tag: u16) -> bool {
+        let index: Result<usize, usize> = self.search(tag);
+        if let Ok(index) = index {
+            self.fields.remove(index);
+        }
+        index.is_ok()
+    }
+
     /// Checks if the fields are every field of the `message` whose tag isn't in the `known_tags`.
     ///
     /// # Note
@@ -141,5 +157,11 @@ impl UnknownFields {
         );
 
         self.fields.push((field.tag(), field.value().to_vec()));
+    }
+
+    /// Gets the index of the field with the `tag`, or the index where the field would be.
+    fn search(&self, tag: u16) -> Result<usize, usize> {
+        self.fields
+            .binary_search_by_key(&tag, |(tag, _): &(u16, Vec<u8>)| *tag)
     }
 }

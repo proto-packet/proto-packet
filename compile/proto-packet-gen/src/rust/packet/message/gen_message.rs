@@ -2,7 +2,11 @@ use crate::rust::{
     Form, MemberContext, MessageContext, MessageFieldContext, ProjectContext, RustGenerator,
 };
 use crate::{SchemaWriter, message_tag_order};
-use code_gen::Block;
+use code_gen::rust::{
+    Access, Function, ImplBlock, Receiver, Signature, Var, WithAccess, WithComments, WithFunctions,
+    WithReceiver, WithResult, WithVarParams,
+};
+use code_gen::{Block, WithStatements};
 use proto_packet_tree::{
     Message, MessageField, QualifiedNameRef, WithDeprecated, WithFieldName, WithTypeName,
     WithTypeTag,
@@ -19,6 +23,12 @@ impl RustGenerator {
 
     /// The name of the getter of the unknown fields of a native message.
     pub(crate) const UNKNOWN_FIELDS_GETTER: &str = "unknown_fields";
+
+    /// The name of the function that removes a field of a message by its tag number.
+    pub(crate) const REMOVE_FIELD: &str = "remove_field";
+
+    /// The name of the function that removes the fields the type of a message doesn't have.
+    pub(crate) const REMOVE_UNKNOWN_FIELDS: &str = "remove_unknown_fields";
 
     /// The name of the function of a native message that encodes its fields with an encoder.
     ///
@@ -127,5 +137,44 @@ impl RustGenerator {
             .filter(|tag: &&u16| MessageFieldContext::is_high_tag(**tag) && **tag < tag_number)
             .count();
         MessageFieldContext::new(member, tag_number, high_index)
+    }
+}
+
+impl RustGenerator {
+    //! Removal
+
+    /// Generates the impl block of the `form` with the functions that remove fields.
+    ///
+    /// # Note
+    /// - The `remove_field` expression removes the field with the `tag`, and gets if there was one.
+    /// - The `remove_unknown_fields` statement removes the fields the type doesn't have.
+    pub(crate) fn gen_message_removal(
+        &self,
+        context: &MessageContext,
+        form: Form,
+        remove_field: String,
+        remove_unknown_fields: String,
+    ) -> ImplBlock {
+        let signature: Signature = Signature::from(Self::REMOVE_FIELD)
+            .with_receiver(Receiver::BorrowedMut)
+            .with_param(Var::from(("tag", "u16")))
+            .with_result("bool");
+        let remove_field: Function = Function::from(signature)
+            .with_comment(" Removes the field with the `tag`. Returns if the message had it.")
+            .with_access(Access::Public)
+            .with_literal(remove_field);
+        let signature: Signature =
+            Signature::from(Self::REMOVE_UNKNOWN_FIELDS).with_receiver(Receiver::BorrowedMut);
+        let remove_unknown_fields: Function = Function::from(signature)
+            .with_comment(" Removes the fields the message type doesn't have.")
+            .with_comment("")
+            .with_comment(" # Note")
+            .with_comment(" - A message in a field keeps its own unknown fields.")
+            .with_access(Access::Public)
+            .with_semi(remove_unknown_fields);
+        ImplBlock::from(self.form_ident(context, form))
+            .with_comment(" Removal")
+            .with_function(remove_field)
+            .with_function(remove_unknown_fields)
     }
 }

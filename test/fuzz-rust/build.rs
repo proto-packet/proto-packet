@@ -3,7 +3,8 @@
 //! # Note
 //! - The generated types have no trait in common, so they are listed from their files.
 //! - `types.rs` has `check_types`, which dispatches by selector to `check_type`.
-//! - `setters.rs` has `check_setters`, which dispatches by selector to `check_setters` and `check_muts`.
+//! - `setters.rs` has `check_setters`, which dispatches by selector to `check_setters`, `check_muts`
+//!   and `check_removal`.
 
 use std::ffi::OsStr;
 use std::io::{Error, Result};
@@ -109,6 +110,7 @@ fn type_name(ref_file: &Path) -> Result<String> {
 ///
 /// # Note
 /// - A form without a function to check has no check.
+/// - Only a message has functions that remove fields.
 fn setters_checks(folder: &Path, name: &str) -> Result<Vec<String>> {
     let file: &str = folder
         .file_name()
@@ -130,6 +132,11 @@ fn setters_checks(folder: &Path, name: &str) -> Result<Vec<String>> {
                 format!("{check}!(first, second, index, {types}, {{ {functions} }});");
             checks.extend((!functions.is_empty()).then_some(check));
         }
+    }
+    if native.contains("pubfnremove_field(") {
+        checks.push(format!(
+            "check_removal!(first, second, index, {name}, {name}Ref, {name}Buf);"
+        ));
     }
     Ok(checks)
 }

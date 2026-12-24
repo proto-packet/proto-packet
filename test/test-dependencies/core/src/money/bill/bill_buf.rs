@@ -97,12 +97,7 @@ impl BillBuf {
 
     /// Clears the `amount` field, so it is absent.
     pub fn clear_amount(&mut self) {
-        unsafe {
-            proto_packet::support::clear_field_unchecked(
-                &mut self.bytes,
-                const { std::num::NonZeroU16::new(1).unwrap() },
-            )
-        };
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, 1) };
     }
 
     /// Sets the `note` field.
@@ -117,6 +112,23 @@ impl BillBuf {
                 value,
             )
         }
+    }
+}
+
+impl BillBuf {
+    //! Removal
+
+    /// Removes the field with the `tag`. Returns if the message had it.
+    pub fn remove_field(&mut self, tag: u16) -> bool {
+        unsafe { proto_packet::support::remove_field_unchecked(&mut self.bytes, tag) }
+    }
+
+    /// Removes the fields the message type doesn't have.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    pub fn remove_unknown_fields(&mut self) {
+        unsafe { proto_packet::support::remove_unknown_fields_unchecked(&mut self.bytes, &[1, 2]) };
     }
 }
 
