@@ -30,6 +30,7 @@
 - Add a Netty adapter of the services, like the Jetty one.
 - Take a list of numbers mapped by a function in a builder, like a list of other values.
 - Add setters of the unknown fields of a message.
+- Add the pipeline and the setters of the Rust benchmarks to the Java benchmarks.
 - Publish the runtime to Maven Central.
 
 ## Kotlin

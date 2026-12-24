@@ -5,6 +5,7 @@ set -euo pipefail
 TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$TEST_DIR/../.." && pwd)"
 DEP_DIR="$ROOT_DIR/dep/dep-java"
+BENCH_DIR="$ROOT_DIR/test/bench-java"
 
 # Compiler: the debug build of the compiler, unless `PACKET` names another
 PACKET="${PACKET:-$ROOT_DIR/compile/target/debug/packet}"
@@ -35,6 +36,10 @@ cp -R "$LINKED_DIR/core/schema" "$work"
 sed -i.bak "s|    units: u32;|    units: u64;|" "$work/schema/money.pps"
 "$PACKET" compile --lang java "$work/schema" "$TEST_DIR/dependencies/changed/build/changed"
 rm -r "$work"
+
+# Generate: the code of the schema of the Rust benchmarks
+"$PACKET" compile --lang java --package io.github.protopacket.bench \
+    "$ROOT_DIR/test/bench-rust/schema/proto-packet" "$BENCH_DIR/src/generated/java"
 
 # Name Errors: each schema file fails with the error code on its first line
 "$PACKET" fmt --check "$TEST_DIR/errors"
@@ -69,3 +74,8 @@ done
 # Tests: format the tests, check that the formatter leaves the generated code as it is, compile
 # them with every lint as an error, check the docs of the generated code and run the tests
 "$TEST_DIR/gradlew" --quiet --project-dir "$TEST_DIR" format checkFormat build javadoc
+
+# Benchmarks: format them, check the format of the generated code and compile them, then check every
+# case, which times nothing but checks what each measurement reads
+"$TEST_DIR/gradlew" --quiet --project-dir "$BENCH_DIR" format checkFormat build
+"$TEST_DIR/gradlew" --quiet --project-dir "$BENCH_DIR" run --args=--check > /dev/null
