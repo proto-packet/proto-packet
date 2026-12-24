@@ -24,6 +24,11 @@ shift $(($# < 2 ? $# : 2))
 # Seeds: written to the corpus of each target
 "$FUZZ_DIR/seeds.sh" "$CORPUS_DIR"
 
+# Dictionary: the tokens of the input, for a target that has them
+if [[ -f "$FUZZ_DIR/$target.dict" ]]; then
+    set -- "-dict=$FUZZ_DIR/$target.dict" "$@"
+fi
+
 # Fuzz
 mkdir -p "$ARTIFACTS_DIR/$target"
 "$BUILD_DIR/$target" -max_total_time="$seconds" -timeout=10 \
