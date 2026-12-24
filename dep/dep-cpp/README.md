@@ -378,6 +378,7 @@ const proto_packet::ClientResult<GreetResponse> response = co_await client.greet
 
 - What awaits a call goes on on the thread of the transport, so work that blocks there holds up the other calls.
 - Copies of a transport make their calls on the same thread, with the same connections.
+- Calls at once share a connection with HTTP/2, and have one each with HTTP/1.1.
 - A setup after the URL sets options of all the calls together. (ex: `CURLMOPT_MAX_TOTAL_CONNECTIONS`)
 
 `proto_packet/threads.hpp` has the `ThreadTransport`, and `proto_packet::on_thread(work)`, which awaits work that blocks.

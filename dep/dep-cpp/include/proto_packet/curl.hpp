@@ -140,12 +140,17 @@ constexpr bool is_valid_url_segment(std::string_view segment) noexcept {
     });
 }
 
+/// Checks if the scheme of the `base` URL is HTTPS.
+constexpr bool is_https_url(std::string_view base) noexcept {
+    return base.size() >= 8 && equal_ignoring_ascii_case(slice(base, 0, 8), "https://");
+}
+
 /// Checks if `base` is an HTTP or HTTPS base URL without query, fragment, or control characters.
 constexpr bool is_valid_base_url(std::string_view base) noexcept {
     std::size_t scheme_len = 0;
     if (base.size() >= 7 && equal_ignoring_ascii_case(slice(base, 0, 7), "http://")) {
         scheme_len = 7;
-    } else if (base.size() >= 8 && equal_ignoring_ascii_case(slice(base, 0, 8), "https://")) {
+    } else if (is_https_url(base)) {
         scheme_len = 8;
     } else {
         return false;
@@ -382,6 +387,11 @@ private:
         }
         if (code == CURLE_OK) {
             code = curl_easy_setopt(handle, CURLOPT_TIMEOUT, 30L);
+        }
+        if (code == CURLE_OK) {
+            // a call waits to learn if it can share the connection of another one, as with HTTP/2
+            // - The handshake of HTTPS tells. Without one, the wait would be for a whole response.
+            code = curl_easy_setopt(handle, CURLOPT_PIPEWAIT, detail::is_https_url(url_) ? 1L : 0L);
         }
         if (code == CURLE_OK) {
             code = curl_easy_setopt(handle, CURLOPT_URL, url.c_str());

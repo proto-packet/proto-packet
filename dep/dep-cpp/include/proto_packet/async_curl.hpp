@@ -259,6 +259,7 @@ namespace proto_packet {
 /// # Note
 /// - A transport and its copies make all their calls on one thread, which ends with the last of them.
 /// - What awaits a call goes on on that thread, so work that blocks there holds up the other calls.
+/// - Calls at once share a connection with HTTP/2, and have one each with HTTP/1.1.
 /// - The program calls `curl_global_init` before it makes a transport, as libcurl needs.
 /// - A program waits for its tasks before it exits.
 class AsyncHttpTransport final : public AsyncTransport {

@@ -441,14 +441,16 @@ TEST(coroutine_http_loop) {
     const Payload port = sync_wait(transport.call("probe", "port", {})).value();
     CHECK_EQ(sync_wait(copy.call("probe", "port", {})).value(), port);
 
-    // the calls that wait don't hold up the others, and go on without their transport
+    // the calls that wait don't hold up the others, even the first ones, and outlive their transport
     std::optional<AsyncHttpTransport> brief(server.url());
     std::vector<std::future<ClientResult<Payload>>> held;
     held.push_back(start_probe(transport, "hold", request));
     held.push_back(start_probe(copy, "hold", request));
     held.push_back(start_probe(*brief, "hold", request));
-    brief.reset();
     CHECK_EQ(sync_wait(transport.call("probe", "echo", request)).value(), request);
+    CHECK_EQ(sync_wait(brief->call("probe", "echo", request)).value(), request);
+    CHECK(held.back().wait_for(std::chrono::seconds(0)) == std::future_status::timeout);
+    brief.reset();
     release.set_value();
     for (std::future<ClientResult<Payload>>& response : held) {
         CHECK_EQ(response.get().value(), request);
