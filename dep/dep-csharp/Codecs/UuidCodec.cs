@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Text;
 using System.Text.Json;
 
@@ -17,6 +18,12 @@ namespace ProtoPacket.Codecs;
 /// </remarks>
 public readonly struct UuidCodec : ICodec<Guid>
 {
+    /// <summary>
+    /// The characters of the text of a uuid.
+    /// </summary>
+    private static readonly SearchValues<char> Characters =
+        SearchValues.Create("-0123456789ABCDEFabcdef{}");
+
     /// <inheritdoc/>
     public static int Size => 16;
 
@@ -84,16 +91,22 @@ public readonly struct UuidCodec : ICodec<Guid>
     public static Guid ReadKey(ReadOnlySpan<byte> key)
     {
         string text = Encoding.UTF8.GetString(key);
+        string format = text.Length switch
+        {
+            32 => "N",
+            38 => "B",
+            _ => "D",
+        };
         if (text.StartsWith("urn:uuid:", StringComparison.OrdinalIgnoreCase))
         {
             text = text["urn:uuid:".Length..];
         }
-        if (Guid.TryParseExact(text, "D", out Guid value)
-            || Guid.TryParseExact(text, "N", out value)
-            || Guid.TryParseExact(text, "B", out value))
+        // `TryParseExact` also takes white space, a `+` and a `0x`.
+        if (text.AsSpan().IndexOfAnyExcept(Characters) >= 0
+            || !Guid.TryParseExact(text, format, out Guid value))
         {
-            return value;
+            throw PacketException.Json("expected the text of a uuid");
         }
-        throw PacketException.Json("expected the text of a uuid");
+        return value;
     }
 }

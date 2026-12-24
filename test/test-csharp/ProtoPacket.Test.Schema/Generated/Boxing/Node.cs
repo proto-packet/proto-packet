@@ -305,6 +305,16 @@ public readonly struct NodeCodec : global::ProtoPacket.Codecs.IRefCodec<global::
     public static global::ProtoPacket.Test.Boxing.Node ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Boxing.Node fields = new global::ProtoPacket.Test.Boxing.Node
+            {
+                Value = global::ProtoPacket.Codecs.JsonRead.Field<uint, global::ProtoPacket.Codecs.U32Codec>(ref reader, levels),
+                Next = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Boxing.Node?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Boxing.Node, global::ProtoPacket.Test.Boxing.NodeCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<uint> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Boxing.Node> field1 = default;

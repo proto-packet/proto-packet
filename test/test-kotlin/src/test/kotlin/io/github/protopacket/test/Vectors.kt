@@ -87,6 +87,36 @@ fun invalidVectors(): List<InvalidVector> =
     }
 
 /**
+ * A JSON test vector: a [json] text of the [type], and the [hex] it reads to, or none if it isn't
+ * read.
+ */
+data class JsonVector(val type: String, val json: String, val hex: String?) {
+
+    override fun toString(): String = "${this.type} ${this.json}"
+}
+
+/** Reads every JSON vector, in the order of the file. */
+fun jsonVectors(): List<JsonVector> =
+    Files.readAllLines(Path.of(System.getProperty("jsonVectors"))).map { line: String ->
+        val reader = JsonReader(line)
+        var type: String? = null
+        var json: String? = null
+        var hex: String? = null
+        reader.beginObject()
+        while (reader.hasNext()) {
+            when (reader.nextName()) {
+                "type" -> type = reader.nextString()
+                "json" -> json = reader.nextString()
+                "hex" -> hex = reader.nextString()
+                else -> reader.skipValue()
+            }
+        }
+        reader.endObject()
+        reader.end()
+        JsonVector(checkNotNull(type), checkNotNull(json), hex)
+    }
+
+/**
  * The static functions of the generated type with the full [name], which is its schema name.
  *
  * They are found the way Java finds them, so the test also checks the generated code works from

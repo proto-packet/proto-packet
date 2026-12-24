@@ -162,6 +162,12 @@ inline Error Type<::structs::plain::Letters>::write_json(JsonWriter& out, const 
 }
 
 inline Error Type<::structs::plain::Letters>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Char>(value.first);
+        fields.read<Char>(value.second);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "first") {

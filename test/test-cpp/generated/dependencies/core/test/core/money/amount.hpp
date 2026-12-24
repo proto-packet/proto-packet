@@ -164,6 +164,12 @@ inline Error Type<::test::core::money::Amount>::write_json(JsonWriter& out, cons
 }
 
 inline Error Type<::test::core::money::Amount>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U32>(value.units);
+        fields.read<Enum<::test::core::money::Currency>>(value.currency);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "units") {

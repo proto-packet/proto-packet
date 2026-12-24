@@ -577,6 +577,24 @@ public readonly struct IntegerFieldsCodec : global::ProtoPacket.Codecs.IRefCodec
     public static global::ProtoPacket.Test.Structs.OptionalFields.IntegerFields ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.OptionalFields.IntegerFields fields = new global::ProtoPacket.Test.Structs.OptionalFields.IntegerFields
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<byte?, global::ProtoPacket.Codecs.ValueNullableCodec<byte, global::ProtoPacket.Codecs.U8Codec>>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<ushort?, global::ProtoPacket.Codecs.ValueNullableCodec<ushort, global::ProtoPacket.Codecs.U16Codec>>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<ulong?, global::ProtoPacket.Codecs.ValueNullableCodec<ulong, global::ProtoPacket.Codecs.U64Codec>>(ref reader, levels),
+                Five = global::ProtoPacket.Codecs.JsonRead.Field<global::System.UInt128?, global::ProtoPacket.Codecs.ValueNullableCodec<global::System.UInt128, global::ProtoPacket.Codecs.U128Codec>>(ref reader, levels),
+                Six = global::ProtoPacket.Codecs.JsonRead.Field<sbyte?, global::ProtoPacket.Codecs.ValueNullableCodec<sbyte, global::ProtoPacket.Codecs.I8Codec>>(ref reader, levels),
+                Seven = global::ProtoPacket.Codecs.JsonRead.Field<short?, global::ProtoPacket.Codecs.ValueNullableCodec<short, global::ProtoPacket.Codecs.I16Codec>>(ref reader, levels),
+                Eight = global::ProtoPacket.Codecs.JsonRead.Field<int?, global::ProtoPacket.Codecs.ValueNullableCodec<int, global::ProtoPacket.Codecs.I32Codec>>(ref reader, levels),
+                Nine = global::ProtoPacket.Codecs.JsonRead.Field<long?, global::ProtoPacket.Codecs.ValueNullableCodec<long, global::ProtoPacket.Codecs.I64Codec>>(ref reader, levels),
+                Ten = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Int128?, global::ProtoPacket.Codecs.ValueNullableCodec<global::System.Int128, global::ProtoPacket.Codecs.I128Codec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<byte> field0 = default;
         global::ProtoPacket.Codecs.JsonField<ushort> field1 = default;

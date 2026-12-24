@@ -334,6 +334,17 @@ public readonly struct Vec3Codec : global::ProtoPacket.Codecs.IRefCodec<global::
     public static global::ProtoPacket.Renamed.Renames.Vec3 ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Renamed.Renames.Vec3 fields = new global::ProtoPacket.Renamed.Renames.Vec3
+            {
+                First = global::ProtoPacket.Codecs.JsonRead.Field<uint, global::ProtoPacket.Codecs.U32Codec>(ref reader, levels),
+                ToJson_ = global::ProtoPacket.Codecs.JsonRead.Field<uint, global::ProtoPacket.Codecs.U32Codec>(ref reader, levels),
+                FooBar = global::ProtoPacket.Codecs.JsonRead.Field<byte, global::ProtoPacket.Codecs.U8Codec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<uint> field0 = default;
         global::ProtoPacket.Codecs.JsonField<uint> field1 = default;

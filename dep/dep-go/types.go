@@ -2,6 +2,7 @@ package protopacket
 
 import (
 	"math/bits"
+	"strings"
 	"time"
 )
 
@@ -208,7 +209,7 @@ func (u UUID) String() string {
 // ParseUUID parses the text of a uuid: hyphenated, simple, braced or a URN, in any case.
 func ParseUUID(text string) (UUID, bool) {
 	switch {
-	case len(text) == 45 && text[:9] == "urn:uuid:":
+	case len(text) == 45 && strings.EqualFold(text[:9], "urn:uuid:"):
 		text = text[9:]
 	case len(text) == 38 && text[0] == '{' && text[37] == '}':
 		text = text[1:37]

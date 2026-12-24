@@ -1,5 +1,7 @@
 package io.github.protopacket.json;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.Arrays;
 import java.util.Base64;
 
@@ -135,7 +137,12 @@ public final class JsonWriter {
     public void value(float value) {
         if (Float.isFinite(value)) {
             startValue();
-            appendNumber(Float.toString(value), true);
+            String java = Float.toString(value);
+            if (value != 0 && Math.abs(value) < Float.MIN_NORMAL) {
+                String digit = roundToDigit(value);
+                java = Float.parseFloat(digit) == value ? digit : java;
+            }
+            appendNumber(java, true);
         } else {
             nonFinite(value);
         }
@@ -150,7 +157,12 @@ public final class JsonWriter {
     public void value(double value) {
         if (Double.isFinite(value)) {
             startValue();
-            appendNumber(Double.toString(value), false);
+            String java = Double.toString(value);
+            if (value != 0 && Math.abs(value) < Double.MIN_NORMAL) {
+                String digit = roundToDigit(value);
+                java = Double.parseDouble(digit) == value ? digit : java;
+            }
+            appendNumber(java, false);
         } else {
             nonFinite(value);
         }
@@ -192,13 +204,25 @@ public final class JsonWriter {
     }
 
     /**
-     * Appends a finite float, from the shortest decimal text of Java, in the form of the Rust
-     * runtime.
+     * Gets the text of a subnormal float rounded to one digit.
      *
-     * <p>Java and the Rust runtime pick the same digits. The Rust runtime writes a {@code double}
-     * from {@code 1e-5} to less than {@code 1e16}, and a {@code float} from {@code 1e-6} to less
-     * than {@code 1e13}, with a decimal point and no exponent, and other values as
-     * {@code 1.25e+20} or {@code 3e-7}.
+     * <p>Java writes at least two digits, but one can be enough to read back a subnormal float. The
+     * Rust runtime writes {@code 5e-324} where Java writes {@code 4.9E-324}.
+     *
+     * @param value the value
+     * @return the text
+     */
+    private static String roundToDigit(double value) {
+        return new BigDecimal(value).round(new MathContext(1)).toString();
+    }
+
+    /**
+     * Appends a finite float, from its shortest decimal text, in the form of the Rust runtime.
+     *
+     * <p>Java and the Rust runtime pick the same digits, except for the ones of
+     * {@link #roundToDigit}. The Rust runtime writes a {@code double} from {@code 1e-5} to less
+     * than {@code 1e16}, and a {@code float} from {@code 1e-6} to less than {@code 1e13}, with a
+     * decimal point and no exponent, and other values as {@code 1.25e+20} or {@code 3e-7}.
      *
      * @param java the text of the float from Java
      * @param isFloat whether the float is a {@code float} and not a {@code double}

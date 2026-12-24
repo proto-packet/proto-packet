@@ -122,6 +122,11 @@ inline Error Type<::deprecated::OldPoint>::write_json(JsonWriter& out, const Val
 }
 
 inline Error Type<::deprecated::OldPoint>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U8>(value.x);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "x") {

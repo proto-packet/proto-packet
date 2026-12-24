@@ -1,8 +1,8 @@
 use crate::go::GoNames;
 use crate::{Language, ProjectLayout, ServiceClients, is_byte};
 use proto_packet_tree::{
-    DependencyFile, GeneralType, LinkedProject, ModNameRef, ModPath, ModPathRef, QualifiedName,
-    QualifiedNameRef, TypeDec, TypeTag, WithTypeName, WithTypeTag,
+    DependencyFile, FloatType, GeneralType, LinkedProject, ModNameRef, ModPath, ModPathRef,
+    QualifiedName, QualifiedNameRef, TypeDec, TypeTag, WithTypeName, WithTypeTag,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -260,6 +260,25 @@ impl GoContext<'_> {
                 }),
                 _ => false,
             },
+        }
+    }
+
+    /// Checks if a key of the `type_tag`, which Go can compare by value, can hold a Go NaN.
+    ///
+    /// # Note
+    /// - Go never finds a NaN key in a map, so the map can have it twice.
+    pub(crate) fn has_nan(&self, type_tag: &TypeTag) -> bool {
+        match type_tag {
+            TypeTag::Float(FloatType::Float32 | FloatType::Float64) => true,
+            TypeTag::Array { base, .. } | TypeTag::Option { base } => self.has_nan(base),
+            TypeTag::Named(name) => match self.project.type_dec_with_name(name.to_ref()) {
+                Some(TypeDec::Struct(structure)) => structure
+                    .fields()
+                    .iter()
+                    .any(|field| self.has_nan(field.type_tag())),
+                _ => false,
+            },
+            _ => false,
         }
     }
 }

@@ -190,6 +190,13 @@ inline Error Type<::structs::layout::TextHolder>::write_json(JsonWriter& out, co
 }
 
 inline Error Type<::structs::layout::TextHolder>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U8>(value.id);
+        fields.read<Type<::structs::layout::Texts>>(value.texts);
+        fields.read<String>(value.note);
+        return fields.finish();
+    }
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "id") {

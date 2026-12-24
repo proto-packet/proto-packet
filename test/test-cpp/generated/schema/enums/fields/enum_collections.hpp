@@ -307,6 +307,14 @@ inline Error Type<::enums::fields::EnumCollections>::write_json(JsonWriter& out,
 }
 
 inline Error Type<::enums::fields::EnumCollections>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<List<Enum<::enums::colors::Color>>>(value.one);
+        fields.read<Array<Enum<::enums::colors::Color>, 3>>(value.two);
+        fields.read<MapCodec<Enum<::enums::colors::Level>, Enum<::enums::colors::Color>>>(value.three);
+        fields.read<Option<Array<Enum<::enums::colors::Level>, 2>>>(value.four);
+        return fields.finish();
+    }
     value.four.reset();
     std::array<bool, 4> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {

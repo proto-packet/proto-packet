@@ -93,24 +93,34 @@ final class Vectors {
     static List<Vector> all() throws IOException, JsonException {
         List<Vector> vectors = new ArrayList<>();
         for (String line : Files.readAllLines(Path.of(System.getProperty("vectors")))) {
-            JsonReader reader = new JsonReader(line);
-            reader.beginObject();
-            String type = null;
-            String json = null;
-            String hex = null;
-            while (reader.hasNext()) {
-                switch (reader.nextName()) {
-                    case "type" -> type = reader.nextString();
-                    case "json" -> json = reader.nextString();
-                    case "hex" -> hex = reader.nextString();
-                    default -> reader.skipValue();
-                }
-            }
-            reader.endObject();
-            reader.end();
-            vectors.add(new Vector(type, json, hex));
+            vectors.add(vector(line));
         }
         return vectors;
+    }
+
+    /**
+     * Reads the vector of a line.
+     *
+     * @param line the line of the file
+     * @return the vector, whose text is {@code null} where the line has none
+     */
+    private static Vector vector(String line) throws JsonException {
+        JsonReader reader = new JsonReader(line);
+        reader.beginObject();
+        String type = null;
+        String json = null;
+        String hex = null;
+        while (reader.hasNext()) {
+            switch (reader.nextName()) {
+                case "type" -> type = reader.nextString();
+                case "json" -> json = reader.nextString();
+                case "hex" -> hex = reader.nextString();
+                default -> reader.skipValue();
+            }
+        }
+        reader.endObject();
+        reader.end();
+        return new Vector(type, json, hex);
     }
 
     /**
@@ -171,6 +181,35 @@ final class Vectors {
             reader.endObject();
             reader.end();
             vectors.add(new InvalidVector(type, hex, error));
+        }
+        return vectors;
+    }
+
+    /**
+     * A JSON test vector: a text of a type, and what it reads to.
+     *
+     * @param type the full name of the type, which is its schema name
+     * @param json the JSON text
+     * @param hex the hex text of the encoding, or {@code null} if the text is not read
+     */
+    record JsonVector(String type, String json, String hex) {
+
+        @Override
+        public String toString() {
+            return this.type + " " + this.json;
+        }
+    }
+
+    /**
+     * Reads every JSON vector, in the order of the file.
+     *
+     * @return the vectors
+     */
+    static List<JsonVector> json() throws IOException, JsonException {
+        List<JsonVector> vectors = new ArrayList<>();
+        for (String line : Files.readAllLines(Path.of(System.getProperty("jsonVectors")))) {
+            Vector vector = vector(line);
+            vectors.add(new JsonVector(vector.type(), vector.json(), vector.hex()));
         }
         return vectors;
     }

@@ -401,6 +401,19 @@ public readonly struct BoxedFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<g
     public static global::ProtoPacket.Test.Boxing.BoxedFields ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Boxing.BoxedFields fields = new global::ProtoPacket.Test.Boxing.BoxedFields
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Boxing.Point, global::ProtoPacket.Test.Boxing.PointCodec>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Boxing.Point?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Boxing.Point, global::ProtoPacket.Test.Boxing.PointCodec>>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<ushort[], global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit3>>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<string[]?, global::ProtoPacket.Codecs.NullableCodec<string[], global::ProtoPacket.Codecs.ArrayCodec<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>>>(ref reader, levels),
+                Five = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Boxing.Color, global::ProtoPacket.Test.Boxing.ColorCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Boxing.Point> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Boxing.Point> field1 = default;

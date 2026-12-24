@@ -61,7 +61,15 @@ fn integer_cases() {
 fn float_cases() {
     for value in [
         FloatCases::One(Float32::new(1.5)),
+        FloatCases::One(Float32::new(f32::from_bits(1))),
+        FloatCases::One(Float32::new(f32::from_bits(3))),
+        FloatCases::One(Float32::new(f32::from_bits(7))),
+        FloatCases::One(Float32::new(f32::MIN_POSITIVE)),
         FloatCases::Two(Float64::new(f64::NAN)),
+        FloatCases::Two(Float64::new(f64::from_bits(1))),
+        FloatCases::Two(Float64::new(f64::from_bits(10))),
+        FloatCases::Two(Float64::new(-f64::from_bits(20))),
+        FloatCases::Two(Float64::new(f64::MIN_POSITIVE)),
     ] {
         check_forms!(
             &value,

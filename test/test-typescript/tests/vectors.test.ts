@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Type } from 'proto-packet';
+import { PacketError, type Type } from 'proto-packet';
 import {
   bytes,
   checkOneEncoding,
@@ -8,7 +8,9 @@ import {
   formsOf,
   hex,
   type InvalidVector,
+  type JsonVector,
   readInvalidVectors,
+  readJsonVectors,
   readVectors,
   throwsReason,
   typeOf,
@@ -45,5 +47,19 @@ test('every invalid vector fails to decode with its reason, as each form too', a
     throwsReason(() => forms.type.decode(encoded), vector.error);
     throwsReason(() => new forms.ref(encoded), vector.error);
     throwsReason(() => new forms.buf(encoded), vector.error);
+  }
+});
+
+test('the text of every JSON vector reads to its bytes, or is not read', async (): Promise<void> => {
+  const texts: JsonVector[] = readJsonVectors();
+  assert.ok(texts.length > 0);
+  for (const vector of texts) {
+    const type: Type<unknown> = await typeOf(vector.type);
+    const message: string = `${vector.type} ${vector.json}`;
+    if (vector.hex === undefined) {
+      assert.throws(() => type.fromJson(vector.json), PacketError, message);
+    } else {
+      assert.equal(hex(type.encode(type.fromJson(vector.json))), vector.hex, message);
+    }
   }
 });

@@ -204,6 +204,13 @@ inline Error Type<::messages::nested::MessageFields>::write_json(JsonWriter& out
 }
 
 inline Error Type<::messages::nested::MessageFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::messages::nested::Label>>(value.one);
+        fields.read<Option<Type<::messages::nested::Label>>>(value.two);
+        fields.read<U32>(value.three);
+        return fields.finish();
+    }
     value.two.reset();
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {

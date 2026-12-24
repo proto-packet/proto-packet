@@ -117,6 +117,11 @@ inline Error Type<::deprecated::Keyword>::write_json(JsonWriter& out, const Valu
 }
 
 inline Error Type<::deprecated::Keyword>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Bool>(value.deprecated);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "deprecated") {

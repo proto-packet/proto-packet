@@ -215,6 +215,13 @@ inline Error Type<::structs::fields::ListFields>::write_json(JsonWriter& out, co
 }
 
 inline Error Type<::structs::fields::ListFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Array<U8, 3>>(value.one);
+        fields.read<List<U8>>(value.two);
+        fields.read<MapCodec<String, U8>>(value.three);
+        return fields.finish();
+    }
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {

@@ -1244,6 +1244,46 @@ public readonly struct WideCodec : global::ProtoPacket.Codecs.IRefCodec<global::
     public static global::ProtoPacket.Bench.PpStruct.Wide_.Wide ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Bench.PpStruct.Wide_.Wide fields = new global::ProtoPacket.Bench.PpStruct.Wide_.Wide
+            {
+                F01 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F02 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F03 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F04 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F05 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F06 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F07 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F08 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F09 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F10 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F11 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F12 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F13 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F14 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F15 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F16 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F17 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F18 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F19 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F20 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F21 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F22 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F23 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F24 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F25 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F26 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F27 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F28 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F29 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F30 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F31 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                F32 = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<uint> field0 = default;
         global::ProtoPacket.Codecs.JsonField<uint> field1 = default;

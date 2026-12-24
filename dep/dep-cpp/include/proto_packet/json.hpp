@@ -285,35 +285,12 @@ public:
 
     /// Reads a number into the `number`.
     Error number(JsonNumber& number) noexcept {
-        const char c = peek();
-        if (c != '-' && (c < '0' || c > '9')) {
-            return Error::InvalidJson;
-        }
-        const std::size_t start = pos_;
-        const bool negative = c == '-';
-        pos_ += negative ? 1 : 0;
-        if (!digits(true)) {
-            return Error::InvalidJson;
-        }
+        std::string_view text;
         bool is_float = false;
-        if (pos_ < text_.size() && text_[pos_] == '.') {
-            ++pos_;
-            if (!digits(false)) {
-                return Error::InvalidJson;
-            }
-            is_float = true;
+        if (const Error error = scan_number(text, is_float); error != Error::None) {
+            return error;
         }
-        if (pos_ < text_.size() && (text_[pos_] == 'e' || text_[pos_] == 'E')) {
-            ++pos_;
-            if (pos_ < text_.size() && (text_[pos_] == '+' || text_[pos_] == '-')) {
-                ++pos_;
-            }
-            if (!digits(false)) {
-                return Error::InvalidJson;
-            }
-            is_float = true;
-        }
-        return classify(detail::slice(text_, start, pos_ - start), negative, is_float, number);
+        return classify(text, text[0] == '-', is_float, number);
     }
 
     /// Reads the `text`, which is exactly a JSON number, into the `number`. (ex: a map key)
@@ -345,8 +322,9 @@ public:
         if (null()) {
             return Error::None;
         }
-        JsonNumber number;
-        return this->number(number);
+        std::string_view text;
+        bool is_float = false;
+        return scan_number(text, is_float);
     }
 
 private:
@@ -359,6 +337,39 @@ private:
             }
             ++pos_;
         }
+    }
+
+    /// Reads the `text` of a number, which `is_float` if it has a point or an exponent.
+    Error scan_number(std::string_view& text, bool& is_float) noexcept {
+        const char c = peek();
+        if (c != '-' && (c < '0' || c > '9')) {
+            return Error::InvalidJson;
+        }
+        const std::size_t start = pos_;
+        pos_ += c == '-' ? 1 : 0;
+        if (!digits(true)) {
+            return Error::InvalidJson;
+        }
+        is_float = false;
+        if (pos_ < text_.size() && text_[pos_] == '.') {
+            ++pos_;
+            if (!digits(false)) {
+                return Error::InvalidJson;
+            }
+            is_float = true;
+        }
+        if (pos_ < text_.size() && (text_[pos_] == 'e' || text_[pos_] == 'E')) {
+            ++pos_;
+            if (pos_ < text_.size() && (text_[pos_] == '+' || text_[pos_] == '-')) {
+                ++pos_;
+            }
+            if (!digits(false)) {
+                return Error::InvalidJson;
+            }
+            is_float = true;
+        }
+        text = detail::slice(text_, start, pos_ - start);
+        return Error::None;
     }
 
     /// Starts an array or an object with the `open` character.

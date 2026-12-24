@@ -277,6 +277,15 @@ public readonly struct BudCodec : global::ProtoPacket.Codecs.IRefCodec<global::P
     public static global::ProtoPacket.Test.Levels.Structs.Bud ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Levels.Structs.Bud fields = new global::ProtoPacket.Test.Levels.Structs.Bud
+            {
+                Leaf = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Levels.Structs.Leaf?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Levels.Structs.Leaf, global::ProtoPacket.Test.Levels.Structs.LeafCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Levels.Structs.Leaf> field0 = default;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))

@@ -559,6 +559,20 @@ inline Error Type<::numbers::floats::FloatFields>::read_json(JsonReader& in, Val
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<F16>(value.one, levels);
+        fields.read<F128>(value.two, levels);
+        fields.read<Option<F16>>(value.three, levels);
+        fields.read<Option<F128>>(value.four, levels);
+        fields.read<List<F16>>(value.five, levels);
+        fields.read<Array<F128, 2>>(value.six, levels);
+        fields.read<SetCodec<F16>>(value.seven, levels);
+        fields.read<MapCodec<F128, F16>>(value.eight, levels);
+        fields.read<List<Type<::numbers::floats::Halves>>>(value.nine, levels);
+        fields.read<List<Type<::numbers::floats::Quads>>>(value.ten, levels);
+        return fields.finish();
+    }
     value.three.reset();
     value.four.reset();
     std::array<bool, 10> seen = {};

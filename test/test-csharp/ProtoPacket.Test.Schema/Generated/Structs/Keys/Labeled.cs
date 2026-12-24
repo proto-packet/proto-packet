@@ -296,6 +296,16 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.IRefCodec<globa
     public static global::ProtoPacket.Test.Structs.Keys.Labeled ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Keys.Labeled fields = new global::ProtoPacket.Test.Structs.Keys.Labeled
+            {
+                Label = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Messages.Nested.Label, global::ProtoPacket.Test.Messages.Nested.LabelCodec>(ref reader, levels),
+                Number = global::ProtoPacket.Codecs.JsonRead.Field<byte, global::ProtoPacket.Codecs.U8Codec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Messages.Nested.Label> field0 = default;
         global::ProtoPacket.Codecs.JsonField<byte> field1 = default;

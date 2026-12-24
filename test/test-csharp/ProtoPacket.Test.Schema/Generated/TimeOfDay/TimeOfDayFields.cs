@@ -395,6 +395,19 @@ public readonly struct TimeOfDayFieldsCodec : global::ProtoPacket.Codecs.IRefCod
     public static global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields fields = new global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.TimeOfDay?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.TimeOfDay>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.TimeOfDay[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec, global::ProtoPacket.Codecs.Digit2>>(ref reader, levels),
+                Five = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.TimeOfDay.Hours>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.TimeOfDay> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.TimeOfDay> field1 = default;

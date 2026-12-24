@@ -113,6 +113,7 @@ target_include_directories(tests PRIVATE
 target_compile_definitions(tests PRIVATE
     PROTO_PACKET_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/encodings.jsonl"
     PROTO_PACKET_INVALID_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/invalid.jsonl"
+    PROTO_PACKET_JSON_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/json.jsonl"
     PROTO_PACKET_SERVICE_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/services.jsonl"
 )
 

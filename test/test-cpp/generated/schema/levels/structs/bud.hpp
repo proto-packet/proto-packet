@@ -161,6 +161,11 @@ inline Error Type<::levels::structs::Bud>::read_json(JsonReader& in, Value& valu
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Option<Type<::levels::structs::Leaf>>>(value.leaf, levels);
+        return fields.finish();
+    }
     value.leaf.reset();
     std::array<bool, 1> seen = {};
     return read_object(in, [&](std::string_view key) {

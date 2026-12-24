@@ -288,6 +288,15 @@ inline Error Type<::structs::names::FunctionNames>::write_json(JsonWriter& out, 
 }
 
 inline Error Type<::structs::names::FunctionNames>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U8>(value.new_);
+        fields.read<U8>(value.decode);
+        fields.read<U8>(value.as_bytes);
+        fields.read<U8>(value.min);
+        fields.read<U8>(value.into);
+        return fields.finish();
+    }
     std::array<bool, 5> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "new") {

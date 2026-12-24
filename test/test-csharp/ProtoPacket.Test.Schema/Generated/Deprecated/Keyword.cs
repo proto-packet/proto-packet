@@ -272,6 +272,15 @@ public readonly struct KeywordCodec : global::ProtoPacket.Codecs.IRefCodec<globa
     public static global::ProtoPacket.Test.Deprecated.Keyword ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Deprecated.Keyword fields = new global::ProtoPacket.Test.Deprecated.Keyword
+            {
+                Deprecated = global::ProtoPacket.Codecs.JsonRead.Field<bool, global::ProtoPacket.Codecs.BoolCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<bool> field0 = default;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))

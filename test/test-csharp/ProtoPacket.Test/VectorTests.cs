@@ -56,6 +56,33 @@ public class VectorTests
         SchemaTypes.CallWithRef(typeof(VectorTests), nameof(CheckInvalid), type, bytes, error);
     }
 
+    /// <summary>
+    /// Gets each vector of a JSON text.
+    /// </summary>
+    public static TheoryData<string, string, string?> JsonVectors => Support.Vectors.Json();
+
+    /// <summary>
+    /// Checks that the text reads to a value that encodes to the bytes, or that it isn't read.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(JsonVectors))]
+    public void ReadsJsonAlike(string type, string json, string? hex)
+    {
+        SchemaTypes.Call(typeof(VectorTests), nameof(CheckJson), type, json, hex);
+    }
+
+    private static void CheckJson<T, TCodec>(string json, string? hex)
+        where TCodec : ICodec<T>
+    {
+        if (hex is null)
+        {
+            Assert.Throws<PacketException>(() => Packet.FromJson<T, TCodec>(json));
+            return;
+        }
+        T read = Packet.FromJson<T, TCodec>(json);
+        Assert.Equal(hex, Convert.ToHexStringLower(Packet.Encode<T, TCodec>(read)));
+    }
+
     private static void CheckInvalid<T, TRef, TCodec>(byte[] bytes, string error)
         where TCodec : IRefCodec<T, TRef>
     {

@@ -326,6 +326,17 @@ public readonly struct GlyphCodec : global::ProtoPacket.Codecs.IRefCodec<global:
     public static global::ProtoPacket.Test.Structs.Plain.Glyph ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Plain.Glyph fields = new global::ProtoPacket.Test.Structs.Plain.Glyph
+            {
+                Character = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>(ref reader, levels),
+                Width = global::ProtoPacket.Codecs.JsonRead.Field<double, global::ProtoPacket.Codecs.F64Codec>(ref reader, levels),
+                Id = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::System.Text.Rune> field0 = default;
         global::ProtoPacket.Codecs.JsonField<double> field1 = default;

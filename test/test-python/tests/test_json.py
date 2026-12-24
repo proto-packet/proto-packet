@@ -53,14 +53,11 @@ class TestJson(unittest.TestCase):
                 fields.FloatFields.from_json(bad)
 
     def test_bytes(self) -> None:
-        """Bytes are padded base-64 text, and are also read from a list of numbers."""
+        """Bytes are padded base-64 text."""
         value = fields.ListFields(b"\x01\x02\x03", b"\xff", pp.FrozenMap({"a": 1}))
         self.assertEqual(value.to_json(), '{"one":"AQID","two":"/w==","three":{"a":1}}')
-        self.assertEqual(
-            fields.ListFields.from_json('{"one":[1,2,3],"two":[255],"three":{"a":1}}'),
-            value,
-        )
-        for bad in ['"AQI="', '"AQIDBA=="', '"/w"']:
+        self.assertEqual(fields.ListFields.from_json(value.to_json()), value)
+        for bad in ['"AQI="', '"AQIDBA=="', '"/w"', "[1,2,3]"]:
             with self.subTest(bad), self.assertRaises(pp.JsonError):
                 fields.ListFields.from_json(f'{{"one":{bad},"two":"","three":{{}}}}')
 

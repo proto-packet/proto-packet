@@ -381,6 +381,19 @@ public readonly struct LineItemCodec : global::ProtoPacket.Codecs.IRefCodec<glob
     public static global::ProtoPacket.Bench.PpStruct.Order_.LineItem ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Bench.PpStruct.Order_.LineItem fields = new global::ProtoPacket.Bench.PpStruct.Order_.LineItem
+            {
+                Sku = global::ProtoPacket.Codecs.JsonRead.Field<string, global::ProtoPacket.Codecs.StringCodec>(ref reader, levels),
+                Description = global::ProtoPacket.Codecs.JsonRead.Field<string, global::ProtoPacket.Codecs.StringCodec>(ref reader, levels),
+                Quantity = global::ProtoPacket.Codecs.JsonRead.Field<uint, global::ProtoPacket.Codecs.U32Codec>(ref reader, levels),
+                UnitPrice = global::ProtoPacket.Codecs.JsonRead.Field<long, global::ProtoPacket.Codecs.I64Codec>(ref reader, levels),
+                Discount = global::ProtoPacket.Codecs.JsonRead.Field<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<string> field0 = default;
         global::ProtoPacket.Codecs.JsonField<string> field1 = default;

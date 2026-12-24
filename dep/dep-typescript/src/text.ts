@@ -216,7 +216,7 @@ function hexValue(code: number): number {
  * - The result is lowercase and hyphenated.
  *
  * - The forms are 32 hex digits, hyphenated, braced and hyphenated, or `urn:uuid:` and hyphenated.
- * - The hex digits are in either case.
+ * - The hex digits and `urn:uuid:` are in either case.
  * - Returns `undefined` when the `text` isn't a uuid.
  */
 export function parseUuid(text: string): string | undefined {
@@ -227,7 +227,7 @@ export function parseUuid(text: string): string | undefined {
     hex = hyphenatedHex(text);
   } else if (text.length === 38 && text.startsWith('{') && text.endsWith('}')) {
     hex = hyphenatedHex(text.slice(1, 37));
-  } else if (text.length === 45 && text.startsWith('urn:uuid:')) {
+  } else if (text.length === 45 && text.slice(0, 9).toLowerCase() === 'urn:uuid:') {
     hex = hyphenatedHex(text.slice(9));
   } else {
     return undefined;

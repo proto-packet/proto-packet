@@ -82,6 +82,10 @@ inline Error Type<::structs::empty::Empty>::write_json(JsonWriter& out, const Va
 }
 
 inline Error Type<::structs::empty::Empty>::read_json(JsonReader& in, Value&) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        return fields.finish();
+    }
     return read_object(in, [&](std::string_view) {
         return in.skip();
     });

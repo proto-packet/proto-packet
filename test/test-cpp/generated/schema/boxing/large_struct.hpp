@@ -135,6 +135,11 @@ inline Error Type<::boxing::LargeStruct>::write_json(JsonWriter& out, const Valu
 }
 
 inline Error Type<::boxing::LargeStruct>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Boxed<Array<U8, 4194304>>>(value.large);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "large") {

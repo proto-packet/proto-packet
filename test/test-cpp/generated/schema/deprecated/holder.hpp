@@ -127,6 +127,11 @@ inline Error Type<::deprecated::Holder>::write_json(JsonWriter& out, const Value
 }
 
 inline Error Type<::deprecated::Holder>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::deprecated::OldPoint>>(value.point);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "point") {

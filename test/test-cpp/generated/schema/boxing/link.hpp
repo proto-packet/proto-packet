@@ -168,6 +168,12 @@ inline Error Type<::boxing::Link>::read_json(JsonReader& in, Value& value, int l
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U32>(value.value, levels);
+        fields.read<Type<::boxing::Chain>>(value.rest, levels);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "value") {

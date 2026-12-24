@@ -279,6 +279,15 @@ public readonly struct NodeLinkCodec : global::ProtoPacket.Codecs.IRefCodec<glob
     public static global::ProtoPacket.Test.Renames.NodeLink ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Renames.NodeLink fields = new global::ProtoPacket.Test.Renames.NodeLink
+            {
+                Node = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Renames.Node, global::ProtoPacket.Test.Renames.NodeCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Renames.Node> field0 = default;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))

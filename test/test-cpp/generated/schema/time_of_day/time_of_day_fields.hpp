@@ -336,6 +336,15 @@ inline Error Type<::time_of_day::TimeOfDayFields>::read_json(JsonReader& in, Val
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<TimeOfDayCodec>(value.one, levels);
+        fields.read<Option<TimeOfDayCodec>>(value.two, levels);
+        fields.read<List<TimeOfDayCodec>>(value.three, levels);
+        fields.read<Array<TimeOfDayCodec, 2>>(value.four, levels);
+        fields.read<List<Type<::time_of_day::Hours>>>(value.five, levels);
+        return fields.finish();
+    }
     value.two.reset();
     std::array<bool, 5> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {

@@ -460,6 +460,18 @@ inline Error Type<::numbers::probabilities::ProbabilityFields>::read_json(JsonRe
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<P8>(value.one, levels);
+        fields.read<P16>(value.two, levels);
+        fields.read<P32>(value.three, levels);
+        fields.read<Option<P8>>(value.four, levels);
+        fields.read<List<P32>>(value.five, levels);
+        fields.read<Array<P16, 3>>(value.six, levels);
+        fields.read<MapCodec<P8, P32>>(value.seven, levels);
+        fields.read<List<Type<::numbers::probabilities::Odds>>>(value.eight, levels);
+        return fields.finish();
+    }
     value.four.reset();
     std::array<bool, 8> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {

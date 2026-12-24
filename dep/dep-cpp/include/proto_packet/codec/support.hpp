@@ -933,6 +933,43 @@ Error check_seen(const std::array<bool, N>& seen) noexcept {
     return Error::None;
 }
 
+/// A reader of the JSON array of the fields of a struct, in declaration order.
+///
+/// # Note
+/// - The first error is kept until the end, and nothing is read after it.
+class FieldsReader {
+public:
+    /// Creates a reader of the fields of a struct with the `in` reader.
+    explicit FieldsReader(JsonReader& in) noexcept
+        : in_(in),
+          error_(in.begin_array()) {}
+
+    /// Reads the next field into the `value`, with the codec `C` of the whole field.
+    template <typename C>
+    void read(C::Value& value, int levels = max_levels) {
+        bool more = true;
+        if (error_ == Error::None) {
+            error_ = in_.next_element(more);
+        }
+        if (error_ == Error::None) {
+            error_ = more ? read_json_value<C>(in_, value, levels) : Error::InvalidJson;
+        }
+    }
+
+    /// Reads the end of the array.
+    Error finish() noexcept {
+        bool more = false;
+        if (error_ == Error::None) {
+            error_ = in_.next_element(more);
+        }
+        return more ? Error::InvalidJson : error_;
+    }
+
+private:
+    JsonReader& in_;
+    Error error_;
+};
+
 /// Writes the JSON of the case with the `name`, before its value. (ex: `{"Circle":`)
 inline void begin_case(JsonWriter& out, std::string_view name) {
     out.put('{');

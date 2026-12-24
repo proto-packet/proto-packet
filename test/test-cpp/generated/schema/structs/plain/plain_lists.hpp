@@ -392,6 +392,18 @@ inline Error Type<::structs::plain::PlainLists>::read_json(JsonReader& in, Value
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<List<Type<::structs::nested::Point>>>(value.one, levels);
+        fields.read<List<Type<::structs::plain::Vector>>>(value.two, levels);
+        fields.read<List<Type<::structs::plain::Triangle>>>(value.three, levels);
+        fields.read<List<Type<::structs::plain::Weighted>>>(value.four, levels);
+        fields.read<List<Type<::structs::plain::Glyph>>>(value.five, levels);
+        fields.read<List<Type<::structs::plain::Padded>>>(value.six, levels);
+        fields.read<List<F64>>(value.seven, levels);
+        fields.read<List<Char>>(value.eight, levels);
+        return fields.finish();
+    }
     std::array<bool, 8> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {

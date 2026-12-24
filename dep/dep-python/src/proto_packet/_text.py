@@ -28,6 +28,17 @@ def to_f32(value: float) -> float:
     return result
 
 
+def int_to_f32(value: int) -> float:
+    """Rounds the `value` of up to 64 bits to the nearest `f32`.
+
+    - A `float` rounds a larger value to 53 bits, so its low bits are first folded into one bit.
+      Then the value is only rounded once.
+    """
+    if value.bit_length() > 53:
+        value = (value >> 11 | (value & 0x7FF != 0)) << 11
+    return to_f32(value)
+
+
 def _split(text: str) -> tuple[str, int]:
     """Splits the `repr` of a positive float into its digits and the exponent of its first digit."""
     mantissa, _, exponent = text.partition("e")

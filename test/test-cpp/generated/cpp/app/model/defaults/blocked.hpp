@@ -163,6 +163,12 @@ inline Error Type<::app::model::defaults::Blocked>::write_json(JsonWriter& out, 
 }
 
 inline Error Type<::app::model::defaults::Blocked>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::app::model::defaults::Never>>(value.never);
+        fields.read<Boxed<Type<::app::model::defaults::Leaf>>>(value.leaf);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "never") {

@@ -348,6 +348,15 @@ inline Error Type<::boxing::BoxedFields>::write_json(JsonWriter& out, const Valu
 }
 
 inline Error Type<::boxing::BoxedFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Boxed<Type<::boxing::Point>>>(value.one);
+        fields.read<Option<Boxed<Type<::boxing::Point>>>>(value.two);
+        fields.read<Boxed<Array<U16, 3>>>(value.three);
+        fields.read<Option<Boxed<Array<String, 2>>>>(value.four);
+        fields.read<Enum<::boxing::Color>>(value.five);
+        return fields.finish();
+    }
     value.two.reset();
     value.four.reset();
     std::array<bool, 5> seen = {};

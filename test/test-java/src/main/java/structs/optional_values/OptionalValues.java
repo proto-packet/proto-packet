@@ -622,17 +622,9 @@ public final class OptionalValues
             Json.element(reader, "three");
             value.three = THREE_CODEC.readJson(reader);
             Json.element(reader, "four");
-            if (reader.peek() == JsonReader.Token.NULL) {
-                reader.nextNull();
-            } else {
-                value.four = FOUR_CODEC.readJson(reader);
-            }
+            value.four = Containers.option(FOUR_CODEC).readJson(reader).orElse(null);
             Json.element(reader, "five");
-            if (reader.peek() == JsonReader.Token.NULL) {
-                reader.nextNull();
-            } else {
-                value.five = FIVE_CODEC.readJson(reader);
-            }
+            value.five = Containers.option(FIVE_CODEC).readJson(reader).orElse(null);
             Json.element(reader, "six");
             value.six = SIX_CODEC.readJson(reader);
             Json.element(reader, "seven");

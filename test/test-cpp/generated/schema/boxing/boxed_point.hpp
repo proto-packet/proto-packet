@@ -125,6 +125,11 @@ inline Error Type<::boxing::BoxedPoint>::write_json(JsonWriter& out, const Value
 }
 
 inline Error Type<::boxing::BoxedPoint>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Boxed<Type<::boxing::Point>>>(value.point);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "point") {

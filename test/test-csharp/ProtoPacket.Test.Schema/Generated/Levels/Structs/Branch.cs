@@ -465,6 +465,21 @@ public readonly struct BranchCodec : global::ProtoPacket.Codecs.IRefCodec<global
     public static global::ProtoPacket.Test.Levels.Structs.Branch ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Levels.Structs.Branch fields = new global::ProtoPacket.Test.Levels.Structs.Branch
+            {
+                Leaf = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Levels.Structs.Leaf?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Levels.Structs.Leaf, global::ProtoPacket.Test.Levels.Structs.LeafCodec>>(ref reader, levels),
+                Twig = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Levels.Structs.Twig?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Levels.Structs.Twig, global::ProtoPacket.Test.Levels.Structs.TwigCodec>>(ref reader, levels),
+                Bud = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Levels.Structs.Bud?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>>(ref reader, levels),
+                Pair = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Levels.Structs.Bud[]?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Levels.Structs.Bud[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec, global::ProtoPacket.Codecs.Digit2>>>(ref reader, levels),
+                Buds = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>>(ref reader, levels),
+                Labels = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<byte, global::ProtoPacket.Test.Levels.Structs.Bud>, global::ProtoPacket.Codecs.MapCodec<byte, global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Test.Levels.Structs.BudCodec>>(ref reader, levels),
+                Next = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Levels.Structs.Branch?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Levels.Structs.Branch, global::ProtoPacket.Test.Levels.Structs.BranchCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Levels.Structs.Leaf> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Levels.Structs.Twig> field1 = default;

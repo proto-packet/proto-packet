@@ -434,6 +434,18 @@ inline Error Type<::structs::sets::SetFields>::read_json(JsonReader& in, Value& 
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<SetCodec<U32>>(value.one, levels);
+        fields.read<SetCodec<String>>(value.two, levels);
+        fields.read<SetCodec<Type<::structs::nested::Point>>>(value.three, levels);
+        fields.read<SetCodec<List<U8>>>(value.four, levels);
+        fields.read<SetCodec<SetCodec<U8>>>(value.five, levels);
+        fields.read<Option<SetCodec<UuidCodec>>>(value.six, levels);
+        fields.read<SetCodec<Type<::structs::empty::Empty>>>(value.seven, levels);
+        fields.read<SetCodec<Bool>>(value.eight, levels);
+        return fields.finish();
+    }
     value.six.reset();
     std::array<bool, 8> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {

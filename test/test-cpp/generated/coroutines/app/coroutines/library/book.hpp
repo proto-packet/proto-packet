@@ -156,6 +156,12 @@ inline Error Type<::app::coroutines::library::Book>::write_json(JsonWriter& out,
 }
 
 inline Error Type<::app::coroutines::library::Book>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U32>(value.id);
+        fields.read<String>(value.title);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "id") {

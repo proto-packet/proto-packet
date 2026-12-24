@@ -162,6 +162,12 @@ inline Error Type<::structs::fields::FloatFields>::write_json(JsonWriter& out, c
 }
 
 inline Error Type<::structs::fields::FloatFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<F32>(value.one);
+        fields.read<F64>(value.two);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {

@@ -12,6 +12,7 @@ import io.github.protopacket.types.TimeOfDay;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -656,7 +657,8 @@ public final class Json {
      */
     public static UUID keyUuid(JsonReader reader, String text) throws JsonException {
         String hex = text;
-        if (hex.length() == 45 && hex.startsWith("urn:uuid:")) {
+        if (hex.length() == 45
+                && hex.substring(0, 9).toLowerCase(Locale.ROOT).equals("urn:uuid:")) {
             hex = hex.substring(9);
         } else if (hex.length() == 38 && hex.charAt(0) == '{' && hex.charAt(37) == '}') {
             hex = hex.substring(1, 37);

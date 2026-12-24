@@ -403,6 +403,20 @@ public readonly struct BigIntFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<
     public static global::ProtoPacket.Test.Numbers.BigInts.BigIntFields ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Numbers.BigInts.BigIntFields fields = new global::ProtoPacket.Test.Numbers.BigInts.BigIntFields
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Numerics.BigInteger?, global::ProtoPacket.Codecs.ValueNullableCodec<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::System.Numerics.BigInteger>, global::ProtoPacket.Codecs.ListCodec<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Numerics.BigInteger[], global::ProtoPacket.Codecs.ArrayCodec<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec, global::ProtoPacket.Codecs.Digit2>>(ref reader, levels),
+                Five = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedSet<global::System.Numerics.BigInteger>, global::ProtoPacket.Codecs.SetCodec<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>>(ref reader, levels),
+                Six = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger>, global::ProtoPacket.Codecs.MapCodec<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec, global::ProtoPacket.Codecs.BigIntCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::System.Numerics.BigInteger> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Numerics.BigInteger> field1 = default;

@@ -296,6 +296,16 @@ public readonly struct SpecialTypesCodec : global::ProtoPacket.Codecs.IRefCodec<
     public static global::ProtoPacket.Test.Structs.Types.SpecialTypes ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Types.SpecialTypes fields = new global::ProtoPacket.Test.Structs.Types.SpecialTypes
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<string, global::ProtoPacket.Codecs.StringCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::System.Guid> field0 = default;
         global::ProtoPacket.Codecs.JsonField<string> field1 = default;

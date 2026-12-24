@@ -397,6 +397,19 @@ public readonly struct SeatCodec : global::ProtoPacket.Codecs.IRefCodec<global::
     public static global::ProtoPacket.Test.Game.Table_.Seat ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Game.Table_.Seat fields = new global::ProtoPacket.Test.Game.Table_.Seat
+            {
+                Place = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Core.Shapes.Point, global::ProtoPacket.Test.Core.Shapes.PointCodec>(ref reader, levels),
+                Path = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Core.Shapes.Point>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Core.Shapes.Point, global::ProtoPacket.Test.Core.Shapes.PointCodec>>(ref reader, levels),
+                Tip = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Core.Money.Amount?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Core.Money.Amount, global::ProtoPacket.Test.Core.Money.AmountCodec>>(ref reader, levels),
+                Currency = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Core.Money.Currency, global::ProtoPacket.Test.Core.Money.CurrencyCodec>(ref reader, levels),
+                Hand = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Cards.Deck_.Card>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Cards.Deck_.Card, global::ProtoPacket.Test.Cards.Deck_.CardCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Core.Shapes.Point> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.List<global::ProtoPacket.Test.Core.Shapes.Point>> field1 = default;

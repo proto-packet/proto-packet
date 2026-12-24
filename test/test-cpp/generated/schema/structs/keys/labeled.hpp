@@ -159,6 +159,12 @@ inline Error Type<::structs::keys::Labeled>::write_json(JsonWriter& out, const V
 }
 
 inline Error Type<::structs::keys::Labeled>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::messages::nested::Label>>(value.label);
+        fields.read<U8>(value.number);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "label") {

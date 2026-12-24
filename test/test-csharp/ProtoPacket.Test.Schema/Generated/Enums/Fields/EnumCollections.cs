@@ -371,6 +371,18 @@ public readonly struct EnumCollectionsCodec : global::ProtoPacket.Codecs.IRefCod
     public static global::ProtoPacket.Test.Enums.Fields.EnumCollections ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Enums.Fields.EnumCollections fields = new global::ProtoPacket.Test.Enums.Fields.EnumCollections
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Enums.Colors.Color>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Enums.Colors.Color[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec, global::ProtoPacket.Codecs.Digit3>>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.LevelCodec, global::ProtoPacket.Test.Enums.Colors.ColorCodec>>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Enums.Colors.Level[]?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Enums.Colors.Level[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec, global::ProtoPacket.Codecs.Digit2>>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.List<global::ProtoPacket.Test.Enums.Colors.Color>> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Enums.Colors.Color[]> field1 = default;

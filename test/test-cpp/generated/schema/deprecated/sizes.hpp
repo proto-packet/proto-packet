@@ -205,6 +205,13 @@ inline Error Type<::deprecated::Sizes>::write_json(JsonWriter& out, const Value&
 }
 
 inline Error Type<::deprecated::Sizes>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U8>(value.width);
+        fields.read<U8>(value.old_width);
+        fields.read<List<String>>(value.old_names);
+        return fields.finish();
+    }
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "width") {

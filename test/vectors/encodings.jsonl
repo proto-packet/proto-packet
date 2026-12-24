@@ -338,7 +338,15 @@
 {"type":"time_of_day.TimeOfDayFields","json":"{\"one\":\"00:00:00\",\"three\":[],\"four\":[\"00:00:00\",\"00:00:00\"],\"five\":[]}","hex":"00000000000000000000000000000000000000000000000000000000000000000004000000"}
 {"type":"time_of_day.TimeOfDayFields","json":"{\"one\":\"09:30:00\",\"two\":\"23:59:59.999999999\",\"three\":[\"00:00:01\",\"23:59:59.999999999\"],\"four\":[\"12:00:00\",\"23:59:59.999999999\"],\"five\":[{\"opens\":\"09:00:00\",\"closes\":\"17:30:00\"},{\"opens\":\"10:00:00\",\"closes\":\"23:59:59.999999999\"}]}","hex":"00f0d9ce1a1f0000ffff4e91944e00000080a7484a270000ffff4e91944e0000011400000000ca9a3b00000000ffff4e91944e000000a07db6771d000000f09e544c390000004036e7bd200000ffff4e91944e0000"}
 {"type":"time_of_day.TimeOfDayMessage","json":"{\"one\":\"23:59:59.999999999\"}","hex":"00000100000000000000ffff4e91944e0000"}
+{"type":"variants.cases.FloatCases","json":"{\"One\":1.1754944e-38}","hex":"010000008000"}
 {"type":"variants.cases.FloatCases","json":"{\"One\":1.5}","hex":"01000000c03f"}
+{"type":"variants.cases.FloatCases","json":"{\"One\":1e-44}","hex":"010007000000"}
+{"type":"variants.cases.FloatCases","json":"{\"One\":1e-45}","hex":"010001000000"}
+{"type":"variants.cases.FloatCases","json":"{\"One\":4e-45}","hex":"010003000000"}
+{"type":"variants.cases.FloatCases","json":"{\"Two\":-1e-322}","hex":"02001400000000000080"}
+{"type":"variants.cases.FloatCases","json":"{\"Two\":2.2250738585072014e-308}","hex":"02000000000000001000"}
+{"type":"variants.cases.FloatCases","json":"{\"Two\":5e-323}","hex":"02000a00000000000000"}
+{"type":"variants.cases.FloatCases","json":"{\"Two\":5e-324}","hex":"02000100000000000000"}
 {"type":"variants.cases.FloatCases","json":"{\"Two\":\"NaN\"}","hex":"0200000000000000f87f"}
 {"type":"variants.cases.GeneralCases","json":"{\"Four\":\"text\"}","hex":"040074657874"}
 {"type":"variants.cases.GeneralCases","json":"{\"One\":true}","hex":"010001"}

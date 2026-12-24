@@ -156,6 +156,12 @@ inline Error Type<::structs::types::SpecialTypes>::write_json(JsonWriter& out, c
 }
 
 inline Error Type<::structs::types::SpecialTypes>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<UuidCodec>(value.one);
+        fields.read<String>(value.two);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {

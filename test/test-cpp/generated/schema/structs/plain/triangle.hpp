@@ -188,6 +188,12 @@ inline Error Type<::structs::plain::Triangle>::write_json(JsonWriter& out, const
 }
 
 inline Error Type<::structs::plain::Triangle>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Array<Type<::structs::plain::Vector>, 3>>(value.corners);
+        fields.read<Type<::structs::plain::Vector>>(value.normal);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "corners") {

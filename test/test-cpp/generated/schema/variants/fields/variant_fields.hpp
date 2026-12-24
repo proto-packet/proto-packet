@@ -206,6 +206,13 @@ inline Error Type<::variants::fields::VariantFields>::read_json(JsonReader& in, 
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::variants::shapes::Shape>>(value.one, levels);
+        fields.read<Option<Type<::variants::shapes::Shape>>>(value.two, levels);
+        fields.read<U8>(value.three, levels);
+        return fields.finish();
+    }
     value.two.reset();
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {

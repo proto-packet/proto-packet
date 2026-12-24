@@ -314,6 +314,14 @@ inline Error Type<::structs::optional_fields::GeneralFields>::write_json(JsonWri
 }
 
 inline Error Type<::structs::optional_fields::GeneralFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Option<Bool>>(value.one);
+        fields.read<Option<UuidCodec>>(value.two);
+        fields.read<Option<Char>>(value.three);
+        fields.read<Option<String>>(value.four);
+        return fields.finish();
+    }
     value.one.reset();
     value.two.reset();
     value.three.reset();

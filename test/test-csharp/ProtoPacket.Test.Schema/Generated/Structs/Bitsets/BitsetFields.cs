@@ -353,6 +353,18 @@ public readonly struct BitsetFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<
     public static global::ProtoPacket.Test.Structs.Bitsets.BitsetFields ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Bitsets.BitsetFields fields = new global::ProtoPacket.Test.Structs.Bitsets.BitsetFields
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Bitset?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Bitset>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec, global::ProtoPacket.Codecs.BitsetCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Bitset> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Bitset> field1 = default;

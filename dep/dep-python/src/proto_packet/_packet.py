@@ -21,6 +21,7 @@ from proto_packet._codec import (
     decode_error,
     encode_error,
 )
+from proto_packet._collections import read_json_option
 from proto_packet._errors import DecodeError, EncodeError, JsonError, Reason
 from proto_packet._json import (
     JsonObject,
@@ -586,12 +587,9 @@ class Field:
 
     def read_element(self, j: Any, levels: int) -> Any:
         """Reads the field from its element of the JSON array of a struct."""
-        if not self.is_optional:
-            return self.codec.read_json(j, levels)
-        if j is None:
-            return None
-        value: Any = self.codec.read_json(j, levels)
-        return Some(value) if self.is_some else value
+        if self.is_optional:
+            return read_json_option(self.codec, j, levels)
+        return self.codec.read_json(j, levels)
 
 
 def _write_fields(fields: tuple[Field, ...], v: object, out: list[str]) -> int:

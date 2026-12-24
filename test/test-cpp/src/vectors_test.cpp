@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <fstream>
 #include <map>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -32,16 +33,19 @@ const Checks* vector_checks(std::string_view name) {
 
 namespace {
 
-/// A vector of `test/vectors/encodings.jsonl` or of `test/vectors/invalid.jsonl`.
+/// A vector of `test/vectors/encodings.jsonl`, `invalid.jsonl` or `json.jsonl`.
 struct Vector {
     /// The qualified schema name of the type.
     std::string type;
 
-    /// The JSON, of a valid vector.
+    /// The JSON, which an invalid vector doesn't have.
     std::string json;
 
     /// The encoded bytes, in hex.
     std::string hex;
+
+    /// Checks if the vector has encoded bytes, which a JSON text that isn't read doesn't.
+    bool has_hex = false;
 
     /// The name of the error, of an invalid vector. (ex: `InvalidFloat`)
     std::string error;
@@ -60,6 +64,7 @@ Vector read_vector(std::string_view line) {
                 return in.string(vector.json);
             }
             if (key == "hex") {
+                vector.has_hex = true;
                 return in.string(vector.hex);
             }
             if (key == "error") {
@@ -136,6 +141,22 @@ TEST(invalid_vectors) {
             error_names.begin());
         CHECK(index < error_names.size());
         CHECK_EQ(invalid_error(vector.type, test::bytes(vector.hex)), error_names.at(index).second);
+    }
+}
+
+/// Checks that the text of each JSON vector reads to its bytes or isn't read, as in every language.
+TEST(json_vectors) {
+    std::string failures;
+    for (const Vector& vector : read_vectors(PROTO_PACKET_JSON_VECTORS)) {
+        const test::Checks* const checks = test::vector_checks(vector.type);
+        CHECK(checks != nullptr);
+        const std::optional<std::vector<std::uint8_t>> bytes = checks->read(vector.json);
+        if (vector.has_hex ? bytes != test::bytes(vector.hex) : bytes.has_value()) {
+            failures += "\n  " + vector.type + " " + vector.json;
+        }
+    }
+    if (!failures.empty()) {
+        test::fail(__FILE__, __LINE__, "failed JSON vectors:" + failures);
     }
 }
 

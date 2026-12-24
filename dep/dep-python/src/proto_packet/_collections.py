@@ -10,7 +10,6 @@ from typing import Any, Final
 
 from proto_packet._codec import (
     MAX_LEN,
-    U8,
     Codec,
     check_header,
     check_len,
@@ -19,7 +18,14 @@ from proto_packet._codec import (
     encode_error,
 )
 from proto_packet._errors import Reason
-from proto_packet._json import JsonObject, describe, expect_list, fail, json_string
+from proto_packet._json import (
+    JsonObject,
+    describe,
+    expect_list,
+    expect_str,
+    fail,
+    json_string,
+)
 from proto_packet._text import base64_decoded_len, base64_from_text, base64_text
 from proto_packet._values import FrozenMap, Some
 from proto_packet._views import BitsRef, ListRef, MapRef, SetRef, array_view, bits_count
@@ -179,15 +185,12 @@ class BytesCodec(Codec[bytes]):
 
 
 def read_json_bytes(j: Any) -> bytes:
-    """Reads bytes from their base-64 text, or from an array of their numbers."""
-    if type(j) is str:
-        data: bytes | None = base64_from_text(j)
-        if data is None:
-            fail(f"expected base-64 text, got {json_string(j)}")
-        return data
-    if type(j) is list:
-        return bytes(U8.read_json(byte, 0) for byte in j)
-    fail(f"expected base-64 text, got {describe(j)}")
+    """Reads bytes from their base-64 text."""
+    text: str = expect_str(j, "base-64 text")
+    data: bytes | None = base64_from_text(text)
+    if data is None:
+        fail(f"expected base-64 text, got {json_string(text)}")
+    return data
 
 
 class FixedBytesCodec(Codec[bytes]):
@@ -224,21 +227,11 @@ class FixedBytesCodec(Codec[bytes]):
         out.append(f'"{base64_text(self.raw(v))}"')
 
     def read_json(self, j: Any, levels: int) -> bytes:
-        if type(j) is str:
-            decoded_len: int | None = base64_decoded_len(j)
-            if decoded_len is None:
-                fail(f"expected base-64 text, got {json_string(j)}")
-            if decoded_len != self._len:
-                fail(f"expected {self._len} bytes, got {decoded_len}")
-            data: bytes | None = base64_from_text(j)
-            if data is None:
-                fail(f"expected base-64 text, got {json_string(j)}")
-            return data
-        if type(j) is list:
-            if len(j) != self._len:
-                fail(f"expected {self._len} bytes, got {len(j)}")
-            return bytes(U8.read_json(byte, 0) for byte in j)
-        fail(f"expected base-64 text, got {describe(j)}")
+        text: str = expect_str(j, "base-64 text")
+        decoded_len: int | None = base64_decoded_len(text)
+        if decoded_len is not None and decoded_len != self._len:
+            fail(f"expected {self._len} bytes, got {decoded_len}")
+        return read_json_bytes(text)
 
 
 class BitsetCodec(Codec[tuple[bool, ...]]):
@@ -591,6 +584,16 @@ class MapCodec[K, V](Codec[FrozenMap[K, V]]):
         return result
 
 
+def read_json_option(base: Codec[Any], j: Any, levels: int) -> Any:
+    """Reads an optional value of the `base` type, which is an array if that is optional too."""
+    if not base.is_optional:
+        return None if j is None else base.read_json(j, levels)
+    values: list[Any] = expect_list(j, "a nested optional value")
+    if len(values) > 1:
+        fail(f"expected zero or one values, got {len(values)}")
+    return Some(base.read_json(values[0], levels)) if values else None
+
+
 class OptionCodec[T](Codec[Any]):
     """An `option<T>`: `None` when it is absent.
 
@@ -670,13 +673,7 @@ class OptionCodec[T](Codec[Any]):
             base.write_json(v, out)
 
     def read_json(self, j: Any, levels: int) -> Any:
-        base: Codec[T] = self._base
-        if base.is_optional:
-            values: list[Any] = expect_list(j, "a nested optional value")
-            if len(values) > 1:
-                fail(f"expected zero or one values, got {len(values)}")
-            return Some(base.read_json(values[0], levels)) if values else None
-        return None if j is None else base.read_json(j, levels)
+        return read_json_option(self._base, j, levels)
 
 
 BITSET: Final = BitsetCodec()

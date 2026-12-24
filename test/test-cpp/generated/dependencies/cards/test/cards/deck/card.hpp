@@ -170,6 +170,12 @@ inline Error Type<::test::cards::deck::Card>::write_json(JsonWriter& out, const 
 }
 
 inline Error Type<::test::cards::deck::Card>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U8>(value.rank);
+        fields.read<Type<::test::core::money::Amount>>(value.price);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "rank") {

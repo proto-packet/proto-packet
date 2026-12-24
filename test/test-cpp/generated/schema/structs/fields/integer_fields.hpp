@@ -498,6 +498,20 @@ inline Error Type<::structs::fields::IntegerFields>::write_json(JsonWriter& out,
 }
 
 inline Error Type<::structs::fields::IntegerFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U8>(value.one);
+        fields.read<U16>(value.two);
+        fields.read<U32>(value.three);
+        fields.read<U64>(value.four);
+        fields.read<U128>(value.five);
+        fields.read<I8>(value.six);
+        fields.read<I16>(value.seven);
+        fields.read<I32>(value.eight);
+        fields.read<I64>(value.nine);
+        fields.read<I128>(value.ten);
+        return fields.finish();
+    }
     std::array<bool, 10> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {

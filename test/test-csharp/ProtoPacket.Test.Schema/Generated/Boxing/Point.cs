@@ -297,6 +297,16 @@ public readonly struct PointCodec : global::ProtoPacket.Codecs.IRefCodec<global:
     public static global::ProtoPacket.Test.Boxing.Point ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Boxing.Point fields = new global::ProtoPacket.Test.Boxing.Point
+            {
+                X = global::ProtoPacket.Codecs.JsonRead.Field<int, global::ProtoPacket.Codecs.I32Codec>(ref reader, levels),
+                Y = global::ProtoPacket.Codecs.JsonRead.Field<int, global::ProtoPacket.Codecs.I32Codec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<int> field0 = default;
         global::ProtoPacket.Codecs.JsonField<int> field1 = default;

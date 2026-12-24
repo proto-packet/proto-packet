@@ -502,6 +502,20 @@ inline Error Type<::structs::keys::KeyOrder>::read_json(JsonReader& in, Value& v
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<MapCodec<I32, U8>>(value.signed_, levels);
+        fields.read<MapCodec<Char, U8>>(value.chars, levels);
+        fields.read<MapCodec<F32, U8>>(value.floats, levels);
+        fields.read<MapCodec<DateCodec, U8>>(value.dates, levels);
+        fields.read<MapCodec<UuidCodec, U8>>(value.ids, levels);
+        fields.read<MapCodec<List<U8>, U8>>(value.lists, levels);
+        fields.read<MapCodec<Array<U16, 2>, U8>>(value.arrays, levels);
+        fields.read<MapCodec<MapCodec<U8, U8>, U8>>(value.maps, levels);
+        fields.read<MapCodec<Type<::structs::keys::Pair>, U8>>(value.pairs, levels);
+        fields.read<MapCodec<Type<::structs::keys::Labeled>, U8>>(value.labeled, levels);
+        return fields.finish();
+    }
     std::array<bool, 10> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "signed") {

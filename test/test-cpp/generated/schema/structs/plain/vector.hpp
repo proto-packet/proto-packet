@@ -204,6 +204,13 @@ inline Error Type<::structs::plain::Vector>::write_json(JsonWriter& out, const V
 }
 
 inline Error Type<::structs::plain::Vector>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<F32>(value.x);
+        fields.read<F32>(value.y);
+        fields.read<F32>(value.z);
+        return fields.finish();
+    }
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "x") {

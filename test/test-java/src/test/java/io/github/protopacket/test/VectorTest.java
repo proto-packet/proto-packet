@@ -8,8 +8,10 @@ import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
 import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
+import io.github.protopacket.json.JsonException;
 import io.github.protopacket.test.Vectors.Functions;
 import io.github.protopacket.test.Vectors.InvalidVector;
+import io.github.protopacket.test.Vectors.JsonVector;
 import io.github.protopacket.test.Vectors.Vector;
 
 import org.junit.jupiter.api.DynamicTest;
@@ -146,6 +148,30 @@ class VectorTest {
                                                                             0,
                                                                             bytes.length));
                                             assertEquals(vector.reason(), checked.reason());
+                                        }));
+    }
+
+    /** Reads the text of each JSON vector to its bytes, or checks that it isn't read. */
+    @TestFactory
+    Stream<DynamicTest> jsonVectors() throws Exception {
+        assertFalse(Vectors.json().isEmpty());
+        return Vectors.json().stream()
+                .map(
+                        (JsonVector vector) ->
+                                dynamicTest(
+                                        vector.toString(),
+                                        () -> {
+                                            Functions functions = functions(vector.type());
+                                            if (vector.hex() == null) {
+                                                assertThrows(
+                                                        JsonException.class,
+                                                        () -> functions.fromJson(vector.json()));
+                                                return;
+                                            }
+                                            Packet read = functions.fromJson(vector.json());
+                                            assertEquals(
+                                                    vector.hex(),
+                                                    Vectors.HEX.formatHex(read.encode()));
                                         }));
     }
 

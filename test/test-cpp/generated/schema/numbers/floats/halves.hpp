@@ -162,6 +162,12 @@ inline Error Type<::numbers::floats::Halves>::write_json(JsonWriter& out, const 
 }
 
 inline Error Type<::numbers::floats::Halves>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<F16>(value.a);
+        fields.read<F16>(value.b);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "a") {

@@ -207,6 +207,13 @@ inline Error Type<::structs::layout::FlagHolder>::write_json(JsonWriter& out, co
 }
 
 inline Error Type<::structs::layout::FlagHolder>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U8>(value.first);
+        fields.read<Type<::structs::layout::Flags>>(value.flags);
+        fields.read<Bool>(value.last);
+        return fields.finish();
+    }
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "first") {

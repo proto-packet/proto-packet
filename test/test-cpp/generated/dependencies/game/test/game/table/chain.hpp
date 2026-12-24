@@ -185,6 +185,12 @@ inline Error Type<::test::game::table::Chain>::read_json(JsonReader& in, Value& 
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Option<Boxed<Type<::test::game::table::Chain>>>>(value.next, levels);
+        fields.read<Option<Type<::test::core::shapes::Trail>>>(value.trail, levels);
+        return fields.finish();
+    }
     value.next.reset();
     value.trail.reset();
     std::array<bool, 2> seen = {};

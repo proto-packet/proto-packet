@@ -348,6 +348,18 @@ public readonly struct TriangleCodec : global::ProtoPacket.Codecs.IRefCodec<glob
     public static global::ProtoPacket.Bench.PpMessage.Mesh_.Triangle ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Bench.PpMessage.Mesh_.Triangle fields = new global::ProtoPacket.Bench.PpMessage.Mesh_.Triangle
+            {
+                V0 = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Bench.PpMessage.Mesh_.Vec3, global::ProtoPacket.Bench.PpMessage.Mesh_.Vec3Codec>(ref reader, levels),
+                V1 = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Bench.PpMessage.Mesh_.Vec3, global::ProtoPacket.Bench.PpMessage.Mesh_.Vec3Codec>(ref reader, levels),
+                V2 = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Bench.PpMessage.Mesh_.Vec3, global::ProtoPacket.Bench.PpMessage.Mesh_.Vec3Codec>(ref reader, levels),
+                Normal = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Bench.PpMessage.Mesh_.Vec3, global::ProtoPacket.Bench.PpMessage.Mesh_.Vec3Codec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Bench.PpMessage.Mesh_.Vec3> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Bench.PpMessage.Mesh_.Vec3> field1 = default;

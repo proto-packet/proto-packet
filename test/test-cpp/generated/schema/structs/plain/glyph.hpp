@@ -204,6 +204,13 @@ inline Error Type<::structs::plain::Glyph>::write_json(JsonWriter& out, const Va
 }
 
 inline Error Type<::structs::plain::Glyph>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Char>(value.character);
+        fields.read<F64>(value.width);
+        fields.read<UuidCodec>(value.id);
+        return fields.finish();
+    }
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "character") {

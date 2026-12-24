@@ -310,6 +310,16 @@ inline Error Type<::numbers::big_ints::BigIntFields>::write_json(JsonWriter& out
 }
 
 inline Error Type<::numbers::big_ints::BigIntFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<BigIntCodec>(value.one);
+        fields.read<Option<BigIntCodec>>(value.two);
+        fields.read<List<BigIntCodec>>(value.three);
+        fields.read<Array<BigIntCodec, 2>>(value.four);
+        fields.read<SetCodec<BigIntCodec>>(value.five);
+        fields.read<MapCodec<BigIntCodec, BigIntCodec>>(value.six);
+        return fields.finish();
+    }
     value.two.reset();
     std::array<bool, 6> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {

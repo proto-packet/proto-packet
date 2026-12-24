@@ -60,6 +60,7 @@ target_compile_definitions(
     PRIVATE
     PACKET_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/encodings.jsonl"
     PACKET_INVALID_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/invalid.jsonl"
+    PACKET_JSON_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/json.jsonl"
     PACKET_SERVICE_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/services.jsonl"
     _POSIX_C_SOURCE=200809L
     # Without the type checks of libcurl, whose macros make each `curl_easy_setopt` a large block

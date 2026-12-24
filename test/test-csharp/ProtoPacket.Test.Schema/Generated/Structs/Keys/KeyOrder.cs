@@ -494,6 +494,24 @@ public readonly struct KeyOrderCodec : global::ProtoPacket.Codecs.IRefCodec<glob
     public static global::ProtoPacket.Test.Structs.Keys.KeyOrder ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Keys.KeyOrder fields = new global::ProtoPacket.Test.Structs.Keys.KeyOrder
+            {
+                Signed = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<int, byte>, global::ProtoPacket.Codecs.MapCodec<int, byte, global::ProtoPacket.Codecs.I32Codec, global::ProtoPacket.Codecs.U8Codec>>(ref reader, levels),
+                Chars = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<global::System.Text.Rune, byte>, global::ProtoPacket.Codecs.MapCodec<global::System.Text.Rune, byte, global::ProtoPacket.Codecs.CharCodec, global::ProtoPacket.Codecs.U8Codec>>(ref reader, levels),
+                Floats = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<float, byte>, global::ProtoPacket.Codecs.MapCodec<float, byte, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.U8Codec>>(ref reader, levels),
+                Dates = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Date, byte>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Date, byte, global::ProtoPacket.Codecs.DateCodec, global::ProtoPacket.Codecs.U8Codec>>(ref reader, levels),
+                Ids = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<global::System.Guid, byte>, global::ProtoPacket.Codecs.MapCodec<global::System.Guid, byte, global::ProtoPacket.Codecs.UuidCodec, global::ProtoPacket.Codecs.U8Codec>>(ref reader, levels),
+                Lists = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<byte[], byte>, global::ProtoPacket.Codecs.MapCodec<byte[], byte, global::ProtoPacket.Codecs.BytesCodec, global::ProtoPacket.Codecs.U8Codec>>(ref reader, levels),
+                Arrays = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<ushort[], byte>, global::ProtoPacket.Codecs.MapCodec<ushort[], byte, global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.U8Codec>>(ref reader, levels),
+                Maps = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<global::System.Collections.Generic.SortedDictionary<byte, byte>, byte>, global::ProtoPacket.Codecs.MapCodec<global::System.Collections.Generic.SortedDictionary<byte, byte>, byte, global::ProtoPacket.Codecs.MapCodec<byte, byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.Codecs.U8Codec>>(ref reader, levels),
+                Pairs = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Structs.Keys.Pair, byte>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Test.Structs.Keys.Pair, byte, global::ProtoPacket.Test.Structs.Keys.PairCodec, global::ProtoPacket.Codecs.U8Codec>>(ref reader, levels),
+                Labeled = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Structs.Keys.Labeled, byte>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Test.Structs.Keys.Labeled, byte, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, global::ProtoPacket.Codecs.U8Codec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.SortedDictionary<int, byte>> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.SortedDictionary<global::System.Text.Rune, byte>> field1 = default;

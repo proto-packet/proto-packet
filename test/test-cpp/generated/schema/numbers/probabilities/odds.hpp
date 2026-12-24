@@ -162,6 +162,12 @@ inline Error Type<::numbers::probabilities::Odds>::write_json(JsonWriter& out, c
 }
 
 inline Error Type<::numbers::probabilities::Odds>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<P16>(value.win);
+        fields.read<P16>(value.loss);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "win") {

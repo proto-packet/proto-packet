@@ -341,6 +341,18 @@ public readonly struct CustomerCodec : global::ProtoPacket.Codecs.IRefCodec<glob
     public static global::ProtoPacket.Bench.PpStruct.Order_.Customer ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Bench.PpStruct.Order_.Customer fields = new global::ProtoPacket.Bench.PpStruct.Order_.Customer
+            {
+                Id = global::ProtoPacket.Codecs.JsonRead.Field<ulong, global::ProtoPacket.Codecs.U64Codec>(ref reader, levels),
+                Name = global::ProtoPacket.Codecs.JsonRead.Field<string, global::ProtoPacket.Codecs.StringCodec>(ref reader, levels),
+                Email = global::ProtoPacket.Codecs.JsonRead.Field<string, global::ProtoPacket.Codecs.StringCodec>(ref reader, levels),
+                Address = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Bench.PpStruct.Order_.Address, global::ProtoPacket.Bench.PpStruct.Order_.AddressCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<ulong> field0 = default;
         global::ProtoPacket.Codecs.JsonField<string> field1 = default;

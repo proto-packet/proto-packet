@@ -162,6 +162,12 @@ inline Error Type<::time_of_day::Hours>::write_json(JsonWriter& out, const Value
 }
 
 inline Error Type<::time_of_day::Hours>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<TimeOfDayCodec>(value.opens);
+        fields.read<TimeOfDayCodec>(value.closes);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "opens") {

@@ -268,6 +268,15 @@ public readonly struct LeafCodec : global::ProtoPacket.Codecs.IRefCodec<global::
     public static global::ProtoPacket.Test.Levels.Structs.Leaf ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Levels.Structs.Leaf fields = new global::ProtoPacket.Test.Levels.Structs.Leaf
+            {
+                Value = global::ProtoPacket.Codecs.JsonRead.Field<uint, global::ProtoPacket.Codecs.U32Codec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<uint> field0 = default;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))

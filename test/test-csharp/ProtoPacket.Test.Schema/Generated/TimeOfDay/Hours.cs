@@ -297,6 +297,16 @@ public readonly struct HoursCodec : global::ProtoPacket.Codecs.IRefCodec<global:
     public static global::ProtoPacket.Test.TimeOfDay.Hours ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.TimeOfDay.Hours fields = new global::ProtoPacket.Test.TimeOfDay.Hours
+            {
+                Opens = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(ref reader, levels),
+                Closes = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.TimeOfDay> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.TimeOfDay> field1 = default;

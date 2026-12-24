@@ -15,6 +15,7 @@ from proto_packet._text import (
     f32_text,
     f64_text,
     int_from_text,
+    int_to_f32,
     time_of_day_from_text,
     to_f32,
 )
@@ -209,6 +210,7 @@ class IntCodec(Codec[int]):
     """An integer of up to 64 bits.
 
     - A JSON value of 64 bits is text, since a reader could take a number as a float.
+    - A JSON key of fewer bits is the text of a JSON number, so it has no leading zeros.
     """
 
     __slots__ = ("_code", "_high", "_low", "_quoted", "_signed", "_struct")
@@ -274,7 +276,11 @@ class IntCodec(Codec[int]):
 
     def read_key_text(self, text: str) -> int:
         value: int | None = int_from_text(text, self._signed)
-        if value is None or not self._low <= value <= self._high:
+        if (
+            value is None
+            or not self._low <= value <= self._high
+            or not (self._quoted or int.__repr__(value) == text)
+        ):
             fail(
                 f"expected an integer from {self._low} to {self._high}, got {json_string(text)}"
             )
@@ -322,11 +328,6 @@ class Int128Codec(IntCodec):
     def encode_packed(self, values: Sequence[int], out: bytearray, levels: int) -> None:
         for v in values:
             out += self.raw(v)
-
-    def read_json(self, j: Any, levels: int) -> int:
-        if type(j) is int and not -(2**63) <= j < 2**64:
-            fail(f"a JSON number past 64 bits: {j!r}")
-        return super().read_json(j, levels)
 
 
 NAN: Final = float("nan")
@@ -431,11 +432,12 @@ class FloatCodec(Codec[float]):
                 return float("inf")
             if j == "-Infinity":
                 return float("-inf")
-        elif type(j) is float or type(j) is int:
+        elif type(j) is int:
+            return int_to_f32(j) if self._is_f32 else float(j)
+        elif type(j) is float:
             try:
-                value: float = float(j)
-                if value - value == 0.0:
-                    return to_f32(value) if self._is_f32 else value
+                if j - j == 0.0:
+                    return to_f32(j) if self._is_f32 else j
             except OverflowError:
                 pass
             fail(f"a float too large: {j!r}")
@@ -575,7 +577,7 @@ class UuidCodec(Codec[uuid.UUID]):
 
     def read_key_text(self, text: str) -> uuid.UUID:
         body: str = text
-        if len(body) == 45 and body.startswith("urn:uuid:"):
+        if len(body) == 45 and body[:9].lower() == "urn:uuid:":
             body = body[9:]
         elif len(body) == 38 and body.startswith("{") and body.endswith("}"):
             body = body[1:-1]
