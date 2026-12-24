@@ -18,6 +18,9 @@ type Packet interface {
 
 	// DecodeJSON reads the value from JSON.
 	DecodeJSON(r *JSONReader)
+
+	// PacketFields gets the fields of the value, by their names and tag numbers.
+	PacketFields() Fields
 }
 
 // Variant is a case of a variant.

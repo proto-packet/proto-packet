@@ -219,6 +219,16 @@ func (v *Amount) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Amount) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "units", Pointer: &v.Units},
+			{Name: "currency", Pointer: &v.Currency},
+		},
+	}
+}
+
 // AmountRef is a view of the encoded bytes of a [Amount], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -658,6 +668,17 @@ func (v *Bill) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Bill) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "amount", Tag: 1, Pointer: &v.Amount},
+			{Name: "note", Tag: 2, Pointer: &v.Note},
+		},
+		Unknown: &v.UnknownFields,
+	}
 }
 
 // BillRef is a view of the encoded bytes of a [Bill], which reads a value when it is got.

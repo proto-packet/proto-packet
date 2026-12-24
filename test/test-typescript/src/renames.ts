@@ -225,7 +225,7 @@ export interface Coords {
 /** The codec of {@link Coords}, with its binary and JSON functions. */
 export const Coords: pp.Struct<Coords, CoordsRef> = pp.struct({
   size: 12,
-  fields: ['x', 'y', 'set_y'],
+  fields: ['x', 'y', 'set_y=setY'],
   ref: () => CoordsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

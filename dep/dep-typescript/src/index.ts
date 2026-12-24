@@ -34,6 +34,7 @@ export {
   setWithoutElement,
 } from './edit.ts';
 export { PacketError, type Reason } from './error.ts';
+export type { FieldInfo, MessageAccess, StructAccess } from './fields.ts';
 export { f16Round } from './float16.ts';
 export { Float128 } from './float128.ts';
 export {

@@ -174,7 +174,7 @@ export class NodeLinkBuf extends NodeLinkMut {
  */
 export const Coords = pp.struct({
   size: 12,
-  fields: ['x', 'y', 'set_y'],
+  fields: ['x', 'y', 'set_y=setY'],
   ref: () => CoordsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

@@ -136,9 +136,9 @@ export interface WideTypes {
 export const WideTypes: pp.Struct<WideTypes, WideTypesRef> = pp.struct({
   size: -1,
   fields: [
-    'preferences_by_preferences',
-    'lists_of_maps_of_preferences_by_name',
-    'optional_preferences_by_account_name?',
+    'preferences_by_preferences=preferencesByPreferences',
+    'lists_of_maps_of_preferences_by_name=listsOfMapsOfPreferencesByName',
+    'optional_preferences_by_account_name?=optionalPreferencesByAccountName',
   ],
   ref: () => WideTypesRef,
   write(w, value, levels) {
@@ -407,7 +407,7 @@ export interface WideMessage {
 
 /** The codec of {@link WideMessage}, with its binary and JSON functions. */
 export const WideMessage: pp.Message<WideMessage, WideMessageRef> = pp.message({
-  fields: ['preferences_by_preferences:1?'],
+  fields: ['preferences_by_preferences:1?=preferencesByPreferences'],
   ref: () => WideMessageRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

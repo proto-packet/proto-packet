@@ -186,6 +186,17 @@ func (v *Entry) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Entry) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "key", Tag: 1, Pointer: &v.Key},
+			{Name: "value", Tag: 2, Pointer: &v.Value},
+		},
+		Unknown: &v.UnknownFields,
+	}
+}
+
 // EntryRef is a view of the encoded bytes of a [Entry], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -1210,6 +1221,25 @@ func (v *Collections) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Collections) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Tag: 1, Pointer: &v.One},
+			{Name: "two", Tag: 2, Pointer: &v.Two},
+			{Name: "three", Tag: 3, Pointer: &v.Three},
+			{Name: "four", Tag: 4, Pointer: &v.Four},
+			{Name: "five", Tag: 5, Pointer: &v.Five},
+			{Name: "six", Tag: 6, Pointer: &v.Six},
+			{Name: "seven", Tag: 7, Pointer: &v.Seven},
+			{Name: "eight", Tag: 8, Pointer: &v.Eight},
+			{Name: "nine", Tag: 9, Pointer: &v.Nine},
+			{Name: "ten", Tag: 10, Pointer: &v.Ten},
+		},
+		Unknown: &v.UnknownFields,
+	}
 }
 
 // CollectionsRef is a view of the encoded bytes of a [Collections], which reads a value when it is got.

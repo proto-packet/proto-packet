@@ -111,6 +111,15 @@ func (v *Leaf) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Leaf) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "value", Pointer: &v.Value},
+		},
+	}
+}
+
 // LeafRef is a view of the encoded bytes of a [Leaf], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -429,6 +438,15 @@ func (v *Twig) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[0], "leaf")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Twig) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "leaf", Pointer: &v.Leaf},
+		},
+	}
 }
 
 // TwigRef is a view of the encoded bytes of a [Twig], which reads a value when it is got.
@@ -789,6 +807,15 @@ func (v *Bud) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Bud) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "leaf", Pointer: &v.Leaf},
+		},
+	}
 }
 
 // BudRef is a view of the encoded bytes of a [Bud], which reads a value when it is got.
@@ -1203,6 +1230,16 @@ func (v *Pot) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[1], "buds")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Pot) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "bud", Pointer: &v.Bud},
+			{Name: "buds", Pointer: &v.Buds},
+		},
+	}
 }
 
 // PotRef is a view of the encoded bytes of a [Pot], which reads a value when it is got.
@@ -2014,6 +2051,21 @@ func (v *Branch) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[5], "labels")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Branch) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "leaf", Pointer: &v.Leaf},
+			{Name: "twig", Pointer: &v.Twig},
+			{Name: "bud", Pointer: &v.Bud},
+			{Name: "pair", Pointer: &v.Pair},
+			{Name: "buds", Pointer: &v.Buds},
+			{Name: "labels", Pointer: &v.Labels},
+			{Name: "next", Pointer: &v.Next},
+		},
+	}
 }
 
 // BranchRef is a view of the encoded bytes of a [Branch], which reads a value when it is got.

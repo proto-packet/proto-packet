@@ -308,6 +308,24 @@ func (v *ManyBits) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *ManyBits) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Pointer: &v.One},
+			{Name: "two", Pointer: &v.Two},
+			{Name: "three", Pointer: &v.Three},
+			{Name: "four", Pointer: &v.Four},
+			{Name: "five", Pointer: &v.Five},
+			{Name: "six", Pointer: &v.Six},
+			{Name: "seven", Pointer: &v.Seven},
+			{Name: "eight", Pointer: &v.Eight},
+			{Name: "nine", Pointer: &v.Nine},
+			{Name: "ten", Pointer: &v.Ten},
+		},
+	}
+}
+
 // ManyBitsRef is a view of the encoded bytes of a [ManyBits], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -973,6 +991,16 @@ func (v *Flags) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Flags) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "set", Pointer: &v.Set},
+			{Name: "count", Pointer: &v.Count},
+		},
+	}
+}
+
 // FlagsRef is a view of the encoded bytes of a [Flags], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -1391,6 +1419,17 @@ func (v *FlagHolder) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[2], "last")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *FlagHolder) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "first", Pointer: &v.First},
+			{Name: "flags", Pointer: &v.Flags},
+			{Name: "last", Pointer: &v.Last},
+		},
+	}
 }
 
 // FlagHolderRef is a view of the encoded bytes of a [FlagHolder], which reads a value when it is got.
@@ -1875,6 +1914,17 @@ func (v *Texts) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Texts) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Pointer: &v.One},
+			{Name: "two", Pointer: &v.Two},
+			{Name: "three", Pointer: &v.Three},
+		},
+	}
+}
+
 // TextsRef is a view of the encoded bytes of a [Texts], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -2291,6 +2341,17 @@ func (v *TextHolder) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[2], "note")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *TextHolder) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "id", Pointer: &v.Id},
+			{Name: "texts", Pointer: &v.Texts},
+			{Name: "note", Pointer: &v.Note},
+		},
+	}
 }
 
 // TextHolderRef is a view of the encoded bytes of a [TextHolder], which reads a value when it is got.
@@ -2799,6 +2860,17 @@ func (v *OddArrays) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[2], "last")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *OddArrays) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "flags", Pointer: &v.Flags},
+			{Name: "empties", Pointer: &v.Empties},
+			{Name: "last", Pointer: &v.Last},
+		},
+	}
 }
 
 // OddArraysRef is a view of the encoded bytes of a [OddArrays], which reads a value when it is got.

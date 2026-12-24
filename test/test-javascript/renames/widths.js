@@ -96,9 +96,9 @@ export class NotificationPreferencesOfTheAccountBuf extends NotificationPreferen
 export const WideTypes = pp.struct({
   size: -1,
   fields: [
-    'preferences_by_preferences',
-    'lists_of_maps_of_preferences_by_name',
-    'optional_preferences_by_account_name?',
+    'preferences_by_preferences=preferencesByPreferences',
+    'lists_of_maps_of_preferences_by_name=listsOfMapsOfPreferencesByName',
+    'optional_preferences_by_account_name?=optionalPreferencesByAccountName',
   ],
   ref: () => WideTypesRef,
   write(w, value, levels) {
@@ -302,7 +302,7 @@ export class WideTypesBuf extends WideTypesMut {
  * ```
  */
 export const WideMessage = pp.message({
-  fields: ['preferences_by_preferences:1?'],
+  fields: ['preferences_by_preferences:1?=preferencesByPreferences'],
   ref: () => WideMessageRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

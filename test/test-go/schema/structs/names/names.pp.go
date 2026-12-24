@@ -195,6 +195,19 @@ func (v *FunctionNames) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *FunctionNames) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "new", Pointer: &v.New},
+			{Name: "decode", Pointer: &v.Decode},
+			{Name: "as_bytes", Pointer: &v.AsBytes},
+			{Name: "min", Pointer: &v.Min},
+			{Name: "into", Pointer: &v.Into},
+		},
+	}
+}
+
 // FunctionNamesRef is a view of the encoded bytes of a [FunctionNames], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -697,6 +710,15 @@ func (v *KeywordNames) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *KeywordNames) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "option", Pointer: &v.Option},
+		},
+	}
+}
+
 // KeywordNamesRef is a view of the encoded bytes of a [KeywordNames], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -1034,6 +1056,16 @@ func (v *ClearNames) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[1], "clear_name")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *ClearNames) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "name", Pointer: &v.Name},
+			{Name: "clear_name", Pointer: &v.ClearName},
+		},
+	}
 }
 
 // ClearNamesRef is a view of the encoded bytes of a [ClearNames], which reads a value when it is got.

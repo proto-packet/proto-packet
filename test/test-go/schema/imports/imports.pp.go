@@ -261,6 +261,19 @@ func (v *Aliases) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Aliases) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "empty_struct", Tag: 1, Pointer: &v.EmptyStruct},
+			{Name: "empty_message", Tag: 2, Pointer: &v.EmptyMessage},
+			{Name: "point", Tag: 3, Pointer: &v.Point},
+			{Name: "boxing_point", Tag: 4, Pointer: &v.BoxingPoint},
+		},
+		Unknown: &v.UnknownFields,
+	}
+}
+
 // AliasesRef is a view of the encoded bytes of a [Aliases], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.

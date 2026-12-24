@@ -132,6 +132,16 @@ func (v *Point) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Point) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "x", Pointer: &v.X},
+			{Name: "y", Pointer: &v.Y},
+		},
+	}
+}
+
 // PointRef is a view of the encoded bytes of a [Point], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -557,6 +567,16 @@ func (v *Tree) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[1], "branches")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Tree) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "point", Pointer: &v.Point},
+			{Name: "branches", Pointer: &v.Branches},
+		},
+	}
 }
 
 // TreeRef is a view of the encoded bytes of a [Tree], which reads a value when it is got.
@@ -1062,6 +1082,15 @@ func (v *Trail) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Trail) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "points", Pointer: &v.Points},
+		},
+	}
+}
+
 // TrailRef is a view of the encoded bytes of a [Trail], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -1464,6 +1493,15 @@ func (v *Stride) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[0], "distance")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Stride) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "distance", Pointer: &v.Distance},
+		},
+	}
 }
 
 // StrideRef is a view of the encoded bytes of a [Stride], which reads a value when it is got.

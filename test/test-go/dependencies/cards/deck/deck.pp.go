@@ -142,6 +142,16 @@ func (v *Card) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Card) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "rank", Pointer: &v.Rank},
+			{Name: "price", Pointer: &v.Price},
+		},
+	}
+}
+
 // CardRef is a view of the encoded bytes of a [Card], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -681,6 +691,17 @@ func (v *Deck) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Deck) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "cards", Tag: 1, Pointer: &v.Cards},
+			{Name: "prices", Tag: 2, Pointer: &v.Prices},
+		},
+		Unknown: &v.UnknownFields,
+	}
 }
 
 // DeckRef is a view of the encoded bytes of a [Deck], which reads a value when it is got.

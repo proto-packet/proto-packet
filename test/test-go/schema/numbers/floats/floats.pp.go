@@ -136,6 +136,16 @@ func (v *Halves) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Halves) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "a", Pointer: &v.A},
+			{Name: "b", Pointer: &v.B},
+		},
+	}
+}
+
 // HalvesRef is a view of the encoded bytes of a [Halves], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -529,6 +539,16 @@ func (v *Quads) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[1], "b")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Quads) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "a", Pointer: &v.A},
+			{Name: "b", Pointer: &v.B},
+		},
+	}
 }
 
 // QuadsRef is a view of the encoded bytes of a [Quads], which reads a value when it is got.
@@ -1379,6 +1399,24 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[9], "ten")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *FloatFields) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Pointer: &v.One},
+			{Name: "two", Pointer: &v.Two},
+			{Name: "three", Pointer: &v.Three},
+			{Name: "four", Pointer: &v.Four},
+			{Name: "five", Pointer: &v.Five},
+			{Name: "six", Pointer: &v.Six},
+			{Name: "seven", Pointer: &v.Seven},
+			{Name: "eight", Pointer: &v.Eight},
+			{Name: "nine", Pointer: &v.Nine},
+			{Name: "ten", Pointer: &v.Ten},
+		},
+	}
 }
 
 // FloatFieldsRef is a view of the encoded bytes of a [FloatFields], which reads a value when it is got.
@@ -2720,6 +2758,18 @@ func (v *FloatMessage) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *FloatMessage) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Tag: 1, Pointer: &v.One},
+			{Name: "two", Tag: 2, Pointer: &v.Two},
+			{Name: "three", Tag: 3, Pointer: &v.Three},
+		},
+		Unknown: &v.UnknownFields,
+	}
 }
 
 // FloatMessageRef is a view of the encoded bytes of a [FloatMessage], which reads a value when it is got.

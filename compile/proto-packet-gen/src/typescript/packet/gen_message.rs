@@ -1,6 +1,8 @@
 use crate::Docs;
 use crate::typescript::{FileContext, ScriptCode, ScriptExpr};
-use proto_packet_tree::{Message, MessageField, TypeTag, WithFieldName, WithTypeTag};
+use proto_packet_tree::{
+    FieldNameRef, Message, MessageField, TypeTag, WithConfig, WithFieldName, WithTypeTag,
+};
 
 /// A field of a message, while its code is generated.
 pub(super) struct Member<'a> {
@@ -82,7 +84,9 @@ impl FileContext<'_> {
                     TypeTag::Option { .. } => "??",
                     _ => "?",
                 };
-                format!("'{}:{}{suffix}'", member.field.field_name(), member.tag)
+                let property: String = self.property_suffix(member.field);
+                let name: FieldNameRef<'_> = member.field.field_name();
+                format!("'{name}:{}{suffix}{property}'", member.tag)
             })
             .collect();
         code.array("fields: ", fields.as_slice(), ",");
@@ -97,6 +101,20 @@ impl FileContext<'_> {
         self.gen_message_read_fields(&mut code, members.as_slice());
         code.close_declaration(is_broken, "});");
         code.into()
+    }
+
+    /// Gets the end of the description of the `field`, which has the name of its property when it
+    /// isn't the schema name. (ex: `=drawingId`)
+    pub(super) fn property_suffix<F>(&self, field: &F) -> String
+    where
+        F: WithFieldName + WithConfig,
+    {
+        let property: String = self.generator().field_name(field);
+        if field.field_name() == property.as_str() {
+            String::default()
+        } else {
+            format!("={property}")
+        }
     }
 
     /// Gets the members of the fields of the `message`.

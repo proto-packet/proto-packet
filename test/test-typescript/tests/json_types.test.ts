@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { Type } from 'proto-packet';
+import type { FieldInfo, Type } from 'proto-packet';
 import { bytes, readVectors } from './support.ts';
 
 /** The folder of the test project. */
@@ -24,7 +24,7 @@ const CODECS: ReadonlyMap<string, string> = new Map([
 ]);
 
 /** The generated type of a codec, with the members it has when it isn't an enum. */
-type Codec = Type<unknown> & { readonly fields?: readonly string[]; readonly cases?: readonly string[] };
+type Codec = Type<unknown> & { readonly fields?: readonly FieldInfo[]; readonly cases?: readonly string[] };
 
 /** The JSON that a codec writes for a value. */
 interface Sample {
@@ -212,7 +212,7 @@ async function samples(): Promise<Sample[]> {
  * - It has no unknown fields of a message, which are base-64 text by tag number and aren't in its type.
  */
 function literal(codec: Codec, json: string): string {
-  const isMessage: boolean = codec.fields?.some((field: string): boolean => field.includes(':')) ?? false;
+  const isMessage: boolean = codec.fields?.some((field: FieldInfo): boolean => field.tag !== undefined) ?? false;
   const value: unknown = JSON.parse(json);
   if (!isMessage) {
     return JSON.stringify(value);
@@ -278,7 +278,8 @@ test('every type, field & case has JSON that is checked', async (): Promise<void
   for (const [key, found] of members) {
     const [module, name]: string[] = key.split(' ');
     const codec: Codec = await codecOf(module!, name!);
-    for (const member of codec.fields ?? codec.cases ?? []) {
+    const names: string[] | undefined = codec.fields?.map((field: FieldInfo): string => field.name);
+    for (const member of names ?? codec.cases ?? []) {
       assert.ok(found.has(member.replace(/\W.*/, '')), `${key} ${member}`);
     }
   }

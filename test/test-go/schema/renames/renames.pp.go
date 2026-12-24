@@ -112,6 +112,15 @@ func (v *Node) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Node) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "value", Pointer: &v.Value},
+		},
+	}
+}
+
 // NodeRef is a view of the encoded bytes of a [Node], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -441,6 +450,15 @@ func (v *NodeLink) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[0], "node")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *NodeLink) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "node", Pointer: &v.Node},
+		},
+	}
 }
 
 // NodeLinkRef is a view of the encoded bytes of a [NodeLink], which reads a value when it is got.
@@ -825,6 +843,17 @@ func (v *Coords) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[2], "set_y")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Coords) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "x", Pointer: &v.X},
+			{Name: "y", Pointer: &v.Y},
+			{Name: "set_y", Pointer: &v.SetY},
+		},
+	}
 }
 
 // CoordsRef is a view of the encoded bytes of a [Coords], which reads a value when it is got.
@@ -1311,6 +1340,17 @@ func (v *Labeled) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Labeled) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "name", Tag: 1, Pointer: &v.Name},
+			{Name: "link", Tag: 2, Pointer: &v.Link},
+		},
+		Unknown: &v.UnknownFields,
+	}
 }
 
 // LabeledRef is a view of the encoded bytes of a [Labeled], which reads a value when it is got.
@@ -2293,6 +2333,15 @@ func (v *Camel) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[0], "fooBar")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Camel) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "fooBar", Pointer: &v.FooBar},
+		},
+	}
 }
 
 // CamelRef is a view of the encoded bytes of a [Camel], which reads a value when it is got.

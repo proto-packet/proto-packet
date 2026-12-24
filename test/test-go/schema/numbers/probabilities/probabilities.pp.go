@@ -132,6 +132,16 @@ func (v *Odds) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Odds) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "win", Pointer: &v.Win},
+			{Name: "loss", Pointer: &v.Loss},
+		},
+	}
+}
+
 // OddsRef is a view of the encoded bytes of a [Odds], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -821,6 +831,22 @@ func (v *ProbabilityFields) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[7], "eight")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *ProbabilityFields) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Pointer: &v.One},
+			{Name: "two", Pointer: &v.Two},
+			{Name: "three", Pointer: &v.Three},
+			{Name: "four", Pointer: &v.Four},
+			{Name: "five", Pointer: &v.Five},
+			{Name: "six", Pointer: &v.Six},
+			{Name: "seven", Pointer: &v.Seven},
+			{Name: "eight", Pointer: &v.Eight},
+		},
+	}
 }
 
 // ProbabilityFieldsRef is a view of the encoded bytes of a [ProbabilityFields], which reads a value when it is got.
@@ -1854,6 +1880,17 @@ func (v *ProbabilityMessage) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *ProbabilityMessage) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Tag: 1, Pointer: &v.One},
+			{Name: "two", Tag: 2, Pointer: &v.Two},
+		},
+		Unknown: &v.UnknownFields,
+	}
 }
 
 // ProbabilityMessageRef is a view of the encoded bytes of a [ProbabilityMessage], which reads a value when it is got.

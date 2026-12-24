@@ -186,6 +186,17 @@ func (v *VersionOne) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *VersionOne) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "id", Tag: 2, Pointer: &v.Id},
+			{Name: "name", Tag: 4, Pointer: &v.Name},
+		},
+		Unknown: &v.UnknownFields,
+	}
+}
+
 // VersionOneRef is a view of the encoded bytes of a [VersionOne], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -718,6 +729,20 @@ func (v *VersionTwo) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *VersionTwo) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "is_new", Tag: 1, Pointer: &v.IsNew},
+			{Name: "id", Tag: 2, Pointer: &v.Id},
+			{Name: "score", Tag: 3, Pointer: &v.Score},
+			{Name: "name", Tag: 4, Pointer: &v.Name},
+			{Name: "notes", Tag: 5, Pointer: &v.Notes},
+		},
+		Unknown: &v.UnknownFields,
+	}
 }
 
 // VersionTwoRef is a view of the encoded bytes of a [VersionTwo], which reads a value when it is got.

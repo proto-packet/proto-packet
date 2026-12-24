@@ -38,9 +38,9 @@ export const FunctionNames = pp.message({
     'default:1?',
     'new:2?',
     'validate:3?',
-    'as_bytes:4?',
-    'unknown_fields:5?',
-    'encode_to_vec:6?',
+    'as_bytes:4?=asBytes',
+    'unknown_fields:5?=unknownFields',
+    'encode_to_vec:6?=encodeToVec',
     'min:7?',
     'into:8?',
   ],
@@ -326,7 +326,7 @@ export class FunctionNamesBuf extends FunctionNamesRef {
  * ```
  */
 export const ClearNames = pp.message({
-  fields: ['name:1?', 'clear_name:2?'],
+  fields: ['name:1?', 'clear_name:2?=clearName'],
   ref: () => ClearNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

@@ -44,7 +44,7 @@ export interface FunctionNames {
 /** The codec of {@link FunctionNames}, with its binary and JSON functions. */
 export const FunctionNames: pp.Struct<FunctionNames, FunctionNamesRef> = pp.struct({
   size: 5,
-  fields: ['new', 'decode', 'as_bytes', 'min', 'into'],
+  fields: ['new', 'decode', 'as_bytes=asBytes', 'min', 'into'],
   ref: () => FunctionNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -328,7 +328,7 @@ export interface ClearNames {
 /** The codec of {@link ClearNames}, with its binary and JSON functions. */
 export const ClearNames: pp.Struct<ClearNames, ClearNamesRef> = pp.struct({
   size: 2,
-  fields: ['name', 'clear_name'],
+  fields: ['name', 'clear_name=clearName'],
   ref: () => ClearNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

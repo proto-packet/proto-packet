@@ -68,9 +68,9 @@ export const FunctionNames: pp.Message<FunctionNames, FunctionNamesRef> = pp.mes
     'default:1?',
     'new:2?',
     'validate:3?',
-    'as_bytes:4?',
-    'unknown_fields:5?',
-    'encode_to_vec:6?',
+    'as_bytes:4?=asBytes',
+    'unknown_fields:5?=unknownFields',
+    'encode_to_vec:6?=encodeToVec',
     'min:7?',
     'into:8?',
   ],
@@ -406,7 +406,7 @@ export interface ClearNames {
 
 /** The codec of {@link ClearNames}, with its binary and JSON functions. */
 export const ClearNames: pp.Message<ClearNames, ClearNamesRef> = pp.message({
-  fields: ['name:1?', 'clear_name:2?'],
+  fields: ['name:1?', 'clear_name:2?=clearName'],
   ref: () => ClearNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

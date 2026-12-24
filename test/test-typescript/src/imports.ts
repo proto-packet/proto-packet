@@ -48,7 +48,7 @@ export interface Aliases {
 
 /** The codec of {@link Aliases}, with its binary and JSON functions. */
 export const Aliases: pp.Message<Aliases, AliasesRef> = pp.message({
-  fields: ['empty_struct:1?', 'empty_message:2?', 'point:3?', 'boxing_point:4?'],
+  fields: ['empty_struct:1?=emptyStruct', 'empty_message:2?=emptyMessage', 'point:3?', 'boxing_point:4?=boxingPoint'],
   ref: () => AliasesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

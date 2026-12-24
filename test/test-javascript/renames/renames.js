@@ -21,7 +21,7 @@ import * as pp from 'proto-packet';
  */
 export const Vec3 = pp.struct({
   size: 8,
-  fields: ['x', 'set_y'],
+  fields: ['x=first', 'set_y=setY'],
   ref: () => Vec3Ref,
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -108,7 +108,7 @@ export class Vec3Buf extends Vec3Mut {
  */
 export const Map_ = pp.struct({
   size: 2,
-  fields: ['to_string', 'constructor'],
+  fields: ['to_string=toString_', 'constructor=constructor_'],
   ref: () => MapRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -199,7 +199,7 @@ export class MapBuf extends MapMut {
  * ```
  */
 export const Labeled = pp.message({
-  fields: ['name:1?', 'coords:2?', 'map:3?'],
+  fields: ['name:1?=pageTitle', 'coords:2?', 'map:3?'],
   ref: () => LabeledRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

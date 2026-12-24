@@ -104,14 +104,14 @@ export interface JsonFields {
 export const JsonFields: pp.Struct<JsonFields, JsonFieldsRef> = pp.struct({
   size: -1,
   fields: [
-    'nested_options',
-    'optional_nested_option??',
-    'optional_floats',
-    'byte_set',
+    'nested_options=nestedOptions',
+    'optional_nested_option??=optionalNestedOption',
+    'optional_floats=optionalFloats',
+    'byte_set=byteSet',
     'entries',
-    'optional_keys',
+    'optional_keys=optionalKeys',
     'wide',
-    'by_enum',
+    'by_enum=byEnum',
   ],
   ref: () => JsonFieldsRef,
   write(w, value, levels) {
@@ -473,7 +473,7 @@ export interface JsonMessage {
 
 /** The codec of {@link JsonMessage}, with its binary and JSON functions. */
 export const JsonMessage: pp.Message<JsonMessage, JsonMessageRef> = pp.message({
-  fields: ['nested_option:1??'],
+  fields: ['nested_option:1??=nestedOption'],
   ref: () => JsonMessageRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

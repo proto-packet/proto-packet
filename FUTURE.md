@@ -23,7 +23,6 @@
 ## Go
 
 - Add YAML and other text formats.
-- Add generic access to the fields of any message or struct.
 
 ## Java
 
@@ -32,10 +31,6 @@
 - Add an encoded-length pass, so an encoding is written into one array of its size.
 - Add setters of the unknown fields of a message.
 - Publish the runtime to Maven Central.
-
-## JavaScript
-
-- Add generic access to the fields of any packet by tag or by name, as for TypeScript.
 
 ## Kotlin
 
@@ -52,7 +47,6 @@
 
 ## TypeScript
 
-- Add generic access to the fields of any packet by tag or by name.
 - Add YAML and the other text forms that Rust has through serde.
 - Add fuzz targets of the services and of the setters of a buf, like the Rust ones.
 - Fuzz the generated code with its coverage too, which Jazzer.js only instruments in JavaScript.

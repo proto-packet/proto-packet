@@ -152,6 +152,16 @@ func (v *Label) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Label) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "text", Tag: 1, Pointer: &v.Text},
+		},
+		Unknown: &v.UnknownFields,
+	}
+}
+
 // LabelRef is a view of the encoded bytes of a [Label], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -613,6 +623,20 @@ func (v *NamedFields) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *NamedFields) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Tag: 1, Pointer: &v.One},
+			{Name: "two", Tag: 2, Pointer: &v.Two},
+			{Name: "three", Tag: 3, Pointer: &v.Three},
+			{Name: "four", Tag: 4, Pointer: &v.Four},
+			{Name: "five", Tag: 5, Pointer: &v.Five},
+		},
+		Unknown: &v.UnknownFields,
+	}
 }
 
 // NamedFieldsRef is a view of the encoded bytes of a [NamedFields], which reads a value when it is got.
@@ -1164,6 +1188,17 @@ func (v *MessageFields) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[2], "three")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *MessageFields) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Pointer: &v.One},
+			{Name: "two", Pointer: &v.Two},
+			{Name: "three", Pointer: &v.Three},
+		},
+	}
 }
 
 // MessageFieldsRef is a view of the encoded bytes of a [MessageFields], which reads a value when it is got.
