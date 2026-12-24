@@ -349,41 +349,41 @@ inline Error Type<::structs::keys::KeyOrder>::measure(const Value& value, std::s
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 36;
-    if (const Error error = measure_value<MapCodec<I32, U8>>(value.signed_, size, levels); error != Error::None) {
+    std::size_t total = 36;
+    if (const Error error = measure_value<MapCodec<I32, U8>>(value.signed_, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<Char, U8>>(value.chars, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<Char, U8>>(value.chars, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<F32, U8>>(value.floats, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<F32, U8>>(value.floats, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<DateCodec, U8>>(value.dates, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<DateCodec, U8>>(value.dates, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<UuidCodec, U8>>(value.ids, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<UuidCodec, U8>>(value.ids, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<List<U8>, U8>>(value.lists, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<List<U8>, U8>>(value.lists, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<Array<U16, 2>, U8>>(value.arrays, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<Array<U16, 2>, U8>>(value.arrays, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<MapCodec<U8, U8>, U8>>(value.maps, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<MapCodec<U8, U8>, U8>>(value.maps, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<Type<::structs::keys::Pair>, U8>>(value.pairs, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<Type<::structs::keys::Pair>, U8>>(value.pairs, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<Type<::structs::keys::Labeled>, U8>>(value.labeled, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<Type<::structs::keys::Labeled>, U8>>(value.labeled, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -587,41 +587,41 @@ inline Error Type<::structs::keys::KeyOrder>::measure(const Builder& value, std:
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 36;
-    if (const Error error = measure_source<MapCodec<I32, U8>>(value.signed_, size, levels); error != Error::None) {
+    std::size_t total = 36;
+    if (const Error error = measure_source<MapCodec<I32, U8>>(value.signed_, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<Char, U8>>(value.chars, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<Char, U8>>(value.chars, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<F32, U8>>(value.floats, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<F32, U8>>(value.floats, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<DateCodec, U8>>(value.dates, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<DateCodec, U8>>(value.dates, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<UuidCodec, U8>>(value.ids, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<UuidCodec, U8>>(value.ids, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<List<U8>, U8>>(value.lists, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<List<U8>, U8>>(value.lists, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<Array<U16, 2>, U8>>(value.arrays, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<Array<U16, 2>, U8>>(value.arrays, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<MapCodec<U8, U8>, U8>>(value.maps, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<MapCodec<U8, U8>, U8>>(value.maps, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<Type<::structs::keys::Pair>, U8>>(value.pairs, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<Type<::structs::keys::Pair>, U8>>(value.pairs, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<Type<::structs::keys::Labeled>, U8>>(value.labeled, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<Type<::structs::keys::Labeled>, U8>>(value.labeled, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

@@ -134,20 +134,20 @@ inline Error Type<::variants::fields::VariantFields>::measure(const Value& value
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 4;
-    if (const Error error = measure_value<Type<::variants::shapes::Shape>>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 4;
+    if (const Error error = measure_value<Type<::variants::shapes::Shape>>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Option<Type<::variants::shapes::Shape>>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Option<Type<::variants::shapes::Shape>>>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U8>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -251,20 +251,20 @@ inline Error Type<::variants::fields::VariantFields>::measure(const Builder& val
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 4;
-    if (const Error error = measure_source<Type<::variants::shapes::Shape>>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 4;
+    if (const Error error = measure_source<Type<::variants::shapes::Shape>>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Option<Type<::variants::shapes::Shape>>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Option<Type<::variants::shapes::Shape>>>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<U8>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<U8>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

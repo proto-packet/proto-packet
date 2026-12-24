@@ -115,14 +115,14 @@ inline proto_packet::Error HoursViewMut::set_closes(proto_packet::TimeOfDay valu
 namespace proto_packet::codec {
 
 inline Error Type<::time_of_day::Hours>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<TimeOfDayCodec>(value.opens, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<TimeOfDayCodec>(value.opens, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<TimeOfDayCodec>(value.closes, size); error != Error::None) {
+    if (const Error error = measure_value<TimeOfDayCodec>(value.closes, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

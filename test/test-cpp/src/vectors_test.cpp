@@ -130,11 +130,12 @@ TEST(vectors) {
 /// Checks that each invalid vector fails to decode with its error, as it does in every language.
 TEST(invalid_vectors) {
     for (const Vector& vector : read_vectors(PROTO_PACKET_INVALID_VECTORS)) {
-        const auto* const name =
+        const auto index = static_cast<std::size_t>(
             std::ranges::find(error_names, vector.error,
-                              &std::pair<std::string_view, proto_packet::Error>::first);
-        CHECK(name != error_names.end());
-        CHECK_EQ(invalid_error(vector.type, test::bytes(vector.hex)), name->second);
+                              &std::pair<std::string_view, proto_packet::Error>::first) -
+            error_names.begin());
+        CHECK(index < error_names.size());
+        CHECK_EQ(invalid_error(vector.type, test::bytes(vector.hex)), error_names.at(index).second);
     }
 }
 

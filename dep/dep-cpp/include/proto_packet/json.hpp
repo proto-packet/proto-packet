@@ -624,7 +624,7 @@ private:
                 digits.remove_prefix(1);
             }
             for (const char c : digits) {
-                exponent = std::min(exponent * 10 + (c - '0'), max_exp);
+                exponent = (std::min)(exponent * 10 + (c - '0'), max_exp);
             }
             exponent = is_negative ? -exponent : exponent;
         }

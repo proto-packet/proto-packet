@@ -102,13 +102,13 @@ inline proto_packet::UnknownFieldsView FloatFieldsView::unknown_fields() const n
 namespace proto_packet::codec {
 
 inline Error Type<::messages::optional_fields::FloatFields>::measure(const Value& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.one) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<Option<F32>>(*value.one, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -117,14 +117,14 @@ inline Error Type<::messages::optional_fields::FloatFields>::measure(const Value
         if (const Error error = measure_value<Option<F64>>(*value.two, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::optional_fields::FloatFields>::write(const Value& value, std::uint8_t* out) {
@@ -254,13 +254,13 @@ inline std::strong_ordering Type<::messages::optional_fields::FloatFields>::comp
 }
 
 inline Error Type<::messages::optional_fields::FloatFields>::measure(const Builder& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.one) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<Option<F32>>(*value.one, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -269,11 +269,11 @@ inline Error Type<::messages::optional_fields::FloatFields>::measure(const Build
         if (const Error error = measure_source<Option<F64>>(*value.two, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::optional_fields::FloatFields>::write(const Builder& value, std::uint8_t* out) {

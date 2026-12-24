@@ -205,23 +205,23 @@ inline proto_packet::Error FunctionNamesViewMut::set_into(std::uint8_t value) {
 namespace proto_packet::codec {
 
 inline Error Type<::structs::names::FunctionNames>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<U8>(value.new_, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<U8>(value.new_, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U8>(value.decode, size); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.decode, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U8>(value.as_bytes, size); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.as_bytes, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U8>(value.min, size); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.min, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U8>(value.into, size); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.into, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

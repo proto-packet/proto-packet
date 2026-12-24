@@ -335,13 +335,13 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.one) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<List<U32>>(*value.one, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -350,7 +350,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
         if (const Error error = measure_value<List<String>>(*value.two, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -359,7 +359,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
         if (const Error error = measure_value<List<Type<::messages::collections::Entry>>>(*value.three, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -368,7 +368,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
         if (const Error error = measure_value<Array<U16, 3>>(*value.four, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -377,7 +377,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
         if (const Error error = measure_value<Array<Bool, 10>>(*value.five, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
@@ -386,7 +386,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
         if (const Error error = measure_value<Array<String, 2>>(*value.six, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(6, field_len); error != Error::None) {
+        if (const Error error = total.add(6, field_len); error != Error::None) {
             return error;
         }
     }
@@ -395,7 +395,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
         if (const Error error = measure_value<MapCodec<String, U32>>(*value.seven, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(7, field_len); error != Error::None) {
+        if (const Error error = total.add(7, field_len); error != Error::None) {
             return error;
         }
     }
@@ -404,7 +404,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
         if (const Error error = measure_value<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(*value.eight, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(8, field_len); error != Error::None) {
+        if (const Error error = total.add(8, field_len); error != Error::None) {
             return error;
         }
     }
@@ -413,7 +413,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
         if (const Error error = measure_value<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(*value.nine, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(9, field_len); error != Error::None) {
+        if (const Error error = total.add(9, field_len); error != Error::None) {
             return error;
         }
     }
@@ -422,14 +422,14 @@ inline Error Type<::messages::collections::Collections>::measure(const Value& va
         if (const Error error = measure_value<SetCodec<Type<::messages::collections::Entry>>>(*value.ten, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(10, field_len); error != Error::None) {
+        if (const Error error = total.add(10, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::collections::Collections>::write(const Value& value, std::uint8_t* out) {
@@ -795,13 +795,13 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.one) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<List<U32>>(*value.one, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -810,7 +810,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
         if (const Error error = measure_source<List<String>>(*value.two, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -819,7 +819,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
         if (const Error error = measure_source<List<Type<::messages::collections::Entry>>>(*value.three, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -828,7 +828,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
         if (const Error error = measure_source<Array<U16, 3>>(*value.four, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -837,7 +837,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
         if (const Error error = measure_source<Array<Bool, 10>>(*value.five, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
@@ -846,7 +846,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
         if (const Error error = measure_source<Array<String, 2>>(*value.six, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(6, field_len); error != Error::None) {
+        if (const Error error = total.add(6, field_len); error != Error::None) {
             return error;
         }
     }
@@ -855,7 +855,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
         if (const Error error = measure_source<MapCodec<String, U32>>(*value.seven, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(7, field_len); error != Error::None) {
+        if (const Error error = total.add(7, field_len); error != Error::None) {
             return error;
         }
     }
@@ -864,7 +864,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
         if (const Error error = measure_source<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(*value.eight, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(8, field_len); error != Error::None) {
+        if (const Error error = total.add(8, field_len); error != Error::None) {
             return error;
         }
     }
@@ -873,7 +873,7 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
         if (const Error error = measure_source<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(*value.nine, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(9, field_len); error != Error::None) {
+        if (const Error error = total.add(9, field_len); error != Error::None) {
             return error;
         }
     }
@@ -882,11 +882,11 @@ inline Error Type<::messages::collections::Collections>::measure(const Builder& 
         if (const Error error = measure_source<SetCodec<Type<::messages::collections::Entry>>>(*value.ten, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(10, field_len); error != Error::None) {
+        if (const Error error = total.add(10, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::collections::Collections>::write(const Builder& value, std::uint8_t* out) {

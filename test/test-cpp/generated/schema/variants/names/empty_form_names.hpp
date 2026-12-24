@@ -117,10 +117,10 @@ inline bool EmptyFormNamesView::is_view() const noexcept {
 namespace proto_packet::codec {
 
 inline Error Type<::variants::names::EmptyFormNames>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 2;
+    std::size_t total = 2;
     switch (value.value.index()) {
         case 2: {
-            if (const Error error = measure_unknown_case(std::get<2>(value.value), tags, size); error != Error::None) {
+            if (const Error error = measure_unknown_case(std::get<2>(value.value), tags, total); error != Error::None) {
                 return error;
             }
             break;
@@ -129,10 +129,10 @@ inline Error Type<::variants::names::EmptyFormNames>::measure(const Value& value
             break;
         }
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

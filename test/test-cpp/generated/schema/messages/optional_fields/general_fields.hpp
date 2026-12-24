@@ -142,13 +142,13 @@ inline proto_packet::UnknownFieldsView GeneralFieldsView::unknown_fields() const
 namespace proto_packet::codec {
 
 inline Error Type<::messages::optional_fields::GeneralFields>::measure(const Value& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.one) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<Option<Bool>>(*value.one, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -157,7 +157,7 @@ inline Error Type<::messages::optional_fields::GeneralFields>::measure(const Val
         if (const Error error = measure_value<Option<UuidCodec>>(*value.two, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -166,7 +166,7 @@ inline Error Type<::messages::optional_fields::GeneralFields>::measure(const Val
         if (const Error error = measure_value<Option<Char>>(*value.three, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -175,14 +175,14 @@ inline Error Type<::messages::optional_fields::GeneralFields>::measure(const Val
         if (const Error error = measure_value<Option<String>>(*value.four, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::optional_fields::GeneralFields>::write(const Value& value, std::uint8_t* out) {
@@ -368,13 +368,13 @@ inline std::strong_ordering Type<::messages::optional_fields::GeneralFields>::co
 }
 
 inline Error Type<::messages::optional_fields::GeneralFields>::measure(const Builder& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.one) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<Option<Bool>>(*value.one, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -383,7 +383,7 @@ inline Error Type<::messages::optional_fields::GeneralFields>::measure(const Bui
         if (const Error error = measure_source<Option<UuidCodec>>(*value.two, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -392,7 +392,7 @@ inline Error Type<::messages::optional_fields::GeneralFields>::measure(const Bui
         if (const Error error = measure_source<Option<Char>>(*value.three, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -401,11 +401,11 @@ inline Error Type<::messages::optional_fields::GeneralFields>::measure(const Bui
         if (const Error error = measure_source<Option<String>>(*value.four, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::optional_fields::GeneralFields>::write(const Builder& value, std::uint8_t* out) {

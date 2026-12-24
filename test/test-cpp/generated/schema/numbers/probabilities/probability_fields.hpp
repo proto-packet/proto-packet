@@ -324,35 +324,35 @@ inline Error Type<::numbers::probabilities::ProbabilityFields>::measure(const Va
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 9;
-    if (const Error error = measure_value<P8>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 9;
+    if (const Error error = measure_value<P8>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<P16>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<P16>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<P32>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<P32>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<P8>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<P8>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<P32>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<P32>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<P16, 3>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Array<P16, 3>>(value.six, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<P8, P32>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<P8, P32>>(value.seven, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::numbers::probabilities::Odds>>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::numbers::probabilities::Odds>>>(value.eight, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -538,35 +538,35 @@ inline Error Type<::numbers::probabilities::ProbabilityFields>::measure(const Bu
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 9;
-    if (const Error error = measure_source<P8>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 9;
+    if (const Error error = measure_source<P8>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<P16>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<P16>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<P32>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<P32>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<P8>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<P8>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<P32>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<P32>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<P16, 3>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Array<P16, 3>>(value.six, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<P8, P32>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<P8, P32>>(value.seven, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::numbers::probabilities::Odds>>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::numbers::probabilities::Odds>>>(value.eight, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

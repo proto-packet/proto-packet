@@ -157,23 +157,23 @@ inline proto_packet::MapView<proto_packet::codec::BitsetCodec, proto_packet::cod
 namespace proto_packet::codec {
 
 inline Error Type<::structs::bitsets::BitsetFields>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 13;
-    if (const Error error = measure_value<BitsetCodec>(value.one, size); error != Error::None) {
+    std::size_t total = 13;
+    if (const Error error = measure_value<BitsetCodec>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<BitsetCodec>(value.two, size); error != Error::None) {
+    if (const Error error = measure_slot<BitsetCodec>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<BitsetCodec>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_value<List<BitsetCodec>>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<BitsetCodec, BitsetCodec>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<BitsetCodec, BitsetCodec>>(value.four, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -287,23 +287,23 @@ inline Error Type<::structs::bitsets::BitsetFields>::validate(Bytes bytes) {
 }
 
 inline Error Type<::structs::bitsets::BitsetFields>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 13;
-    if (const Error error = measure_source<BitsetCodec>(value.one, size); error != Error::None) {
+    std::size_t total = 13;
+    if (const Error error = measure_source<BitsetCodec>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<BitsetCodec>(value.two, size); error != Error::None) {
+    if (const Error error = measure_slot_source<BitsetCodec>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<BitsetCodec>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_source<List<BitsetCodec>>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<BitsetCodec, BitsetCodec>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<BitsetCodec, BitsetCodec>>(value.four, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

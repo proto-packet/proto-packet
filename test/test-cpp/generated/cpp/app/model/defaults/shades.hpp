@@ -105,11 +105,11 @@ inline proto_packet::Error ShadesViewMut::set_shades_at(std::size_t index, ::app
 namespace proto_packet::codec {
 
 inline Error Type<::app::model::defaults::Shades>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<Boxed<Array<Enum<::app::model::defaults::Shade>, 2>>>(value.shades, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<Boxed<Array<Enum<::app::model::defaults::Shade>, 2>>>(value.shades, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -165,11 +165,11 @@ inline Error Type<::app::model::defaults::Shades>::validate(Bytes bytes) {
 }
 
 inline Error Type<::app::model::defaults::Shades>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_source<Boxed<Array<Enum<::app::model::defaults::Shade>, 2>>>(value.shades, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_source<Boxed<Array<Enum<::app::model::defaults::Shade>, 2>>>(value.shades, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

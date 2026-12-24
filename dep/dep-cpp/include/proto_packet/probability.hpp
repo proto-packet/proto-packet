@@ -20,7 +20,7 @@ public:
     using Bits = B;
 
     /// The bits of the probability 1.
-    static constexpr B max = std::numeric_limits<B>::max();
+    static constexpr B max = (std::numeric_limits<B>::max)();
 
     /// Creates the probability 0.
     constexpr Probability() noexcept = default;

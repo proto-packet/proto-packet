@@ -6,6 +6,7 @@
 # - The runtime reads into elements it value-initializes, which are 0 for an enum.
 # - The tests add themselves to the runner from static objects.
 # - A native struct keeps the order of its fields in the schema, padding and all.
+# - A `min` or a `max` is in parentheses, since the headers of Windows have macros of their names.
 Checks: >
   -*,
   bugprone-*,
@@ -36,5 +37,6 @@ Checks: >
   -readability-magic-numbers,
   -readability-math-missing-parentheses,
   -readability-named-parameter,
+  -readability-redundant-parentheses,
 WarningsAsErrors: "*"
 HeaderFilterRegex: ".*/(dep-cpp/include|test-cpp/generated|test-cpp/src)/.*"

@@ -309,35 +309,35 @@ inline Error Type<::structs::optional_values::OptionalValues>::measure(const Val
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 21;
-    if (const Error error = measure_value<List<Option<U32>>>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 21;
+    if (const Error error = measure_value<List<Option<U32>>>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<Option<String>, 3>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Array<Option<String>, 3>>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<Option<U8>, Option<String>>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<Option<U8>, Option<String>>>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Option<U8>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Option<U8>>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Option<String>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Option<String>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Option<Enum<::structs::optional_values::Color>>>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Option<Enum<::structs::optional_values::Color>>>>(value.six, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Option<Type<::structs::optional_values::Shape>>>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Option<Type<::structs::optional_values::Shape>>>>(value.seven, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<Option<Bool>, 2>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Array<Option<Bool>, 2>>(value.eight, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -526,35 +526,35 @@ inline Error Type<::structs::optional_values::OptionalValues>::measure(const Bui
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 21;
-    if (const Error error = measure_source<List<Option<U32>>>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 21;
+    if (const Error error = measure_source<List<Option<U32>>>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<Option<String>, 3>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Array<Option<String>, 3>>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<Option<U8>, Option<String>>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<Option<U8>, Option<String>>>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Option<U8>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Option<U8>>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Option<String>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Option<String>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Option<Enum<::structs::optional_values::Color>>>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Option<Enum<::structs::optional_values::Color>>>>(value.six, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Option<Type<::structs::optional_values::Shape>>>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Option<Type<::structs::optional_values::Shape>>>>(value.seven, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<Option<Bool>, 2>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Array<Option<Bool>, 2>>(value.eight, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

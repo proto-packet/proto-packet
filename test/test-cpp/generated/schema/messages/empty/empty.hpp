@@ -62,11 +62,11 @@ inline proto_packet::UnknownFieldsView EmptyView::unknown_fields() const noexcep
 namespace proto_packet::codec {
 
 inline Error Type<::messages::empty::Empty>::measure(const Value& value, std::size_t& len) {
-    MessageSize size;
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    MessageSize total;
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::empty::Empty>::write(const Value& value, std::uint8_t* out) {

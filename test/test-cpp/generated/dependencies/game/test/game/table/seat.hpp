@@ -234,26 +234,26 @@ inline Error Type<::test::game::table::Seat>::measure(const Value& value, std::s
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 5;
-    if (const Error error = measure_value<Type<::test::core::shapes::Point>>(value.place, size, levels); error != Error::None) {
+    std::size_t total = 5;
+    if (const Error error = measure_value<Type<::test::core::shapes::Point>>(value.place, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::test::core::shapes::Point>>>(value.path, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::test::core::shapes::Point>>>(value.path, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Type<::test::core::money::Amount>>(value.tip, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Type<::test::core::money::Amount>>(value.tip, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Enum<::test::core::money::Currency>>(value.currency, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Enum<::test::core::money::Currency>>(value.currency, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::test::cards::deck::Card>>>(value.hand, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::test::cards::deck::Card>>>(value.hand, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -394,26 +394,26 @@ inline Error Type<::test::game::table::Seat>::measure(const Builder& value, std:
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 5;
-    if (const Error error = measure_source<Type<::test::core::shapes::Point>>(value.place, size, levels); error != Error::None) {
+    std::size_t total = 5;
+    if (const Error error = measure_source<Type<::test::core::shapes::Point>>(value.place, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::test::core::shapes::Point>>>(value.path, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::test::core::shapes::Point>>>(value.path, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Type<::test::core::money::Amount>>(value.tip, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Type<::test::core::money::Amount>>(value.tip, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Enum<::test::core::money::Currency>>(value.currency, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Enum<::test::core::money::Currency>>(value.currency, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::test::cards::deck::Card>>>(value.hand, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::test::cards::deck::Card>>>(value.hand, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

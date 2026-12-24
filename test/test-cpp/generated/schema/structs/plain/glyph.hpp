@@ -145,17 +145,17 @@ inline proto_packet::Error GlyphViewMut::set_id(proto_packet::Uuid value) {
 namespace proto_packet::codec {
 
 inline Error Type<::structs::plain::Glyph>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<Char>(value.character, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<Char>(value.character, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<F64>(value.width, size); error != Error::None) {
+    if (const Error error = measure_value<F64>(value.width, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<UuidCodec>(value.id, size); error != Error::None) {
+    if (const Error error = measure_value<UuidCodec>(value.id, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

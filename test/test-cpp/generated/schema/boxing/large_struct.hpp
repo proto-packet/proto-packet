@@ -100,11 +100,11 @@ inline proto_packet::Error LargeStructViewMut::set_large_at(std::size_t index, s
 namespace proto_packet::codec {
 
 inline Error Type<::boxing::LargeStruct>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<Boxed<Array<U8, 4194304>>>(value.large, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<Boxed<Array<U8, 4194304>>>(value.large, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -160,11 +160,11 @@ inline Error Type<::boxing::LargeStruct>::validate(Bytes bytes) {
 }
 
 inline Error Type<::boxing::LargeStruct>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_source<Boxed<Array<U8, 4194304>>>(value.large, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_source<Boxed<Array<U8, 4194304>>>(value.large, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

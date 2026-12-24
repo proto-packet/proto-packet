@@ -102,13 +102,13 @@ inline proto_packet::UnknownFieldsView EdgeTagsView::unknown_fields() const noex
 namespace proto_packet::codec {
 
 inline Error Type<::messages::tags::EdgeTags>::measure(const Value& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.min) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<U32>(*value.min, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -117,14 +117,14 @@ inline Error Type<::messages::tags::EdgeTags>::measure(const Value& value, std::
         if (const Error error = measure_value<U32>(*value.max, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(65535, field_len); error != Error::None) {
+        if (const Error error = total.add(65535, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::tags::EdgeTags>::write(const Value& value, std::uint8_t* out) {
@@ -252,13 +252,13 @@ inline std::strong_ordering Type<::messages::tags::EdgeTags>::compare(const Valu
 }
 
 inline Error Type<::messages::tags::EdgeTags>::measure(const Builder& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.min) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<U32>(*value.min, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -267,11 +267,11 @@ inline Error Type<::messages::tags::EdgeTags>::measure(const Builder& value, std
         if (const Error error = measure_source<U32>(*value.max, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(65535, field_len); error != Error::None) {
+        if (const Error error = total.add(65535, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::tags::EdgeTags>::write(const Builder& value, std::uint8_t* out) {

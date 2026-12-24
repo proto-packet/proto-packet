@@ -115,14 +115,14 @@ inline proto_packet::Error HalvesViewMut::set_b(proto_packet::Float16 value) {
 namespace proto_packet::codec {
 
 inline Error Type<::numbers::floats::Halves>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<F16>(value.a, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<F16>(value.a, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<F16>(value.b, size); error != Error::None) {
+    if (const Error error = measure_value<F16>(value.b, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

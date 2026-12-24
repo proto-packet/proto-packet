@@ -77,14 +77,14 @@ inline ::structs::fields::GeneralFieldsView NamedFieldsView::one() const noexcep
 namespace proto_packet::codec {
 
 inline Error Type<::structs::fields::NamedFields>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<Type<::structs::fields::GeneralFields>>(value.one, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<Type<::structs::fields::GeneralFields>>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -135,14 +135,14 @@ inline Error Type<::structs::fields::NamedFields>::validate(Bytes bytes) {
 }
 
 inline Error Type<::structs::fields::NamedFields>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_source<Type<::structs::fields::GeneralFields>>(value.one, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_source<Type<::structs::fields::GeneralFields>>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

@@ -115,14 +115,14 @@ inline proto_packet::Error PricesViewMut::set_high(proto_packet::Fixed<10, 2> va
 namespace proto_packet::codec {
 
 inline Error Type<::numbers::fixed::Prices>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<FixedCodec<10, 2>>(value.low, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<FixedCodec<10, 2>>(value.low, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<FixedCodec<10, 2>>(value.high, size); error != Error::None) {
+    if (const Error error = measure_value<FixedCodec<10, 2>>(value.high, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

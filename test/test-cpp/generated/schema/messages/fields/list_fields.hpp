@@ -139,13 +139,13 @@ inline proto_packet::UnknownFieldsView ListFieldsView::unknown_fields() const no
 namespace proto_packet::codec {
 
 inline Error Type<::messages::fields::ListFields>::measure(const Value& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.one) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<Array<U8, 3>>(*value.one, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -154,7 +154,7 @@ inline Error Type<::messages::fields::ListFields>::measure(const Value& value, s
         if (const Error error = measure_value<List<U8>>(*value.two, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -163,14 +163,14 @@ inline Error Type<::messages::fields::ListFields>::measure(const Value& value, s
         if (const Error error = measure_value<MapCodec<String, U8>>(*value.three, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::fields::ListFields>::write(const Value& value, std::uint8_t* out) {
@@ -328,13 +328,13 @@ inline std::strong_ordering Type<::messages::fields::ListFields>::compare(const 
 }
 
 inline Error Type<::messages::fields::ListFields>::measure(const Builder& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.one) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<Array<U8, 3>>(*value.one, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -343,7 +343,7 @@ inline Error Type<::messages::fields::ListFields>::measure(const Builder& value,
         if (const Error error = measure_source<List<U8>>(*value.two, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -352,11 +352,11 @@ inline Error Type<::messages::fields::ListFields>::measure(const Builder& value,
         if (const Error error = measure_source<MapCodec<String, U8>>(*value.three, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::fields::ListFields>::write(const Builder& value, std::uint8_t* out) {

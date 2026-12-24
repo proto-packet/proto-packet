@@ -141,14 +141,14 @@ proto_packet::Error TriangleViewMut::set_normal(const S& value) {
 namespace proto_packet::codec {
 
 inline Error Type<::structs::plain::Triangle>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<Array<Type<::structs::plain::Vector>, 3>>(value.corners, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<Array<Type<::structs::plain::Vector>, 3>>(value.corners, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Type<::structs::plain::Vector>>(value.normal, size); error != Error::None) {
+    if (const Error error = measure_value<Type<::structs::plain::Vector>>(value.normal, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

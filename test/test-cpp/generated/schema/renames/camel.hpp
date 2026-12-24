@@ -85,11 +85,11 @@ inline proto_packet::Error CamelViewMut::set_foo_bar(std::uint8_t value) {
 namespace proto_packet::codec {
 
 inline Error Type<::renames::Camel>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<U8>(value.fooBar, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<U8>(value.fooBar, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

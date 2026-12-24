@@ -113,17 +113,17 @@ inline Error Type<::structs::lists::Tree>::measure(const Value& value, std::size
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 0;
-    if (const Error error = measure_value<U32>(value.value, size, levels); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<U32>(value.value, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::structs::lists::Tree>>>(value.children, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::lists::Tree>>>(value.children, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -209,17 +209,17 @@ inline Error Type<::structs::lists::Tree>::measure(const Builder& value, std::si
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 0;
-    if (const Error error = measure_source<U32>(value.value, size, levels); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_source<U32>(value.value, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::structs::lists::Tree>>>(value.children, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::structs::lists::Tree>>>(value.children, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

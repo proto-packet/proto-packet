@@ -79,7 +79,7 @@ struct CurlBody {
 /// Appends the `count` bytes of the `data` to the [CurlBody] that is the `state`.
 inline std::size_t curl_write(char* data, std::size_t size, std::size_t count, void* state) {
     auto* body = static_cast<CurlBody*>(state);
-    if (size != 0 && count > std::numeric_limits<std::size_t>::max() / size) {
+    if (size != 0 && count > (std::numeric_limits<std::size_t>::max)() / size) {
         body->too_large = true;
         return 0;
     }

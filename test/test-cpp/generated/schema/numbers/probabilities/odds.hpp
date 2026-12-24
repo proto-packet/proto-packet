@@ -115,14 +115,14 @@ inline proto_packet::Error OddsViewMut::set_loss(proto_packet::Probability16 val
 namespace proto_packet::codec {
 
 inline Error Type<::numbers::probabilities::Odds>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<P16>(value.win, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<P16>(value.win, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<P16>(value.loss, size); error != Error::None) {
+    if (const Error error = measure_value<P16>(value.loss, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

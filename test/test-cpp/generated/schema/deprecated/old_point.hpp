@@ -87,11 +87,11 @@ inline proto_packet::Error OldPointViewMut::set_x(std::uint8_t value) {
 namespace proto_packet::codec {
 
 inline Error Type<::deprecated::OldPoint>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<U8>(value.x, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<U8>(value.x, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

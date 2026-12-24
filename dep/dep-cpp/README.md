@@ -306,7 +306,8 @@ server.listen("0.0.0.0", 8080);
 
 ## Compilers
 
-The code builds with GCC and Clang, with `-Wall -Wextra -Wpedantic -Wconversion -Werror`.
+The code builds with GCC and Clang, with `-Wall -Wextra -Wpedantic -Wconversion -Werror`, and with MSVC, with
+`/W4 /WX /permissive-`.
 
 A `UInt128` and an `Int128` are two 64-bit halves, so they build without `__int128`. (ex: MSVC)
 
@@ -314,6 +315,6 @@ A `UInt128` and an `Int128` are two 64-bit halves, so they build without `__int1
   faster.
 - A divisor of up to 32 bits divides without it, which is faster. (ex: the text of a number)
 - `PROTO_PACKET_PORTABLE_INT128` turns `__int128` off, and the CMake option of the same name defines it.
-- MSVC isn't tested, and its build of the runtime and the generated code is unverified.
+- The headers build after `windows.h`, whose `min` and `max` macros they avoid.
 
 The generated code is as `.clang-format` formats it, and passes the checks of `.clang-tidy`.

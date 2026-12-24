@@ -102,13 +102,13 @@ inline proto_packet::UnknownFieldsView FieldsView::unknown_fields() const noexce
 namespace proto_packet::codec {
 
 inline Error Type<::app::model::names::Fields>::measure(const Value& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.unknown_fields_) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<U8>(*value.unknown_fields_, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -117,14 +117,14 @@ inline Error Type<::app::model::names::Fields>::measure(const Value& value, std:
         if (const Error error = measure_value<String>(*value.delete_, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::app::model::names::Fields>::write(const Value& value, std::uint8_t* out) {
@@ -254,13 +254,13 @@ inline std::strong_ordering Type<::app::model::names::Fields>::compare(const Val
 }
 
 inline Error Type<::app::model::names::Fields>::measure(const Builder& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.unknown_fields_) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<U8>(*value.unknown_fields_, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -269,11 +269,11 @@ inline Error Type<::app::model::names::Fields>::measure(const Builder& value, st
         if (const Error error = measure_source<String>(*value.delete_, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::app::model::names::Fields>::write(const Builder& value, std::uint8_t* out) {

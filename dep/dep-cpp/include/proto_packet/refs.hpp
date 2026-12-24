@@ -175,7 +175,7 @@ inline Error check_bitset(Bytes bytes) noexcept {
     if (bytes.empty()) {
         return Error::None;
     }
-    if (bytes.size() > std::numeric_limits<std::size_t>::max() / 8) {
+    if (bytes.size() > (std::numeric_limits<std::size_t>::max)() / 8) {
         return Error::TooLarge;
     }
     const std::uint8_t last = bytes.back();

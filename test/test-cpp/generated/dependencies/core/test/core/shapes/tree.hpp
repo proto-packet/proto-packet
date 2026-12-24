@@ -118,17 +118,17 @@ inline Error Type<::test::core::shapes::Tree>::measure(const Value& value, std::
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 0;
-    if (const Error error = measure_value<Type<::test::core::shapes::Point>>(value.point, size, levels); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<Type<::test::core::shapes::Point>>(value.point, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::test::core::shapes::Tree>>>(value.branches, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::test::core::shapes::Tree>>>(value.branches, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -214,17 +214,17 @@ inline Error Type<::test::core::shapes::Tree>::measure(const Builder& value, std
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 0;
-    if (const Error error = measure_source<Type<::test::core::shapes::Point>>(value.point, size, levels); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_source<Type<::test::core::shapes::Point>>(value.point, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::test::core::shapes::Tree>>>(value.branches, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::test::core::shapes::Tree>>>(value.branches, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

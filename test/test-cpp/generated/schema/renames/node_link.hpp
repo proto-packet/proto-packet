@@ -90,11 +90,11 @@ proto_packet::Error NodeLinkViewMut::set_node(const S& value) {
 namespace proto_packet::codec {
 
 inline Error Type<::renames::NodeLink>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<Type<::renames::Node>>(value.node, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<Type<::renames::Node>>(value.node, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

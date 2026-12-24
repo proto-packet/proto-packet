@@ -49,7 +49,7 @@ struct Elements {
         }
         if constexpr (E::is_bool) {
             const std::size_t size = is_list ? bitset_size(count) : bits_size(count);
-            if (size > std::numeric_limits<std::size_t>::max() - len) {
+            if (size > (std::numeric_limits<std::size_t>::max)() - len) {
                 return Error::TooLarge;
             }
             len += size;
@@ -65,7 +65,7 @@ struct Elements {
                 total = end_size * (count - 1) + prefix;
             }
             const std::size_t limit =
-                has_ends ? max_size : std::numeric_limits<std::size_t>::max();
+                has_ends ? max_size : (std::numeric_limits<std::size_t>::max)();
             for (const Value& value : values) {
                 std::size_t item = 0;
                 if (const Error error = measure_value<E>(value, item, levels);
@@ -77,7 +77,7 @@ struct Elements {
                 }
                 total += item;
             }
-            if (total > std::numeric_limits<std::size_t>::max() - len) {
+            if (total > (std::numeric_limits<std::size_t>::max)() - len) {
                 return Error::TooLarge;
             }
             len += total;
@@ -127,7 +127,7 @@ struct Elements {
         if (bytes.empty()) {
             return Error::None;
         }
-        if (bytes.size() > std::numeric_limits<std::size_t>::max() / 8) {
+        if (bytes.size() > (std::numeric_limits<std::size_t>::max)() / 8) {
             return Error::TooLarge;
         }
         const std::uint8_t last = bytes.back();

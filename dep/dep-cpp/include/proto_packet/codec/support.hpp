@@ -86,7 +86,7 @@ public:
             return Error::TooLarge;
         }
         const std::size_t total = header + values_;
-        if (total > std::numeric_limits<std::size_t>::max() - len) {
+        if (total > (std::numeric_limits<std::size_t>::max)() - len) {
             return Error::TooLarge;
         }
         len += total;

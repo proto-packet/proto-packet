@@ -190,23 +190,23 @@ inline void StructFieldsViewMut::clear_two() {
 namespace proto_packet::codec {
 
 inline Error Type<::structs::nested::StructFields>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 5;
-    if (const Error error = measure_value<Type<::structs::nested::Point>>(value.one, size); error != Error::None) {
+    std::size_t total = 5;
+    if (const Error error = measure_value<Type<::structs::nested::Point>>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Type<::structs::nested::Point>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_slot<Type<::structs::nested::Point>>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Type<::structs::types::SpecialTypes>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_value<Type<::structs::types::SpecialTypes>>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Type<::structs::types::SpecialTypes>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_slot<Type<::structs::types::SpecialTypes>>(value.four, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -323,23 +323,23 @@ inline Error Type<::structs::nested::StructFields>::validate(Bytes bytes) {
 }
 
 inline Error Type<::structs::nested::StructFields>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 5;
-    if (const Error error = measure_source<Type<::structs::nested::Point>>(value.one, size); error != Error::None) {
+    std::size_t total = 5;
+    if (const Error error = measure_source<Type<::structs::nested::Point>>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Type<::structs::nested::Point>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_slot_source<Type<::structs::nested::Point>>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Type<::structs::types::SpecialTypes>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_source<Type<::structs::types::SpecialTypes>>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Type<::structs::types::SpecialTypes>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_slot_source<Type<::structs::types::SpecialTypes>>(value.four, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

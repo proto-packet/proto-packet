@@ -382,41 +382,41 @@ inline Error Type<::numbers::fixed::FixedFields>::measure(const Value& value, st
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 13;
-    if (const Error error = measure_value<FixedCodec<18, 2>>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 13;
+    if (const Error error = measure_value<FixedCodec<18, 2>>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<FixedCodec<19, 2>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<FixedCodec<19, 2>>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<FixedCodec<38, 38>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<FixedCodec<38, 38>>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<FixedCodec<1, 0>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_value<FixedCodec<1, 0>>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<FixedCodec<10, 2>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<FixedCodec<10, 2>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<FixedCodec<10, 2>>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<FixedCodec<10, 2>>>(value.six, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<FixedCodec<30, 10>, 2>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Array<FixedCodec<30, 10>, 2>>(value.seven, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<FixedCodec<5, 0>>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<FixedCodec<5, 0>>>(value.eight, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(value.nine, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(value.nine, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::numbers::fixed::Prices>>>(value.ten, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::numbers::fixed::Prices>>>(value.ten, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -632,41 +632,41 @@ inline Error Type<::numbers::fixed::FixedFields>::measure(const Builder& value, 
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 13;
-    if (const Error error = measure_source<FixedCodec<18, 2>>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 13;
+    if (const Error error = measure_source<FixedCodec<18, 2>>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<FixedCodec<19, 2>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<FixedCodec<19, 2>>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<FixedCodec<38, 38>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<FixedCodec<38, 38>>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<FixedCodec<1, 0>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_source<FixedCodec<1, 0>>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<FixedCodec<10, 2>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<FixedCodec<10, 2>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<FixedCodec<10, 2>>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<FixedCodec<10, 2>>>(value.six, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<FixedCodec<30, 10>, 2>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Array<FixedCodec<30, 10>, 2>>(value.seven, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<FixedCodec<5, 0>>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<FixedCodec<5, 0>>>(value.eight, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(value.nine, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(value.nine, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::numbers::fixed::Prices>>>(value.ten, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::numbers::fixed::Prices>>>(value.ten, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

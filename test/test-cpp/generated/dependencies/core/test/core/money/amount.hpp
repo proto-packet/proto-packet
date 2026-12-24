@@ -117,14 +117,14 @@ inline proto_packet::Error AmountViewMut::set_currency(::test::core::money::Curr
 namespace proto_packet::codec {
 
 inline Error Type<::test::core::money::Amount>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<U32>(value.units, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<U32>(value.units, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Enum<::test::core::money::Currency>>(value.currency, size); error != Error::None) {
+    if (const Error error = measure_value<Enum<::test::core::money::Currency>>(value.currency, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

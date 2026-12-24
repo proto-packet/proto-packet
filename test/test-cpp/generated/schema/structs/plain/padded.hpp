@@ -115,14 +115,14 @@ inline proto_packet::Error PaddedViewMut::set_large(std::uint32_t value) {
 namespace proto_packet::codec {
 
 inline Error Type<::structs::plain::Padded>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<U8>(value.small, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<U8>(value.small, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U32>(value.large, size); error != Error::None) {
+    if (const Error error = measure_value<U32>(value.large, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

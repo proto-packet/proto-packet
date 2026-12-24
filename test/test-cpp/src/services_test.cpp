@@ -624,15 +624,17 @@ TEST(service_vectors) {
     std::string failures;
     while (std::getline(file, line)) {
         const ServiceVector vector = read_service_vector(line);
-        const auto* const service = std::ranges::find(
-            services, std::string_view(vector.service), &proto_packet::Service<>::name);
-        if (service == services.end()) {
+        const auto index = static_cast<std::size_t>(
+            std::ranges::find(services, std::string_view(vector.service),
+                              &proto_packet::Service<>::name) -
+            services.begin());
+        if (index >= services.size()) {
             failures += "\n  no test service " + vector.service;
             continue;
         }
         const Format format = proto_packet::format_from_name(vector.format).value_or(Format::Binary);
         const ServiceResult<Bytes> found =
-            (*service)->handle({}, vector.call, format, vector_bytes(format, vector.request));
+            services.at(index)->handle({}, vector.call, format, vector_bytes(format, vector.request));
         try {
             if (vector.response) {
                 CHECK_EQ(value_of(found), vector_bytes(format, *vector.response));

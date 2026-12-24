@@ -202,7 +202,7 @@ impl CppGenerator {
         if is_source && members.is_empty() {
             return block.with_semi("return Error::None");
         }
-        block.add_semi("MessageSize size");
+        block.add_semi("MessageSize total");
         for member in members {
             let ident: &str = member.ident.as_str();
             let value: String = format!("*value.{ident}");
@@ -217,17 +217,17 @@ impl CppGenerator {
                         is_source,
                         levels,
                     )))
-                    .with_statement(Check::new(format!("size.add({}, field_len)", member.tag))),
+                    .with_statement(Check::new(format!("total.add({}, field_len)", member.tag))),
             ));
             block.add_literal("}");
         }
         if !is_source {
             block.add_statement(Check::new(format!(
-                "size.add_unknown(value.{}, tags)",
+                "total.add_unknown(value.{}, tags)",
                 Self::UNKNOWN_FIELDS
             )));
         }
-        block.with_semi("return size.finish(len)")
+        block.with_semi("return total.finish(len)")
     }
 
     /// Gets the body of the `write` function of a message, or of its builder if `is_source`.

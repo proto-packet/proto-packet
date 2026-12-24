@@ -115,14 +115,14 @@ inline proto_packet::Error ClearNamesViewMut::set_clear_name(std::uint8_t value)
 namespace proto_packet::codec {
 
 inline Error Type<::structs::names::ClearNames>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<U8>(value.name, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<U8>(value.name, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U8>(value.clear_name, size); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.clear_name, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

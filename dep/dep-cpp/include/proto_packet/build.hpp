@@ -251,8 +251,9 @@ public:
         }
         if constexpr (!std::is_same_v<codec::Native<S>, S>) {
             return range_.template for_each<codec::Native<S>>(visit);
+        } else {
+            return Error::None;
         }
-        return Error::None;
     }
 
 private:
@@ -318,8 +319,9 @@ public:
         }
         if constexpr (!std::is_same_v<codec::Native<S>, S>) {
             return range_.template for_each<codec::Native<S>>(visit);
+        } else {
+            return Error::None;
         }
-        return Error::None;
     }
 
 private:
@@ -387,20 +389,26 @@ public:
             if constexpr (!std::is_same_v<codec::Native<K>, K>) {
                 return range_.template for_each<std::pair<const codec::Native<K>&, const V&>>(
                     visit);
+            } else {
+                return Error::None;
             }
-        } else if (mode_ == 2) {
+        }
+        if (mode_ == 2) {
             if constexpr (!std::is_same_v<codec::Native<V>, V>) {
                 return range_.template for_each<std::pair<const K&, const codec::Native<V>&>>(
                     visit);
-            }
-        } else {
-            if constexpr (!std::is_same_v<codec::Native<K>, K> &&
-                          !std::is_same_v<codec::Native<V>, V>) {
-                return range_.template for_each<
-                    std::pair<const codec::Native<K>&, const codec::Native<V>&>>(visit);
+            } else {
+                return Error::None;
             }
         }
-        return Error::None;
+        if constexpr (!std::is_same_v<codec::Native<K>, K> &&
+                      !std::is_same_v<codec::Native<V>, V>) {
+            return range_
+                .template for_each<std::pair<const codec::Native<K>&, const codec::Native<V>&>>(
+                    visit);
+        } else {
+            return Error::None;
+        }
     }
 
 private:
@@ -608,7 +616,7 @@ Error measure_elements(const R& elements, const P& project, bool is_list, std::s
     if constexpr (E::is_bool) {
         const std::size_t size =
             is_list ? Elements<E>::bitset_size(count) : Elements<E>::bits_size(count);
-        if (size > std::numeric_limits<std::size_t>::max() - len) {
+        if (size > (std::numeric_limits<std::size_t>::max)() - len) {
             return Error::TooLarge;
         }
         len += size;
@@ -623,7 +631,7 @@ Error measure_elements(const R& elements, const P& project, bool is_list, std::s
             }
             total = end_size * (count - 1) + prefix;
         }
-        const std::size_t limit = has_ends ? max_size : std::numeric_limits<std::size_t>::max();
+        const std::size_t limit = has_ends ? max_size : (std::numeric_limits<std::size_t>::max)();
         const Error error = each(elements, [&](const auto& element) {
             std::size_t item = 0;
             if (const Error item_error = measure_source<E>(project(element), item, levels);
@@ -639,7 +647,7 @@ Error measure_elements(const R& elements, const P& project, bool is_list, std::s
         if (error != Error::None) {
             return error;
         }
-        if (total > std::numeric_limits<std::size_t>::max() - len) {
+        if (total > (std::numeric_limits<std::size_t>::max)() - len) {
             return Error::TooLarge;
         }
         len += total;

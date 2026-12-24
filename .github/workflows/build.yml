@@ -1,6 +1,7 @@
 # Runs the build on each pull request and on `master`, with a job for each part of `build.sh` and
 # one for each plugin. The build formats the code and regenerates the generated code, so it fails if
-# it changes a file. C++ has a job for each compiler, since one builds for a long time.
+# it changes a file. C++ has a job for each compiler, since one builds for a long time, and one on
+# Windows for MSVC.
 name: Build
 
 on:
@@ -99,6 +100,26 @@ jobs:
         run: |
           git status --porcelain
           test -z "$(git status --porcelain)"
+
+  # The C++ runtime and the generated code with MSVC, which needs no compiler, since the generated code
+  # is checked in
+  msvc:
+    name: Build (cpp, msvc)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      # The HTTP transport of clients needs libcurl, and the HTTP server of services cpp-httplib
+      - run: vcpkg install curl cpp-httplib --triplet x64-windows
+      - name: Configure
+        run: >
+          cmake -S test/test-cpp -B test/test-cpp/build/msvc
+          "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          "-DVCPKG_TARGET_TRIPLET=x64-windows"
+      - name: Build
+        run: cmake --build test/test-cpp/build/msvc --config Release
+      - name: Test
+        run: test/test-cpp/build/msvc/Release/tests.exe
 
   # The JetBrains plugin, built and verified against a downloaded RustRover, whose platform is Java
   # 25

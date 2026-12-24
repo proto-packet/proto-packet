@@ -134,11 +134,11 @@ inline void FlagsViewMut::clear_count() {
 namespace proto_packet::codec {
 
 inline Error Type<::structs::layout::Flags>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 1;
-    if (const Error error = measure_slot<U8>(value.count, size); error != Error::None) {
+    std::size_t total = 1;
+    if (const Error error = measure_slot<U8>(value.count, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

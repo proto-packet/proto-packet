@@ -112,11 +112,11 @@ inline Error Type<::levels::structs::Bud>::measure(const Value& value, std::size
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 1;
-    if (const Error error = measure_slot<Type<::levels::structs::Leaf>>(value.leaf, size, levels); error != Error::None) {
+    std::size_t total = 1;
+    if (const Error error = measure_slot<Type<::levels::structs::Leaf>>(value.leaf, total, levels); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

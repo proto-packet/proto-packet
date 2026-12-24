@@ -124,14 +124,14 @@ proto_packet::Error HolderViewMut::set_renamed(const S& value) {
 namespace proto_packet::codec {
 
 inline Error Type<::app::model::class_::Holder>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<Type<::app::model::names::Keywords>>(value.keywords, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<Type<::app::model::names::Keywords>>(value.keywords, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Type<::app::model::names::Moved>>(value.renamed, size); error != Error::None) {
+    if (const Error error = measure_value<Type<::app::model::names::Moved>>(value.renamed, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

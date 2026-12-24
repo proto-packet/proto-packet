@@ -82,20 +82,20 @@ inline proto_packet::UnknownFieldsView LabelView::unknown_fields() const noexcep
 namespace proto_packet::codec {
 
 inline Error Type<::messages::nested::Label>::measure(const Value& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.text) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<String>(*value.text, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::nested::Label>::write(const Value& value, std::uint8_t* out) {
@@ -197,17 +197,17 @@ inline std::strong_ordering Type<::messages::nested::Label>::compare(const Value
 }
 
 inline Error Type<::messages::nested::Label>::measure(const Builder& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.text) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<String>(*value.text, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::nested::Label>::write(const Builder& value, std::uint8_t* out) {

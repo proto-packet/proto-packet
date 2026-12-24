@@ -67,28 +67,19 @@ inline std::uint16_t NeverView::tag() const noexcept {
 namespace proto_packet::codec {
 
 inline Error Type<::app::model::defaults::Never>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 2;
-    switch (value.value.index()) {
-        default: {
-            if (const Error error = measure_unknown_case(std::get<0>(value.value), tags, size); error != Error::None) {
-                return error;
-            }
-            break;
-        }
-    }
-    if (const Error error = check_size(size); error != Error::None) {
+    std::size_t total = 2;
+    if (const Error error = measure_unknown_case(std::get<0>(value.value), tags, total); error != Error::None) {
         return error;
     }
-    len += size;
+    if (const Error error = check_size(total); error != Error::None) {
+        return error;
+    }
+    len += total;
     return Error::None;
 }
 
 inline std::uint8_t* Type<::app::model::defaults::Never>::write(const Value& value, std::uint8_t* out) {
-    switch (value.value.index()) {
-        default: {
-            return write_unknown_case(std::get<0>(value.value), out);
-        }
-    }
+    return write_unknown_case(std::get<0>(value.value), out);
 }
 
 inline Error Type<::app::model::defaults::Never>::read(Bytes bytes, Value& value) {
@@ -97,20 +88,12 @@ inline Error Type<::app::model::defaults::Never>::read(Bytes bytes, Value& value
         return error;
     }
     const Bytes rest = bytes.subspan(2);
-    switch (tag) {
-        default: {
-            return read_unknown_case(tag, rest, value.value.emplace<0>());
-        }
-    }
+    return read_unknown_case(tag, rest, value.value.emplace<0>());
 }
 
 inline Error Type<::app::model::defaults::Never>::write_json(JsonWriter& out, const Value& value) {
-    switch (value.value.index()) {
-        default: {
-            write_unknown_case_json(out, std::get<0>(value.value));
-            return Error::None;
-        }
-    }
+    write_unknown_case_json(out, std::get<0>(value.value));
+    return Error::None;
 }
 
 inline Error Type<::app::model::defaults::Never>::read_json(JsonReader& in, Value& value) {

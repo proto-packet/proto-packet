@@ -167,13 +167,13 @@ inline proto_packet::UnknownFieldsView VersionTwoView::unknown_fields() const no
 namespace proto_packet::codec {
 
 inline Error Type<::messages::versions::VersionTwo>::measure(const Value& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.is_new) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<Bool>(*value.is_new, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -182,7 +182,7 @@ inline Error Type<::messages::versions::VersionTwo>::measure(const Value& value,
         if (const Error error = measure_value<U32>(*value.id, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -191,7 +191,7 @@ inline Error Type<::messages::versions::VersionTwo>::measure(const Value& value,
         if (const Error error = measure_value<F32>(*value.score, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -200,7 +200,7 @@ inline Error Type<::messages::versions::VersionTwo>::measure(const Value& value,
         if (const Error error = measure_value<String>(*value.name, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -209,14 +209,14 @@ inline Error Type<::messages::versions::VersionTwo>::measure(const Value& value,
         if (const Error error = measure_value<List<String>>(*value.notes, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::versions::VersionTwo>::write(const Value& value, std::uint8_t* out) {
@@ -430,13 +430,13 @@ inline std::strong_ordering Type<::messages::versions::VersionTwo>::compare(cons
 }
 
 inline Error Type<::messages::versions::VersionTwo>::measure(const Builder& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.is_new) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<Bool>(*value.is_new, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -445,7 +445,7 @@ inline Error Type<::messages::versions::VersionTwo>::measure(const Builder& valu
         if (const Error error = measure_source<U32>(*value.id, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -454,7 +454,7 @@ inline Error Type<::messages::versions::VersionTwo>::measure(const Builder& valu
         if (const Error error = measure_source<F32>(*value.score, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -463,7 +463,7 @@ inline Error Type<::messages::versions::VersionTwo>::measure(const Builder& valu
         if (const Error error = measure_source<String>(*value.name, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -472,11 +472,11 @@ inline Error Type<::messages::versions::VersionTwo>::measure(const Builder& valu
         if (const Error error = measure_source<List<String>>(*value.notes, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::versions::VersionTwo>::write(const Builder& value, std::uint8_t* out) {
