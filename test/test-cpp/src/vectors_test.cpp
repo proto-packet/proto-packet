@@ -19,7 +19,7 @@ namespace test {
 
 const Checks* vector_checks(std::string_view name) {
     for (const std::span<const NamedChecks> part :
-         {struct_checks(), message_checks(), variant_checks()}) {
+         {struct_checks(), other_struct_checks(), message_checks(), variant_checks()}) {
         const auto entry = std::ranges::find(part, name, &NamedChecks::first);
         if (entry != part.end()) {
             return &entry->second;

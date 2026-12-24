@@ -54,6 +54,7 @@ add_subdirectory(../../dep/dep-cpp proto_packet)
 set(CHECK_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/test.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/vectors_messages.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/vectors_other_structs.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/vectors_structs.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/vectors_variants.cpp
 )
@@ -63,6 +64,15 @@ target_include_directories(type_checks PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/generated/schema
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
+
+# Precompiled Headers: the generated code, whose templates take most of the time of each file
+# - GCC isn't faster with them.
+if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    file(GLOB_RECURSE PRECOMPILED_HEADERS CONFIGURE_DEPENDS
+        ${CMAKE_CURRENT_SOURCE_DIR}/generated/schema/*.hpp
+    )
+    target_precompile_headers(type_checks PRIVATE ${PRECOMPILED_HEADERS})
+endif()
 
 # Fuzz Targets: with libFuzzer, or with a driver that runs each input file once
 if(NOT MSVC)
@@ -110,6 +120,7 @@ target_include_directories(tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/generated/dependencies/cards
     ${CMAKE_CURRENT_SOURCE_DIR}/generated/dependencies/game
 )
+target_precompile_headers(tests PRIVATE ${PRECOMPILED_HEADERS})
 target_compile_definitions(tests PRIVATE
     PROTO_PACKET_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/encodings.jsonl"
     PROTO_PACKET_INVALID_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/invalid.jsonl"

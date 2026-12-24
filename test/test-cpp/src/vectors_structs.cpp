@@ -1,31 +1,6 @@
 #include <array>
 #include <span>
 
-#include "boxing/boxed_fields.hpp"
-#include "boxing/boxed_point.hpp"
-#include "boxing/boxed_points.hpp"
-#include "boxing/fork.hpp"
-#include "boxing/link.hpp"
-#include "boxing/node.hpp"
-#include "deprecated/holder.hpp"
-#include "enums/fields/enum_collections.hpp"
-#include "enums/fields/enum_fields.hpp"
-#include "generic_names/structs/a.hpp"
-#include "levels/structs/branch.hpp"
-#include "levels/structs/bud.hpp"
-#include "levels/structs/pot.hpp"
-#include "messages/nested/message_fields.hpp"
-#include "numbers/big_ints/big_int_fields.hpp"
-#include "numbers/fixed/fixed_fields.hpp"
-#include "numbers/fixed/prices.hpp"
-#include "numbers/floats/float_fields.hpp"
-#include "numbers/floats/halves.hpp"
-#include "numbers/floats/quads.hpp"
-#include "numbers/probabilities/odds.hpp"
-#include "numbers/probabilities/probability_fields.hpp"
-#include "renames/camel.hpp"
-#include "renames/coords.hpp"
-#include "renames/node_link.hpp"
 #include "structs/arrays/array_fields.hpp"
 #include "structs/bitsets/bitset_fields.hpp"
 #include "structs/empty/empty.hpp"
@@ -52,13 +27,6 @@
 #include "structs/names/keyword_names.hpp"
 #include "structs/nested/point.hpp"
 #include "structs/nested/struct_fields.hpp"
-#include "structs/optional_fields/float_fields.hpp"
-#include "structs/optional_fields/general_fields.hpp"
-#include "structs/optional_fields/integer_fields.hpp"
-#include "structs/optional_fields/list_fields.hpp"
-#include "structs/optional_fields/named_fields.hpp"
-#include "structs/optional_fields/time_fields.hpp"
-#include "structs/optional_values/optional_values.hpp"
 #include "structs/plain/glyph.hpp"
 #include "structs/plain/letters.hpp"
 #include "structs/plain/padded.hpp"
@@ -69,9 +37,6 @@
 #include "structs/plain/wide.hpp"
 #include "structs/sets/set_fields.hpp"
 #include "structs/types/special_types.hpp"
-#include "time_of_day/hours.hpp"
-#include "time_of_day/time_of_day_fields.hpp"
-#include "variants/fields/variant_fields.hpp"
 
 #include "fields.hpp"
 #include "vectors.hpp"
@@ -79,32 +44,7 @@
 namespace test {
 
 std::span<const NamedChecks> struct_checks() {
-    static constexpr std::array<NamedChecks, 71> registry = {{
-        {"boxing.BoxedFields", checks<::boxing::BoxedFields>},
-        {"boxing.BoxedPoint", checks<::boxing::BoxedPoint>},
-        {"boxing.BoxedPoints", checks<::boxing::BoxedPoints>},
-        {"boxing.Fork", checks<::boxing::Fork>},
-        {"boxing.Link", checks<::boxing::Link>},
-        {"boxing.Node", checks<::boxing::Node>},
-        {"deprecated.Holder", checks<::deprecated::Holder>},
-        {"enums.fields.EnumCollections", checks<::enums::fields::EnumCollections>},
-        {"enums.fields.EnumFields", checks<::enums::fields::EnumFields>},
-        {"generic_names.structs.A", checks<::generic_names::structs::A>},
-        {"levels.structs.Branch", checks<::levels::structs::Branch>},
-        {"levels.structs.Bud", checks<::levels::structs::Bud>},
-        {"levels.structs.Pot", checks<::levels::structs::Pot>},
-        {"messages.nested.MessageFields", checks<::messages::nested::MessageFields>},
-        {"numbers.big_ints.BigIntFields", checks<::numbers::big_ints::BigIntFields>},
-        {"numbers.fixed.FixedFields", checks<::numbers::fixed::FixedFields>},
-        {"numbers.fixed.Prices", checks<::numbers::fixed::Prices>},
-        {"numbers.floats.FloatFields", checks<::numbers::floats::FloatFields>},
-        {"numbers.floats.Halves", checks<::numbers::floats::Halves>},
-        {"numbers.floats.Quads", checks<::numbers::floats::Quads>},
-        {"numbers.probabilities.Odds", checks<::numbers::probabilities::Odds>},
-        {"numbers.probabilities.ProbabilityFields", checks<::numbers::probabilities::ProbabilityFields>},
-        {"renames.Camel", checks<::renames::Camel>},
-        {"renames.Coords", checks<::renames::Coords>},
-        {"renames.NodeRef", checks<::renames::NodeLink>},
+    static constexpr std::array<NamedChecks, 36> registry = {{
         {"structs.arrays.ArrayFields", checks<::structs::arrays::ArrayFields>},
         {"structs.bitsets.BitsetFields", checks<::structs::bitsets::BitsetFields>},
         {"structs.empty.Empty", checks<::structs::empty::Empty>},
@@ -131,13 +71,6 @@ std::span<const NamedChecks> struct_checks() {
         {"structs.names.KeywordNames", checks<::structs::names::KeywordNames>},
         {"structs.nested.Point", checks<::structs::nested::Point>},
         {"structs.nested.StructFields", checks<::structs::nested::StructFields>},
-        {"structs.optional_fields.FloatFields", checks<::structs::optional_fields::FloatFields>},
-        {"structs.optional_fields.GeneralFields", checks<::structs::optional_fields::GeneralFields>},
-        {"structs.optional_fields.IntegerFields", checks<::structs::optional_fields::IntegerFields>},
-        {"structs.optional_fields.ListFields", checks<::structs::optional_fields::ListFields>},
-        {"structs.optional_fields.NamedFields", checks<::structs::optional_fields::NamedFields>},
-        {"structs.optional_fields.TimeFields", checks<::structs::optional_fields::TimeFields>},
-        {"structs.optional_values.OptionalValues", checks<::structs::optional_values::OptionalValues>},
         {"structs.plain.Glyph", checks<::structs::plain::Glyph>},
         {"structs.plain.Letters", checks<::structs::plain::Letters>},
         {"structs.plain.Padded", checks<::structs::plain::Padded>},
@@ -148,9 +81,6 @@ std::span<const NamedChecks> struct_checks() {
         {"structs.plain.Wide", checks<::structs::plain::Wide>},
         {"structs.sets.SetFields", checks<::structs::sets::SetFields>},
         {"structs.types.SpecialTypes", checks<::structs::types::SpecialTypes>},
-        {"time_of_day.Hours", checks<::time_of_day::Hours>},
-        {"time_of_day.TimeOfDayFields", checks<::time_of_day::TimeOfDayFields>},
-        {"variants.fields.VariantFields", checks<::variants::fields::VariantFields>},
     }};
     return registry;
 }
