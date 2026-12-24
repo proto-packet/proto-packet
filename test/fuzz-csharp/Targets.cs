@@ -10,7 +10,7 @@ namespace ProtoPacket.Fuzz;
 internal static class Targets
 {
     /// <summary>
-    /// The tokens of JSON text that the mutator inserts into the input of the <c>json</c> target.
+    /// The tokens of JSON text that the mutator inserts into the input of a target that reads JSON.
     /// </summary>
     private static readonly string[] JsonTokens =
     [
@@ -19,9 +19,18 @@ internal static class Targets
     ];
 
     /// <summary>
+    /// The tokens of a query and a content type that the mutator inserts into the input of the <c>router</c> target.
+    /// </summary>
+    private static readonly string[] RouterTokens =
+    [
+        "\n", "&", "=", "fmt=", "fmt=json", "fmt=binary", "?", ";", " ", "application/json",
+        "application/octet-stream", "charset=utf-8", "POST", "Bearer ok",
+    ];
+
+    /// <summary>
     /// Gets the names of the targets.
     /// </summary>
-    public static string[] Names => ["decode", "json"];
+    public static string[] Names => ["builders", "decode", "json", "router", "services", "setters"];
 
     /// <summary>
     /// Finds the target with the <paramref name="name"/>.
@@ -31,9 +40,21 @@ internal static class Targets
     {
         return name switch
         {
+            "builders" => new Target(name, BuildersTarget.Checks(), []),
             "decode" => new Target(name, DecodeTarget.Checks(), []),
-            "json" => new Target(name, JsonTarget.Checks(), [.. JsonTokens.Select(Encoding.UTF8.GetBytes)]),
+            "json" => new Target(name, JsonTarget.Checks(), Dictionary(JsonTokens)),
+            "router" => new Target(name, RouterTarget.Checks(), Dictionary([.. RouterTokens, .. JsonTokens])),
+            "services" => new Target(name, ServicesTarget.Checks(), Dictionary(JsonTokens)),
+            "setters" => new Target(name, SettersTarget.Checks(), []),
             _ => throw new ArgumentException($"there is no target {name}, only {string.Join(", ", Names)}"),
         };
+    }
+
+    /// <summary>
+    /// Gets the bytes of each of the <paramref name="tokens"/>.
+    /// </summary>
+    private static byte[][] Dictionary(string[] tokens)
+    {
+        return [.. tokens.Select(Encoding.UTF8.GetBytes)];
     }
 }

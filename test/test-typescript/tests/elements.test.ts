@@ -1,54 +1,25 @@
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
-import { isDeepStrictEqual } from 'node:util';
-import { MAX_LEVELS, PacketRef, type Type } from 'proto-packet';
+import { MAX_LEVELS, type PacketRef, type Type } from 'proto-packet';
 import { Collections, CollectionsBuf, type Entry } from '../src/messages/collections.ts';
 import { ArrayFields, ArrayFieldsBuf, ArrayFieldsMut } from '../src/structs/arrays.ts';
 import { Tree, TreeBuf } from '../src/structs/lists.ts';
 import { MapFields, MapFieldsBuf } from '../src/structs/maps.ts';
 import type { Point } from '../src/structs/nested.ts';
 import { SetFields, SetFieldsBuf } from '../src/structs/sets.ts';
-import { builderOf, bytes, type Forms, formsOf, hex, readVectors, throwsReason } from './support.ts';
-
-/** The kinds of element setters, by the pattern of their names. */
-const KINDS: readonly [RegExp, Kind][] = [
-  [/^set(.+)At$/, 'at'],
-  [/^set(.+)Entry$/, 'entry'],
-  [/^remove(.+)Entry$/, 'removeEntry'],
-  [/^add(.+)Element$/, 'add'],
-  [/^remove(.+)Element$/, 'remove'],
-];
-
-/** The kind of an element setter: of a list or an array, of a map, or of a set. */
-type Kind = 'at' | 'entry' | 'removeEntry' | 'add' | 'remove';
-
-/** An element setter of a form: its name, its kind and the name of its field. */
-type Setter = [string, Kind, string];
-
-/** Gets the element setters of the `prototype` and the prototypes above it. */
-function settersOf(prototype: object): Setter[] {
-  const setters: Setter[] = [];
-  for (let at: object | null = prototype; at !== null && at !== PacketRef.prototype; at = Object.getPrototypeOf(at)) {
-    for (const [name, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(at))) {
-      const kind: [RegExp, Kind] | undefined = KINDS.find(([pattern]: [RegExp, Kind]): boolean => pattern.test(name));
-      if (typeof descriptor.value === 'function' && kind !== undefined) {
-        const field: string = kind[0].exec(name)![1]!;
-        setters.push([name, kind[1], field[0]!.toLowerCase() + field.slice(1)]);
-      }
-    }
-  }
-  return setters;
-}
-
-/** Calls the `method` of the `target` with the `args`, and gets its result. */
-function call(target: unknown, method: string, ...args: unknown[]): unknown {
-  return (target as Record<string, (...args: unknown[]) => unknown>)[method]!(...args);
-}
-
-/** Gets the key of the `collection` that is deeply equal to the `key`, or `undefined` when it has none. */
-function keyOf(collection: Set<unknown> | Map<unknown, unknown>, key: unknown): unknown {
-  return [...collection.keys()].find((other: unknown): boolean => isDeepStrictEqual(other, key));
-}
+import {
+  builderOf,
+  bytes,
+  call,
+  type Forms,
+  formsOf,
+  hex,
+  keyOf,
+  readVectors,
+  type Setter,
+  settersOf,
+  throwsReason,
+} from './support.ts';
 
 /** Gets the encodings of the vectors, by the schema names of their types. */
 function encodingsByType(): Map<string, Uint8Array[]> {

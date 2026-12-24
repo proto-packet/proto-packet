@@ -117,7 +117,7 @@ dotnet run --no-build --project "$BENCH_DIR/ProtoPacket.Bench.csproj" -- --check
 # Fuzz Targets: each target runs over its seeds, which needs no fuzzer
 seeds="$(mktemp -d)"
 "$FUZZ_DIR/seeds.sh" "$seeds"
-for target in decode json; do
+for target in builders decode json router services setters; do
     dotnet run --no-build --project "$FUZZ_DIR/ProtoPacket.Fuzz.csproj" -- run "$target" "$seeds/$target"
 done
 rm -r "$seeds"
