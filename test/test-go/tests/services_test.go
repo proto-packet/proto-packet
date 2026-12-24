@@ -732,7 +732,6 @@ func TestServiceRouteAuthorization(t *testing.T) {
 	}
 }
 
-// TestSubServiceClients checks the clients of sub-services, which have the transport of their client.
 // sendParts sends the head of a request and the parts of its body, one after another. Gets the
 // response.
 func sendParts(t *testing.T, conn net.Conn, head string, parts ...[]byte) (int, string) {
@@ -797,6 +796,7 @@ func TestServiceRefusedBodies(t *testing.T) {
 	}
 }
 
+// TestSubServiceClients checks the clients of sub-services, which have the transport of their client.
 func TestSubServiceClients(t *testing.T) {
 	ctx := context.Background()
 	items := protopacket.NewLocalTransport(subservices.NewItemsService(testItems{}))
