@@ -8,11 +8,13 @@
 #include <proto_packet/codec/traits.hpp>
 
 #include "structs/nested/point.hpp"
+#include "structs/optional_fields/float_fields.hpp"
 #include "structs/optional_fields/general_fields.hpp"
 #include "structs/optional_fields/integer_fields.hpp"
 #include "test.hpp"
 
 using structs::nested::Point;
+using structs::optional_fields::FloatFields;
 using structs::optional_fields::GeneralFields;
 using structs::optional_fields::IntegerFields;
 
@@ -112,4 +114,15 @@ TEST(json_strings) {
                 proto_packet::Error::InvalidJson);
     CHECK_ERROR(proto_packet::from_json<GeneralFields>("{\"four\":\"\x01\"}"),
                 proto_packet::Error::InvalidJson);
+}
+
+/// A JSON text that is cut short isn't read, wherever it is cut.
+TEST(json_cut_short) {
+    const std::string strings =
+        R"({ "one" : true, "two": null, "four": "\"\\\/\b\f\n\r\t\u0041\ud83d\ude00é" })";
+    CHECK_OK(proto_packet::from_json<GeneralFields>(strings));
+    test::check_cut_json<GeneralFields>(strings);
+    const std::string numbers = R"({"one":-1.25e+10,"two":0.5E-3})";
+    CHECK_OK(proto_packet::from_json<FloatFields>(numbers));
+    test::check_cut_json<FloatFields>(numbers);
 }

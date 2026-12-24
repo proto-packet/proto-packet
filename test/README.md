@@ -28,6 +28,8 @@ This folder holds the ProtoPacket end-to-end tests.
   bytes, and the formatter with any text. (see its `README.md`)
 - `fuzz-c/`: the fuzz targets of the C runtime, which check the generated code of the C project
   with any bytes. `test-c/build.sh` runs each over its seeds. (see its `README.md`)
+- `fuzz-cpp/`: the fuzz targets of the C++ runtime, which check the generated code of the C++
+  project with any bytes. `test-cpp/build.sh` runs each over its seeds. (see its `README.md`)
 - `bench-typescript/`: the benchmarks of the TypeScript runtime, on the generated code of the
   TypeScript project, which are run by hand. (see its `README.md`)
 - `fuzz-typescript/`: the fuzz targets, which check the generated code of the TypeScript project and

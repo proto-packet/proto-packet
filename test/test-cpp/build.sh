@@ -5,6 +5,7 @@ set -euo pipefail
 CPP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$CPP_DIR/../.." && pwd)"
 DEP_DIR="$ROOT_DIR/dep/dep-cpp"
+FUZZ_DIR="$ROOT_DIR/test/fuzz-cpp"
 BUILD_DIR="$CPP_DIR/build"
 
 # Tools: each can be set in the environment (ex: `CLANG_FORMAT=clang-format-18`)
@@ -68,7 +69,8 @@ done
 
 # Format: the runtime and the tests are formatted, and the style leaves the generated code as it is
 "$PACKET" fmt --check "$CPP_DIR/schema" "$CPP_DIR/coroutines" "$CPP_DIR/errors"
-find "$DEP_DIR/include" "$CPP_DIR/src" \( -name '*.hpp' -o -name '*.cpp' \) -print0 |
+find "$DEP_DIR/include" "$CPP_DIR/src" "$FUZZ_DIR/fuzz_targets" \
+    \( -name '*.hpp' -o -name '*.cpp' \) -print0 |
     xargs -0 "$CLANG_FORMAT" --style="file:$DEP_DIR/.clang-format" -i
 find "$CPP_DIR/generated" -name '*.hpp' -print0 |
     xargs -0 "$CLANG_FORMAT" --style="file:$DEP_DIR/.clang-format" --dry-run --Werror
@@ -147,22 +149,29 @@ echo "$deprecated_headers"$'\n'"void use() {
 }" | "${check_header[@]}" -I"$CPP_DIR/generated/schema" -fsyntax-only -x c++ -
 
 # Build and Test: with each compiler, under AddressSanitizer and UndefinedBehaviorSanitizer
+# - Each fuzz target runs over its seeds, which needs no fuzzer.
+seeds="$(mktemp -d)"
+"$FUZZ_DIR/seeds.sh" "$seeds"
 for compiler in "${compilers[@]}"; do
     build="$BUILD_DIR/${compiler//\//_}"
     "$CMAKE" -S "$CPP_DIR" -B "$build" -DCMAKE_CXX_COMPILER="$compiler" -DCMAKE_BUILD_TYPE=Debug \
         -DCMAKE_EXPORT_COMPILE_COMMANDS=ON >/dev/null
     "$CMAKE" --build "$build" --parallel
     "$build/tests"
+    for target in decode json setters; do
+        "$build/fuzz_$target" "$seeds/$target/"*
+    done
 done
+rm -r "$seeds"
 
 # Portable: the tests again with the math of `u128` and `i128` that doesn't use `__int128`
 portable="$BUILD_DIR/portable"
 "$CMAKE" -S "$CPP_DIR" -B "$portable" -DCMAKE_CXX_COMPILER="${compilers[0]}" \
     -DCMAKE_BUILD_TYPE=Debug -DPROTO_PACKET_PORTABLE_INT128=ON >/dev/null
-"$CMAKE" --build "$portable" --parallel
+"$CMAKE" --build "$portable" --parallel --target tests
 "$portable/tests"
 
-# Lint: the runtime and the generated code in one file of their headers, and the tests
+# Lint: the runtime and the generated code in one file of their headers, the tests and the fuzz targets
 # - It uses the commands of the Clang build, and a build without Clang isn't linted.
 # - The tests include the runtime and the generated code as system headers, so they aren't linted again.
 # - On macOS, a clang-tidy that isn't Apple's finds the standard headers in the SDK.
@@ -203,7 +212,7 @@ if [[ -n "$clang_build" ]]; then
     echo "#include \"$DEP_DIR/include/proto_packet/int128.hpp\"" >"$portable_header"
     "${tidy[@]}" "$portable_header" -- -std=c++20 -DPROTO_PACKET_PORTABLE_INT128 &
     lint_portable=$!
-    find "$CPP_DIR/src" -name '*.cpp' -print0 |
+    find "$CPP_DIR/src" "$FUZZ_DIR/fuzz_targets" -name '*.cpp' -print0 |
         xargs -0 -P 8 -n 1 "${tidy[@]}" -p "$clang_build" \
             "--extra-arg-before=-isystem$DEP_DIR/include" \
             "--extra-arg-before=-isystem$CPP_DIR/generated/schema" \
