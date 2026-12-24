@@ -47,9 +47,7 @@ public final class ForkBuf implements ForkView, ForkViewMut {
      * @return the buf
      */
     public static ForkBuf from(Source<Fork> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ForkBuf(writer.toByteArray());
+        return new ForkBuf(Writer.encode(value));
     }
 
     /**

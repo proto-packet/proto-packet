@@ -37,9 +37,7 @@ public final class EmptyFormNamesBuf implements EmptyFormNamesView {
      * @return the buf
      */
     public static EmptyFormNamesBuf from(Source<EmptyFormNames> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new EmptyFormNamesBuf(writer.toByteArray());
+        return new EmptyFormNamesBuf(Writer.encode(value));
     }
 
     /**

@@ -67,9 +67,7 @@ class PricesBuf private constructor(private var bytes_: ByteArray) : PricesView,
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Prices>): PricesBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return PricesBuf(writer.toByteArray())
+            return PricesBuf(Writer.encode(value))
         }
     }
 }

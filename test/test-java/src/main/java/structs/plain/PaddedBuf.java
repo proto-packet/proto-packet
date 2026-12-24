@@ -38,9 +38,7 @@ public final class PaddedBuf implements PaddedView, PaddedViewMut {
      * @return the buf
      */
     public static PaddedBuf from(Source<Padded> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new PaddedBuf(writer.toByteArray());
+        return new PaddedBuf(Writer.encode(value));
     }
 
     /**

@@ -77,9 +77,7 @@ class TrailBuf private constructor(private var bytes_: ByteArray) : TrailView, T
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Trail>): TrailBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return TrailBuf(writer.toByteArray())
+            return TrailBuf(Writer.encode(value))
         }
     }
 }

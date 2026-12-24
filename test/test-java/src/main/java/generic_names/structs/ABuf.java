@@ -38,9 +38,7 @@ public final class ABuf implements AView, AViewMut {
      * @return the buf
      */
     public static ABuf from(Source<A> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ABuf(writer.toByteArray());
+        return new ABuf(Writer.encode(value));
     }
 
     /**

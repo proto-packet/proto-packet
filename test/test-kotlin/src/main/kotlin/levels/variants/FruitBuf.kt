@@ -83,9 +83,7 @@ class FruitBuf private constructor(private var bytes_: ByteArray) : FruitView {
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Fruit>): FruitBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return FruitBuf(writer.toByteArray())
+            return FruitBuf(Writer.encode(value))
         }
     }
 }

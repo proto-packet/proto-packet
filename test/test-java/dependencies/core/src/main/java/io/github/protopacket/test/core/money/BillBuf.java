@@ -42,9 +42,7 @@ public final class BillBuf implements BillView {
      * @return the buf
      */
     public static BillBuf from(Source<Bill> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BillBuf(writer.toByteArray());
+        return new BillBuf(Writer.encode(value));
     }
 
     /**

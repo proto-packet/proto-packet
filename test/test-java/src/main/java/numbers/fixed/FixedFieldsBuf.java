@@ -61,9 +61,7 @@ public final class FixedFieldsBuf implements FixedFieldsView, FixedFieldsViewMut
      * @return the buf
      */
     public static FixedFieldsBuf from(Source<FixedFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new FixedFieldsBuf(writer.toByteArray());
+        return new FixedFieldsBuf(Writer.encode(value));
     }
 
     /**

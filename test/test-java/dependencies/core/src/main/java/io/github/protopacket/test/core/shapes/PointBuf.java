@@ -38,9 +38,7 @@ public final class PointBuf implements PointView, PointViewMut {
      * @return the buf
      */
     public static PointBuf from(Source<Point> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new PointBuf(writer.toByteArray());
+        return new PointBuf(Writer.encode(value));
     }
 
     /**

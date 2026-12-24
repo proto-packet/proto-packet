@@ -173,9 +173,7 @@ class VineBuf private constructor(private var bytes_: ByteArray) : VineView {
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Vine>): VineBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return VineBuf(writer.toByteArray())
+            return VineBuf(Writer.encode(value))
         }
     }
 }

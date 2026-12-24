@@ -105,8 +105,6 @@ public final class GlyphBuilder implements Source<Glyph> {
      * @return the encoded value
      */
     public byte[] encode() {
-        Writer writer = new Writer();
-        this.encodeTo(writer);
-        return writer.toByteArray();
+        return Writer.encode(this);
     }
 }

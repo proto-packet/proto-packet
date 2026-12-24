@@ -53,9 +53,7 @@ public final class EnumMessageBuf implements EnumMessageView {
      * @return the buf
      */
     public static EnumMessageBuf from(Source<EnumMessage> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new EnumMessageBuf(writer.toByteArray());
+        return new EnumMessageBuf(Writer.encode(value));
     }
 
     /**

@@ -38,9 +38,7 @@ public final class CBuf implements CView, CViewMut {
      * @return the buf
      */
     public static CBuf from(Source<C> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new CBuf(writer.toByteArray());
+        return new CBuf(Writer.encode(value));
     }
 
     /**

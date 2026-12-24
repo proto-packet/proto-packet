@@ -191,8 +191,6 @@ public final class UnorderedTagsBuilder implements Source<UnorderedTags> {
      * @return the encoded value
      */
     public byte[] encode() {
-        Writer writer = new Writer();
-        this.encodeTo(writer);
-        return writer.toByteArray();
+        return Writer.encode(this);
     }
 }

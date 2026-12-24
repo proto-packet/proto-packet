@@ -40,9 +40,7 @@ public final class MessageFieldsBuf implements MessageFieldsView, MessageFieldsV
      * @return the buf
      */
     public static MessageFieldsBuf from(Source<MessageFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new MessageFieldsBuf(writer.toByteArray());
+        return new MessageFieldsBuf(Writer.encode(value));
     }
 
     /**

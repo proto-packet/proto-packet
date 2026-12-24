@@ -68,9 +68,7 @@ public final class CollectionsBuf implements CollectionsView {
      * @return the buf
      */
     public static CollectionsBuf from(Source<Collections> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new CollectionsBuf(writer.toByteArray());
+        return new CollectionsBuf(Writer.encode(value));
     }
 
     /**

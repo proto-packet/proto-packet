@@ -88,9 +88,7 @@ class PotBuf private constructor(private var bytes_: ByteArray) : PotView, PotVi
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Pot>): PotBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return PotBuf(writer.toByteArray())
+            return PotBuf(Writer.encode(value))
         }
     }
 }

@@ -73,9 +73,7 @@ class ListCasesBuf private constructor(private var bytes_: ByteArray) : ListCase
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<ListCases>): ListCasesBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return ListCasesBuf(writer.toByteArray())
+            return ListCasesBuf(Writer.encode(value))
         }
     }
 }

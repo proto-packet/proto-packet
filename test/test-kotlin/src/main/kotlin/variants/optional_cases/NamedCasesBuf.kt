@@ -52,9 +52,7 @@ class NamedCasesBuf private constructor(private var bytes_: ByteArray) : NamedCa
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<NamedCases>): NamedCasesBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return NamedCasesBuf(writer.toByteArray())
+            return NamedCasesBuf(Writer.encode(value))
         }
     }
 }

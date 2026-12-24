@@ -59,9 +59,7 @@ class WideBuf private constructor(private var bytes_: ByteArray) : WideView, Wid
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Wide>): WideBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return WideBuf(writer.toByteArray())
+            return WideBuf(Writer.encode(value))
         }
     }
 }

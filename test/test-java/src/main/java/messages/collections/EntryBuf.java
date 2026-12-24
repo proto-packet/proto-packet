@@ -42,9 +42,7 @@ public final class EntryBuf implements EntryView {
      * @return the buf
      */
     public static EntryBuf from(Source<Entry> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new EntryBuf(writer.toByteArray());
+        return new EntryBuf(Writer.encode(value));
     }
 
     /**

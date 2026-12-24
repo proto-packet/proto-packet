@@ -72,9 +72,7 @@ class BitsetMessageBuf private constructor(private var bytes_: ByteArray) : Bits
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<BitsetMessage>): BitsetMessageBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return BitsetMessageBuf(writer.toByteArray())
+            return BitsetMessageBuf(Writer.encode(value))
         }
     }
 }

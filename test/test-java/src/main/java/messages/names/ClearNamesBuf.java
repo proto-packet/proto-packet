@@ -42,9 +42,7 @@ public final class ClearNamesBuf implements ClearNamesView {
      * @return the buf
      */
     public static ClearNamesBuf from(Source<ClearNames> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ClearNamesBuf(writer.toByteArray());
+        return new ClearNamesBuf(Writer.encode(value));
     }
 
     /**

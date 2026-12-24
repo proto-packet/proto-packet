@@ -69,9 +69,7 @@ class FlagsBuf private constructor(private var bytes_: ByteArray) : FlagsView, F
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Flags>): FlagsBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return FlagsBuf(writer.toByteArray())
+            return FlagsBuf(Writer.encode(value))
         }
     }
 }

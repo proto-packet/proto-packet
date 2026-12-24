@@ -43,9 +43,7 @@ public final class VariantFieldsBuf implements VariantFieldsView, VariantFieldsV
      * @return the buf
      */
     public static VariantFieldsBuf from(Source<VariantFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new VariantFieldsBuf(writer.toByteArray());
+        return new VariantFieldsBuf(Writer.encode(value));
     }
 
     /**

@@ -92,9 +92,7 @@ class LabelBuf private constructor(private var bytes_: ByteArray) : LabelView {
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Label>): LabelBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return LabelBuf(writer.toByteArray())
+            return LabelBuf(Writer.encode(value))
         }
     }
 }

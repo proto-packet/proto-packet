@@ -41,9 +41,7 @@ public final class FloatCaseBuf implements FloatCaseView {
      * @return the buf
      */
     public static FloatCaseBuf from(Source<FloatCase> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new FloatCaseBuf(writer.toByteArray());
+        return new FloatCaseBuf(Writer.encode(value));
     }
 
     /**

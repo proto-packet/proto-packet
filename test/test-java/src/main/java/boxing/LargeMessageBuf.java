@@ -48,9 +48,7 @@ public final class LargeMessageBuf implements LargeMessageView {
      * @return the buf
      */
     public static LargeMessageBuf from(Source<LargeMessage> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new LargeMessageBuf(writer.toByteArray());
+        return new LargeMessageBuf(Writer.encode(value));
     }
 
     /**

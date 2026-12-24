@@ -38,9 +38,7 @@ public final class Vec3Buf implements Vec3View, Vec3ViewMut {
      * @return the buf
      */
     public static Vec3Buf from(Source<Vec3> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new Vec3Buf(writer.toByteArray());
+        return new Vec3Buf(Writer.encode(value));
     }
 
     /**

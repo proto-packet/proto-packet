@@ -108,9 +108,7 @@ class TreeBuf private constructor(private var bytes_: ByteArray) : TreeView {
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Tree>): TreeBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return TreeBuf(writer.toByteArray())
+            return TreeBuf(Writer.encode(value))
         }
     }
 }

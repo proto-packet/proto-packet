@@ -43,9 +43,7 @@ public final class MoveBuf implements MoveView {
      * @return the buf
      */
     public static MoveBuf from(Source<Move> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new MoveBuf(writer.toByteArray());
+        return new MoveBuf(Writer.encode(value));
     }
 
     /**

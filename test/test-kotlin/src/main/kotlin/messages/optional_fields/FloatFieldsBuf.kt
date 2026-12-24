@@ -96,9 +96,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatF
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<FloatFields>): FloatFieldsBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return FloatFieldsBuf(writer.toByteArray())
+            return FloatFieldsBuf(Writer.encode(value))
         }
     }
 }

@@ -58,9 +58,7 @@ class EBuf private constructor(private var bytes_: ByteArray) : EView {
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<E>): EBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return EBuf(writer.toByteArray())
+            return EBuf(Writer.encode(value))
         }
     }
 }

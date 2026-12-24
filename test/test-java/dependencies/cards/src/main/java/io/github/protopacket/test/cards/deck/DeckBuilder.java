@@ -155,8 +155,6 @@ public final class DeckBuilder implements Source<Deck> {
      * @return the encoded value
      */
     public byte[] encode() {
-        Writer writer = new Writer();
-        this.encodeTo(writer);
-        return writer.toByteArray();
+        return Writer.encode(this);
     }
 }

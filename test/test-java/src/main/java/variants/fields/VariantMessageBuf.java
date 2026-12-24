@@ -53,9 +53,7 @@ public final class VariantMessageBuf implements VariantMessageView {
      * @return the buf
      */
     public static VariantMessageBuf from(Source<VariantMessage> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new VariantMessageBuf(writer.toByteArray());
+        return new VariantMessageBuf(Writer.encode(value));
     }
 
     /**

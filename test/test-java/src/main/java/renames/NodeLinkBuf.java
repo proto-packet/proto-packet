@@ -38,9 +38,7 @@ public final class NodeLinkBuf implements NodeLinkView, NodeLinkViewMut {
      * @return the buf
      */
     public static NodeLinkBuf from(Source<NodeLink> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new NodeLinkBuf(writer.toByteArray());
+        return new NodeLinkBuf(Writer.encode(value));
     }
 
     /**

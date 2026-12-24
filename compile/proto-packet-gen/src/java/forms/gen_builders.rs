@@ -1,4 +1,4 @@
-use crate::java::{Getter, JavaGenerator, Locals, Primitive, StoredField, ValueKind};
+use crate::java::{Getter, JavaGenerator, Primitive, StoredField, ValueKind};
 use crate::jvm::{CodecConstants, JvmCodecs, JvmField, JvmFile, JvmTypes, NamedKind};
 use code_gen::WithStatements;
 use code_gen::java::{
@@ -164,15 +164,11 @@ impl JavaGenerator {
 
     /// Generates the `encode` function of a builder, which encodes it to a new byte array.
     pub(crate) fn gen_builder_encode(&self, file: &JvmFile<'_>) -> Function {
-        let locals: Locals = Locals::new(file);
-        let writer: &str = locals.writer.as_str();
         self.gen_public_function("encode", "byte[]")
             .with_comment(" Encodes the value.")
             .with_comment("")
             .with_comment(" @return the encoded value")
-            .with_semi(self.new_writer(file, writer))
-            .with_semi(format!("this.encodeTo({writer})"))
-            .with_semi(format!("return {writer}.toByteArray()"))
+            .with_semi(format!("return {}.encode(this)", file.rt("Writer")))
     }
 }
 

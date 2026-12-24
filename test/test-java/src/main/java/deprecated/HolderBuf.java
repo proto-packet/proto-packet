@@ -39,9 +39,7 @@ public final class HolderBuf implements HolderView, HolderViewMut {
      * @return the buf
      */
     public static HolderBuf from(Source<Holder> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new HolderBuf(writer.toByteArray());
+        return new HolderBuf(Writer.encode(value));
     }
 
     /**

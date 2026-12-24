@@ -44,9 +44,7 @@ public final class BitsetMessageBuf implements BitsetMessageView {
      * @return the buf
      */
     public static BitsetMessageBuf from(Source<BitsetMessage> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BitsetMessageBuf(writer.toByteArray());
+        return new BitsetMessageBuf(Writer.encode(value));
     }
 
     /**

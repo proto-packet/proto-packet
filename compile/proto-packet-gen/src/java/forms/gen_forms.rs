@@ -498,12 +498,10 @@ impl JavaGenerator {
     ) -> Class {
         let locals: Locals = Locals::new(file);
         let bytes: &str = locals.bytes.as_str();
-        let writer: &str = locals.writer.as_str();
         let value: &str = locals.value.as_str();
         let name: &str = file.type_name();
         let native: String = self.native_name(file, type_dec);
         let ref_name: String = self.form_name(file, type_dec, Form::Ref);
-        let java_writer: String = file.rt("Writer");
         let mut class: Class = Class::from(name)
             .with_access(Access::Public)
             .with_modifier(Modifier::Final)
@@ -549,11 +547,10 @@ impl JavaGenerator {
         from.add_comment("");
         from.add_comment(format!(" @param {value} the value"));
         from.add_comment(" @return the buf");
-        class.add_function(
-            from.with_semi(format!("{java_writer} {writer} = new {java_writer}()"))
-                .with_semi(format!("{value}.encodeTo({writer})"))
-                .with_semi(format!("return new {name}({writer}.toByteArray())")),
-        );
+        class.add_function(from.with_semi(format!(
+            "return new {name}({}.encode({value}))",
+            file.rt("Writer")
+        )));
         class.add_function(self.gen_as_ref(file, type_dec, "this.bytes, 0, this.bytes.length"));
         for function in self.gen_delegate_getters(getters) {
             class.add_function(function);

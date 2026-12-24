@@ -42,9 +42,7 @@ public final class ShapeBuf implements ShapeView {
      * @return the buf
      */
     public static ShapeBuf from(Source<Shape> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ShapeBuf(writer.toByteArray());
+        return new ShapeBuf(Writer.encode(value));
     }
 
     /**

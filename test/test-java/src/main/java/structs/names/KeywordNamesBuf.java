@@ -38,9 +38,7 @@ public final class KeywordNamesBuf implements KeywordNamesView, KeywordNamesView
      * @return the buf
      */
     public static KeywordNamesBuf from(Source<KeywordNames> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new KeywordNamesBuf(writer.toByteArray());
+        return new KeywordNamesBuf(Writer.encode(value));
     }
 
     /**

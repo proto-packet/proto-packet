@@ -62,9 +62,7 @@ class BookBuf private constructor(private var bytes_: ByteArray) : BookView, Boo
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Book>): BookBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return BookBuf(writer.toByteArray())
+            return BookBuf(Writer.encode(value))
         }
     }
 }

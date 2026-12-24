@@ -58,9 +58,7 @@ public final class ProbabilityFieldsBuf implements ProbabilityFieldsView, Probab
      * @return the buf
      */
     public static ProbabilityFieldsBuf from(Source<ProbabilityFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ProbabilityFieldsBuf(writer.toByteArray());
+        return new ProbabilityFieldsBuf(Writer.encode(value));
     }
 
     /**

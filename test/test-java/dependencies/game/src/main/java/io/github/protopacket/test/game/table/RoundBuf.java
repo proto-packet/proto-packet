@@ -52,9 +52,7 @@ public final class RoundBuf implements RoundView, RoundViewMut {
      * @return the buf
      */
     public static RoundBuf from(Source<Round> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new RoundBuf(writer.toByteArray());
+        return new RoundBuf(Writer.encode(value));
     }
 
     /**

@@ -67,9 +67,7 @@ public final class TableBuf implements TableView {
      * @return the buf
      */
     public static TableBuf from(Source<Table> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new TableBuf(writer.toByteArray());
+        return new TableBuf(Writer.encode(value));
     }
 
     /**

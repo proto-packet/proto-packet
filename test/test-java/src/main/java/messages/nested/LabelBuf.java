@@ -42,9 +42,7 @@ public final class LabelBuf implements LabelView {
      * @return the buf
      */
     public static LabelBuf from(Source<Label> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new LabelBuf(writer.toByteArray());
+        return new LabelBuf(Writer.encode(value));
     }
 
     /**

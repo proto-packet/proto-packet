@@ -38,9 +38,7 @@ public final class CoordsBuf implements CoordsView, CoordsViewMut {
      * @return the buf
      */
     public static CoordsBuf from(Source<Coords> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new CoordsBuf(writer.toByteArray());
+        return new CoordsBuf(Writer.encode(value));
     }
 
     /**

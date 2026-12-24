@@ -50,9 +50,7 @@ public final class FixedMessageBuf implements FixedMessageView {
      * @return the buf
      */
     public static FixedMessageBuf from(Source<FixedMessage> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new FixedMessageBuf(writer.toByteArray());
+        return new FixedMessageBuf(Writer.encode(value));
     }
 
     /**

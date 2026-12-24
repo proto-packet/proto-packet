@@ -99,9 +99,7 @@ class ForkBuf private constructor(private var bytes_: ByteArray) : ForkView, For
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Fork>): ForkBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return ForkBuf(writer.toByteArray())
+            return ForkBuf(Writer.encode(value))
         }
     }
 }
