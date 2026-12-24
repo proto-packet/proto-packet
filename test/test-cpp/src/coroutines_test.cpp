@@ -1,5 +1,8 @@
+#include <chrono>
 #include <coroutine>
+#include <cstddef>
 #include <cstdint>
+#include <future>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -10,6 +13,9 @@
 #include <variant>
 #include <vector>
 
+#include <curl/curl.h>
+
+#include <proto_packet/async_curl.hpp>
 #include <proto_packet/async_service.hpp>
 #include <proto_packet/curl.hpp>
 #include <proto_packet/httplib.hpp>
@@ -29,8 +35,11 @@ using app::coroutines::library::BooksService;
 using app::coroutines::library::Empty;
 using app::coroutines::library::EmptyService;
 using app::coroutines::library::LibraryClient;
+using proto_packet::AsyncHttpTransport;
 using proto_packet::AsyncLocalTransport;
+using proto_packet::AsyncTransport;
 using proto_packet::BlockingService;
+using proto_packet::ClientError;
 using proto_packet::ClientErrorKind;
 using proto_packet::ClientResult;
 using proto_packet::Format;
@@ -158,6 +167,63 @@ ServiceResult<std::string> authorize(std::string_view, std::string_view,
 std::string text(const HttpResponse& response) {
     return std::to_string(response.status) + " " +
            std::string(response.body.begin(), response.body.end());
+}
+
+/// Checks the calls of the `transport` to a server of the books, which doesn't serve the library.
+void check_books(const AsyncTransport& transport) {
+    const LibraryClient client(transport);
+    CHECK_EQ(sync_wait(client.books().find(4)).value().title, "Ada's book");
+    CHECK(sync_wait(client.books().find(0)).error().kind() == ClientErrorKind::Service);
+    CHECK(sync_wait(client.count(1)).error().kind() == ClientErrorKind::Service);
+}
+
+/// The bytes of a request or a response of a probe.
+using Payload = std::vector<std::uint8_t>;
+
+/// Adds the calls of a probe to the `routes`.
+///
+/// # Note
+/// - `echo` gets its request, `hold` too once it is `released`, and `port` the port of its connection.
+void serve_probe(httplib::Server& routes, const std::shared_future<void>& released) {
+    routes.Post("/probe/echo", [](const httplib::Request& request, httplib::Response& response) {
+        response.set_content(request.body, "application/octet-stream");
+    });
+    routes.Post("/probe/hold",
+                [released](const httplib::Request& request, httplib::Response& response) {
+                    released.wait_for(std::chrono::seconds(10));
+                    response.set_content(request.body, "application/octet-stream");
+                });
+    routes.Post("/probe/port", [](const httplib::Request& request, httplib::Response& response) {
+        response.set_content(std::to_string(request.remote_port), "application/octet-stream");
+    });
+}
+
+/// Starts the `call` of the probe with the `request`, which outlives it. Gets the future of its response.
+std::future<ClientResult<Payload>> start_probe(const AsyncTransport& transport,
+                                               std::string_view call, const Payload& request) {
+    std::promise<ClientResult<Payload>> response;
+    std::future<ClientResult<Payload>> future = response.get_future();
+    proto_packet::start(transport.call("probe", call, request),
+                        [response = std::move(response)](ClientResult<Payload> result) mutable {
+                            response.set_value(std::move(result));
+                        });
+    return future;
+}
+
+/// Makes the `count` calls of a probe one after the other. Gets the threads they go on on.
+Task<std::vector<std::thread::id>> probe_threads(const AsyncTransport& transport, int count) {
+    std::vector<std::thread::id> threads;
+    for (int i = 0; i < count; ++i) {
+        CHECK((co_await transport.call("probe", "echo", {})).has_value());
+        threads.push_back(std::this_thread::get_id());
+    }
+    co_return threads;
+}
+
+/// Makes the `echo` call of the probe at the `url` with a transport of its own.
+Task<ClientResult<Payload>> probe_once(std::string url, Payload request) {
+    const AsyncHttpTransport transport(std::move(url));
+    co_return co_await transport.call("probe", "echo", request);
 }
 
 } // namespace
@@ -332,8 +398,9 @@ TEST(coroutine_routes) {
              "404 Not Found");
 }
 
-/// Checks a client of coroutines of an HTTP server, which waits for each call of its service.
+/// Checks the clients of coroutines of an HTTP server, which waits for each call of its service.
 TEST(coroutine_http) {
+    CHECK_EQ(curl_global_init(CURL_GLOBAL_DEFAULT), CURLE_OK);
     TestBooks books;
     const BooksService<std::string> service(books);
     const BlockingService<std::string> blocking(service);
@@ -341,16 +408,117 @@ TEST(coroutine_http) {
         proto_packet::serve(routes, blocking, authorize);
     });
     const HttpTransport http = HttpTransport(server.url()).with_header("Authorization", "Ada");
+    const AsyncHttpTransport async_http =
+        AsyncHttpTransport(server.url()).with_header("Authorization", "Ada");
     for (const Format format : {Format::Binary, Format::Json}) {
         const HttpTransport formatted = http.with_format(format);
-        const ThreadTransport transport(formatted);
-        CHECK(transport.format() == format);
-        const LibraryClient client(transport);
-        const ClientResult<Book> found = sync_wait(client.books().find(4));
-        CHECK_EQ(found.value().title, "Ada's book");
-        CHECK(sync_wait(client.books().find(0)).error().kind() == ClientErrorKind::Service);
-
-        // the server doesn't serve the library, only its books
-        CHECK(sync_wait(client.count(1)).error().kind() == ClientErrorKind::Service);
+        const ThreadTransport with_threads(formatted);
+        CHECK(with_threads.format() == format);
+        check_books(with_threads);
+        const AsyncHttpTransport with_loop = async_http.with_format(format);
+        CHECK(with_loop.format() == format);
+        check_books(with_loop);
     }
+}
+
+/// Checks that a transport and its copies make their calls on one thread, and many at once.
+TEST(coroutine_http_loop) {
+    CHECK_EQ(curl_global_init(CURL_GLOBAL_DEFAULT), CURLE_OK);
+    std::promise<void> release;
+    const std::shared_future<void> released = release.get_future().share();
+    const test::Server server([&released](httplib::Server& routes) {
+        serve_probe(routes, released);
+    });
+    const Payload request = {1, 2, 3};
+
+    // one thread, which isn't this one, and one connection for the calls one after the other
+    const AsyncHttpTransport transport(server.url());
+    const AsyncHttpTransport copy = transport.with_header("X-Copy", "1");
+    const std::vector<std::thread::id> threads = sync_wait(probe_threads(transport, 20));
+    CHECK(threads == std::vector<std::thread::id>(20, threads.front()));
+    CHECK(threads.front() != std::this_thread::get_id());
+    CHECK(sync_wait(probe_threads(copy, 1)).front() == threads.front());
+    const Payload port = sync_wait(transport.call("probe", "port", {})).value();
+    CHECK_EQ(sync_wait(copy.call("probe", "port", {})).value(), port);
+
+    // the calls that wait don't hold up the others, and go on without their transport
+    std::optional<AsyncHttpTransport> brief(server.url());
+    std::vector<std::future<ClientResult<Payload>>> held;
+    held.push_back(start_probe(transport, "hold", request));
+    held.push_back(start_probe(copy, "hold", request));
+    held.push_back(start_probe(*brief, "hold", request));
+    brief.reset();
+    CHECK_EQ(sync_wait(transport.call("probe", "echo", request)).value(), request);
+    release.set_value();
+    for (std::future<ClientResult<Payload>>& response : held) {
+        CHECK_EQ(response.get().value(), request);
+    }
+
+    // a transport that ends on its own thread
+    CHECK_EQ(sync_wait(probe_once(server.url(), request)).value(), request);
+
+    // more calls at once than connections
+    const AsyncHttpTransport narrow(server.url(), [](CURLM* handle) {
+        curl_multi_setopt(handle, CURLMOPT_MAX_TOTAL_CONNECTIONS, 4L);
+    });
+    std::vector<Payload> requests;
+    requests.reserve(200);
+    for (std::uint8_t i = 0; i < 200; ++i) {
+        requests.emplace_back(std::size_t{i} * 100, i);
+    }
+    std::vector<std::future<ClientResult<Payload>>> responses;
+    responses.reserve(requests.size());
+    for (const Payload& sent : requests) {
+        responses.push_back(start_probe(narrow, "echo", sent));
+    }
+    for (std::size_t i = 0; i < requests.size(); ++i) {
+        CHECK_EQ(responses[i].get().value(), requests[i]);
+    }
+}
+
+/// Checks the errors of the calls that a transport can't make.
+TEST(coroutine_http_errors) {
+    CHECK_EQ(curl_global_init(CURL_GLOBAL_DEFAULT), CURLE_OK);
+    std::promise<void> release;
+    const std::shared_future<void> released = release.get_future().share();
+    const test::Server server([&released](httplib::Server& routes) {
+        serve_probe(routes, released);
+    });
+    const Payload request = {1, 2, 3};
+    const auto error_of = [&request](const AsyncTransport& transport, std::string_view call) {
+        return sync_wait(transport.call("probe", call, request)).error();
+    };
+    const AsyncHttpTransport transport(server.url());
+    CHECK(error_of(AsyncHttpTransport("ftp://localhost"), "echo") ==
+          ClientError::transport("invalid base URL"));
+    CHECK(error_of(AsyncHttpTransport("http://127.0.0.1:1"), "echo").kind() ==
+          ClientErrorKind::Transport);
+    CHECK(error_of(transport, "lose") == ClientError(ServiceErrorReason::NotFound));
+    CHECK(error_of(transport.with_max_response_bytes(2), "echo") ==
+          ClientError::transport("response exceeds size limit"));
+
+    // the setups of a call
+    const AsyncHttpTransport timed = transport.with_setup([](CURL* handle) {
+        curl_easy_setopt(handle, CURLOPT_TIMEOUT_MS, 50L);
+    });
+    CHECK(error_of(timed, "hold").kind() == ClientErrorKind::Transport);
+    release.set_value();
+    CHECK_EQ(failure(transport
+                         .with_setup([](CURL*) {
+                             throw std::runtime_error("no setup");
+                         })
+                         .call("probe", "echo", request)),
+             "no setup");
+
+    // a call whose handle libcurl doesn't take
+    CURLM* const other = curl_multi_init();
+    const AsyncHttpTransport taken = transport.with_setup([other](CURL* handle) {
+        curl_multi_add_handle(other, handle);
+    });
+    CHECK(error_of(taken, "echo") ==
+          ClientError::transport(curl_multi_strerror(CURLM_ADDED_ALREADY)));
+    curl_multi_cleanup(other);
+
+    // the transport goes on after them
+    CHECK_EQ(sync_wait(transport.call("probe", "echo", request)).value(), request);
 }

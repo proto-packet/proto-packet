@@ -3,7 +3,7 @@
 This library provides the dependencies for generated ProtoPacket C++ code.
 
 It is a header-only library of C++20, with no other dependencies.
-Its HTTP transport of clients needs libcurl, and its HTTP server adapter needs cpp-httplib.
+Its HTTP transports of clients need libcurl, and its HTTP server adapter needs cpp-httplib.
 
 ```cmake
 add_subdirectory(proto-packet/dep/dep-cpp)
@@ -359,19 +359,29 @@ Each type of a blocking service has one for coroutines.
 |------------------|-----------------------|--------------------------------------------------------------------|
 | `Service`        | `AsyncService`        | A `BlockingService` of one is a `Service`, which `serve` can take. |
 | `Transport`      | `AsyncTransport`      | A `ThreadTransport` of a transport makes each call on a thread.    |
+| `HttpTransport`  | `AsyncHttpTransport`  | It makes all its calls on one thread.                              |
 | `LocalTransport` | `AsyncLocalTransport` |                                                                    |
 | `handle_http`    | `handle_http_async`   | It handles a request on the async HTTP server of a program.        |
 
-`proto_packet/threads.hpp` has the `ThreadTransport`, and `proto_packet::on_thread(work)`, which awaits work that blocks.
-The program links the threads of its platform. (ex: `Threads::Threads`)
+`proto_packet::AsyncHttpTransport` in `proto_packet/async_curl.hpp` calls a server like an `HttpTransport`, and needs
+libcurl 7.68 or later.
 
 ```cpp
-const proto_packet::HttpTransport http("https://example.com/api");
-const proto_packet::ThreadTransport transport(http);
+#include <proto_packet/async_curl.hpp>
+
+curl_global_init(CURL_GLOBAL_DEFAULT);
+const proto_packet::AsyncHttpTransport transport("https://example.com/api");
 const app::model::greeting::GreeterClient client(transport);
 
 const proto_packet::ClientResult<GreetResponse> response = co_await client.greet(request);
 ```
+
+- What awaits a call goes on on the thread of the transport, so work that blocks there holds up the other calls.
+- Copies of a transport make their calls on the same thread, with the same connections.
+- A setup after the URL sets options of all the calls together. (ex: `CURLMOPT_MAX_TOTAL_CONNECTIONS`)
+
+`proto_packet/threads.hpp` has the `ThreadTransport`, and `proto_packet::on_thread(work)`, which awaits work that blocks.
+A program that uses it or an `AsyncHttpTransport` links the threads of its platform. (ex: `Threads::Threads`)
 
 ## Compilers
 

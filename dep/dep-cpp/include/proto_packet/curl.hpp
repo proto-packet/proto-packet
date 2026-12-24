@@ -98,6 +98,14 @@ inline std::size_t curl_write(char* data, std::size_t size, std::size_t count, v
     return len;
 }
 
+/// A call of a transport, with what its handle refers to until the call ends.
+struct CurlCall {
+    CurlHandle handle{nullptr, curl_easy_cleanup};
+    CurlHeaders headers{nullptr, curl_slist_free_all};
+    CurlBody body;
+    std::array<char, CURL_ERROR_SIZE> message{};
+};
+
 /// Checks if `c` is an RFC 9110 header token character.
 constexpr bool is_http_tchar(char c) noexcept {
     if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
@@ -179,6 +187,33 @@ inline ClientError curl_status_error(long status, const std::vector<std::uint8_t
     return ServiceError(*reason, std::string(text));
 }
 
+/// Ends the `call`, which libcurl made with the `code`, and gives its handle back to the `pool`.
+///
+/// Gets the response.
+inline ClientResult<std::vector<std::uint8_t>> curl_end(CurlCall& call, CurlPool& pool,
+                                                        CURLcode code) {
+    long status = 0;
+    if (code == CURLE_OK) {
+        code = curl_easy_getinfo(call.handle.get(), CURLINFO_RESPONSE_CODE, &status);
+    }
+    pool.give(std::move(call.handle));
+    if (call.body.out_of_memory) {
+        throw std::bad_alloc();
+    }
+    if (call.body.too_large) {
+        return ClientError::transport("response exceeds size limit");
+    }
+    if (code != CURLE_OK) {
+        return ClientError::transport(call.message[0] != '\0'
+                                          ? std::string(call.message.data())
+                                          : std::string(curl_easy_strerror(code)));
+    }
+    if (status != 200) {
+        return curl_status_error(status, call.body.data);
+    }
+    return std::move(call.body.data);
+}
+
 } // namespace proto_packet::detail
 
 namespace proto_packet {
@@ -242,6 +277,21 @@ public:
 
     ClientResult<std::vector<std::uint8_t>> call(std::string_view service, std::string_view call,
                                                  Bytes request) const override {
+        detail::CurlCall made;
+        if (std::optional<ClientError> error = prepare(made, service, call, request)) {
+            return std::move(*error);
+        }
+        return detail::curl_end(made, *pool_, curl_easy_perform(made.handle.get()));
+    }
+
+private:
+    friend class AsyncHttpTransport;
+
+    /// Prepares the `made` call, which calls the `call` of the `service` with the `request`.
+    ///
+    /// Gets the error of a call that can't be made.
+    std::optional<ClientError> prepare(detail::CurlCall& made, std::string_view service,
+                                       std::string_view call, Bytes request) const {
         if (format_ != Format::Binary && format_ != Format::Json) {
             return ClientError::transport("invalid format");
         }
@@ -259,41 +309,21 @@ public:
                 return ClientError::transport("invalid HTTP header");
             }
         }
-        detail::CurlHandle handle = pool_->take();
-        const detail::CurlHeaders headers = header_list();
-        if (handle == nullptr || headers == nullptr) {
+        made.handle = pool_->take();
+        made.headers = header_list();
+        if (made.handle == nullptr || made.headers == nullptr) {
             return ClientError::transport("libcurl can't make a handle");
         }
+        made.body.limit =
+            max_response_bytes_ == 0 ? default_max_response_bytes : max_response_bytes_;
         const std::string url = url_ + "/" + std::string(service) + "/" + std::string(call);
-        detail::CurlBody body;
-        body.limit = max_response_bytes_ == 0 ? default_max_response_bytes : max_response_bytes_;
-        std::array<char, CURL_ERROR_SIZE> message{};
-        CURLcode code = set_options(handle.get(), url, headers.get(), request, body, message);
-        if (code == CURLE_OK) {
-            code = curl_easy_perform(handle.get());
-        }
-        long status = 0;
-        if (code == CURLE_OK) {
-            code = curl_easy_getinfo(handle.get(), CURLINFO_RESPONSE_CODE, &status);
-        }
-        pool_->give(std::move(handle));
-        if (body.out_of_memory) {
-            throw std::bad_alloc();
-        }
-        if (body.too_large) {
-            return ClientError::transport("response exceeds size limit");
-        }
+        const CURLcode code = set_options(made, url, request);
         if (code != CURLE_OK) {
-            return ClientError::transport(message[0] != '\0' ? std::string(message.data())
-                                                             : std::string(curl_easy_strerror(code)));
+            return detail::curl_end(made, *pool_, code).error();
         }
-        if (status != 200) {
-            return detail::curl_status_error(status, body.data);
-        }
-        return std::move(body.data);
+        return std::nullopt;
     }
 
-private:
     /// Gets the list of the headers of a call, which is null when libcurl can't make it.
     ///
     /// Without the `Expect` header, libcurl sends a large request without waiting for the server.
@@ -331,12 +361,11 @@ private:
         return true;
     }
 
-    /// Sets the options of the `handle` of a call to the `url`, which reads into the `body`.
-    CURLcode set_options(CURL* handle, const std::string& url, const curl_slist* headers,
-                         Bytes request, detail::CurlBody& body,
-                         std::array<char, CURL_ERROR_SIZE>& message) const {
+    /// Sets the options of the handle of the `made` call to the `url`.
+    CURLcode set_options(detail::CurlCall& made, const std::string& url, Bytes request) const {
+        CURL* const handle = made.handle.get();
         const char* data = request.empty() ? "" : reinterpret_cast<const char*>(request.data());
-        CURLcode code = curl_easy_setopt(handle, CURLOPT_ERRORBUFFER, message.data());
+        CURLcode code = curl_easy_setopt(handle, CURLOPT_ERRORBUFFER, made.message.data());
         if (code == CURLE_OK) {
             code = curl_easy_setopt(handle, CURLOPT_FOLLOWLOCATION, 0L);
         }
@@ -358,7 +387,7 @@ private:
             code = curl_easy_setopt(handle, CURLOPT_URL, url.c_str());
         }
         if (code == CURLE_OK) {
-            code = curl_easy_setopt(handle, CURLOPT_HTTPHEADER, headers);
+            code = curl_easy_setopt(handle, CURLOPT_HTTPHEADER, made.headers.get());
         }
         if (code == CURLE_OK) {
             code = curl_easy_setopt(handle, CURLOPT_POSTFIELDSIZE_LARGE,
@@ -371,7 +400,7 @@ private:
             code = curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, detail::curl_write);
         }
         if (code == CURLE_OK) {
-            code = curl_easy_setopt(handle, CURLOPT_WRITEDATA, &body);
+            code = curl_easy_setopt(handle, CURLOPT_WRITEDATA, &made.body);
         }
         if (code == CURLE_OK && setup_) {
             setup_(handle);
