@@ -112,6 +112,8 @@ public final class ServiceHandler extends Handler.Abstract {
             return false;
         }
         HttpRouter.Response routed = this.route.route(path, request);
+        // the response has to say that the connection closes when a body is still on its way
+        request.consumeAvailable();
         response.setStatus(routed.status());
         response.getHeaders().put(HttpHeader.CONTENT_TYPE, routed.contentType());
         String allow = routed.allow();
