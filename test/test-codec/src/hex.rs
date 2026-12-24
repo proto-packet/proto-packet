@@ -15,7 +15,9 @@ pub fn from_hex(hex: &str) -> Vec<u8> {
         .collect();
     assert!(digits.len().is_multiple_of(2), "{hex}");
     digits
-        .chunks_exact(2)
-        .map(|pair: &[u8]| pair[0] << 4 | pair[1])
+        .as_chunks()
+        .0
+        .iter()
+        .map(|[high, low]: &[u8; 2]| high << 4 | low)
         .collect()
 }
