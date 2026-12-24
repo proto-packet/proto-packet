@@ -237,8 +237,8 @@ fn git(folder: &Path, args: &[&str]) {
 
 #[test]
 fn git_dependency() {
-    let home: PathBuf = new_folder(LspClient::packet_home());
     let root: PathBuf = new_folder(PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("git"));
+    let home: PathBuf = new_folder(LspClient::packet_home(root.as_path()));
     for folder in ["app", "core"] {
         std::fs::create_dir(root.join(folder)).expect("a folder");
     }
@@ -290,8 +290,8 @@ fn git_dependency() {
 
 #[test]
 fn git_dependency_checked_on_request() {
-    let home: PathBuf = new_folder(LspClient::packet_home());
     let root: PathBuf = new_folder(PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("git_req"));
+    let home: PathBuf = new_folder(LspClient::packet_home(root.as_path()));
     for folder in ["app", "core"] {
         std::fs::create_dir(root.join(folder)).expect("a folder");
     }

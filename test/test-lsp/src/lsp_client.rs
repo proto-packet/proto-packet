@@ -87,7 +87,7 @@ impl LspClient {
         capabilities: ClientCapabilities,
         workspace_folders: Option<Vec<WorkspaceFolder>>,
     ) -> Self {
-        let mut process: Child = Self::spawn();
+        let mut process: Child = Self::spawn(root.as_path());
         let input: ChildStdin = process.stdin.take().expect("the input of the server");
         let output = process.stdout.take().expect("the output of the server");
         let (sender, messages): (Sender<Value>, Receiver<Value>) = channel();
@@ -123,10 +123,18 @@ impl LspClient {
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../compile/target/debug/packet")
     }
 
-    /// Gets the folder that the servers of the tests read the fetched dependencies from.
+    /// Gets the folder that the server of the `root` folder reads the fetched dependencies from.
+    ///
+    /// # Note
+    /// - It is named after the `root`, since the tests run at the same time.
+    ///
+    /// # Panics
+    /// Panics if the `root` has no name.
     #[must_use]
-    pub fn packet_home() -> PathBuf {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/packet-home")
+    pub fn packet_home(root: &Path) -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("target/packet-home")
+            .join(root.file_name().expect("the name of the root"))
     }
 
     /// Gets the `project/` folder.
@@ -146,8 +154,8 @@ impl LspClient {
         copy_folder(Self::project().as_path(), root);
     }
 
-    /// Runs `packet lsp`, the compiler that `test/build.sh` builds.
-    fn spawn() -> Child {
+    /// Runs `packet lsp` for the `root` folder, with the compiler that `test/build.sh` builds.
+    fn spawn(root: &Path) -> Child {
         let binary: PathBuf =
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../compile/target/debug/packet");
         assert!(
@@ -157,7 +165,7 @@ impl LspClient {
         );
         Command::new(&binary)
             .arg("lsp")
-            .env("PACKET_HOME", Self::packet_home())
+            .env("PACKET_HOME", Self::packet_home(root))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
