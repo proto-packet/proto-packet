@@ -124,16 +124,30 @@ impl DocLayout {
     /// Gets the width of the tokens after the doc at the `index` of the `split`.
     ///
     /// # Note
-    /// - The tokens end at a level, or at the end of the split where the `trail` width follows.
+    /// - The tokens end at a break, or at the end of the split where the `trail` width follows.
     fn trail(split: &[Doc], index: usize, trail: usize) -> usize {
         let mut width: usize = 0;
         for doc in &split[index + 1..] {
-            match doc {
-                Doc::Token(_) | Doc::Space => width += doc.width(),
-                Doc::Break(_) | Doc::Level(_) => return width,
+            if Self::add_width_to_break(doc, &mut width) {
+                return width;
             }
         }
         width + trail
+    }
+
+    /// Adds the width of the `doc` before its first break to the `width`, and gets if it has one.
+    fn add_width_to_break(doc: &Doc, width: &mut usize) -> bool {
+        match doc {
+            Doc::Token(_) | Doc::Space => {
+                *width += doc.width();
+                false
+            }
+            Doc::Break(_) => true,
+            Doc::Level(level) => level
+                .docs
+                .iter()
+                .any(|doc: &Doc| Self::add_width_to_break(doc, width)),
+        }
     }
 
     /// Adds the `text` to the code.

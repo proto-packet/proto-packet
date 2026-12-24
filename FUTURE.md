@@ -27,6 +27,7 @@
 - Take a list of numbers mapped by a function in a builder, like a list of other values.
 - Add an encoded-length pass, so an encoding is written into one array of its size.
 - Add setters of the unknown fields of a message.
+- Add the pipeline and the setters of the Rust benchmarks to the Java benchmarks.
 - Publish the runtime to Maven Central.
 
 ## Kotlin

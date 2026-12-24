@@ -75,6 +75,7 @@ jobs:
           cache: gradle
           cache-dependency-path: |
             test/test-${{ matrix.part }}/*.gradle.kts
+            test/bench-${{ matrix.part }}/*.gradle.kts
             test/test-${{ matrix.part }}/gradle/wrapper/gradle-wrapper.properties
             dep/dep-java/**/*.gradle.kts
       - if: matrix.part == 'javascript' || matrix.part == 'typescript'
