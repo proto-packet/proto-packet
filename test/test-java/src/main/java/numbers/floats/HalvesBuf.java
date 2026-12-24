@@ -40,9 +40,7 @@ public final class HalvesBuf implements HalvesView, HalvesViewMut {
      * @return the buf
      */
     public static HalvesBuf from(Source<Halves> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new HalvesBuf(writer.toByteArray());
+        return new HalvesBuf(Writer.encode(value));
     }
 
     /**

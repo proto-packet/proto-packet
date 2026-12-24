@@ -45,9 +45,7 @@ public final class ProbabilityMessageBuf implements ProbabilityMessageView {
      * @return the buf
      */
     public static ProbabilityMessageBuf from(Source<ProbabilityMessage> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ProbabilityMessageBuf(writer.toByteArray());
+        return new ProbabilityMessageBuf(Writer.encode(value));
     }
 
     /**

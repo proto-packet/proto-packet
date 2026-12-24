@@ -41,9 +41,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView, IntegerFieldsV
      * @return the buf
      */
     public static IntegerFieldsBuf from(Source<IntegerFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new IntegerFieldsBuf(writer.toByteArray());
+        return new IntegerFieldsBuf(Writer.encode(value));
     }
 
     /**

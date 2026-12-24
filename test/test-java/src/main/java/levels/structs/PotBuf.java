@@ -45,9 +45,7 @@ public final class PotBuf implements PotView, PotViewMut {
      * @return the buf
      */
     public static PotBuf from(Source<Pot> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new PotBuf(writer.toByteArray());
+        return new PotBuf(Writer.encode(value));
     }
 
     /**

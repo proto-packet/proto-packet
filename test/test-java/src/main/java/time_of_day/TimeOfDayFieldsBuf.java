@@ -54,9 +54,7 @@ public final class TimeOfDayFieldsBuf implements TimeOfDayFieldsView, TimeOfDayF
      * @return the buf
      */
     public static TimeOfDayFieldsBuf from(Source<TimeOfDayFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new TimeOfDayFieldsBuf(writer.toByteArray());
+        return new TimeOfDayFieldsBuf(Writer.encode(value));
     }
 
     /**

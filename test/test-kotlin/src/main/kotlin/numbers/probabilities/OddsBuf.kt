@@ -67,9 +67,7 @@ class OddsBuf private constructor(private var bytes_: ByteArray) : OddsView, Odd
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Odds>): OddsBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return OddsBuf(writer.toByteArray())
+            return OddsBuf(Writer.encode(value))
         }
     }
 }

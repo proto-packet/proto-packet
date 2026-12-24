@@ -52,9 +52,7 @@ class BitsetVariantBuf private constructor(private var bytes_: ByteArray) : Bits
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<BitsetVariant>): BitsetVariantBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return BitsetVariantBuf(writer.toByteArray())
+            return BitsetVariantBuf(Writer.encode(value))
         }
     }
 }

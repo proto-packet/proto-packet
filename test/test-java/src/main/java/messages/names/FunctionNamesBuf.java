@@ -42,9 +42,7 @@ public final class FunctionNamesBuf implements FunctionNamesView {
      * @return the buf
      */
     public static FunctionNamesBuf from(Source<FunctionNames> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new FunctionNamesBuf(writer.toByteArray());
+        return new FunctionNamesBuf(Writer.encode(value));
     }
 
     /**

@@ -44,9 +44,7 @@ public final class LargeStructBuf implements LargeStructView, LargeStructViewMut
      * @return the buf
      */
     public static LargeStructBuf from(Source<LargeStruct> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new LargeStructBuf(writer.toByteArray());
+        return new LargeStructBuf(Writer.encode(value));
     }
 
     /**

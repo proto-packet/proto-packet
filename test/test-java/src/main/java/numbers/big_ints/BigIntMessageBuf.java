@@ -52,9 +52,7 @@ public final class BigIntMessageBuf implements BigIntMessageView {
      * @return the buf
      */
     public static BigIntMessageBuf from(Source<BigIntMessage> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BigIntMessageBuf(writer.toByteArray());
+        return new BigIntMessageBuf(Writer.encode(value));
     }
 
     /**

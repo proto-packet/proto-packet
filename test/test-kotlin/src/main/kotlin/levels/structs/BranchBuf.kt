@@ -238,9 +238,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView,
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Branch>): BranchBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return BranchBuf(writer.toByteArray())
+            return BranchBuf(Writer.encode(value))
         }
     }
 }

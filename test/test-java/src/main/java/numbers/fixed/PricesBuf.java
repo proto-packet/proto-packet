@@ -41,9 +41,7 @@ public final class PricesBuf implements PricesView, PricesViewMut {
      * @return the buf
      */
     public static PricesBuf from(Source<Prices> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new PricesBuf(writer.toByteArray());
+        return new PricesBuf(Writer.encode(value));
     }
 
     /**

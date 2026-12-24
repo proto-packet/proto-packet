@@ -52,9 +52,7 @@ class LargeVariantBuf private constructor(private var bytes_: ByteArray) : Large
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<LargeVariant>): LargeVariantBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return LargeVariantBuf(writer.toByteArray())
+            return LargeVariantBuf(Writer.encode(value))
         }
     }
 }

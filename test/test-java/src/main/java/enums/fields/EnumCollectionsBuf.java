@@ -56,9 +56,7 @@ public final class EnumCollectionsBuf implements EnumCollectionsView, EnumCollec
      * @return the buf
      */
     public static EnumCollectionsBuf from(Source<EnumCollections> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new EnumCollectionsBuf(writer.toByteArray());
+        return new EnumCollectionsBuf(Writer.encode(value));
     }
 
     /**

@@ -39,9 +39,7 @@ public final class VectorBuf implements VectorView, VectorViewMut {
      * @return the buf
      */
     public static VectorBuf from(Source<Vector> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new VectorBuf(writer.toByteArray());
+        return new VectorBuf(Writer.encode(value));
     }
 
     /**

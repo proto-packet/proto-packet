@@ -51,9 +51,7 @@ public final class BoxedMessageBuf implements BoxedMessageView {
      * @return the buf
      */
     public static BoxedMessageBuf from(Source<BoxedMessage> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BoxedMessageBuf(writer.toByteArray());
+        return new BoxedMessageBuf(Writer.encode(value));
     }
 
     /**

@@ -42,9 +42,7 @@ public final class EdgeTagsBuf implements EdgeTagsView {
      * @return the buf
      */
     public static EdgeTagsBuf from(Source<EdgeTags> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new EdgeTagsBuf(writer.toByteArray());
+        return new EdgeTagsBuf(Writer.encode(value));
     }
 
     /**

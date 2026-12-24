@@ -60,9 +60,7 @@ class ProbabilityCaseBuf private constructor(private var bytes_: ByteArray) : Pr
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<ProbabilityCase>): ProbabilityCaseBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return ProbabilityCaseBuf(writer.toByteArray())
+            return ProbabilityCaseBuf(Writer.encode(value))
         }
     }
 }

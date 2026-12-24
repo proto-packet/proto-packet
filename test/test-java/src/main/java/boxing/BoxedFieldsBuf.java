@@ -51,9 +51,7 @@ public final class BoxedFieldsBuf implements BoxedFieldsView, BoxedFieldsViewMut
      * @return the buf
      */
     public static BoxedFieldsBuf from(Source<BoxedFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BoxedFieldsBuf(writer.toByteArray());
+        return new BoxedFieldsBuf(Writer.encode(value));
     }
 
     /**

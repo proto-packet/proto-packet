@@ -71,9 +71,7 @@ class GlyphBuf private constructor(private var bytes_: ByteArray) : GlyphView, G
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Glyph>): GlyphBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return GlyphBuf(writer.toByteArray())
+            return GlyphBuf(Writer.encode(value))
         }
     }
 }

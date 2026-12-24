@@ -51,9 +51,7 @@ public final class BitsetFieldsBuf implements BitsetFieldsView, BitsetFieldsView
      * @return the buf
      */
     public static BitsetFieldsBuf from(Source<BitsetFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BitsetFieldsBuf(writer.toByteArray());
+        return new BitsetFieldsBuf(Writer.encode(value));
     }
 
     /**

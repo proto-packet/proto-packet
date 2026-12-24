@@ -40,9 +40,7 @@ public final class EmptyBuf implements EmptyView {
      * @return the buf
      */
     public static EmptyBuf from(Source<Empty> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new EmptyBuf(writer.toByteArray());
+        return new EmptyBuf(Writer.encode(value));
     }
 
     /**

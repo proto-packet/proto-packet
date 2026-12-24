@@ -72,9 +72,7 @@ class ExpressionBuf private constructor(private var bytes_: ByteArray) : Express
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Expression>): ExpressionBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return ExpressionBuf(writer.toByteArray())
+            return ExpressionBuf(Writer.encode(value))
         }
     }
 }

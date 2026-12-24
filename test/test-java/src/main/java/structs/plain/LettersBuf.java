@@ -38,9 +38,7 @@ public final class LettersBuf implements LettersView, LettersViewMut {
      * @return the buf
      */
     public static LettersBuf from(Source<Letters> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new LettersBuf(writer.toByteArray());
+        return new LettersBuf(Writer.encode(value));
     }
 
     /**

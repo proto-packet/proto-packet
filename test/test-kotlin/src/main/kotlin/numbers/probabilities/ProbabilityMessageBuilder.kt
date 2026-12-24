@@ -59,9 +59,7 @@ class ProbabilityMessageBuilder(
 
     /** Encodes the value to new bytes. */
     fun encode(): ByteArray {
-        val writer: Writer = Writer()
-        this.encodeTo(writer)
-        return writer.toByteArray()
+        return Writer.encode(this)
     }
 
     companion object {

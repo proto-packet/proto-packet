@@ -67,9 +67,7 @@ class CoordsBuf private constructor(private var bytes_: ByteArray) : CoordsView,
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Coords>): CoordsBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return CoordsBuf(writer.toByteArray())
+            return CoordsBuf(Writer.encode(value))
         }
     }
 }

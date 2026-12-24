@@ -39,9 +39,7 @@ public final class EBuf implements EView {
      * @return the buf
      */
     public static EBuf from(Source<E> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new EBuf(writer.toByteArray());
+        return new EBuf(Writer.encode(value));
     }
 
     /**

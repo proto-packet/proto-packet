@@ -63,9 +63,7 @@ public final class OptionalValuesBuf implements OptionalValuesView, OptionalValu
      * @return the buf
      */
     public static OptionalValuesBuf from(Source<OptionalValues> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new OptionalValuesBuf(writer.toByteArray());
+        return new OptionalValuesBuf(Writer.encode(value));
     }
 
     /**

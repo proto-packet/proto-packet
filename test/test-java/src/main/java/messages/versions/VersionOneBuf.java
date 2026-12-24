@@ -42,9 +42,7 @@ public final class VersionOneBuf implements VersionOneView {
      * @return the buf
      */
     public static VersionOneBuf from(Source<VersionOne> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new VersionOneBuf(writer.toByteArray());
+        return new VersionOneBuf(Writer.encode(value));
     }
 
     /**

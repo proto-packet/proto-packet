@@ -38,9 +38,7 @@ public final class TextHolderBuf implements TextHolderView, TextHolderViewMut {
      * @return the buf
      */
     public static TextHolderBuf from(Source<TextHolder> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new TextHolderBuf(writer.toByteArray());
+        return new TextHolderBuf(Writer.encode(value));
     }
 
     /**

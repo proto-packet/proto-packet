@@ -40,9 +40,7 @@ public final class ExpressionBuf implements ExpressionView {
      * @return the buf
      */
     public static ExpressionBuf from(Source<Expression> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ExpressionBuf(writer.toByteArray());
+        return new ExpressionBuf(Writer.encode(value));
     }
 
     /**

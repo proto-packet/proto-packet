@@ -59,9 +59,7 @@ class PaddedBuf private constructor(private var bytes_: ByteArray) : PaddedView,
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Padded>): PaddedBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return PaddedBuf(writer.toByteArray())
+            return PaddedBuf(Writer.encode(value))
         }
     }
 }

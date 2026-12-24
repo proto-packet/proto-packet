@@ -89,9 +89,7 @@ class BillBuf private constructor(private var bytes_: ByteArray) : BillView {
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Bill>): BillBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return BillBuf(writer.toByteArray())
+            return BillBuf(Writer.encode(value))
         }
     }
 }

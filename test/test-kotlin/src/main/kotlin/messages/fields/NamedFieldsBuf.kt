@@ -70,9 +70,7 @@ class NamedFieldsBuf private constructor(private var bytes_: ByteArray) : NamedF
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<NamedFields>): NamedFieldsBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return NamedFieldsBuf(writer.toByteArray())
+            return NamedFieldsBuf(Writer.encode(value))
         }
     }
 }

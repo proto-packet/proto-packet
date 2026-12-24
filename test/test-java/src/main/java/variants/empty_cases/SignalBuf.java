@@ -37,9 +37,7 @@ public final class SignalBuf implements SignalView {
      * @return the buf
      */
     public static SignalBuf from(Source<Signal> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new SignalBuf(writer.toByteArray());
+        return new SignalBuf(Writer.encode(value));
     }
 
     /**

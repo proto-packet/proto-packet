@@ -151,9 +151,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<TimeFields>): TimeFieldsBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return TimeFieldsBuf(writer.toByteArray())
+            return TimeFieldsBuf(Writer.encode(value))
         }
     }
 }

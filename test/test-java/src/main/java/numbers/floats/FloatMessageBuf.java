@@ -49,9 +49,7 @@ public final class FloatMessageBuf implements FloatMessageView {
      * @return the buf
      */
     public static FloatMessageBuf from(Source<FloatMessage> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new FloatMessageBuf(writer.toByteArray());
+        return new FloatMessageBuf(Writer.encode(value));
     }
 
     /**

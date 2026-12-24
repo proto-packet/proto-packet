@@ -51,9 +51,7 @@ class NodeBuf private constructor(private var bytes_: ByteArray) : NodeView, Nod
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Node>): NodeBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return NodeBuf(writer.toByteArray())
+            return NodeBuf(Writer.encode(value))
         }
     }
 }

@@ -42,9 +42,7 @@ public final class ChainBuf implements ChainView, ChainViewMut {
      * @return the buf
      */
     public static ChainBuf from(Source<Chain> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ChainBuf(writer.toByteArray());
+        return new ChainBuf(Writer.encode(value));
     }
 
     /**

@@ -70,9 +70,7 @@ class GreetResponseBuf private constructor(private var bytes_: ByteArray) : Gree
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<GreetResponse>): GreetResponseBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return GreetResponseBuf(writer.toByteArray())
+            return GreetResponseBuf(Writer.encode(value))
         }
     }
 }

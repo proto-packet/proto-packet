@@ -62,6 +62,7 @@ A decode error is a `DecodeException` with its `Reason`, and a JSON error is a `
   A `null` element is an absent optional field.
 - A message and a variant are ordered by their encoded bytes. In Java they are compared field by
   field, without encoding them.
+- A thread keeps a buffer of up to 64 KiB for `encode`, unless it is a virtual thread.
 
 ## Forms
 

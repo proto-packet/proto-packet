@@ -68,9 +68,7 @@ public final class ArrayFieldsBuf implements ArrayFieldsView, ArrayFieldsViewMut
      * @return the buf
      */
     public static ArrayFieldsBuf from(Source<ArrayFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ArrayFieldsBuf(writer.toByteArray());
+        return new ArrayFieldsBuf(Writer.encode(value));
     }
 
     /**

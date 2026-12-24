@@ -40,9 +40,7 @@ public final class OddsBuf implements OddsView, OddsViewMut {
      * @return the buf
      */
     public static OddsBuf from(Source<Odds> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new OddsBuf(writer.toByteArray());
+        return new OddsBuf(Writer.encode(value));
     }
 
     /**

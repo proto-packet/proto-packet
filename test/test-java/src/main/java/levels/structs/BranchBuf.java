@@ -53,9 +53,7 @@ public final class BranchBuf implements BranchView, BranchViewMut {
      * @return the buf
      */
     public static BranchBuf from(Source<Branch> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BranchBuf(writer.toByteArray());
+        return new BranchBuf(Writer.encode(value));
     }
 
     /**

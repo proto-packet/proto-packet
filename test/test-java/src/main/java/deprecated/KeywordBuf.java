@@ -38,9 +38,7 @@ public final class KeywordBuf implements KeywordView, KeywordViewMut {
      * @return the buf
      */
     public static KeywordBuf from(Source<Keyword> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new KeywordBuf(writer.toByteArray());
+        return new KeywordBuf(Writer.encode(value));
     }
 
     /**

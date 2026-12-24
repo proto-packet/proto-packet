@@ -40,9 +40,7 @@ public final class IntegerCasesBuf implements IntegerCasesView {
      * @return the buf
      */
     public static IntegerCasesBuf from(Source<IntegerCases> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new IntegerCasesBuf(writer.toByteArray());
+        return new IntegerCasesBuf(Writer.encode(value));
     }
 
     /**

@@ -53,9 +53,7 @@ public final class DeckBuf implements DeckView {
      * @return the buf
      */
     public static DeckBuf from(Source<Deck> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new DeckBuf(writer.toByteArray());
+        return new DeckBuf(Writer.encode(value));
     }
 
     /**

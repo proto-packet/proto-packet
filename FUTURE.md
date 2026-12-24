@@ -25,7 +25,6 @@
 
 - Add a Netty adapter of the services, like the Jetty one.
 - Take a list of numbers mapped by a function in a builder, like a list of other values.
-- Add an encoded-length pass, so an encoding is written into one array of its size.
 - Add setters of the unknown fields of a message.
 - Publish the runtime to Maven Central.
 
