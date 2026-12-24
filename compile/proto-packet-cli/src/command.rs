@@ -66,6 +66,11 @@ pub enum Command {
         #[arg(long)]
         json_types: bool,
 
+        /// Generates `suspend` calls for the Kotlin services and clients, which need the
+        /// `proto-packet-coroutines` library.
+        #[arg(long)]
+        coroutines: bool,
+
         /// Reports the warnings as errors, so the command fails when there are any.
         #[arg(long)]
         deny_warnings: bool,
@@ -92,6 +97,10 @@ pub enum Command {
         /// Checks the generation of only the TypeScript types of the JSON.
         #[arg(long)]
         json_types: bool,
+
+        /// Checks the generation of `suspend` calls for the Kotlin services and clients.
+        #[arg(long)]
+        coroutines: bool,
 
         /// Reports the warnings as errors, so the command fails when there are any.
         #[arg(long)]
@@ -160,6 +169,11 @@ pub enum Command {
         #[arg(long)]
         json_types: bool,
 
+        /// Generates `suspend` calls for the Kotlin services and clients, which need the
+        /// `proto-packet-coroutines` library.
+        #[arg(long)]
+        coroutines: bool,
+
         /// Reports the warnings as errors, so the command fails when there are any.
         #[arg(long)]
         deny_warnings: bool,
@@ -186,6 +200,9 @@ struct GeneratorOptions<'a> {
 
     /// The `--json-types` flag.
     json_types: bool,
+
+    /// The `--coroutines` flag.
+    coroutines: bool,
 }
 
 impl Command {
@@ -268,6 +285,7 @@ impl Command {
                 serde,
                 serde_feature,
                 json_types,
+                coroutines,
                 ..
             }
             | Self::Check {
@@ -276,6 +294,7 @@ impl Command {
                 serde,
                 serde_feature,
                 json_types,
+                coroutines,
                 ..
             }
             | Self::Compile {
@@ -284,6 +303,7 @@ impl Command {
                 serde,
                 serde_feature,
                 json_types,
+                coroutines,
                 ..
             } => GeneratorOptions {
                 language: *lang,
@@ -291,6 +311,7 @@ impl Command {
                 serde: *serde,
                 serde_feature: serde_feature.as_deref(),
                 json_types: *json_types,
+                coroutines: *coroutines,
             },
             _ => GeneratorOptions {
                 language: Language::Rust,
@@ -298,6 +319,7 @@ impl Command {
                 serde: false,
                 serde_feature: None,
                 json_types: false,
+                coroutines: false,
             },
         }
     }
@@ -308,7 +330,8 @@ impl Command {
     /// - Without a `--package`, the package is the one in the config file of the `root` folder.
     ///
     /// # Errors
-    /// - A `--package`, `--serde`, `--serde-feature`, or `--json-types` the language doesn't use.
+    /// - A `--package`, `--serde`, `--serde-feature`, `--json-types`, or `--coroutines` the language
+    ///   doesn't use.
     /// - A `--package` the language needs.
     /// - A `--package` or `--serde-feature` the language can't use. (ex: `app::std` in C++)
     pub(crate) fn generator(&self, root: Option<&Path>) -> Result<Box<dyn Generator>, Vec<Report>> {
@@ -330,7 +353,11 @@ impl Command {
             Language::Go => Box::new(GoGenerator::default().with_package(package)),
             Language::Java => Box::new(JavaGenerator::default().with_package(package)),
             Language::JavaScript => Box::new(JavaScriptGenerator::default().with_package(package)),
-            Language::Kotlin => Box::new(KotlinGenerator::default().with_package(package)),
+            Language::Kotlin => Box::new(
+                KotlinGenerator::default()
+                    .with_package(package)
+                    .with_coroutines(options.coroutines),
+            ),
             Language::Python => Box::new(PythonGenerator::default().with_package(package)),
             Language::Rust => Box::new(
                 RustGenerator::default()
@@ -370,6 +397,7 @@ impl Command {
             serde,
             serde_feature,
             json_types,
+            coroutines,
         } = options;
         if package.is_some() && !language.has_package() {
             return Err(CliError::UnusedOption {
@@ -412,6 +440,12 @@ impl Command {
             return Err(CliError::UnusedOption {
                 language,
                 option: "json-types",
+            });
+        }
+        if coroutines && language != Language::Kotlin {
+            return Err(CliError::UnusedOption {
+                language,
+                option: "coroutines",
             });
         }
         Ok(())

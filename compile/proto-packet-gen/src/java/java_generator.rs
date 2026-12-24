@@ -76,6 +76,10 @@ impl JvmGenerator for JavaGenerator {
     fn service_client_name(&self, service: &Service) -> String {
         format!("{}Client", Self::LANGUAGE.type_name(service))
     }
+
+    fn async_call_name(&self, name: &str) -> Option<String> {
+        Some(format!("{name}Async"))
+    }
 }
 
 impl Generator for JavaGenerator {

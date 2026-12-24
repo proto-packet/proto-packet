@@ -12,6 +12,7 @@ import io.github.protopacket.test.core.money.Bill;
 import io.github.protopacket.test.core.money.Payment;
 
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * A client of {@link Dealer}, which makes its calls through a transport.
@@ -46,6 +47,17 @@ public final class DealerClient {
     }
 
     /**
+     * Makes the <code>deal</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Card> dealAsync(Deck request) {
+        return Payloads.callAsync(
+                this.transport, "table.Dealer", "deal", Deck.CODEC, request, Card.CODEC);
+    }
+
+    /**
      * Makes the <code>pay</code> call.
      *
      * @param request the request
@@ -60,5 +72,16 @@ public final class DealerClient {
                         "pay",
                         Payloads.encodeClientRequest(Bill.CODEC, format, request));
         return Payloads.decodeClientResponse(Payment.CODEC, format, response);
+    }
+
+    /**
+     * Makes the <code>pay</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Payment> payAsync(Bill request) {
+        return Payloads.callAsync(
+                this.transport, "table.Dealer", "pay", Bill.CODEC, request, Payment.CODEC);
     }
 }

@@ -8,6 +8,7 @@ import io.github.protopacket.service.Format;
 import io.github.protopacket.service.Transport;
 
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * A client of {@link Shuffler}, which makes its calls through a transport.
@@ -39,5 +40,16 @@ public final class ShufflerClient {
                         "shuffle",
                         Payloads.encodeClientRequest(Deck.CODEC, format, request));
         return Payloads.decodeClientResponse(Deck.CODEC, format, response);
+    }
+
+    /**
+     * Makes the <code>shuffle</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Deck> shuffleAsync(Deck request) {
+        return Payloads.callAsync(
+                this.transport, "deck.Shuffler", "shuffle", Deck.CODEC, request, Deck.CODEC);
     }
 }

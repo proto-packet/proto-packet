@@ -17,6 +17,7 @@ val ktfmt: Configuration = configurations.create("ktfmt")
 
 dependencies {
     api(project(":"))
+    api(project(":proto-packet-coroutines"))
     api("io.ktor:ktor-server-core:3.6.2")
     ktfmt("com.facebook:ktfmt:0.64")
 }

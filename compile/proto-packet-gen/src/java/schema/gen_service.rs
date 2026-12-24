@@ -1,5 +1,5 @@
 use crate::java::JavaGenerator;
-use crate::jvm::{CodecConstants, JvmCodecs, JvmFile, JvmGenerator, JvmNames};
+use crate::jvm::{CodecConstants, JvmCodecs, JvmFile, JvmGenerator, JvmNames, JvmTypes};
 use crate::{Docs, GenError, upper_snake_case};
 use code_gen::WithStatements;
 use code_gen::java::{
@@ -255,12 +255,12 @@ impl JavaGenerator {
 impl JavaGenerator {
     //! Service Client
 
-    /// Generates the client of the `service`, with a function for each call.
+    /// Generates the client of the `service`, with two functions for each call.
     ///
     /// # Note
     /// - It makes each call through a transport of the runtime, in the format of the transport.
     /// - A function takes the request and gives the response, or throws a `ClientException`.
-    /// - Its only members are its fields and a function of each call, so no name of a call clashes.
+    /// - The other function doesn't block, and gives a future of the response. (ex: `greetAsync`)
     pub(crate) fn gen_service_client(
         &self,
         file: &JvmFile<'_>,
@@ -279,8 +279,8 @@ impl JavaGenerator {
             .calls()
             .iter()
             .zip(&names)
-            .map(|(call, call_name): (&ServiceCall, &String)| {
-                self.gen_client_call(file, &constants, &name, call, call_name, &transport)
+            .flat_map(|(call, call_name): (&ServiceCall, &String)| {
+                self.gen_client_calls(file, &constants, &name, call, call_name, &transport)
             })
             .collect();
 
@@ -353,13 +353,14 @@ impl JavaGenerator {
         function
     }
 
-    /// Generates the function of the client that makes the `call` of the service with the `name`.
+    /// Generates the functions of the client that make the `call` of the service with the `name`,
+    /// first the one that blocks and then the one that gives a future.
     ///
     /// # Note
     /// - The request and the response are in the format of the transport.
     /// - A request that can't be encoded is an `INVALID_REQUEST` error.
     /// - A response that can't be decoded is an `INVALID_RESPONSE` error.
-    fn gen_client_call(
+    fn gen_client_calls(
         &self,
         file: &JvmFile<'_>,
         constants: &CodecConstants,
@@ -367,7 +368,7 @@ impl JavaGenerator {
         call: &ServiceCall,
         function_name: &str,
         transport: &str,
-    ) -> Function {
+    ) -> Vec<Function> {
         let format: String = file.local("format");
         let request: String = file.local("request");
         let response: String = file.local("response");
@@ -387,7 +388,7 @@ impl JavaGenerator {
             call.response(),
         );
         let request_type: String = self.value_type(file, call.request());
-        let mut function: Function = Function::from(
+        let function: Function = Function::from(
             Signature::from(function_name)
                 .with_result(self.value_type(file, call.response()))
                 .with_param(Var::from((request.as_str(), request_type.as_str())))
@@ -415,9 +416,40 @@ impl JavaGenerator {
         .with_semi(format!(
             "return {payloads}.decodeClientResponse({response_codec}, {format}, {response})"
         ));
-        if call.is_deprecated() {
-            self.add_deprecated(&mut function);
+        let mut functions: Vec<Function> = vec![function];
+        if let Some(async_name) = self.client_async_call_name(call) {
+            functions.push(
+                Function::from(
+                    Signature::from(async_name)
+                        .with_result(
+                            JavaType::from(file.name("java.util.concurrent.CompletableFuture"))
+                                .with_generic(self.ref_type(file, call.response())),
+                        )
+                        .with_param(Var::from((request.as_str(), request_type.as_str()))),
+                )
+                .with_access(Access::Public)
+                .with_comment(format!(
+                    " Makes the <code>{}</code> call without blocking the thread that makes it.",
+                    call.call_name()
+                ))
+                .with_comment("")
+                .with_comment(format!(" @param {request} the request"))
+                .with_comment(format!(
+                    " @return the future of the response, which fails with a {{@link {exception}}}"
+                ))
+                .with_semi(format!(
+                    "return {payloads}.callAsync(this.{transport}, {}, {}, {request_codec}, \
+                     {request}, {response_codec})",
+                    self.string_literal(name.value()),
+                    self.string_literal(call.call_name().value())
+                )),
+            );
         }
-        function
+        if call.is_deprecated() {
+            for function in &mut functions {
+                self.add_deprecated(function);
+            }
+        }
+        functions
     }
 }

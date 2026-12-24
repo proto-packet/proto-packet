@@ -3,8 +3,6 @@ package io.github.protopacket.service;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.System.Logger.Level;
-import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -33,26 +31,14 @@ public final class HttpRouter<C> {
     /** The default maximum request body size in bytes. */
     public static final int DEFAULT_MAX_REQUEST_BYTES = 2 * 1024 * 1024;
 
-    /** The HTTP status code for a request body that exceeds the configured limit. */
-    private static final int PAYLOAD_TOO_LARGE = 413;
-
     /** The chunk size for streaming request bodies. */
     private static final int BUFFER_SIZE = 8 * 1024;
-
-    /** The query parameter with the name of the format of a call. */
-    private static final String FORMAT_PARAM = "fmt=";
-
-    /** The media type of the body of an error. */
-    private static final String ERROR_MEDIA_TYPE = "text/plain; charset=utf-8";
-
-    /** The logger of the exceptions that aren't service exceptions. */
-    private static final System.Logger LOGGER = System.getLogger(HttpRouter.class.getName());
 
     /** The service. */
     private final Service<C> service;
 
-    /** The start of the path of each call. (ex: {@code /services.Greeter/}) */
-    private final String prefix;
+    /** The routes of the service. */
+    private final HttpRoutes routes;
 
     /**
      * Creates a new router of the routes of a service.
@@ -61,7 +47,7 @@ public final class HttpRouter<C> {
      */
     public HttpRouter(Service<C> service) {
         this.service = Objects.requireNonNull(service);
-        this.prefix = "/" + service.name() + "/";
+        this.routes = new HttpRoutes(service.name(), service.calls());
     }
 
     /**
@@ -261,97 +247,34 @@ public final class HttpRouter<C> {
             Authorization<C> authorization,
             Body<E> body)
             throws E {
-        String call =
-                path != null && path.startsWith(this.prefix)
-                        ? path.substring(this.prefix.length())
-                        : null;
-        if (call == null || !this.service.calls().contains(call)) {
-            return error(ServiceErrorReason.NOT_FOUND, null);
+        Optional<String> call = this.routes.call(path);
+        if (call.isEmpty()) {
+            return HttpRoutes.error(ServiceErrorReason.NOT_FOUND, null);
         }
         if (!method.equals("POST")) {
-            return error(ServiceErrorReason.METHOD_NOT_ALLOWED, null);
+            return HttpRoutes.error(ServiceErrorReason.METHOD_NOT_ALLOWED, null);
         }
         C context;
         try {
-            context = authorization.authorize(call);
-        } catch (ServiceException error) {
-            return error(error.reason(), error.getMessage());
+            context = authorization.authorize(call.get());
         } catch (Exception error) {
-            return failed(path, error);
+            return HttpRoutes.failed(path, error);
         }
-        Optional<Format> format = format(query, contentType);
+        Optional<Format> format = HttpRoutes.format(query, contentType);
         if (format.isEmpty()) {
-            return error(ServiceErrorReason.UNSUPPORTED_MEDIA_TYPE, null);
+            return HttpRoutes.error(ServiceErrorReason.UNSUPPORTED_MEDIA_TYPE, null);
         }
         byte[] request;
         try {
             request = body.read();
         } catch (PayloadTooLargeException error) {
-            return new Response(
-                    PAYLOAD_TOO_LARGE,
-                    ERROR_MEDIA_TYPE,
-                    "Payload Too Large".getBytes(StandardCharsets.UTF_8));
+            return HttpRoutes.payloadTooLarge();
         }
         try {
-            byte[] response = this.service.handle(context, call, format.get(), request);
-            return new Response(200, format.get().mediaType(), response);
-        } catch (ServiceException error) {
-            return error(error.reason(), error.getMessage());
+            byte[] response = this.service.handle(context, call.get(), format.get(), request);
+            return HttpRoutes.success(format.get(), response);
         } catch (Exception error) {
-            return failed(path, error);
+            return HttpRoutes.failed(path, error);
         }
-    }
-
-    /**
-     * Gets the format of a call from the {@code fmt} parameter of its query, or from its content
-     * type.
-     *
-     * @param query the query, or {@code null}
-     * @param contentType the content type, or {@code null}
-     * @return the format, or empty if it isn't supported
-     */
-    private static Optional<Format> format(String query, String contentType) {
-        if (query != null) {
-            for (String param : query.split("&", -1)) {
-                if (param.startsWith(FORMAT_PARAM)) {
-                    return Format.fromName(param.substring(FORMAT_PARAM.length()));
-                }
-            }
-        }
-        if (contentType == null) {
-            return Optional.of(Format.BINARY);
-        }
-        int end = contentType.indexOf(';');
-        String mediaType = end < 0 ? contentType : contentType.substring(0, end);
-        if (!mediaType.chars().allMatch((int c) -> c < 0x80)) {
-            return Optional.empty();
-        }
-        return Format.fromMediaType(mediaType);
-    }
-
-    /**
-     * Creates the response of an error.
-     *
-     * @param reason the reason
-     * @param message the message, or {@code null}
-     * @return the response
-     */
-    private static Response error(ServiceErrorReason reason, String message) {
-        String body =
-                message == null ? reason.reasonPhrase() : reason.reasonPhrase() + ": " + message;
-        return new Response(
-                reason.statusCode(), ERROR_MEDIA_TYPE, body.getBytes(StandardCharsets.UTF_8));
-    }
-
-    /**
-     * Logs an exception that isn't a service exception, and creates its response.
-     *
-     * @param path the path of the call
-     * @param error the exception
-     * @return the response
-     */
-    private static Response failed(String path, Exception error) {
-        LOGGER.log(Level.ERROR, "the call failed: " + path, error);
-        return error(ServiceErrorReason.INTERNAL_SERVER_ERROR, null);
     }
 }

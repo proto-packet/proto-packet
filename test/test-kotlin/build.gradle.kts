@@ -53,14 +53,16 @@ allprojects {
 val ktfmt: Configuration = configurations.create("ktfmt")
 
 dependencies {
+    implementation("io.github.protopacket:proto-packet-coroutines:0.4.0")
     testImplementation("io.github.protopacket:proto-packet-ktor:0.4.0")
     testImplementation("io.ktor:ktor-server-cio:3.6.2")
     ktfmt("com.facebook:ktfmt:0.64")
 }
 
-// The generated code of the Kotlin renames, in a package of its own.
+// The generated code of the Kotlin renames and of the `suspend` calls, each in a package of its own.
 sourceSets.main {
     kotlin.srcDir("src/renames/kotlin")
+    kotlin.srcDir("src/coroutines/kotlin")
 }
 
 // The tests read the vectors of every language.

@@ -8,6 +8,7 @@ use std::path::PathBuf;
 #[derive(Clone, Debug, Default)]
 pub struct KotlinGenerator {
     package: Option<String>,
+    coroutines: bool,
 }
 
 impl KotlinGenerator {
@@ -35,6 +36,26 @@ impl KotlinGenerator {
     #[must_use]
     pub fn is_package(package: &str) -> bool {
         is_jvm_package(package)
+    }
+}
+
+impl KotlinGenerator {
+    //! Coroutines
+
+    /// Checks if the calls of the services and the clients are `suspend` functions.
+    ///
+    /// # Note
+    /// - The code of a service then needs the `proto-packet-coroutines` library.
+    #[must_use]
+    pub const fn is_coroutines(&self) -> bool {
+        self.coroutines
+    }
+
+    /// Sets if the calls are `suspend` functions. Returns the generator itself. (see
+    /// [Self::is_coroutines])
+    pub const fn with_coroutines(mut self, coroutines: bool) -> Self {
+        self.coroutines = coroutines;
+        self
     }
 }
 

@@ -22,6 +22,11 @@ fi
 "$PACKET" compile --lang kotlin --package io.github.protopacket.test "$TEST_DIR/schema" \
     "$TEST_DIR/src/renames/kotlin"
 
+# Generate: the code of services with `suspend` calls, in a root package
+"$PACKET" fmt --check "$TEST_DIR/coroutines"
+"$PACKET" compile --lang kotlin --coroutines --package io.github.protopacket.test.suspending \
+    "$TEST_DIR/coroutines" "$TEST_DIR/src/coroutines/kotlin"
+
 # Generate: the code of the projects that depend on each other, in the package of each
 LINKED_DIR="$ROOT_DIR/test/test-dependencies"
 for project in core cards game; do

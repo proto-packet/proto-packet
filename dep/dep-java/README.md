@@ -19,15 +19,16 @@ of this library. It needs Java 21 and has no dependencies.
 
 ## Packages
 
-| Package                         | Holds                                                                       |
-|---------------------------------|-----------------------------------------------------------------------------|
-| `io.github.protopacket`         | `Packet`, `PacketEnum`, `Writer` and the decode and encode errors.          |
-| `io.github.protopacket.types`   | The times, the numbers, `Bitset`, the lists of numbers and `UnknownField`.  |
-| `io.github.protopacket.json`    | The JSON reader and writer, and their error.                                |
-| `io.github.protopacket.service` | `Service`, `Format`, the errors, the HTTP routes and the transports.        |
-| `io.github.protopacket.codec`   | The codecs and the functions the generated code calls, which aren't an API. |
-| `io.github.protopacket.jetty`   | The Jetty handler of a service, in `proto-packet-jetty`.                    |
-| `io.github.protopacket.ktor`    | The Ktor routes of a service, in `proto-packet-ktor`.                       |
+| Package                            | Holds                                                                       |
+|------------------------------------|-----------------------------------------------------------------------------|
+| `io.github.protopacket`            | `Packet`, `PacketEnum`, `Writer` and the decode and encode errors.          |
+| `io.github.protopacket.types`      | The times, the numbers, `Bitset`, the lists of numbers and `UnknownField`.  |
+| `io.github.protopacket.json`       | The JSON reader and writer, and their error.                                |
+| `io.github.protopacket.service`    | `Service`, `Format`, the errors, the HTTP routes and the transports.        |
+| `io.github.protopacket.codec`      | The codecs and the functions the generated code calls, which aren't an API. |
+| `io.github.protopacket.coroutines` | The services with `suspend` calls, in `proto-packet-coroutines`.            |
+| `io.github.protopacket.jetty`      | The Jetty handler of a service, in `proto-packet-jetty`.                    |
+| `io.github.protopacket.ktor`       | The Ktor routes of a service, in `proto-packet-ktor`.                       |
 
 ## Dependencies
 
@@ -139,6 +140,38 @@ HttpTransport transport = new HttpTransport("https://example.com").withHeader("A
 GreetResponse response = new GreeterClient(transport).greet(new GreetRequest().withName("Ada"));
 ```
 
+### Asynchronous Calls
+
+A call blocks its thread, which costs little on a virtual thread. A Java client also has a function
+for each call that doesn't, which gives a `CompletableFuture` of the response. (ex: `greetAsync`)
+
+```java
+CompletableFuture<GreetResponse> response = client.greetAsync(request);
+```
+
+- The future fails with the `ClientException` of the call.
+- An `HttpTransport` waits without a thread, and any other transport makes its call on a virtual
+  thread unless it has a `callAsync`.
+- Cancelling the future or its timeout stops the call. (ex: closes the request)
+
+### Coroutines
+
+`packet compile --lang kotlin --coroutines` generates `suspend` calls, for the interface of a service
+and for its client. The code needs the `proto-packet-coroutines` artifact.
+
+```kotlin
+class MyGreeter : Greeter<Void?> {
+    override suspend fun greet(context: Void?, request: GreetRequest): GreetResponse =
+        GreetResponse(greeting = "Hello, ${names.find(request.name)}!")
+}
+
+val response: GreetResponse = GreeterClient(transport).greet(GreetRequest(name = "Ada"))
+```
+
+- A client uses any `Transport`, and cancelling its coroutine stops the call.
+- A `GreeterService` is a `SuspendService`, which Ktor serves without blocking a thread.
+- `toBlocking()` gets a `Service` of it, for a `LocalTransport` or another server.
+
 ## Servers
 
 A service is served by the JDK's `HttpServer` with the runtime, and by Jetty or Ktor with an adapter.
@@ -154,6 +187,8 @@ Each adapter is its own artifact, with the same version, so the runtime has no d
 - A Jetty handler serves only the paths of its service, so a `Handler.Sequence` serves many.
 - A Jetty handler or a Ktor route serves the paths in its context or its route. (ex: `/api`)
 - A Ktor route runs the router on `Dispatchers.IO`, and its authorizer isn't `suspend`.
+- A Ktor route of a `SuspendService` runs in the coroutine of the request, with a
+  `SuspendAuthorizer`.
 
 ```java
 Server server = new Server(8080);

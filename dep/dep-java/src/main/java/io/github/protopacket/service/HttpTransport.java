@@ -1,8 +1,8 @@
 package io.github.protopacket.service;
 
-import java.io.ByteArrayOutputStream;
+import io.github.protopacket.codec.AsyncCalls;
+
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -15,9 +15,9 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.OptionalLong;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * A transport that calls a service over HTTP, like its {@link HttpRouter} serves it.
@@ -42,9 +42,6 @@ public final class HttpTransport implements Transport {
 
     /** The default request timeout. */
     private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(30);
-
-    /** The chunk size for streaming responses. */
-    private static final int BUFFER_SIZE = 8 * 1024;
 
     /** The client of the calls. */
     private final HttpClient client;
@@ -201,7 +198,44 @@ public final class HttpTransport implements Transport {
 
     @Override
     public byte[] call(String service, String call, byte[] request) throws ClientException {
+        HttpRequest httpRequest = this.buildRequest(service, call, request);
+        try {
+            return this.responseBody(this.client.send(httpRequest, this::limitedBody));
+        } catch (IOException error) {
+            throw transportError(error);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new ClientException(ClientException.Kind.TRANSPORT, "interrupted", error);
+        }
+    }
+
+    @Override
+    public CompletableFuture<byte[]> callAsync(String service, String call, byte[] request) {
         HttpRequest httpRequest;
+        try {
+            httpRequest = this.buildRequest(service, call, request);
+        } catch (ClientException error) {
+            return CompletableFuture.failedFuture(error);
+        }
+        return AsyncCalls.then(
+                this.client.sendAsync(httpRequest, this::limitedBody),
+                this::responseBody,
+                (Throwable error) -> {
+                    throw transportError(error);
+                });
+    }
+
+    /**
+     * Builds the HTTP request of a call.
+     *
+     * @param service the service name
+     * @param call the call name
+     * @param request the encoded request
+     * @return the HTTP request
+     * @throws ClientException if the URI or a header is invalid
+     */
+    private HttpRequest buildRequest(String service, String call, byte[] request)
+            throws ClientException {
         try {
             URI uri = buildUri(service, call);
             HttpRequest.Builder builder = HttpRequest.newBuilder(uri).timeout(this.timeout);
@@ -213,24 +247,10 @@ public final class HttpTransport implements Transport {
                 builder.setHeader("Accept", this.format.mediaType());
             }
             builder.POST(HttpRequest.BodyPublishers.ofByteArray(request));
-            httpRequest = builder.build();
+            return builder.build();
         } catch (IllegalArgumentException error) {
             throw new ClientException(ClientException.Kind.TRANSPORT, error.getMessage(), error);
         }
-        HttpResponse<InputStream> response;
-        try {
-            response = this.client.send(httpRequest, HttpResponse.BodyHandlers.ofInputStream());
-        } catch (IOException error) {
-            throw new ClientException(ClientException.Kind.TRANSPORT, error.toString(), error);
-        } catch (InterruptedException error) {
-            Thread.currentThread().interrupt();
-            throw new ClientException(ClientException.Kind.TRANSPORT, "interrupted", error);
-        }
-        byte[] body = readResponseBody(response);
-        if (response.statusCode() != 200) {
-            throw statusError(response.statusCode(), body);
-        }
-        return body;
     }
 
     /**
@@ -277,39 +297,49 @@ public final class HttpTransport implements Transport {
     }
 
     /**
-     * Reads the response body up to the configured size limit.
+     * Creates the subscriber of the body of a response, which is empty past the size limit.
+     *
+     * @param info the status and the headers of the response
+     * @return the subscriber
+     */
+    private HttpResponse.BodySubscriber<Optional<byte[]>> limitedBody(
+            HttpResponse.ResponseInfo info) {
+        long contentLength = info.headers().firstValueAsLong("Content-Length").orElse(0);
+        return new LimitedBodySubscriber(contentLength, this.maxResponseBytes);
+    }
+
+    /**
+     * Gets the body of a response.
      *
      * @param response the HTTP response
      * @return the body bytes
-     * @throws ClientException if reading fails or exceeds the limit
+     * @throws ClientException if the body exceeds the size limit or the status isn't a success
      */
-    private byte[] readResponseBody(HttpResponse<InputStream> response) throws ClientException {
-        try (InputStream stream = response.body()) {
-            OptionalLong contentLength = response.headers().firstValueAsLong("Content-Length");
-            if (contentLength.isPresent() && contentLength.getAsLong() > this.maxResponseBytes) {
-                throw new ClientException(
-                        ClientException.Kind.TRANSPORT,
-                        "response exceeds limit of " + this.maxResponseBytes + " bytes",
-                        null);
-            }
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buffer = new byte[BUFFER_SIZE];
-            int total = 0;
-            int read;
-            while ((read = stream.read(buffer)) != -1) {
-                if (read > this.maxResponseBytes - total) {
-                    throw new ClientException(
-                            ClientException.Kind.TRANSPORT,
-                            "response exceeds limit of " + this.maxResponseBytes + " bytes",
-                            null);
-                }
-                out.write(buffer, 0, read);
-                total += read;
-            }
-            return out.toByteArray();
-        } catch (IOException error) {
-            throw new ClientException(ClientException.Kind.TRANSPORT, error.toString(), error);
+    private byte[] responseBody(HttpResponse<Optional<byte[]>> response) throws ClientException {
+        byte[] body =
+                response.body()
+                        .orElseThrow(
+                                () ->
+                                        new ClientException(
+                                                ClientException.Kind.TRANSPORT,
+                                                "response exceeds limit of "
+                                                        + this.maxResponseBytes
+                                                        + " bytes",
+                                                null));
+        if (response.statusCode() != 200) {
+            throw statusError(response.statusCode(), body);
         }
+        return body;
+    }
+
+    /**
+     * Gets the error of a request that failed.
+     *
+     * @param error the exception
+     * @return the error
+     */
+    private static ClientException transportError(Throwable error) {
+        return new ClientException(ClientException.Kind.TRANSPORT, error.toString(), error);
     }
 
     /**

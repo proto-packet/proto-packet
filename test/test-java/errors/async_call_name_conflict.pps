@@ -1,0 +1,8 @@
+// error: G_CALL_NAME_CONFLICT
+
+// A service with a call named like the function of another call that gives a future.
+service Pinger {
+    ping: u8 returns u8;
+
+    ping_async: u8 returns u8;
+}

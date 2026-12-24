@@ -9,6 +9,7 @@ import io.github.protopacket.service.Format;
 import io.github.protopacket.service.Transport;
 
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * A client of {@link Pinger}, which makes its calls through a transport.
@@ -43,6 +44,17 @@ public final class PingerClient {
     }
 
     /**
+     * Makes the <code>ping</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Byte> pingAsync(byte request) {
+        return Payloads.callAsync(
+                this.transport, "deprecated.Pinger", "ping", Scalars.U8, request, Scalars.U8);
+    }
+
+    /**
      * Makes the <code>old_ping</code> call.
      *
      * @param request the request
@@ -59,5 +71,18 @@ public final class PingerClient {
                         "old_ping",
                         Payloads.encodeClientRequest(Scalars.U8, format, request));
         return Payloads.decodeClientResponse(Scalars.U8, format, response);
+    }
+
+    /**
+     * Makes the <code>old_ping</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     * @deprecated The schema deprecates it.
+     */
+    @Deprecated
+    public CompletableFuture<Byte> oldPingAsync(byte request) {
+        return Payloads.callAsync(
+                this.transport, "deprecated.Pinger", "old_ping", Scalars.U8, request, Scalars.U8);
     }
 }

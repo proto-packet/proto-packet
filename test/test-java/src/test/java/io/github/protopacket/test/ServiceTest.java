@@ -2,6 +2,7 @@ package io.github.protopacket.test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -50,6 +51,7 @@ import sub_services.ItemsService;
 import sub_services.ShopClient;
 import sub_services.SubNamesClient;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -59,6 +61,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.stream.IntStream;
 
 /** Tests the generated services and clients, the shared service vectors and the HTTP routes. */
 class ServiceTest {
@@ -915,6 +924,186 @@ class ServiceTest {
             clientError(
                     ClientException.Kind.TRANSPORT,
                     () -> transport.call("services.Greeter", "teapot", new byte[0]));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    /** Gets the client exception a future fails with. */
+    private static ClientException futureError(
+            ClientException.Kind kind, CompletableFuture<?> future) {
+        ExecutionException error = assertThrows(ExecutionException.class, future::get);
+        ClientException cause = assertInstanceOf(ClientException.class, error.getCause());
+        assertEquals(kind, cause.kind(), cause.toString());
+        return cause;
+    }
+
+    @Test
+    void asyncClients() throws Exception {
+        LocalTransport<Void> transport =
+                new LocalTransport<>(new GreeterService<>(new TestGreeter()), null);
+        for (Format format : Format.values()) {
+            GreeterClient client = new GreeterClient(transport.withFormat(format));
+            assertEquals(new Point(2, 3), client.stepAsync(new Point(1, 2)).get());
+            assertEquals(Optional.of(Color.GREEN), client.colorAsync((short) 2).get());
+            assertEquals(6L, client.sumAsync(IntList.of(1, 2, 3)).get());
+
+            // an error of the service
+            ClientException error =
+                    futureError(
+                            ClientException.Kind.SERVICE, client.greetAsync(new GreetRequest()));
+            assertEquals(
+                    ServiceErrorReason.BAD_REQUEST,
+                    error.serviceException().orElseThrow().reason());
+        }
+
+        // a keyword gets no `_` before the `Async`
+        NamesClient names =
+                new NamesClient(new LocalTransport<>(new NamesService<>(new TestNames()), null));
+        assertEquals(5, names.newAsync(1).get());
+
+        // a request that can't be encoded fails its future, and its call isn't made
+        GreeterClient unused =
+                new GreeterClient(
+                        (service, call, request) -> {
+                            throw new AssertionError("a call");
+                        });
+        futureError(
+                ClientException.Kind.INVALID_REQUEST,
+                unused.greetAsync(new GreetRequest().withName("\ud800")));
+
+        // a response that isn't a value of the type
+        GreeterClient invalid = new GreeterClient((service, call, request) -> new byte[] {1, 2, 3});
+        futureError(ClientException.Kind.INVALID_RESPONSE, invalid.stepAsync(new Point(1, 2)));
+
+        // an exception of a transport that isn't a client exception is thrown as it is
+        ExecutionException thrown =
+                assertThrows(ExecutionException.class, unused.stepAsync(new Point(1, 2))::get);
+        assertInstanceOf(AssertionError.class, thrown.getCause());
+    }
+
+    @Test
+    void asyncCancellation() throws Exception {
+        // the default call is on a virtual thread, which is interrupted once its future is
+        // cancelled
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch interrupted = new CountDownLatch(1);
+        GreeterClient client =
+                new GreeterClient(
+                        (service, call, request) -> {
+                            assertTrue(Thread.currentThread().isVirtual());
+                            started.countDown();
+                            try {
+                                new CountDownLatch(1).await();
+                            } catch (InterruptedException error) {
+                                interrupted.countDown();
+                            }
+                            return new byte[0];
+                        });
+        CompletableFuture<Point> cancelled = client.stepAsync(new Point(1, 2));
+        assertTrue(started.await(10, TimeUnit.SECONDS));
+        assertTrue(cancelled.cancel(true));
+        assertTrue(interrupted.await(10, TimeUnit.SECONDS));
+
+        // a timeout of the future stops the call too
+        CountDownLatch timedOut = new CountDownLatch(1);
+        GreeterClient slow =
+                new GreeterClient(
+                        (service, call, request) -> {
+                            try {
+                                new CountDownLatch(1).await();
+                            } catch (InterruptedException error) {
+                                timedOut.countDown();
+                            }
+                            return new byte[0];
+                        });
+        CompletableFuture<Point> late =
+                slow.stepAsync(new Point(1, 2)).orTimeout(10, TimeUnit.MILLISECONDS);
+        ExecutionException error = assertThrows(ExecutionException.class, late::get);
+        assertInstanceOf(TimeoutException.class, error.getCause());
+        assertTrue(timedOut.await(10, TimeUnit.SECONDS));
+    }
+
+    @Test
+    void asyncHttpClients() throws Exception {
+        CountDownLatch arrived = new CountDownLatch(1);
+        CountDownLatch closed = new CountDownLatch(1);
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
+        server.createContext(
+                "/services.Greeter/",
+                new ServiceHttpHandler(new GreeterService<>(new TestGreeter())));
+        server.createContext(
+                "/big/services.Greeter/step",
+                (HttpExchange exchange) -> {
+                    try (exchange) {
+                        // no `Content-Length`, so the client counts the bytes
+                        exchange.sendResponseHeaders(200, 0);
+                        exchange.getResponseBody().write(new byte[64]);
+                    }
+                });
+        server.createContext(
+                "/slow/services.Greeter/step",
+                (HttpExchange exchange) -> {
+                    arrived.countDown();
+                    try (exchange) {
+                        exchange.sendResponseHeaders(200, 0);
+                        while (true) {
+                            exchange.getResponseBody().write(new byte[1024]);
+                            exchange.getResponseBody().flush();
+                            Thread.sleep(5);
+                        }
+                    } catch (IOException error) {
+                        closed.countDown();
+                    } catch (InterruptedException error) {
+                        throw new IllegalStateException(error);
+                    }
+                });
+        server.start();
+        try (HttpClient httpClient = HttpClient.newHttpClient()) {
+            String base = "http://127.0.0.1:" + server.getAddress().getPort();
+            HttpTransport transport = new HttpTransport(httpClient, base);
+            GreeterClient client = new GreeterClient(transport);
+
+            // many calls at once
+            List<CompletableFuture<Point>> steps =
+                    IntStream.range(0, 32)
+                            .mapToObj((int x) -> client.stepAsync(new Point(x, 0)))
+                            .toList();
+            for (int x = 0; x < steps.size(); x++) {
+                assertEquals(new Point(x + 1, 1), steps.get(x).get());
+            }
+
+            // an error of the service, of the size limit, of the address and of the server
+            ClientException error =
+                    futureError(
+                            ClientException.Kind.SERVICE, client.greetAsync(new GreetRequest()));
+            assertEquals(
+                    ServiceErrorReason.BAD_REQUEST,
+                    error.serviceException().orElseThrow().reason());
+            HttpTransport big = new HttpTransport(httpClient, base + "/big");
+            error =
+                    futureError(
+                            ClientException.Kind.TRANSPORT,
+                            big.withMaxResponseBytes(32)
+                                    .callAsync("services.Greeter", "step", new byte[0]));
+            assertEquals("transport error: response exceeds limit of 32 bytes", error.toString());
+            assertEquals(64, big.callAsync("services.Greeter", "step", new byte[0]).get().length);
+            futureError(
+                    ClientException.Kind.TRANSPORT,
+                    transport.callAsync("a/b", "step", new byte[0]));
+            futureError(
+                    ClientException.Kind.TRANSPORT,
+                    new HttpTransport(httpClient, "http://127.0.0.1:1")
+                            .callAsync("services.Greeter", "step", new byte[0]));
+
+            // a cancelled call closes its request, so the server stops
+            CompletableFuture<Point> slow =
+                    new GreeterClient(new HttpTransport(httpClient, base + "/slow"))
+                            .stepAsync(new Point(1, 2));
+            assertTrue(arrived.await(10, TimeUnit.SECONDS));
+            assertTrue(slow.cancel(true));
+            assertTrue(closed.await(10, TimeUnit.SECONDS));
         } finally {
             server.stop(0);
         }

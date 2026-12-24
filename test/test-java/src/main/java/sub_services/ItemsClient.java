@@ -9,6 +9,7 @@ import io.github.protopacket.service.Format;
 import io.github.protopacket.service.Transport;
 
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * A client of {@link Items}, which makes its calls through a transport.
@@ -40,5 +41,16 @@ public final class ItemsClient {
                         "price",
                         Payloads.encodeClientRequest(Scalars.U32, format, request));
         return Payloads.decodeClientResponse(Scalars.U64, format, response);
+    }
+
+    /**
+     * Makes the <code>price</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Long> priceAsync(int request) {
+        return Payloads.callAsync(
+                this.transport, "sub_services.Items", "price", Scalars.U32, request, Scalars.U64);
     }
 }
