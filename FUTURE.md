@@ -28,7 +28,6 @@
 ## Java
 
 - Add a Netty adapter of the services, like the Jetty one.
-- Add asynchronous service calls, with a `CompletableFuture` result.
 - Take a list of numbers mapped by a function in a builder, like a list of other values.
 - Add an encoded-length pass, so an encoding is written into one array of its size.
 - Add setters of the unknown fields of a message.
@@ -40,7 +39,6 @@
 
 ## Kotlin
 
-- Add `suspend` service calls, for coroutines.
 - Take a list of numbers mapped by a function in a builder, like a list of other values.
 - Compare messages and variants field by field instead of by their encoded bytes, like Java.
 - Report undocumented members in the KDoc check, once the overrides of the runtime are left out.

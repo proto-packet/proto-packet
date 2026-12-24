@@ -1,0 +1,34 @@
+// A book.
+struct Book {
+    id: u32;
+    title: string;
+}
+
+// A service with `suspend` calls.
+service Books {
+
+    // Finds a book.
+    find: u32 returns Book;
+
+    // Waits until the call is cancelled.
+    wait: u32 returns u32;
+
+    // A call named like the function of the wrapper that handles a call.
+    handle: u32 returns u32;
+
+    // An old call.
+    deprecated old: u32 returns u32;
+}
+
+// A service with a sub-service and a call.
+service Library {
+
+    // The books.
+    books: Books;
+
+    // Counts the books.
+    count: u32 returns u64;
+}
+
+// A service without calls.
+service Empty {}

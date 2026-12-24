@@ -68,6 +68,15 @@ pub(crate) trait JvmGenerator: Generator + Sized {
     /// Gets the name of the client of the `service`. (ex: `GreeterClient`)
     fn service_client_name(&self, service: &Service) -> String;
 
+    /// Gets the name of the function of a client that makes a call without blocking, from the
+    /// `name` of the call in camel case. (ex: `greetAsync`)
+    ///
+    /// # Note
+    /// - A language whose clients have no such function has none.
+    fn async_call_name(&self, _name: &str) -> Option<String> {
+        None
+    }
+
     /// Gets the names of the types the `type_dec` makes in its package.
     ///
     /// # Note

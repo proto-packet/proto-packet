@@ -9,6 +9,7 @@ import io.github.protopacket.service.Format;
 import io.github.protopacket.service.Transport;
 
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * A client of {@link Names}, which makes its calls through a transport.
@@ -43,6 +44,17 @@ public final class NamesClient {
     }
 
     /**
+     * Makes the <code>type</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Integer> typeAsync(int request) {
+        return Payloads.callAsync(
+                this.transport, "services.Names", "type", Scalars.U32, request, Scalars.U32);
+    }
+
+    /**
      * Makes the <code>self</code> call.
      *
      * @param request the request
@@ -57,6 +69,17 @@ public final class NamesClient {
                         "self",
                         Payloads.encodeClientRequest(Scalars.U32, format, request));
         return Payloads.decodeClientResponse(Scalars.U32, format, response);
+    }
+
+    /**
+     * Makes the <code>self</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Integer> selfAsync(int request) {
+        return Payloads.callAsync(
+                this.transport, "services.Names", "self", Scalars.U32, request, Scalars.U32);
     }
 
     /**
@@ -77,6 +100,17 @@ public final class NamesClient {
     }
 
     /**
+     * Makes the <code>handle</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Integer> handleAsync(int request) {
+        return Payloads.callAsync(
+                this.transport, "services.Names", "handle", Scalars.U32, request, Scalars.U32);
+    }
+
+    /**
      * Makes the <code>new</code> call.
      *
      * @param request the request
@@ -91,5 +125,16 @@ public final class NamesClient {
                         "new",
                         Payloads.encodeClientRequest(Scalars.U32, format, request));
         return Payloads.decodeClientResponse(Scalars.U32, format, response);
+    }
+
+    /**
+     * Makes the <code>new</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Integer> newAsync(int request) {
+        return Payloads.callAsync(
+                this.transport, "services.Names", "new", Scalars.U32, request, Scalars.U32);
     }
 }

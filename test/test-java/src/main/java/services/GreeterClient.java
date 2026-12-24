@@ -18,6 +18,7 @@ import structs.nested.Point;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * A client of {@link Greeter}, which makes its calls through a transport.
@@ -54,6 +55,22 @@ public final class GreeterClient {
     }
 
     /**
+     * Makes the <code>greet</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<GreetResponse> greetAsync(GreetRequest request) {
+        return Payloads.callAsync(
+                this.transport,
+                "services.Greeter",
+                "greet",
+                GreetRequest.CODEC,
+                request,
+                GreetResponse.CODEC);
+    }
+
+    /**
      * Makes the <code>step</code> call.
      *
      * @param request the request
@@ -68,6 +85,17 @@ public final class GreeterClient {
                         "step",
                         Payloads.encodeClientRequest(Point.CODEC, format, request));
         return Payloads.decodeClientResponse(Point.CODEC, format, response);
+    }
+
+    /**
+     * Makes the <code>step</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Point> stepAsync(Point request) {
+        return Payloads.callAsync(
+                this.transport, "services.Greeter", "step", Point.CODEC, request, Point.CODEC);
     }
 
     /**
@@ -88,6 +116,22 @@ public final class GreeterClient {
     }
 
     /**
+     * Makes the <code>color</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Optional<Color>> colorAsync(short request) {
+        return Payloads.callAsync(
+                this.transport,
+                "services.Greeter",
+                "color",
+                Scalars.U16,
+                request,
+                COLOR_RESPONSE_CODEC);
+    }
+
+    /**
      * Makes the <code>sum</code> call.
      *
      * @param request the request
@@ -102,5 +146,16 @@ public final class GreeterClient {
                         "sum",
                         Payloads.encodeClientRequest(Lists.U32_LIST, format, request));
         return Payloads.decodeClientResponse(Scalars.U64, format, response);
+    }
+
+    /**
+     * Makes the <code>sum</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Long> sumAsync(IntList request) {
+        return Payloads.callAsync(
+                this.transport, "services.Greeter", "sum", Lists.U32_LIST, request, Scalars.U64);
     }
 }

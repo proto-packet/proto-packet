@@ -11,10 +11,12 @@ import io.github.protopacket.service.ClientException;
 import io.github.protopacket.service.Format;
 import io.github.protopacket.service.ServiceErrorReason;
 import io.github.protopacket.service.ServiceException;
+import io.github.protopacket.service.Transport;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * The requests and the responses of the calls of a service, which are values of any type.
@@ -104,6 +106,38 @@ public final class Payloads {
             throw new ClientException(
                     ClientException.Kind.INVALID_RESPONSE, error.getMessage(), error);
         }
+    }
+
+    /**
+     * Makes a call of a client without blocking the thread that makes it.
+     *
+     * @param transport the transport, whose format the request and the response are in
+     * @param service the name of the service
+     * @param call the name of the call
+     * @param requestCodec the codec of the request
+     * @param request the request
+     * @param responseCodec the codec of the response
+     * @param <Q> the type of the request
+     * @param <R> the type of the response
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public static <Q, R> CompletableFuture<R> callAsync(
+            Transport transport,
+            String service,
+            String call,
+            Codec<Q> requestCodec,
+            Q request,
+            Codec<R> responseCodec) {
+        Format format = transport.format();
+        byte[] encoded;
+        try {
+            encoded = encodeClientRequest(requestCodec, format, request);
+        } catch (ClientException error) {
+            return CompletableFuture.failedFuture(error);
+        }
+        return AsyncCalls.then(
+                transport.callAsync(service, call, encoded),
+                (byte[] response) -> decodeClientResponse(responseCodec, format, response));
     }
 
     /**

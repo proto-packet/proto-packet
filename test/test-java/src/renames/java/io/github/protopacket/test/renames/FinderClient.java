@@ -9,6 +9,7 @@ import io.github.protopacket.service.Format;
 import io.github.protopacket.service.Transport;
 
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * A client of {@link Finder}, which makes its calls through a transport.
@@ -43,6 +44,17 @@ public final class FinderClient {
     }
 
     /**
+     * Makes the <code>find</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Vec3> locateAsync(Vec3 request) {
+        return Payloads.callAsync(
+                this.transport, "renames.Locator", "find", Vec3.CODEC, request, Vec3.CODEC);
+    }
+
+    /**
      * Makes the <code>default</code> call.
      *
      * @param request the request
@@ -57,6 +69,17 @@ public final class FinderClient {
                         "default",
                         Payloads.encodeClientRequest(Scalars.U32, format, request));
         return Payloads.decodeClientResponse(Scalars.U32, format, response);
+    }
+
+    /**
+     * Makes the <code>default</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Integer> defaultAsync(int request) {
+        return Payloads.callAsync(
+                this.transport, "renames.Locator", "default", Scalars.U32, request, Scalars.U32);
     }
 
     /**
@@ -77,6 +100,17 @@ public final class FinderClient {
     }
 
     /**
+     * Makes the <code>wait</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<Long> waitAsync(long request) {
+        return Payloads.callAsync(
+                this.transport, "renames.Locator", "wait", Scalars.U64, request, Scalars.U64);
+    }
+
+    /**
      * Makes the <code>mark</code> call.
      *
      * @param request the request
@@ -91,5 +125,16 @@ public final class FinderClient {
                         "mark",
                         Payloads.encodeClientRequest(C.CODEC, format, request));
         return Payloads.decodeClientResponse(C.CODEC, format, response);
+    }
+
+    /**
+     * Makes the <code>mark</code> call without blocking the thread that makes it.
+     *
+     * @param request the request
+     * @return the future of the response, which fails with a {@link ClientException}
+     */
+    public CompletableFuture<C> markAsync(C request) {
+        return Payloads.callAsync(
+                this.transport, "renames.Locator", "mark", C.CODEC, request, C.CODEC);
     }
 }

@@ -101,6 +101,36 @@ fn check_supports_lang_package_and_serde() {
 }
 
 #[test]
+fn coroutines_are_only_kotlin() {
+    let dir: TempDir = TempDir::new("coroutines");
+    let file: PathBuf = dir.path().join("pinger.pps");
+    std::fs::write(
+        file.as_path(),
+        "service Pinger {\n    ping: u32 returns u32;\n}\n",
+    )
+    .unwrap();
+
+    let generate = |lang: &str| {
+        Command::new(packet_bin())
+            .args(["gen", "--lang", lang, "--coroutines"])
+            .arg(file.as_path())
+            .output()
+            .unwrap()
+    };
+    let kotlin = generate("kotlin");
+    let stdout: String = String::from_utf8_lossy(&kotlin.stdout).to_string();
+    assert!(kotlin.status.success());
+    assert!(stdout.contains("suspend fun ping("), "stdout: {stdout}");
+
+    for lang in ["java", "rust"] {
+        let other = generate(lang);
+        assert!(!other.status.success());
+        let stderr: String = String::from_utf8_lossy(&other.stderr).to_string();
+        assert!(stderr.contains("CLI_UNUSED_OPTION"), "stderr: {stderr}");
+    }
+}
+
+#[test]
 fn json_types_need_no_runtime_and_are_only_typescript() {
     let dir: TempDir = TempDir::new("json-types");
     let source: PathBuf = dir.path().join("schema");

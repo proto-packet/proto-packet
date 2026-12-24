@@ -209,18 +209,28 @@ pub(crate) trait JvmNames: JvmGenerator {
     ///
     /// # Note
     /// - The client has a function for each sub-service too, so no two can have the same name.
+    /// - The function of a client that doesn't block has a name of its own. (ex: `oldPingAsync`)
     fn call_names(&self, mod_path: &ModPath, service: &Service) -> Result<Vec<String>, GenError> {
-        let names: Vec<(CallNameRef<'_>, String)> = service_names(
+        let mut names: Vec<(CallNameRef<'_>, String)> = service_names(
             service,
             |call: &ServiceCall| self.call_name(call),
             |sub_service: &SubService| self.call_name(sub_service),
         );
+        names.extend(service.calls().iter().filter_map(|call: &ServiceCall| {
+            Some((call.call_name(), self.client_async_call_name(call)?))
+        }));
         NameErrors::new(self.language(), mod_path).check_calls(service.type_name(), names)?;
         Ok(service
             .calls()
             .iter()
             .map(|call: &ServiceCall| self.call_name(call))
             .collect())
+    }
+
+    /// Gets the name of the function of a client that makes the `call` without blocking, if the
+    /// clients of the language have one.
+    fn client_async_call_name(&self, call: &ServiceCall) -> Option<String> {
+        self.async_call_name(camel_case(self.language().call_name(call)).as_str())
     }
 
     /// Gets the name of the function of the `call` or the sub-service.

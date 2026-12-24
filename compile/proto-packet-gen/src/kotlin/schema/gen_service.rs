@@ -21,6 +21,7 @@ impl KotlinGenerator {
     /// # Note
     /// - A function takes the context and the request.
     /// - It gives the response, or throws a `ServiceException`.
+    /// - It is `suspend` with the coroutines of the generator.
     /// - The type of the context is the type parameter of the interface.
     pub(crate) fn gen_service(
         &self,
@@ -41,12 +42,20 @@ impl KotlinGenerator {
                 .with_param(Var::from((context.as_str(), Self::CONTEXT)))
                 .with_param(Var::from((request.as_str(), request_type.as_str())));
             let mut call_dec: SignatureDec = SignatureDec::from(signature);
+            if self.is_coroutines() {
+                call_dec.add_modifier(Modifier::Suspend);
+            }
             let docs: Docs = Docs::of_member(call);
             let fallback: String = format!("The `{}` call.", call.call_name());
             self.add_member_docs(file, &mut call_dec, &docs, fallback.as_str());
             call_dec.add_comment("");
-            call_dec.add_comment(" @throws ServiceException if the call fails");
-            call_dec.add_annotation(self.throws(file, "service.ServiceException"));
+            call_dec.add_comment(format!(
+                " @throws {} if the call fails",
+                file.rt("service.ServiceException")
+            ));
+            if !self.is_coroutines() {
+                call_dec.add_annotation(self.throws(file, "service.ServiceException"));
+            }
             interface.add_signature_dec(call_dec);
         }
         self.add_type_docs(file, &mut interface, type_dec, false);
@@ -131,7 +140,12 @@ impl KotlinGenerator {
                     .with_comment(" The implementation."),
             )
             .with_supertype(
-                KotlinType::from(file.rt("service.Service")).with_generic(Self::CONTEXT),
+                KotlinType::from(file.rt(if self.is_coroutines() {
+                    "coroutines.SuspendService"
+                } else {
+                    "service.Service"
+                }))
+                .with_generic(Self::CONTEXT),
             )
             .with_function(
                 self.gen_override("name", Vec::default(), string)
@@ -175,18 +189,21 @@ impl KotlinGenerator {
         let request: String = file.local("request");
         let response: String = file.local("response");
         let bytes: String = file.kt("ByteArray");
-        let handle: Function = self
-            .gen_override(
-                "handle",
-                vec![
-                    Var::from((context.as_str(), Self::CONTEXT)),
-                    Var::from((call.as_str(), file.kt("String").as_str())),
-                    Var::from((format.as_str(), file.rt("service.Format").as_str())),
-                    Var::from((request.as_str(), bytes.as_str())),
-                ],
-                bytes,
-            )
-            .with_annotation(self.throws(file, "service.ServiceException"));
+        let mut handle: Function = self.gen_override(
+            "handle",
+            vec![
+                Var::from((context.as_str(), Self::CONTEXT)),
+                Var::from((call.as_str(), file.kt("String").as_str())),
+                Var::from((format.as_str(), file.rt("service.Format").as_str())),
+                Var::from((request.as_str(), bytes.as_str())),
+            ],
+            bytes,
+        );
+        if self.is_coroutines() {
+            handle.add_modifier(Modifier::Suspend);
+        } else {
+            handle.add_annotation(self.throws(file, "service.ServiceException"));
+        }
         let not_found: String = format!(
             "throw {}({}.NOT_FOUND)",
             file.rt("service.ServiceException"),
@@ -240,6 +257,7 @@ impl KotlinGenerator {
     /// # Note
     /// - It makes each call through a transport of the runtime, in the format of the transport.
     /// - A function takes the request and gives the response, or throws a `ClientException`.
+    /// - A function is `suspend` with the coroutines of the generator.
     /// - A function can be named like its transport, which is a property.
     pub(crate) fn gen_service_client(
         &self,
@@ -359,6 +377,12 @@ impl KotlinGenerator {
         );
         let request_type: String = self.ref_type(file, call.request());
         let bytes: String = file.kt("ByteArray");
+        let start: String = if self.is_coroutines() {
+            let calls: String = file.rt("coroutines.SuspendCalls");
+            format!("{calls}.call(this.{transport}, ")
+        } else {
+            format!("this.{transport}.call(")
+        };
         let mut function: Function = Function::from(
             Signature::from(function_name)
                 .with_result(self.ref_type(file, call.response()))
@@ -370,7 +394,6 @@ impl KotlinGenerator {
             " @throws {} if the call fails",
             file.rt("service.ClientException")
         ))
-        .with_annotation(self.throws(file, "service.ClientException"))
         .with_statement(VarInit::from((
             Var::from((format.as_str(), file.rt("service.Format").as_str())),
             format!("this.{transport}.format()"),
@@ -378,7 +401,7 @@ impl KotlinGenerator {
         .with_statement(VarInit::from((
             Var::from((response.as_str(), bytes.as_str())),
             format!(
-                "this.{transport}.call({}, {}, \
+                "{start}{}, {}, \
                  {payloads}.encodeClientRequest({request_codec}, {format}, {request}))",
                 self.string_literal(name.value()),
                 self.string_literal(call.call_name().value())
@@ -387,6 +410,11 @@ impl KotlinGenerator {
         .with_literal(format!(
             "return {payloads}.decodeClientResponse({response_codec}, {format}, {response})"
         ));
+        if self.is_coroutines() {
+            function.add_modifier(Modifier::Suspend);
+        } else {
+            function.add_annotation(self.throws(file, "service.ClientException"));
+        }
         if call.is_deprecated() {
             self.add_deprecated(file, &mut function);
         }
