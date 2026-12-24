@@ -5,6 +5,19 @@
 /** Gets -1, 0 or 1 for the order of `a` and `b`. */
 #define PP_ORDER(a, b) ((a) < (b) ? -1 : (a) > (b) ? 1 : 0)
 
+/**
+ * Compares the values `a` and `b` of the `type`, and sets the `order`.
+ *
+ * The `levels` are the levels left for the values.
+ */
+static pp_error pp_compare_values(
+    const pp_type *type,
+    const void *a,
+    const void *b,
+    int levels,
+    int *order
+);
+
 /** Gets the order of the `a` and the `b` floats, with every NaN the same and after every number. */
 static int pp_compare_floats(double a, double b) {
     bool a_nan = a != a;
@@ -312,7 +325,7 @@ static pp_error pp_compare_options(
     return pp_compare_values(PP_INFO(pp_option_info, type)->base, x, y, levels, order);
 }
 
-pp_error pp_compare_values(
+static pp_error pp_compare_values(
     const pp_type *type,
     const void *a,
     const void *b,

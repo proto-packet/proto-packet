@@ -523,6 +523,40 @@ typedef struct forms_vectors {
     pp_arena arena;
 } forms_vectors;
 
+/**
+ * Sets the `vector` to a copy of the `len` `bytes` of the `type`, and to the value they decode to.
+ *
+ * - The parts of the value are from the `arena`.
+ * - There is nothing to free when the bytes don't decode.
+ */
+static bool forms_new_vector(
+    forms_vector *vector,
+    const pp_type *type,
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena
+) {
+    vector->type = type;
+    vector->bytes = support_alloc(len == 0 ? 1 : len);
+    vector->len = len;
+    vector->value = support_alloc(type->size);
+    if (len > 0) {
+        memcpy(vector->bytes, bytes, len);
+    }
+    if (CHECK_OK(pp_decode(type, vector->bytes, len, arena, vector->value))) {
+        return true;
+    }
+    free(vector->value);
+    free(vector->bytes);
+    return false;
+}
+
+/** Frees the `vector`. */
+static void forms_free_vector(const forms_vector *vector) {
+    free(vector->value);
+    free(vector->bytes);
+}
+
 /** Reads and decodes the test vectors to the `vectors`. */
 static void forms_read_vectors(forms_vectors *vectors) {
     vectors->len = 0;
@@ -532,6 +566,7 @@ static void forms_read_vectors(forms_vectors *vectors) {
         return;
     }
     static char line[FORMS_MAX_LINE];
+    static uint8_t bytes[FORMS_MAX_LINE];
     while (fgets(line, FORMS_MAX_LINE, file) != NULL && vectors->len < FORMS_MAX_VECTORS) {
         char *type_start = support_find_string(line, "type");
         char *hex_start = support_find_string(line, "hex");
@@ -541,16 +576,10 @@ static void forms_read_vectors(forms_vectors *vectors) {
         if (!CHECK(type != NULL && hex != NULL)) {
             continue;
         }
+        size_t len = support_from_hex(hex, bytes, sizeof bytes);
         forms_vector *vector = &vectors->data[vectors->len];
-        vector->type = type;
-        vector->bytes = support_alloc(strlen(hex) / 2 + 1);
-        vector->len = support_from_hex(hex, vector->bytes, strlen(hex) / 2);
-        vector->value = support_alloc(type->size);
-        if (CHECK_OK(pp_decode(type, vector->bytes, vector->len, &vectors->arena, vector->value))) {
+        if (forms_new_vector(vector, type, bytes, len, &vectors->arena)) {
             vectors->len++;
-        } else {
-            free(vector->value);
-            free(vector->bytes);
         }
     }
     (void)fclose(file);
@@ -560,8 +589,7 @@ static void forms_read_vectors(forms_vectors *vectors) {
 /** Frees the `vectors`. */
 static void forms_free_vectors(forms_vectors *vectors) {
     for (size_t i = 0; i < vectors->len; i++) {
-        free(vectors->data[i].value);
-        free(vectors->data[i].bytes);
+        forms_free_vector(&vectors->data[i]);
     }
     pp_arena_free(&vectors->arena);
 }
@@ -726,51 +754,22 @@ static void forms_set_variant(const forms_vector *a, const forms_vector *b) {
     }
 }
 
-/** Sets the fields or the case of each test vector to the ones of each vector of its type. */
-static void test_setters(void) {
-    static forms_vectors vectors;
-    forms_read_vectors(&vectors);
-    size_t pairs = 0;
-    for (size_t i = 0; i < vectors.len; i++) {
-        for (size_t j = 0; j < vectors.len; j++) {
-            const forms_vector *a = &vectors.data[i];
-            const forms_vector *b = &vectors.data[j];
-            if (a->type != b->type) {
-                continue;
-            }
-            switch (a->type->kind) {
-                case PP_KIND_STRUCT:
-                    forms_set_struct(a, b);
-                    forms_set_mut(a, b);
-                    break;
-                case PP_KIND_MESSAGE:
-                    forms_set_message(a, b);
-                    break;
-                case PP_KIND_VARIANT:
-                    forms_set_variant(a, b);
-                    break;
-                default:
-                    break;
-            }
-            pairs++;
-        }
+/** Sets the fields or the case of the vector `a` to the ones of the `b`. */
+static void forms_set_fields(const forms_vector *a, const forms_vector *b) {
+    switch (a->type->kind) {
+        case PP_KIND_STRUCT:
+            forms_set_struct(a, b);
+            forms_set_mut(a, b);
+            break;
+        case PP_KIND_MESSAGE:
+            forms_set_message(a, b);
+            break;
+        case PP_KIND_VARIANT:
+            forms_set_variant(a, b);
+            break;
+        default:
+            break;
     }
-    CHECK(pairs > vectors.len);
-    CHECK(forms_sets.in_place > 0 && forms_sets.resized > 0);
-    CHECK(forms_sets.absent > 0 && forms_sets.present > 0);
-    CHECK(forms_sets.gained > 0 && forms_sets.lost > 0);
-    (void)printf(
-        "  %zu pairs of vectors, %zu sets in place, %zu resized, %zu absent, %zu present, %zu "
-        "gained, %zu lost\n",
-        pairs,
-        forms_sets.in_place,
-        forms_sets.resized,
-        forms_sets.absent,
-        forms_sets.present,
-        forms_sets.gained,
-        forms_sets.lost
-    );
-    forms_free_vectors(&vectors);
 }
 
 /* Elements */
@@ -799,7 +798,7 @@ typedef struct forms_collection {
     bool in_header;
 } forms_collection;
 
-/** The numbers of each kind of change of an element the element setters test makes. */
+/** The numbers of each kind of change of an element the setters test makes. */
 typedef struct forms_element_counts {
     size_t set;
     size_t added;
@@ -808,7 +807,7 @@ typedef struct forms_element_counts {
     size_t out_of_range;
 } forms_element_counts;
 
-/** The changes of elements of the element setters test. */
+/** The changes of elements of the setters test. */
 static forms_element_counts forms_elements_changed;
 
 /** Gets the type of the value a field of the `type` holds, inside its option or its box. */
@@ -882,6 +881,16 @@ static size_t forms_stride(const pp_type *type) {
     return info->element->size;
 }
 
+/** Gets the type of the elements of the set `type`, or of the keys of the map `type`. */
+static const pp_type *forms_key(const pp_type *type) {
+    if (type->kind == PP_KIND_MAP) {
+        const pp_map_info *info = type->info;
+        return info->key;
+    }
+    const pp_list_info *info = type->info;
+    return info->element;
+}
+
 /**
  * Gets the elements or the entries of the C `value` of the collection `type`, and their `count`.
  */
@@ -949,14 +958,26 @@ static forms_owned_list forms_owned(const pp_type *type, uint8_t *copy) {
     return list;
 }
 
-/** Removes the first of the elements or the entries, `stride` bytes apart, of the `copy`. */
-static void forms_remove_first(uint8_t *copy, forms_owned_list list, size_t stride) {
-    if (!CHECK(list.data != NULL && list.len > 0)) {
+/** Removes the element or the entry `index` of the `list`, `stride` bytes apart, of the `copy`. */
+static void forms_remove_at(uint8_t *copy, forms_owned_list list, size_t stride, size_t index) {
+    if (!CHECK(list.data != NULL && index < list.len)) {
         return;
     }
-    memmove(list.data, list.data + stride, (list.len - 1) * stride);
+    uint8_t *at = list.data + index * stride;
+    memmove(at, at + stride, (list.len - index - 1) * stride);
     list.len--;
     memcpy(copy, &list, sizeof list);
+}
+
+/**
+ * Gets the index to check after the `index` in a collection of `count` elements.
+ *
+ * - Each index of a small collection is checked, and a few of a large one with its last.
+ * - It is past the last index after the last one.
+ */
+static size_t forms_next_index(size_t index, size_t count) {
+    size_t next = index + 1 + count / 8;
+    return next < count || index + 1 == count ? next : count - 1;
 }
 
 /** Finds the C `key` of the `type` in the `count` values at the `data`, `stride` bytes apart. */
@@ -1037,8 +1058,8 @@ static void forms_set_element(
 }
 
 /**
- * Sets the first and the last elements of the list or the array of the vector `a` to the ones of
- * the `b` at the same index, or to the last one of the `b`, and one past the last element.
+ * Sets the elements of the list or the array of the vector `a` to the ones of the `b` at the same
+ * index, or to the last one of the `b`, and one past the last element.
  */
 static void forms_set_elements(
     const forms_vector *a,
@@ -1057,9 +1078,7 @@ static void forms_set_elements(
         return;
     }
     size_t stride = forms_stride(collection->type);
-    size_t indexes[] = {0, count - 1};
-    for (size_t i = 0; i < 2 && count > 0; i++) {
-        size_t index = indexes[i];
+    for (size_t index = 0; index < count; index = forms_next_index(index, count)) {
         size_t from = index < b_count ? index : b_count - 1;
         forms_set_element(a, collection, index, b_elements + from * stride);
     }
@@ -1074,50 +1093,67 @@ static void forms_set_elements(
     }
 }
 
-/**
- * Adds the first element of the set of the `b` to the set of the vector `a`, and removes the first
- * element of the `a` from it.
- */
-static void forms_change_set(
+/** Adds the `added` element to the set of the vector `a`, or the `added` entry to its map. */
+static void forms_add(
     const forms_vector *a,
     const forms_collection *collection,
-    const void *b_value
+    const uint8_t *added
 ) {
-    const pp_list_info *info = collection->type->info;
-    const pp_type *element = info->element;
-    const void *value =
-        forms_set_value(collection->field_type, forms_at(a->value, collection->offset));
-    size_t count;
-    const uint8_t *elements = forms_elements(collection->type, value, &count);
-    size_t b_count;
-    const uint8_t *b_elements = forms_elements(collection->type, b_value, &b_count);
+    const pp_type *type = collection->type;
+    const uint8_t *member = forms_at(a->value, collection->offset);
+    size_t stride = forms_stride(type);
     pp_arena arena;
     pp_arena_init(&arena);
+    uint8_t *changed =
+        forms_copy_collection(type, forms_set_value(collection->field_type, member), &arena);
+    forms_owned_list list = forms_owned(type, changed);
     forms_buf buf = {NULL, 0, 0};
-    if (b_count > 0 && CHECK_OK(pp_buf_new(a->type, a->bytes, a->len, &buf))) {
-        uint8_t *changed = forms_copy_collection(collection->type, value, &arena);
-        forms_owned_list set = forms_owned(collection->type, changed);
-        size_t index;
-        bool is_in = forms_find(element, set.data, element->size, set.len, b_elements, &index);
-        if (!is_in && CHECK(set.data != NULL)) {
-            memcpy(set.data + set.len * element->size, b_elements, element->size);
-            set.len++;
-            memcpy(changed, &set, sizeof set);
-            CHECK_OK(pp_sort(collection->type, changed));
+    if (CHECK(list.data != NULL) && CHECK_OK(pp_buf_new(a->type, a->bytes, a->len, &buf))) {
+        size_t index = list.len;
+        bool is_in = forms_find(forms_key(type), list.data, stride, list.len, added, &index);
+        memcpy(list.data + index * stride, added, stride);
+        list.len += is_in ? 0 : 1;
+        memcpy(changed, &list, sizeof list);
+        CHECK_OK(pp_sort(type, changed));
+        if (type->kind == PP_KIND_MAP) {
+            const pp_map_info *info = type->info;
+            const void *value = added + info->value_offset;
+            CHECK_OK(pp_buf_set_entry(a->type, &buf, collection->field, added, value));
+            forms_elements_changed.set++;
+        } else {
+            bool was_added = is_in;
+            CHECK_OK(pp_buf_add_element(a->type, &buf, collection->field, added, &was_added));
+            CHECK(was_added == !is_in);
         }
-        bool added = is_in;
-        CHECK_OK(pp_buf_add_element(a->type, &buf, collection->field, b_elements, &added));
-        CHECK(added == !is_in);
-        forms_check_changed(a, collection, is_in ? NULL : changed, &buf);
+        bool is_changed = type->kind == PP_KIND_MAP || !is_in;
+        forms_check_changed(a, collection, is_changed ? changed : NULL, &buf);
         forms_elements_changed.added += is_in ? 0 : 1;
         forms_elements_changed.found += is_in ? 1 : 0;
     }
-    if (count > 0 && CHECK_OK(pp_buf_new(a->type, a->bytes, a->len, &buf))) {
-        uint8_t *changed = forms_copy_collection(collection->type, value, &arena);
-        forms_remove_first(changed, forms_owned(collection->type, changed), element->size);
+    pp_arena_free(&arena);
+}
+
+/** Removes the element or the entry `index` of the set or the map of the vector `a`. */
+static void forms_remove(const forms_vector *a, const forms_collection *collection, size_t index) {
+    const pp_type *type = collection->type;
+    const uint8_t *member = forms_at(a->value, collection->offset);
+    size_t stride = forms_stride(type);
+    pp_arena arena;
+    pp_arena_init(&arena);
+    uint8_t *changed =
+        forms_copy_collection(type, forms_set_value(collection->field_type, member), &arena);
+    forms_owned_list list = forms_owned(type, changed);
+    forms_buf buf = {NULL, 0, 0};
+    if (CHECK(list.data != NULL) && CHECK_OK(pp_buf_new(a->type, a->bytes, a->len, &buf))) {
         bool removed = false;
-        CHECK_OK(pp_buf_remove_element(a->type, &buf, collection->field, elements, &removed));
+        const uint8_t *key = list.data + index * stride;
+        if (type->kind == PP_KIND_MAP) {
+            CHECK_OK(pp_buf_remove_entry(a->type, &buf, collection->field, key, &removed));
+        } else {
+            CHECK_OK(pp_buf_remove_element(a->type, &buf, collection->field, key, &removed));
+        }
         CHECK(removed);
+        forms_remove_at(changed, list, stride, index);
         forms_check_changed(a, collection, changed, &buf);
         forms_elements_changed.removed++;
     }
@@ -1125,55 +1161,27 @@ static void forms_change_set(
 }
 
 /**
- * Sets the first entry of the map of the `b` in the map of the vector `a`, and removes the first
- * key of the `a` from it.
+ * Adds the elements or the entries of the set or the map of the `b` to the one of the vector `a`,
+ * and removes the ones of the `a`, each from the bytes of the `a`.
  */
-static void forms_change_map(
+static void forms_change_keys(
     const forms_vector *a,
     const forms_collection *collection,
     const void *b_value
 ) {
-    const pp_map_info *info = collection->type->info;
-    const void *value =
-        forms_set_value(collection->field_type, forms_at(a->value, collection->offset));
     size_t count;
-    const uint8_t *entries = forms_elements(collection->type, value, &count);
-    size_t b_count;
-    const uint8_t *b_entries = forms_elements(collection->type, b_value, &b_count);
-    pp_arena arena;
-    pp_arena_init(&arena);
-    forms_buf buf = {NULL, 0, 0};
-    if (b_count > 0 && CHECK_OK(pp_buf_new(a->type, a->bytes, a->len, &buf))) {
-        uint8_t *changed = forms_copy_collection(collection->type, value, &arena);
-        forms_owned_list map = forms_owned(collection->type, changed);
-        size_t index = map.len;
-        bool is_in = forms_find(info->key, map.data, info->entry_size, map.len, b_entries, &index);
-        if (CHECK(map.data != NULL)) {
-            memcpy(map.data + index * info->entry_size, b_entries, info->entry_size);
-            map.len += is_in ? 0 : 1;
-            memcpy(changed, &map, sizeof map);
-            CHECK_OK(pp_sort(collection->type, changed));
-        }
-        const void *b_entry_value = b_entries + info->value_offset;
-        CHECK_OK(pp_buf_set_entry(a->type, &buf, collection->field, b_entries, b_entry_value));
-        forms_check_changed(a, collection, changed, &buf);
-        forms_elements_changed.set++;
-        forms_elements_changed.added += is_in ? 0 : 1;
-        forms_elements_changed.found += is_in ? 1 : 0;
+    const uint8_t *added = forms_elements(collection->type, b_value, &count);
+    for (size_t index = 0; index < count; index = forms_next_index(index, count)) {
+        forms_add(a, collection, added + index * forms_stride(collection->type));
     }
-    if (count > 0 && CHECK_OK(pp_buf_new(a->type, a->bytes, a->len, &buf))) {
-        uint8_t *changed = forms_copy_collection(collection->type, value, &arena);
-        forms_remove_first(changed, forms_owned(collection->type, changed), info->entry_size);
-        bool removed = false;
-        CHECK_OK(pp_buf_remove_entry(a->type, &buf, collection->field, entries, &removed));
-        CHECK(removed);
-        forms_check_changed(a, collection, changed, &buf);
-        forms_elements_changed.removed++;
+    const uint8_t *member = forms_at(a->value, collection->offset);
+    forms_elements(collection->type, forms_set_value(collection->field_type, member), &count);
+    for (size_t index = 0; index < count; index = forms_next_index(index, count)) {
+        forms_remove(a, collection, index);
     }
-    pp_arena_free(&arena);
 }
 
-/** Changes an element of each collection of a buf of the vector `a` to one of the `b`. */
+/** Changes the elements of each collection of a buf of the vector `a` with the ones of the `b`. */
 static void forms_change_elements(const forms_vector *a, const forms_vector *b) {
     for (size_t i = 0; i < forms_field_count(a->type); i++) {
         forms_collection collection;
@@ -1182,51 +1190,12 @@ static void forms_change_elements(const forms_vector *a, const forms_vector *b) 
         }
         const uint8_t *member = forms_at(b->value, collection.offset);
         const void *b_value = forms_set_value(collection.field_type, member);
-        switch (collection.type->kind) {
-            case PP_KIND_SET:
-                forms_change_set(a, &collection, b_value);
-                break;
-            case PP_KIND_MAP:
-                forms_change_map(a, &collection, b_value);
-                break;
-            default:
-                forms_set_elements(a, &collection, b_value);
-                break;
+        if (collection.type->kind == PP_KIND_SET || collection.type->kind == PP_KIND_MAP) {
+            forms_change_keys(a, &collection, b_value);
+        } else {
+            forms_set_elements(a, &collection, b_value);
         }
     }
-}
-
-/**
- * Sets, adds and removes elements of the collections of each test vector, with the ones of each
- * vector of its type.
- *
- * After each, the buf is the encoding of the value with that element changed.
- */
-static void test_element_setters(void) {
-    static forms_vectors vectors;
-    forms_read_vectors(&vectors);
-    for (size_t i = 0; i < vectors.len; i++) {
-        for (size_t j = 0; j < vectors.len; j++) {
-            const forms_vector *a = &vectors.data[i];
-            const forms_vector *b = &vectors.data[j];
-            bool has_fields = a->type->kind == PP_KIND_STRUCT || a->type->kind == PP_KIND_MESSAGE;
-            if (a->type == b->type && has_fields) {
-                forms_change_elements(a, b);
-            }
-        }
-    }
-    forms_element_counts *counts = &forms_elements_changed;
-    CHECK(counts->set > 0 && counts->added > 0 && counts->found > 0);
-    CHECK(counts->removed > 0 && counts->out_of_range > 0);
-    (void)printf(
-        "  %zu elements set, %zu added, %zu found, %zu removed, %zu out of range\n",
-        counts->set,
-        counts->added,
-        counts->found,
-        counts->removed,
-        counts->out_of_range
-    );
-    forms_free_vectors(&vectors);
 }
 
 /* View Muts */
@@ -1337,24 +1306,77 @@ static void forms_set_view_elements(const forms_vector *a, const forms_vector *b
     pp_buf_free(&buf);
 }
 
-/** Sets the fixed-size fields and elements of each struct vector through its view muts. */
-static void test_view_muts(void) {
+/* Setters */
+
+/** Checks each setter of the vector `a` with the parts of the `b`, which is of the same type. */
+static void forms_check_setters(const forms_vector *a, const forms_vector *b) {
+    pp_kind kind = a->type->kind;
+    forms_set_fields(a, b);
+    if (kind == PP_KIND_STRUCT || kind == PP_KIND_MESSAGE) {
+        forms_change_elements(a, b);
+    }
+    if (kind == PP_KIND_STRUCT) {
+        forms_set_view_fields(a, b);
+        forms_set_view_elements(a, b);
+    }
+}
+
+void support_check_setters(const pp_type *type, pp_bytes first, pp_bytes second) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    forms_vector a;
+    forms_vector b;
+    if (forms_new_vector(&a, type, first.data, first.len, &arena)) {
+        if (forms_new_vector(&b, type, second.data, second.len, &arena)) {
+            forms_check_setters(&a, &b);
+            forms_free_vector(&b);
+        }
+        forms_free_vector(&a);
+    }
+    pp_arena_free(&arena);
+}
+
+/** Checks the setters of each test vector with the parts of each vector of its type. */
+static void test_setters(void) {
     static forms_vectors vectors;
     forms_read_vectors(&vectors);
     size_t pairs = 0;
     for (size_t i = 0; i < vectors.len; i++) {
         for (size_t j = 0; j < vectors.len; j++) {
-            const forms_vector *a = &vectors.data[i];
-            const forms_vector *b = &vectors.data[j];
-            if (a->type == b->type && a->type->kind == PP_KIND_STRUCT) {
-                forms_set_view_fields(a, b);
-                forms_set_view_elements(a, b);
+            if (vectors.data[i].type == vectors.data[j].type) {
+                forms_check_setters(&vectors.data[i], &vectors.data[j]);
                 pairs++;
             }
         }
     }
-    CHECK(pairs > 0);
+    CHECK(pairs > vectors.len);
     forms_free_vectors(&vectors);
+
+    CHECK(forms_sets.in_place > 0 && forms_sets.resized > 0);
+    CHECK(forms_sets.absent > 0 && forms_sets.present > 0);
+    CHECK(forms_sets.gained > 0 && forms_sets.lost > 0);
+    (void)printf(
+        "  %zu pairs of vectors, %zu sets in place, %zu resized, %zu absent, %zu present, %zu "
+        "gained, %zu lost\n",
+        pairs,
+        forms_sets.in_place,
+        forms_sets.resized,
+        forms_sets.absent,
+        forms_sets.present,
+        forms_sets.gained,
+        forms_sets.lost
+    );
+    const forms_element_counts *counts = &forms_elements_changed;
+    CHECK(counts->set > 0 && counts->added > 0 && counts->found > 0);
+    CHECK(counts->removed > 0 && counts->out_of_range > 0);
+    (void)printf(
+        "  %zu elements set, %zu added, %zu found, %zu removed, %zu out of range\n",
+        counts->set,
+        counts->added,
+        counts->found,
+        counts->removed,
+        counts->out_of_range
+    );
 }
 
 /** Checks that the setters fail on bad values, and leave the buf as it was. */
@@ -1446,8 +1468,6 @@ const test_case form_tests[] = {
     {"own_field", test_own_field},
     {"own_elements", test_own_elements},
     {"own_case", test_own_case},
-    {"element_setters", test_element_setters},
-    {"view_muts", test_view_muts},
 };
 
 const size_t form_test_count = sizeof form_tests / sizeof form_tests[0];

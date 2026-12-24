@@ -1,6 +1,70 @@
 #include "tests.h"
 
+#include <stddef.h>
 #include <stdlib.h>
+
+/* Types */
+
+/** An entry of a `map<u8, bool>`, which no type of the test schema has as a field. */
+typedef struct elements_bit_entry {
+    uint8_t key;
+    bool value;
+} elements_bit_entry;
+
+/** A `map<u8, bool>`. */
+typedef struct elements_bit_map {
+    const elements_bit_entry *data;
+    size_t len;
+} elements_bit_map;
+
+/** A struct with a `map<u8, bool>` field. */
+typedef struct elements_bits {
+    elements_bit_map map;
+} elements_bits;
+
+static const pp_map_info elements_bit_map_info = {
+    &pp_u8_type,
+    &pp_bool_type,
+    sizeof(elements_bit_entry),
+    _Alignof(elements_bit_entry),
+    offsetof(elements_bit_entry, value),
+};
+
+static const pp_type elements_bit_map_type = {
+    PP_KIND_MAP,
+    sizeof(elements_bit_map),
+    _Alignof(elements_bit_map),
+    PP_VARIABLE_SIZE,
+    "map<u8, bool>",
+    &elements_bit_map_info,
+    NULL,
+};
+
+static const pp_struct_field elements_bits_fields[] = {
+    {
+        "map",
+        &elements_bit_map_type,
+        offsetof(elements_bits, map),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+};
+
+static const pp_struct_info elements_bits_info = {1, elements_bits_fields, 0, 0, 1, 0, 0};
+
+static const pp_type elements_bits_type = {
+    PP_KIND_STRUCT,
+    sizeof(elements_bits),
+    _Alignof(elements_bits),
+    PP_VARIABLE_SIZE,
+    "Bits",
+    &elements_bits_info,
+    NULL,
+};
 
 /* Values */
 
@@ -346,6 +410,51 @@ static void test_set_elements(void) {
     test_structs_sets_SetFieldsBuf_free(&buf);
 }
 
+/** Checks the setters of the `first` value of the `type` with the parts of the `second`. */
+static void elements_check_pair(const pp_type *type, const void *first, const void *second) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_bytes a = {NULL, 0};
+    pp_bytes b = {NULL, 0};
+    if (CHECK_OK(pp_encode_arena(type, first, &arena, &a)) &&
+        CHECK_OK(pp_encode_arena(type, second, &arena, &b))) {
+        support_check_setters(type, a, b);
+    }
+    pp_arena_free(&arena);
+}
+
+/** A bit is added to and removed from each index of a set and of the values of a map. */
+static void test_bit_elements(void) {
+    bool bits[] = {false, true};
+    const test_Set_bool sets[] = {{NULL, 0}, {bits, 1}, {bits + 1, 1}, {bits, 2}};
+    for (size_t i = 0; i < 4; i++) {
+        for (size_t j = 0; j < 4; j++) {
+            test_structs_sets_SetFields first;
+            memset(&first, 0, sizeof first);
+            first.eight = sets[i];
+            test_structs_sets_SetFields second = first;
+            second.eight = sets[j];
+            elements_check_pair(&test_structs_sets_SetFields_type, &first, &second);
+        }
+    }
+
+    // the keys of the second map are before, between and after the ones of the first
+    elements_bit_entry odd[17];
+    elements_bit_entry even[18];
+    for (uint8_t i = 0; i < 18; i++) {
+        even[i] = (elements_bit_entry){(uint8_t)(2 * i), i % 3 == 0};
+        if (i < 17) {
+            odd[i] = (elements_bit_entry){(uint8_t)(2 * i + 1), i % 3 != 1};
+        }
+    }
+    for (size_t len = 0; len <= 17; len++) {
+        const elements_bits first = {{odd, len}};
+        const elements_bits second = {{even, len + 1}};
+        elements_check_pair(&elements_bits_type, &first, &second);
+        elements_check_pair(&elements_bits_type, &first, &first);
+    }
+}
+
 /** The element setters of a message buf, which are of its lists, its arrays, its sets and its maps. */
 static void test_message_elements(void) {
     const pp_type *type = &test_messages_collections_Collections_type;
@@ -567,6 +676,7 @@ const test_case element_tests[] = {
     {"optional_elements", test_optional_elements},
     {"map_entries", test_map_entries},
     {"set_elements", test_set_elements},
+    {"bit_elements", test_bit_elements},
     {"message_elements", test_message_elements},
     {"element_levels", test_element_levels},
     {"view_mut_fields", test_view_mut_fields},
