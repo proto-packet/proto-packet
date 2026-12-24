@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -34,10 +35,13 @@ import services.NamesService;
 
 import structs.nested.Point;
 
+import java.io.IOException;
+import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
 import java.util.Optional;
 
 /** Tests the Jetty handler of a service, called by the HTTP transport. */
@@ -157,6 +161,39 @@ class JettyTest {
         assertEquals(
                 ServiceErrorReason.UNAUTHORIZED,
                 reason(() -> transport.call("services.Names", "type", new byte[] {1})));
+    }
+
+    /**
+     * Sends a request without its body, and reads until the server closes the connection.
+     *
+     * @param path the path of the call
+     * @param length the {@code Content-Length} of the request
+     * @return the response
+     */
+    private String sendWithoutBody(String path, int length) throws IOException {
+        URI uri = URI.create(this.url);
+        try (Socket socket = new Socket(uri.getHost(), uri.getPort())) {
+            List<String> lines =
+                    List.of(
+                            "POST " + path + " HTTP/1.1",
+                            "Host: " + uri.getAuthority(),
+                            "Content-Length: " + length,
+                            "",
+                            "");
+            socket.getOutputStream().write(String.join("\r\n", lines).getBytes(UTF_8));
+            return new String(socket.getInputStream().readAllBytes(), UTF_8);
+        }
+    }
+
+    @Test
+    void unreadBodies() throws Exception {
+        // the response says that the connection closes, so the client doesn't use it again
+        String unauthorized = this.sendWithoutBody("/services.Names/type", 4);
+        assertTrue(unauthorized.startsWith("HTTP/1.1 401 "), unauthorized);
+        assertTrue(unauthorized.contains("\r\nConnection: close\r\n"), unauthorized);
+        String tooLarge = this.sendWithoutBody("/services.Greeter/greet", Integer.MAX_VALUE);
+        assertTrue(tooLarge.startsWith("HTTP/1.1 413 "), tooLarge);
+        assertTrue(tooLarge.contains("\r\nConnection: close\r\n"), tooLarge);
     }
 
     @Test

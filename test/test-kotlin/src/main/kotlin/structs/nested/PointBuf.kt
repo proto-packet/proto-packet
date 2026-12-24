@@ -59,9 +59,7 @@ class PointBuf private constructor(private var bytes_: ByteArray) : PointView, P
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Point>): PointBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return PointBuf(writer.toByteArray())
+            return PointBuf(Writer.encode(value))
         }
     }
 }

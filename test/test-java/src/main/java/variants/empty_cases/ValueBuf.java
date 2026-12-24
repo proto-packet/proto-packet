@@ -39,9 +39,7 @@ public final class ValueBuf implements ValueView {
      * @return the buf
      */
     public static ValueBuf from(Source<Value> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ValueBuf(writer.toByteArray());
+        return new ValueBuf(Writer.encode(value));
     }
 
     /**

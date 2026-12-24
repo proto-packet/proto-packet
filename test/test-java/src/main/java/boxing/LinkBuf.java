@@ -38,9 +38,7 @@ public final class LinkBuf implements LinkView, LinkViewMut {
      * @return the buf
      */
     public static LinkBuf from(Source<Link> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new LinkBuf(writer.toByteArray());
+        return new LinkBuf(Writer.encode(value));
     }
 
     /**

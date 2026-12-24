@@ -59,9 +59,7 @@ class FixedCaseBuf private constructor(private var bytes_: ByteArray) : FixedCas
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<FixedCase>): FixedCaseBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return FixedCaseBuf(writer.toByteArray())
+            return FixedCaseBuf(Writer.encode(value))
         }
     }
 }

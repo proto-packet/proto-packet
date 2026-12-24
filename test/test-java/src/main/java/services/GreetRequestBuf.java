@@ -44,9 +44,7 @@ public final class GreetRequestBuf implements GreetRequestView, MutableMessage<G
      * @return the buf
      */
     public static GreetRequestBuf from(Source<GreetRequest> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new GreetRequestBuf(writer.toByteArray());
+        return new GreetRequestBuf(Writer.encode(value));
     }
 
     /**

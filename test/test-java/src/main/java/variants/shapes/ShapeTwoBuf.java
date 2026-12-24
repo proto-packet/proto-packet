@@ -44,9 +44,7 @@ public final class ShapeTwoBuf implements ShapeTwoView {
      * @return the buf
      */
     public static ShapeTwoBuf from(Source<ShapeTwo> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ShapeTwoBuf(writer.toByteArray());
+        return new ShapeTwoBuf(Writer.encode(value));
     }
 
     /**

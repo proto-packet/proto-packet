@@ -40,9 +40,7 @@ public final class CardBuf implements CardView, CardViewMut {
      * @return the buf
      */
     public static CardBuf from(Source<Card> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new CardBuf(writer.toByteArray());
+        return new CardBuf(Writer.encode(value));
     }
 
     /**

@@ -58,9 +58,7 @@ class EmptyFormNamesBuf private constructor(private var bytes_: ByteArray) : Emp
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<EmptyFormNames>): EmptyFormNamesBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return EmptyFormNamesBuf(writer.toByteArray())
+            return EmptyFormNamesBuf(Writer.encode(value))
         }
     }
 }

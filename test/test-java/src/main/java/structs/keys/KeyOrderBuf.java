@@ -72,9 +72,7 @@ public final class KeyOrderBuf implements KeyOrderView, KeyOrderViewMut {
      * @return the buf
      */
     public static KeyOrderBuf from(Source<KeyOrder> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new KeyOrderBuf(writer.toByteArray());
+        return new KeyOrderBuf(Writer.encode(value));
     }
 
     /**

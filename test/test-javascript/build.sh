@@ -40,6 +40,10 @@ done
 cd "$JS_DIR"
 npm ci --no-audit --no-fund --loglevel=error
 npx prettier --check --log-level=warn src renames dependencies/core/src dependencies/cards/src dependencies/game/src
+wide="$(mktemp -d)"
+"$PACKET" compile --lang javascript "$ROOT_DIR/test/wide" "$wide"
+npx prettier --config prettier.config.js --check --log-level=warn "$wide"
+rm -r "$wide"
 npx prettier --write --log-level=warn .
 npx tsc -p .
 node --test

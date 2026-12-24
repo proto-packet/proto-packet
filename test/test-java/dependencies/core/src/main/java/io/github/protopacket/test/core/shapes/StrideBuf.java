@@ -38,9 +38,7 @@ public final class StrideBuf implements StrideView, StrideViewMut {
      * @return the buf
      */
     public static StrideBuf from(Source<Stride> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new StrideBuf(writer.toByteArray());
+        return new StrideBuf(Writer.encode(value));
     }
 
     /**

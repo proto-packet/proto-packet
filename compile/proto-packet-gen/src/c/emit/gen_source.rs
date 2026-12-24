@@ -98,13 +98,15 @@ impl CGenerator {
         code.push_str(&format!(
             "\nconst pp_type *const {prefix}packet_types[] = {{\n"
         ));
-        for type_dec in context.type_decs() {
-            let name: &str = context.type_dec_name(type_dec);
-            code.push_str(&format!("{}&{name}_type,\n", Self::INDENT));
+        let mut items: Vec<String> = context
+            .type_decs()
+            .iter()
+            .map(|type_dec: &CTypeDec| format!("&{}_type", context.type_dec_name(type_dec)))
+            .collect();
+        if items.is_empty() {
+            items.push("NULL".to_string());
         }
-        if context.type_decs().is_empty() {
-            code.push_str(&format!("{}NULL,\n", Self::INDENT));
-        }
+        self.write_braced_items(code, Self::INDENT, &items);
         code.push_str("};\n\n");
         let count: usize = context.type_decs().len();
         code.push_str(&format!(

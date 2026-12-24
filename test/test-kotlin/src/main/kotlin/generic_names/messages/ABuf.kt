@@ -95,9 +95,7 @@ class ABuf private constructor(private var bytes_: ByteArray) : AView, MutableMe
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<A>): ABuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return ABuf(writer.toByteArray())
+            return ABuf(Writer.encode(value))
         }
     }
 }

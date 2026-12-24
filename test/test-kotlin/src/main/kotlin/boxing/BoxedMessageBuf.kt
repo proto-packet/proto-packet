@@ -164,9 +164,7 @@ class BoxedMessageBuf private constructor(private var bytes_: ByteArray) :
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<BoxedMessage>): BoxedMessageBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return BoxedMessageBuf(writer.toByteArray())
+            return BoxedMessageBuf(Writer.encode(value))
         }
     }
 }

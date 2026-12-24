@@ -9,6 +9,12 @@ impl CGenerator {
 
     /// The indent of a level.
     pub(crate) const INDENT: &'static str = "    ";
+
+    /// The fewest items of a braced list that `clang-format` puts in columns.
+    const MIN_COLUMN_ITEMS: usize = 19;
+
+    /// The most that the lengths of the items of a column differ, except in the last column.
+    const MAX_COLUMN_DIFFERENCE: usize = 10;
 }
 
 impl CGenerator {
@@ -21,7 +27,7 @@ impl CGenerator {
     /// # Note
     /// - Otherwise each item is on a line of its own, a level in, and the `tail` is on its own
     ///   line.
-    /// - The last item of a broken `is_braced` list has a comma, which keeps it broken.
+    /// - A broken `is_braced` list can have columns. (see [Self::write_braced_items])
     pub(crate) fn write_list(
         &self,
         code: &mut String,
@@ -38,16 +44,68 @@ impl CGenerator {
             code.push('\n');
             return;
         }
-        let item_indent: String = self.write_list_head(code, &indent, head);
-        for (index, item) in items.iter().enumerate() {
-            let comma: &str = if is_braced || index + 1 < items.len() {
-                ","
-            } else {
-                ""
-            };
-            code.push_str(&format!("{item_indent}{}{item}{comma}\n", Self::INDENT));
+        let list_indent: String = self.write_list_head(code, &indent, head);
+        let item_indent: String = format!("{list_indent}{}", Self::INDENT);
+        if is_braced {
+            self.write_braced_items(code, &item_indent, items);
+        } else {
+            code.push_str(&format!(
+                "{item_indent}{}\n",
+                items.join(&format!(",\n{item_indent}"))
+            ));
         }
         code.push_str(&format!("{indent}{tail}\n"));
+    }
+
+    /// Writes the `items` of a broken braced list, with the `indent`.
+    ///
+    /// # Note
+    /// - The last item has a comma, which keeps the list broken.
+    /// - The items are aligned in the columns of `clang-format`. (see [Self::columns])
+    pub(crate) fn write_braced_items(&self, code: &mut String, indent: &str, items: &[String]) {
+        let columns: Vec<usize> = Self::columns(items, Self::LINE_LEN - indent.len());
+        for row in items.chunks(columns.len()) {
+            let cells: Vec<String> = row
+                .iter()
+                .zip(&columns)
+                .map(|(item, width): (&String, &usize)| format!("{:<width$}", format!("{item},")))
+                .collect();
+            code.push_str(&format!("{indent}{}\n", cells.join(" ").trim_end()));
+        }
+    }
+
+    /// Gets the width of each column of the `items` of a broken braced list, with their commas.
+    ///
+    /// # Note
+    /// - There is one column when the list is short or no more columns fit in the `width`.
+    /// - Otherwise there are the columns that give the fewest lines, and the fewest of those.
+    /// - Columns whose items differ too much in length aren't used.
+    fn columns(items: &[String], width: usize) -> Vec<usize> {
+        let lens: Vec<usize> = items
+            .iter()
+            .map(|item: &String| item.chars().count() + 1)
+            .collect();
+        let mut best: Vec<usize> = vec![lens.iter().copied().max().unwrap_or(0)];
+        if items.len() < Self::MIN_COLUMN_ITEMS {
+            return best;
+        }
+        for count in 2..=items.len().min(Self::LINE_LEN / 3) {
+            let columns: Vec<(usize, usize)> = (0..count)
+                .map(|column: usize| {
+                    let cells = lens.iter().copied().skip(column).step_by(count);
+                    (cells.clone().min().unwrap_or(0), cells.max().unwrap_or(0))
+                })
+                .collect();
+            let is_even: bool = columns[..count - 1]
+                .iter()
+                .all(|(min, max): &(usize, usize)| max - min <= Self::MAX_COLUMN_DIFFERENCE);
+            let widths: Vec<usize> = columns.into_iter().map(|(_, max)| max).collect();
+            let fits: bool = widths.iter().sum::<usize>() + count - 1 <= width;
+            if is_even && fits && items.len().div_ceil(count) < items.len().div_ceil(best.len()) {
+                best = widths;
+            }
+        }
+        best
     }
 
     /// Writes the `head` of a broken list, and gets the indent the items are a level in from.
@@ -70,6 +128,30 @@ impl CGenerator {
                 indent.to_string()
             }
         }
+    }
+
+    /// Writes the head of the inline `function` with the `params`, which returns the `result`.
+    ///
+    /// # Note
+    /// - A first line that is too long is broken after the result.
+    /// - `clang-format` prefers one character too many to that break when the `params` are broken.
+    pub(crate) fn write_function_head(
+        &self,
+        code: &mut String,
+        result: &str,
+        function: &str,
+        params: &[String],
+    ) {
+        let end: String = format!("{function}({}) {{", params.join(", "));
+        let fits: bool = end.chars().count() <= Self::LINE_LEN;
+        let max_len: usize = Self::LINE_LEN + usize::from(!fits);
+        let space: &str = if result.ends_with('*') { "" } else { " " };
+        let mut head: String = format!("static inline {result}{space}{function}(");
+        if head.chars().count() > max_len {
+            code.push_str(&format!("static inline {result}\n"));
+            head = format!("{function}(");
+        }
+        self.write_list(code, 0, head.as_str(), params, ") {", false);
     }
 
     /// Writes the `declaration` and its `end`, breaking it before its last word when it is long.

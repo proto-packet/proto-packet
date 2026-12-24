@@ -67,9 +67,7 @@ class HalvesBuf private constructor(private var bytes_: ByteArray) : HalvesView,
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Halves>): HalvesBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return HalvesBuf(writer.toByteArray())
+            return HalvesBuf(Writer.encode(value))
         }
     }
 }

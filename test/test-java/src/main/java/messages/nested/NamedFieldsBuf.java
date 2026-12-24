@@ -51,9 +51,7 @@ public final class NamedFieldsBuf implements NamedFieldsView, MutableMessage<Nam
      * @return the buf
      */
     public static NamedFieldsBuf from(Source<NamedFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new NamedFieldsBuf(writer.toByteArray());
+        return new NamedFieldsBuf(Writer.encode(value));
     }
 
     /**

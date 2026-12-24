@@ -51,9 +51,7 @@ class CBuf private constructor(private var bytes_: ByteArray) : CView, CViewMut 
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<C>): CBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return CBuf(writer.toByteArray())
+            return CBuf(Writer.encode(value))
         }
     }
 }

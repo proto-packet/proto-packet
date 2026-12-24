@@ -40,9 +40,7 @@ public final class FlagsBuf implements FlagsView, FlagsViewMut {
      * @return the buf
      */
     public static FlagsBuf from(Source<Flags> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new FlagsBuf(writer.toByteArray());
+        return new FlagsBuf(Writer.encode(value));
     }
 
     /**

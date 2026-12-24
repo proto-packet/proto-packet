@@ -44,9 +44,7 @@ public final class TimeCasesBuf implements TimeCasesView {
      * @return the buf
      */
     public static TimeCasesBuf from(Source<TimeCases> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new TimeCasesBuf(writer.toByteArray());
+        return new TimeCasesBuf(Writer.encode(value));
     }
 
     /**

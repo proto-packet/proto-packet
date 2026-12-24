@@ -52,9 +52,7 @@ class TimeOfDayCaseBuf private constructor(private var bytes_: ByteArray) : Time
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<TimeOfDayCase>): TimeOfDayCaseBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return TimeOfDayCaseBuf(writer.toByteArray())
+            return TimeOfDayCaseBuf(Writer.encode(value))
         }
     }
 }

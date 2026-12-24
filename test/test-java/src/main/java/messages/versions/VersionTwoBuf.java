@@ -50,9 +50,7 @@ public final class VersionTwoBuf implements VersionTwoView, MutableMessage<Versi
      * @return the buf
      */
     public static VersionTwoBuf from(Source<VersionTwo> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new VersionTwoBuf(writer.toByteArray());
+        return new VersionTwoBuf(Writer.encode(value));
     }
 
     /**

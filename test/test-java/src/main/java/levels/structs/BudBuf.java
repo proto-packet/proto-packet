@@ -40,9 +40,7 @@ public final class BudBuf implements BudView, BudViewMut {
      * @return the buf
      */
     public static BudBuf from(Source<Bud> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BudBuf(writer.toByteArray());
+        return new BudBuf(Writer.encode(value));
     }
 
     /**

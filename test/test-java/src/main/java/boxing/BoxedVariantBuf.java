@@ -40,9 +40,7 @@ public final class BoxedVariantBuf implements BoxedVariantView {
      * @return the buf
      */
     public static BoxedVariantBuf from(Source<BoxedVariant> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BoxedVariantBuf(writer.toByteArray());
+        return new BoxedVariantBuf(Writer.encode(value));
     }
 
     /**

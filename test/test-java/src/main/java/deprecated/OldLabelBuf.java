@@ -47,9 +47,7 @@ public final class OldLabelBuf implements OldLabelView, MutableMessage<OldLabel>
      * @return the buf
      */
     public static OldLabelBuf from(Source<OldLabel> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new OldLabelBuf(writer.toByteArray());
+        return new OldLabelBuf(Writer.encode(value));
     }
 
     /**

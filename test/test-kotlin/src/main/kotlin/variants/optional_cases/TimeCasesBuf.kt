@@ -85,9 +85,7 @@ class TimeCasesBuf private constructor(private var bytes_: ByteArray) : TimeCase
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<TimeCases>): TimeCasesBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return TimeCasesBuf(writer.toByteArray())
+            return TimeCasesBuf(Writer.encode(value))
         }
     }
 }

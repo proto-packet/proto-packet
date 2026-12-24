@@ -45,9 +45,7 @@ public final class TreeBuf implements TreeView, TreeViewMut {
      * @return the buf
      */
     public static TreeBuf from(Source<Tree> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new TreeBuf(writer.toByteArray());
+        return new TreeBuf(Writer.encode(value));
     }
 
     /**

@@ -55,9 +55,7 @@ public final class SeatBuf implements SeatView, SeatViewMut {
      * @return the buf
      */
     public static SeatBuf from(Source<Seat> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new SeatBuf(writer.toByteArray());
+        return new SeatBuf(Writer.encode(value));
     }
 
     /**

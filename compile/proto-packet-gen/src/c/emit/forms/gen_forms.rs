@@ -74,20 +74,12 @@ impl CGenerator {
     /// - A head too long for a line is broken after the C type of the result.
     pub(crate) fn write_inline(&self, function: &CInline, code: &mut String) {
         code.push('\n');
-        let space: &str = if function.returns.ends_with('*') {
-            ""
-        } else {
-            " "
-        };
-        let mut head: String = format!(
-            "static inline {}{space}{}(",
-            function.returns, function.name
+        self.write_function_head(
+            code,
+            function.returns.as_str(),
+            function.name.as_str(),
+            &function.params,
         );
-        if head.chars().count() > Self::LINE_LEN {
-            code.push_str(&format!("static inline {}\n", function.returns));
-            head = format!("{}(", function.name);
-        }
-        self.write_list(code, 0, head.as_str(), &function.params, ") {", false);
         for statement in &function.body {
             match statement {
                 CStatement::Line(line) => self.write_declaration(code, 1, line.as_str(), ";"),

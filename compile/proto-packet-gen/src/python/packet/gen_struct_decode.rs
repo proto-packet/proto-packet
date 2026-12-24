@@ -32,19 +32,19 @@ impl PythonGenerator {
         }
         self.gen_bits_check(code, plan);
         if plan.layout.ends_count() > 0 {
-            let ends: Vec<String> = (0..plan.layout.ends_count())
-                .map(|index: usize| format!("e{index}"))
+            let ends: Vec<PyExpr> = (0..plan.layout.ends_count())
+                .map(|index: usize| PyExpr::atom(format!("e{index}")))
                 .collect();
-            let ends: String = match ends.as_slice() {
-                [end] => format!("({end},)"),
-                _ => format!("({})", ends.join(", ")),
+            let ends: PyExpr = match ends.as_slice() {
+                [end] => PyExpr::atom(format!("({},)", end.flat())),
+                _ => PyExpr::call("", ends),
             };
             let tail: PyExpr = PyExpr::call(
                 "pps.tail",
                 vec![
                     PyExpr::atom(plan.at(plan.layout.ends_offset())),
                     PyExpr::atom("e"),
-                    PyExpr::atom(ends),
+                    ends,
                 ],
             );
             code.assign("p", &tail);
@@ -58,18 +58,18 @@ impl PythonGenerator {
                 field.layout,
             ) {
                 let local: String = field.local();
-                let header: String = match field.presence {
+                let presence: Option<String> = match field.presence {
                     FieldPresence::Bit { offset: p, bit } => {
-                        format!(
-                            "if bits & {} and ({local} == 0.0 or {local} != {local}):",
-                            plan.mask(p, bit)
-                        )
+                        Some(format!("bits & {}", plan.mask(p, bit)))
                     }
-                    _ => format!("if {local} == 0.0 or {local} != {local}:"),
+                    _ => None,
                 };
-                code.block(header.as_str(), |code| {
-                    code.line(format!("{local} = {check}(b, {})", plan.at(offset)));
-                });
+                let is_unusual: [String; 2] =
+                    [format!("{local} == 0.0"), format!("{local} != {local}")];
+                code.if_any(presence.as_deref(), &is_unusual);
+                code.indent();
+                code.line(format!("{local} = {check}(b, {})", plan.at(offset)));
+                code.dedent();
             }
         }
         let args: Vec<PyExpr> = plan

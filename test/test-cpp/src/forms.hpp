@@ -74,6 +74,31 @@ using MutOf = decltype(std::declval<BufOf<T>&>().as_mut());
 template <typename T>
 struct Fields;
 
+/// The functions that change the elements of a field of a buf or a mut, if the form has them.
+///
+/// # Note
+/// - `set_at(form, index, source)` sets an element of a list or an array.
+/// - `add(form, source)` and `remove(form, source)` change a set.
+/// - `set_entry(form, key, source)` and `remove_entry(form, key)` change a map.
+template <typename E, typename A, typename R, typename S, typename D>
+struct Elements {
+    E set_at;
+    A add;
+    R remove;
+    S set_entry;
+    D remove_entry;
+};
+
+/// Creates the functions that change the elements of a field. (see [Elements])
+template <typename E, typename A, typename R, typename S, typename D>
+Elements<E, A, R, S, D> elements(E set_at, A add, R remove, S set_entry, D remove_entry) {
+    return {.set_at = set_at,
+            .add = add,
+            .remove = remove,
+            .set_entry = set_entry,
+            .remove_entry = remove_entry};
+}
+
 /// A field of a struct or a message: the `member` of the native type, and the functions of its
 /// forms.
 ///
@@ -81,18 +106,20 @@ struct Fields;
 /// - `get(ref)` gets the field of a ref.
 /// - `set(form, source)` sets the field of a buf or a mut, if the form has the setter.
 /// - `clear(form)` clears an optional field of a buf or a mut, if the form has the function.
-template <typename M, typename G, typename S, typename C>
+/// - `elements` are the functions that change its elements. (see [Elements])
+template <typename M, typename G, typename S, typename C, typename E>
 struct Field {
     M member;
     G get;
     S set;
     C clear;
+    E elements;
 };
 
 /// Creates the field of the `member` and the functions of its forms. (see [Field])
-template <typename M, typename G, typename S, typename C>
-Field<M, G, S, C> field(M member, G get, S set, C clear) {
-    return {.member = member, .get = get, .set = set, .clear = clear};
+template <typename M, typename G, typename S, typename C, typename E>
+Field<M, G, S, C, E> field(M member, G get, S set, C clear, E elements) {
+    return {.member = member, .get = get, .set = set, .clear = clear, .elements = elements};
 }
 
 /// A case of a variant with a value: its native struct `Case`, and the functions of its forms.
@@ -818,6 +845,7 @@ void set_field(const F& field, Form& form, const V& value) {
 ///
 /// # Note
 /// - The bytes are those of the `first` value with the field changed.
+/// - The field is then set to a view of itself, which changes nothing.
 /// - A mut is checked too, if it has the setter.
 template <typename T, typename F>
 void check_setter(const T& first, const T& second, const F& field) {
@@ -831,6 +859,8 @@ void check_setter(const T& first, const T& second, const F& field) {
     set_field(field, *buf, value);
     CHECK_EQ(copy(buf->bytes()), bytes);
     CHECK(buf->decode() == expected);
+    set_field(field, *buf, field.get(buf->as_ref()));
+    CHECK_EQ(copy(buf->bytes()), bytes);
 
     if constexpr (HasMut<T>) {
         using Source = std::remove_cvref_t<decltype(value)>;
@@ -842,6 +872,158 @@ void check_setter(const T& first, const T& second, const F& field) {
             set_field(field, *mut, value);
             CHECK_EQ(target, bytes);
         }
+    }
+}
+
+/// Gets the value that the native `field` holds: itself, or the one in an optional or a box.
+///
+/// # Note
+/// - It is null if the field is absent.
+template <typename V>
+auto* held(V& field) {
+    if constexpr (is_optional<std::remove_const_t<V>>) {
+        return field ? held(*field) : nullptr;
+    } else if constexpr (is_box<std::remove_const_t<V>>) {
+        return held(*field);
+    } else {
+        return &field;
+    }
+}
+
+/// Makes an absent native `field` present, with an empty value. Gets the value it holds.
+template <typename V>
+auto& ensure(V& field) {
+    if constexpr (is_optional<V>) {
+        if (!field) {
+            field.emplace();
+        }
+        return ensure(*field);
+    } else if constexpr (is_box<V>) {
+        return ensure(*field);
+    } else {
+        return field;
+    }
+}
+
+/// Checks the setter of the elements of a list or an array `field` of the `form`.
+///
+/// # Note
+/// - The form is of the `native` value, whose elements are set to those of the `source` too.
+/// - An element past the last one isn't set.
+template <typename T, typename F, typename Form, typename L>
+void check_set_at(T& native, const F& field, Form& form, const L& source) {
+    auto* const target = held(native.*(field.member));
+    const std::size_t size = target == nullptr ? 0 : target->size();
+    for (std::size_t i = 0; i < std::min(size, source.size()); ++i) {
+        const typename L::value_type& element = source[i];
+        CHECK_EQ(field.elements.set_at(form, i, element), proto_packet::Error::None);
+        (*target)[i] = element;
+    }
+    if (!source.empty()) {
+        const typename L::value_type& element = source[0];
+        CHECK_EQ(field.elements.set_at(form, size, element), proto_packet::Error::IndexOutOfRange);
+    }
+}
+
+/// Checks the functions that change the elements of a set `field` of the `buf`.
+///
+/// # Note
+/// - The buf is of the `native` value, which gets the elements of the `source` too.
+/// - The elements are then removed from both.
+template <typename T, typename F, typename E, typename C>
+void check_set_elements(T& native, const F& field, BufOf<T>& buf, const std::set<E, C>& source) {
+    for (const E& element : source) {
+        const bool is_new = ensure(native.*(field.member)).insert(element).second;
+        const proto_packet::Result<bool> added = field.elements.add(buf, element);
+        CHECK_OK(added);
+        CHECK_EQ(*added, is_new);
+    }
+    CHECK_EQ(copy(buf.bytes()), encoded(native));
+    for (const E& element : source) {
+        ensure(native.*(field.member)).erase(element);
+        const proto_packet::Result<bool> removed = field.elements.remove(buf, element);
+        CHECK_OK(removed);
+        CHECK(*removed);
+        CHECK(!*field.elements.remove(buf, element));
+    }
+    CHECK_EQ(copy(buf.bytes()), encoded(native));
+}
+
+/// Checks the functions that change the entries of a map `field` of the `buf`.
+///
+/// # Note
+/// - The buf is of the `native` value, which gets the entries of the `source` too.
+/// - The entries are then removed from both.
+template <typename T, typename F, typename K, typename V, typename C>
+void check_map_entries(T& native, const F& field, BufOf<T>& buf,
+                       const std::map<K, V, C>& source) {
+    for (const auto& [key, value] : source) {
+        ensure(native.*(field.member)).insert_or_assign(key, value);
+        CHECK_EQ(field.elements.set_entry(buf, key, value), proto_packet::Error::None);
+    }
+    CHECK_EQ(copy(buf.bytes()), encoded(native));
+    for (const auto& [key, value] : source) {
+        ensure(native.*(field.member)).erase(key);
+        const proto_packet::Result<bool> removed = field.elements.remove_entry(buf, key);
+        CHECK_OK(removed);
+        CHECK(*removed);
+        CHECK(!*field.elements.remove_entry(buf, key));
+    }
+    CHECK_EQ(copy(buf.bytes()), encoded(native));
+}
+
+/// Checks if the `field` has a setter of its elements in the `Form`, where `L` is its native type.
+template <typename L, typename F, typename Form>
+concept HasSetAt = requires(const F& field, Form& form, const L::value_type& element) {
+    field.elements.set_at(form, std::size_t{0}, element);
+};
+
+/// Checks if the `field` has the functions of a set in the `Form`, where `L` is its native type.
+template <typename L, typename F, typename Form>
+concept HasSetElements = requires(const F& field, Form& form, const L::value_type& element) {
+    field.elements.add(form, element);
+};
+
+/// Checks if the `field` has the functions of a map in the `Form`, where `L` is its native type.
+template <typename L, typename F, typename Form>
+concept HasMapEntries = requires(const F& field, Form& form, const L::value_type& entry) {
+    field.elements.set_entry(form, entry.first, entry.second);
+};
+
+/// Checks the functions that change the elements of the `field` of a buf of the `first` value.
+///
+/// # Note
+/// - The elements are those of the `second` value's field, if it is present.
+/// - A mut is checked too, if it has the functions.
+template <typename T, typename F>
+void check_elements(const T& first, const T& second, const F& field) {
+    const auto* const source = held(second.*(field.member));
+    if (source == nullptr) {
+        return;
+    }
+    using L = std::remove_cvref_t<decltype(*source)>;
+    if constexpr (HasSetAt<L, F, BufOf<T>>) {
+        T native = first;
+        BufOf<T> buf = *BufOf<T>::from(first);
+        check_set_at(native, field, buf, *source);
+        CHECK_EQ(copy(buf.bytes()), encoded(native));
+        if constexpr (HasMut<T>) {
+            if constexpr (HasSetAt<L, F, MutOf<T>>) {
+                native = first;
+                std::vector<std::uint8_t> target = encoded(first);
+                MutOf<T> mut = *MutOf<T>::from_bytes(target);
+                check_set_at(native, field, mut, *source);
+                CHECK_EQ(target, encoded(native));
+            }
+        }
+    } else if constexpr (HasSetElements<L, F, BufOf<T>>) {
+        T native = first;
+        BufOf<T> buf = *BufOf<T>::from(first);
+        check_set_elements(native, field, buf, *source);
+    } else if constexpr (HasMapEntries<L, F, BufOf<T>>) {
+        T native = first;
+        BufOf<T> buf = *BufOf<T>::from(first);
+        check_map_entries(native, field, buf, *source);
     }
 }
 
@@ -865,11 +1047,25 @@ void set_case(const EmptyCase<Case, G, S>& empty_case, B& buf, const N& value) {
     }
 }
 
+/// Sets the buf of a variant to a view of the value of its case, if it is the case.
+template <typename Case, typename G, typename S, typename B>
+void set_case_view(const ValueCase<Case, G, S>& value_case, B& buf) {
+    if (const auto value = value_case.get(buf.as_ref())) {
+        CHECK_EQ(value_case.set(buf, *value), proto_packet::Error::None);
+    }
+}
+
+/// Does nothing, since the case has no value to view.
+template <typename Case, typename G, typename S, typename B>
+void set_case_view(const EmptyCase<Case, G, S>&, B&) {}
+
 /// Checks the setters of a buf of a `T` made of the `first` bytes, with the values of the `second`.
 ///
 /// # Note
 /// - Each field of a struct or a message is set on its own, to the field of the second value.
+/// - Each element of a field is set on its own too. (see [check_elements])
 /// - A variant is set to the case of the second value, which it then is.
+/// - A variant is then set to a view of its own value, which changes nothing.
 template <typename T>
 void check_setters(const std::vector<std::uint8_t>& first,
                    const std::vector<std::uint8_t>& second) {
@@ -888,10 +1084,16 @@ void check_setters(const std::vector<std::uint8_t>& first,
                        Fields<T>::cases());
             CHECK_EQ(copy(buf->bytes()), second);
             CHECK(buf->decode() == second_value);
+            std::apply([&](const auto&... cases) {
+                (set_case_view(cases, *buf), ...);
+            },
+                       Fields<T>::cases());
+            CHECK_EQ(copy(buf->bytes()), second);
         } else {
             std::apply(
                 [&](const auto&... fields) {
                     (check_setter(first_value, second_value, fields), ...);
+                    (check_elements(first_value, second_value, fields), ...);
                 },
                 Fields<T>::fields());
         }

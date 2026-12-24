@@ -188,9 +188,7 @@ class VariantMessageBuf private constructor(private var bytes_: ByteArray) :
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<VariantMessage>): VariantMessageBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return VariantMessageBuf(writer.toByteArray())
+            return VariantMessageBuf(Writer.encode(value))
         }
     }
 }

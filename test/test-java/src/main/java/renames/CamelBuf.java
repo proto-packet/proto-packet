@@ -38,9 +38,7 @@ public final class CamelBuf implements CamelView, CamelViewMut {
      * @return the buf
      */
     public static CamelBuf from(Source<Camel> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new CamelBuf(writer.toByteArray());
+        return new CamelBuf(Writer.encode(value));
     }
 
     /**

@@ -49,9 +49,7 @@ public final class FloatFieldsBuf implements FloatFieldsView, MutableMessage<Flo
      * @return the buf
      */
     public static FloatFieldsBuf from(Source<FloatFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new FloatFieldsBuf(writer.toByteArray());
+        return new FloatFieldsBuf(Writer.encode(value));
     }
 
     /**

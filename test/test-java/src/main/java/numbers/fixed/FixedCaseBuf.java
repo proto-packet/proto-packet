@@ -40,9 +40,7 @@ public final class FixedCaseBuf implements FixedCaseView {
      * @return the buf
      */
     public static FixedCaseBuf from(Source<FixedCase> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new FixedCaseBuf(writer.toByteArray());
+        return new FixedCaseBuf(Writer.encode(value));
     }
 
     /**

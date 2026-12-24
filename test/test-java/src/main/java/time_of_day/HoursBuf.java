@@ -39,9 +39,7 @@ public final class HoursBuf implements HoursView, HoursViewMut {
      * @return the buf
      */
     public static HoursBuf from(Source<Hours> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new HoursBuf(writer.toByteArray());
+        return new HoursBuf(Writer.encode(value));
     }
 
     /**

@@ -609,12 +609,10 @@ impl KotlinGenerator {
     ) -> (Class, Object) {
         let locals: Locals = Locals::new(file);
         let bytes: &str = locals.bytes.as_str();
-        let writer: &str = locals.writer.as_str();
         let value: &str = locals.value.as_str();
         let name: &str = file.type_name();
         let native: String = self.native_name(file, type_dec);
         let ref_name: String = self.form_name(file, type_dec, Form::Ref);
-        let kotlin_writer: String = file.rt("Writer");
         let mut class: Class = Class::from(name)
             .with_supertype(self.form_name(file, type_dec, Form::View))
             .with_param(
@@ -661,12 +659,10 @@ impl KotlinGenerator {
                 .with_comment(format!(
                     " Creates a buf of the bytes of the `{value}`, a ref, a buf or a builder."
                 ))
-                .with_statement(VarInit::from((
-                    Var::from((writer, kotlin_writer.as_str())),
-                    format!("{kotlin_writer}()"),
-                )))
-                .with_literal(format!("{value}.encodeTo({writer})"))
-                .with_literal(format!("return {name}({writer}.toByteArray())")),
+                .with_literal(format!(
+                    "return {name}({}.encode({value}))",
+                    file.rt("Writer")
+                )),
             );
         (class, companion)
     }
@@ -706,12 +702,8 @@ impl KotlinGenerator {
 
     /// Generates the `encode` function of a builder.
     pub(crate) fn gen_builder_encode(&self, file: &JvmFile<'_>) -> Function {
-        let locals: Locals = Locals::new(file);
-        let writer: &str = locals.writer.as_str();
         Function::from(Signature::from("encode").with_result(file.kt("ByteArray")))
             .with_comment(" Encodes the value to new bytes.")
-            .with_statement(self.new_writer(file, writer))
-            .with_literal(format!("this.encodeTo({writer})"))
-            .with_literal(format!("return {writer}.toByteArray()"))
+            .with_literal(format!("return {}.encode(this)", file.rt("Writer")))
     }
 }

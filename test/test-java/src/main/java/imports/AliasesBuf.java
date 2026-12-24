@@ -49,9 +49,7 @@ public final class AliasesBuf implements AliasesView, MutableMessage<Aliases> {
      * @return the buf
      */
     public static AliasesBuf from(Source<Aliases> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new AliasesBuf(writer.toByteArray());
+        return new AliasesBuf(Writer.encode(value));
     }
 
     /**

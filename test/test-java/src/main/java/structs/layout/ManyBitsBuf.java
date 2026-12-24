@@ -40,9 +40,7 @@ public final class ManyBitsBuf implements ManyBitsView, ManyBitsViewMut {
      * @return the buf
      */
     public static ManyBitsBuf from(Source<ManyBits> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ManyBitsBuf(writer.toByteArray());
+        return new ManyBitsBuf(Writer.encode(value));
     }
 
     /**

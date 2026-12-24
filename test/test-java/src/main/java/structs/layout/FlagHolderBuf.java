@@ -38,9 +38,7 @@ public final class FlagHolderBuf implements FlagHolderView, FlagHolderViewMut {
      * @return the buf
      */
     public static FlagHolderBuf from(Source<FlagHolder> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new FlagHolderBuf(writer.toByteArray());
+        return new FlagHolderBuf(Writer.encode(value));
     }
 
     /**

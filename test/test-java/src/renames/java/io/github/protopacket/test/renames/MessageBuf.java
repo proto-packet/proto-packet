@@ -44,9 +44,7 @@ public final class MessageBuf implements MessageView, MutableMessage<Message> {
      * @return the buf
      */
     public static MessageBuf from(Source<Message> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new MessageBuf(writer.toByteArray());
+        return new MessageBuf(Writer.encode(value));
     }
 
     /**

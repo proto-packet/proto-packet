@@ -38,9 +38,7 @@ public final class TwigBuf implements TwigView, TwigViewMut {
      * @return the buf
      */
     public static TwigBuf from(Source<Twig> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new TwigBuf(writer.toByteArray());
+        return new TwigBuf(Writer.encode(value));
     }
 
     /**

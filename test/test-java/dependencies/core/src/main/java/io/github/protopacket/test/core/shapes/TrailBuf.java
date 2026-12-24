@@ -45,9 +45,7 @@ public final class TrailBuf implements TrailView, TrailViewMut {
      * @return the buf
      */
     public static TrailBuf from(Source<Trail> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new TrailBuf(writer.toByteArray());
+        return new TrailBuf(Writer.encode(value));
     }
 
     /**

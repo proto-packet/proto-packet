@@ -46,9 +46,7 @@ public final class TimeOfDayMessageBuf
      * @return the buf
      */
     public static TimeOfDayMessageBuf from(Source<TimeOfDayMessage> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new TimeOfDayMessageBuf(writer.toByteArray());
+        return new TimeOfDayMessageBuf(Writer.encode(value));
     }
 
     /**

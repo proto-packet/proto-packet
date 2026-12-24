@@ -54,9 +54,7 @@ public final class ListFieldsBuf implements ListFieldsView, MutableMessage<ListF
      * @return the buf
      */
     public static ListFieldsBuf from(Source<ListFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ListFieldsBuf(writer.toByteArray());
+        return new ListFieldsBuf(Writer.encode(value));
     }
 
     /**

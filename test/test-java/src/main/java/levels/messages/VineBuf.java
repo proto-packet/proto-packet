@@ -54,9 +54,7 @@ public final class VineBuf implements VineView, MutableMessage<Vine> {
      * @return the buf
      */
     public static VineBuf from(Source<Vine> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new VineBuf(writer.toByteArray());
+        return new VineBuf(Writer.encode(value));
     }
 
     /**

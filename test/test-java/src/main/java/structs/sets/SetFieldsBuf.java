@@ -73,9 +73,7 @@ public final class SetFieldsBuf implements SetFieldsView, SetFieldsViewMut {
      * @return the buf
      */
     public static SetFieldsBuf from(Source<SetFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new SetFieldsBuf(writer.toByteArray());
+        return new SetFieldsBuf(Writer.encode(value));
     }
 
     /**

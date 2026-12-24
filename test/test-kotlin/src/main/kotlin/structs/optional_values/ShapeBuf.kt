@@ -58,9 +58,7 @@ class ShapeBuf private constructor(private var bytes_: ByteArray) : ShapeView {
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Shape>): ShapeBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return ShapeBuf(writer.toByteArray())
+            return ShapeBuf(Writer.encode(value))
         }
     }
 }

@@ -58,9 +58,7 @@ class FloatCasesBuf private constructor(private var bytes_: ByteArray) : FloatCa
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<FloatCases>): FloatCasesBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return FloatCasesBuf(writer.toByteArray())
+            return FloatCasesBuf(Writer.encode(value))
         }
     }
 }

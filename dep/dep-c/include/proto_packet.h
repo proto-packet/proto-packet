@@ -1083,6 +1083,7 @@ void pp_buf_free(void *buf);
  * - The `value` is the C value of the field, or of the value of an optional or a boxed field.
  * - A `NULL` value clears an optional field, so it is absent.
  * - A fixed-size field is written in place, and the bytes after another one are moved.
+ * - The `value` can be from the bytes of the buf, like a string of its ref.
  * - The buf is left as it was when this fails.
  */
 pp_error pp_buf_set_struct_field(const pp_type *type, void *buf, size_t index, const void *value);
@@ -1093,6 +1094,7 @@ pp_error pp_buf_set_struct_field(const pp_type *type, void *buf, size_t index, c
  * - The `value` is the C value of the value of the field, or `NULL` to clear it.
  * - A field is cleared like `pp_buf_remove_message_field` removes it.
  * - A field of the same encoded length is written in place, and else the fields are written again.
+ * - The `value` can be from the bytes of the buf, like a string of its ref.
  * - The fields the type doesn't know are kept as they are.
  */
 pp_error pp_buf_set_message_field(const pp_type *type, void *buf, uint16_t tag, const void *value);
@@ -1116,7 +1118,8 @@ void pp_buf_remove_unknown_fields(const pp_type *type, void *buf);
 /**
  * Sets the variant of the `type` in the `buf` to the case with the `tag` and the `value`.
  *
- * The `value` is `NULL` for a case without one.
+ * - The `value` is `NULL` for a case without one.
+ * - The `value` can be from the bytes of the buf, like a string of its ref.
  */
 pp_error pp_buf_set_variant_case(const pp_type *type, void *buf, uint16_t tag, const void *value);
 

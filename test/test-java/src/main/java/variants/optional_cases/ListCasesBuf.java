@@ -41,9 +41,7 @@ public final class ListCasesBuf implements ListCasesView {
      * @return the buf
      */
     public static ListCasesBuf from(Source<ListCases> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ListCasesBuf(writer.toByteArray());
+        return new ListCasesBuf(Writer.encode(value));
     }
 
     /**

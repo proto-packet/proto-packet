@@ -41,9 +41,7 @@ public final class OldPointBuf implements OldPointView, OldPointViewMut {
      * @return the buf
      */
     public static OldPointBuf from(Source<OldPoint> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new OldPointBuf(writer.toByteArray());
+        return new OldPointBuf(Writer.encode(value));
     }
 
     /**

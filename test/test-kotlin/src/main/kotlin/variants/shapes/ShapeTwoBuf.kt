@@ -82,9 +82,7 @@ class ShapeTwoBuf private constructor(private var bytes_: ByteArray) : ShapeTwoV
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<ShapeTwo>): ShapeTwoBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return ShapeTwoBuf(writer.toByteArray())
+            return ShapeTwoBuf(Writer.encode(value))
         }
     }
 }

@@ -45,9 +45,7 @@ public final class SizesBuf implements SizesView, SizesViewMut {
      * @return the buf
      */
     public static SizesBuf from(Source<Sizes> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new SizesBuf(writer.toByteArray());
+        return new SizesBuf(Writer.encode(value));
     }
 
     /**

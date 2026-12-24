@@ -44,9 +44,7 @@ public final class UnorderedTagsBuf implements UnorderedTagsView, MutableMessage
      * @return the buf
      */
     public static UnorderedTagsBuf from(Source<UnorderedTags> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new UnorderedTagsBuf(writer.toByteArray());
+        return new UnorderedTagsBuf(Writer.encode(value));
     }
 
     /**

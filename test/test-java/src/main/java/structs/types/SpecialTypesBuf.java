@@ -40,9 +40,7 @@ public final class SpecialTypesBuf implements SpecialTypesView, SpecialTypesView
      * @return the buf
      */
     public static SpecialTypesBuf from(Source<SpecialTypes> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new SpecialTypesBuf(writer.toByteArray());
+        return new SpecialTypesBuf(Writer.encode(value));
     }
 
     /**

@@ -40,9 +40,7 @@ public final class BitsetVariantBuf implements BitsetVariantView {
      * @return the buf
      */
     public static BitsetVariantBuf from(Source<BitsetVariant> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BitsetVariantBuf(writer.toByteArray());
+        return new BitsetVariantBuf(Writer.encode(value));
     }
 
     /**

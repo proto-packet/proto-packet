@@ -33,9 +33,9 @@ public interface Packet {
      * @throws EncodeException if the value can't be encoded
      */
     default byte[] encode() {
-        Writer writer = new Writer();
+        Writer writer = Writer.borrow();
         encodeTo(writer);
-        return writer.toByteArray();
+        return writer.finish();
     }
 
     /**

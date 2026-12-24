@@ -45,9 +45,7 @@ public final class GeneralFieldsBuf implements GeneralFieldsView, MutableMessage
      * @return the buf
      */
     public static GeneralFieldsBuf from(Source<GeneralFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new GeneralFieldsBuf(writer.toByteArray());
+        return new GeneralFieldsBuf(Writer.encode(value));
     }
 
     /**

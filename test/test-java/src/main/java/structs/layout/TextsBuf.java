@@ -38,9 +38,7 @@ public final class TextsBuf implements TextsView, TextsViewMut {
      * @return the buf
      */
     public static TextsBuf from(Source<Texts> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new TextsBuf(writer.toByteArray());
+        return new TextsBuf(Writer.encode(value));
     }
 
     /**

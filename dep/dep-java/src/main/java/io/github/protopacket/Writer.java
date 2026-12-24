@@ -5,13 +5,14 @@ import io.github.protopacket.types.Int128;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.UUID;
 
 /**
  * A buffer that values are encoded to, which grows as they are written.
  *
- * <p>A writer can be cleared and used again, so encoding many values allocates nothing new.
+ * <p>A writer can be cleared and used again, so many values are encoded with one buffer.
  *
  * <p>The functions that write parts of a value are for generated code. A value is written whole
  * with its own {@code encodeTo(Writer)}.
@@ -40,6 +41,20 @@ public final class Writer {
     /** The capacity of a new writer. */
     private static final int DEFAULT_CAPACITY = 64;
 
+    /** The largest capacity of a buffer that a thread keeps. */
+    private static final int MAX_KEPT_CAPACITY = 64 * 1024;
+
+    /** The fewest chars of a string that is faster to encode with the JDK. */
+    private static final int MIN_JDK_CHARS = 16;
+
+    /**
+     * The place where each thread keeps its buffer for the next value it encodes.
+     *
+     * <p>The place is empty while the thread encodes a value, so a value that is encoded within
+     * another has a buffer of its own.
+     */
+    private static final ThreadLocal<byte[][]> KEPT = ThreadLocal.withInitial(() -> new byte[1][]);
+
     /** The bytes, of which the first {@code length} are written. */
     private byte[] bytes;
 
@@ -48,6 +63,9 @@ public final class Writer {
 
     /** The levels that are left for the value being written. */
     private int levels;
+
+    /** The place where the thread keeps the buffer, or {@code null} if it doesn't keep it. */
+    private byte[][] kept;
 
     /** Creates a new writer. */
     public Writer() {
@@ -60,8 +78,63 @@ public final class Writer {
      * @param capacity the number of bytes it holds before it grows
      */
     public Writer(int capacity) {
-        this.bytes = new byte[Math.max(capacity, 0)];
+        this(new byte[Math.max(capacity, 0)]);
+    }
+
+    /**
+     * Creates a new writer with the {@code buffer}.
+     *
+     * @param buffer the bytes it writes to before it grows
+     */
+    private Writer(byte[] buffer) {
+        this.bytes = buffer;
         this.levels = Packet.MAX_NESTED_LEVELS;
+    }
+
+    /**
+     * Encodes any form of a value.
+     *
+     * @param source the form of the value
+     * @return the encoded value
+     * @throws EncodeException if the value can't be encoded
+     */
+    public static byte[] encode(Source<?> source) {
+        Writer writer = borrow();
+        source.encodeTo(writer);
+        return writer.finish();
+    }
+
+    /**
+     * Creates a new writer with the buffer of the thread, which {@link #finish()} gives back.
+     *
+     * <p>A virtual thread keeps no buffer, since a program can have very many of them.
+     *
+     * @return the writer
+     */
+    static Writer borrow() {
+        if (Thread.currentThread().isVirtual()) {
+            return new Writer();
+        }
+        byte[][] kept = KEPT.get();
+        byte[] buffer = kept[0];
+        kept[0] = null;
+        Writer writer = buffer == null ? new Writer() : new Writer(buffer);
+        writer.kept = kept;
+        return writer;
+    }
+
+    /**
+     * Copies the bytes written into a new array, and gives the buffer back to the thread.
+     *
+     * <p>The writer can't be used after this.
+     *
+     * @return the bytes
+     */
+    byte[] finish() {
+        if (this.kept != null && this.bytes.length <= MAX_KEPT_CAPACITY) {
+            this.kept[0] = this.bytes;
+        }
+        return toByteArray();
     }
 
     /**
@@ -251,11 +324,21 @@ public final class Writer {
     /**
      * Writes the UTF-8 bytes of a string.
      *
+     * <p>The JDK writes a question mark for half of a surrogate pair. A string with a question mark
+     * is therefore encoded here, where the half is an error.
+     *
      * @param value the string
      * @throws EncodeException if the string has half of a surrogate pair
      */
     public void writeString(String value) {
         int count = value.length();
+        if (count >= MIN_JDK_CHARS) {
+            byte[] utf8 = value.getBytes(StandardCharsets.UTF_8);
+            if (!hasQuestionMark(utf8)) {
+                writeBytes(utf8);
+                return;
+            }
+        }
         ensure(count);
         byte[] target = this.bytes;
         int offset = this.length;
@@ -272,6 +355,32 @@ public final class Writer {
         if (index < count) {
             writeStringTail(value, index);
         }
+    }
+
+    /**
+     * Checks if the bytes have a question mark.
+     *
+     * @param bytes the bytes, of which there are 8 or more
+     * @return whether they have one
+     */
+    private static boolean hasQuestionMark(byte[] bytes) {
+        int last = bytes.length - 8;
+        long marks = questionMarks((long) LONG.get(bytes, last));
+        for (int offset = 0; offset < last; offset += 8) {
+            marks |= questionMarks((long) LONG.get(bytes, offset));
+        }
+        return marks != 0;
+    }
+
+    /**
+     * Finds the question marks in 8 bytes.
+     *
+     * @param bytes the bytes
+     * @return 0 if there are none
+     */
+    private static long questionMarks(long bytes) {
+        long zeros = bytes ^ 0x3F3F3F3F3F3F3F3FL;
+        return (zeros - 0x0101010101010101L) & ~zeros & 0x8080808080808080L;
     }
 
     /**
@@ -313,14 +422,15 @@ public final class Writer {
     }
 
     /**
-     * Writes the {@code count} zero bytes, to be set later.
+     * Reserves {@code count} bytes, which hold anything until they are set.
      *
      * @param count the number of bytes
      * @return the offset of the first of them
      */
     public int reserve(int count) {
+        ensure(count);
         int offset = this.length;
-        writeZeros(count);
+        this.length += count;
         return offset;
     }
 

@@ -226,6 +226,7 @@ impl CGenerator {
     ///
     /// # Note
     /// - A C array can't be empty, so no entries have no array, and get `NULL`.
+    /// - Entries that are each on one line can be in columns. (see [Self::write_braced_items])
     pub(crate) fn write_entries(
         &self,
         code: &mut String,
@@ -240,8 +241,19 @@ impl CGenerator {
         code.push_str(&format!(
             "\nstatic const {entry_type} {name}_{suffix}[] = {{\n"
         ));
-        for entry in entries {
-            self.write_list(code, 1, "{", entry, "},", true);
+        let lines: Vec<String> = entries
+            .iter()
+            .map(|entry: &Vec<String>| format!("{{{}}}", entry.join(", ")))
+            .collect();
+        if lines
+            .iter()
+            .all(|line: &String| Self::INDENT.len() + line.chars().count() < Self::LINE_LEN)
+        {
+            self.write_braced_items(code, Self::INDENT, &lines);
+        } else {
+            for entry in entries {
+                self.write_list(code, 1, "{", entry, "},", true);
+            }
         }
         code.push_str("};\n");
         format!("{name}_{suffix}")

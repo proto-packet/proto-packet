@@ -157,9 +157,7 @@ class AliasesBuf private constructor(private var bytes_: ByteArray) :
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Aliases>): AliasesBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return AliasesBuf(writer.toByteArray())
+            return AliasesBuf(Writer.encode(value))
         }
     }
 }

@@ -115,9 +115,7 @@ class EdgeTagsBuf private constructor(private var bytes_: ByteArray) :
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<EdgeTags>): EdgeTagsBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return EdgeTagsBuf(writer.toByteArray())
+            return EdgeTagsBuf(Writer.encode(value))
         }
     }
 }

@@ -50,6 +50,57 @@ static void pp_write_value(
     (void)pp_encode_value(type, value, levels, writer, &len);
 }
 
+/* Encoded Values */
+
+/** The most bytes of an encoded value that are kept on the stack. */
+#define PP_STACK_VALUE_SIZE 256
+
+/** The encoding of a value, before it is written to a buf. */
+typedef struct pp_encoded_value {
+    uint8_t stack[PP_STACK_VALUE_SIZE];
+    uint8_t *data;
+    size_t len;
+} pp_encoded_value;
+
+/**
+ * Encodes the `value` of the `type`, or no bytes when it is `NULL`.
+ *
+ * - The value can be from the bytes of a buf, so it is encoded before any of them change.
+ * - It is freed with `pp_encoded_value_free`, even when this fails.
+ */
+static pp_error pp_encode_field_value(
+    const pp_type *type,
+    const void *value,
+    pp_encoded_value *encoded
+) {
+    encoded->data = encoded->stack;
+    encoded->len = 0;
+    if (value == NULL) {
+        return PP_OK;
+    }
+    size_t len = 0;
+    pp_error error = pp_value_len(type, value, PP_FIELD_LEVELS, &len);
+    if (error != PP_OK) {
+        return error;
+    }
+    if (len > PP_STACK_VALUE_SIZE) {
+        encoded->data = malloc(len);
+        if (encoded->data == NULL) {
+            return PP_ERROR_OUT_OF_MEMORY;
+        }
+    }
+    pp_write_value(type, value, PP_FIELD_LEVELS, encoded->data, len);
+    encoded->len = len;
+    return PP_OK;
+}
+
+/** Frees the `encoded` value. */
+static void pp_encoded_value_free(pp_encoded_value *encoded) {
+    if (encoded->data != encoded->stack) {
+        free(encoded->data);
+    }
+}
+
 /* Bufs */
 
 pp_error pp_buf_copy(const uint8_t *data, size_t len, void *buf) {
@@ -125,16 +176,9 @@ static pp_error pp_set_tail_field(
     const pp_struct_info *info,
     pp_buf_layout *buf,
     const pp_struct_field *field,
-    const void *value
+    pp_bytes value,
+    bool is_present
 ) {
-    const pp_type *base = pp_field_base(field);
-    size_t len = 0;
-    if (value != NULL) {
-        pp_error error = pp_value_len(base, value, PP_FIELD_LEVELS, &len);
-        if (error != PP_OK) {
-            return error;
-        }
-    }
     size_t ends_len = buf->len - info->ends_offset;
     size_t first = info->header_size - info->ends_offset;
     size_t start = first;
@@ -144,27 +188,28 @@ static pp_error pp_set_tail_field(
         pp_entry_of(ends, ends_len, info->tail_count, first, field->place, &start, &end);
     }
     size_t rest = buf->len - (end - start);
-    if (len > UINT32_MAX - rest) {
+    if (value.len > UINT32_MAX - rest) {
         return PP_ERROR_TOO_LARGE;
     }
-    size_t total = rest + len;
+    size_t total = rest + value.len;
     pp_error error = pp_buf_reserve(buf, total);
     if (error != PP_OK || buf->data == NULL) {
         return error;
     }
     uint8_t *ends = buf->data + info->ends_offset;
-    memmove(ends + start + len, ends + end, ends_len - end);
-    if (len > 0) {
-        pp_write_value(base, value, PP_FIELD_LEVELS, ends + start, len);
+    memmove(ends + start + value.len, ends + end, ends_len - end);
+    if (value.len > 0) {
+        memcpy(ends + start, value.data, value.len);
     }
     for (size_t i = field->place; i + 1 < info->tail_count; i++) {
         size_t at = info->ends_offset + PP_END_SIZE * i;
         if (at + PP_END_SIZE > total) {
             break;
         }
-        pp_put_u32(buf->data + at, (uint32_t)(pp_read_u32(buf->data + at) - (end - start) + len));
+        uint32_t shifted = (uint32_t)(pp_read_u32(buf->data + at) - (end - start) + value.len);
+        pp_put_u32(buf->data + at, shifted);
     }
-    pp_set_presence(field, buf->data, total, value != NULL);
+    pp_set_presence(field, buf->data, total, is_present);
     buf->len = total;
     return PP_OK;
 }
@@ -185,8 +230,14 @@ pp_error pp_buf_set_struct_field(const pp_type *type, void *buf, size_t index, c
     if (value == NULL && field->presence == PP_PRESENCE_REQUIRED) {
         return PP_ERROR_NULL;
     }
-    pp_error error = pp_set_tail_field(info, &layout, field, value);
-    pp_buf_store(buf, layout);
+    pp_encoded_value encoded;
+    pp_error error = pp_encode_field_value(pp_field_base(field), value, &encoded);
+    if (error == PP_OK) {
+        pp_bytes bytes = {encoded.data, encoded.len};
+        error = pp_set_tail_field(info, &layout, field, bytes, value != NULL);
+        pp_buf_store(buf, layout);
+    }
+    pp_encoded_value_free(&encoded);
     return error;
 }
 
@@ -309,9 +360,13 @@ pp_error pp_buf_set_message_field(const pp_type *type, void *buf, uint16_t tag, 
     pp_bytes old = {NULL, 0};
     bool is_present = pp_ref_message_find(layout.data, layout.len, tag, &old);
     if (is_present && old.len == source.bytes.len && layout.data != NULL) {
-        size_t offset = (size_t)(old.data - layout.data);
-        pp_write_value(base, value, PP_FIELD_LEVELS, layout.data + offset, old.len);
-        return PP_OK;
+        pp_encoded_value encoded;
+        error = pp_encode_field_value(base, value, &encoded);
+        if (error == PP_OK && encoded.len > 0) {
+            memcpy(layout.data + (old.data - layout.data), encoded.data, encoded.len);
+        }
+        pp_encoded_value_free(&encoded);
+        return error;
     }
     size_t room = pp_ref_message_len(layout.data, layout.len) + 1;
     pp_field_sources fields = {malloc(sizeof(pp_field_source) * room), 0, 0, 0, false};
@@ -417,30 +472,28 @@ pp_error pp_buf_set_variant_case(const pp_type *type, void *buf, uint16_t tag, c
     if (variant_case == NULL) {
         return PP_ERROR_INVALID_VARIANT;
     }
-    size_t len = 0;
     const pp_type *case_type = variant_case->type == NULL ? NULL : pp_unboxed(variant_case->type);
-    if (case_type != NULL) {
-        if (value == NULL) {
-            return PP_ERROR_NULL;
-        }
-        pp_error error = pp_value_len(case_type, value, PP_FIELD_LEVELS, &len);
-        if (error != PP_OK) {
-            return error;
-        }
+    if (case_type != NULL && value == NULL) {
+        return PP_ERROR_NULL;
     }
-    if (len > UINT32_MAX - 2) {
-        return PP_ERROR_TOO_LARGE;
+    pp_encoded_value encoded;
+    pp_error error = pp_encode_field_value(case_type, case_type == NULL ? NULL : value, &encoded);
+    if (error == PP_OK && encoded.len > UINT32_MAX - 2) {
+        error = PP_ERROR_TOO_LARGE;
     }
-    pp_buf_layout layout = pp_buf_of(buf);
-    pp_error error = pp_buf_reserve(&layout, 2 + len);
-    if (error == PP_OK && layout.data != NULL) {
-        pp_put_u16(layout.data, tag);
-        if (len > 0) {
-            pp_write_value(case_type, value, PP_FIELD_LEVELS, layout.data + 2, len);
+    if (error == PP_OK) {
+        pp_buf_layout layout = pp_buf_of(buf);
+        error = pp_buf_reserve(&layout, 2 + encoded.len);
+        if (error == PP_OK && layout.data != NULL) {
+            pp_put_u16(layout.data, tag);
+            if (encoded.len > 0) {
+                memcpy(layout.data + 2, encoded.data, encoded.len);
+            }
+            layout.len = 2 + encoded.len;
         }
-        layout.len = 2 + len;
+        pp_buf_store(buf, layout);
     }
-    pp_buf_store(buf, layout);
+    pp_encoded_value_free(&encoded);
     return error;
 }
 

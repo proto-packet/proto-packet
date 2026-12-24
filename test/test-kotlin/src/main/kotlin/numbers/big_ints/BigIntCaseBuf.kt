@@ -59,9 +59,7 @@ class BigIntCaseBuf private constructor(private var bytes_: ByteArray) : BigIntC
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<BigIntCase>): BigIntCaseBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return BigIntCaseBuf(writer.toByteArray())
+            return BigIntCaseBuf(Writer.encode(value))
         }
     }
 }

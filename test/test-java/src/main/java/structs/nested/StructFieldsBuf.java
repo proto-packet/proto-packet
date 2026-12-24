@@ -43,9 +43,7 @@ public final class StructFieldsBuf implements StructFieldsView, StructFieldsView
      * @return the buf
      */
     public static StructFieldsBuf from(Source<StructFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new StructFieldsBuf(writer.toByteArray());
+        return new StructFieldsBuf(Writer.encode(value));
     }
 
     /**

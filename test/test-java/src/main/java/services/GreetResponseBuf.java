@@ -44,9 +44,7 @@ public final class GreetResponseBuf implements GreetResponseView, MutableMessage
      * @return the buf
      */
     public static GreetResponseBuf from(Source<GreetResponse> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new GreetResponseBuf(writer.toByteArray());
+        return new GreetResponseBuf(Writer.encode(value));
     }
 
     /**

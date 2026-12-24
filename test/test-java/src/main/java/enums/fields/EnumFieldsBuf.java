@@ -43,9 +43,7 @@ public final class EnumFieldsBuf implements EnumFieldsView, EnumFieldsViewMut {
      * @return the buf
      */
     public static EnumFieldsBuf from(Source<EnumFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new EnumFieldsBuf(writer.toByteArray());
+        return new EnumFieldsBuf(Writer.encode(value));
     }
 
     /**
