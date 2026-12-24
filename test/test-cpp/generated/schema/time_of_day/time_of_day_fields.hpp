@@ -236,26 +236,26 @@ inline Error Type<::time_of_day::TimeOfDayFields>::measure(const Value& value, s
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 5;
-    if (const Error error = measure_value<TimeOfDayCodec>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 5;
+    if (const Error error = measure_value<TimeOfDayCodec>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<TimeOfDayCodec>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<TimeOfDayCodec>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<TimeOfDayCodec>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<TimeOfDayCodec>>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<TimeOfDayCodec, 2>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Array<TimeOfDayCodec, 2>>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::time_of_day::Hours>>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::time_of_day::Hours>>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -396,26 +396,26 @@ inline Error Type<::time_of_day::TimeOfDayFields>::measure(const Builder& value,
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 5;
-    if (const Error error = measure_source<TimeOfDayCodec>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 5;
+    if (const Error error = measure_source<TimeOfDayCodec>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<TimeOfDayCodec>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<TimeOfDayCodec>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<TimeOfDayCodec>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<TimeOfDayCodec>>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<TimeOfDayCodec, 2>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Array<TimeOfDayCodec, 2>>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::time_of_day::Hours>>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::time_of_day::Hours>>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

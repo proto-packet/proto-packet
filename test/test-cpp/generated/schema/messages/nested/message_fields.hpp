@@ -134,20 +134,20 @@ inline proto_packet::Error MessageFieldsViewMut::set_three(std::uint32_t value) 
 namespace proto_packet::codec {
 
 inline Error Type<::messages::nested::MessageFields>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 5;
-    if (const Error error = measure_value<Type<::messages::nested::Label>>(value.one, size); error != Error::None) {
+    std::size_t total = 5;
+    if (const Error error = measure_value<Type<::messages::nested::Label>>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Type<::messages::nested::Label>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_slot<Type<::messages::nested::Label>>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U32>(value.three, size); error != Error::None) {
+    if (const Error error = measure_value<U32>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -246,20 +246,20 @@ inline Error Type<::messages::nested::MessageFields>::validate(Bytes bytes) {
 }
 
 inline Error Type<::messages::nested::MessageFields>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 5;
-    if (const Error error = measure_source<Type<::messages::nested::Label>>(value.one, size); error != Error::None) {
+    std::size_t total = 5;
+    if (const Error error = measure_source<Type<::messages::nested::Label>>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Type<::messages::nested::Label>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_slot_source<Type<::messages::nested::Label>>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<U32>(value.three, size); error != Error::None) {
+    if (const Error error = measure_source<U32>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

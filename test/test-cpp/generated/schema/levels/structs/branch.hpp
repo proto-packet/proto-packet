@@ -369,32 +369,32 @@ inline Error Type<::levels::structs::Branch>::measure(const Value& value, std::s
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 9;
-    if (const Error error = measure_slot<Type<::levels::structs::Leaf>>(value.leaf, size, levels); error != Error::None) {
+    std::size_t total = 9;
+    if (const Error error = measure_slot<Type<::levels::structs::Leaf>>(value.leaf, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Type<::levels::structs::Twig>>(value.twig, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Type<::levels::structs::Twig>>(value.twig, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Type<::levels::structs::Bud>>(value.bud, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Type<::levels::structs::Bud>>(value.bud, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Array<Type<::levels::structs::Bud>, 2>>(value.pair, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Array<Type<::levels::structs::Bud>, 2>>(value.pair, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::levels::structs::Bud>>>(value.buds, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::levels::structs::Bud>>>(value.buds, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<U8, Type<::levels::structs::Bud>>>(value.labels, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<U8, Type<::levels::structs::Bud>>>(value.labels, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Boxed<Type<::levels::structs::Branch>>>(value.next, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Boxed<Type<::levels::structs::Branch>>>(value.next, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -579,32 +579,32 @@ inline Error Type<::levels::structs::Branch>::measure(const Builder& value, std:
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 9;
-    if (const Error error = measure_slot_source<Type<::levels::structs::Leaf>>(value.leaf, size, levels); error != Error::None) {
+    std::size_t total = 9;
+    if (const Error error = measure_slot_source<Type<::levels::structs::Leaf>>(value.leaf, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Type<::levels::structs::Twig>>(value.twig, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Type<::levels::structs::Twig>>(value.twig, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Type<::levels::structs::Bud>>(value.bud, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Type<::levels::structs::Bud>>(value.bud, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Array<Type<::levels::structs::Bud>, 2>>(value.pair, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Array<Type<::levels::structs::Bud>, 2>>(value.pair, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::levels::structs::Bud>>>(value.buds, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::levels::structs::Bud>>>(value.buds, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<U8, Type<::levels::structs::Bud>>>(value.labels, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<U8, Type<::levels::structs::Bud>>>(value.labels, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Boxed<Type<::levels::structs::Branch>>>(value.next, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Boxed<Type<::levels::structs::Branch>>>(value.next, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

@@ -493,7 +493,7 @@ private:
         if (exp > 1023) {
             return 0x7FF0000000000000;
         }
-        const int low_exp = std::max(exp - 52, -1074);
+        const int low_exp = (std::max)(exp - 52, -1074);
         const int shift = low_exp - bit_exp;
         if (shift <= 0) {
             return f64_bits(low_exp, static_cast<std::uint64_t>(significand << -shift));
@@ -672,7 +672,7 @@ private:
     static u128 magnitude_bits(u128 significand, std::int64_t bit_exp) noexcept {
         const std::int64_t exp = (significand >> fraction_bits) != 0 ? bit_exp - min_bit_exp : 0;
         const u128 bits = (static_cast<u128>(exp) << fraction_bits) + significand;
-        return std::min(bits, exp_mask);
+        return (std::min)(bits, exp_mask);
     }
 };
 

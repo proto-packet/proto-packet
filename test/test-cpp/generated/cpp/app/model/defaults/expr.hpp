@@ -132,31 +132,31 @@ inline Error Type<::app::model::defaults::Expr>::measure(const Value& value, std
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 2;
+    std::size_t total = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_value<I64>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<I64>(std::get<0>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_value<Boxed<Type<::app::model::defaults::Sum>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Boxed<Type<::app::model::defaults::Sum>>>(std::get<1>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         default: {
-            if (const Error error = measure_unknown_case(std::get<2>(value.value), tags, size); error != Error::None) {
+            if (const Error error = measure_unknown_case(std::get<2>(value.value), tags, total); error != Error::None) {
                 return error;
             }
             break;
         }
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -293,16 +293,16 @@ inline Error Type<::app::model::defaults::Expr>::measure(const Builder& value, s
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 2;
+    std::size_t total = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<I64>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<I64>(std::get<0>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_source<Boxed<Type<::app::model::defaults::Sum>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Boxed<Type<::app::model::defaults::Sum>>>(std::get<1>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
@@ -311,10 +311,10 @@ inline Error Type<::app::model::defaults::Expr>::measure(const Builder& value, s
             break;
         }
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

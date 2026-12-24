@@ -108,13 +108,13 @@ inline Error Type<::renames::Labeled>::measure(const Value& value, std::size_t& 
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.name) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<String>(*value.name, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -123,14 +123,14 @@ inline Error Type<::renames::Labeled>::measure(const Value& value, std::size_t& 
         if (const Error error = measure_value<Type<::renames::NodeLink>>(*value.link, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::renames::Labeled>::write(const Value& value, std::uint8_t* out) {
@@ -272,13 +272,13 @@ inline Error Type<::renames::Labeled>::measure(const Builder& value, std::size_t
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.name) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<String>(*value.name, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -287,11 +287,11 @@ inline Error Type<::renames::Labeled>::measure(const Builder& value, std::size_t
         if (const Error error = measure_source<Type<::renames::NodeLink>>(*value.link, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::renames::Labeled>::write(const Builder& value, std::uint8_t* out) {

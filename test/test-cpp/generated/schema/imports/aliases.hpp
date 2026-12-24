@@ -154,13 +154,13 @@ inline Error Type<::imports::Aliases>::measure(const Value& value, std::size_t& 
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.empty_struct) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<Type<::structs::empty::Empty>>(*value.empty_struct, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -169,7 +169,7 @@ inline Error Type<::imports::Aliases>::measure(const Value& value, std::size_t& 
         if (const Error error = measure_value<Type<::messages::empty::Empty>>(*value.empty_message, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -178,7 +178,7 @@ inline Error Type<::imports::Aliases>::measure(const Value& value, std::size_t& 
         if (const Error error = measure_value<Type<::structs::nested::Point>>(*value.point, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -187,14 +187,14 @@ inline Error Type<::imports::Aliases>::measure(const Value& value, std::size_t& 
         if (const Error error = measure_value<Type<::boxing::Point>>(*value.boxing_point, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::imports::Aliases>::write(const Value& value, std::uint8_t* out) {
@@ -392,13 +392,13 @@ inline Error Type<::imports::Aliases>::measure(const Builder& value, std::size_t
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.empty_struct) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<Type<::structs::empty::Empty>>(*value.empty_struct, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -407,7 +407,7 @@ inline Error Type<::imports::Aliases>::measure(const Builder& value, std::size_t
         if (const Error error = measure_source<Type<::messages::empty::Empty>>(*value.empty_message, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -416,7 +416,7 @@ inline Error Type<::imports::Aliases>::measure(const Builder& value, std::size_t
         if (const Error error = measure_source<Type<::structs::nested::Point>>(*value.point, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -425,11 +425,11 @@ inline Error Type<::imports::Aliases>::measure(const Builder& value, std::size_t
         if (const Error error = measure_source<Type<::boxing::Point>>(*value.boxing_point, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::imports::Aliases>::write(const Builder& value, std::uint8_t* out) {

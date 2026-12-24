@@ -397,41 +397,41 @@ inline Error Type<::numbers::floats::FloatFields>::measure(const Value& value, s
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 17;
-    if (const Error error = measure_value<F16>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 17;
+    if (const Error error = measure_value<F16>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<F128>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<F128>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<F16>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<F16>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<F128>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<F128>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<F16>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<F16>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<F128, 2>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Array<F128, 2>>(value.six, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<F16>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<F16>>(value.seven, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<F128, F16>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<F128, F16>>(value.eight, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::numbers::floats::Halves>>>(value.nine, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::numbers::floats::Halves>>>(value.nine, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::numbers::floats::Quads>>>(value.ten, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::numbers::floats::Quads>>>(value.ten, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -650,41 +650,41 @@ inline Error Type<::numbers::floats::FloatFields>::measure(const Builder& value,
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 17;
-    if (const Error error = measure_source<F16>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 17;
+    if (const Error error = measure_source<F16>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<F128>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<F128>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<F16>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<F16>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<F128>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<F128>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<F16>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<F16>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<F128, 2>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Array<F128, 2>>(value.six, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<F16>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<F16>>(value.seven, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<F128, F16>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<F128, F16>>(value.eight, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::numbers::floats::Halves>>>(value.nine, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::numbers::floats::Halves>>>(value.nine, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::numbers::floats::Quads>>>(value.ten, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::numbers::floats::Quads>>>(value.ten, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

@@ -102,25 +102,25 @@ inline std::optional<std::uint8_t> AView::as_one() const noexcept {
 namespace proto_packet::codec {
 
 inline Error Type<::generic_names::variants::A>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 2;
+    std::size_t total = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_value<U8>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<U8>(std::get<0>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         default: {
-            if (const Error error = measure_unknown_case(std::get<1>(value.value), tags, size); error != Error::None) {
+            if (const Error error = measure_unknown_case(std::get<1>(value.value), tags, total); error != Error::None) {
                 return error;
             }
             break;
         }
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -221,10 +221,10 @@ inline std::strong_ordering Type<::generic_names::variants::A>::compare(const Va
 }
 
 inline Error Type<::generic_names::variants::A>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 2;
+    std::size_t total = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<U8>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<U8>(std::get<0>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
@@ -233,10 +233,10 @@ inline Error Type<::generic_names::variants::A>::measure(const Builder& value, s
             break;
         }
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

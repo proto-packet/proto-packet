@@ -151,20 +151,20 @@ inline proto_packet::Error ListFieldsViewMut::set_one_at(std::size_t index, std:
 namespace proto_packet::codec {
 
 inline Error Type<::structs::fields::ListFields>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 4;
-    if (const Error error = measure_value<Array<U8, 3>>(value.one, size); error != Error::None) {
+    std::size_t total = 4;
+    if (const Error error = measure_value<Array<U8, 3>>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<U8>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_value<List<U8>>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<String, U8>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<String, U8>>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -253,20 +253,20 @@ inline Error Type<::structs::fields::ListFields>::validate(Bytes bytes) {
 }
 
 inline Error Type<::structs::fields::ListFields>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 4;
-    if (const Error error = measure_source<Array<U8, 3>>(value.one, size); error != Error::None) {
+    std::size_t total = 4;
+    if (const Error error = measure_source<Array<U8, 3>>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<U8>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_source<List<U8>>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<String, U8>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<String, U8>>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

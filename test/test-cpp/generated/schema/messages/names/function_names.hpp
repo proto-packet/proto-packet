@@ -222,13 +222,13 @@ inline proto_packet::UnknownFieldsView FunctionNamesView::unknown_fields() const
 namespace proto_packet::codec {
 
 inline Error Type<::messages::names::FunctionNames>::measure(const Value& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.default_) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<U8>(*value.default_, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -237,7 +237,7 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Value& value,
         if (const Error error = measure_value<U8>(*value.new_, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -246,7 +246,7 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Value& value,
         if (const Error error = measure_value<U8>(*value.validate, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -255,7 +255,7 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Value& value,
         if (const Error error = measure_value<U8>(*value.as_bytes, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -264,7 +264,7 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Value& value,
         if (const Error error = measure_value<U8>(*value.unknown_fields_, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
@@ -273,7 +273,7 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Value& value,
         if (const Error error = measure_value<U8>(*value.encode_to_vec, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(6, field_len); error != Error::None) {
+        if (const Error error = total.add(6, field_len); error != Error::None) {
             return error;
         }
     }
@@ -282,7 +282,7 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Value& value,
         if (const Error error = measure_value<U8>(*value.min, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(7, field_len); error != Error::None) {
+        if (const Error error = total.add(7, field_len); error != Error::None) {
             return error;
         }
     }
@@ -291,14 +291,14 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Value& value,
         if (const Error error = measure_value<U8>(*value.into, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(8, field_len); error != Error::None) {
+        if (const Error error = total.add(8, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::names::FunctionNames>::write(const Value& value, std::uint8_t* out) {
@@ -582,13 +582,13 @@ inline std::strong_ordering Type<::messages::names::FunctionNames>::compare(cons
 }
 
 inline Error Type<::messages::names::FunctionNames>::measure(const Builder& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.default_) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<U8>(*value.default_, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -597,7 +597,7 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Builder& valu
         if (const Error error = measure_source<U8>(*value.new_, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -606,7 +606,7 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Builder& valu
         if (const Error error = measure_source<U8>(*value.validate, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -615,7 +615,7 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Builder& valu
         if (const Error error = measure_source<U8>(*value.as_bytes, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -624,7 +624,7 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Builder& valu
         if (const Error error = measure_source<U8>(*value.unknown_fields_, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
@@ -633,7 +633,7 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Builder& valu
         if (const Error error = measure_source<U8>(*value.encode_to_vec, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(6, field_len); error != Error::None) {
+        if (const Error error = total.add(6, field_len); error != Error::None) {
             return error;
         }
     }
@@ -642,7 +642,7 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Builder& valu
         if (const Error error = measure_source<U8>(*value.min, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(7, field_len); error != Error::None) {
+        if (const Error error = total.add(7, field_len); error != Error::None) {
             return error;
         }
     }
@@ -651,11 +651,11 @@ inline Error Type<::messages::names::FunctionNames>::measure(const Builder& valu
         if (const Error error = measure_source<U8>(*value.into, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(8, field_len); error != Error::None) {
+        if (const Error error = total.add(8, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::names::FunctionNames>::write(const Builder& value, std::uint8_t* out) {

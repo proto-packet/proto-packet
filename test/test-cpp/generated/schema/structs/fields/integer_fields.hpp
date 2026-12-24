@@ -355,38 +355,38 @@ inline proto_packet::Error IntegerFieldsViewMut::set_ten(proto_packet::i128 valu
 namespace proto_packet::codec {
 
 inline Error Type<::structs::fields::IntegerFields>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<U8>(value.one, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<U8>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U16>(value.two, size); error != Error::None) {
+    if (const Error error = measure_value<U16>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U32>(value.three, size); error != Error::None) {
+    if (const Error error = measure_value<U32>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U64>(value.four, size); error != Error::None) {
+    if (const Error error = measure_value<U64>(value.four, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U128>(value.five, size); error != Error::None) {
+    if (const Error error = measure_value<U128>(value.five, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<I8>(value.six, size); error != Error::None) {
+    if (const Error error = measure_value<I8>(value.six, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<I16>(value.seven, size); error != Error::None) {
+    if (const Error error = measure_value<I16>(value.seven, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<I32>(value.eight, size); error != Error::None) {
+    if (const Error error = measure_value<I32>(value.eight, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<I64>(value.nine, size); error != Error::None) {
+    if (const Error error = measure_value<I64>(value.nine, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<I128>(value.ten, size); error != Error::None) {
+    if (const Error error = measure_value<I128>(value.ten, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

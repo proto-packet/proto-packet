@@ -298,35 +298,35 @@ inline Error Type<::structs::sets::SetFields>::measure(const Value& value, std::
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 29;
-    if (const Error error = measure_value<SetCodec<U32>>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 29;
+    if (const Error error = measure_value<SetCodec<U32>>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<String>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<String>>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<Type<::structs::nested::Point>>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<Type<::structs::nested::Point>>>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<List<U8>>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<List<U8>>>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<SetCodec<U8>>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<SetCodec<U8>>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<SetCodec<UuidCodec>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<SetCodec<UuidCodec>>(value.six, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<Type<::structs::empty::Empty>>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<Type<::structs::empty::Empty>>>(value.seven, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<Bool>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<Bool>>(value.eight, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -512,35 +512,35 @@ inline Error Type<::structs::sets::SetFields>::measure(const Builder& value, std
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 29;
-    if (const Error error = measure_source<SetCodec<U32>>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 29;
+    if (const Error error = measure_source<SetCodec<U32>>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<String>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<String>>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<Type<::structs::nested::Point>>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<Type<::structs::nested::Point>>>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<List<U8>>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<List<U8>>>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<SetCodec<U8>>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<SetCodec<U8>>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<SetCodec<UuidCodec>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<SetCodec<UuidCodec>>(value.six, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<Type<::structs::empty::Empty>>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<Type<::structs::empty::Empty>>>(value.seven, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<Bool>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<Bool>>(value.eight, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

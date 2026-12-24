@@ -141,20 +141,20 @@ inline proto_packet::Error SizesViewMut::set_old_width(std::uint8_t value) {
 namespace proto_packet::codec {
 
 inline Error Type<::deprecated::Sizes>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<U8>(value.width, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<U8>(value.width, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U8>(value.old_width, size); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.old_width, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<String>>(value.old_names, size); error != Error::None) {
+    if (const Error error = measure_value<List<String>>(value.old_names, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -243,20 +243,20 @@ inline Error Type<::deprecated::Sizes>::validate(Bytes bytes) {
 }
 
 inline Error Type<::deprecated::Sizes>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_source<U8>(value.width, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_source<U8>(value.width, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<U8>(value.old_width, size); error != Error::None) {
+    if (const Error error = measure_source<U8>(value.old_width, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<String>>(value.old_names, size); error != Error::None) {
+    if (const Error error = measure_source<List<String>>(value.old_names, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

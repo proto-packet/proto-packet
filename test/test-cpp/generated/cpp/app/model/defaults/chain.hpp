@@ -129,16 +129,16 @@ inline Error Type<::app::model::defaults::Chain>::measure(const Value& value, st
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 2;
+    std::size_t total = 2;
     switch (value.value.index()) {
         case 1: {
-            if (const Error error = measure_value<Boxed<Type<::app::model::defaults::Link>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Boxed<Type<::app::model::defaults::Link>>>(std::get<1>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_unknown_case(std::get<2>(value.value), tags, size); error != Error::None) {
+            if (const Error error = measure_unknown_case(std::get<2>(value.value), tags, total); error != Error::None) {
                 return error;
             }
             break;
@@ -147,10 +147,10 @@ inline Error Type<::app::model::defaults::Chain>::measure(const Value& value, st
             break;
         }
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -287,10 +287,10 @@ inline Error Type<::app::model::defaults::Chain>::measure(const Builder& value, 
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 2;
+    std::size_t total = 2;
     switch (value.value.index()) {
         case 1: {
-            if (const Error error = measure_source<Boxed<Type<::app::model::defaults::Link>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Boxed<Type<::app::model::defaults::Link>>>(std::get<1>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
@@ -299,10 +299,10 @@ inline Error Type<::app::model::defaults::Chain>::measure(const Builder& value, 
             break;
         }
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

@@ -162,13 +162,13 @@ inline proto_packet::UnknownFieldsView TimeFieldsView::unknown_fields() const no
 namespace proto_packet::codec {
 
 inline Error Type<::messages::optional_fields::TimeFields>::measure(const Value& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.one) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<Option<NanotimeCodec>>(*value.one, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -177,7 +177,7 @@ inline Error Type<::messages::optional_fields::TimeFields>::measure(const Value&
         if (const Error error = measure_value<Option<MicrotimeCodec>>(*value.two, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -186,7 +186,7 @@ inline Error Type<::messages::optional_fields::TimeFields>::measure(const Value&
         if (const Error error = measure_value<Option<MillitimeCodec>>(*value.three, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -195,7 +195,7 @@ inline Error Type<::messages::optional_fields::TimeFields>::measure(const Value&
         if (const Error error = measure_value<Option<DateCodec>>(*value.four, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -204,14 +204,14 @@ inline Error Type<::messages::optional_fields::TimeFields>::measure(const Value&
         if (const Error error = measure_value<Option<DurationCodec>>(*value.five, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::optional_fields::TimeFields>::write(const Value& value, std::uint8_t* out) {
@@ -425,13 +425,13 @@ inline std::strong_ordering Type<::messages::optional_fields::TimeFields>::compa
 }
 
 inline Error Type<::messages::optional_fields::TimeFields>::measure(const Builder& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.one) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<Option<NanotimeCodec>>(*value.one, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -440,7 +440,7 @@ inline Error Type<::messages::optional_fields::TimeFields>::measure(const Builde
         if (const Error error = measure_source<Option<MicrotimeCodec>>(*value.two, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -449,7 +449,7 @@ inline Error Type<::messages::optional_fields::TimeFields>::measure(const Builde
         if (const Error error = measure_source<Option<MillitimeCodec>>(*value.three, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -458,7 +458,7 @@ inline Error Type<::messages::optional_fields::TimeFields>::measure(const Builde
         if (const Error error = measure_source<Option<DateCodec>>(*value.four, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -467,11 +467,11 @@ inline Error Type<::messages::optional_fields::TimeFields>::measure(const Builde
         if (const Error error = measure_source<Option<DurationCodec>>(*value.five, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::optional_fields::TimeFields>::write(const Builder& value, std::uint8_t* out) {

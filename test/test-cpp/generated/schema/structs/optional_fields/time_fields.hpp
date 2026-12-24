@@ -300,23 +300,23 @@ inline void TimeFieldsViewMut::clear_five() {
 namespace proto_packet::codec {
 
 inline Error Type<::structs::optional_fields::TimeFields>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 1;
-    if (const Error error = measure_slot<NanotimeCodec>(value.one, size); error != Error::None) {
+    std::size_t total = 1;
+    if (const Error error = measure_slot<NanotimeCodec>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<MicrotimeCodec>(value.two, size); error != Error::None) {
+    if (const Error error = measure_slot<MicrotimeCodec>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<MillitimeCodec>(value.three, size); error != Error::None) {
+    if (const Error error = measure_slot<MillitimeCodec>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<DateCodec>(value.four, size); error != Error::None) {
+    if (const Error error = measure_slot<DateCodec>(value.four, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<DurationCodec>(value.five, size); error != Error::None) {
+    if (const Error error = measure_slot<DurationCodec>(value.five, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

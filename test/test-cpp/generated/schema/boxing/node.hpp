@@ -115,17 +115,17 @@ inline Error Type<::boxing::Node>::measure(const Value& value, std::size_t& len,
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 1;
-    if (const Error error = measure_value<U32>(value.value, size, levels); error != Error::None) {
+    std::size_t total = 1;
+    if (const Error error = measure_value<U32>(value.value, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Boxed<Type<::boxing::Node>>>(value.next, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Boxed<Type<::boxing::Node>>>(value.next, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -221,17 +221,17 @@ inline Error Type<::boxing::Node>::measure(const Builder& value, std::size_t& le
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 1;
-    if (const Error error = measure_source<U32>(value.value, size, levels); error != Error::None) {
+    std::size_t total = 1;
+    if (const Error error = measure_source<U32>(value.value, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Boxed<Type<::boxing::Node>>>(value.next, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Boxed<Type<::boxing::Node>>>(value.next, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

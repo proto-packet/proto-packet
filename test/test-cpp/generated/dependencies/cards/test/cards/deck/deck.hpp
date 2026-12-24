@@ -130,13 +130,13 @@ inline Error Type<::test::cards::deck::Deck>::measure(const Value& value, std::s
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.cards) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<List<Type<::test::cards::deck::Card>>>(*value.cards, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -145,14 +145,14 @@ inline Error Type<::test::cards::deck::Deck>::measure(const Value& value, std::s
         if (const Error error = measure_value<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(*value.prices, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::test::cards::deck::Deck>::write(const Value& value, std::uint8_t* out) {
@@ -294,13 +294,13 @@ inline Error Type<::test::cards::deck::Deck>::measure(const Builder& value, std:
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.cards) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<List<Type<::test::cards::deck::Card>>>(*value.cards, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -309,11 +309,11 @@ inline Error Type<::test::cards::deck::Deck>::measure(const Builder& value, std:
         if (const Error error = measure_source<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Amount>>>(*value.prices, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::test::cards::deck::Deck>::write(const Builder& value, std::uint8_t* out) {

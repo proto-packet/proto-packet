@@ -364,26 +364,42 @@ impl CppGenerator {
             if let Some(codec) = &member.codec {
                 let value: String = format!("std::get<{index}>(value.value).value");
                 switch.add_switch_case(SwitchCase::from(index.to_string()).with_statement(
-                    Check::new(self.measure_call(codec, &value, "size", false, levels)),
+                    Check::new(self.measure_call(codec, &value, "total", false, levels)),
                 ));
             }
         }
-        switch.add_switch_case(self.unknown_switch_case(members).with_statement(Check::new(
-            format!(
-                "measure_unknown_case(std::get<{}>(value.value), tags, size)",
-                members.len()
-            ),
+        let unknown: Block = Block::default().with_statement(Check::new(format!(
+            "measure_unknown_case(std::get<{}>(value.value), tags, total)",
+            members.len()
         )));
-        if self.has_empty_cases(members) {
+        let cases: Block = if self.has_empty_cases(members) {
+            let unknown_case: SwitchCase = SwitchCase::from(members.len().to_string());
+            switch.add_switch_case(unknown_case.with_statement(unknown));
             switch.add_switch_case(SwitchCase::default());
-        }
+            Block::default().with_statement(switch)
+        } else {
+            self.with_default(switch, unknown, true)
+        };
         levels
             .enter()
-            .with_semi("std::size_t size = 2")
-            .with_statement(switch)
-            .with_statement(Check::new("check_size(size)"))
-            .with_semi("len += size")
+            .with_semi("std::size_t total = 2")
+            .with_statement(cases)
+            .with_statement(Check::new("check_size(total)"))
+            .with_semi("len += total")
             .with_semi("return Error::None")
+    }
+
+    /// Gets the `switch` with the `default` statements as its last case.
+    ///
+    /// # Note
+    /// - Only the statements are written when the switch has no cases, since MSVC warns about it.
+    fn with_default(&self, mut switch: SwitchStatement, default: Block, has_break: bool) -> Block {
+        if switch.switch_cases().is_empty() {
+            return default;
+        }
+        let default_case: SwitchCase = SwitchCase::default().with_statement(default);
+        switch.add_switch_case(default_case.with_break(has_break));
+        Block::default().with_statement(switch)
     }
 
     /// Checks if one of the `members` is a case without a value.
@@ -463,15 +479,11 @@ impl CppGenerator {
                     .with_break(false),
             );
         }
-        switch.add_switch_case(
-            SwitchCase::default()
-                .with_semi(format!(
-                    "return write_unknown_case(std::get<{}>(value.value), out)",
-                    members.len()
-                ))
-                .with_break(false),
-        );
-        Block::default().with_statement(switch)
+        let unknown: Block = Block::default().with_semi(format!(
+            "return write_unknown_case(std::get<{}>(value.value), out)",
+            members.len()
+        ));
+        self.with_default(switch, unknown, false)
     }
 
     /// Gets the body of the `read` function of a variant.
@@ -494,20 +506,16 @@ impl CppGenerator {
             }
             switch.add_switch_case(case);
         }
-        switch.add_switch_case(
-            SwitchCase::default()
-                .with_semi(format!(
-                    "return read_unknown_case(tag, rest, value.value.emplace<{}>())",
-                    members.len()
-                ))
-                .with_break(false),
-        );
+        let unknown: Block = Block::default().with_semi(format!(
+            "return read_unknown_case(tag, rest, value.value.emplace<{}>())",
+            members.len()
+        ));
         levels
             .enter()
             .with_semi("std::uint16_t tag = 0")
             .with_statement(Check::new("read_tag(bytes, tag)"))
             .with_semi("const Bytes rest = bytes.subspan(2)")
-            .with_statement(switch)
+            .with_statement(self.with_default(switch, unknown, false))
     }
 
     /// Gets the body of the `validate` function of a variant.
@@ -554,16 +562,16 @@ impl CppGenerator {
             if let Some(codec) = &member.codec {
                 let value: String = format!("std::get<{index}>(value.value).value");
                 switch.add_switch_case(SwitchCase::from(index.to_string()).with_statement(
-                    Check::new(self.measure_call(codec, &value, "size", true, levels)),
+                    Check::new(self.measure_call(codec, &value, "total", true, levels)),
                 ));
             }
         }
         switch.add_switch_case(SwitchCase::default());
         block
-            .with_semi("std::size_t size = 2")
+            .with_semi("std::size_t total = 2")
             .with_statement(switch)
-            .with_statement(Check::new("check_size(size)"))
-            .with_semi("len += size")
+            .with_statement(Check::new("check_size(total)"))
+            .with_semi("len += total")
             .with_semi("return Error::None")
     }
 
@@ -635,16 +643,13 @@ impl CppGenerator {
             case.add_semi("return Error::None");
             switch.add_switch_case(case);
         }
-        switch.add_switch_case(
-            SwitchCase::default()
-                .with_semi(format!(
-                    "write_unknown_case_json(out, std::get<{}>(value.value))",
-                    members.len()
-                ))
-                .with_semi("return Error::None")
-                .with_break(false),
-        );
-        Block::default().with_statement(switch)
+        let unknown: Block = Block::default()
+            .with_semi(format!(
+                "write_unknown_case_json(out, std::get<{}>(value.value))",
+                members.len()
+            ))
+            .with_semi("return Error::None");
+        self.with_default(switch, unknown, false)
     }
 
     /// Gets the body of the `read_json` function of a variant.

@@ -205,23 +205,23 @@ inline proto_packet::Error TimeFieldsViewMut::set_five(proto_packet::Duration va
 namespace proto_packet::codec {
 
 inline Error Type<::structs::fields::TimeFields>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<NanotimeCodec>(value.one, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<NanotimeCodec>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MicrotimeCodec>(value.two, size); error != Error::None) {
+    if (const Error error = measure_value<MicrotimeCodec>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MillitimeCodec>(value.three, size); error != Error::None) {
+    if (const Error error = measure_value<MillitimeCodec>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<DateCodec>(value.four, size); error != Error::None) {
+    if (const Error error = measure_value<DateCodec>(value.four, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<DurationCodec>(value.five, size); error != Error::None) {
+    if (const Error error = measure_value<DurationCodec>(value.five, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

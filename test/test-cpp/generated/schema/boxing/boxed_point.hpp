@@ -90,11 +90,11 @@ proto_packet::Error BoxedPointViewMut::set_point(const S& value) {
 namespace proto_packet::codec {
 
 inline Error Type<::boxing::BoxedPoint>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<Boxed<Type<::boxing::Point>>>(value.point, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<Boxed<Type<::boxing::Point>>>(value.point, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -150,11 +150,11 @@ inline Error Type<::boxing::BoxedPoint>::validate(Bytes bytes) {
 }
 
 inline Error Type<::boxing::BoxedPoint>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_source<Boxed<Type<::boxing::Point>>>(value.point, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_source<Boxed<Type<::boxing::Point>>>(value.point, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

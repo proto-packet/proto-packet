@@ -335,7 +335,10 @@ impl CppGenerator {
                 FieldLayout::Bit { .. } | FieldLayout::Tail { .. } => 0,
             })
             .sum();
-        block.add_semi(format!("std::size_t size = {}", layout.size() - byte_sizes));
+        block.add_semi(format!(
+            "std::size_t total = {}",
+            layout.size() - byte_sizes
+        ));
         for member in members {
             if matches!(member.layout, FieldLayout::Bit { .. }) {
                 continue;
@@ -343,7 +346,7 @@ impl CppGenerator {
             let value: String = format!("value.{}", member.ident);
             block.add_statement(Check::new(match member.presence {
                 FieldPresence::Required => {
-                    self.measure_call(&member.codec, &value, "size", is_source, levels)
+                    self.measure_call(&member.codec, &value, "total", is_source, levels)
                 }
                 FieldPresence::Bit { .. } => {
                     let function: &str = if is_source {
@@ -352,20 +355,20 @@ impl CppGenerator {
                         "measure_slot"
                     };
                     format!(
-                        "{function}<{}>({value}, size{})",
+                        "{function}<{}>({value}, total{})",
                         member.codec,
                         levels.arg()
                     )
                 }
                 FieldPresence::Zero | FieldPresence::Empty => {
-                    self.measure_call(&member.slot_codec, &value, "size", is_source, levels)
+                    self.measure_call(&member.slot_codec, &value, "total", is_source, levels)
                 }
             }));
         }
         if !layout.is_fixed_size() {
-            block.add_statement(Check::new("check_size(size)"));
+            block.add_statement(Check::new("check_size(total)"));
         }
-        block.add_semi("len += size");
+        block.add_semi("len += total");
         block.with_semi("return Error::None")
     }
 

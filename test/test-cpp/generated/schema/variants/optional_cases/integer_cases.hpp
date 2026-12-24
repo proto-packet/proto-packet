@@ -318,79 +318,79 @@ inline std::optional<std::optional<proto_packet::i128>> IntegerCasesView::as_ten
 namespace proto_packet::codec {
 
 inline Error Type<::variants::optional_cases::IntegerCases>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 2;
+    std::size_t total = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_value<Option<U8>>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Option<U8>>(std::get<0>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_value<Option<U16>>(std::get<1>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Option<U16>>(std::get<1>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_value<Option<U32>>(std::get<2>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Option<U32>>(std::get<2>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = measure_value<Option<U64>>(std::get<3>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Option<U64>>(std::get<3>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 4: {
-            if (const Error error = measure_value<Option<U128>>(std::get<4>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Option<U128>>(std::get<4>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 5: {
-            if (const Error error = measure_value<Option<I8>>(std::get<5>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Option<I8>>(std::get<5>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 6: {
-            if (const Error error = measure_value<Option<I16>>(std::get<6>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Option<I16>>(std::get<6>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 7: {
-            if (const Error error = measure_value<Option<I32>>(std::get<7>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Option<I32>>(std::get<7>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 8: {
-            if (const Error error = measure_value<Option<I64>>(std::get<8>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Option<I64>>(std::get<8>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 9: {
-            if (const Error error = measure_value<Option<I128>>(std::get<9>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Option<I128>>(std::get<9>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         default: {
-            if (const Error error = measure_unknown_case(std::get<10>(value.value), tags, size); error != Error::None) {
+            if (const Error error = measure_unknown_case(std::get<10>(value.value), tags, total); error != Error::None) {
                 return error;
             }
             break;
         }
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -707,64 +707,64 @@ inline std::strong_ordering Type<::variants::optional_cases::IntegerCases>::comp
 }
 
 inline Error Type<::variants::optional_cases::IntegerCases>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 2;
+    std::size_t total = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<Option<U8>>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Option<U8>>(std::get<0>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_source<Option<U16>>(std::get<1>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Option<U16>>(std::get<1>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_source<Option<U32>>(std::get<2>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Option<U32>>(std::get<2>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = measure_source<Option<U64>>(std::get<3>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Option<U64>>(std::get<3>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 4: {
-            if (const Error error = measure_source<Option<U128>>(std::get<4>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Option<U128>>(std::get<4>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 5: {
-            if (const Error error = measure_source<Option<I8>>(std::get<5>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Option<I8>>(std::get<5>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 6: {
-            if (const Error error = measure_source<Option<I16>>(std::get<6>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Option<I16>>(std::get<6>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 7: {
-            if (const Error error = measure_source<Option<I32>>(std::get<7>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Option<I32>>(std::get<7>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 8: {
-            if (const Error error = measure_source<Option<I64>>(std::get<8>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Option<I64>>(std::get<8>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 9: {
-            if (const Error error = measure_source<Option<I128>>(std::get<9>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Option<I128>>(std::get<9>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
@@ -773,10 +773,10 @@ inline Error Type<::variants::optional_cases::IntegerCases>::measure(const Build
             break;
         }
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

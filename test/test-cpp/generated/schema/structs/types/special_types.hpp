@@ -104,17 +104,17 @@ inline proto_packet::Error SpecialTypesViewMut::set_one(proto_packet::Uuid value
 namespace proto_packet::codec {
 
 inline Error Type<::structs::types::SpecialTypes>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<UuidCodec>(value.one, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<UuidCodec>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<String>(value.two, size); error != Error::None) {
+    if (const Error error = measure_value<String>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -188,17 +188,17 @@ inline Error Type<::structs::types::SpecialTypes>::validate(Bytes bytes) {
 }
 
 inline Error Type<::structs::types::SpecialTypes>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_source<UuidCodec>(value.one, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_source<UuidCodec>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<String>(value.two, size); error != Error::None) {
+    if (const Error error = measure_source<String>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

@@ -225,23 +225,23 @@ inline proto_packet::Error EnumCollectionsViewMut::set_four_at(std::size_t index
 namespace proto_packet::codec {
 
 inline Error Type<::enums::fields::EnumCollections>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 5;
-    if (const Error error = measure_value<List<Enum<::enums::colors::Color>>>(value.one, size); error != Error::None) {
+    std::size_t total = 5;
+    if (const Error error = measure_value<List<Enum<::enums::colors::Color>>>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<Enum<::enums::colors::Color>, 3>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_value<Array<Enum<::enums::colors::Color>, 3>>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<Enum<::enums::colors::Level>, Enum<::enums::colors::Color>>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<Enum<::enums::colors::Level>, Enum<::enums::colors::Color>>>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Array<Enum<::enums::colors::Level>, 2>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_slot<Array<Enum<::enums::colors::Level>, 2>>(value.four, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -355,23 +355,23 @@ inline Error Type<::enums::fields::EnumCollections>::validate(Bytes bytes) {
 }
 
 inline Error Type<::enums::fields::EnumCollections>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 5;
-    if (const Error error = measure_source<List<Enum<::enums::colors::Color>>>(value.one, size); error != Error::None) {
+    std::size_t total = 5;
+    if (const Error error = measure_source<List<Enum<::enums::colors::Color>>>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<Enum<::enums::colors::Color>, 3>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_source<Array<Enum<::enums::colors::Color>, 3>>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<Enum<::enums::colors::Level>, Enum<::enums::colors::Color>>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<Enum<::enums::colors::Level>, Enum<::enums::colors::Color>>>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Array<Enum<::enums::colors::Level>, 2>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_slot_source<Array<Enum<::enums::colors::Level>, 2>>(value.four, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

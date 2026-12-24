@@ -264,35 +264,35 @@ inline Error Type<::structs::lists::ListFields>::measure(const Value& value, std
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 29;
-    if (const Error error = measure_value<List<U32>>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 29;
+    if (const Error error = measure_value<List<U32>>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Bool>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Bool>>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<String>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<String>>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::structs::nested::Point>>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::nested::Point>>>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::structs::types::SpecialTypes>>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::types::SpecialTypes>>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<List<U8>>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<List<U8>>>(value.six, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<List<U16>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<List<U16>>(value.seven, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Type<::structs::empty::Empty>>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::empty::Empty>>>(value.eight, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -478,35 +478,35 @@ inline Error Type<::structs::lists::ListFields>::measure(const Builder& value, s
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 29;
-    if (const Error error = measure_source<List<U32>>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 29;
+    if (const Error error = measure_source<List<U32>>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Bool>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Bool>>(value.two, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<String>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<String>>(value.three, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::structs::nested::Point>>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::structs::nested::Point>>>(value.four, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::structs::types::SpecialTypes>>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::structs::types::SpecialTypes>>>(value.five, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<List<U8>>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<List<U8>>>(value.six, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<List<U16>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<List<U16>>(value.seven, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::structs::empty::Empty>>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::structs::empty::Empty>>>(value.eight, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

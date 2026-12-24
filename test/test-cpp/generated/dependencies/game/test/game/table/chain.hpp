@@ -117,17 +117,17 @@ inline Error Type<::test::game::table::Chain>::measure(const Value& value, std::
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 5;
-    if (const Error error = measure_slot<Boxed<Type<::test::game::table::Chain>>>(value.next, size, levels); error != Error::None) {
+    std::size_t total = 5;
+    if (const Error error = measure_slot<Boxed<Type<::test::game::table::Chain>>>(value.next, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Type<::test::core::shapes::Trail>>(value.trail, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Type<::test::core::shapes::Trail>>(value.trail, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -224,17 +224,17 @@ inline Error Type<::test::game::table::Chain>::measure(const Builder& value, std
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 5;
-    if (const Error error = measure_slot_source<Boxed<Type<::test::game::table::Chain>>>(value.next, size, levels); error != Error::None) {
+    std::size_t total = 5;
+    if (const Error error = measure_slot_source<Boxed<Type<::test::game::table::Chain>>>(value.next, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Type<::test::core::shapes::Trail>>(value.trail, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Type<::test::core::shapes::Trail>>(value.trail, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

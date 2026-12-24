@@ -8,6 +8,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(PROTO_PACKET_SANITIZE "Runs the tests under AddressSanitizer & UBSan" ON)
 
+# MSVC: it has no UndefinedBehaviorSanitizer
+if(MSVC)
+    set(PROTO_PACKET_SANITIZE OFF)
+endif()
+
 # Runtime: with the HTTP transport and the HTTP server adapter, which the tests call each other with
 add_subdirectory(../../dep/dep-cpp proto_packet)
 if(NOT TARGET proto_packet::curl)
@@ -40,10 +45,14 @@ target_compile_definitions(tests PRIVATE
     PROTO_PACKET_INVALID_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/invalid.jsonl"
     PROTO_PACKET_SERVICE_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/services.jsonl"
 )
-target_compile_options(tests PRIVATE
-    -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wold-style-cast
-    -Wnon-virtual-dtor -Woverloaded-virtual -Wcast-align -Wdouble-promotion
-)
+if(MSVC)
+    target_compile_options(tests PRIVATE /W4 /WX /permissive- /utf-8 /bigobj /MP)
+else()
+    target_compile_options(tests PRIVATE
+        -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wold-style-cast
+        -Wnon-virtual-dtor -Woverloaded-virtual -Wcast-align -Wdouble-promotion
+    )
+endif()
 if(PROTO_PACKET_SANITIZE)
     target_compile_options(tests PRIVATE
         -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer

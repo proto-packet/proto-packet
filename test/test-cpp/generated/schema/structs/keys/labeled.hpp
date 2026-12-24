@@ -107,17 +107,17 @@ inline proto_packet::Error LabeledViewMut::set_number(std::uint8_t value) {
 namespace proto_packet::codec {
 
 inline Error Type<::structs::keys::Labeled>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<Type<::messages::nested::Label>>(value.label, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<Type<::messages::nested::Label>>(value.label, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U8>(value.number, size); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.number, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -191,17 +191,17 @@ inline Error Type<::structs::keys::Labeled>::validate(Bytes bytes) {
 }
 
 inline Error Type<::structs::keys::Labeled>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_source<Type<::messages::nested::Label>>(value.label, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_source<Type<::messages::nested::Label>>(value.label, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<U8>(value.number, size); error != Error::None) {
+    if (const Error error = measure_source<U8>(value.number, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

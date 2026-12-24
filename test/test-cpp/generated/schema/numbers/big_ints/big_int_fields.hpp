@@ -204,29 +204,29 @@ inline proto_packet::MapView<proto_packet::codec::BigIntCodec, proto_packet::cod
 namespace proto_packet::codec {
 
 inline Error Type<::numbers::big_ints::BigIntFields>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 21;
-    if (const Error error = measure_value<BigIntCodec>(value.one, size); error != Error::None) {
+    std::size_t total = 21;
+    if (const Error error = measure_value<BigIntCodec>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<BigIntCodec>(value.two, size); error != Error::None) {
+    if (const Error error = measure_slot<BigIntCodec>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<BigIntCodec>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_value<List<BigIntCodec>>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<BigIntCodec, 2>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_value<Array<BigIntCodec, 2>>(value.four, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<SetCodec<BigIntCodec>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_value<SetCodec<BigIntCodec>>(value.five, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<MapCodec<BigIntCodec, BigIntCodec>>(value.six, size); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<BigIntCodec, BigIntCodec>>(value.six, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -370,29 +370,29 @@ inline Error Type<::numbers::big_ints::BigIntFields>::validate(Bytes bytes) {
 }
 
 inline Error Type<::numbers::big_ints::BigIntFields>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 21;
-    if (const Error error = measure_source<BigIntCodec>(value.one, size); error != Error::None) {
+    std::size_t total = 21;
+    if (const Error error = measure_source<BigIntCodec>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<BigIntCodec>(value.two, size); error != Error::None) {
+    if (const Error error = measure_slot_source<BigIntCodec>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<BigIntCodec>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_source<List<BigIntCodec>>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<BigIntCodec, 2>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_source<Array<BigIntCodec, 2>>(value.four, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<SetCodec<BigIntCodec>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_source<SetCodec<BigIntCodec>>(value.five, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<BigIntCodec, BigIntCodec>>(value.six, size); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<BigIntCodec, BigIntCodec>>(value.six, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

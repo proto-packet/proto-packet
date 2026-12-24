@@ -100,17 +100,17 @@ inline Error Type<::app::model::defaults::Sum>::measure(const Value& value, std:
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 4;
-    if (const Error error = measure_value<Type<::app::model::defaults::Expr>>(value.left, size, levels); error != Error::None) {
+    std::size_t total = 4;
+    if (const Error error = measure_value<Type<::app::model::defaults::Expr>>(value.left, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Type<::app::model::defaults::Expr>>(value.right, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::app::model::defaults::Expr>>(value.right, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -194,17 +194,17 @@ inline Error Type<::app::model::defaults::Sum>::measure(const Builder& value, st
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 4;
-    if (const Error error = measure_source<Type<::app::model::defaults::Expr>>(value.left, size, levels); error != Error::None) {
+    std::size_t total = 4;
+    if (const Error error = measure_source<Type<::app::model::defaults::Expr>>(value.left, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Type<::app::model::defaults::Expr>>(value.right, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Type<::app::model::defaults::Expr>>(value.right, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

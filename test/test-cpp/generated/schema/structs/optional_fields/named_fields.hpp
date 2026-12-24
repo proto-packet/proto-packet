@@ -87,14 +87,14 @@ inline Error Type<::structs::optional_fields::NamedFields>::measure(const Value&
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 1;
-    if (const Error error = measure_slot<Type<::structs::optional_fields::GeneralFields>>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 1;
+    if (const Error error = measure_slot<Type<::structs::optional_fields::GeneralFields>>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -173,14 +173,14 @@ inline Error Type<::structs::optional_fields::NamedFields>::measure(const Builde
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 1;
-    if (const Error error = measure_slot_source<Type<::structs::optional_fields::GeneralFields>>(value.one, size, levels); error != Error::None) {
+    std::size_t total = 1;
+    if (const Error error = measure_slot_source<Type<::structs::optional_fields::GeneralFields>>(value.one, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

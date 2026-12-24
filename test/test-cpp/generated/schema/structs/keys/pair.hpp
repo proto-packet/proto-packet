@@ -134,14 +134,14 @@ inline proto_packet::Error PairViewMut::set_second(std::uint16_t value) {
 namespace proto_packet::codec {
 
 inline Error Type<::structs::keys::Pair>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 1;
-    if (const Error error = measure_slot<U8>(value.first, size); error != Error::None) {
+    std::size_t total = 1;
+    if (const Error error = measure_slot<U8>(value.first, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<U16>(value.second, size); error != Error::None) {
+    if (const Error error = measure_value<U16>(value.second, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

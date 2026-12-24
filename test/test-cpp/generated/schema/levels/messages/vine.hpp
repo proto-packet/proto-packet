@@ -177,13 +177,13 @@ inline Error Type<::levels::messages::Vine>::measure(const Value& value, std::si
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.length) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<U32>(*value.length, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -192,7 +192,7 @@ inline Error Type<::levels::messages::Vine>::measure(const Value& value, std::si
         if (const Error error = measure_value<Type<::levels::structs::Leaf>>(*value.leaf, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -201,7 +201,7 @@ inline Error Type<::levels::messages::Vine>::measure(const Value& value, std::si
         if (const Error error = measure_value<Type<::levels::structs::Bud>>(*value.bud, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -210,7 +210,7 @@ inline Error Type<::levels::messages::Vine>::measure(const Value& value, std::si
         if (const Error error = measure_value<List<Type<::levels::structs::Bud>>>(*value.buds, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -219,14 +219,14 @@ inline Error Type<::levels::messages::Vine>::measure(const Value& value, std::si
         if (const Error error = measure_value<Boxed<Type<::levels::messages::Vine>>>(*value.next, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::levels::messages::Vine>::write(const Value& value, std::uint8_t* out) {
@@ -452,13 +452,13 @@ inline Error Type<::levels::messages::Vine>::measure(const Builder& value, std::
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.length) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<U32>(*value.length, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -467,7 +467,7 @@ inline Error Type<::levels::messages::Vine>::measure(const Builder& value, std::
         if (const Error error = measure_source<Type<::levels::structs::Leaf>>(*value.leaf, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -476,7 +476,7 @@ inline Error Type<::levels::messages::Vine>::measure(const Builder& value, std::
         if (const Error error = measure_source<Type<::levels::structs::Bud>>(*value.bud, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -485,7 +485,7 @@ inline Error Type<::levels::messages::Vine>::measure(const Builder& value, std::
         if (const Error error = measure_source<List<Type<::levels::structs::Bud>>>(*value.buds, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -494,11 +494,11 @@ inline Error Type<::levels::messages::Vine>::measure(const Builder& value, std::
         if (const Error error = measure_source<Boxed<Type<::levels::messages::Vine>>>(*value.next, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::levels::messages::Vine>::write(const Builder& value, std::uint8_t* out) {

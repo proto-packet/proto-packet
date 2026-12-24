@@ -67,11 +67,11 @@ public:
     static constexpr std::optional<Fixed> from_text(std::string_view text) noexcept {
         const bool negative = !text.empty() && text[0] == '-';
         text.remove_prefix(negative ? 1 : 0);
-        const std::size_t point = std::min(text.find('.'), text.size());
+        const std::size_t point = (std::min)(text.find('.'), text.size());
         std::string_view integer = text;
         integer.remove_suffix(text.size() - point);
         std::string_view fraction = text;
-        fraction.remove_prefix(std::min(point + 1, text.size()));
+        fraction.remove_prefix((std::min)(point + 1, text.size()));
         if (integer.empty() || (point != text.size() && fraction.empty()) || fraction.size() > S) {
             return std::nullopt;
         }

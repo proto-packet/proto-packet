@@ -198,49 +198,49 @@ inline std::optional<proto_packet::Duration> TimeCasesView::as_five() const noex
 namespace proto_packet::codec {
 
 inline Error Type<::variants::cases::TimeCases>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 2;
+    std::size_t total = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_value<NanotimeCodec>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<NanotimeCodec>(std::get<0>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_value<MicrotimeCodec>(std::get<1>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<MicrotimeCodec>(std::get<1>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_value<MillitimeCodec>(std::get<2>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<MillitimeCodec>(std::get<2>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = measure_value<DateCodec>(std::get<3>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<DateCodec>(std::get<3>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 4: {
-            if (const Error error = measure_value<DurationCodec>(std::get<4>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<DurationCodec>(std::get<4>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         default: {
-            if (const Error error = measure_unknown_case(std::get<5>(value.value), tags, size); error != Error::None) {
+            if (const Error error = measure_unknown_case(std::get<5>(value.value), tags, total); error != Error::None) {
                 return error;
             }
             break;
         }
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -437,34 +437,34 @@ inline std::strong_ordering Type<::variants::cases::TimeCases>::compare(const Va
 }
 
 inline Error Type<::variants::cases::TimeCases>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 2;
+    std::size_t total = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<NanotimeCodec>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<NanotimeCodec>(std::get<0>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_source<MicrotimeCodec>(std::get<1>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<MicrotimeCodec>(std::get<1>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_source<MillitimeCodec>(std::get<2>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<MillitimeCodec>(std::get<2>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = measure_source<DateCodec>(std::get<3>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<DateCodec>(std::get<3>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
         }
         case 4: {
-            if (const Error error = measure_source<DurationCodec>(std::get<4>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<DurationCodec>(std::get<4>(value.value).value, total); error != Error::None) {
                 return error;
             }
             break;
@@ -473,10 +473,10 @@ inline Error Type<::variants::cases::TimeCases>::measure(const Builder& value, s
             break;
         }
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

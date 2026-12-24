@@ -153,14 +153,14 @@ inline void FloatFieldsViewMut::clear_two() {
 namespace proto_packet::codec {
 
 inline Error Type<::structs::optional_fields::FloatFields>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 1;
-    if (const Error error = measure_slot<F32>(value.one, size); error != Error::None) {
+    std::size_t total = 1;
+    if (const Error error = measure_slot<F32>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<F64>(value.two, size); error != Error::None) {
+    if (const Error error = measure_slot<F64>(value.two, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

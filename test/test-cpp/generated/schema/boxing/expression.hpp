@@ -180,43 +180,43 @@ inline Error Type<::boxing::Expression>::measure(const Value& value, std::size_t
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 2;
+    std::size_t total = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_value<I64>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<I64>(std::get<0>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_value<Boxed<Type<::boxing::Expression>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Boxed<Type<::boxing::Expression>>>(std::get<1>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_value<Boxed<Array<Type<::boxing::Expression>, 2>>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Boxed<Array<Type<::boxing::Expression>, 2>>>(std::get<2>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = measure_value<List<Type<::boxing::Expression>>>(std::get<3>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<List<Type<::boxing::Expression>>>(std::get<3>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         default: {
-            if (const Error error = measure_unknown_case(std::get<4>(value.value), tags, size); error != Error::None) {
+            if (const Error error = measure_unknown_case(std::get<4>(value.value), tags, total); error != Error::None) {
                 return error;
             }
             break;
         }
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -401,28 +401,28 @@ inline Error Type<::boxing::Expression>::measure(const Builder& value, std::size
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 2;
+    std::size_t total = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<I64>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<I64>(std::get<0>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_source<Boxed<Type<::boxing::Expression>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Boxed<Type<::boxing::Expression>>>(std::get<1>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_source<Boxed<Array<Type<::boxing::Expression>, 2>>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Boxed<Array<Type<::boxing::Expression>, 2>>>(std::get<2>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = measure_source<List<Type<::boxing::Expression>>>(std::get<3>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<List<Type<::boxing::Expression>>>(std::get<3>(value.value).value, total, levels); error != Error::None) {
                 return error;
             }
             break;
@@ -431,10 +431,10 @@ inline Error Type<::boxing::Expression>::measure(const Builder& value, std::size
             break;
         }
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

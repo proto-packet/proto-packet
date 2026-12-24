@@ -110,17 +110,17 @@ inline Error Type<::boxing::Link>::measure(const Value& value, std::size_t& len,
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 0;
-    if (const Error error = measure_value<U32>(value.value, size, levels); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<U32>(value.value, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Type<::boxing::Chain>>(value.rest, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::boxing::Chain>>(value.rest, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -206,17 +206,17 @@ inline Error Type<::boxing::Link>::measure(const Builder& value, std::size_t& le
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    std::size_t size = 0;
-    if (const Error error = measure_source<U32>(value.value, size, levels); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_source<U32>(value.value, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Type<::boxing::Chain>>(value.rest, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Type<::boxing::Chain>>(value.rest, total, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

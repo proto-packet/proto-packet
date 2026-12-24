@@ -58,7 +58,7 @@ struct Bool : FixedTraits<1> {
 template <typename T>
 Error integer_of(const JsonNumber& number, T& value) noexcept {
     if (number.kind == JsonNumber::Kind::Unsigned) {
-        if (number.u > static_cast<std::uint64_t>(std::numeric_limits<T>::max())) {
+        if (number.u > static_cast<std::uint64_t>((std::numeric_limits<T>::max)())) {
             return Error::InvalidJson;
         }
         value = static_cast<T>(number.u);
@@ -66,7 +66,7 @@ Error integer_of(const JsonNumber& number, T& value) noexcept {
     }
     if (number.kind == JsonNumber::Kind::Signed) {
         if (!std::is_signed_v<T> ||
-            number.i < static_cast<std::int64_t>(std::numeric_limits<T>::min())) {
+            number.i < static_cast<std::int64_t>((std::numeric_limits<T>::min)())) {
             return Error::InvalidJson;
         }
         value = static_cast<T>(number.i);
@@ -80,14 +80,14 @@ template <typename T>
 Error integer_text(std::string_view text, T& value) noexcept {
     if constexpr (std::is_signed_v<T>) {
         i128 parsed = 0;
-        const auto max = static_cast<u128>(std::numeric_limits<T>::max());
+        const auto max = static_cast<u128>((std::numeric_limits<T>::max)());
         if (!detail::parse_signed(text, max, parsed)) {
             return Error::InvalidJson;
         }
         value = static_cast<T>(parsed);
     } else {
         u128 parsed = 0;
-        const auto max = static_cast<u128>(std::numeric_limits<T>::max());
+        const auto max = static_cast<u128>((std::numeric_limits<T>::max)());
         if (!detail::parse_unsigned(text, max, parsed)) {
             return Error::InvalidJson;
         }
@@ -376,8 +376,8 @@ struct Float : FixedTraits<sizeof(F)> {
             if (std::abs(f) >= 0x1.ffffffp+127) {
                 return Error::InvalidJson;
             }
-            if (std::abs(f) > static_cast<double>(std::numeric_limits<float>::max())) {
-                const float max = std::numeric_limits<float>::max();
+            if (std::abs(f) > static_cast<double>((std::numeric_limits<float>::max)())) {
+                const float max = (std::numeric_limits<float>::max)();
                 value = f < 0 ? -max : max;
                 return Error::None;
             }

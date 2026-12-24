@@ -184,7 +184,7 @@ public:
 
     /// Adds the `other` integer to this one.
     void add_assign(const BigUint& other) {
-        const std::size_t n = std::max(limbs_.size(), other.limbs_.size());
+        const std::size_t n = (std::max)(limbs_.size(), other.limbs_.size());
         if (limbs_.size() < n) {
             limbs_.resize(n, 0);
         }
@@ -290,7 +290,7 @@ struct Decimal {
 
     /// Creates the decimal of the `digits` times `10^exp`, without the zeros at either end.
     static Decimal of(bool negative, std::string_view digits, std::int64_t exp) {
-        const std::size_t start = std::min(digits.find_first_not_of('0'), digits.size());
+        const std::size_t start = (std::min)(digits.find_first_not_of('0'), digits.size());
         const std::size_t last = digits.find_last_not_of('0');
         const std::size_t end = last == std::string_view::npos ? start : last + 1;
         return {.negative = negative,
@@ -324,7 +324,7 @@ struct Decimal {
             return std::nullopt;
         }
 
-        const std::size_t int_start = std::min(integer.find_first_not_of('0'), integer.size());
+        const std::size_t int_start = (std::min)(integer.find_first_not_of('0'), integer.size());
         const std::size_t frac_last = fraction.find_last_not_of('0');
         const std::size_t frac_end = frac_last == std::string_view::npos ? 0 : frac_last + 1;
 
@@ -345,7 +345,7 @@ struct Decimal {
             }
         } else if (frac_end > 0) {
             const std::size_t frac_start =
-                std::min(fraction.substr(0, frac_end).find_first_not_of('0'), frac_end);
+                (std::min)(fraction.substr(0, frac_end).find_first_not_of('0'), frac_end);
             head = fraction.substr(frac_start, frac_end - frac_start);
             shift = -clamp_shift(frac_end);
         } else {
@@ -361,7 +361,7 @@ struct Decimal {
             digits.append(tail);
         } else {
             digits.reserve(max_digits + 1);
-            const std::size_t take_head = std::min(head.size(), max_digits);
+            const std::size_t take_head = (std::min)(head.size(), max_digits);
             digits.append(head.substr(0, take_head));
             const std::size_t take_tail = max_digits - take_head;
             digits.append(tail.substr(0, take_tail));
@@ -459,7 +459,7 @@ private:
         }
         std::int64_t exp = 0;
         for (const char digit : digits) {
-            exp = std::min(exp * 10 + (digit - '0'), max_raw_exp);
+            exp = (std::min)(exp * 10 + (digit - '0'), max_raw_exp);
         }
         return negative ? -exp : exp;
     }

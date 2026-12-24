@@ -262,13 +262,13 @@ inline proto_packet::UnknownFieldsView IntegerFieldsView::unknown_fields() const
 namespace proto_packet::codec {
 
 inline Error Type<::messages::fields::IntegerFields>::measure(const Value& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.one) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<U8>(*value.one, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -277,7 +277,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Value& value
         if (const Error error = measure_value<U16>(*value.two, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -286,7 +286,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Value& value
         if (const Error error = measure_value<U32>(*value.three, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -295,7 +295,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Value& value
         if (const Error error = measure_value<U64>(*value.four, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -304,7 +304,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Value& value
         if (const Error error = measure_value<U128>(*value.five, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
@@ -313,7 +313,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Value& value
         if (const Error error = measure_value<I8>(*value.six, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(6, field_len); error != Error::None) {
+        if (const Error error = total.add(6, field_len); error != Error::None) {
             return error;
         }
     }
@@ -322,7 +322,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Value& value
         if (const Error error = measure_value<I16>(*value.seven, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(7, field_len); error != Error::None) {
+        if (const Error error = total.add(7, field_len); error != Error::None) {
             return error;
         }
     }
@@ -331,7 +331,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Value& value
         if (const Error error = measure_value<I32>(*value.eight, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(8, field_len); error != Error::None) {
+        if (const Error error = total.add(8, field_len); error != Error::None) {
             return error;
         }
     }
@@ -340,7 +340,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Value& value
         if (const Error error = measure_value<I64>(*value.nine, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(9, field_len); error != Error::None) {
+        if (const Error error = total.add(9, field_len); error != Error::None) {
             return error;
         }
     }
@@ -349,14 +349,14 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Value& value
         if (const Error error = measure_value<I128>(*value.ten, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(10, field_len); error != Error::None) {
+        if (const Error error = total.add(10, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::fields::IntegerFields>::write(const Value& value, std::uint8_t* out) {
@@ -710,13 +710,13 @@ inline std::strong_ordering Type<::messages::fields::IntegerFields>::compare(con
 }
 
 inline Error Type<::messages::fields::IntegerFields>::measure(const Builder& value, std::size_t& len) {
-    MessageSize size;
+    MessageSize total;
     if (value.one) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<U8>(*value.one, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -725,7 +725,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Builder& val
         if (const Error error = measure_source<U16>(*value.two, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -734,7 +734,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Builder& val
         if (const Error error = measure_source<U32>(*value.three, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -743,7 +743,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Builder& val
         if (const Error error = measure_source<U64>(*value.four, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -752,7 +752,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Builder& val
         if (const Error error = measure_source<U128>(*value.five, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
@@ -761,7 +761,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Builder& val
         if (const Error error = measure_source<I8>(*value.six, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(6, field_len); error != Error::None) {
+        if (const Error error = total.add(6, field_len); error != Error::None) {
             return error;
         }
     }
@@ -770,7 +770,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Builder& val
         if (const Error error = measure_source<I16>(*value.seven, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(7, field_len); error != Error::None) {
+        if (const Error error = total.add(7, field_len); error != Error::None) {
             return error;
         }
     }
@@ -779,7 +779,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Builder& val
         if (const Error error = measure_source<I32>(*value.eight, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(8, field_len); error != Error::None) {
+        if (const Error error = total.add(8, field_len); error != Error::None) {
             return error;
         }
     }
@@ -788,7 +788,7 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Builder& val
         if (const Error error = measure_source<I64>(*value.nine, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(9, field_len); error != Error::None) {
+        if (const Error error = total.add(9, field_len); error != Error::None) {
             return error;
         }
     }
@@ -797,11 +797,11 @@ inline Error Type<::messages::fields::IntegerFields>::measure(const Builder& val
         if (const Error error = measure_source<I128>(*value.ten, field_len); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(10, field_len); error != Error::None) {
+        if (const Error error = total.add(10, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::messages::fields::IntegerFields>::write(const Builder& value, std::uint8_t* out) {

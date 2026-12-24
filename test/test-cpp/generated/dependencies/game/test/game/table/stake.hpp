@@ -93,11 +93,11 @@ namespace proto_packet::codec {
 static_assert(is_stored_as<Type<::test::core::money::Amount>>(true, 6, false, 1, false, false, false), "`core.money.Amount` is from another version of its schema");
 
 inline Error Type<::test::game::table::Stake>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<Type<::test::core::money::Amount>>(value.amount, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<Type<::test::core::money::Amount>>(value.amount, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

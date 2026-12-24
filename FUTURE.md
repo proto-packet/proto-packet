@@ -10,7 +10,6 @@
 ## C++
 
 - Add asynchronous service calls to C++, like the Rust `Service` trait.
-- Build and test the C++ runtime and the generated code with MSVC.
 
 ## C#
 

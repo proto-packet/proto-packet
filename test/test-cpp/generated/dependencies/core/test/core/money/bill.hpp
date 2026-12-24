@@ -108,13 +108,13 @@ inline Error Type<::test::core::money::Bill>::measure(const Value& value, std::s
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.amount) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<Type<::test::core::money::Amount>>(*value.amount, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -123,14 +123,14 @@ inline Error Type<::test::core::money::Bill>::measure(const Value& value, std::s
         if (const Error error = measure_value<String>(*value.note, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::test::core::money::Bill>::write(const Value& value, std::uint8_t* out) {
@@ -272,13 +272,13 @@ inline Error Type<::test::core::money::Bill>::measure(const Builder& value, std:
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.amount) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<Type<::test::core::money::Amount>>(*value.amount, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -287,11 +287,11 @@ inline Error Type<::test::core::money::Bill>::measure(const Builder& value, std:
         if (const Error error = measure_source<String>(*value.note, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::test::core::money::Bill>::write(const Builder& value, std::uint8_t* out) {

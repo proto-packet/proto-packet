@@ -115,14 +115,14 @@ inline proto_packet::Error WeightedViewMut::set_weight(float value) {
 namespace proto_packet::codec {
 
 inline Error Type<::structs::plain::Weighted>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<U32>(value.id, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<U32>(value.id, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<F32>(value.weight, size); error != Error::None) {
+    if (const Error error = measure_value<F32>(value.weight, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

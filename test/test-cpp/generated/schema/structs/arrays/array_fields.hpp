@@ -399,35 +399,35 @@ inline proto_packet::Error ArrayFieldsViewMut::set_five_at(std::size_t index, st
 namespace proto_packet::codec {
 
 inline Error Type<::structs::arrays::ArrayFields>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 9;
-    if (const Error error = measure_value<Array<F32, 3>>(value.one, size); error != Error::None) {
+    std::size_t total = 9;
+    if (const Error error = measure_value<Array<F32, 3>>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<Bool, 2>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_value<Array<Bool, 2>>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<Type<::structs::nested::Point>, 2>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_value<Array<Type<::structs::nested::Point>, 2>>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<Array<U8, 3>, 2>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_value<Array<Array<U8, 3>, 2>>(value.four, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Array<U16, 4>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_slot<Array<U16, 4>>(value.five, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<List<Array<U32, 2>>>(value.six, size); error != Error::None) {
+    if (const Error error = measure_value<List<Array<U32, 2>>>(value.six, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Array<String, 2>>(value.seven, size); error != Error::None) {
+    if (const Error error = measure_value<Array<String, 2>>(value.seven, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Array<List<U8>, 2>>(value.eight, size); error != Error::None) {
+    if (const Error error = measure_slot<Array<List<U8>, 2>>(value.eight, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -604,35 +604,35 @@ inline Error Type<::structs::arrays::ArrayFields>::validate(Bytes bytes) {
 }
 
 inline Error Type<::structs::arrays::ArrayFields>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 9;
-    if (const Error error = measure_source<Array<F32, 3>>(value.one, size); error != Error::None) {
+    std::size_t total = 9;
+    if (const Error error = measure_source<Array<F32, 3>>(value.one, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<Bool, 2>>(value.two, size); error != Error::None) {
+    if (const Error error = measure_source<Array<Bool, 2>>(value.two, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<Type<::structs::nested::Point>, 2>>(value.three, size); error != Error::None) {
+    if (const Error error = measure_source<Array<Type<::structs::nested::Point>, 2>>(value.three, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<Array<U8, 3>, 2>>(value.four, size); error != Error::None) {
+    if (const Error error = measure_source<Array<Array<U8, 3>, 2>>(value.four, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Array<U16, 4>>(value.five, size); error != Error::None) {
+    if (const Error error = measure_slot_source<Array<U16, 4>>(value.five, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Array<U32, 2>>>(value.six, size); error != Error::None) {
+    if (const Error error = measure_source<List<Array<U32, 2>>>(value.six, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<String, 2>>(value.seven, size); error != Error::None) {
+    if (const Error error = measure_source<Array<String, 2>>(value.seven, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Array<List<U8>, 2>>(value.eight, size); error != Error::None) {
+    if (const Error error = measure_slot_source<Array<List<U8>, 2>>(value.eight, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

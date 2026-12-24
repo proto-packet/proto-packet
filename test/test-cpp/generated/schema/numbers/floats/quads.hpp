@@ -115,14 +115,14 @@ inline proto_packet::Error QuadsViewMut::set_b(proto_packet::Float128 value) {
 namespace proto_packet::codec {
 
 inline Error Type<::numbers::floats::Quads>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<F128>(value.a, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<F128>(value.a, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<F128>(value.b, size); error != Error::None) {
+    if (const Error error = measure_value<F128>(value.b, total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 

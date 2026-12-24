@@ -258,13 +258,13 @@ inline Error Type<::test::game::table::Table>::measure(const Value& value, std::
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.seats) {
         std::size_t field_len = 0;
         if (const Error error = measure_value<List<Type<::test::game::table::Seat>>>(*value.seats, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -273,7 +273,7 @@ inline Error Type<::test::game::table::Table>::measure(const Value& value, std::
         if (const Error error = measure_value<Type<::test::cards::deck::Deck>>(*value.deck, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -282,7 +282,7 @@ inline Error Type<::test::game::table::Table>::measure(const Value& value, std::
         if (const Error error = measure_value<List<Type<::test::core::money::Bill>>>(*value.bills, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -291,7 +291,7 @@ inline Error Type<::test::game::table::Table>::measure(const Value& value, std::
         if (const Error error = measure_value<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Payment>>>(*value.payments, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -300,7 +300,7 @@ inline Error Type<::test::game::table::Table>::measure(const Value& value, std::
         if (const Error error = measure_value<SetCodec<Type<::test::core::money::Bill>>>(*value.paid, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
@@ -309,7 +309,7 @@ inline Error Type<::test::game::table::Table>::measure(const Value& value, std::
         if (const Error error = measure_value<Type<::test::core::shapes::Tree>>(*value.tree, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(6, field_len); error != Error::None) {
+        if (const Error error = total.add(6, field_len); error != Error::None) {
             return error;
         }
     }
@@ -318,14 +318,14 @@ inline Error Type<::test::game::table::Table>::measure(const Value& value, std::
         if (const Error error = measure_value<Boxed<Type<::test::cards::deck::Card>>>(*value.boxed, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(7, field_len); error != Error::None) {
+        if (const Error error = total.add(7, field_len); error != Error::None) {
             return error;
         }
     }
-    if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
+    if (const Error error = total.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::test::game::table::Table>::write(const Value& value, std::uint8_t* out) {
@@ -607,13 +607,13 @@ inline Error Type<::test::game::table::Table>::measure(const Builder& value, std
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
-    MessageSize size;
+    MessageSize total;
     if (value.seats) {
         std::size_t field_len = 0;
         if (const Error error = measure_source<List<Type<::test::game::table::Seat>>>(*value.seats, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(1, field_len); error != Error::None) {
+        if (const Error error = total.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -622,7 +622,7 @@ inline Error Type<::test::game::table::Table>::measure(const Builder& value, std
         if (const Error error = measure_source<Type<::test::cards::deck::Deck>>(*value.deck, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(2, field_len); error != Error::None) {
+        if (const Error error = total.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -631,7 +631,7 @@ inline Error Type<::test::game::table::Table>::measure(const Builder& value, std
         if (const Error error = measure_source<List<Type<::test::core::money::Bill>>>(*value.bills, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(3, field_len); error != Error::None) {
+        if (const Error error = total.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -640,7 +640,7 @@ inline Error Type<::test::game::table::Table>::measure(const Builder& value, std
         if (const Error error = measure_source<MapCodec<Enum<::test::core::money::Currency>, Type<::test::core::money::Payment>>>(*value.payments, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(4, field_len); error != Error::None) {
+        if (const Error error = total.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -649,7 +649,7 @@ inline Error Type<::test::game::table::Table>::measure(const Builder& value, std
         if (const Error error = measure_source<SetCodec<Type<::test::core::money::Bill>>>(*value.paid, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(5, field_len); error != Error::None) {
+        if (const Error error = total.add(5, field_len); error != Error::None) {
             return error;
         }
     }
@@ -658,7 +658,7 @@ inline Error Type<::test::game::table::Table>::measure(const Builder& value, std
         if (const Error error = measure_source<Type<::test::core::shapes::Tree>>(*value.tree, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(6, field_len); error != Error::None) {
+        if (const Error error = total.add(6, field_len); error != Error::None) {
             return error;
         }
     }
@@ -667,11 +667,11 @@ inline Error Type<::test::game::table::Table>::measure(const Builder& value, std
         if (const Error error = measure_source<Boxed<Type<::test::cards::deck::Card>>>(*value.boxed, field_len, levels); error != Error::None) {
             return error;
         }
-        if (const Error error = size.add(7, field_len); error != Error::None) {
+        if (const Error error = total.add(7, field_len); error != Error::None) {
             return error;
         }
     }
-    return size.finish(len);
+    return total.finish(len);
 }
 
 inline std::uint8_t* Type<::test::game::table::Table>::write(const Builder& value, std::uint8_t* out) {

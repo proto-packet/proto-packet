@@ -111,17 +111,17 @@ proto_packet::Error BlockedViewMut::set_leaf(const S& value) {
 namespace proto_packet::codec {
 
 inline Error Type<::app::model::defaults::Blocked>::measure(const Value& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_value<Type<::app::model::defaults::Never>>(value.never, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_value<Type<::app::model::defaults::Never>>(value.never, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_value<Boxed<Type<::app::model::defaults::Leaf>>>(value.leaf, size); error != Error::None) {
+    if (const Error error = measure_value<Boxed<Type<::app::model::defaults::Leaf>>>(value.leaf, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
@@ -195,17 +195,17 @@ inline Error Type<::app::model::defaults::Blocked>::validate(Bytes bytes) {
 }
 
 inline Error Type<::app::model::defaults::Blocked>::measure(const Builder& value, std::size_t& len) {
-    std::size_t size = 0;
-    if (const Error error = measure_source<Type<::app::model::defaults::Never>>(value.never, size); error != Error::None) {
+    std::size_t total = 0;
+    if (const Error error = measure_source<Type<::app::model::defaults::Never>>(value.never, total); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Boxed<Type<::app::model::defaults::Leaf>>>(value.leaf, size); error != Error::None) {
+    if (const Error error = measure_source<Boxed<Type<::app::model::defaults::Leaf>>>(value.leaf, total); error != Error::None) {
         return error;
     }
-    if (const Error error = check_size(size); error != Error::None) {
+    if (const Error error = check_size(total); error != Error::None) {
         return error;
     }
-    len += size;
+    len += total;
     return Error::None;
 }
 
