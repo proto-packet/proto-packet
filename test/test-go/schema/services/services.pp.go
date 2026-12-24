@@ -152,6 +152,16 @@ func (v *GreetRequest) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *GreetRequest) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "name", Tag: 1, Pointer: &v.Name},
+		},
+		Unknown: &v.UnknownFields,
+	}
+}
+
 // GreetRequestRef is a view of the encoded bytes of a [GreetRequest], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -469,6 +479,16 @@ func (v *GreetResponse) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *GreetResponse) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "greeting", Tag: 1, Pointer: &v.Greeting},
+		},
+		Unknown: &v.UnknownFields,
+	}
 }
 
 // GreetResponseRef is a view of the encoded bytes of a [GreetResponse], which reads a value when it is got.

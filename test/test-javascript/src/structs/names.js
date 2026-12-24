@@ -26,7 +26,7 @@ import * as pp from 'proto-packet';
  */
 export const FunctionNames = pp.struct({
   size: 5,
-  fields: ['new', 'decode', 'as_bytes', 'min', 'into'],
+  fields: ['new', 'decode', 'as_bytes=asBytes', 'min', 'into'],
   ref: () => FunctionNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -241,7 +241,7 @@ export class KeywordNamesBuf extends KeywordNamesMut {
  */
 export const ClearNames = pp.struct({
   size: 2,
-  fields: ['name', 'clear_name'],
+  fields: ['name', 'clear_name=clearName'],
   ref: () => ClearNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

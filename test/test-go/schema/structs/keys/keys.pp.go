@@ -153,6 +153,16 @@ func (v *Pair) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Pair) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "first", Pointer: &v.First},
+			{Name: "second", Pointer: &v.Second},
+		},
+	}
+}
+
 // PairRef is a view of the encoded bytes of a [Pair], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -561,6 +571,16 @@ func (v *Labeled) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[1], "number")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Labeled) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "label", Pointer: &v.Label},
+			{Name: "number", Pointer: &v.Number},
+		},
+	}
 }
 
 // LabeledRef is a view of the encoded bytes of a [Labeled], which reads a value when it is got.
@@ -2033,6 +2053,24 @@ func (v *KeyOrder) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[9], "labeled")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *KeyOrder) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "signed", Pointer: &v.Signed},
+			{Name: "chars", Pointer: &v.Chars},
+			{Name: "floats", Pointer: &v.Floats},
+			{Name: "dates", Pointer: &v.Dates},
+			{Name: "ids", Pointer: &v.Ids},
+			{Name: "lists", Pointer: &v.Lists},
+			{Name: "arrays", Pointer: &v.Arrays},
+			{Name: "maps", Pointer: &v.Maps},
+			{Name: "pairs", Pointer: &v.Pairs},
+			{Name: "labeled", Pointer: &v.Labeled},
+		},
+	}
 }
 
 // KeyOrderRef is a view of the encoded bytes of a [KeyOrder], which reads a value when it is got.

@@ -145,7 +145,7 @@ export class VersionOneBuf extends VersionOneRef {
  * ```
  */
 export const VersionTwo = pp.message({
-  fields: ['is_new:1?', 'id:2?', 'score:3?', 'name:4?', 'notes:5?'],
+  fields: ['is_new:1?=isNew', 'id:2?', 'score:3?', 'name:4?', 'notes:5?'],
   ref: () => VersionTwoRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

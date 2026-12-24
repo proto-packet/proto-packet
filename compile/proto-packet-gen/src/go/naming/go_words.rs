@@ -101,6 +101,7 @@ pub(crate) const GO_STRUCT_METHODS: &[&str] = &[
     "EncodePacket",
     "MarshalBinary",
     "MarshalJSON",
+    "PacketFields",
     "UnmarshalBinary",
     "UnmarshalJSON",
 ];
@@ -148,6 +149,7 @@ pub(crate) const GO_MESSAGE_MEMBERS: &[&str] = &[
     "EncodePacket",
     "MarshalBinary",
     "MarshalJSON",
+    "PacketFields",
     "UnknownFields",
     "UnmarshalBinary",
     "UnmarshalJSON",

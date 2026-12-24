@@ -315,6 +315,20 @@ func (v *Vine) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Vine) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "length", Tag: 1, Pointer: &v.Length},
+			{Name: "leaf", Tag: 2, Pointer: &v.Leaf},
+			{Name: "bud", Tag: 3, Pointer: &v.Bud},
+			{Name: "buds", Tag: 4, Pointer: &v.Buds},
+			{Name: "next", Tag: 5, Pointer: &v.Next},
+		},
+		Unknown: &v.UnknownFields,
+	}
+}
+
 // VineRef is a view of the encoded bytes of a [Vine], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.

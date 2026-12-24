@@ -765,6 +765,22 @@ func (v *SetFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *SetFields) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Pointer: &v.One},
+			{Name: "two", Pointer: &v.Two},
+			{Name: "three", Pointer: &v.Three},
+			{Name: "four", Pointer: &v.Four},
+			{Name: "five", Pointer: &v.Five},
+			{Name: "six", Pointer: &v.Six},
+			{Name: "seven", Pointer: &v.Seven},
+			{Name: "eight", Pointer: &v.Eight},
+		},
+	}
+}
+
 // SetFieldsRef is a view of the encoded bytes of a [SetFields], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.

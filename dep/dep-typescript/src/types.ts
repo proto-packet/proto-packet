@@ -10,6 +10,7 @@
 import type { Build } from './build.ts';
 import type { Codec } from './codec.ts';
 import { invalid, invalidJson, invalidValue, tooDeep, tooLong, tooShort } from './error.ts';
+import { type FieldInfo, isTag, type MessageAccess, messageAccess, type StructAccess, structAccess } from './fields.ts';
 import { type Json, JsonNumber, JsonObject, jsonType, parseJson, stringJson } from './json.ts';
 import { MAX_LEVELS, Reader } from './reader.ts';
 import { type CaseView, type PacketClass, trusted, VariantBuf, VariantRef } from './refs.ts';
@@ -70,6 +71,7 @@ export interface StructDef<T, R> {
    *
    * - A name ends with `?` when its field is optional.
    * - A name ends with `??` when its field is an option of an optional type.
+   * - The name of the property is after a `=` when it isn't the schema name. (ex: `item_id?=itemId`)
    * - The JSON `null` of an optional field is absent.
    * - The JSON `null` of an option of an optional type is its value.
    */
@@ -98,9 +100,9 @@ export interface StructDef<T, R> {
 }
 
 /** A struct, with its codec, its API and its refs `R`. */
-export interface Struct<T, R = unknown> extends Type<T, R> {
-  /** The schema names of the fields. (see {@link StructDef.fields}) */
-  readonly fields: readonly string[];
+export interface Struct<T, R = unknown> extends Type<T, R>, StructAccess<T, R> {
+  /** The fields, in declaration order. */
+  readonly fields: readonly FieldInfo[];
 }
 
 /** The definition of a message, with its refs `R`, which the generated code gives. */
@@ -109,6 +111,7 @@ export interface MessageDef<T, R> {
    * The schema names and the tag numbers of the fields, in declaration order. (ex: `name:1?`)
    *
    * - A field is optional, so each ends with `?`, and with `??` when its type is optional.
+   * - The name of the property is after a `=` when it isn't the schema name. (ex: `item_id:1?=itemId`)
    * - The JSON `null` of a field is absent.
    * - The JSON `null` of a field of an optional type is its value.
    */
@@ -134,9 +137,9 @@ export interface MessageDef<T, R> {
 }
 
 /** A message, with its codec, its API and its refs `R`. */
-export interface Message<T, R = unknown> extends Type<T, R> {
-  /** The schema names and the tag numbers of the fields. (see {@link MessageDef.fields}) */
-  readonly fields: readonly string[];
+export interface Message<T, R = unknown> extends Type<T, R>, MessageAccess<T, R> {
+  /** The fields, in declaration order. */
+  readonly fields: readonly FieldInfo[];
 
   /** The tag numbers of the fields. */
   readonly tags: ReadonlySet<number>;
@@ -211,12 +214,26 @@ interface Member {
 
   /** The number of `?` after the name: 0 if required, 1 if optional and 2 if `null` is a value. */
   readonly optional: number;
+
+  /** The name of the property of a field. */
+  readonly property: string;
 }
 
 /** Parses the `description` of a field or a case. (ex: `name:1?`) */
 function member(description: string): Member {
-  const match: RegExpExecArray = /^([A-Za-z0-9_]+)(?::([0-9]+))?(\?{0,2})$/.exec(description)!;
-  return { name: match[1]!, tag: Number(match[2] ?? 0), optional: match[3]!.length };
+  const match: RegExpExecArray = /^([A-Za-z0-9_]+)(?::([0-9]+))?(\?{0,2})(?:=(.+))?$/.exec(description)!;
+  const name: string = match[1]!;
+  return { name, tag: Number(match[2] ?? 0), optional: match[3]!.length, property: match[4] ?? name };
+}
+
+/** Gets the fields of a struct or a message from its `members`. */
+function fieldInfos(members: Member[]): readonly FieldInfo[] {
+  return members.map((m: Member): FieldInfo => ({
+    name: m.name,
+    property: m.property,
+    tag: m.tag === 0 ? undefined : m.tag,
+    optional: m.optional > 0,
+  }));
 }
 
 /**
@@ -328,6 +345,7 @@ function api<T, V>(codec: Omit<Codec<T, V>, 'compare'> & { compare?: (a: T, b: T
 /** Creates a struct from its definition, which the generated code gives. */
 export function struct<T, R>(def: StructDef<NoInfer<T>, R>): Struct<T, R> {
   const members: Member[] = def.fields.map(member);
+  const fields: readonly FieldInfo[] = fieldInfos(members);
   const indexes: Map<string, number> = new Map(
     members.map((m: Member, index: number): [string, number] => [m.name, index]),
   );
@@ -345,7 +363,8 @@ export function struct<T, R>(def: StructDef<NoInfer<T>, R>): Struct<T, R> {
         return def.readFields(structFields(json, members, indexes), levels - 1);
       },
     }),
-    fields: def.fields,
+    ...structAccess<T, R>(fields),
+    fields,
   };
 }
 
@@ -416,6 +435,7 @@ function setField(fields: Field[], seen: Uint8Array, index: number, m: Member, v
 /** Creates a message from its definition, which the generated code gives. */
 export function message<T, R>(def: MessageDef<NoInfer<T>, R>): Message<T, R> {
   const members: Member[] = def.fields.map(member);
+  const fields: readonly FieldInfo[] = fieldInfos(members);
   const indexes: Map<string, number> = new Map(
     members.map((m: Member, index: number): [string, number] => [m.name, index]),
   );
@@ -470,7 +490,8 @@ export function message<T, R>(def: MessageDef<NoInfer<T>, R>): Message<T, R> {
         return presentFields(def.readFields(fields, levels - 1), unknown);
       },
     }),
-    fields: def.fields,
+    ...messageAccess<T, R>(fields),
+    fields,
     tags,
   };
 }
@@ -522,11 +543,6 @@ export function unknownFields(unknown: UnknownField[] | undefined, tags: Readonl
     }
   }
   return sorted;
-}
-
-/** Checks if the `tag` is a tag number, from 1 to 65,535. */
-function isTag(tag: number): boolean {
-  return (tag & 0xffff) === tag && tag !== 0;
 }
 
 /** Gets the JSON text of a message from the JSON of its `fields` and its `unknown` fields. */

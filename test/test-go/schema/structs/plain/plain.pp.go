@@ -160,6 +160,17 @@ func (v *Vector) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Vector) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "x", Pointer: &v.X},
+			{Name: "y", Pointer: &v.Y},
+			{Name: "z", Pointer: &v.Z},
+		},
+	}
+}
+
 // VectorRef is a view of the encoded bytes of a [Vector], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -628,6 +639,16 @@ func (v *Triangle) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Triangle) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "corners", Pointer: &v.Corners},
+			{Name: "normal", Pointer: &v.Normal},
+		},
+	}
+}
+
 // TriangleRef is a view of the encoded bytes of a [Triangle], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -1085,6 +1106,16 @@ func (v *Weighted) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Weighted) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "id", Pointer: &v.Id},
+			{Name: "weight", Pointer: &v.Weight},
+		},
+	}
+}
+
 // WeightedRef is a view of the encoded bytes of a [Weighted], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -1496,6 +1527,17 @@ func (v *Glyph) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[2], "id")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Glyph) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "character", Pointer: &v.Character},
+			{Name: "width", Pointer: &v.Width},
+			{Name: "id", Pointer: &v.Id},
+		},
+	}
 }
 
 // GlyphRef is a view of the encoded bytes of a [Glyph], which reads a value when it is got.
@@ -1939,6 +1981,16 @@ func (v *Letters) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Letters) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "first", Pointer: &v.First},
+			{Name: "second", Pointer: &v.Second},
+		},
+	}
+}
+
 // LettersRef is a view of the encoded bytes of a [Letters], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -2334,6 +2386,16 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Wide) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "x", Pointer: &v.X},
+			{Name: "y", Pointer: &v.Y},
+		},
+	}
+}
+
 // WideRef is a view of the encoded bytes of a [Wide], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -2723,6 +2785,16 @@ func (v *Padded) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[1], "large")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Padded) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "small", Pointer: &v.Small},
+			{Name: "large", Pointer: &v.Large},
+		},
+	}
 }
 
 // PaddedRef is a view of the encoded bytes of a [Padded], which reads a value when it is got.
@@ -3472,6 +3544,22 @@ func (v *PlainLists) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[7], "eight")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *PlainLists) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Pointer: &v.One},
+			{Name: "two", Pointer: &v.Two},
+			{Name: "three", Pointer: &v.Three},
+			{Name: "four", Pointer: &v.Four},
+			{Name: "five", Pointer: &v.Five},
+			{Name: "six", Pointer: &v.Six},
+			{Name: "seven", Pointer: &v.Seven},
+			{Name: "eight", Pointer: &v.Eight},
+		},
+	}
 }
 
 // PlainListsRef is a view of the encoded bytes of a [PlainLists], which reads a value when it is got.

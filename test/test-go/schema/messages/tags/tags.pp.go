@@ -187,6 +187,17 @@ func (v *EdgeTags) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *EdgeTags) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "min", Tag: 1, Pointer: &v.Min},
+			{Name: "max", Tag: 65535, Pointer: &v.Max},
+		},
+		Unknown: &v.UnknownFields,
+	}
+}
+
 // EdgeTagsRef is a view of the encoded bytes of a [EdgeTags], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -615,6 +626,18 @@ func (v *UnorderedTags) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *UnorderedTags) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "three", Tag: 3, Pointer: &v.Three},
+			{Name: "one", Tag: 1, Pointer: &v.One},
+			{Name: "two", Tag: 2, Pointer: &v.Two},
+		},
+		Unknown: &v.UnknownFields,
+	}
 }
 
 // UnorderedTagsRef is a view of the encoded bytes of a [UnorderedTags], which reads a value when it is got.

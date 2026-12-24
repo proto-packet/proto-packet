@@ -1,4 +1,5 @@
 use crate::go::packet::gen_members::{GoMember, doc_lines};
+use crate::go::packet::gen_packet_fields::PacketField;
 use crate::go::{Dec, Form, GoCode, GoFile, GoNames, Slot};
 use crate::{FieldLayout, FieldPresence, StructBit, StructLayout};
 use proto_packet_tree::{Struct, StructField, TypeTag, WithFieldName, WithTypeTag};
@@ -52,6 +53,16 @@ impl GoFile<'_> {
         self.gen_struct_decode(code, type_name.as_str(), &layout, &fields, &names);
         self.gen_struct_encode_json(code, type_name.as_str(), &fields, &names);
         self.gen_struct_decode_json(code, type_name.as_str(), &fields, &names);
+        let described: Vec<PacketField> = fields
+            .iter()
+            .zip(&names)
+            .map(|(field, name): (&GoStructField<'_>, &String)| PacketField {
+                schema_name: field.field.field_name().to_string(),
+                tag: None,
+                name: name.clone(),
+            })
+            .collect();
+        self.gen_packet_fields(code, type_name.as_str(), &described, false);
         self.gen_struct_forms(code, structure, type_name.as_str(), encoded);
     }
 

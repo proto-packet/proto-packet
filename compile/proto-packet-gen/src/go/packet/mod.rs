@@ -7,6 +7,7 @@ mod gen_forms;
 mod gen_members;
 mod gen_message;
 mod gen_methods;
+mod gen_packet_fields;
 mod gen_ref;
 mod gen_service;
 mod gen_struct;

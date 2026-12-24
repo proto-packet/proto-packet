@@ -522,6 +522,22 @@ func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *ListFields) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Pointer: &v.One},
+			{Name: "two", Pointer: &v.Two},
+			{Name: "three", Pointer: &v.Three},
+			{Name: "four", Pointer: &v.Four},
+			{Name: "five", Pointer: &v.Five},
+			{Name: "six", Pointer: &v.Six},
+			{Name: "seven", Pointer: &v.Seven},
+			{Name: "eight", Pointer: &v.Eight},
+		},
+	}
+}
+
 // ListFieldsRef is a view of the encoded bytes of a [ListFields], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -1590,6 +1606,16 @@ func (v *Tree) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[1], "children")
 	}
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Tree) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "value", Pointer: &v.Value},
+			{Name: "children", Pointer: &v.Children},
+		},
+	}
 }
 
 // TreeRef is a view of the encoded bytes of a [Tree], which reads a value when it is got.

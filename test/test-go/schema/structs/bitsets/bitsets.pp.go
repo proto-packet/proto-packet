@@ -334,6 +334,18 @@ func (v *BitsetFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *BitsetFields) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Pointer: &v.One},
+			{Name: "two", Pointer: &v.Two},
+			{Name: "three", Pointer: &v.Three},
+			{Name: "four", Pointer: &v.Four},
+		},
+	}
+}
+
 // BitsetFieldsRef is a view of the encoded bytes of a [BitsetFields], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.
@@ -1059,6 +1071,16 @@ func (v *BitsetMessage) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
+}
+
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *BitsetMessage) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Known: []protopacket.Field{
+			{Name: "one", Tag: 1, Pointer: &v.One},
+		},
+		Unknown: &v.UnknownFields,
+	}
 }
 
 // BitsetMessageRef is a view of the encoded bytes of a [BitsetMessage], which reads a value when it is got.

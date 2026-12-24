@@ -106,6 +106,13 @@ func (v *Empty) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PacketFields gets the fields of the value, by their names and tag numbers.
+func (v *Empty) PacketFields() protopacket.Fields {
+	return protopacket.Fields{
+		Unknown: &v.UnknownFields,
+	}
+}
+
 // EmptyRef is a view of the encoded bytes of a [Empty], which reads a value when it is got.
 //
 // A ref converted from bytes that weren't checked may panic when it is read.

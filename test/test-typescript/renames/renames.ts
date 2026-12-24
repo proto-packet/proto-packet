@@ -30,7 +30,7 @@ export interface Vec3 {
 /** The codec of {@link Vec3}, with its binary and JSON functions. */
 export const Vec3: pp.Struct<Vec3, Vec3Ref> = pp.struct({
   size: 8,
-  fields: ['x', 'set_y'],
+  fields: ['x=first', 'set_y=setY'],
   ref: () => Vec3Ref,
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -146,7 +146,7 @@ export interface Map_ {
 /** The codec of {@link Map_}, with its binary and JSON functions. */
 export const Map_: pp.Struct<Map_, MapRef> = pp.struct({
   size: 2,
-  fields: ['to_string', 'constructor'],
+  fields: ['to_string=toString_', 'constructor=constructor_'],
   ref: () => MapRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -272,7 +272,7 @@ export interface Labeled {
 
 /** The codec of {@link Labeled}, with its binary and JSON functions. */
 export const Labeled: pp.Message<Labeled, LabeledRef> = pp.message({
-  fields: ['name:1?', 'coords:2?', 'map:3?'],
+  fields: ['name:1?=pageTitle', 'coords:2?', 'map:3?'],
   ref: () => LabeledRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

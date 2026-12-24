@@ -63,6 +63,25 @@ decimal. A `fixed<10, 2>` of `12.50` is `1250n`, and `pp.fixed(10, 2)` has its `
 An absent field is `undefined`, and a field of an `option<T>` is `null` when it is present and empty.
 The unknown fields of a message are in its `$unknown` property, in the order of their tags.
 
+## Fields
+
+The codec of a struct or a message lists its `fields`, and gets and sets them for code that has any type of value.
+
+- A field of a struct is found by its schema name, and a field of a message by its schema name or its tag number.
+- A tag number the message doesn't have is an unknown field, whose value is its encoded bytes.
+- `getField(value, key)` gets a field of a native value or a ref, which is `undefined` when absent.
+- `setField(value, key, field)` sets a field of a native value, and doesn't check the type of the `field`.
+- `clearField(message, key)` removes a field of a message, and gets if it was present.
+- A key that is no field of the type throws an `InvalidValue` error.
+
+```ts
+function redact<T>(type: pp.Message<T>, bytes: Uint8Array, tag: number): Uint8Array {
+  const value: T = type.decode(bytes);
+  type.clearField(value, tag);
+  return type.encode(value);
+}
+```
+
 ## Forms
 
 A struct, a message and a variant have forms of their encoded bytes, besides the native value:

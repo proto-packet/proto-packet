@@ -94,7 +94,8 @@ impl FileContext<'_> {
                     (true, TypeTag::Option { .. }) => "??",
                     (true, _) => "?",
                 };
-                format!("'{}{suffix}'", field.field_name())
+                let property: String = self.property_suffix(field);
+                format!("'{}{suffix}{property}'", field.field_name())
             })
             .collect();
         code.array("fields: ", fields.as_slice(), ",");

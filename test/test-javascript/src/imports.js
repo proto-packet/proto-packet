@@ -26,7 +26,7 @@ import { Point } from './structs/nested.js';
  * ```
  */
 export const Aliases = pp.message({
-  fields: ['empty_struct:1?', 'empty_message:2?', 'point:3?', 'boxing_point:4?'],
+  fields: ['empty_struct:1?=emptyStruct', 'empty_message:2?=emptyMessage', 'point:3?', 'boxing_point:4?=boxingPoint'],
   ref: () => AliasesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);

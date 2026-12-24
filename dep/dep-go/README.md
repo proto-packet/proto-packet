@@ -63,6 +63,21 @@ The numbers Go doesn't have are types of this module.
 - A message keeps the fields of the tags the schema doesn't have, and writes them back.
 - A value is encoded in one pass, with no reflection, by the methods generated for its type.
 
+## Fields
+
+`PacketFields` gets the fields of any struct or message, for code that has any type of `protopacket.Packet`.
+
+- `ByName` finds a field by its schema name, and `ByTag` finds a field of a message by its tag number.
+- A field has a `Get`, a `Set` that fails for a value of another type, and a `Clear`.
+- `Unknown` has the fields of the tags the schema doesn't have, with a `Get`, a `Set` and a `Remove`.
+- `Clear` removes a field of a message by its tag number, known or not, and gets if it was present.
+
+```go
+func redact(packet protopacket.Packet, tag uint16) {
+	packet.PacketFields().Clear(tag)
+}
+```
+
 ## Forms
 
 A struct, a message or a variant `Point` has forms that read and write its bytes without decoding them.

@@ -220,7 +220,7 @@ export interface Sizes {
 /** The codec of {@link Sizes}, with its binary and JSON functions. */
 export const Sizes: pp.Struct<Sizes, SizesRef> = pp.struct({
   size: -1,
-  fields: ['width', 'old_width', 'old_names'],
+  fields: ['width', 'old_width=oldWidth', 'old_names=oldNames'],
   ref: () => SizesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -512,7 +512,7 @@ export interface Label {
 
 /** The codec of {@link Label}, with its binary and JSON functions. */
 export const Label: pp.Message<Label, LabelRef> = pp.message({
-  fields: ['text:1?', 'old_text:2?'],
+  fields: ['text:1?', 'old_text:2?=oldText'],
   ref: () => LabelRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
