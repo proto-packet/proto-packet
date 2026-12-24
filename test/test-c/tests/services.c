@@ -8,6 +8,8 @@
 #include <proto_packet_microhttpd.h>
 #include <stdlib.h>
 #include <sys/socket.h>
+#include <sys/time.h>
+#include <time.h>
 #include <unistd.h>
 
 /** The most bytes of a line of the service vectors, and of the bytes of a request or a response. */
@@ -1778,6 +1780,104 @@ static size_t services_discard(const char *data, size_t size, size_t count, void
     return size * count;
 }
 
+/** Opens a connection to the server of the `daemon`, and gets its socket or -1. */
+static int services_connect(const services_daemon *daemon) {
+    struct sockaddr_in address;
+    memset(&address, 0, sizeof address);
+    address.sin_family = AF_INET;
+    const char *port = strrchr(daemon->url, ':') + 1;
+    address.sin_port = htons((uint16_t)strtoul(port, NULL, 10));
+    (void)inet_pton(AF_INET, "127.0.0.1", &address.sin_addr);
+    int connection = socket(AF_INET, SOCK_STREAM, 0);
+    struct timeval timeout = {10, 0};
+    if (connection < 0 ||
+        setsockopt(connection, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout) != 0 ||
+        connect(connection, (struct sockaddr *)&address, sizeof address) != 0) {
+        close(connection);
+        return -1;
+    }
+    return connection;
+}
+
+/** Sends the `len` bytes of the `data` on the `connection`, and gets whether they were sent. */
+static bool services_send_all(int connection, const char *data, size_t len) {
+    size_t sent = 0;
+    while (sent < len) {
+        ssize_t count = send(connection, data + sent, len - sent, 0);
+        if (count <= 0) {
+            return false;
+        }
+        sent += (size_t)count;
+    }
+    return true;
+}
+
+/**
+ * Sends a call without a key on the `connection`, and gets whether the response is a 401.
+ *
+ * The `parts` of its body have 300,000 bytes each, and are sent one after another.
+ */
+static bool services_refused(int connection, const char *headers, int parts) {
+    static const char part[300000];
+    const struct timespec pause = {0, 50000000};
+    char head[256];
+    int len = snprintf(
+        head,
+        sizeof head,
+        "POST /services.Names/type HTTP/1.1\r\nHost: test\r\n%s\r\n\r\n",
+        headers
+    );
+    bool sent = services_send_all(connection, head, (size_t)len);
+    for (int i = 0; sent && i < parts; i++) {
+        // the server has the time to refuse the call before the next part
+        (void)nanosleep(&pause, NULL);
+        sent = services_send_all(connection, part, sizeof part);
+    }
+    static const char start[] = "HTTP/1.1 401 ";
+    static const char end[] = "\r\n\r\nUnauthorized";
+    char response[1024];
+    size_t read = 0;
+    while (sent && read < sizeof response) {
+        if (recv(connection, response + read, 1, 0) != 1) {
+            return false;
+        }
+        read += 1;
+        if (read >= sizeof end - 1 &&
+            memcmp(response + read - (sizeof end - 1), end, sizeof end - 1) == 0) {
+            return memcmp(response, start, sizeof start - 1) == 0;
+        }
+    }
+    return false;
+}
+
+/** The body of a refused call is read and dropped, so the client gets the response. */
+static void test_refused_bodies(void) {
+    services_daemon daemon;
+    daemon.server = (pp_microhttpd_server){test_services_Names_service(&adding), &services_keys, 0};
+    if (!CHECK(services_start(&daemon))) {
+        return;
+    }
+
+    // the connection is kept for the next call, so the whole body is read
+    int connection = services_connect(&daemon);
+    if (CHECK(connection >= 0)) {
+        CHECK(services_refused(connection, "Content-Length: 600000", 2));
+        CHECK(services_refused(connection, "Content-Length: 600000", 2));
+        CHECK(
+            services_refused(connection, "Transfer-Encoding: chunked\r\nExpect: 100-continue", 0)
+        );
+        close(connection);
+    }
+
+    // nothing is read of a body whose length is more than the limit
+    connection = services_connect(&daemon);
+    if (CHECK(connection >= 0)) {
+        CHECK(services_refused(connection, "Content-Length: 1000000000", 0));
+        close(connection);
+    }
+    MHD_stop_daemon(daemon.daemon);
+}
+
 /**
  * Sends a request with the `method` and the `body` to the `url`, and gets its status.
  *
@@ -2142,6 +2242,7 @@ const test_case service_tests[] = {
     {"client_errors", test_client_errors},
     {"http_clients", test_http_clients},
     {"http_server", test_http_server},
+    {"refused_bodies", test_refused_bodies},
     {"http_hardening", test_http_hardening},
 };
 

@@ -8,12 +8,16 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
+	"time"
 
 	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
 	"github.com/proto-packet/proto-packet/dep/dep-go/packethttp"
@@ -729,6 +733,70 @@ func TestServiceRouteAuthorization(t *testing.T) {
 }
 
 // TestSubServiceClients checks the clients of sub-services, which have the transport of their client.
+// sendParts sends the head of a request and the parts of its body, one after another. Gets the
+// response.
+func sendParts(t *testing.T, conn net.Conn, head string, parts ...[]byte) (int, string) {
+	t.Helper()
+	for _, part := range append([][]byte{[]byte(head)}, parts...) {
+		if _, err := conn.Write(part); err != nil {
+			t.Fatalf("write: %v", err)
+		}
+		// the server has the time to refuse the call before the next part
+		time.Sleep(50 * time.Millisecond)
+	}
+	response, err := http.ReadResponse(bufio.NewReader(conn), nil)
+	if err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	defer response.Body.Close()
+	body, err := io.ReadAll(response.Body)
+	if err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	return response.StatusCode, string(body)
+}
+
+// The body of a refused call is read and dropped, so the client gets the response.
+func TestServiceRefusedBodies(t *testing.T) {
+	handler := packethttp.AuthorizedHandler(services.NewNamesService(addingNames{}), numberKeys(t))
+	server := httptest.NewServer(handler)
+	defer server.Close()
+	connect := func() net.Conn {
+		conn, err := net.Dial("tcp", strings.TrimPrefix(server.URL, "http://"))
+		if err != nil {
+			t.Fatalf("dial: %v", err)
+		}
+		conn.SetDeadline(time.Now().Add(10 * time.Second))
+		return conn
+	}
+	start := "POST /services.Names/type HTTP/1.1\r\nHost: test\r\n"
+
+	// the connection is kept for the next call, so the whole body is read
+	conn := connect()
+	defer conn.Close()
+	half := make([]byte, 300_000)
+	for range 2 {
+		status, body := sendParts(t, conn, start+"Content-Length: 600000\r\n\r\n", half, half)
+		if status != 401 || body != "Unauthorized" {
+			t.Errorf("got %d %q", status, body)
+		}
+	}
+
+	// a client that expects 100 Continue hasn't sent the body, and nothing is read of a body whose
+	// length is more than the limit
+	for _, headers := range []string{
+		"Content-Length: 600000\r\nExpect: 100-continue\r\n\r\n",
+		"Content-Length: 1000000000\r\n\r\n",
+	} {
+		conn := connect()
+		defer conn.Close()
+		status, body := sendParts(t, conn, start+headers)
+		if status != 401 || body != "Unauthorized" {
+			t.Errorf("%q: got %d %q", headers, status, body)
+		}
+	}
+}
+
 func TestSubServiceClients(t *testing.T) {
 	ctx := context.Background()
 	items := protopacket.NewLocalTransport(subservices.NewItemsService(testItems{}))

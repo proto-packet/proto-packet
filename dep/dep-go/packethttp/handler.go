@@ -42,6 +42,7 @@ type Authorizer func(
 //   - An error is its HTTP status, with its reason phrase and its message as the body.
 //   - An error that isn't a *protopacket.ServiceError is InternalServerError, without its message.
 //   - A request of more than DefaultBodyLimit bytes is 413 Content Too Large.
+//   - The body of a refused call is read up to the limit and dropped, before the response.
 func Handler(service protopacket.Service) http.Handler {
 	return HandlerWithBodyLimit(service, DefaultBodyLimit)
 }
@@ -103,22 +104,22 @@ type handler struct {
 func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	call, ok := h.calls[r.URL.EscapedPath()]
 	if !ok {
-		writeError(w, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound})
+		h.refuse(w, r, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound})
 		return
 	}
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
-		writeError(w, &protopacket.ServiceError{Reason: protopacket.ReasonMethodNotAllowed})
+		h.refuse(w, r, &protopacket.ServiceError{Reason: protopacket.ReasonMethodNotAllowed})
 		return
 	}
 	ctx, err := h.authorize(r.Context(), h.service.Name(), call, r)
 	if err != nil {
-		writeError(w, err)
+		h.refuse(w, r, err)
 		return
 	}
 	format, ok := callFormat(r)
 	if !ok {
-		writeError(w, &protopacket.ServiceError{Reason: protopacket.ReasonUnsupportedMediaType})
+		h.refuse(w, r, &protopacket.ServiceError{Reason: protopacket.ReasonUnsupportedMediaType})
 		return
 	}
 	request, err := io.ReadAll(http.MaxBytesReader(w, r.Body, h.limit))
@@ -138,6 +139,19 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", format.MediaType())
 	w.WriteHeader(http.StatusOK)
 	w.Write(response)
+}
+
+// refuse writes the error of a call, once the body of its request is read up to the limit and
+// dropped.
+//
+//   - The connection of a large body that isn't read is closed, and a client that is still sending
+//     the body can get an error of its connection in place of the response.
+//   - A client that expects 100 Continue hasn't sent the body.
+func (h *handler) refuse(w http.ResponseWriter, r *http.Request, err error) {
+	if r.Header.Get("Expect") == "" && r.ContentLength <= h.limit {
+		io.Copy(io.Discard, io.LimitReader(r.Body, h.limit))
+	}
+	writeError(w, err)
 }
 
 // callFormat gets the format of a call from the fmt parameter of its query, or its Content-Type.

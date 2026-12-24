@@ -23,9 +23,11 @@ use proto_packet_test::structs::nested::Point;
 use proto_packet_test::sub_services::{
     Carts, CartsClient, CartsService, Items, ItemsClient, ItemsService, ShopClient, SubNamesClient,
 };
-use std::net::SocketAddr;
+use std::io::{Read, Write};
+use std::net::{SocketAddr, TcpStream};
 use std::num::NonZeroU16;
 use std::sync::Arc;
+use std::time::Duration;
 use support::run;
 use tower::ServiceExt;
 
@@ -694,6 +696,64 @@ async fn route_authorization() {
     }
     let (status, _) = post_with_key(router, "/services.Names/type", Some("10"), vec![1]).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+/// Sends the `head` of a request and the parts of its `body`, one after another. Gets the response.
+///
+/// # Note
+/// - The body of the response is the `text`.
+fn send_parts(stream: &mut TcpStream, head: &str, body: &[&[u8]], text: &str) -> String {
+    stream.write_all(head.as_bytes()).unwrap();
+    for part in body {
+        stream.write_all(part).unwrap();
+        // the server has the time to refuse the call before the next part
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let end: String = format!("\r\n\r\n{text}");
+    let mut response: Vec<u8> = Vec::new();
+    while !response.ends_with(end.as_bytes()) {
+        let mut byte: [u8; 1] = [0];
+        stream.read_exact(&mut byte).unwrap();
+        response.push(byte[0]);
+    }
+    String::from_utf8(response).unwrap()
+}
+
+/// Checks that the body of a refused call is read and dropped, so the client gets the response.
+#[tokio::test]
+#[cfg_attr(miri, ignore)]
+async fn refused_bodies() {
+    let service: Arc<NamesService<AddingNames>> = Arc::new(NamesService::new(AddingNames));
+    let url: String = serve(authorized_router(service, Arc::new(NumberKeys))).await;
+    let address: String = url["http://".len()..url.len() - 1].to_string();
+    let check = move || {
+        let mut stream: TcpStream = TcpStream::connect(address).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(10)))
+            .unwrap();
+        let start: &str = "POST /services.Names/type HTTP/1.1\r\nHost: test\r\n";
+
+        // the connection is kept for the next call, so the whole body is read
+        let half: Vec<u8> = vec![0; 300_000];
+        let head: String = format!("{start}Content-Length: 600000\r\n\r\n");
+        for _ in 0..2 {
+            let parts: [&[u8]; 2] = [&half, &half];
+            let response: String = send_parts(&mut stream, &head, &parts, "Unauthorized");
+            assert!(response.starts_with("HTTP/1.1 401 "), "{response}");
+        }
+
+        // a client that expects `100 Continue` hasn't sent the body
+        let head: String = format!("{start}Content-Length: 600000\r\nExpect: 100-continue\r\n\r\n");
+        let response: String = send_parts(&mut stream, &head, &[], "Unauthorized");
+        assert!(response.starts_with("HTTP/1.1 401 "), "{response}");
+
+        // nothing is read of a body whose length is more than the limit
+        let mut stream: TcpStream = TcpStream::connect(stream.peer_addr().unwrap()).unwrap();
+        let head: String = format!("{start}Content-Length: 1000000000\r\n\r\n");
+        let response: String = send_parts(&mut stream, &head, &[], "Unauthorized");
+        assert!(response.starts_with("HTTP/1.1 401 "), "{response}");
+    };
+    tokio::task::spawn_blocking(check).await.unwrap();
 }
 
 #[test]

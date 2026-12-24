@@ -65,6 +65,7 @@ def asgi_app[C](
     - An error is its HTTP status, with its reason phrase and its message as the body.
     - Any other exception is a 500 without its message, and is raised again for the server to log.
     - A request of more than `body_limit` bytes is `413 Content Too Large`.
+    - The body of a refused call is read up to the limit and dropped, before the response.
     - The lifespan events are completed, and any other scope is ignored.
     """
     if body_limit < 0:
@@ -106,26 +107,30 @@ async def _serve[C](
     - The call is served once `authorize` gets its context.
     - The request has at most `body_limit` bytes.
     """
+
+    async def refuse(error: ServiceError, *headers: tuple[bytes, bytes]) -> None:
+        """Sends the `error` of a call that isn't handled, once its body is dropped."""
+        if await _drop_body(scope, receive, body_limit):
+            await _send_error(send, error, *headers)
+
     if call is None:
-        await _send_error(send, ServiceError(ServiceErrorReason.NOT_FOUND))
+        await refuse(ServiceError(ServiceErrorReason.NOT_FOUND))
         return
     if scope["method"] != "POST":
         allow: tuple[bytes, bytes] = (b"allow", b"POST")
-        await _send_error(
-            send, ServiceError(ServiceErrorReason.METHOD_NOT_ALLOWED), allow
-        )
+        await refuse(ServiceError(ServiceErrorReason.METHOD_NOT_ALLOWED), allow)
         return
     try:
         context: C = await authorize(service.NAME, call, scope)
     except ServiceError as error:
-        await _send_error(send, error)
+        await refuse(error)
         return
     except Exception:
-        await _send_error(send, ServiceError(ServiceErrorReason.INTERNAL_SERVER_ERROR))
+        await refuse(ServiceError(ServiceErrorReason.INTERNAL_SERVER_ERROR))
         raise
     format: Format | None = _call_format(scope)
     if format is None:
-        await _send_error(send, ServiceError(ServiceErrorReason.UNSUPPORTED_MEDIA_TYPE))
+        await refuse(ServiceError(ServiceErrorReason.UNSUPPORTED_MEDIA_TYPE))
         return
     try:
         request: bytes | None = await _read_body(receive, body_limit)
@@ -192,6 +197,32 @@ async def _read_body(receive: Receive, limit: int) -> bytes | None:
         body += chunk
         if not message.get("more_body", False):
             return bytes(body)
+
+
+async def _drop_body(scope: Scope, receive: Receive, limit: int) -> bool:
+    """Reads and drops the body of a refused request, up to `limit` bytes.
+
+    Returns if the client is still there for the response.
+
+    - A server closes the connection of a body that isn't read, and a client that is still sending
+      the body can get an error of its connection in place of the response.
+    - Nothing is read of a body whose length is more than the `limit`.
+    - A client that expects `100 Continue` hasn't sent the body.
+    """
+    for name, value in scope.get("headers", ()):
+        match name.lower():
+            case b"expect":
+                return True
+            case b"content-length" if value.isdigit() and int(value) > limit:
+                return True
+    while limit >= 0:
+        message: AsgiMessage = await receive()
+        if message["type"] != "http.request":
+            return False
+        limit -= len(message.get("body", b""))
+        if not message.get("more_body", False):
+            break
+    return True
 
 
 async def _send_error(
