@@ -40,9 +40,7 @@ public final class PairBuf implements PairView, PairViewMut {
      * @return the buf
      */
     public static PairBuf from(Source<Pair> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new PairBuf(writer.toByteArray());
+        return new PairBuf(Writer.encode(value));
     }
 
     /**

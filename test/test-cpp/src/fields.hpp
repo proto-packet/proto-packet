@@ -178,19 +178,44 @@
 /// A field of the native `member`, which a ref gets with the `getter`.
 ///
 /// # Note
+/// - A buf or a mut sets it with the `setter`, and clears it with the `clearer`.
+/// - The functions that change its elements have the `name`. (ex: `set_<name>_at`)
+#define FIELD_OF(member, getter, setter, clearer, name)                                          \
+    field(                                                                                       \
+        &T::member,                                                                              \
+        [](const auto& ref) {                                                                    \
+            return ref.getter();                                                                 \
+        },                                                                                       \
+        [](auto& form, const auto& value) -> decltype(form.setter(value)) {                      \
+            return form.setter(value);                                                           \
+        },                                                                                       \
+        [](auto& form) -> decltype(form.clearer()) {                                             \
+            form.clearer();                                                                      \
+        },                                                                                       \
+        elements(                                                                                \
+            [](auto& form, std::size_t index, const auto& value)                                 \
+                -> decltype(form.set_##name##_at(index, value)) {                                \
+                return form.set_##name##_at(index, value);                                       \
+            },                                                                                   \
+            [](auto& form, const auto& value) -> decltype(form.add_##name##_element(value)) {    \
+                return form.add_##name##_element(value);                                         \
+            },                                                                                   \
+            [](auto& form, const auto& value) -> decltype(form.remove_##name##_element(value)) { \
+                return form.remove_##name##_element(value);                                      \
+            },                                                                                   \
+            [](auto& form, const auto& key, const auto& value)                                   \
+                -> decltype(form.set_##name##_entry(key, value)) {                               \
+                return form.set_##name##_entry(key, value);                                      \
+            },                                                                                   \
+            [](auto& form, const auto& key) -> decltype(form.remove_##name##_entry(key)) {       \
+                return form.remove_##name##_entry(key);                                          \
+            }))
+
+/// A field of the native `member`, which a ref gets with the `getter`.
+///
+/// # Note
 /// - A buf or a mut sets it with `set_<name>`, and clears it with `clear_<name>`.
-#define FIELD_AS(member, getter, name)                                          \
-    field(                                                                      \
-        &T::member,                                                             \
-        [](const auto& ref) {                                                   \
-            return ref.getter();                                                \
-        },                                                                      \
-        [](auto& form, const auto& value) -> decltype(form.set_##name(value)) { \
-            return form.set_##name(value);                                      \
-        },                                                                      \
-        [](auto& form) -> decltype(form.clear_##name()) {                       \
-            form.clear_##name();                                                \
-        })
+#define FIELD_AS(member, getter, name) FIELD_OF(member, getter, set_##name, clear_##name, name)
 
 /// A field whose native member, getter and setter have the `name`.
 #define FIELD(name) FIELD_AS(name, name, name)
@@ -290,8 +315,9 @@ FIELDS(::messages::fields::TimeFields, FIELD(one), FIELD(two), FIELD(three), FIE
 FIELDS(::messages::names::ClearNames, FIELD(name), FIELD(clear_name));
 FIELDS(::messages::names::FunctionNames, FIELD_AS(default_, default_, default),
        FIELD_AS(new_, new_, new), FIELD(validate), FIELD(as_bytes),
-       FIELD_AS(unknown_fields_, unknown_fields_, unknown_fields), FIELD(encode_to_vec),
-       FIELD(min), FIELD(into));
+       FIELD_OF(unknown_fields_, unknown_fields_, set_unknown_fields, clear_unknown_fields_,
+                unknown_fields),
+       FIELD(encode_to_vec), FIELD(min), FIELD(into));
 FIELDS(::messages::nested::Label, FIELD(text));
 FIELDS(::messages::nested::MessageFields, FIELD(one), FIELD(two), FIELD(three));
 FIELDS(::messages::nested::NamedFields, FIELD(one), FIELD(two), FIELD(three), FIELD(four),

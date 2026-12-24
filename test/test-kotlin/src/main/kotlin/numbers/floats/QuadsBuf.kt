@@ -67,9 +67,7 @@ class QuadsBuf private constructor(private var bytes_: ByteArray) : QuadsView, Q
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Quads>): QuadsBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return QuadsBuf(writer.toByteArray())
+            return QuadsBuf(Writer.encode(value))
         }
     }
 }

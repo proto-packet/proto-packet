@@ -57,9 +57,7 @@ public final class BigIntFieldsBuf implements BigIntFieldsView, BigIntFieldsView
      * @return the buf
      */
     public static BigIntFieldsBuf from(Source<BigIntFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BigIntFieldsBuf(writer.toByteArray());
+        return new BigIntFieldsBuf(Writer.encode(value));
     }
 
     /**

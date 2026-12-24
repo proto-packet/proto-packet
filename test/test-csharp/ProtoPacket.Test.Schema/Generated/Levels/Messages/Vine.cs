@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.Levels.Messages;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Vine : global::System.IEquatable<global::ProtoPacket.Test.Levels.Messages.Vine>, global::System.IComparable<global::ProtoPacket.Test.Levels.Messages.Vine>, global::ProtoPacket.Test.Levels.Messages.IVineView
+public sealed partial class Vine : global::System.IEquatable<global::ProtoPacket.Test.Levels.Messages.Vine>, global::System.IComparable<global::ProtoPacket.Test.Levels.Messages.Vine>, global::ProtoPacket.Test.Levels.Messages.IVineView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -65,6 +65,60 @@ public sealed partial class Vine : global::System.IEquatable<global::ProtoPacket
     global::ProtoPacket.Test.Levels.Structs.IBudView? global::ProtoPacket.Test.Levels.Messages.IVineView.Bud => Bud;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>? global::ProtoPacket.Test.Levels.Messages.IVineView.Buds => Buds;
     global::ProtoPacket.Test.Levels.Messages.IVineView? global::ProtoPacket.Test.Levels.Messages.IVineView.Next => Next;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Length,
+            2 => Leaf,
+            3 => Bud,
+            4 => Buds,
+            5 => Next,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                Length = null;
+                break;
+            case 2:
+                Leaf = null;
+                break;
+            case 3:
+                Bud = null;
+                break;
+            case 4:
+                Buds = null;
+                break;
+            case 5:
+                Next = null;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -501,7 +555,7 @@ public readonly struct VineRef : global::ProtoPacket.Test.Levels.Messages.IVineV
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5];
+    internal static readonly ushort[] _knownTags = [1, 2, 3, 4, 5];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -583,12 +637,28 @@ public readonly struct VineRef : global::ProtoPacket.Test.Levels.Messages.IVineV
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Length,
+            2 => Leaf,
+            3 => Bud,
+            4 => Buds,
+            5 => Next,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="Vine"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class VineBuf : global::ProtoPacket.Test.Levels.Messages.IVineView
+public sealed class VineBuf : global::ProtoPacket.Test.Levels.Messages.IVineView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -752,6 +822,30 @@ public sealed class VineBuf : global::ProtoPacket.Test.Levels.Messages.IVineView
         byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(field.Span, index, value);
         global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 4, encoded);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Test.Levels.Messages.VineRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -865,7 +959,7 @@ public readonly struct VineBuilder : global::ProtoPacket.Codecs.IEncoder<global:
 /// <summary>
 /// The read access to a <see cref="Vine"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface IVineView
+public interface IVineView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// A number, which has no levels.

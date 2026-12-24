@@ -656,6 +656,9 @@ Error measure_elements(const R& elements, const P& project, bool is_list, std::s
 }
 
 /// Writes the checked `elements` of the codec `E`, as a list if it `is_list`. Returns the end.
+///
+/// # Note
+/// - The bits of a byte are read before it is written, so they can be from a view of the target.
 template <typename E, typename R, typename P>
 std::uint8_t* write_elements(const R& elements, const P& project, bool is_list,
                              std::uint8_t* out) {
@@ -664,20 +667,24 @@ std::uint8_t* write_elements(const R& elements, const P& project, bool is_list,
         return out;
     }
     if constexpr (E::is_bool) {
-        const std::size_t size =
-            is_list ? Elements<E>::bitset_size(count) : Elements<E>::bits_size(count);
-        std::memset(out, 0, size);
         std::size_t i = 0;
+        unsigned bits = 0;
         static_cast<void>(each(elements, [&](const auto& element) {
-            const bool bit = project(element);
-            out[i / 8] = static_cast<std::uint8_t>(out[i / 8] | (bit ? 1U : 0U) << (i % 8));
+            bits |= (project(element) ? 1U : 0U) << (i % 8);
             ++i;
+            if (i % 8 == 0) {
+                *out++ = static_cast<std::uint8_t>(bits);
+                bits = 0;
+            }
             return Error::None;
         }));
         if (is_list) {
-            out[count / 8] = static_cast<std::uint8_t>(out[count / 8] | 1U << (count % 8));
+            bits |= 1U << (count % 8);
         }
-        return out + size;
+        if (is_list || count % 8 != 0) {
+            *out++ = static_cast<std::uint8_t>(bits);
+        }
+        return out;
     } else if (E::is_fixed && (E::size > 0 || !is_list)) {
         static_cast<void>(each(elements, [&](const auto& element) {
             out = write_source<E>(project(element), out);

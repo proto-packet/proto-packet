@@ -2,7 +2,8 @@
 
 package levels.messages;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import levels.structs.BudView;
@@ -16,7 +17,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface VineView extends Source<Vine> {
+public interface VineView extends MessageView<Vine> {
     /**
      * A number, which has no levels.
      *
@@ -100,4 +101,16 @@ public interface VineView extends Source<Vine> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.length().orElse(null);
+            case 2 -> this.leaf().orElse(null);
+            case 3 -> this.bud().orElse(null);
+            case 4 -> this.buds().orElse(null);
+            case 5 -> this.next().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

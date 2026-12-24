@@ -4,7 +4,7 @@ use crate::{Docs, GenError};
 use code_gen::kotlin::{
     Access, Class, Function, IfStatement, Object, Property, Signature, Var, VarInit, WhenCase,
     WhenStatement, WhileLoop, WithAccess, WithComments, WithCompanion, WithExpression,
-    WithFunctions, WithProperties, WithResult, WithSupertypes,
+    WithFunctions, WithProperties, WithResult, WithSupertypes, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
 use proto_packet_tree::{Message, MessageField, ModPath, TypeDec};
@@ -53,6 +53,7 @@ impl KotlinGenerator {
             .with_supertype(file.rt("Packet"))
             .with_supertype(format!("{}<{name}>", file.kt("Comparable")))
             .with_supertype(self.form_name(file, type_dec, Form::View));
+        class.add_function(self.gen_drop_field(file, &locals, &fields));
         class.add_function(self.gen_drop_unknown_fields(file, &fields));
         class.add_function(self.gen_message_encode(file, &locals, &fields));
         class.add_function(self.gen_fields_write_json(
@@ -129,6 +130,48 @@ impl KotlinGenerator {
             .field
             .tag_number
             .expect("a message field has a tag number")
+    }
+
+    /// Generates the function that creates a copy of the message without the field of a tag number.
+    fn gen_drop_field(
+        &self,
+        file: &JvmFile<'_>,
+        locals: &Locals,
+        fields: &[StoredField],
+    ) -> Function {
+        let tag_number: &str = locals.tag_number.as_str();
+        let drop_unknown: String = format!(
+            "this.copy({0} = {1}.dropUnknownField(this.{0}, {tag_number}))",
+            Self::UNKNOWN_FIELDS,
+            file.rt("codec.Messages")
+        );
+        let function: Function = Function::from(
+            Signature::from(Self::DROP_FIELD)
+                .with_param(Var::from((tag_number, file.kt("Int"))))
+                .with_result(file.type_name()),
+        )
+        .with_comment(format!(
+            " Creates a copy of the message without the field with the `{tag_number}`, known or \
+             not."
+        ))
+        .with_comment("")
+        .with_comment(" A message that doesn't have the field is returned as it is.")
+        .with_statement(
+            IfStatement::from(format!("this.{}({tag_number}) == null", Self::GET_FIELD))
+                .with_success_statements(Block::default().with_literal("return this")),
+        );
+        if fields.is_empty() {
+            return function.with_literal(format!("return {drop_unknown}"));
+        }
+        let mut when: WhenStatement = WhenStatement::from(tag_number).with_return();
+        for field in fields {
+            when.add_when_case(
+                WhenCase::from(self.tag_number(field).to_string())
+                    .with_expression(format!("this.copy({} = null)", field.name())),
+            );
+        }
+        when.add_when_case(WhenCase::from("else").with_expression(drop_unknown));
+        function.with_statement(when)
     }
 
     /// Generates the function that creates a copy of the message without its unknown fields.

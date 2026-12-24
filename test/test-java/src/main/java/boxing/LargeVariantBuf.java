@@ -40,9 +40,7 @@ public final class LargeVariantBuf implements LargeVariantView {
      * @return the buf
      */
     public static LargeVariantBuf from(Source<LargeVariant> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new LargeVariantBuf(writer.toByteArray());
+        return new LargeVariantBuf(Writer.encode(value));
     }
 
     /**

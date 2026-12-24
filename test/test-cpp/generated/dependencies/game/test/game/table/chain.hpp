@@ -246,4 +246,10 @@ inline std::uint8_t* Type<::test::game::table::Chain>::write(const Builder& valu
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::test::game::table::Chain>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "next", .tag = 0}, value.next);
+    f(FieldInfo{.name = "trail", .tag = 0}, value.trail);
+}
+
 } // namespace proto_packet::codec

@@ -141,4 +141,9 @@ inline Error Type<::deprecated::Keyword>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::deprecated::Keyword>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "deprecated", .tag = 0}, value.deprecated);
+}
+
 } // namespace proto_packet::codec

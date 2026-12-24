@@ -1,0 +1,9 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A message with functions for its fields by tag number.
+message Label {}
+
+// A struct renamed in C to the name of a function of the message.
+struct Link {
+    config c.name = "Label_remove_field";
+}

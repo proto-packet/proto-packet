@@ -41,9 +41,7 @@ public final class SmallBuf implements SmallView, SmallViewMut {
      * @return the buf
      */
     public static SmallBuf from(Source<Small> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new SmallBuf(writer.toByteArray());
+        return new SmallBuf(Writer.encode(value));
     }
 
     /**

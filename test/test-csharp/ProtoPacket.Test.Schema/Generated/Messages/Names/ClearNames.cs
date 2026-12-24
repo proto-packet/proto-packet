@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Messages.Names;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class ClearNames : global::System.IEquatable<global::ProtoPacket.Test.Messages.Names.ClearNames>, global::System.IComparable<global::ProtoPacket.Test.Messages.Names.ClearNames>, global::ProtoPacket.Test.Messages.Names.IClearNamesView
+public sealed partial class ClearNames : global::System.IEquatable<global::ProtoPacket.Test.Messages.Names.ClearNames>, global::System.IComparable<global::ProtoPacket.Test.Messages.Names.ClearNames>, global::ProtoPacket.Test.Messages.Names.IClearNamesView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -38,6 +38,48 @@ public sealed partial class ClearNames : global::System.IEquatable<global::Proto
 
     byte? global::ProtoPacket.Test.Messages.Names.IClearNamesView.Name => Name;
     byte? global::ProtoPacket.Test.Messages.Names.IClearNamesView.ClearName => ClearName;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Name,
+            2 => ClearName,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                Name = null;
+                break;
+            case 2:
+                ClearName = null;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -381,7 +423,7 @@ public readonly struct ClearNamesRef : global::ProtoPacket.Test.Messages.Names.I
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 2];
+    internal static readonly ushort[] _knownTags = [1, 2];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -445,12 +487,25 @@ public readonly struct ClearNamesRef : global::ProtoPacket.Test.Messages.Names.I
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Name,
+            2 => ClearName,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="ClearNames"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class ClearNamesBuf : global::ProtoPacket.Test.Messages.Names.IClearNamesView
+public sealed class ClearNamesBuf : global::ProtoPacket.Test.Messages.Names.IClearNamesView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -556,6 +611,30 @@ public sealed class ClearNamesBuf : global::ProtoPacket.Test.Messages.Names.ICle
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
         }
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Test.Messages.Names.ClearNamesRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -633,7 +712,7 @@ public readonly struct ClearNamesBuilder : global::ProtoPacket.Codecs.IEncoder<g
 /// <summary>
 /// The read access to a <see cref="ClearNames"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface IClearNamesView
+public interface IClearNamesView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// A field without a clear function, since a buf sets it from its value.

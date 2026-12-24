@@ -69,6 +69,14 @@ inline void EntryBuf::clear_value() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline bool EntryBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void EntryBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::messages::collections::Entry>::tags);
+}
+
 inline Entry EntryView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -288,6 +296,12 @@ inline std::uint8_t* Type<::messages::collections::Entry>::write(const Builder& 
         writer.end(write_source<U32>(*value.value, writer.begin(2)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::messages::collections::Entry>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "key", .tag = 1}, value.key);
+    f(FieldInfo{.name = "value", .tag = 2}, value.value);
 }
 
 } // namespace proto_packet::codec

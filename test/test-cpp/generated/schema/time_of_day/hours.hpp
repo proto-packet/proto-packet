@@ -192,4 +192,10 @@ inline Error Type<::time_of_day::Hours>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::time_of_day::Hours>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "opens", .tag = 0}, value.opens);
+    f(FieldInfo{.name = "closes", .tag = 0}, value.closes);
+}
+
 } // namespace proto_packet::codec

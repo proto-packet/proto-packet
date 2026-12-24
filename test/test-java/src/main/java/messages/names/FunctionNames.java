@@ -3,6 +3,7 @@
 package messages.names;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
@@ -51,7 +52,11 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class FunctionNames implements Packet, Comparable<FunctionNames>, FunctionNamesView {
+public final class FunctionNames
+        implements Packet,
+                Comparable<FunctionNames>,
+                FunctionNamesView,
+                MutableMessage<FunctionNames> {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -621,8 +626,35 @@ public final class FunctionNames implements Packet, Comparable<FunctionNames>, F
     }
 
     /**
+     * Drops the field with the tag number, known or not.
+     *
+     * @param tagNumber the tag number
+     * @return whether the message had it
+     */
+    @Override
+    public boolean dropField(int tagNumber) {
+        if (this.getField(tagNumber) == null) {
+            return false;
+        }
+        switch (tagNumber) {
+            case 1 -> this.clearDefault();
+            case 2 -> this.clearNew();
+            case 3 -> this.clearValidate();
+            case 4 -> this.clearAsBytes();
+            case 5 -> this.clearUnknownFields();
+            case 6 -> this.clearEncodeToVec();
+            case 7 -> this.clearMin();
+            case 8 -> this.clearInto();
+            default ->
+                    this.unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber);
+        }
+        return true;
+    }
+
+    /**
      * Drops the fields the message doesn't know.
      */
+    @Override
     public void dropUnknownFields() {
         this.unknownFields = List.of();
     }

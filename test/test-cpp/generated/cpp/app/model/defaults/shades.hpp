@@ -178,4 +178,9 @@ inline std::uint8_t* Type<::app::model::defaults::Shades>::write(const Builder& 
     return out + 4;
 }
 
+template <typename V, typename F>
+void Type<::app::model::defaults::Shades>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "shades", .tag = 0}, value.shades);
+}
+
 } // namespace proto_packet::codec

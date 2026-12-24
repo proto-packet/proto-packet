@@ -58,6 +58,14 @@ inline void OldLabelBuf::clear_text() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline bool OldLabelBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void OldLabelBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::deprecated::OldLabel>::tags);
+}
+
 inline OldLabel OldLabelView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -220,6 +228,11 @@ inline std::uint8_t* Type<::deprecated::OldLabel>::write(const Builder& value, s
         writer.end(write_source<String>(*value.text, writer.begin(1)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::deprecated::OldLabel>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "text", .tag = 1}, value.text);
 }
 
 } // namespace proto_packet::codec

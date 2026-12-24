@@ -64,6 +64,23 @@ private constructor(
         unknownFields: List<UnknownField> = this.unknownFields,
     ): EdgeTags = EdgeTags(min, max, unknownFields)
 
+    /**
+     * Creates a copy of the message without the field with the `tagNumber`, known or not.
+     *
+     * A message that doesn't have the field is returned as it is.
+     */
+    fun dropField(tagNumber: Int): EdgeTags {
+        if (this.getField(tagNumber) == null) {
+            return this
+        }
+        return when (tagNumber) {
+            1 -> this.copy(min = null)
+            65535 -> this.copy(max = null)
+            else ->
+                this.copy(unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber))
+        }
+    }
+
     /** Creates a copy of the message without the fields it doesn't know. */
     fun dropUnknownFields(): EdgeTags = EdgeTags(this.min, this.max, emptyList(), Unit)
 

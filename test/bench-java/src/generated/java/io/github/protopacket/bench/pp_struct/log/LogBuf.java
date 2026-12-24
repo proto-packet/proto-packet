@@ -45,9 +45,7 @@ public final class LogBuf implements LogView, LogViewMut {
      * @return the buf
      */
     public static LogBuf from(Source<Log> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new LogBuf(writer.toByteArray());
+        return new LogBuf(Writer.encode(value));
     }
 
     /**

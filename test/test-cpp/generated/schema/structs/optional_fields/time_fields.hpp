@@ -451,4 +451,13 @@ inline Error Type<::structs::optional_fields::TimeFields>::validate(Bytes bytes)
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::optional_fields::TimeFields>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 0}, value.one);
+    f(FieldInfo{.name = "two", .tag = 0}, value.two);
+    f(FieldInfo{.name = "three", .tag = 0}, value.three);
+    f(FieldInfo{.name = "four", .tag = 0}, value.four);
+    f(FieldInfo{.name = "five", .tag = 0}, value.five);
+}
+
 } // namespace proto_packet::codec

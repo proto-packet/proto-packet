@@ -38,9 +38,7 @@ public final class LeafBuf implements LeafView, LeafViewMut {
      * @return the buf
      */
     public static LeafBuf from(Source<Leaf> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new LeafBuf(writer.toByteArray());
+        return new LeafBuf(Writer.encode(value));
     }
 
     /**

@@ -192,4 +192,10 @@ inline Error Type<::structs::plain::Letters>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::plain::Letters>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "first", .tag = 0}, value.first);
+    f(FieldInfo{.name = "second", .tag = 0}, value.second);
+}
+
 } // namespace proto_packet::codec

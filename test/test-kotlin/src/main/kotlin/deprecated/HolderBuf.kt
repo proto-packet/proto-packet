@@ -55,9 +55,7 @@ class HolderBuf private constructor(private var bytes_: ByteArray) : HolderView,
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Holder>): HolderBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return HolderBuf(writer.toByteArray())
+            return HolderBuf(Writer.encode(value))
         }
     }
 }

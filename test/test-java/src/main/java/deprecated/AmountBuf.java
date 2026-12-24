@@ -39,9 +39,7 @@ public final class AmountBuf implements AmountView {
      * @return the buf
      */
     public static AmountBuf from(Source<Amount> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new AmountBuf(writer.toByteArray());
+        return new AmountBuf(Writer.encode(value));
     }
 
     /**

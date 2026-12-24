@@ -6,6 +6,7 @@ import enums.colors.Color;
 import enums.colors.Level;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
@@ -24,8 +25,9 @@ import java.util.Optional;
 /**
  * A buf of a {@link EnumMessage}: its bytes, which its setters rewrite.
  */
-public final class EnumMessageBuf implements EnumMessageView {
+public final class EnumMessageBuf implements EnumMessageView, MutableMessage<EnumMessage> {
     private byte[] bytes;
+    private static final int[] TAG_NUMBERS = {1, 2, 3};
     private static final Encoder<List<Color>> TWO_ENCODER = Containers.list(Color.CODEC);
     private static final Encoder<Map<? extends Color, ? extends Level>> THREE_ENCODER =
             Encoders.map(Color.CODEC, Level.CODEC);
@@ -53,9 +55,7 @@ public final class EnumMessageBuf implements EnumMessageView {
      * @return the buf
      */
     public static EnumMessageBuf from(Source<EnumMessage> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new EnumMessageBuf(writer.toByteArray());
+        return new EnumMessageBuf(Writer.encode(value));
     }
 
     /**
@@ -100,6 +100,11 @@ public final class EnumMessageBuf implements EnumMessageView {
     @Override
     public List<UnknownField> unknownFields() {
         return this.asRef().unknownFields();
+    }
+
+    @Override
+    public Object getField(int tagNumber) {
+        return this.asRef().getField(tagNumber);
     }
 
     /**
@@ -214,6 +219,31 @@ public final class EnumMessageBuf implements EnumMessageView {
         }
         this.bytes = Messages.setField(this.bytes, 3, writer);
         return true;
+    }
+
+    /**
+     * Drops the field with the tag number, known or not.
+     *
+     * <p>A ref got before keeps the old bytes.
+     *
+     * @param tagNumber the tag number
+     * @return whether the message had it
+     */
+    @Override
+    public boolean dropField(int tagNumber) {
+        boolean isPresent = Messages.find(this.bytes, 0, this.bytes.length, tagNumber) >= 0;
+        this.bytes = Messages.setField(this.bytes, tagNumber, null);
+        return isPresent;
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * <p>A ref got before keeps the old bytes.
+     */
+    @Override
+    public void dropUnknownFields() {
+        this.bytes = Messages.dropUnknownFields(this.bytes, TAG_NUMBERS);
     }
 
     /**

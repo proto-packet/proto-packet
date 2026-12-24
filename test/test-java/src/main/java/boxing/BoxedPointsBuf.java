@@ -45,9 +45,7 @@ public final class BoxedPointsBuf implements BoxedPointsView, BoxedPointsViewMut
      * @return the buf
      */
     public static BoxedPointsBuf from(Source<BoxedPoints> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BoxedPointsBuf(writer.toByteArray());
+        return new BoxedPointsBuf(Writer.encode(value));
     }
 
     /**

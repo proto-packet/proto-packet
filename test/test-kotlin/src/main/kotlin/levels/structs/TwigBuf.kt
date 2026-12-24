@@ -54,9 +54,7 @@ class TwigBuf private constructor(private var bytes_: ByteArray) : TwigView, Twi
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Twig>): TwigBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return TwigBuf(writer.toByteArray())
+            return TwigBuf(Writer.encode(value))
         }
     }
 }

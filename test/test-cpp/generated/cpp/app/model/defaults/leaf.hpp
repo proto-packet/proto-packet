@@ -144,4 +144,9 @@ inline Error Type<::app::model::defaults::Leaf>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::app::model::defaults::Leaf>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "value", .tag = 0}, value.value);
+}
+
 } // namespace proto_packet::codec

@@ -3,6 +3,7 @@
 package messages.optional_fields;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
@@ -60,7 +61,11 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class IntegerFields implements Packet, Comparable<IntegerFields>, IntegerFieldsView {
+public final class IntegerFields
+        implements Packet,
+                Comparable<IntegerFields>,
+                IntegerFieldsView,
+                MutableMessage<IntegerFields> {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -656,8 +661,37 @@ public final class IntegerFields implements Packet, Comparable<IntegerFields>, I
     }
 
     /**
+     * Drops the field with the tag number, known or not.
+     *
+     * @param tagNumber the tag number
+     * @return whether the message had it
+     */
+    @Override
+    public boolean dropField(int tagNumber) {
+        if (this.getField(tagNumber) == null) {
+            return false;
+        }
+        switch (tagNumber) {
+            case 1 -> this.clearOne();
+            case 2 -> this.clearTwo();
+            case 3 -> this.clearThree();
+            case 4 -> this.clearFour();
+            case 5 -> this.clearFive();
+            case 6 -> this.clearSix();
+            case 7 -> this.clearSeven();
+            case 8 -> this.clearEight();
+            case 9 -> this.clearNine();
+            case 10 -> this.clearTen();
+            default ->
+                    this.unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber);
+        }
+        return true;
+    }
+
+    /**
      * Drops the fields the message doesn't know.
      */
+    @Override
     public void dropUnknownFields() {
         this.unknownFields = List.of();
     }

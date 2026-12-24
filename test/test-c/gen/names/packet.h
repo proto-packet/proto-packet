@@ -620,6 +620,28 @@ static inline pp_error high_tags_SingleHigh_read_json(
     return pp_read_json(&high_tags_SingleHigh_type, json, len, arena, value);
 }
 
+static inline const void *high_tags_SingleHigh_get_field(
+    const high_tags_SingleHigh *value,
+    uint16_t tag
+) {
+    return pp_get_field(&high_tags_SingleHigh_type, value, tag);
+}
+
+static inline const pp_unknown_field *high_tags_SingleHigh_get_unknown_field(
+    const high_tags_SingleHigh *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&high_tags_SingleHigh_type, value, tag);
+}
+
+static inline bool high_tags_SingleHigh_remove_field(high_tags_SingleHigh *value, uint16_t tag) {
+    return pp_remove_field(&high_tags_SingleHigh_type, value, tag);
+}
+
+static inline void high_tags_SingleHigh_remove_unknown_fields(high_tags_SingleHigh *value) {
+    pp_remove_unknown_fields(&high_tags_SingleHigh_type, value);
+}
+
 static inline pp_error high_tags_SingleHighRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -727,6 +749,17 @@ static inline pp_error high_tags_SingleHighBuf_clear_first(high_tags_SingleHighB
     return pp_buf_set_message_field(&high_tags_SingleHigh_type, buf, 65, NULL);
 }
 
+static inline bool high_tags_SingleHighBuf_remove_field(
+    high_tags_SingleHighBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&high_tags_SingleHigh_type, buf, tag);
+}
+
+static inline void high_tags_SingleHighBuf_remove_unknown_fields(high_tags_SingleHighBuf *buf) {
+    pp_buf_remove_unknown_fields(&high_tags_SingleHigh_type, buf);
+}
+
 #define high_tags_OnlyHighTags_kind PP_KIND_MESSAGE
 #define high_tags_OnlyHighTags_fixed_size PP_VARIABLE_SIZE
 
@@ -797,6 +830,31 @@ static inline pp_error high_tags_OnlyHighTags_read_json(
     high_tags_OnlyHighTags *value
 ) {
     return pp_read_json(&high_tags_OnlyHighTags_type, json, len, arena, value);
+}
+
+static inline const void *high_tags_OnlyHighTags_get_field(
+    const high_tags_OnlyHighTags *value,
+    uint16_t tag
+) {
+    return pp_get_field(&high_tags_OnlyHighTags_type, value, tag);
+}
+
+static inline const pp_unknown_field *high_tags_OnlyHighTags_get_unknown_field(
+    const high_tags_OnlyHighTags *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&high_tags_OnlyHighTags_type, value, tag);
+}
+
+static inline bool high_tags_OnlyHighTags_remove_field(
+    high_tags_OnlyHighTags *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&high_tags_OnlyHighTags_type, value, tag);
+}
+
+static inline void high_tags_OnlyHighTags_remove_unknown_fields(high_tags_OnlyHighTags *value) {
+    pp_remove_unknown_fields(&high_tags_OnlyHighTags_type, value);
 }
 
 static inline pp_error high_tags_OnlyHighTagsRef_new(
@@ -951,6 +1009,17 @@ static inline pp_error high_tags_OnlyHighTagsBuf_clear_last(high_tags_OnlyHighTa
     return pp_buf_set_message_field(&high_tags_OnlyHighTags_type, buf, 65535, NULL);
 }
 
+static inline bool high_tags_OnlyHighTagsBuf_remove_field(
+    high_tags_OnlyHighTagsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&high_tags_OnlyHighTags_type, buf, tag);
+}
+
+static inline void high_tags_OnlyHighTagsBuf_remove_unknown_fields(high_tags_OnlyHighTagsBuf *buf) {
+    pp_buf_remove_unknown_fields(&high_tags_OnlyHighTags_type, buf);
+}
+
 #define high_tags_MixedHighTags_kind PP_KIND_MESSAGE
 #define high_tags_MixedHighTags_fixed_size PP_VARIABLE_SIZE
 
@@ -1021,6 +1090,31 @@ static inline pp_error high_tags_MixedHighTags_read_json(
     high_tags_MixedHighTags *value
 ) {
     return pp_read_json(&high_tags_MixedHighTags_type, json, len, arena, value);
+}
+
+static inline const void *high_tags_MixedHighTags_get_field(
+    const high_tags_MixedHighTags *value,
+    uint16_t tag
+) {
+    return pp_get_field(&high_tags_MixedHighTags_type, value, tag);
+}
+
+static inline const pp_unknown_field *high_tags_MixedHighTags_get_unknown_field(
+    const high_tags_MixedHighTags *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&high_tags_MixedHighTags_type, value, tag);
+}
+
+static inline bool high_tags_MixedHighTags_remove_field(
+    high_tags_MixedHighTags *value,
+    uint16_t tag
+) {
+    return pp_remove_field(&high_tags_MixedHighTags_type, value, tag);
+}
+
+static inline void high_tags_MixedHighTags_remove_unknown_fields(high_tags_MixedHighTags *value) {
+    pp_remove_unknown_fields(&high_tags_MixedHighTags_type, value);
 }
 
 static inline pp_error high_tags_MixedHighTagsRef_new(
@@ -1219,6 +1313,19 @@ static inline pp_error high_tags_MixedHighTagsBuf_set_last_high(
 
 static inline pp_error high_tags_MixedHighTagsBuf_clear_last_high(high_tags_MixedHighTagsBuf *buf) {
     return pp_buf_set_message_field(&high_tags_MixedHighTags_type, buf, 65535, NULL);
+}
+
+static inline bool high_tags_MixedHighTagsBuf_remove_field(
+    high_tags_MixedHighTagsBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&high_tags_MixedHighTags_type, buf, tag);
+}
+
+static inline void high_tags_MixedHighTagsBuf_remove_unknown_fields(
+    high_tags_MixedHighTagsBuf *buf
+) {
+    pp_buf_remove_unknown_fields(&high_tags_MixedHighTags_type, buf);
 }
 
 #define my_mod_Item_kind PP_KIND_STRUCT
@@ -1976,6 +2083,25 @@ static inline pp_error names_Labels_read_json(
     return pp_read_json(&names_Labels_type, json, len, arena, value);
 }
 
+static inline const void *names_Labels_get_field(const names_Labels *value, uint16_t tag) {
+    return pp_get_field(&names_Labels_type, value, tag);
+}
+
+static inline const pp_unknown_field *names_Labels_get_unknown_field(
+    const names_Labels *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&names_Labels_type, value, tag);
+}
+
+static inline bool names_Labels_remove_field(names_Labels *value, uint16_t tag) {
+    return pp_remove_field(&names_Labels_type, value, tag);
+}
+
+static inline void names_Labels_remove_unknown_fields(names_Labels *value) {
+    pp_remove_unknown_fields(&names_Labels_type, value);
+}
+
 static inline pp_error names_LabelsRef_new(const uint8_t *bytes, size_t len, names_LabelsRef *ref) {
     return pp_ref_new(&names_Labels_type, bytes, len, ref);
 }
@@ -2102,6 +2228,14 @@ static inline pp_error names_LabelsBuf_set_point(names_LabelsBuf *buf, const nam
 
 static inline pp_error names_LabelsBuf_clear_point(names_LabelsBuf *buf) {
     return pp_buf_set_message_field(&names_Labels_type, buf, 3, NULL);
+}
+
+static inline bool names_LabelsBuf_remove_field(names_LabelsBuf *buf, uint16_t tag) {
+    return pp_buf_remove_message_field(&names_Labels_type, buf, tag);
+}
+
+static inline void names_LabelsBuf_remove_unknown_fields(names_LabelsBuf *buf) {
+    pp_buf_remove_unknown_fields(&names_Labels_type, buf);
 }
 
 #define names_Tone_kind PP_KIND_ENUM

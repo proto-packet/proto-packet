@@ -168,13 +168,7 @@ const char *support_unescape(char *in) {
     return text;
 }
 
-/** Checks that the `value` encodes to the `len` `bytes`. */
-static void support_check_bytes(
-    const pp_type *type,
-    const void *value,
-    const uint8_t *bytes,
-    size_t len
-) {
+void support_check_bytes(const pp_type *type, const void *value, const uint8_t *bytes, size_t len) {
     pp_arena arena;
     pp_arena_init(&arena);
     pp_bytes encoded = {NULL, 0};
@@ -197,6 +191,48 @@ static void support_check_bytes(
         }
     }
     pp_arena_free(&arena);
+}
+
+pp_bytes support_message(const pp_unknown_field *fields, size_t count, pp_arena *arena) {
+    pp_bytes message = {NULL, 0};
+    if (count == 0) {
+        return message;
+    }
+    uint64_t bits = 0;
+    uint16_t high_count = 0;
+    size_t len = 10 + 4 * (count - 1);
+    for (size_t i = 0; i < count; i++) {
+        if (fields[i].tag <= 64) {
+            bits |= (uint64_t)1 << (fields[i].tag - 1);
+        } else {
+            high_count++;
+            len += 2;
+        }
+        len += fields[i].value.len;
+    }
+    uint8_t *bytes = pp_arena_alloc(arena, len, 1);
+    if (!CHECK(bytes != NULL)) {
+        return message;
+    }
+    uint8_t *p = pp_put_u64(pp_put_u16(bytes, high_count), bits);
+    for (size_t i = count - high_count; i < count; i++) {
+        p = pp_put_u16(p, fields[i].tag);
+    }
+    uint32_t end = (uint32_t)(4 * (count - 1));
+    for (size_t i = 0; i + 1 < count; i++) {
+        end += (uint32_t)fields[i].value.len;
+        p = pp_put_u32(p, end);
+    }
+    for (size_t i = 0; i < count; i++) {
+        if (fields[i].value.len > 0) {
+            memcpy(p, fields[i].value.data, fields[i].value.len);
+            p += fields[i].value.len;
+        }
+    }
+    CHECK(p == bytes + len);
+    message.data = bytes;
+    message.len = len;
+    return message;
 }
 
 /** Checks that the `value` writes the `json`. */

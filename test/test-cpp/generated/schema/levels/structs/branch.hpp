@@ -621,4 +621,15 @@ inline std::uint8_t* Type<::levels::structs::Branch>::write(const Builder& value
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::levels::structs::Branch>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "leaf", .tag = 0}, value.leaf);
+    f(FieldInfo{.name = "twig", .tag = 0}, value.twig);
+    f(FieldInfo{.name = "bud", .tag = 0}, value.bud);
+    f(FieldInfo{.name = "pair", .tag = 0}, value.pair);
+    f(FieldInfo{.name = "buds", .tag = 0}, value.buds);
+    f(FieldInfo{.name = "labels", .tag = 0}, value.labels);
+    f(FieldInfo{.name = "next", .tag = 0}, value.next);
+}
+
 } // namespace proto_packet::codec

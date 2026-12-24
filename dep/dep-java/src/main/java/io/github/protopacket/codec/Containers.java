@@ -1009,11 +1009,18 @@ public final class Containers {
         if (map.isEmpty()) {
             return;
         }
-        checkOrder(map.keySet(), key);
+        List<K> keys = new ArrayList<>(map.size());
+        List<V> values = new ArrayList<>(map.size());
+        map.forEach(
+                (k, v) -> {
+                    keys.add(k);
+                    values.add(v);
+                });
+        checkOrder(keys, key);
         int start = writer.reserve(4);
-        Elements.encodeList(map.keySet(), key, writer);
+        Elements.encodeList(keys, key, writer);
         writer.setInt(start, writer.length() - start);
-        Elements.encodeArray(map.values(), value, writer);
+        Elements.encodeArray(values, value, writer);
     }
 
     /**

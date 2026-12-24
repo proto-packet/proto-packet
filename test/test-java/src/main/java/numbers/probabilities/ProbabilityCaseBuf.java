@@ -41,9 +41,7 @@ public final class ProbabilityCaseBuf implements ProbabilityCaseView {
      * @return the buf
      */
     public static ProbabilityCaseBuf from(Source<ProbabilityCase> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new ProbabilityCaseBuf(writer.toByteArray());
+        return new ProbabilityCaseBuf(Writer.encode(value));
     }
 
     /**

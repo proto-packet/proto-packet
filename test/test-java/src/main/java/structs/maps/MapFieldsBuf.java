@@ -75,9 +75,7 @@ public final class MapFieldsBuf implements MapFieldsView, MapFieldsViewMut {
      * @return the buf
      */
     public static MapFieldsBuf from(Source<MapFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new MapFieldsBuf(writer.toByteArray());
+        return new MapFieldsBuf(Writer.encode(value));
     }
 
     /**

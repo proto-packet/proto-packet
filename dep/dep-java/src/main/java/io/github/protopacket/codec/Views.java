@@ -116,9 +116,7 @@ public final class Views {
      * @return the value
      */
     public static <T> T decode(Source<T> source, Codec<T> codec) {
-        Writer writer = new Writer();
-        source.encodeTo(writer);
-        byte[] bytes = writer.toByteArray();
+        byte[] bytes = Writer.encode(source);
         return decode(codec, bytes, 0, bytes.length);
     }
 

@@ -1,5 +1,9 @@
 # Future
 
+## Type System
+
+- Add generic structs, messages and variants.
+
 ## C
 
 - Change an element of a C buf in its bytes, without decoding the whole field to an arena first.
@@ -25,7 +29,6 @@
 
 - Add a Netty adapter of the services, like the Jetty one.
 - Take a list of numbers mapped by a function in a builder, like a list of other values.
-- Add an encoded-length pass, so an encoding is written into one array of its size.
 - Add setters of the unknown fields of a message.
 - Add the pipeline and the setters of the Rust benchmarks to the Java benchmarks.
 - Publish the runtime to Maven Central.

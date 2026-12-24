@@ -40,9 +40,7 @@ public final class WideBuf implements WideView, WideViewMut {
      * @return the buf
      */
     public static WideBuf from(Source<Wide> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new WideBuf(writer.toByteArray());
+        return new WideBuf(Writer.encode(value));
     }
 
     /**

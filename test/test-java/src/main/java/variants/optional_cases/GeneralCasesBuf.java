@@ -40,9 +40,7 @@ public final class GeneralCasesBuf implements GeneralCasesView {
      * @return the buf
      */
     public static GeneralCasesBuf from(Source<GeneralCases> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new GeneralCasesBuf(writer.toByteArray());
+        return new GeneralCasesBuf(Writer.encode(value));
     }
 
     /**

@@ -2,7 +2,8 @@
 
 package time_of_day
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.TimeOfDay
 import io.github.protopacket.types.UnknownField
 
@@ -11,7 +12,7 @@ import io.github.protopacket.types.UnknownField
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface TimeOfDayMessageView : Source<TimeOfDayMessage> {
+interface TimeOfDayMessageView : MessageView<TimeOfDayMessage> {
     /** A `timeofday` field. */
     val one: TimeOfDay?
 
@@ -21,4 +22,11 @@ interface TimeOfDayMessageView : Source<TimeOfDayMessage> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.one
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

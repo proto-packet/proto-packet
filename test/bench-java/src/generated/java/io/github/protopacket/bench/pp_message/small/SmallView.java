@@ -2,7 +2,8 @@
 
 package io.github.protopacket.bench.pp_message.small;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.Millitime;
 import io.github.protopacket.types.UnknownField;
 
@@ -14,7 +15,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface SmallView extends Source<Small> {
+public interface SmallView extends MessageView<Small> {
     /**
      * Gets {@code id}.
      *
@@ -168,4 +169,19 @@ public interface SmallView extends Source<Small> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.id().orElse(null);
+            case 2 -> this.userId().orElse(null);
+            case 3 -> this.created().orElse(null);
+            case 4 -> this.name().orElse(null);
+            case 5 -> this.email().orElse(null);
+            case 6 -> this.role().orElse(null);
+            case 7 -> this.active().orElse(null);
+            case 8 -> this.age().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

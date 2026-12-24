@@ -49,7 +49,8 @@ rm -r "$target"
 
 # Format: the schema and the projects of the tests are formatted, and each case formats its input to
 # its output, which stays as it is
-"$PACKET" fmt --check "$TEST_DIR/schema" "$TEST_DIR/warnings" "$TEST_DIR/breaking"
+"$PACKET" fmt --check "$TEST_DIR/schema" "$TEST_DIR/wide" "$TEST_DIR/warnings" \
+    "$TEST_DIR/breaking"
 for case in "$TEST_DIR/format/"*/; do
     case="${case%/}"
     formatted="$(mktemp)"

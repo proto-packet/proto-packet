@@ -336,4 +336,13 @@ inline Error Type<::structs::names::FunctionNames>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::names::FunctionNames>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "new", .tag = 0}, value.new_);
+    f(FieldInfo{.name = "decode", .tag = 0}, value.decode);
+    f(FieldInfo{.name = "as_bytes", .tag = 0}, value.as_bytes);
+    f(FieldInfo{.name = "min", .tag = 0}, value.min);
+    f(FieldInfo{.name = "into", .tag = 0}, value.into);
+}
+
 } // namespace proto_packet::codec

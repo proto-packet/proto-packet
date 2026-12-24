@@ -192,4 +192,10 @@ inline Error Type<::app::model::names::Moved>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::app::model::names::Moved>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "x", .tag = 0}, value.first);
+    f(FieldInfo{.name = "y", .tag = 0}, value.y);
+}
+
 } // namespace proto_packet::codec

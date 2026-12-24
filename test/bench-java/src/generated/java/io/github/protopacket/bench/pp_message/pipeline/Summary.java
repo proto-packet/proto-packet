@@ -3,6 +3,7 @@
 package io.github.protopacket.bench.pp_message.pipeline;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
@@ -36,7 +37,8 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Summary implements Packet, Comparable<Summary>, SummaryView {
+public final class Summary
+        implements Packet, Comparable<Summary>, SummaryView, MutableMessage<Summary> {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -489,8 +491,34 @@ public final class Summary implements Packet, Comparable<Summary>, SummaryView {
     }
 
     /**
+     * Drops the field with the tag number, known or not.
+     *
+     * @param tagNumber the tag number
+     * @return whether the message had it
+     */
+    @Override
+    public boolean dropField(int tagNumber) {
+        if (this.getField(tagNumber) == null) {
+            return false;
+        }
+        switch (tagNumber) {
+            case 1 -> this.clearId();
+            case 2 -> this.clearUser();
+            case 3 -> this.clearLabel();
+            case 4 -> this.clearTotal();
+            case 5 -> this.clearCount();
+            case 6 -> this.clearKind();
+            case 7 -> this.clearRegion();
+            default ->
+                    this.unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber);
+        }
+        return true;
+    }
+
+    /**
      * Drops the fields the message doesn't know.
      */
+    @Override
     public void dropUnknownFields() {
         this.unknownFields = List.of();
     }

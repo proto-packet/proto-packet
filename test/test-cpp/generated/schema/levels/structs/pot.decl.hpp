@@ -266,6 +266,8 @@ struct Type<::levels::structs::Pot> : Traits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+    template <typename V, typename F>
+    static void for_each_field(V& value, F& f);
 };
 
 template <>

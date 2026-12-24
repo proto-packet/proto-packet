@@ -69,9 +69,7 @@ class MoveBuf private constructor(private var bytes_: ByteArray) : MoveView {
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Move>): MoveBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return MoveBuf(writer.toByteArray())
+            return MoveBuf(Writer.encode(value))
         }
     }
 }

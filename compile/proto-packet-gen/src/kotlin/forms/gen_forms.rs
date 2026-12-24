@@ -43,6 +43,9 @@ pub(crate) struct Getter {
     /// Whether it is a function, which a case of a variant is.
     pub(crate) is_function: bool,
 
+    /// The name of its `Int` parameter, which only the getter of a field by its tag number has.
+    pub(crate) param: Option<String>,
+
     /// The expression of its value in a ref.
     pub(crate) value: String,
 }
@@ -62,6 +65,7 @@ impl Getter {
             comments,
             is_deprecated,
             is_function: false,
+            param: None,
             value: String::default(),
         }
     }
@@ -69,6 +73,12 @@ impl Getter {
     /// Makes the getter a function. Returns the getter itself.
     pub(crate) fn with_function(mut self) -> Self {
         self.is_function = true;
+        self
+    }
+
+    /// Sets the name of the `Int` parameter of a function. Returns the getter itself.
+    pub(crate) fn with_param(mut self, param: String) -> Self {
+        self.param = Some(param);
         self
     }
 
@@ -283,14 +293,18 @@ impl KotlinGenerator {
     //! View Interfaces
 
     /// Generates the view interface of the type with the `native` name, with the `getters`.
+    ///
+    /// # Note
+    /// - It extends the runtime interface with the name `extends`. (ex: `Source`)
     pub(crate) fn gen_view_interface(
         &self,
         file: &JvmFile<'_>,
+        extends: &str,
         native: &str,
         getters: &[Getter],
     ) -> Interface {
         let mut interface: Interface = Interface::from(file.type_name())
-            .with_supertype(format!("{}<{native}>", file.rt("Source")));
+            .with_supertype(format!("{}<{native}>", file.rt(extends)));
         for getter in getters {
             if getter.is_function {
                 let mut signature: SignatureDec = SignatureDec::from(
@@ -341,18 +355,23 @@ impl KotlinGenerator {
         C: WithProperties + WithFunctions,
     {
         for getter in getters {
-            let value: String = if delegate {
-                let call: &str = if getter.is_function { "()" } else { "" };
-                format!("asRef().{}{call}", getter.name)
-            } else {
+            let param: &str = getter.param.as_deref().unwrap_or_default();
+            let value: String = if !delegate {
                 getter.value.clone()
+            } else if getter.is_function {
+                format!("asRef().{}({param})", getter.name)
+            } else {
+                format!("asRef().{}", getter.name)
             };
             if getter.is_function {
-                let mut function: Function = Function::from(
-                    Signature::from(getter.name.as_str()).with_result(getter.ref_type.as_str()),
-                )
-                .with_modifier(Modifier::Override)
-                .with_expression(value);
+                let mut signature: Signature =
+                    Signature::from(getter.name.as_str()).with_result(getter.ref_type.as_str());
+                if getter.param.is_some() {
+                    signature.add_param(Var::from((param, file.kt("Int"))));
+                }
+                let mut function: Function = Function::from(signature)
+                    .with_modifier(Modifier::Override)
+                    .with_expression(value);
                 if getter.is_deprecated {
                     self.add_deprecated(file, &mut function);
                 }
@@ -590,12 +609,10 @@ impl KotlinGenerator {
     ) -> (Class, Object) {
         let locals: Locals = Locals::new(file);
         let bytes: &str = locals.bytes.as_str();
-        let writer: &str = locals.writer.as_str();
         let value: &str = locals.value.as_str();
         let name: &str = file.type_name();
         let native: String = self.native_name(file, type_dec);
         let ref_name: String = self.form_name(file, type_dec, Form::Ref);
-        let kotlin_writer: String = file.rt("Writer");
         let mut class: Class = Class::from(name)
             .with_supertype(self.form_name(file, type_dec, Form::View))
             .with_param(
@@ -642,12 +659,10 @@ impl KotlinGenerator {
                 .with_comment(format!(
                     " Creates a buf of the bytes of the `{value}`, a ref, a buf or a builder."
                 ))
-                .with_statement(VarInit::from((
-                    Var::from((writer, kotlin_writer.as_str())),
-                    format!("{kotlin_writer}()"),
-                )))
-                .with_literal(format!("{value}.encodeTo({writer})"))
-                .with_literal(format!("return {name}({writer}.toByteArray())")),
+                .with_literal(format!(
+                    "return {name}({}.encode({value}))",
+                    file.rt("Writer")
+                )),
             );
         (class, companion)
     }
@@ -687,12 +702,8 @@ impl KotlinGenerator {
 
     /// Generates the `encode` function of a builder.
     pub(crate) fn gen_builder_encode(&self, file: &JvmFile<'_>) -> Function {
-        let locals: Locals = Locals::new(file);
-        let writer: &str = locals.writer.as_str();
         Function::from(Signature::from("encode").with_result(file.kt("ByteArray")))
             .with_comment(" Encodes the value to new bytes.")
-            .with_statement(self.new_writer(file, writer))
-            .with_literal(format!("this.encodeTo({writer})"))
-            .with_literal(format!("return {writer}.toByteArray()"))
+            .with_literal(format!("return {}.encode(this)", file.rt("Writer")))
     }
 }

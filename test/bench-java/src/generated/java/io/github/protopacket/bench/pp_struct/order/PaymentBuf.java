@@ -39,9 +39,7 @@ public final class PaymentBuf implements PaymentView {
      * @return the buf
      */
     public static PaymentBuf from(Source<Payment> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new PaymentBuf(writer.toByteArray());
+        return new PaymentBuf(Writer.encode(value));
     }
 
     /**

@@ -2,7 +2,8 @@
 
 package io.github.protopacket.bench.pp_message.order;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.Millitime;
 import io.github.protopacket.types.UnknownField;
 
@@ -15,7 +16,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface OrderView extends Source<Order> {
+public interface OrderView extends MessageView<Order> {
     /**
      * Gets {@code id}.
      *
@@ -148,4 +149,19 @@ public interface OrderView extends Source<Order> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.id().orElse(null);
+            case 2 -> this.customer().orElse(null);
+            case 3 -> this.items().orElse(null);
+            case 4 -> this.attributes().orElse(null);
+            case 5 -> this.status().orElse(null);
+            case 6 -> this.payment().orElse(null);
+            case 7 -> this.created().orElse(null);
+            case 8 -> this.notes().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

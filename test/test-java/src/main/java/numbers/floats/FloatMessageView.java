@@ -2,7 +2,8 @@
 
 package numbers.floats;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.Float128;
 import io.github.protopacket.types.Float16;
 import io.github.protopacket.types.UnknownField;
@@ -15,7 +16,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface FloatMessageView extends Source<FloatMessage> {
+public interface FloatMessageView extends MessageView<FloatMessage> {
     /**
      * An <code>f16</code> field.
      *
@@ -64,4 +65,14 @@ public interface FloatMessageView extends Source<FloatMessage> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.one().orElse(null);
+            case 2 -> this.two().orElse(null);
+            case 3 -> this.three().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

@@ -2,7 +2,8 @@
 
 package io.github.protopacket.bench.pp_message.order;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface CardView extends Source<Card> {
+public interface CardView extends MessageView<Card> {
     /**
      * Gets {@code network}.
      *
@@ -55,4 +56,13 @@ public interface CardView extends Source<Card> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.network().orElse(null);
+            case 2 -> this.last4().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

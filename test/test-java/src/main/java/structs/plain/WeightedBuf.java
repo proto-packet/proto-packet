@@ -39,9 +39,7 @@ public final class WeightedBuf implements WeightedView, WeightedViewMut {
      * @return the buf
      */
     public static WeightedBuf from(Source<Weighted> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new WeightedBuf(writer.toByteArray());
+        return new WeightedBuf(Writer.encode(value));
     }
 
     /**

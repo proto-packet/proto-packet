@@ -3,6 +3,7 @@
 package io.github.protopacket.bench.pp_message.pipeline;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
@@ -46,7 +47,8 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Profile implements Packet, Comparable<Profile>, ProfileView {
+public final class Profile
+        implements Packet, Comparable<Profile>, ProfileView, MutableMessage<Profile> {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -1077,8 +1079,43 @@ public final class Profile implements Packet, Comparable<Profile>, ProfileView {
     }
 
     /**
+     * Drops the field with the tag number, known or not.
+     *
+     * @param tagNumber the tag number
+     * @return whether the message had it
+     */
+    @Override
+    public boolean dropField(int tagNumber) {
+        if (this.getField(tagNumber) == null) {
+            return false;
+        }
+        switch (tagNumber) {
+            case 1 -> this.clearId();
+            case 2 -> this.clearName();
+            case 3 -> this.clearEmail();
+            case 4 -> this.clearAge();
+            case 5 -> this.clearCountry();
+            case 6 -> this.clearCity();
+            case 7 -> this.clearScore();
+            case 8 -> this.clearLevel();
+            case 9 -> this.clearCreated();
+            case 10 -> this.clearUpdated();
+            case 11 -> this.clearPlan();
+            case 12 -> this.clearVisits();
+            case 13 -> this.clearSpent();
+            case 14 -> this.clearReferrer();
+            case 15 -> this.clearLang();
+            case 16 -> this.clearActive();
+            default ->
+                    this.unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber);
+        }
+        return true;
+    }
+
+    /**
      * Drops the fields the message doesn't know.
      */
+    @Override
     public void dropUnknownFields() {
         this.unknownFields = List.of();
     }

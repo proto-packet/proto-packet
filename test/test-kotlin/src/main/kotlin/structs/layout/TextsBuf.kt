@@ -76,9 +76,7 @@ class TextsBuf private constructor(private var bytes_: ByteArray) : TextsView, T
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Texts>): TextsBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return TextsBuf(writer.toByteArray())
+            return TextsBuf(Writer.encode(value))
         }
     }
 }

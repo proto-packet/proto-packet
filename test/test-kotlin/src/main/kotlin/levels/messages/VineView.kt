@@ -2,7 +2,8 @@
 
 package levels.messages
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.UnknownField
 import levels.structs.BudView
 import levels.structs.LeafView
@@ -12,7 +13,7 @@ import levels.structs.LeafView
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface VineView : Source<Vine> {
+interface VineView : MessageView<Vine> {
     /** A number, which has no levels. */
     val length: Int?
 
@@ -34,4 +35,15 @@ interface VineView : Source<Vine> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.length
+            2 -> this.leaf
+            3 -> this.bud
+            4 -> this.buds
+            5 -> this.next
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

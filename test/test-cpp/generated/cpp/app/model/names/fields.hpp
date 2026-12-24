@@ -57,7 +57,7 @@ inline proto_packet::Error FieldsBuf::set_unknown_fields(std::uint8_t value) {
     return proto_packet::codec::set_field<proto_packet::codec::U8>(encoded_, 1, value);
 }
 
-inline void FieldsBuf::clear_unknown_fields() {
+inline void FieldsBuf::clear_unknown_fields_() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
@@ -67,6 +67,14 @@ inline proto_packet::Error FieldsBuf::set_delete(std::string_view value) {
 
 inline void FieldsBuf::clear_delete() {
     proto_packet::codec::clear_field(encoded_, 2);
+}
+
+inline bool FieldsBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void FieldsBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::app::model::names::Fields>::tags);
 }
 
 inline Fields FieldsView::decode() const {
@@ -288,6 +296,12 @@ inline std::uint8_t* Type<::app::model::names::Fields>::write(const Builder& val
         writer.end(write_source<String>(*value.delete_, writer.begin(2)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::app::model::names::Fields>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "unknown_fields", .tag = 1}, value.unknown_fields_);
+    f(FieldInfo{.name = "delete", .tag = 2}, value.delete_);
 }
 
 } // namespace proto_packet::codec

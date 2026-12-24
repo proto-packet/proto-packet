@@ -39,9 +39,7 @@ public final class LogEntryBuf implements LogEntryView, LogEntryViewMut {
      * @return the buf
      */
     public static LogEntryBuf from(Source<LogEntry> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new LogEntryBuf(writer.toByteArray());
+        return new LogEntryBuf(Writer.encode(value));
     }
 
     /**

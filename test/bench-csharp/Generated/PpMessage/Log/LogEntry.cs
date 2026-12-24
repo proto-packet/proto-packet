@@ -19,7 +19,7 @@ namespace ProtoPacket.Bench.PpMessage.Log_;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class LogEntry : global::System.IEquatable<global::ProtoPacket.Bench.PpMessage.Log_.LogEntry>, global::System.IComparable<global::ProtoPacket.Bench.PpMessage.Log_.LogEntry>, global::ProtoPacket.Bench.PpMessage.Log_.ILogEntryView
+public sealed partial class LogEntry : global::System.IEquatable<global::ProtoPacket.Bench.PpMessage.Log_.LogEntry>, global::System.IComparable<global::ProtoPacket.Bench.PpMessage.Log_.LogEntry>, global::ProtoPacket.Bench.PpMessage.Log_.ILogEntryView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -70,6 +70,68 @@ public sealed partial class LogEntry : global::System.IEquatable<global::ProtoPa
     ushort? global::ProtoPacket.Bench.PpMessage.Log_.ILogEntryView.Status => Status;
     uint? global::ProtoPacket.Bench.PpMessage.Log_.ILogEntryView.Size => Size;
     string? global::ProtoPacket.Bench.PpMessage.Log_.ILogEntryView.UserAgent => UserAgent;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Timestamp,
+            2 => Address,
+            3 => Method,
+            4 => Path,
+            5 => Status,
+            6 => Size,
+            7 => UserAgent,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                Timestamp = null;
+                break;
+            case 2:
+                Address = null;
+                break;
+            case 3:
+                Method = null;
+                break;
+            case 4:
+                Path = null;
+                break;
+            case 5:
+                Status = null;
+                break;
+            case 6:
+                Size = null;
+                break;
+            case 7:
+                UserAgent = null;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -568,7 +630,7 @@ public readonly struct LogEntryRef : global::ProtoPacket.Bench.PpMessage.Log_.IL
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5, 6, 7];
+    internal static readonly ushort[] _knownTags = [1, 2, 3, 4, 5, 6, 7];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -662,12 +724,30 @@ public readonly struct LogEntryRef : global::ProtoPacket.Bench.PpMessage.Log_.IL
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Timestamp,
+            2 => Address,
+            3 => Method,
+            4 => Path,
+            5 => Status,
+            6 => Size,
+            7 => UserAgent,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="LogEntry"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class LogEntryBuf : global::ProtoPacket.Bench.PpMessage.Log_.ILogEntryView
+public sealed class LogEntryBuf : global::ProtoPacket.Bench.PpMessage.Log_.ILogEntryView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -853,6 +933,30 @@ public sealed class LogEntryBuf : global::ProtoPacket.Bench.PpMessage.Log_.ILogE
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 7);
         }
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Bench.PpMessage.Log_.LogEntryRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -990,7 +1094,7 @@ public readonly struct LogEntryBuilder : global::ProtoPacket.Codecs.IEncoder<glo
 /// <summary>
 /// The read access to a <see cref="LogEntry"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface ILogEntryView
+public interface ILogEntryView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// Gets the <c>timestamp</c> field.

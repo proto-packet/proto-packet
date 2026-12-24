@@ -2,7 +2,8 @@
 
 package io.github.protopacket.bench.pp_message.wide;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface HighTagsView extends Source<HighTags> {
+public interface HighTagsView extends MessageView<HighTags> {
     /**
      * Gets {@code f01}.
      *
@@ -692,4 +693,43 @@ public interface HighTagsView extends Source<HighTags> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 101 -> this.f01().orElse(null);
+            case 102 -> this.f02().orElse(null);
+            case 103 -> this.f03().orElse(null);
+            case 104 -> this.f04().orElse(null);
+            case 105 -> this.f05().orElse(null);
+            case 106 -> this.f06().orElse(null);
+            case 107 -> this.f07().orElse(null);
+            case 108 -> this.f08().orElse(null);
+            case 109 -> this.f09().orElse(null);
+            case 110 -> this.f10().orElse(null);
+            case 111 -> this.f11().orElse(null);
+            case 112 -> this.f12().orElse(null);
+            case 113 -> this.f13().orElse(null);
+            case 114 -> this.f14().orElse(null);
+            case 115 -> this.f15().orElse(null);
+            case 116 -> this.f16().orElse(null);
+            case 117 -> this.f17().orElse(null);
+            case 118 -> this.f18().orElse(null);
+            case 119 -> this.f19().orElse(null);
+            case 120 -> this.f20().orElse(null);
+            case 121 -> this.f21().orElse(null);
+            case 122 -> this.f22().orElse(null);
+            case 123 -> this.f23().orElse(null);
+            case 124 -> this.f24().orElse(null);
+            case 125 -> this.f25().orElse(null);
+            case 126 -> this.f26().orElse(null);
+            case 127 -> this.f27().orElse(null);
+            case 128 -> this.f28().orElse(null);
+            case 129 -> this.f29().orElse(null);
+            case 130 -> this.f30().orElse(null);
+            case 131 -> this.f31().orElse(null);
+            case 132 -> this.f32().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

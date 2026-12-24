@@ -613,6 +613,28 @@ static inline pp_error test_cards_deck_Deck_read_json(
     return pp_read_json(&test_cards_deck_Deck_type, json, len, arena, value);
 }
 
+static inline const void *test_cards_deck_Deck_get_field(
+    const test_cards_deck_Deck *value,
+    uint16_t tag
+) {
+    return pp_get_field(&test_cards_deck_Deck_type, value, tag);
+}
+
+static inline const pp_unknown_field *test_cards_deck_Deck_get_unknown_field(
+    const test_cards_deck_Deck *value,
+    uint16_t tag
+) {
+    return pp_get_unknown_field(&test_cards_deck_Deck_type, value, tag);
+}
+
+static inline bool test_cards_deck_Deck_remove_field(test_cards_deck_Deck *value, uint16_t tag) {
+    return pp_remove_field(&test_cards_deck_Deck_type, value, tag);
+}
+
+static inline void test_cards_deck_Deck_remove_unknown_fields(test_cards_deck_Deck *value) {
+    pp_remove_unknown_fields(&test_cards_deck_Deck_type, value);
+}
+
 static inline pp_error test_cards_deck_DeckRef_new(
     const uint8_t *bytes,
     size_t len,
@@ -745,6 +767,17 @@ static inline pp_error test_cards_deck_DeckBuf_set_prices(
 
 static inline pp_error test_cards_deck_DeckBuf_clear_prices(test_cards_deck_DeckBuf *buf) {
     return pp_buf_set_message_field(&test_cards_deck_Deck_type, buf, 2, NULL);
+}
+
+static inline bool test_cards_deck_DeckBuf_remove_field(
+    test_cards_deck_DeckBuf *buf,
+    uint16_t tag
+) {
+    return pp_buf_remove_message_field(&test_cards_deck_Deck_type, buf, tag);
+}
+
+static inline void test_cards_deck_DeckBuf_remove_unknown_fields(test_cards_deck_DeckBuf *buf) {
+    pp_buf_remove_unknown_fields(&test_cards_deck_Deck_type, buf);
 }
 
 static inline pp_error test_cards_deck_DeckBuf_set_cards_at(

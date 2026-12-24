@@ -44,7 +44,7 @@ namespace ProtoPacket.Bench.PpMessage.Wide_;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class HighTags : global::System.IEquatable<global::ProtoPacket.Bench.PpMessage.Wide_.HighTags>, global::System.IComparable<global::ProtoPacket.Bench.PpMessage.Wide_.HighTags>, global::ProtoPacket.Bench.PpMessage.Wide_.IHighTagsView
+public sealed partial class HighTags : global::System.IEquatable<global::ProtoPacket.Bench.PpMessage.Wide_.HighTags>, global::System.IComparable<global::ProtoPacket.Bench.PpMessage.Wide_.HighTags>, global::ProtoPacket.Bench.PpMessage.Wide_.IHighTagsView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -245,6 +245,168 @@ public sealed partial class HighTags : global::System.IEquatable<global::ProtoPa
     uint? global::ProtoPacket.Bench.PpMessage.Wide_.IHighTagsView.F30 => F30;
     uint? global::ProtoPacket.Bench.PpMessage.Wide_.IHighTagsView.F31 => F31;
     uint? global::ProtoPacket.Bench.PpMessage.Wide_.IHighTagsView.F32 => F32;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            101 => F01,
+            102 => F02,
+            103 => F03,
+            104 => F04,
+            105 => F05,
+            106 => F06,
+            107 => F07,
+            108 => F08,
+            109 => F09,
+            110 => F10,
+            111 => F11,
+            112 => F12,
+            113 => F13,
+            114 => F14,
+            115 => F15,
+            116 => F16,
+            117 => F17,
+            118 => F18,
+            119 => F19,
+            120 => F20,
+            121 => F21,
+            122 => F22,
+            123 => F23,
+            124 => F24,
+            125 => F25,
+            126 => F26,
+            127 => F27,
+            128 => F28,
+            129 => F29,
+            130 => F30,
+            131 => F31,
+            132 => F32,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 101:
+                F01 = null;
+                break;
+            case 102:
+                F02 = null;
+                break;
+            case 103:
+                F03 = null;
+                break;
+            case 104:
+                F04 = null;
+                break;
+            case 105:
+                F05 = null;
+                break;
+            case 106:
+                F06 = null;
+                break;
+            case 107:
+                F07 = null;
+                break;
+            case 108:
+                F08 = null;
+                break;
+            case 109:
+                F09 = null;
+                break;
+            case 110:
+                F10 = null;
+                break;
+            case 111:
+                F11 = null;
+                break;
+            case 112:
+                F12 = null;
+                break;
+            case 113:
+                F13 = null;
+                break;
+            case 114:
+                F14 = null;
+                break;
+            case 115:
+                F15 = null;
+                break;
+            case 116:
+                F16 = null;
+                break;
+            case 117:
+                F17 = null;
+                break;
+            case 118:
+                F18 = null;
+                break;
+            case 119:
+                F19 = null;
+                break;
+            case 120:
+                F20 = null;
+                break;
+            case 121:
+                F21 = null;
+                break;
+            case 122:
+                F22 = null;
+                break;
+            case 123:
+                F23 = null;
+                break;
+            case 124:
+                F24 = null;
+                break;
+            case 125:
+                F25 = null;
+                break;
+            case 126:
+                F26 = null;
+                break;
+            case 127:
+                F27 = null;
+                break;
+            case 128:
+                F28 = null;
+                break;
+            case 129:
+                F29 = null;
+                break;
+            case 130:
+                F30 = null;
+                break;
+            case 131:
+                F31 = null;
+                break;
+            case 132:
+                F32 = null;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -1615,7 +1777,7 @@ public readonly struct HighTagsRef : global::ProtoPacket.Bench.PpMessage.Wide_.I
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132];
+    internal static readonly ushort[] _knownTags = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -1859,12 +2021,55 @@ public readonly struct HighTagsRef : global::ProtoPacket.Bench.PpMessage.Wide_.I
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            101 => F01,
+            102 => F02,
+            103 => F03,
+            104 => F04,
+            105 => F05,
+            106 => F06,
+            107 => F07,
+            108 => F08,
+            109 => F09,
+            110 => F10,
+            111 => F11,
+            112 => F12,
+            113 => F13,
+            114 => F14,
+            115 => F15,
+            116 => F16,
+            117 => F17,
+            118 => F18,
+            119 => F19,
+            120 => F20,
+            121 => F21,
+            122 => F22,
+            123 => F23,
+            124 => F24,
+            125 => F25,
+            126 => F26,
+            127 => F27,
+            128 => F28,
+            129 => F29,
+            130 => F30,
+            131 => F31,
+            132 => F32,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="HighTags"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class HighTagsBuf : global::ProtoPacket.Bench.PpMessage.Wide_.IHighTagsView
+public sealed class HighTagsBuf : global::ProtoPacket.Bench.PpMessage.Wide_.IHighTagsView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -2450,6 +2655,30 @@ public sealed class HighTagsBuf : global::ProtoPacket.Bench.PpMessage.Wide_.IHig
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 132);
         }
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Bench.PpMessage.Wide_.HighTagsRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -2984,7 +3213,7 @@ public readonly struct HighTagsBuilder : global::ProtoPacket.Codecs.IEncoder<glo
 /// <summary>
 /// The read access to a <see cref="HighTags"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface IHighTagsView
+public interface IHighTagsView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// Gets the <c>f01</c> field.

@@ -40,9 +40,7 @@ public final class SegmentBuf implements SegmentView, SegmentViewMut {
      * @return the buf
      */
     public static SegmentBuf from(Source<Segment> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new SegmentBuf(writer.toByteArray());
+        return new SegmentBuf(Writer.encode(value));
     }
 
     /**

@@ -28,7 +28,7 @@ namespace ProtoPacket.Bench.PpMessage.Pipeline;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Profile : global::System.IEquatable<global::ProtoPacket.Bench.PpMessage.Pipeline.Profile>, global::System.IComparable<global::ProtoPacket.Bench.PpMessage.Pipeline.Profile>, global::ProtoPacket.Bench.PpMessage.Pipeline.IProfileView
+public sealed partial class Profile : global::System.IEquatable<global::ProtoPacket.Bench.PpMessage.Pipeline.Profile>, global::System.IComparable<global::ProtoPacket.Bench.PpMessage.Pipeline.Profile>, global::ProtoPacket.Bench.PpMessage.Pipeline.IProfileView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -133,6 +133,104 @@ public sealed partial class Profile : global::System.IEquatable<global::ProtoPac
     string? global::ProtoPacket.Bench.PpMessage.Pipeline.IProfileView.Referrer => Referrer;
     string? global::ProtoPacket.Bench.PpMessage.Pipeline.IProfileView.Lang => Lang;
     bool? global::ProtoPacket.Bench.PpMessage.Pipeline.IProfileView.Active => Active;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Id,
+            2 => Name,
+            3 => Email,
+            4 => Age,
+            5 => Country,
+            6 => City,
+            7 => Score,
+            8 => Level,
+            9 => Created,
+            10 => Updated,
+            11 => Plan,
+            12 => Visits,
+            13 => Spent,
+            14 => Referrer,
+            15 => Lang,
+            16 => Active,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                Id = null;
+                break;
+            case 2:
+                Name = null;
+                break;
+            case 3:
+                Email = null;
+                break;
+            case 4:
+                Age = null;
+                break;
+            case 5:
+                Country = null;
+                break;
+            case 6:
+                City = null;
+                break;
+            case 7:
+                Score = null;
+                break;
+            case 8:
+                Level = null;
+                break;
+            case 9:
+                Created = null;
+                break;
+            case 10:
+                Updated = null;
+                break;
+            case 11:
+                Plan = null;
+                break;
+            case 12:
+                Visits = null;
+                break;
+            case 13:
+                Spent = null;
+                break;
+            case 14:
+                Referrer = null;
+                break;
+            case 15:
+                Lang = null;
+                break;
+            case 16:
+                Active = null;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -910,7 +1008,7 @@ public readonly struct ProfileRef : global::ProtoPacket.Bench.PpMessage.Pipeline
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+    internal static readonly ushort[] _knownTags = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -1058,12 +1156,39 @@ public readonly struct ProfileRef : global::ProtoPacket.Bench.PpMessage.Pipeline
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Id,
+            2 => Name,
+            3 => Email,
+            4 => Age,
+            5 => Country,
+            6 => City,
+            7 => Score,
+            8 => Level,
+            9 => Created,
+            10 => Updated,
+            11 => Plan,
+            12 => Visits,
+            13 => Spent,
+            14 => Referrer,
+            15 => Lang,
+            16 => Active,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="Profile"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class ProfileBuf : global::ProtoPacket.Bench.PpMessage.Pipeline.IProfileView
+public sealed class ProfileBuf : global::ProtoPacket.Bench.PpMessage.Pipeline.IProfileView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -1393,6 +1518,30 @@ public sealed class ProfileBuf : global::ProtoPacket.Bench.PpMessage.Pipeline.IP
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 16);
         }
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Bench.PpMessage.Pipeline.ProfileRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -1638,7 +1787,7 @@ public readonly struct ProfileBuilder : global::ProtoPacket.Codecs.IEncoder<glob
 /// <summary>
 /// The read access to a <see cref="Profile"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface IProfileView
+public interface IProfileView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// Gets the <c>id</c> field.

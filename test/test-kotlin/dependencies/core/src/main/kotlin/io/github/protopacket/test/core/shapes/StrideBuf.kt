@@ -51,9 +51,7 @@ class StrideBuf private constructor(private var bytes_: ByteArray) : StrideView,
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Stride>): StrideBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return StrideBuf(writer.toByteArray())
+            return StrideBuf(Writer.encode(value))
         }
     }
 }

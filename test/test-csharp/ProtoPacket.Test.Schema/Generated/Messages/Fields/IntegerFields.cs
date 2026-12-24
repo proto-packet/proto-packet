@@ -41,7 +41,7 @@ namespace ProtoPacket.Test.Messages.Fields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class IntegerFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.Fields.IntegerFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.Fields.IntegerFields>, global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView
+public sealed partial class IntegerFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.Fields.IntegerFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.Fields.IntegerFields>, global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -110,6 +110,80 @@ public sealed partial class IntegerFields : global::System.IEquatable<global::Pr
     int? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Eight => Eight;
     long? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Nine => Nine;
     global::System.Int128? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Ten => Ten;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => One,
+            2 => Two,
+            3 => Three,
+            4 => Four,
+            5 => Five,
+            6 => Six,
+            7 => Seven,
+            8 => Eight,
+            9 => Nine,
+            10 => Ten,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                One = null;
+                break;
+            case 2:
+                Two = null;
+                break;
+            case 3:
+                Three = null;
+                break;
+            case 4:
+                Four = null;
+                break;
+            case 5:
+                Five = null;
+                break;
+            case 6:
+                Six = null;
+                break;
+            case 7:
+                Seven = null;
+                break;
+            case 8:
+                Eight = null;
+                break;
+            case 9:
+                Nine = null;
+                break;
+            case 10:
+                Ten = null;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -701,7 +775,7 @@ public readonly struct IntegerFieldsRef : global::ProtoPacket.Test.Messages.Fiel
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    internal static readonly ushort[] _knownTags = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -813,12 +887,33 @@ public readonly struct IntegerFieldsRef : global::ProtoPacket.Test.Messages.Fiel
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => One,
+            2 => Two,
+            3 => Three,
+            4 => Four,
+            5 => Five,
+            6 => Six,
+            7 => Seven,
+            8 => Eight,
+            9 => Nine,
+            10 => Ten,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="IntegerFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class IntegerFieldsBuf : global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView
+public sealed class IntegerFieldsBuf : global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -1052,6 +1147,30 @@ public sealed class IntegerFieldsBuf : global::ProtoPacket.Test.Messages.Fields.
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 10);
         }
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Test.Messages.Fields.IntegerFieldsRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -1225,7 +1344,7 @@ public readonly struct IntegerFieldsBuilder : global::ProtoPacket.Codecs.IEncode
 /// <summary>
 /// The read access to a <see cref="IntegerFields"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface IIntegerFieldsView
+public interface IIntegerFieldsView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// A `u8` field.

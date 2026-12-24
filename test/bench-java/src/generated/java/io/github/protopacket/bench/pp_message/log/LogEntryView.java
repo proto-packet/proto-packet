@@ -2,7 +2,8 @@
 
 package io.github.protopacket.bench.pp_message.log;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.Millitime;
 import io.github.protopacket.types.UnknownField;
 
@@ -14,7 +15,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface LogEntryView extends Source<LogEntry> {
+public interface LogEntryView extends MessageView<LogEntry> {
     /**
      * Gets {@code timestamp}.
      *
@@ -140,4 +141,18 @@ public interface LogEntryView extends Source<LogEntry> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.timestamp().orElse(null);
+            case 2 -> this.address().orElse(null);
+            case 3 -> this.method().orElse(null);
+            case 4 -> this.path().orElse(null);
+            case 5 -> this.status().orElse(null);
+            case 6 -> this.size().orElse(null);
+            case 7 -> this.userAgent().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

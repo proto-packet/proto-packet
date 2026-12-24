@@ -70,7 +70,10 @@ impl CppGenerator {
         let codec: Specialization = Specialization::new(format!("Type<{cpp_type}>"))
             .with_comment(format!(" The codec of `{cpp_name}`."))
             .with_base("MessageTraits")
-            .with_body(self.codec_body(cx, name, Some(&tags), false, true));
+            .with_body(
+                self.codec_body(cx, name, Some(&tags), false, true)
+                    .with_statement(self.for_each_field_dec()),
+            );
         let operators: Vec<Box<dyn Statement>> = vec![
             Box::new(self.equal_operator(cpp_name, self.message_equal(&members))),
             Box::new(self.compare_operator(cpp_name, self.compare_by_bytes(cpp_type.as_str()))),
@@ -79,8 +82,14 @@ impl CppGenerator {
         let json_write: Block = self.message_write_json(&members);
         let json_read: Block = self.message_read_json(&members, levels);
         let forms: FormsCode = self.message_forms(cx, name, &members);
+        let for_each_field: Block = self.for_each_field_function(
+            &cpp_type,
+            members
+                .iter()
+                .map(|member: &MessageMember<'_>| (member.ident.as_str(), member.name, member.tag)),
+        );
         members.sort_by_key(|member: &MessageMember<'_>| member.tag);
-        let functions: Vec<Box<dyn Statement>> = vec![
+        let mut functions: Vec<Box<dyn Statement>> = vec![
             self.codec_function(
                 &cpp_type,
                 "measure",
@@ -124,6 +133,7 @@ impl CppGenerator {
         .into_iter()
         .map(|function: FunctionDef| Box::new(function) as Box<dyn Statement>)
         .collect();
+        functions.push(Box::new(for_each_field));
         TypeCode {
             native: self.spaced(native),
             codec,

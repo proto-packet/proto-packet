@@ -3,6 +3,7 @@
 package io.github.protopacket.bench.pp_message.wide;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
@@ -60,7 +61,7 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Wide implements Packet, Comparable<Wide>, WideView {
+public final class Wide implements Packet, Comparable<Wide>, WideView, MutableMessage<Wide> {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -2264,8 +2265,59 @@ public final class Wide implements Packet, Comparable<Wide>, WideView {
     }
 
     /**
+     * Drops the field with the tag number, known or not.
+     *
+     * @param tagNumber the tag number
+     * @return whether the message had it
+     */
+    @Override
+    public boolean dropField(int tagNumber) {
+        if (this.getField(tagNumber) == null) {
+            return false;
+        }
+        switch (tagNumber) {
+            case 1 -> this.clearF01();
+            case 2 -> this.clearF02();
+            case 3 -> this.clearF03();
+            case 4 -> this.clearF04();
+            case 5 -> this.clearF05();
+            case 6 -> this.clearF06();
+            case 7 -> this.clearF07();
+            case 8 -> this.clearF08();
+            case 9 -> this.clearF09();
+            case 10 -> this.clearF10();
+            case 11 -> this.clearF11();
+            case 12 -> this.clearF12();
+            case 13 -> this.clearF13();
+            case 14 -> this.clearF14();
+            case 15 -> this.clearF15();
+            case 16 -> this.clearF16();
+            case 17 -> this.clearF17();
+            case 18 -> this.clearF18();
+            case 19 -> this.clearF19();
+            case 20 -> this.clearF20();
+            case 21 -> this.clearF21();
+            case 22 -> this.clearF22();
+            case 23 -> this.clearF23();
+            case 24 -> this.clearF24();
+            case 25 -> this.clearF25();
+            case 26 -> this.clearF26();
+            case 27 -> this.clearF27();
+            case 28 -> this.clearF28();
+            case 29 -> this.clearF29();
+            case 30 -> this.clearF30();
+            case 31 -> this.clearF31();
+            case 32 -> this.clearF32();
+            default ->
+                    this.unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber);
+        }
+        return true;
+    }
+
+    /**
      * Drops the fields the message doesn't know.
      */
+    @Override
     public void dropUnknownFields() {
         this.unknownFields = List.of();
     }

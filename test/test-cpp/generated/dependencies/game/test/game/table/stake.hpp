@@ -152,4 +152,9 @@ inline Error Type<::test::game::table::Stake>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::test::game::table::Stake>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "amount", .tag = 0}, value.amount);
+}
+
 } // namespace proto_packet::codec

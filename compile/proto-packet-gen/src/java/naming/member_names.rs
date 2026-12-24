@@ -179,8 +179,7 @@ impl JvmNames for JavaGenerator {
             let name: &str = field.name.as_str();
             let is_reserved: bool = self.is_keyword(name)
                 || Self::FUNCTION_NAMES.contains(&name)
-                || (is_message
-                    && [Self::UNKNOWN_FIELDS, Self::DROP_UNKNOWN_FIELDS].contains(&name))
+                || (is_message && Self::MESSAGE_MEMBER_NAMES.contains(&name))
                 || context.is_package_root(name)
                 || functions
                     .iter()

@@ -29,6 +29,7 @@ add_executable(
     tests/dependencies.c
     tests/elements.c
     tests/enums.c
+    tests/fields.c
     tests/forms.c
     tests/json.c
     tests/levels.c

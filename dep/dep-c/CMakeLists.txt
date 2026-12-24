@@ -23,6 +23,7 @@ add_library(
     src/edit.c
     src/encode.c
     src/error.c
+    src/fields.c
     src/http.c
     src/json_read.c
     src/json_text.c

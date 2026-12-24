@@ -2,7 +2,8 @@
 
 package messages.names;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface ClearNamesView extends Source<ClearNames> {
+public interface ClearNamesView extends MessageView<ClearNames> {
     /**
      * A field without a clear function, since a buf sets it from its value.
      *
@@ -62,4 +63,13 @@ public interface ClearNamesView extends Source<ClearNames> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.name().orElse(null);
+            case 2 -> this.clearName_().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

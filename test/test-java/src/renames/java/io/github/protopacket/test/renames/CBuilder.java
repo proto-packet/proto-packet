@@ -53,8 +53,6 @@ public final class CBuilder implements Source<C> {
      * @return the encoded value
      */
     public byte[] encode() {
-        Writer writer = new Writer();
-        this.encodeTo(writer);
-        return writer.toByteArray();
+        return Writer.encode(this);
     }
 }

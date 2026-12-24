@@ -307,6 +307,8 @@ struct Type<::structs::fields::GeneralFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+    template <typename V, typename F>
+    static void for_each_field(V& value, F& f);
 };
 
 template <>

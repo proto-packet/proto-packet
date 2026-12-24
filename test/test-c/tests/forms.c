@@ -333,6 +333,106 @@ static void forms_check_ref(const pp_type *type, pp_bytes ref, const void *value
     }
 }
 
+/* Fields */
+
+/** Checks that the `buf` of a message is the `expected` bytes, still at the `data`. */
+static void forms_check_removed(const forms_buf *buf, const uint8_t *data, pp_bytes expected) {
+    CHECK(buf->data == data && buf->len == expected.len);
+    CHECK(expected.len == 0 || memcmp(buf->data, expected.data, expected.len) == 0);
+}
+
+void support_check_remove(
+    const pp_type *type,
+    pp_bytes bytes,
+    uint16_t tag,
+    bool is_present,
+    pp_bytes expected
+) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    void *value = support_alloc(type->size);
+    forms_buf buf = {NULL, 0, 0};
+    if (CHECK_OK(pp_decode(type, bytes.data, bytes.len, &arena, value)) &&
+        CHECK_OK(pp_buf_new(type, bytes.data, bytes.len, &buf))) {
+        const uint8_t *data = buf.data;
+        CHECK(pp_remove_field(type, value, tag) == is_present);
+        CHECK(pp_buf_remove_message_field(type, &buf, tag) == is_present);
+        support_check_bytes(type, value, expected.data, expected.len);
+        forms_check_removed(&buf, data, expected);
+        CHECK(pp_get_field(type, value, tag) == NULL);
+        CHECK(pp_get_unknown_field(type, value, tag) == NULL);
+        CHECK(!pp_remove_field(type, value, tag));
+        CHECK(!pp_buf_remove_message_field(type, &buf, tag));
+        support_check_bytes(type, value, expected.data, expected.len);
+        forms_check_removed(&buf, data, expected);
+    }
+    pp_buf_free(&buf);
+    free(value);
+    pp_arena_free(&arena);
+}
+
+void support_check_remove_unknown(const pp_type *type, pp_bytes bytes, pp_bytes expected) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    void *value = support_alloc(type->size);
+    forms_buf buf = {NULL, 0, 0};
+    if (CHECK_OK(pp_decode(type, bytes.data, bytes.len, &arena, value)) &&
+        CHECK_OK(pp_buf_new(type, bytes.data, bytes.len, &buf))) {
+        const uint8_t *data = buf.data;
+        pp_remove_unknown_fields(type, value);
+        pp_buf_remove_unknown_fields(type, &buf);
+        support_check_bytes(type, value, expected.data, expected.len);
+        forms_check_removed(&buf, data, expected);
+    }
+    pp_buf_free(&buf);
+    free(value);
+    pp_arena_free(&arena);
+}
+
+/**
+ * Checks getting and removing each field of the message `ref` by its tag.
+ *
+ * - A known field is the value of its member in the C `value`.
+ * - An unknown field is the one in the list of the `value`.
+ */
+static void forms_check_fields(const pp_type *type, pp_bytes ref, const void *value) {
+    const pp_message_info *info = type->info;
+    for (size_t i = 0; i < info->count; i++) {
+        const pp_message_field *field = &info->fields[i];
+        const void *member = forms_set_value(field->type, forms_at(value, field->offset));
+        CHECK(pp_get_field(type, value, field->tag) == member);
+        CHECK(pp_get_unknown_field(type, value, field->tag) == NULL);
+    }
+    pp_unknown_fields unknown;
+    memcpy(&unknown, forms_at(value, info->unknown_offset), sizeof unknown);
+    size_t count = pp_ref_message_len(ref.data, ref.len);
+    pp_unknown_field *fields = support_alloc((count + 1) * sizeof *fields);
+    pp_unknown_field *left = support_alloc((count + 1) * sizeof *left);
+    size_t known_count = 0;
+    for (size_t i = 0; i < count; i++) {
+        fields[i] = pp_ref_message_field_at(ref.data, ref.len, i);
+        size_t index = i - known_count;
+        if (index < unknown.len && unknown.data[index].tag == fields[i].tag) {
+            CHECK(pp_get_unknown_field(type, value, fields[i].tag) == &unknown.data[index]);
+            CHECK(pp_get_field(type, value, fields[i].tag) == NULL);
+        } else {
+            left[known_count++] = fields[i];
+        }
+    }
+    pp_arena arena;
+    pp_arena_init(&arena);
+    support_check_remove_unknown(type, ref, support_message(left, known_count, &arena));
+    for (size_t i = 0; i < count; i++) {
+        memcpy(left, fields, i * sizeof *left);
+        memcpy(left + i, fields + i + 1, (count - i - 1) * sizeof *left);
+        pp_bytes expected = support_message(left, count - 1, &arena);
+        support_check_remove(type, ref, fields[i].tag, true, expected);
+    }
+    pp_arena_free(&arena);
+    free(left);
+    free(fields);
+}
+
 /* Forms */
 
 void support_check_written(const uint8_t *data, size_t len, const uint8_t *bytes, size_t size) {
@@ -387,6 +487,9 @@ void support_check_forms(const pp_type *type, const uint8_t *bytes, size_t len, 
     }
     CHECK(ref.data == bytes && ref.len == len);
     forms_check_ref(type, ref, value);
+    if (type->kind == PP_KIND_MESSAGE) {
+        forms_check_fields(type, ref, value);
+    }
     support_check_written(ref.data, ref.len, bytes, len);
 
     forms_buf buf = {NULL, 0, 0};
@@ -1267,9 +1370,82 @@ static void test_setter_errors(void) {
     pp_buf_free(&buf);
 }
 
+/** Checks that the `buf` has the encoding of the `value` of the `type`, and frees it. */
+static void forms_check_owned(const pp_type *type, void *buf, const void *value) {
+    forms_buf owned;
+    memcpy(&owned, buf, sizeof owned);
+    forms_check_encodes(type, value, owned.data, owned.len);
+    pp_buf_free(buf);
+}
+
+/** Checks that each text of a struct is set to each other one, which moves the bytes it is from. */
+static void test_own_field(void) {
+    const pp_string texts[] = {{"one", 3}, {"a text that is longer", 21}, {"three", 5}};
+    for (size_t from = 0; from < 3; from++) {
+        for (size_t to = 0; to < 3; to++) {
+            test_structs_layout_Texts value = {texts[0], texts[1], texts[2]};
+            test_structs_layout_TextsBuf buf;
+            CHECK_OK(test_structs_layout_TextsBuf_from_value(&value, &buf));
+            test_structs_layout_TextsRef ref = test_structs_layout_TextsBuf_ref(&buf);
+            const pp_string own[] = {
+                test_structs_layout_TextsRef_get_one(ref),
+                test_structs_layout_TextsRef_get_two(ref),
+                test_structs_layout_TextsRef_get_three(ref),
+            };
+            CHECK_OK(
+                pp_buf_set_struct_field(&test_structs_layout_Texts_type, &buf, to, &own[from])
+            );
+            pp_string *fields[] = {&value.one, &value.two, &value.three};
+            *fields[to] = texts[from];
+            forms_check_owned(&test_structs_layout_Texts_type, &buf, &value);
+        }
+    }
+}
+
+/** Checks that a list of a message is set to its own strings in another order, of the same length. */
+static void test_own_elements(void) {
+    pp_string names[] = {{"a", 1}, {"bcd", 3}};
+    test_messages_collections_Collections value = {0};
+    value.two.present = true;
+    value.two.value = (test_List_string){names, 2};
+    test_messages_collections_CollectionsBuf buf;
+    CHECK_OK(test_messages_collections_CollectionsBuf_from_value(&value, &buf));
+    test_List_stringRef own = test_messages_collections_CollectionsRef_get_two(
+                                  test_messages_collections_CollectionsBuf_ref(&buf)
+    )
+                                  .value;
+    pp_string swapped[] = {test_List_stringRef_get(own, 1), test_List_stringRef_get(own, 0)};
+    const test_List_string list = {swapped, 2};
+    CHECK_OK(test_messages_collections_CollectionsBuf_set_two(&buf, &list));
+    pp_string expected[] = {{"bcd", 3}, {"a", 1}};
+    value.two.value.data = expected;
+    forms_check_owned(&test_messages_collections_Collections_type, &buf, &value);
+}
+
+/** Checks that a variant is set to a part of its own value, which moves to the front. */
+static void test_own_case(void) {
+    pp_string names[] = {{"a", 1}, {"a text that is longer", 21}};
+    test_variants_cases_ListCases value = {test_variants_cases_ListCases_Four, {{0}}};
+    value.four = (test_Set_string){names, 2};
+    test_variants_cases_ListCasesBuf buf;
+    CHECK_OK(test_variants_cases_ListCasesBuf_from_value(&value, &buf));
+    test_Set_stringRef own = {NULL, 0};
+    CHECK(
+        test_variants_cases_ListCasesRef_get_four(test_variants_cases_ListCasesBuf_ref(&buf), &own)
+    );
+    pp_string last = test_Set_stringRef_get(own, 1);
+    const test_Set_string set = {&last, 1};
+    CHECK_OK(test_variants_cases_ListCasesBuf_set_four(&buf, &set));
+    value.four = (test_Set_string){&names[1], 1};
+    forms_check_owned(&test_variants_cases_ListCases_type, &buf, &value);
+}
+
 const test_case form_tests[] = {
     {"setters", test_setters},
     {"setter_errors", test_setter_errors},
+    {"own_field", test_own_field},
+    {"own_elements", test_own_elements},
+    {"own_case", test_own_case},
     {"element_setters", test_element_setters},
     {"view_muts", test_view_muts},
 };

@@ -41,9 +41,7 @@ public final class BigIntCaseBuf implements BigIntCaseView {
      * @return the buf
      */
     public static BigIntCaseBuf from(Source<BigIntCase> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BigIntCaseBuf(writer.toByteArray());
+        return new BigIntCaseBuf(Writer.encode(value));
     }
 
     /**

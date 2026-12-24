@@ -68,6 +68,9 @@ done
 # Runtime: format, compile with every lint as an error, check the docs and test
 "$DEP_DIR/gradlew" --quiet --project-dir "$DEP_DIR" format build javadoc
 
+# Wide Types: the formatter of the tests checks their generated code too
+"$PACKET" compile --lang java --package wide "$ROOT_DIR/test/wide" "$TEST_DIR/build/wide"
+
 # Tests: format the tests, check that the formatter leaves the generated code as it is, compile
 # them with every lint as an error, check the docs of the generated code and run the tests
 "$TEST_DIR/gradlew" --quiet --project-dir "$TEST_DIR" format checkFormat build javadoc

@@ -13,8 +13,22 @@ pub(crate) trait JvmNames: JvmGenerator {
     /// The name of the getter of the unknown fields of a message.
     const UNKNOWN_FIELDS: &'static str = "unknownFields";
 
+    /// The name of the function that gets the value of a field of a message by its tag number.
+    const GET_FIELD: &'static str = "getField";
+
+    /// The name of the function that drops a field of a message by its tag number.
+    const DROP_FIELD: &'static str = "dropField";
+
     /// The name of the function that drops the unknown fields of a message.
     const DROP_UNKNOWN_FIELDS: &'static str = "dropUnknownFields";
+
+    /// The names of the members only a message has, which the getter of a field can't have.
+    const MESSAGE_MEMBER_NAMES: &'static [&'static str] = &[
+        Self::UNKNOWN_FIELDS,
+        Self::GET_FIELD,
+        Self::DROP_FIELD,
+        Self::DROP_UNKNOWN_FIELDS,
+    ];
 
     /// The name of the case of an enum or a variant that isn't known.
     const UNRECOGNIZED: &'static str = "Unrecognized";

@@ -192,4 +192,10 @@ inline Error Type<::structs::names::ClearNames>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::names::ClearNames>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "name", .tag = 0}, value.name);
+    f(FieldInfo{.name = "clear_name", .tag = 0}, value.clear_name);
+}
+
 } // namespace proto_packet::codec

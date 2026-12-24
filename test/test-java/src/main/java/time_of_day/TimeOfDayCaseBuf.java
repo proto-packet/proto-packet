@@ -40,9 +40,7 @@ public final class TimeOfDayCaseBuf implements TimeOfDayCaseView {
      * @return the buf
      */
     public static TimeOfDayCaseBuf from(Source<TimeOfDayCase> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new TimeOfDayCaseBuf(writer.toByteArray());
+        return new TimeOfDayCaseBuf(Writer.encode(value));
     }
 
     /**

@@ -1,0 +1,6 @@
+// error: G_RESERVED_TYPE_NAME
+
+// A message named like a function of every message.
+message RemoveField {
+    value: u8 = 1;
+}

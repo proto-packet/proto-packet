@@ -317,4 +317,12 @@ inline std::uint8_t* Type<::structs::bitsets::BitsetFields>::write(const Builder
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::structs::bitsets::BitsetFields>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 0}, value.one);
+    f(FieldInfo{.name = "two", .tag = 0}, value.two);
+    f(FieldInfo{.name = "three", .tag = 0}, value.three);
+    f(FieldInfo{.name = "four", .tag = 0}, value.four);
+}
+
 } // namespace proto_packet::codec

@@ -112,6 +112,28 @@ private constructor(
         unknownFields: List<UnknownField> = this.unknownFields,
     ): Table = Table(seats, deck, bills, payments, paid, tree, boxed, unknownFields)
 
+    /**
+     * Creates a copy of the message without the field with the `tagNumber`, known or not.
+     *
+     * A message that doesn't have the field is returned as it is.
+     */
+    fun dropField(tagNumber: Int): Table {
+        if (this.getField(tagNumber) == null) {
+            return this
+        }
+        return when (tagNumber) {
+            1 -> this.copy(seats = null)
+            2 -> this.copy(deck = null)
+            3 -> this.copy(bills = null)
+            4 -> this.copy(payments = null)
+            5 -> this.copy(paid = null)
+            6 -> this.copy(tree = null)
+            7 -> this.copy(boxed = null)
+            else ->
+                this.copy(unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber))
+        }
+    }
+
     /** Creates a copy of the message without the fields it doesn't know. */
     fun dropUnknownFields(): Table =
         Table(

@@ -212,4 +212,10 @@ inline Error Type<::structs::layout::Flags>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::layout::Flags>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "set", .tag = 0}, value.set);
+    f(FieldInfo{.name = "count", .tag = 0}, value.count);
+}
+
 } // namespace proto_packet::codec

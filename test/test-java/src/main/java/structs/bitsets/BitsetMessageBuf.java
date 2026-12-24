@@ -3,6 +3,7 @@
 package structs.bitsets;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
@@ -18,8 +19,9 @@ import java.util.Optional;
 /**
  * A buf of a {@link BitsetMessage}: its bytes, which its setters rewrite.
  */
-public final class BitsetMessageBuf implements BitsetMessageView {
+public final class BitsetMessageBuf implements BitsetMessageView, MutableMessage<BitsetMessage> {
     private byte[] bytes;
+    private static final int[] TAG_NUMBERS = {1};
 
     private BitsetMessageBuf(byte[] bytes) {
         this.bytes = bytes;
@@ -44,9 +46,7 @@ public final class BitsetMessageBuf implements BitsetMessageView {
      * @return the buf
      */
     public static BitsetMessageBuf from(Source<BitsetMessage> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new BitsetMessageBuf(writer.toByteArray());
+        return new BitsetMessageBuf(Writer.encode(value));
     }
 
     /**
@@ -73,6 +73,11 @@ public final class BitsetMessageBuf implements BitsetMessageView {
         return this.asRef().unknownFields();
     }
 
+    @Override
+    public Object getField(int tagNumber) {
+        return this.asRef().getField(tagNumber);
+    }
+
     /**
      * Sets {@code one}.
      *
@@ -90,6 +95,31 @@ public final class BitsetMessageBuf implements BitsetMessageView {
      */
     public void clearOne() {
         this.bytes = Messages.setField(this.bytes, 1, null);
+    }
+
+    /**
+     * Drops the field with the tag number, known or not.
+     *
+     * <p>A ref got before keeps the old bytes.
+     *
+     * @param tagNumber the tag number
+     * @return whether the message had it
+     */
+    @Override
+    public boolean dropField(int tagNumber) {
+        boolean isPresent = Messages.find(this.bytes, 0, this.bytes.length, tagNumber) >= 0;
+        this.bytes = Messages.setField(this.bytes, tagNumber, null);
+        return isPresent;
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * <p>A ref got before keeps the old bytes.
+     */
+    @Override
+    public void dropUnknownFields() {
+        this.bytes = Messages.dropUnknownFields(this.bytes, TAG_NUMBERS);
     }
 
     /**

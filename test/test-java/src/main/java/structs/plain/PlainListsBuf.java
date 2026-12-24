@@ -62,9 +62,7 @@ public final class PlainListsBuf implements PlainListsView, PlainListsViewMut {
      * @return the buf
      */
     public static PlainListsBuf from(Source<PlainLists> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new PlainListsBuf(writer.toByteArray());
+        return new PlainListsBuf(Writer.encode(value));
     }
 
     /**

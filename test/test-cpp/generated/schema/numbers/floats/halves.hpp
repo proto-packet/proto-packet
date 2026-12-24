@@ -192,4 +192,10 @@ inline Error Type<::numbers::floats::Halves>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::numbers::floats::Halves>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "a", .tag = 0}, value.a);
+    f(FieldInfo{.name = "b", .tag = 0}, value.b);
+}
+
 } // namespace proto_packet::codec

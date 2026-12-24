@@ -24,7 +24,12 @@ impl CSharpGenerator {
     ];
 
     /// The members of a message, beside the members of every generated class.
-    const MESSAGE_MEMBERS: [&str; 1] = ["UnknownFields"];
+    const MESSAGE_MEMBERS: [&str; 4] = [
+        "GetField",
+        "RemoveField",
+        "RemoveUnknownFields",
+        "UnknownFields",
+    ];
 
     /// The names in a variant, beside the members of every generated class.
     ///

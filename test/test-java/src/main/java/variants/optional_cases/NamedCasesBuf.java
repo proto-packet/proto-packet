@@ -39,9 +39,7 @@ public final class NamedCasesBuf implements NamedCasesView {
      * @return the buf
      */
     public static NamedCasesBuf from(Source<NamedCases> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new NamedCasesBuf(writer.toByteArray());
+        return new NamedCasesBuf(Writer.encode(value));
     }
 
     /**

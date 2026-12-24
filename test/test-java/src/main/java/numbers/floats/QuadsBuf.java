@@ -40,9 +40,7 @@ public final class QuadsBuf implements QuadsView, QuadsViewMut {
      * @return the buf
      */
     public static QuadsBuf from(Source<Quads> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new QuadsBuf(writer.toByteArray());
+        return new QuadsBuf(Writer.encode(value));
     }
 
     /**

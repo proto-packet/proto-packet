@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.Messages.Versions;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class VersionTwo : global::System.IEquatable<global::ProtoPacket.Test.Messages.Versions.VersionTwo>, global::System.IComparable<global::ProtoPacket.Test.Messages.Versions.VersionTwo>, global::ProtoPacket.Test.Messages.Versions.IVersionTwoView
+public sealed partial class VersionTwo : global::System.IEquatable<global::ProtoPacket.Test.Messages.Versions.VersionTwo>, global::System.IComparable<global::ProtoPacket.Test.Messages.Versions.VersionTwo>, global::ProtoPacket.Test.Messages.Versions.IVersionTwoView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -65,6 +65,60 @@ public sealed partial class VersionTwo : global::System.IEquatable<global::Proto
     float? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Score => Score;
     string? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Name => Name;
     global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Notes => Notes;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => IsNew,
+            2 => Id,
+            3 => Score,
+            4 => Name,
+            5 => Notes,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                IsNew = null;
+                break;
+            case 2:
+                Id = null;
+                break;
+            case 3:
+                Score = null;
+                break;
+            case 4:
+                Name = null;
+                break;
+            case 5:
+                Notes = null;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -501,7 +555,7 @@ public readonly struct VersionTwoRef : global::ProtoPacket.Test.Messages.Version
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5];
+    internal static readonly ushort[] _knownTags = [1, 2, 3, 4, 5];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -583,12 +637,28 @@ public readonly struct VersionTwoRef : global::ProtoPacket.Test.Messages.Version
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => IsNew,
+            2 => Id,
+            3 => Score,
+            4 => Name,
+            5 => Notes,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="VersionTwo"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class VersionTwoBuf : global::ProtoPacket.Test.Messages.Versions.IVersionTwoView
+public sealed class VersionTwoBuf : global::ProtoPacket.Test.Messages.Versions.IVersionTwoView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -752,6 +822,30 @@ public sealed class VersionTwoBuf : global::ProtoPacket.Test.Messages.Versions.I
         byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<string, global::ProtoPacket.Codecs.StringCodec>(field.Span, index, value);
         global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 5, encoded);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Test.Messages.Versions.VersionTwoRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -865,7 +959,7 @@ public readonly struct VersionTwoBuilder : global::ProtoPacket.Codecs.IEncoder<g
 /// <summary>
 /// The read access to a <see cref="VersionTwo"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface IVersionTwoView
+public interface IVersionTwoView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// If the message is new.

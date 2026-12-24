@@ -2,7 +2,8 @@
 
 package boxing
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.UnknownField
 import java.util.Optional
@@ -12,7 +13,7 @@ import java.util.Optional
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface BoxedMessageView : Source<BoxedMessage> {
+interface BoxedMessageView : MessageView<BoxedMessage> {
     /** A boxed struct field. */
     val one: PointView?
 
@@ -28,4 +29,13 @@ interface BoxedMessageView : Source<BoxedMessage> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.one
+            2 -> this.two
+            3 -> this.three
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

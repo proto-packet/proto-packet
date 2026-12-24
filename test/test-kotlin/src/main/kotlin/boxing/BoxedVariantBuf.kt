@@ -67,9 +67,7 @@ class BoxedVariantBuf private constructor(private var bytes_: ByteArray) : Boxed
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<BoxedVariant>): BoxedVariantBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return BoxedVariantBuf(writer.toByteArray())
+            return BoxedVariantBuf(Writer.encode(value))
         }
     }
 }

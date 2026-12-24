@@ -64,6 +64,23 @@ private constructor(
         unknownFields: List<UnknownField> = this.unknownFields,
     ): VersionOne = VersionOne(id, name, unknownFields)
 
+    /**
+     * Creates a copy of the message without the field with the `tagNumber`, known or not.
+     *
+     * A message that doesn't have the field is returned as it is.
+     */
+    fun dropField(tagNumber: Int): VersionOne {
+        if (this.getField(tagNumber) == null) {
+            return this
+        }
+        return when (tagNumber) {
+            2 -> this.copy(id = null)
+            4 -> this.copy(name = null)
+            else ->
+                this.copy(unknownFields = Messages.dropUnknownField(this.unknownFields, tagNumber))
+        }
+    }
+
     /** Creates a copy of the message without the fields it doesn't know. */
     fun dropUnknownFields(): VersionOne = VersionOne(this.id, this.name, emptyList(), Unit)
 

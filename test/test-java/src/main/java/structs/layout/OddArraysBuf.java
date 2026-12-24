@@ -54,9 +54,7 @@ public final class OddArraysBuf implements OddArraysView, OddArraysViewMut {
      * @return the buf
      */
     public static OddArraysBuf from(Source<OddArrays> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new OddArraysBuf(writer.toByteArray());
+        return new OddArraysBuf(Writer.encode(value));
     }
 
     /**

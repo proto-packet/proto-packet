@@ -116,8 +116,6 @@ public final class OddArraysBuilder implements Source<OddArrays> {
      * @return the encoded value
      */
     public byte[] encode() {
-        Writer writer = new Writer();
-        this.encodeTo(writer);
-        return writer.toByteArray();
+        return Writer.encode(this);
     }
 }

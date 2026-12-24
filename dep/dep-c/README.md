@@ -179,7 +179,9 @@ Each form has `new` from bytes, which checks them like `decode` does, and `decod
   `unknown` for the bytes of an unknown case.
 - A buf also has `from_value`, `from_ref`, `ref` and `free`, a `set_` for each field, and a `clear_`
   for each optional field. A field whose length stays the same is set in place, and else the bytes
-  after it are moved. A message keeps the fields its type doesn't know.
+  after it are moved. A message keeps the fields its type doesn't know. A field can be set to a
+  value from the buf's own bytes, like a string of its ref. Get a new ref after a setter, since it
+  can move the bytes.
 - A mut is only of a struct, with a `set_` for each field of a fixed size, and a `clear_` for each
   optional one, so its length never changes. A buf of a struct gets one with `mut`.
 - A view mut is only of a struct, with the setters of a mut, which change its C value or its mut
@@ -196,6 +198,32 @@ Each form has `new` from bytes, which checks them like `decode` does, and `decod
 There is no builder type, since the C value is one: it points to the program's memory, and it is
 encoded in one pass with no memory of its own. A list made from the program's data is mapped to an
 array of the element type first, which an arena can hold.
+
+## Fields
+
+The runtime gets and removes a field of any message by its tag number, for code that has any
+`pp_type`.
+
+- `pp_get_field` gets a pointer to the value of a field, or `NULL` when it is absent.
+- `pp_get_unknown_field` gets a field its type doesn't know, which is its tag and its encoded bytes.
+- `pp_remove_field` removes a field, known or not, and gets whether the message had it.
+- `pp_remove_unknown_fields` removes the fields its type doesn't know. A message in a field keeps
+  its own.
+- `pp_buf_remove_message_field` and `pp_buf_remove_unknown_fields` remove them from a buf, in place.
+- `pp_ref_message_find` finds the encoded bytes of a field of a ref, known or not.
+
+```c
+pp_error redact(const pp_type *type, const uint8_t *bytes, size_t len, uint16_t tag, void *buf) {
+    pp_error error = pp_buf_new(type, bytes, len, buf);
+    if (error == PP_OK) {
+        pp_buf_remove_message_field(type, buf, tag);
+    }
+    return error;
+}
+```
+
+Each message also has typed functions that call them, like `app_users_User_remove_field` and
+`app_users_UserBuf_remove_field`.
 
 ## Types
 
@@ -368,7 +396,7 @@ MHD_stop_daemon(daemon);
 ## Design
 
 Each type has a `pp_type` that describes its C layout and its encoding. The runtime walks it to
-compare values, to write and read JSON, and for the refs and the bufs.
+compare values, to get and remove fields, to write and read JSON, and for the refs and the bufs.
 
 A struct, a message and a variant also have a codec. It is generated straight-line code that encodes
 and decodes the binary format, and the runtime calls it through the `pp_type`. So `encode`,

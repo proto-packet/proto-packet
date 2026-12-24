@@ -2,7 +2,8 @@
 
 package io.github.protopacket.test.game.table
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.test.cards.deck.CardView
 import io.github.protopacket.test.cards.deck.DeckView
 import io.github.protopacket.test.core.money.BillView
@@ -16,7 +17,7 @@ import io.github.protopacket.types.UnknownField
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface TableView : Source<Table> {
+interface TableView : MessageView<Table> {
     /** The seats. */
     val seats: List<SeatView>?
 
@@ -44,4 +45,17 @@ interface TableView : Source<Table> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.seats
+            2 -> this.deck
+            3 -> this.bills
+            4 -> this.payments
+            5 -> this.paid
+            6 -> this.tree
+            7 -> this.boxed
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

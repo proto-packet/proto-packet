@@ -2,7 +2,8 @@
 
 package messages.optional_fields
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.UnknownField
 import java.util.Optional
 
@@ -11,7 +12,7 @@ import java.util.Optional
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface NamedFieldsView : Source<NamedFields> {
+interface NamedFieldsView : MessageView<NamedFields> {
     /** An optional same-file field. */
     val one: Optional<out GeneralFieldsView>?
 
@@ -21,4 +22,11 @@ interface NamedFieldsView : Source<NamedFields> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.one
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

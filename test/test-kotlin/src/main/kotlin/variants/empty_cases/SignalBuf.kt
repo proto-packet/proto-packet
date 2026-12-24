@@ -58,9 +58,7 @@ class SignalBuf private constructor(private var bytes_: ByteArray) : SignalView 
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Signal>): SignalBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return SignalBuf(writer.toByteArray())
+            return SignalBuf(Writer.encode(value))
         }
     }
 }

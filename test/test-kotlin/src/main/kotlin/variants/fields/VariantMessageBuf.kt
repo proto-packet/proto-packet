@@ -3,6 +3,7 @@
 package variants.fields
 
 import io.github.protopacket.DecodeException
+import io.github.protopacket.MutableMessage
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
@@ -20,7 +21,8 @@ import variants.shapes.ShapeRef
  *
  * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
-class VariantMessageBuf private constructor(private var bytes_: ByteArray) : VariantMessageView {
+class VariantMessageBuf private constructor(private var bytes_: ByteArray) :
+    VariantMessageView, MutableMessage<VariantMessage> {
     override val one: ShapeRef?
         get() = asRef().one
 
@@ -35,6 +37,8 @@ class VariantMessageBuf private constructor(private var bytes_: ByteArray) : Var
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): VariantMessageRef = VariantMessageRef.VIEWER.view(bytes_, 0, bytes_.size)
+
+    override fun getField(tagNumber: Int): Any? = asRef().getField(tagNumber)
 
     /**
      * Sets the `one` field.
@@ -129,6 +133,26 @@ class VariantMessageBuf private constructor(private var bytes_: ByteArray) : Var
         return true
     }
 
+    /**
+     * Drops the field with the `tagNumber`, known or not. Returns if the message had it.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropField(tagNumber: Int): Boolean {
+        val isPresent: Boolean = Messages.find(bytes_, 0, bytes_.size, tagNumber) >= 0
+        bytes_ = Messages.setField(bytes_, tagNumber, null)
+        return isPresent
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropUnknownFields() {
+        bytes_ = Messages.dropUnknownFields(bytes_, TAG_NUMBERS)
+    }
+
     /** Decodes the value. */
     fun decode(): VariantMessage = Views.decode(VariantMessage.CODEC, bytes_, 0, bytes_.size)
 
@@ -143,6 +167,7 @@ class VariantMessageBuf private constructor(private var bytes_: ByteArray) : Var
     }
 
     companion object {
+        private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3)
         private val TWO_ENCODER: Encoder<List<Source<Shape>>> =
             Encoders.list(Encoders.source(Shape.CODEC))
         private val THREE_ENCODER: Encoder<Map<out Shape, Source<Shape>>> =
@@ -163,9 +188,7 @@ class VariantMessageBuf private constructor(private var bytes_: ByteArray) : Var
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<VariantMessage>): VariantMessageBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return VariantMessageBuf(writer.toByteArray())
+            return VariantMessageBuf(Writer.encode(value))
         }
     }
 }

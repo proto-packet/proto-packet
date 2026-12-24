@@ -3,6 +3,7 @@
 package levels.messages
 
 import io.github.protopacket.DecodeException
+import io.github.protopacket.MutableMessage
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
@@ -22,7 +23,7 @@ import levels.structs.LeafRef
  *
  * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
-class VineBuf private constructor(private var bytes_: ByteArray) : VineView {
+class VineBuf private constructor(private var bytes_: ByteArray) : VineView, MutableMessage<Vine> {
     override val length: Int?
         get() = asRef().length
 
@@ -43,6 +44,8 @@ class VineBuf private constructor(private var bytes_: ByteArray) : VineView {
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): VineRef = VineRef.VIEWER.view(bytes_, 0, bytes_.size)
+
+    override fun getField(tagNumber: Int): Any? = asRef().getField(tagNumber)
 
     /**
      * Sets the `length` field.
@@ -141,6 +144,26 @@ class VineBuf private constructor(private var bytes_: ByteArray) : VineView {
         }
     }
 
+    /**
+     * Drops the field with the `tagNumber`, known or not. Returns if the message had it.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropField(tagNumber: Int): Boolean {
+        val isPresent: Boolean = Messages.find(bytes_, 0, bytes_.size, tagNumber) >= 0
+        bytes_ = Messages.setField(bytes_, tagNumber, null)
+        return isPresent
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropUnknownFields() {
+        bytes_ = Messages.dropUnknownFields(bytes_, TAG_NUMBERS)
+    }
+
     /** Decodes the value. */
     fun decode(): Vine = Views.decode(Vine.CODEC, bytes_, 0, bytes_.size)
 
@@ -155,6 +178,7 @@ class VineBuf private constructor(private var bytes_: ByteArray) : VineView {
     }
 
     companion object {
+        private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5)
         private val BUDS_ENCODER: Encoder<List<Source<Bud>>> =
             Encoders.list(Encoders.source(Bud.CODEC))
 
@@ -173,9 +197,7 @@ class VineBuf private constructor(private var bytes_: ByteArray) : VineView {
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Vine>): VineBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return VineBuf(writer.toByteArray())
+            return VineBuf(Writer.encode(value))
         }
     }
 }

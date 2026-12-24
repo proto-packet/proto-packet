@@ -2,7 +2,8 @@
 
 package io.github.protopacket.bench.pp_message.pipeline;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.Millitime;
 import io.github.protopacket.types.UnknownField;
 
@@ -14,7 +15,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface ProfileView extends Source<Profile> {
+public interface ProfileView extends MessageView<Profile> {
     /**
      * Gets {@code id}.
      *
@@ -308,4 +309,27 @@ public interface ProfileView extends Source<Profile> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.id().orElse(null);
+            case 2 -> this.name().orElse(null);
+            case 3 -> this.email().orElse(null);
+            case 4 -> this.age().orElse(null);
+            case 5 -> this.country().orElse(null);
+            case 6 -> this.city().orElse(null);
+            case 7 -> this.score().orElse(null);
+            case 8 -> this.level().orElse(null);
+            case 9 -> this.created().orElse(null);
+            case 10 -> this.updated().orElse(null);
+            case 11 -> this.plan().orElse(null);
+            case 12 -> this.visits().orElse(null);
+            case 13 -> this.spent().orElse(null);
+            case 14 -> this.referrer().orElse(null);
+            case 15 -> this.lang().orElse(null);
+            case 16 -> this.active().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

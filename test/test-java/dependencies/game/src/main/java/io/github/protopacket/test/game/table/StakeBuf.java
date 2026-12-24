@@ -40,9 +40,7 @@ public final class StakeBuf implements StakeView, StakeViewMut {
      * @return the buf
      */
     public static StakeBuf from(Source<Stake> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new StakeBuf(writer.toByteArray());
+        return new StakeBuf(Writer.encode(value));
     }
 
     /**

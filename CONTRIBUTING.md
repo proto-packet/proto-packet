@@ -39,6 +39,7 @@ file, such as unformatted code or generated code that wasn't regenerated.
 Each part needs its tools:
 
 - `rust`, `c` and `csharp`: `jq` and `xxd`, which write the seeds of the fuzz targets.
+- `cpp`: `jq` and `perl`, which write the seeds of the fuzz targets.
 - `c` and `cpp`: CMake, a compiler, and clang-format and clang-tidy 22. (`CC`, `CLANG_FORMAT`, ...)
 - `c` and `cpp`: libcurl and its headers, for the HTTP transport. (ex: `libcurl4-openssl-dev`)
 - `c`: libmicrohttpd and its headers, for the HTTP server. (ex: `libmicrohttpd-dev`)

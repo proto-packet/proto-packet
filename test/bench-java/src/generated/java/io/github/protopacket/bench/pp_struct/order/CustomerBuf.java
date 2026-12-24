@@ -38,9 +38,7 @@ public final class CustomerBuf implements CustomerView, CustomerViewMut {
      * @return the buf
      */
     public static CustomerBuf from(Source<Customer> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new CustomerBuf(writer.toByteArray());
+        return new CustomerBuf(Writer.encode(value));
     }
 
     /**

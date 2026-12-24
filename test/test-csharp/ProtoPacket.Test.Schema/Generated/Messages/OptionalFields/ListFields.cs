@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Messages.OptionalFields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class ListFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.OptionalFields.ListFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.OptionalFields.ListFields>, global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView
+public sealed partial class ListFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.OptionalFields.ListFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.OptionalFields.ListFields>, global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -47,6 +47,52 @@ public sealed partial class ListFields : global::System.IEquatable<global::Proto
     global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.One => One.TryGetValue(out byte[]? v0) ? new global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?>(v0 is { } v1 ? (global::System.ReadOnlyMemory<byte>?)v1 : null) : default;
     global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Two => Two.TryGetValue(out byte[]? v0) ? new global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?>(v0 is { } v1 ? (global::System.ReadOnlyMemory<byte>?)v1 : null) : default;
     global::ProtoPacket.Option<global::ProtoPacket.IMapView<string, string, byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Three => Three.TryGetValue(out global::System.Collections.Generic.SortedDictionary<string, byte>? v0) ? new global::ProtoPacket.Option<global::ProtoPacket.IMapView<string, string, byte>?>(v0 is { } v1 ? (global::ProtoPacket.IMapView<string, string, byte>)new global::ProtoPacket.DictionaryViewMap<string, byte>(v1) : null) : default;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => One is { HasValue: true } value ? value : null,
+            2 => Two is { HasValue: true } value ? value : null,
+            3 => Three is { HasValue: true } value ? value : null,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                One = default;
+                break;
+            case 2:
+                Two = default;
+                break;
+            case 3:
+                Three = default;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -421,7 +467,7 @@ public readonly struct ListFieldsRef : global::ProtoPacket.Test.Messages.Optiona
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 2, 3];
+    internal static readonly ushort[] _knownTags = [1, 2, 3];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -491,12 +537,26 @@ public readonly struct ListFieldsRef : global::ProtoPacket.Test.Messages.Optiona
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => One is { HasValue: true } value ? value : null,
+            2 => Two is { HasValue: true } value ? value : null,
+            3 => Three is { HasValue: true } value ? value : null,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="ListFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class ListFieldsBuf : global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView
+public sealed class ListFieldsBuf : global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -618,6 +678,30 @@ public sealed class ListFieldsBuf : global::ProtoPacket.Test.Messages.OptionalFi
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
         }
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -707,7 +791,7 @@ public readonly struct ListFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<g
 /// <summary>
 /// The read access to a <see cref="ListFields"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface IListFieldsView
+public interface IListFieldsView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// An optional array field.

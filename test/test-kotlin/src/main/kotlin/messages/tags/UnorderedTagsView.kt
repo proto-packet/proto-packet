@@ -2,7 +2,8 @@
 
 package messages.tags
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.UnknownField
 
 /**
@@ -10,7 +11,7 @@ import io.github.protopacket.types.UnknownField
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface UnorderedTagsView : Source<UnorderedTags> {
+interface UnorderedTagsView : MessageView<UnorderedTags> {
     /** The field with the largest tag number. */
     val three: String?
 
@@ -26,4 +27,13 @@ interface UnorderedTagsView : Source<UnorderedTags> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            3 -> this.three
+            1 -> this.one
+            2 -> this.two
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

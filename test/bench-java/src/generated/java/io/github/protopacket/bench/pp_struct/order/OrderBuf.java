@@ -51,9 +51,7 @@ public final class OrderBuf implements OrderView, OrderViewMut {
      * @return the buf
      */
     public static OrderBuf from(Source<Order> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new OrderBuf(writer.toByteArray());
+        return new OrderBuf(Writer.encode(value));
     }
 
     /**

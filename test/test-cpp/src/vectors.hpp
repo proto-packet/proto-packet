@@ -18,13 +18,28 @@ using VectorCheck = void (*)(const std::vector<std::uint8_t>& bytes, std::string
 using PairCheck = void (*)(const std::vector<std::uint8_t>& first,
                            const std::vector<std::uint8_t>& second);
 
-/// The checks of the vectors of a type.
+/// A check of any bytes as the encoding of a type.
+using BytesCheck = void (*)(const std::vector<std::uint8_t>& bytes);
+
+/// A check of any text as the JSON of a type.
+using JsonCheck = void (*)(std::string_view text);
+
+/// The checks of a type.
 struct Checks {
     /// The check of each vector.
     VectorCheck vector = nullptr;
 
     /// The check of each two vectors. (see [check_pair])
     PairCheck pair = nullptr;
+
+    /// The check of any bytes. (see [check_bytes])
+    BytesCheck bytes = nullptr;
+
+    /// The check of any text. (see [check_json])
+    JsonCheck json = nullptr;
+
+    /// Checks if the bytes decode.
+    bool (*decodes)(const std::vector<std::uint8_t>& bytes) = nullptr;
 };
 
 /// The checks of a type, with its qualified schema name.
@@ -50,26 +65,69 @@ void check_order(const T& a, const T& b, const std::vector<std::uint8_t>& a_byte
     }
 }
 
+/// Checks if the `bytes` decode as a `T`.
+template <typename T>
+bool decodes(const std::vector<std::uint8_t>& bytes) {
+    return proto_packet::decode<T>(bytes).has_value();
+}
+
+/// Checks that the `bytes` fail to decode as a `T`, or are the one encoding of their value.
+///
+/// # Note
+/// - The forms of a `T` are made of the bytes iff they decode.
+template <typename T>
+proto_packet::Result<T> check_decode(const std::vector<std::uint8_t>& bytes) {
+    proto_packet::Result<T> value = proto_packet::decode<T>(bytes);
+    if (value) {
+        CHECK_EQ(encoded(*value), bytes);
+    }
+    check_forms_accept<T>(bytes, value.has_value());
+    return value;
+}
+
+/// Checks any `bytes` as the encoding of a `T`. (see [check_decode] and [check_forms])
+template <typename T>
+void check_bytes(const std::vector<std::uint8_t>& bytes) {
+    if (check_decode<T>(bytes)) {
+        check_forms<T>(bytes);
+    }
+}
+
+/// Checks any `text` as the JSON of a `T`.
+///
+/// # Note
+/// - A value that is read writes JSON that reads back to the same value.
+/// - A value that is read and can be encoded decodes back to the same value.
+template <typename T>
+void check_json(std::string_view text) {
+    const proto_packet::Result<T> value = proto_packet::from_json<T>(text);
+    if (!value) {
+        return;
+    }
+    const proto_packet::Result<std::string> json = proto_packet::to_json(*value);
+    CHECK_OK(json);
+    const proto_packet::Result<T> read = proto_packet::from_json<T>(*json);
+    CHECK_OK(read);
+    CHECK(*read == *value);
+    CHECK_EQ(*proto_packet::to_json(*read), *json);
+    const proto_packet::Result<std::vector<std::uint8_t>> bytes = proto_packet::encode(*value);
+    if (bytes) {
+        CHECK(decoded<T>(*bytes) == *value);
+    }
+}
+
 /// Checks that each change of the encoded `bytes` of a `T` fails to decode, or is one encoding.
 ///
 /// # Note
 /// - The changes are each flipped bit, each shorter prefix and an appended 0 byte.
-/// - Changed bytes that decode encode back to exactly themselves.
 /// - Changed bytes that decode are in the order of their bytes. (see [check_order])
-/// - The forms of a `T` are made of the changed bytes iff they decode.
 template <typename T>
 void check_one_encoding(const std::vector<std::uint8_t>& bytes) {
     const T original = *proto_packet::decode<T>(bytes);
     const auto check = [&](const std::vector<std::uint8_t>& changed) {
-        const proto_packet::Result<T> value = proto_packet::decode<T>(changed);
-        if (value) {
-            const proto_packet::Result<std::vector<std::uint8_t>> encoded =
-                proto_packet::encode(*value);
-            CHECK_OK(encoded);
-            CHECK_EQ(*encoded, changed);
+        if (const proto_packet::Result<T> value = check_decode<T>(changed)) {
             check_order(*value, original, changed, bytes);
         }
-        check_forms_accept<T>(changed, value.has_value());
     };
     for (std::size_t i = 0; i < 8 * bytes.size(); ++i) {
         std::vector<std::uint8_t> changed = bytes;
@@ -89,7 +147,7 @@ void check_one_encoding(const std::vector<std::uint8_t>& bytes) {
 ///
 /// # Note
 /// - The bytes decode to a value with the JSON, which encodes to the bytes.
-/// - The JSON reads to the same value.
+/// - The JSON reads to the same value, and it isn't read when it is cut short.
 /// - The bytes are the one encoding of the value. (see [check_one_encoding])
 /// - Every form of a `T` agrees with the value. (see [check_forms])
 template <typename T>
@@ -104,6 +162,7 @@ void check_vector(const std::vector<std::uint8_t>& bytes, std::string_view json)
     CHECK_OK(read);
     CHECK(*read == *value);
     CHECK_EQ(*proto_packet::encode(*read), bytes);
+    check_cut_json<T>(json);
     check_one_encoding<T>(bytes);
     check_forms<T>(bytes);
 }
@@ -115,8 +174,14 @@ void check_pair(const std::vector<std::uint8_t>& first, const std::vector<std::u
     check_order(*proto_packet::decode<T>(first), *proto_packet::decode<T>(second), first, second);
 }
 
-/// The checks of the vectors of a `T`.
+/// The checks of a `T`.
 template <typename T>
-inline constexpr Checks checks = {.vector = &check_vector<T>, .pair = &check_pair<T>};
+inline constexpr Checks checks = {
+    .vector = &check_vector<T>,
+    .pair = &check_pair<T>,
+    .bytes = &check_bytes<T>,
+    .json = &check_json<T>,
+    .decodes = &decodes<T>,
+};
 
 } // namespace test

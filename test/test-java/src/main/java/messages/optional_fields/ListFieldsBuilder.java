@@ -205,8 +205,6 @@ public final class ListFieldsBuilder implements Source<ListFields> {
      * @return the encoded value
      */
     public byte[] encode() {
-        Writer writer = new Writer();
-        this.encodeTo(writer);
-        return writer.toByteArray();
+        return Writer.encode(this);
     }
 }

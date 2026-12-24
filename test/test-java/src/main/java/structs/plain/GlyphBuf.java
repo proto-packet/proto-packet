@@ -41,9 +41,7 @@ public final class GlyphBuf implements GlyphView, GlyphViewMut {
      * @return the buf
      */
     public static GlyphBuf from(Source<Glyph> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new GlyphBuf(writer.toByteArray());
+        return new GlyphBuf(Writer.encode(value));
     }
 
     /**

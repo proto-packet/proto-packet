@@ -2,7 +2,8 @@
 
 package io.github.protopacket.bench.pp_message.pipeline;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface SummaryView extends Source<Summary> {
+public interface SummaryView extends MessageView<Summary> {
     /**
      * Gets {@code id}.
      *
@@ -139,4 +140,18 @@ public interface SummaryView extends Source<Summary> {
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return switch (tagNumber) {
+            case 1 -> this.id().orElse(null);
+            case 2 -> this.user().orElse(null);
+            case 3 -> this.label().orElse(null);
+            case 4 -> this.total().orElse(null);
+            case 5 -> this.count().orElse(null);
+            case 6 -> this.kind().orElse(null);
+            case 7 -> this.region().orElse(null);
+            default -> Messages.unknownField(this.unknownFields(), tagNumber);
+        };
+    }
 }

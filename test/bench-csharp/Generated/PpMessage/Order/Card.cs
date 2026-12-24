@@ -14,7 +14,7 @@ namespace ProtoPacket.Bench.PpMessage.Order_;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Card : global::System.IEquatable<global::ProtoPacket.Bench.PpMessage.Order_.Card>, global::System.IComparable<global::ProtoPacket.Bench.PpMessage.Order_.Card>, global::ProtoPacket.Bench.PpMessage.Order_.ICardView
+public sealed partial class Card : global::System.IEquatable<global::ProtoPacket.Bench.PpMessage.Order_.Card>, global::System.IComparable<global::ProtoPacket.Bench.PpMessage.Order_.Card>, global::ProtoPacket.Bench.PpMessage.Order_.ICardView, global::ProtoPacket.IMessage
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -35,6 +35,48 @@ public sealed partial class Card : global::System.IEquatable<global::ProtoPacket
 
     string? global::ProtoPacket.Bench.PpMessage.Order_.ICardView.Network => Network;
     ushort? global::ProtoPacket.Bench.PpMessage.Order_.ICardView.Last4 => Last4;
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Network,
+            2 => Last4,
+            _ => global::ProtoPacket.Codecs.Messages.GetUnknown(_unknownFields, tagNumber),
+        };
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        bool isPresent = GetField(tagNumber) is not null;
+        switch (tagNumber)
+        {
+            case 1:
+                Network = null;
+                break;
+            case 2:
+                Last4 = null;
+                break;
+            default:
+                _unknownFields?.Remove(tagNumber);
+                break;
+        }
+        return isPresent;
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        _unknownFields?.Clear();
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -378,7 +420,7 @@ public readonly struct CardRef : global::ProtoPacket.Bench.PpMessage.Order_.ICar
     /// <summary>
     /// The tag numbers of the fields that the type knows, in order.
     /// </summary>
-    private static readonly ushort[] _knownTags = [1, 2];
+    internal static readonly ushort[] _knownTags = [1, 2];
 
     /// <summary>
     /// Creates the ref of the valid <paramref name="bytes"/>.
@@ -442,12 +484,25 @@ public readonly struct CardRef : global::ProtoPacket.Bench.PpMessage.Order_.ICar
     {
         global::ProtoPacket.Packet.Copy(_bytes.Span, target);
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return tagNumber switch
+        {
+            1 => Network,
+            2 => Last4,
+            _ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, tagNumber, out global::System.ReadOnlyMemory<byte> value) ? (global::System.ReadOnlyMemory<byte>?)value : null,
+        };
+    }
 }
 
 /// <summary>
 /// A buffer of an encoded <see cref="Card"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class CardBuf : global::ProtoPacket.Bench.PpMessage.Order_.ICardView
+public sealed class CardBuf : global::ProtoPacket.Bench.PpMessage.Order_.ICardView, global::ProtoPacket.IMessage
 {
     private byte[] _bytes;
 
@@ -553,6 +608,30 @@ public sealed class CardBuf : global::ProtoPacket.Bench.PpMessage.Order_.ICardVi
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
         }
     }
+
+    /// <summary>
+    /// Gets the field with the <paramref name="tagNumber"/>, or <c>null</c> if it is absent.
+    /// </summary>
+    public object? GetField(ushort tagNumber)
+    {
+        return AsRef().GetField(tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the field with the <paramref name="tagNumber"/>. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public bool RemoveField(ushort tagNumber)
+    {
+        return global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, tagNumber);
+    }
+
+    /// <summary>
+    /// Removes the fields that the type doesn't know.
+    /// </summary>
+    public void RemoveUnknownFields()
+    {
+        global::ProtoPacket.Codecs.EncodedMessages.ClearUnknown(ref _bytes, global::ProtoPacket.Bench.PpMessage.Order_.CardRef._knownTags);
+    }
 }
 
 /// <summary>
@@ -630,7 +709,7 @@ public readonly struct CardBuilder : global::ProtoPacket.Codecs.IEncoder<global:
 /// <summary>
 /// The read access to a <see cref="Card"/>, which its native value, its ref and its buffer have.
 /// </summary>
-public interface ICardView
+public interface ICardView : global::ProtoPacket.IMessageView
 {
     /// <summary>
     /// Gets the <c>network</c> field.

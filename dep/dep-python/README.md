@@ -69,6 +69,25 @@ pp.Probability8(0.5)  # a `p8`, the nearest to a number, with its `bits` of 128
 - A probability is its bits, `float()` is its number, and a number is clamped from 0 to 1.
 - A `bigint` is an `int` of any size.
 
+## Fields
+
+A message gets and removes its fields by tag number, for code that has any type of `pp.Message`.
+
+- `get_field(tag)` gets the value of the attribute of a field, or `None` when the field is absent.
+- The value of an unknown field is its encoded `bytes`.
+- `without_field(tag)` gets the message without the field, known or not.
+- `without_unknown_fields()` gets the message without its unknown fields. A message in a field keeps its own.
+- A `Ref` has `get_field(tag)` too.
+- A `Buf` also has `remove_field(tag)`, which gets if the field was present, and `remove_unknown_fields()`.
+
+```python
+import proto_packet as pp
+
+
+def redact(cls: type[pp.Message], data: bytes, tag: int) -> bytes:
+    return cls.decode(data).without_field(tag).encode()
+```
+
 ## Views and Builders
 
 ```python
@@ -102,7 +121,7 @@ def norm(point: PointView) -> int:  # takes a `Point`, its `Ref` and its `Buf`
 - A message `Ref` has its `unknown_fields`, and a variant `Ref` has its `tag`, its `value` and `as_<case>()`.
 - A `Buf` sets a field in place if its size is the same, and else writes its bytes again.
 - A field of a message is removed by setting it to `None`, and a variant `Buf` has `set_<case>(value)`.
-- A `Ref` got from a `Buf` or a `Mut` is of its bytes then, and isn't kept up to date once it is set.
+- A `Ref` got from a `Buf` or a `Mut` is of its bytes then, and isn't kept up to date once it changes.
 - A `View` is a `typing.Protocol` of the fields, and the `View` of a variant is the variant or its `Ref`.
 
 ```python

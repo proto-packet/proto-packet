@@ -58,9 +58,7 @@ class PaymentBuf private constructor(private var bytes_: ByteArray) : PaymentVie
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Payment>): PaymentBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return PaymentBuf(writer.toByteArray())
+            return PaymentBuf(Writer.encode(value))
         }
     }
 }

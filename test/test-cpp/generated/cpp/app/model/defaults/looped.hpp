@@ -167,4 +167,9 @@ inline std::uint8_t* Type<::app::model::defaults::Looped>::write(const Builder& 
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::app::model::defaults::Looped>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "list", .tag = 0}, value.list);
+}
+
 } // namespace proto_packet::codec

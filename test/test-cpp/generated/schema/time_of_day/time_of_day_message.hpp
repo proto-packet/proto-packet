@@ -56,6 +56,14 @@ inline void TimeOfDayMessageBuf::clear_one() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline bool TimeOfDayMessageBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void TimeOfDayMessageBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::time_of_day::TimeOfDayMessage>::tags);
+}
+
 inline TimeOfDayMessage TimeOfDayMessageView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -218,6 +226,11 @@ inline std::uint8_t* Type<::time_of_day::TimeOfDayMessage>::write(const Builder&
         writer.end(write_source<TimeOfDayCodec>(*value.one, writer.begin(1)));
     }
     return writer.finish();
+}
+
+template <typename V, typename F>
+void Type<::time_of_day::TimeOfDayMessage>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "one", .tag = 1}, value.one);
 }
 
 } // namespace proto_packet::codec

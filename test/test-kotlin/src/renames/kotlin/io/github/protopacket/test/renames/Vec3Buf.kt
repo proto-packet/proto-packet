@@ -78,9 +78,7 @@ class Vec3Buf private constructor(private var bytes_: ByteArray) : Vec3View, Vec
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Vec3>): Vec3Buf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return Vec3Buf(writer.toByteArray())
+            return Vec3Buf(Writer.encode(value))
         }
     }
 }

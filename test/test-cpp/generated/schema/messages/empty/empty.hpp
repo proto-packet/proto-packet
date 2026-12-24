@@ -43,6 +43,14 @@ inline Empty EmptyBuf::decode() const {
     return as_ref().decode();
 }
 
+inline bool EmptyBuf::erase_field(std::uint16_t tag) {
+    return proto_packet::codec::clear_field(encoded_, tag);
+}
+
+inline void EmptyBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_unknown_fields(encoded_, proto_packet::codec::Type<::messages::empty::Empty>::tags);
+}
+
 inline Empty EmptyView::decode() const {
     if (native_ != nullptr) {
         return *native_;
@@ -128,5 +136,8 @@ inline Error Type<::messages::empty::Empty>::measure(const Builder&, std::size_t
 inline std::uint8_t* Type<::messages::empty::Empty>::write(const Builder&, std::uint8_t* out) {
     return out;
 }
+
+template <typename V, typename F>
+void Type<::messages::empty::Empty>::for_each_field(V&, F&) {}
 
 } // namespace proto_packet::codec

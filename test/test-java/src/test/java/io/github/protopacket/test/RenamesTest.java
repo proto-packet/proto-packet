@@ -2,17 +2,22 @@ package io.github.protopacket.test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import io.github.protopacket.MutableMessage;
 import io.github.protopacket.service.Format;
 import io.github.protopacket.service.ServiceErrorReason;
 import io.github.protopacket.service.ServiceException;
 import io.github.protopacket.test.renames.C;
 import io.github.protopacket.test.renames.Finder;
 import io.github.protopacket.test.renames.FinderService;
+import io.github.protopacket.test.renames.Message;
+import io.github.protopacket.test.renames.MessageBuf;
 import io.github.protopacket.test.renames.Tone;
 import io.github.protopacket.test.renames.Value;
 import io.github.protopacket.test.renames.Vec3;
@@ -44,6 +49,31 @@ class RenamesTest {
     void renamedVariant() throws Exception {
         assertEquals("{\"Number\":7}", new Value.Count(7).toJson());
         assertEquals(new Value.String_("a"), Value.fromJson("{\"String\":\"a\"}"));
+    }
+
+    @Test
+    void fieldsNamedLikeTheFunctionsOfAMessage() throws Exception {
+        Message message =
+                new Message()
+                        .withGetField(1)
+                        .withDropField(2)
+                        .withDropUnknownFields(3)
+                        .withTagNumber(4);
+        assertEquals(1, message.getField_().orElseThrow());
+        assertEquals(2, message.dropField_().orElseThrow());
+        assertEquals(3, message.dropUnknownFields_().orElseThrow());
+        assertEquals(
+                "{\"get_field\":1,\"drop_field\":2,\"drop_unknown_fields\":3,\"tag_number\":4}",
+                message.toJson());
+        assertEquals(message, Message.fromJson(message.toJson()));
+
+        for (MutableMessage<Message> form : List.of(message, MessageBuf.from(message))) {
+            for (int tagNumber = 1; tagNumber <= 4; tagNumber++) {
+                assertEquals(tagNumber, form.getField(tagNumber));
+                assertTrue(form.dropField(tagNumber));
+                assertNull(form.getField(tagNumber));
+            }
+        }
     }
 
     @Test

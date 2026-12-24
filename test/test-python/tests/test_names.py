@@ -40,6 +40,34 @@ class TestNames(unittest.TestCase):
         self.assertEqual(keywords.KeywordMessage.from_json(message.to_json()), message)
         self.assertEqual(message.unknown_fields, ())
 
+    def test_method_names(self) -> None:
+        """A field of a message named like a method that only a message has gets a trailing `_`.
+
+        - A field of a struct keeps the name.
+        """
+        value = keywords.MethodMessage(
+            get_field_=1,
+            remove_field_=2,
+            remove_unknown_fields_=3,
+            without_field_=4,
+            without_unknown_fields_=5,
+        )
+        self.assertEqual(
+            value.to_json(),
+            '{"get_field":1,"remove_field":2,"remove_unknown_fields":3,"without_field":4,'
+            '"withoutUnknownFields":5}',
+        )
+        buf = keywords.MethodMessageBuf(value)
+        for tag in range(1, 6):
+            self.assertEqual(value.get_field(tag), tag)
+            self.assertIsNone(value.without_field(tag).get_field(tag))
+            self.assertEqual(buf.get_field(tag), tag)
+            self.assertTrue(buf.remove_field(tag))
+        self.assertIs(value.without_unknown_fields(), value)
+        buf.remove_unknown_fields()
+        self.assertEqual(buf.encode(), b"")
+        self.assertEqual(keywords.MethodStruct(get_field=6).get_field, 6)
+
     def test_case_names(self) -> None:
         """An enum case is in upper snake case, and a variant case named like its unrecognized case
         gets a trailing `_`."""

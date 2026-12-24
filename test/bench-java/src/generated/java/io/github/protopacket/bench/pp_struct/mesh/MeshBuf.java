@@ -45,9 +45,7 @@ public final class MeshBuf implements MeshView, MeshViewMut {
      * @return the buf
      */
     public static MeshBuf from(Source<Mesh> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new MeshBuf(writer.toByteArray());
+        return new MeshBuf(Writer.encode(value));
     }
 
     /**

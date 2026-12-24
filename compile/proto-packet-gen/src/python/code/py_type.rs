@@ -94,20 +94,27 @@ impl PyType {
     /// - The `value` is after the annotation. (ex: `None`)
     /// - A line is indented from the field's indentation, which the lines don't start with.
     /// - The lines are split as `ruff format` splits them:
-    /// - A value that doesn't fit is split into parentheses, if the line before it fits.
+    /// - A value that doesn't fit is split at the parentheses of its call, if the line before them
+    ///   fits.
+    /// - Then it is split into parentheses, if the line before it fits.
     /// - Then a union is split into parentheses, and a generic type at its brackets.
     pub(crate) fn lines(&self, width: usize, prefix: &str, value: Option<&str>) -> Vec<String> {
         let suffix: String = value.map_or(String::default(), |value: &str| format!(" = {value}"));
         let flat: String = format!("{prefix}{}", self.flat());
         if let Some(value) = value
             && !Self::fits(width, 0, format!("{flat}{suffix}").as_str())
-            && Self::fits(width, 0, format!("{flat} = (").as_str())
         {
-            return vec![
-                format!("{flat} = ("),
-                format!("    {value}"),
-                ")".to_string(),
-            ];
+            let (function, args): (&str, &str) = value
+                .strip_suffix(')')
+                .and_then(|call: &str| call.split_once('('))
+                .filter(|(_, args): &(&str, &str)| !args.is_empty())
+                .unwrap_or(("", value));
+            for (function, value) in [(function, args), ("", value)] {
+                let first: String = format!("{flat} = {function}(");
+                if Self::fits(width, 0, first.as_str()) {
+                    return vec![first, format!("    {value}"), ")".to_string()];
+                }
+            }
         }
         let mut lines: Vec<String> = Vec::default();
         self.add_lines(width, 0, prefix, &suffix, &mut lines);

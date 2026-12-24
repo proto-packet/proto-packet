@@ -40,9 +40,7 @@ public final class LineItemBuf implements LineItemView, LineItemViewMut {
      * @return the buf
      */
     public static LineItemBuf from(Source<LineItem> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new LineItemBuf(writer.toByteArray());
+        return new LineItemBuf(Writer.encode(value));
     }
 
     /**

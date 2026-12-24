@@ -43,9 +43,7 @@ public final class TimeFieldsBuf implements TimeFieldsView, TimeFieldsViewMut {
      * @return the buf
      */
     public static TimeFieldsBuf from(Source<TimeFields> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new TimeFieldsBuf(writer.toByteArray());
+        return new TimeFieldsBuf(Writer.encode(value));
     }
 
     /**

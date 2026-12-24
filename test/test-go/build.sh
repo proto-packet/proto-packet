@@ -25,7 +25,10 @@ for project in core cards game; do
 done
 
 # Format: the runtime, the generated code and the tests are formatted
-unformatted="$(gofmt -l "$DEP_DIR" "$GO_DIR")"
+wide="$(mktemp -d)"
+"$PACKET" compile --lang go --package example.com/wide "$TEST_DIR/wide" "$wide"
+unformatted="$(gofmt -l "$DEP_DIR" "$GO_DIR" "$wide")"
+rm -r "$wide"
 if [[ -n "$unformatted" ]]; then
     echo "expected gofmt to change no file:" >&2
     echo "$unformatted" >&2

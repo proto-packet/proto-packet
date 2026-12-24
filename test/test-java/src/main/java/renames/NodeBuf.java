@@ -38,9 +38,7 @@ public final class NodeBuf implements NodeView, NodeViewMut {
      * @return the buf
      */
     public static NodeBuf from(Source<Node> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new NodeBuf(writer.toByteArray());
+        return new NodeBuf(Writer.encode(value));
     }
 
     /**

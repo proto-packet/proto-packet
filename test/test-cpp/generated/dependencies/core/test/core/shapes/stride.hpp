@@ -144,4 +144,9 @@ inline Error Type<::test::core::shapes::Stride>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::test::core::shapes::Stride>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "distance", .tag = 0}, value.distance);
+}
+
 } // namespace proto_packet::codec

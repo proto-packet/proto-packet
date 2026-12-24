@@ -243,4 +243,11 @@ inline Error Type<::structs::layout::FlagHolder>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::structs::layout::FlagHolder>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "first", .tag = 0}, value.first);
+    f(FieldInfo{.name = "flags", .tag = 0}, value.flags);
+    f(FieldInfo{.name = "last", .tag = 0}, value.last);
+}
+
 } // namespace proto_packet::codec

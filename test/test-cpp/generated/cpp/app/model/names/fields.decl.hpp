@@ -114,13 +114,22 @@ public:
     proto_packet::Error set_unknown_fields(std::uint8_t value);
 
     /// Clears the `unknown_fields` field, so it is absent.
-    void clear_unknown_fields();
+    void clear_unknown_fields_();
 
     /// Sets the `delete` field.
     proto_packet::Error set_delete(std::string_view value);
 
     /// Clears the `delete` field, so it is absent.
     void clear_delete();
+
+    /// Removes the field with the `tag`, known or not. Returns `true` if there was one.
+    bool erase_field(std::uint16_t tag);
+
+    /// Removes the fields the type doesn't know.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    void clear_unknown_fields();
 
 private:
     friend class proto_packet::Result<FieldsBuf>;
@@ -201,6 +210,8 @@ struct Type<::app::model::names::Fields> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+    template <typename V, typename F>
+    static void for_each_field(V& value, F& f);
 };
 
 template <>

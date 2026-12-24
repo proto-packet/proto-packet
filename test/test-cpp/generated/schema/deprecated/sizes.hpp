@@ -268,6 +268,13 @@ inline std::uint8_t* Type<::deprecated::Sizes>::write(const Builder& value, std:
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::deprecated::Sizes>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "width", .tag = 0}, value.width);
+    f(FieldInfo{.name = "old_width", .tag = 0}, value.old_width);
+    f(FieldInfo{.name = "old_names", .tag = 0}, value.old_names);
+}
+
 } // namespace proto_packet::codec
 
 PROTO_PACKET_ALLOW_DEPRECATED_END

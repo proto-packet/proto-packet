@@ -45,9 +45,7 @@ public final class FruitBuf implements FruitView {
      * @return the buf
      */
     public static FruitBuf from(Source<Fruit> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new FruitBuf(writer.toByteArray());
+        return new FruitBuf(Writer.encode(value));
     }
 
     /**

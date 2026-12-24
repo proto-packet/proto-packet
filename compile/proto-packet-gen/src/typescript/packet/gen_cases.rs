@@ -49,8 +49,10 @@ impl FileContext<'_> {
     /// Writes the union type with the `name` of the `cases` and of the `unknown` case.
     ///
     /// # Note
-    /// - The union is on one line when it fits and no case has a doc.
-    /// - The union is formatted like Prettier, which keeps a doc of only the first literal before it.
+    /// - The union is formatted like Prettier, which breaks it before its first case when that makes
+    ///   it fit.
+    /// - A union with docs has a line for each case, unless only its first case has one and is a
+    ///   literal.
     pub(super) fn gen_cases_type(
         code: &mut ScriptCode,
         name: &str,
@@ -67,8 +69,7 @@ impl FileContext<'_> {
         let line: String = format!("{union};");
         match cases {
             [first, others @ ..]
-                if first.has_doc()
-                    && matches!(first.shape, CaseShape::Literal(_))
+                if (!first.has_doc() || matches!(first.shape, CaseShape::Literal(_)))
                     && !others.iter().any(CaseType::has_doc)
                     && code.fits(line.as_str()) =>
             {

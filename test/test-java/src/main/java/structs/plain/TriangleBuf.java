@@ -46,9 +46,7 @@ public final class TriangleBuf implements TriangleView, TriangleViewMut {
      * @return the buf
      */
     public static TriangleBuf from(Source<Triangle> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new TriangleBuf(writer.toByteArray());
+        return new TriangleBuf(Writer.encode(value));
     }
 
     /**

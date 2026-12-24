@@ -422,4 +422,12 @@ inline std::uint8_t* Type<::test::game::table::Round>::write(const Builder& valu
     return entries.out();
 }
 
+template <typename V, typename F>
+void Type<::test::game::table::Round>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "stake", .tag = 0}, value.stake);
+    f(FieldInfo{.name = "steps", .tag = 0}, value.steps);
+    f(FieldInfo{.name = "currency", .tag = 0}, value.currency);
+    f(FieldInfo{.name = "payment", .tag = 0}, value.payment);
+}
+
 } // namespace proto_packet::codec

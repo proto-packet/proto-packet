@@ -288,4 +288,12 @@ inline Error Type<::app::model::names::Keywords>::validate(Bytes bytes) {
     return check_exact<Type>(bytes);
 }
 
+template <typename V, typename F>
+void Type<::app::model::names::Keywords>::for_each_field(V& value, F& f) {
+    f(FieldInfo{.name = "class", .tag = 0}, value.class_);
+    f(FieldInfo{.name = "int", .tag = 0}, value.int_);
+    f(FieldInfo{.name = "std", .tag = 0}, value.std_);
+    f(FieldInfo{.name = "assert", .tag = 0}, value.assert_);
+}
+
 } // namespace proto_packet::codec

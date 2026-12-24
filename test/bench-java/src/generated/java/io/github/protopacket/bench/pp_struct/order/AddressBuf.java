@@ -38,9 +38,7 @@ public final class AddressBuf implements AddressView, AddressViewMut {
      * @return the buf
      */
     public static AddressBuf from(Source<Address> value) {
-        Writer writer = new Writer();
-        value.encodeTo(writer);
-        return new AddressBuf(writer.toByteArray());
+        return new AddressBuf(Writer.encode(value));
     }
 
     /**

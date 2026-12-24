@@ -144,6 +144,7 @@ impl PyCode {
     /// # Note
     /// - The statement is on one line if it fits, and a call is exploded if it doesn't.
     /// - An exploded call has each argument on its own line, with a trailing comma.
+    /// - A call whose function doesn't fit after the `prefix` is in parentheses.
     pub(crate) fn statement(&mut self, prefix: &str, expr: &PyExpr, suffix: &str) {
         let flat: String = format!("{prefix}{}{suffix}", expr.flat());
         if !expr.is_exploded() && self.fits(flat.as_str()) {
@@ -151,6 +152,17 @@ impl PyCode {
             return;
         }
         match expr {
+            PyExpr::Call { function, .. }
+                if !prefix.is_empty()
+                    && suffix.is_empty()
+                    && !self.fits(format!("{prefix}{function}(").as_str()) =>
+            {
+                self.line(format!("{prefix}("));
+                self.indent();
+                self.statement("", expr, "");
+                self.dedent();
+                self.line(")");
+            }
             PyExpr::Call { function, args, .. } if !args.is_empty() => {
                 self.line(format!("{prefix}{function}("));
                 self.indent();
@@ -337,6 +349,38 @@ impl PyCode {
         } else {
             for base in bases {
                 self.line(format!("{base},"));
+            }
+        }
+        self.dedent();
+        self.line("):");
+    }
+
+    /// Adds the header of an `if` block for any of the `conditions`, and for the `required` one.
+    ///
+    /// # Note
+    /// - The header is split as `ruff format` splits it:
+    /// - The conditions are on their own line, and then each on its own line after an `or`.
+    pub(crate) fn if_any(&mut self, required: Option<&str>, conditions: &[String]) {
+        let any: String = conditions.join(" or ");
+        let (start, flat): (String, String) = match required {
+            Some(required) => (
+                format!("if {required} and ("),
+                format!("if {required} and ({any}):"),
+            ),
+            None => ("if (".to_string(), format!("if {any}:")),
+        };
+        if self.fits(flat.as_str()) {
+            self.line(flat);
+            return;
+        }
+        self.line(start);
+        self.indent();
+        if self.fits(any.as_str()) {
+            self.line(any);
+        } else {
+            for (index, condition) in conditions.iter().enumerate() {
+                let operator: &str = if index == 0 { "" } else { "or " };
+                self.line(format!("{operator}{condition}"));
             }
         }
         self.dedent();

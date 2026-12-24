@@ -192,7 +192,7 @@ public:
     proto_packet::Error set_unknown_fields(std::uint8_t value);
 
     /// Clears the `unknown_fields` field, so it is absent.
-    void clear_unknown_fields();
+    void clear_unknown_fields_();
 
     /// Sets the `encode_to_vec` field.
     proto_packet::Error set_encode_to_vec(std::uint8_t value);
@@ -211,6 +211,15 @@ public:
 
     /// Clears the `into` field, so it is absent.
     void clear_into();
+
+    /// Removes the field with the `tag`, known or not. Returns `true` if there was one.
+    bool erase_field(std::uint16_t tag);
+
+    /// Removes the fields the type doesn't know.
+    ///
+    /// # Note
+    /// - A message in a field keeps its own unknown fields.
+    void clear_unknown_fields();
 
 private:
     friend class proto_packet::Result<FunctionNamesBuf>;
@@ -327,6 +336,8 @@ struct Type<::messages::names::FunctionNames> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+    template <typename V, typename F>
+    static void for_each_field(V& value, F& f);
 };
 
 template <>

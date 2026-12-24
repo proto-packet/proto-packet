@@ -2,7 +2,8 @@
 
 package messages.fields
 
-import io.github.protopacket.Source
+import io.github.protopacket.MessageView
+import io.github.protopacket.codec.Messages
 import io.github.protopacket.types.Int128
 import io.github.protopacket.types.UnknownField
 
@@ -11,7 +12,7 @@ import io.github.protopacket.types.UnknownField
  *
  * A collection of a value holds its values, and of a form holds their forms.
  */
-interface IntegerFieldsView : Source<IntegerFields> {
+interface IntegerFieldsView : MessageView<IntegerFields> {
     /** A `u8` field. */
     val one: Byte?
 
@@ -48,4 +49,20 @@ interface IntegerFieldsView : Source<IntegerFields> {
      * They are in the order of their tag numbers.
      */
     val unknownFields: List<UnknownField>
+
+    override fun getField(tagNumber: Int): Any? {
+        return when (tagNumber) {
+            1 -> this.one
+            2 -> this.two
+            3 -> this.three
+            4 -> this.four
+            5 -> this.five
+            6 -> this.six
+            7 -> this.seven
+            8 -> this.eight
+            9 -> this.nine
+            10 -> this.ten
+            else -> Messages.unknownField(this.unknownFields, tagNumber)
+        }
+    }
 }

@@ -3,6 +3,7 @@
 package deprecated
 
 import io.github.protopacket.DecodeException
+import io.github.protopacket.MutableMessage
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
@@ -16,7 +17,8 @@ import io.github.protopacket.types.UnknownField
  * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
 @Suppress("DEPRECATION")
-class LabelBuf private constructor(private var bytes_: ByteArray) : LabelView {
+class LabelBuf private constructor(private var bytes_: ByteArray) :
+    LabelView, MutableMessage<Label> {
     override val text: String?
         get() = asRef().text
 
@@ -29,6 +31,8 @@ class LabelBuf private constructor(private var bytes_: ByteArray) : LabelView {
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): LabelRef = LabelRef.VIEWER.view(bytes_, 0, bytes_.size)
+
+    override fun getField(tagNumber: Int): Any? = asRef().getField(tagNumber)
 
     /**
      * Sets the `text` field.
@@ -63,6 +67,26 @@ class LabelBuf private constructor(private var bytes_: ByteArray) : LabelView {
         }
     }
 
+    /**
+     * Drops the field with the `tagNumber`, known or not. Returns if the message had it.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropField(tagNumber: Int): Boolean {
+        val isPresent: Boolean = Messages.find(bytes_, 0, bytes_.size, tagNumber) >= 0
+        bytes_ = Messages.setField(bytes_, tagNumber, null)
+        return isPresent
+    }
+
+    /**
+     * Drops the fields the message doesn't know.
+     *
+     * A ref got before keeps the old bytes.
+     */
+    override fun dropUnknownFields() {
+        bytes_ = Messages.dropUnknownFields(bytes_, TAG_NUMBERS)
+    }
+
     /** Decodes the value. */
     fun decode(): Label = Views.decode(Label.CODEC, bytes_, 0, bytes_.size)
 
@@ -77,6 +101,8 @@ class LabelBuf private constructor(private var bytes_: ByteArray) : LabelView {
     }
 
     companion object {
+        private val TAG_NUMBERS: IntArray = intArrayOf(1, 2)
+
         /**
          * Creates a buf of a copy of the encoded `bytes`, which it checks.
          *
@@ -92,9 +118,7 @@ class LabelBuf private constructor(private var bytes_: ByteArray) : LabelView {
         /** Creates a buf of the bytes of the `value`, a ref, a buf or a builder. */
         @JvmStatic
         fun from(value: Source<Label>): LabelBuf {
-            val writer: Writer = Writer()
-            value.encodeTo(writer)
-            return LabelBuf(writer.toByteArray())
+            return LabelBuf(Writer.encode(value))
         }
     }
 }

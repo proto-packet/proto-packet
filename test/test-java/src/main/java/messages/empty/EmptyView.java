@@ -2,7 +2,8 @@
 
 package messages.empty;
 
-import io.github.protopacket.Source;
+import io.github.protopacket.MessageView;
+import io.github.protopacket.codec.Messages;
 import io.github.protopacket.types.UnknownField;
 
 import java.util.List;
@@ -12,11 +13,16 @@ import java.util.List;
  *
  * <p>A collection of a value holds its values, and of a form holds their forms.
  */
-public interface EmptyView extends Source<Empty> {
+public interface EmptyView extends MessageView<Empty> {
     /**
      * Gets the fields the message doesn't know, which it writes back.
      *
      * @return the immutable fields, in the order of their tag numbers
      */
     List<UnknownField> unknownFields();
+
+    @Override
+    default Object getField(int tagNumber) {
+        return Messages.unknownField(this.unknownFields(), tagNumber);
+    }
 }
