@@ -173,8 +173,10 @@ if [[ "$(id -u)" != 0 ]]; then
     check_file_error C_READ_FILE compile "$work/source" "$work/target"
     chmod 644 "$work/target/lib.rs"
 
-    # File Errors: a target folder in a folder that can't be written
+    # File Errors: a target folder in a folder that can't be written, which only a change needs
     chmod 555 "$work"
+    "$PACKET" compile "$work/source" "$work/target"
+    echo "struct B {}" >"$work/source/b.pps"
     check_file_error C_WRITE_FILE compile "$work/source" "$work/target"
     chmod 755 "$work"
 
