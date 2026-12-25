@@ -856,7 +856,7 @@ public final class Scalars {
 
                 @Override
                 public void writeJson(BigInteger value, JsonWriter writer) {
-                    writer.value(value.toString());
+                    writer.value(Json.bigIntText(value));
                 }
 
                 @Override
@@ -871,7 +871,7 @@ public final class Scalars {
 
                 @Override
                 public String toKey(BigInteger value) {
-                    return value.toString();
+                    return Json.bigIntText(value);
                 }
 
                 @Override

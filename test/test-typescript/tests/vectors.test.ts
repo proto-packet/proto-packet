@@ -50,14 +50,18 @@ test('every invalid vector fails to decode with its reason, as each form too', a
   }
 });
 
-test('the text of every JSON vector reads to its bytes, or is not read', async (): Promise<void> => {
+test('the text of every JSON vector reads to its bytes, or one is missing', async (): Promise<void> => {
   const texts: JsonVector[] = readJsonVectors();
   assert.ok(texts.length > 0);
   for (const vector of texts) {
     const type: Type<unknown> = await typeOf(vector.type);
     const message: string = `${vector.type} ${vector.json}`;
-    if (vector.hex === undefined) {
-      assert.throws(() => type.fromJson(vector.json), PacketError, message);
+    if (vector.json === undefined) {
+      const value: unknown = type.decode(bytes(vector.hex ?? ''));
+      throwsReason(() => type.toJson(value), 'TooLarge');
+    } else if (vector.hex === undefined) {
+      const json: string = vector.json;
+      assert.throws(() => type.fromJson(json), PacketError, message);
     } else {
       assert.equal(hex(type.encode(type.fromJson(vector.json))), vector.hex, message);
     }

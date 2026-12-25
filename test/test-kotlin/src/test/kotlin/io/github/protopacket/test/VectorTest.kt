@@ -1,6 +1,7 @@
 package io.github.protopacket.test
 
 import io.github.protopacket.DecodeException
+import io.github.protopacket.EncodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.json.JsonException
 import org.junit.jupiter.api.Assertions.assertArrayEquals
@@ -95,17 +96,23 @@ class VectorTest {
         }
     }
 
-    /** Reads the text of each JSON vector to its bytes, or checks that it isn't read. */
+    /** Reads the text of each JSON vector to its bytes, or checks that one has no other. */
     @TestFactory
     fun json(): List<DynamicTest> {
         assertTrue(jsonVectors().isNotEmpty())
         return jsonVectors().map { vector: JsonVector ->
             dynamicTest(vector.toString()) {
                 val functions: Functions = functions(vector.type)
-                if (vector.hex == null) {
-                    assertThrows(JsonException::class.java) { functions.fromJson(vector.json) }
+                val json: String? = vector.json
+                if (json == null) {
+                    val value: Packet = functions.decode(HEX.parseHex(vector.hex))
+                    val error: EncodeException =
+                        assertThrows(EncodeException::class.java) { value.toJson() }
+                    assertEquals(EncodeException.Reason.TOO_LARGE, error.reason())
+                } else if (vector.hex == null) {
+                    assertThrows(JsonException::class.java) { functions.fromJson(json) }
                 } else {
-                    val read: Packet = functions.fromJson(vector.json)
+                    val read: Packet = functions.fromJson(json)
                     assertEquals(vector.hex, HEX.formatHex(read.encode()))
                 }
             }

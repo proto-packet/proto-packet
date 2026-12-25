@@ -37,6 +37,8 @@ The `types` module has a type for each number of a schema that Rust has no type 
 | `p8` to `p32` | `Probability8` to `Probability32`, `n / MAX`               | the number from 0 to 1       |
 | `bigint`      | `BigInt`, borrowed as a `BigIntRef`                        | the decimal as text          |
 
+A `bigint` of more than 4,300 digits has no text in a text format.
+
 ## x86-64
 
 A message counts the bits of its fields, and Rust's default x86-64 target has no `popcnt` instruction.

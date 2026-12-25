@@ -67,7 +67,7 @@ pp.Probability8(0.5)  # a `p8`, the nearest to a number, with its `bits` of 128
 - A `decimal.Decimal` or an `int` is written if it has at most `S` digits after the point and `P` in all.
 - A `p8`, a `p16` and a `p32` is a `pp.Probability8`, a `pp.Probability16` and a `pp.Probability32`.
 - A probability is its bits, `float()` is its number, and a number is clamped from 0 to 1.
-- A `bigint` is an `int` of any size.
+- A `bigint` is an `int` of any size, but one of more than 4,300 digits has no JSON.
 
 ## Fields
 

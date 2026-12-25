@@ -12,7 +12,7 @@ const (
 	// KindTooLong is a value with bytes after its end.
 	KindTooLong
 
-	// KindTooLarge is a value whose size or count can't be stored.
+	// KindTooLarge is a value whose size or count can't be stored, or a bigint too long for JSON.
 	KindTooLarge
 
 	// KindInvalidBitPadding is a bit that isn't used and isn't 0.

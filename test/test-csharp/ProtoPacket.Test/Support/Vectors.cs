@@ -46,17 +46,18 @@ internal static class Vectors
     /// Gets each vector of a JSON text, as its type, its JSON and the hex of the bytes it reads to.
     /// </summary>
     /// <remarks>
-    /// A text that isn't read has no hex.
+    /// A text that isn't read has no hex, and a value that has no JSON has no text.
     /// </remarks>
-    public static TheoryData<string, string, string?> Json()
+    public static TheoryData<string, string?, string?> Json()
     {
-        TheoryData<string, string, string?> data = [];
+        TheoryData<string, string?, string?> data = [];
         foreach (string line in File.ReadAllLines(Path("json.jsonl")))
         {
             using JsonDocument document = JsonDocument.Parse(line);
             JsonElement root = document.RootElement;
+            string? json = root.TryGetProperty("json", out JsonElement text) ? text.GetString() : null;
             string? hex = root.TryGetProperty("hex", out JsonElement bytes) ? bytes.GetString() : null;
-            data.Add(Text(root, "type"), Text(root, "json"), hex);
+            data.Add(Text(root, "type"), json, hex);
         }
         return data;
     }

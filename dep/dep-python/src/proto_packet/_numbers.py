@@ -19,6 +19,7 @@ from proto_packet._codec import (
 from proto_packet._errors import Reason
 from proto_packet._json import describe, expect_str, fail, json_string
 from proto_packet._text import (
+    MAX_BIG_INT_DIGITS,
     big_int_from_text,
     f16_text,
     f64_text,
@@ -297,11 +298,15 @@ class ProbabilityCodec[P: _Probability](Codec[P]):
         fail(f"expected a number from 0 to 1, got {describe(j)}")
 
 
+_BIG_INT_LIMIT: Final = 10**MAX_BIG_INT_DIGITS
+"""The first integer with more than `MAX_BIG_INT_DIGITS` digits."""
+
+
 class BigIntCodec(Codec[int]):
     """A `bigint`, as an `int` of any size: its fewest little-endian two's complement bytes.
 
     - 0 has no bytes, and more bytes than the fewest fail to decode.
-    - Its JSON is its decimal text. (ex: `"-129"`)
+    - Its JSON is its decimal text of at most 4,300 digits. (ex: `"-129"`)
     - An integer number of up to 64 bits is read too.
     """
 
@@ -331,9 +336,7 @@ class BigIntCodec(Codec[int]):
         return int.from_bytes(m[s:e], "little", signed=True)
 
     def write_json(self, v: int, out: list[str]) -> None:
-        if not isinstance(v, int) or isinstance(v, bool):
-            encode_error(Reason.OUT_OF_RANGE, f"{v!r} isn't an `int`")
-        out.append(f'"{int.__repr__(v)}"')
+        out.append(f'"{self.key_text(v)}"')
 
     def read_json(self, j: Any, levels: int) -> int:
         if type(j) is int:
@@ -344,12 +347,17 @@ class BigIntCodec(Codec[int]):
     def key_text(self, v: int) -> str:
         if not isinstance(v, int) or isinstance(v, bool):
             encode_error(Reason.OUT_OF_RANGE, f"{v!r} isn't an `int`")
+        if abs(v) >= _BIG_INT_LIMIT:
+            encode_error(Reason.TOO_LARGE, "a `bigint` has too many digits for JSON")
         return int.__repr__(v)
 
     def read_key_text(self, text: str) -> int:
         value: int | None = big_int_from_text(text)
         if value is None:
-            fail(f"expected the decimal text of an integer, got {json_string(text)}")
+            fail(
+                f"expected the text of an integer of at most {MAX_BIG_INT_DIGITS} digits, "
+                f"got {json_string(text)}"
+            )
         return value
 
 

@@ -11,6 +11,14 @@ import (
 // A decoded bigint is never nil, and no method of the runtime changes one.
 type BigInt = *big.Int
 
+// maxBigIntDigits is the most digits of a bigint in JSON.
+//
+// A longer one takes so long to convert that it blocks a server.
+const maxBigIntDigits = 4300
+
+// maxBigIntBits is the most bits of a bigint of maxBigIntDigits digits.
+const maxBigIntBits = 14285
+
 // ParseBigInt parses the decimal text of an integer, an optional '-' and digits. (ex: -129)
 func ParseBigInt(text string) (BigInt, bool) {
 	negative := len(text) > 0 && text[0] == '-'
@@ -35,6 +43,15 @@ func ParseBigInt(text string) (BigInt, bool) {
 	return v, true
 }
 
+// parseJSONBigInt parses the text of a bigint in JSON, which has at most maxBigIntDigits digits.
+func parseJSONBigInt(text string) (BigInt, bool) {
+	digits := strings.TrimLeft(strings.TrimPrefix(text, "-"), "0")
+	if len(digits) > maxBigIntDigits {
+		return nil, false
+	}
+	return ParseBigInt(text)
+}
+
 // CompareBigInt compares two integers, where nil is 0.
 func CompareBigInt(a, b BigInt) int {
 	switch {
@@ -49,12 +66,16 @@ func CompareBigInt(a, b BigInt) int {
 	}
 }
 
-// bigIntText gets the decimal text of an integer, where nil is 0.
-func bigIntText(v BigInt) string {
+// jsonBigIntText gets the text of a bigint in JSON, where nil is 0, unless it has too many digits.
+func jsonBigIntText(v BigInt) (string, bool) {
 	if v == nil {
-		return "0"
+		return "0", true
 	}
-	return v.String()
+	if v.BitLen() > maxBigIntBits {
+		return "", false
+	}
+	text := v.String()
+	return text, len(strings.TrimPrefix(text, "-")) <= maxBigIntDigits
 }
 
 // appendBigInt appends the encoding of an integer, its fewest little-endian two's complement bytes.

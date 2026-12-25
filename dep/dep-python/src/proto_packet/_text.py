@@ -481,9 +481,15 @@ def fixed_from_text(text: str, precision: int, scale: int) -> int | None:
 
 _BIG_INT: re.Pattern[str] = re.compile(r"-?[0-9]+")
 
+MAX_BIG_INT_DIGITS: Final = 4_300
+"""The most digits of a `bigint` in JSON, which is Python's own limit for the text of an `int`."""
+
 
 def big_int_from_text(text: str) -> int | None:
-    """Gets the integer of the decimal `text`: an optional `-` and digits."""
+    """Gets the integer of the decimal `text`: an optional `-` and digits.
+
+    - It has at most `MAX_BIG_INT_DIGITS` digits after its leading zeros.
+    """
     if _BIG_INT.fullmatch(text) is None:
         return None
     negative: bool = text.startswith("-")
@@ -491,6 +497,8 @@ def big_int_from_text(text: str) -> int | None:
     significant: str = digits.lstrip("0")
     if not significant:
         return 0
+    if len(significant) > MAX_BIG_INT_DIGITS:
+        return None
     try:
         value: int = int(significant)
     except ValueError:

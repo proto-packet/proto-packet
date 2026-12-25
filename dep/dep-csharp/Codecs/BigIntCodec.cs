@@ -13,10 +13,24 @@ namespace ProtoPacket.Codecs;
 /// <list type="bullet">
 /// <item>0 is no bytes, and a reader takes no more bytes than the fewest.</item>
 /// <item>In JSON, a value is its decimal text, and an integer number is read too. (ex: <c>"-129"</c>)</item>
+/// <item>A value of more than 4,300 digits has no JSON.</item>
 /// </list>
 /// </remarks>
 public readonly struct BigIntCodec : ICodec<BigInteger>
 {
+    /// <summary>
+    /// The most digits of a value in JSON.
+    /// </summary>
+    /// <remarks>
+    /// A longer one takes so long to convert that it blocks a server.
+    /// </remarks>
+    private const int MaxDigits = 4300;
+
+    /// <summary>
+    /// The first integer with more than <see cref="MaxDigits"/> digits.
+    /// </summary>
+    private static readonly BigInteger Limit = BigInteger.Pow(10, MaxDigits);
+
     /// <inheritdoc/>
     public static int Size => Codec.VariableSize;
 
@@ -74,7 +88,7 @@ public readonly struct BigIntCodec : ICodec<BigInteger>
     /// <inheritdoc/>
     public static void WriteJson(JsonWriter writer, BigInteger value, int levels)
     {
-        writer.Text(value.ToString(CultureInfo.InvariantCulture));
+        writer.Text(Text(value));
     }
 
     /// <inheritdoc/>
@@ -86,13 +100,25 @@ public readonly struct BigIntCodec : ICodec<BigInteger>
     /// <inheritdoc/>
     public static void WriteKey(JsonWriter writer, BigInteger value)
     {
-        writer.NameText(value.ToString(CultureInfo.InvariantCulture));
+        writer.NameText(Text(value));
     }
 
     /// <inheritdoc/>
     public static BigInteger ReadKey(ReadOnlySpan<byte> key)
     {
         return Parse(Encoding.UTF8.GetString(key));
+    }
+
+    /// <summary>
+    /// Gets the decimal text of the <paramref name="value"/>.
+    /// </summary>
+    private static string Text(BigInteger value)
+    {
+        if (BigInteger.Abs(value) >= Limit)
+        {
+            throw new PacketException(PacketError.TooLarge);
+        }
+        return value.ToString(CultureInfo.InvariantCulture);
     }
 
     /// <summary>
@@ -110,6 +136,10 @@ public readonly struct BigIntCodec : ICodec<BigInteger>
         if (significant.IsEmpty)
         {
             return BigInteger.Zero;
+        }
+        if (significant.Length > MaxDigits)
+        {
+            throw PacketException.Json($"expected an integer of at most {MaxDigits} digits");
         }
         BigInteger magnitude = BigInteger.Parse(
             significant, NumberStyles.None, CultureInfo.InvariantCulture);

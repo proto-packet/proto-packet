@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -267,8 +268,18 @@ using P32 = ProbabilityCodec<std::uint32_t>;
 /// # Note
 /// - It is variable-size, and 0 has no bytes.
 /// - An integer number is read from JSON too.
+/// - A value of more than 4,300 digits has no JSON.
 struct BigIntCodec : Traits {
     using Value = BigInt;
+
+    /// The most digits of a value in JSON.
+    ///
+    /// # Note
+    /// - A longer one takes so long to convert that it blocks a server.
+    static constexpr std::size_t max_digits = 4300;
+
+    /// The most bytes of a value of `max_digits` digits.
+    static constexpr std::size_t max_digits_size = 1786;
 
     static constexpr bool is_text_key = true;
 
@@ -320,11 +331,22 @@ struct BigIntCodec : Traits {
     }
 
     static Error write_key(JsonWriter& out, const Value& value) {
-        out.string(value.to_text());
+        if (value.bytes().size() > max_digits_size) {
+            return Error::TooLarge;
+        }
+        const std::string text = value.to_text();
+        if (text.size() - (value.is_negative() ? 1 : 0) > max_digits) {
+            return Error::TooLarge;
+        }
+        out.string(text);
         return Error::None;
     }
 
     static Error read_key(std::string_view text, Value& value) {
+        const std::size_t start = (std::min)(text.find_first_not_of("-0"), text.size());
+        if (text.size() - start > max_digits) {
+            return Error::InvalidJson;
+        }
         std::optional<BigInt> read = BigInt::from_text(text);
         if (!read) {
             return Error::InvalidJson;

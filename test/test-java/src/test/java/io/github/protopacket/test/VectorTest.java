@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.EncodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.json.JsonException;
 import io.github.protopacket.test.Vectors.Functions;
@@ -151,7 +152,7 @@ class VectorTest {
                                         }));
     }
 
-    /** Reads the text of each JSON vector to its bytes, or checks that it isn't read. */
+    /** Reads the text of each JSON vector to its bytes, or checks that one has no other. */
     @TestFactory
     Stream<DynamicTest> jsonVectors() throws Exception {
         assertFalse(Vectors.json().isEmpty());
@@ -162,6 +163,19 @@ class VectorTest {
                                         vector.toString(),
                                         () -> {
                                             Functions functions = functions(vector.type());
+                                            if (vector.json() == null) {
+                                                Packet value =
+                                                        functions.decode(
+                                                                Vectors.HEX.parseHex(vector.hex()));
+                                                EncodeException error =
+                                                        assertThrows(
+                                                                EncodeException.class,
+                                                                value::toJson);
+                                                assertEquals(
+                                                        EncodeException.Reason.TOO_LARGE,
+                                                        error.reason());
+                                                return;
+                                            }
                                             if (vector.hex() == null) {
                                                 assertThrows(
                                                         JsonException.class,

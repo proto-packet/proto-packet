@@ -644,7 +644,7 @@ func (r *JSONReader) BigInt() BigInt {
 	if !ok {
 		return new(big.Int)
 	}
-	v, ok := ParseBigInt(text)
+	v, ok := parseJSONBigInt(text)
 	if !ok {
 		r.Fail("an invalid bigint")
 		return new(big.Int)
@@ -1179,7 +1179,7 @@ func (r *JSONReader) KeyInt128() Int128 {
 
 // KeyBigInt reads a key of an object as a bigint.
 func (r *JSONReader) KeyBigInt() BigInt {
-	if v := keyText(r, ParseBigInt, "an invalid bigint key"); v != nil {
+	if v := keyText(r, parseJSONBigInt, "an invalid bigint key"); v != nil {
 		return v
 	}
 	return new(big.Int)

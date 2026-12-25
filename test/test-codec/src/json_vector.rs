@@ -8,10 +8,10 @@ pub struct JsonVector {
     #[serde(rename = "type")]
     pub type_name: String,
 
-    /// The JSON text.
-    pub json: String,
+    /// The JSON text. A value without JSON has none.
+    pub json: Option<String>,
 
-    /// The hex of the bytes that the text reads to. A text that isn't read has none.
+    /// The hex of the bytes of the value. A text that isn't read has none.
     pub hex: Option<String>,
 }
 

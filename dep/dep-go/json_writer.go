@@ -131,9 +131,14 @@ func (w *JSONWriter) KeyString(key string) {
 	w.Key(key)
 }
 
-// KeyBigInt writes a bigint key, where nil is 0.
+// KeyBigInt writes a bigint key, where nil is 0, or fails when it has too many digits.
 func (w *JSONWriter) KeyBigInt(key BigInt) {
-	w.Key(bigIntText(key))
+	text, ok := jsonBigIntText(key)
+	if !ok {
+		w.Fail(ErrTooLarge)
+		return
+	}
+	w.Key(text)
 }
 
 // KeyTimeOfDay writes a time of day key, or fails when it is a day or more.
@@ -224,9 +229,14 @@ func (w *JSONWriter) Float128(v Float128) {
 	w.Text(v.String())
 }
 
-// BigInt writes a bigint as its decimal text, where nil is 0.
+// BigInt writes a bigint as its decimal text, where nil is 0, or fails when it has too many digits.
 func (w *JSONWriter) BigInt(v BigInt) {
-	w.Text(bigIntText(v))
+	text, ok := jsonBigIntText(v)
+	if !ok {
+		w.Fail(ErrTooLarge)
+		return
+	}
+	w.Text(text)
 }
 
 // Char writes a char as text, or fails when it isn't a Unicode scalar value.

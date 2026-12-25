@@ -312,6 +312,16 @@ export const p32: Probability = probability(
   (r: Reader, offset: number): number => r.p32(offset),
 );
 
+/**
+ * The most digits of a `bigint` in JSON.
+ *
+ * - A longer one takes so long to convert that it blocks a server.
+ */
+const MAX_BIGINT_DIGITS: number = 4300;
+
+/** The first integer with more than `MAX_BIGINT_DIGITS` digits. */
+const BIGINT_LIMIT: bigint = 10n ** BigInt(MAX_BIGINT_DIGITS);
+
 /** Checks the `value` is a `bigint`, and gets it. */
 function checkBigint(value: bigint): bigint {
   if (typeof value !== 'bigint') {
@@ -320,7 +330,19 @@ function checkBigint(value: bigint): bigint {
   return value;
 }
 
-/** Parses the decimal `text` of an integer, which is an optional `-` and digits. (ex: `-123`) */
+/** Gets the decimal text of the `value`, which has at most `MAX_BIGINT_DIGITS` digits. */
+function bigintText(value: bigint): string {
+  if ((checkBigint(value) < 0n ? -value : value) >= BIGINT_LIMIT) {
+    throw invalid('TooLarge');
+  }
+  return String(value);
+}
+
+/**
+ * Parses the decimal `text` of an integer, which is an optional `-` and digits. (ex: `-123`)
+ *
+ * - It has at most `MAX_BIGINT_DIGITS` digits after its leading zeros.
+ */
 function parseBigint(text: string): bigint {
   const negative: boolean = text.charCodeAt(0) === 0x2d;
   const start: number = negative ? 1 : 0;
@@ -339,6 +361,9 @@ function parseBigint(text: string): bigint {
   }
   if (firstNonZero === text.length) {
     return 0n;
+  }
+  if (text.length - firstNonZero > MAX_BIGINT_DIGITS) {
+    throw invalidJson(`expected a bigint of at most ${MAX_BIGINT_DIGITS} digits`);
   }
   const digits: string = firstNonZero === start ? text : (negative ? '-' : '') + text.slice(firstNonZero);
   return BigInt(digits);
@@ -399,18 +424,18 @@ function readBigint(bytes: Uint8Array, start: number, end: number): bigint {
  * The codec of a `bigint`, which is a signed integer of any size.
  *
  * - It is its fewest little-endian two's complement bytes, and is variable-size like a string.
- * - Its JSON is its decimal text, and an integer number is read too.
+ * - Its JSON is its decimal text of at most 4,300 digits, and an integer number is read too.
  * - It is the key of a JSON object as its text.
  */
 export const bigint: Codec<bigint, bigint> = {
   size: -1,
-  key: { text: (value: bigint): string => String(checkBigint(value)), parse: parseBigint },
+  key: { text: bigintText, parse: parseBigint },
   write: (w: Writer, value: bigint): void => w.raw(bigintBytes(checkBigint(value))),
   read: (r: Reader, start: number, end: number): bigint => readBigint(r.bytes, start, end),
   check: (r: Reader, start: number, end: number): void => checkBigintBytes(r.bytes, start, end),
   view: (r: Reader, start: number, end: number): bigint => readBigint(r.bytes, start, end),
   compare: compareBigints,
-  toJson: (value: bigint): string => '"' + checkBigint(value) + '"',
+  toJson: (value: bigint): string => '"' + bigintText(value) + '"',
   readJson: (json: Json): bigint => {
     if (typeof json === 'string') {
       return parseBigint(json);

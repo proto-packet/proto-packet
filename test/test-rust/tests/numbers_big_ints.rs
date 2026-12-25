@@ -295,6 +295,31 @@ fn serde() {
 }
 
 #[test]
+fn longest_text() {
+    if cfg!(miri) {
+        return;
+    }
+
+    // an integer of up to 4,300 digits has a text in a text format
+    let nines: String = "9".repeat(4_300);
+    for text in [nines.clone(), format!("-{nines}")] {
+        check_forms!(
+            &BigIntCase::Value(int(text.as_str())),
+            BigIntCase,
+            BigIntCaseRef,
+            BigIntCaseBuf,
+            BigIntCaseView
+        );
+    }
+
+    // a longer one is only in a binary format
+    let longer: BigInt = int(format!("1{}", "0".repeat(4_300)).as_str());
+    assert!(serde_json::to_string(&longer).is_err());
+    let bytes: Vec<u8> = postcard::to_stdvec(&longer).unwrap();
+    assert_eq!(postcard::from_bytes::<BigInt>(&bytes), Ok(longer));
+}
+
+#[test]
 fn large_decimal_round_trips() {
     // Leading zeros are trimmed before base conversion.
     let zero_count: usize = if cfg!(miri) { 1_000 } else { 100_000 };

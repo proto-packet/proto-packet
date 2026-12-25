@@ -37,8 +37,13 @@ fn rejects_every_invalid_vector() {
 fn reads_every_json_vector() {
     for vector in JsonVector::read() {
         let type_tag: TypeTag = type_tag(vector.type_name.as_str());
+        let Some(json) = &vector.json else {
+            let bytes: Vec<u8> = from_hex(vector.hex.as_ref().unwrap());
+            assert!(codec().decode(&type_tag, &bytes).is_err(), "{vector:?}");
+            continue;
+        };
         let hex: Option<String> = codec()
-            .encode(&type_tag, vector.json.as_str())
+            .encode(&type_tag, json)
             .ok()
             .map(|bytes: Vec<u8>| to_hex(bytes.as_slice()));
         assert_eq!(hex, vector.hex, "{vector:?}");

@@ -4,7 +4,7 @@ use proto_packet_test as schema;
 ///
 /// # Note
 /// - A vector is a line of JSON with the schema name of the type, the JSON text of a value and the
-///   hex of its bytes. A text that isn't read has no hex.
+///   hex of its bytes. A text that isn't read has no hex, and a value without JSON has no text.
 /// - The vectors are written by hand, since no writer makes most of the texts.
 const VECTORS: &str = include_str!("../../vectors/json.jsonl");
 
@@ -74,12 +74,39 @@ fn read(schema_name: &str, json: &str) -> serde_json::Result<String> {
     }
 }
 
+/// Gets the bytes of the `hex`.
+fn from_hex(hex: &str) -> Vec<u8> {
+    (0..hex.len())
+        .step_by(2)
+        .map(|at: usize| u8::from_str_radix(&hex[at..at + 2], 16).unwrap())
+        .collect()
+}
+
+/// Writes the JSON of the `bytes` of a value of the type with the `schema_name`.
+fn write(schema_name: &str, bytes: &[u8]) -> serde_json::Result<String> {
+    use schema::numbers::big_ints::{BigIntCase, BigIntMessage};
+
+    match schema_name {
+        "numbers.big_ints.BigIntCase" => {
+            serde_json::to_string(&BigIntCase::decode_from_slice(bytes).unwrap())
+        }
+        "numbers.big_ints.BigIntMessage" => {
+            serde_json::to_string(&BigIntMessage::decode_from_slice(bytes).unwrap())
+        }
+        _ => panic!("no type for the vector: {schema_name}"),
+    }
+}
+
 #[test]
 fn json_vectors() {
     for line in VECTORS.lines() {
         let vector: serde_json::Value = serde_json::from_str(line).unwrap();
         let schema_name: &str = vector["type"].as_str().unwrap();
-        let json: &str = vector["json"].as_str().unwrap();
+        let Some(json) = vector["json"].as_str() else {
+            let bytes: Vec<u8> = from_hex(vector["hex"].as_str().unwrap());
+            assert!(write(schema_name, &bytes).is_err(), "{line}");
+            continue;
+        };
         let hex: Option<String> = read(schema_name, json).ok();
         assert_eq!(hex.as_deref(), vector["hex"].as_str(), "{line}");
     }

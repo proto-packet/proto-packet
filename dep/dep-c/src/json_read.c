@@ -690,6 +690,15 @@ static pp_error pp_enum_from_text(const pp_type *type, const char *text, size_t 
     return tag == 0 ? PP_ERROR_JSON_UNKNOWN_NAME : PP_OK;
 }
 
+/** Checks if the `text` of an integer has more digits than a `bigint` has in JSON. */
+static bool pp_is_long_integer(const char *text, size_t len) {
+    size_t start = 0;
+    while (start < len && (text[start] == '-' || text[start] == '0')) {
+        start++;
+    }
+    return len - start > PP_BIGINT_JSON_DIGITS;
+}
+
 /** Reads the value of the `type` from its `len` `text`, for a type that is text in JSON. */
 static pp_error pp_from_text(
     pp_json_reader *r,
@@ -737,6 +746,9 @@ static pp_error pp_from_text(
             is_valid = pp_fixed_from_text(type, text, len, out) == PP_OK;
             break;
         case PP_KIND_BIGINT: {
+            if (pp_is_long_integer(text, len)) {
+                return PP_ERROR_JSON_VALUE;
+            }
             pp_error error = pp_bigint_from_text(text, len, r->arena, out);
             return error == PP_ERROR_INVALID_BIG_INT ? PP_ERROR_JSON_VALUE : error;
         }
