@@ -15,196 +15,261 @@ const (
 	highTagsFrom = 10
 )
 
+// noTag is a number above every tag.
+const noTag = math.MaxUint16 + 1
+
 // MessageWriter writes the fields of a message in tag order, with its unknown fields among them.
 type MessageWriter struct {
 	e       *Encoder
 	unknown UnknownFields
-	next    int
 	start   int
 	ends    int
-	count   int
-	index   int
+	end     int
 }
 
-// Message starts a message with the tags of its present fields, in increasing order.
+// Start starts a message with the tags of its present fields and its unknown fields.
 //
-// The unknown fields are written among them.
+// Each tag up to 64 is a bit of the low tags. The high tags are in increasing order.
 // It fails for an unknown field of the tag 0, of a tag out of order, or of the tag of a field.
-func (e *Encoder) Message(tags []uint16, unknown UnknownFields) MessageWriter {
-	w := MessageWriter{e: e, unknown: unknown, start: len(e.buf)}
-	var low uint64
-	high := 0
-	i, j := 0, 0
-	previous := uint16(0)
-	for i < len(tags) || j < len(unknown) {
-		var tag uint16
-		if j == len(unknown) || i < len(tags) && tags[i] < unknown[j].Tag {
-			tag = tags[i]
-			i++
+func (w *MessageWriter) Start(e *Encoder, low uint64, high []uint16, unknown UnknownFields) {
+	*w = MessageWriter{e: e, start: len(e.buf)}
+	var highUnknown UnknownFields
+	if len(unknown) != 0 {
+		if added, rest, ok := unknown.split(low); ok {
+			low |= added
+			highUnknown = rest
+			w.unknown = unknown
 		} else {
-			tag = unknown[j].Tag
-			j++
-			if tag <= previous || i < len(tags) && tags[i] == tag {
+			e.Fail(ErrInvalidMessage)
+		}
+	}
+	highCount := len(high) + len(highUnknown)
+	count := bits.OnesCount64(low) + highCount
+	if count == 0 {
+		return
+	}
+	w.ends = w.start + highTagsFrom + 2*highCount
+	w.end = w.ends - 4
+	e.Reserve(w.ends - w.start + 4*(count-1))
+	header := e.buf[w.start:w.ends]
+	binary.LittleEndian.PutUint16(header, uint16(highCount))
+	binary.LittleEndian.PutUint64(header[bitsOffset:], low)
+	tags := header[highTagsFrom:]
+	for _, field := range highUnknown {
+		for len(high) != 0 && high[0] <= field.Tag {
+			if high[0] == field.Tag {
 				e.Fail(ErrInvalidMessage)
-				return w
 			}
+			binary.LittleEndian.PutUint16(tags, high[0])
+			tags = tags[2:]
+			high = high[1:]
 		}
-		previous = tag
-		if tag <= bitTags {
-			low |= 1 << (tag - 1)
-		} else {
-			high++
+		binary.LittleEndian.PutUint16(tags, field.Tag)
+		tags = tags[2:]
+	}
+	for i, tag := range high {
+		binary.LittleEndian.PutUint16(tags[2*i:], tag)
+	}
+}
+
+// split gets the bits of the low tags, and the fields with high tags.
+//
+// It fails for the tag 0, for a tag out of order, and for a low tag that is present.
+func (f UnknownFields) split(present uint64) (low uint64, high UnknownFields, ok bool) {
+	previous := uint16(0)
+	lowCount := 0
+	for _, field := range f {
+		if field.Tag <= previous {
+			return 0, nil, false
 		}
-	}
-	w.count = bits.OnesCount64(low) + high
-	if w.count == 0 {
-		return w
-	}
-	e.Uint16(uint16(high))
-	e.Uint64(low)
-	if high > 0 {
-		i, j = 0, 0
-		for i < len(tags) || j < len(unknown) {
-			if j == len(unknown) || i < len(tags) && tags[i] < unknown[j].Tag {
-				if tags[i] > bitTags {
-					e.Uint16(tags[i])
-				}
-				i++
-			} else {
-				if unknown[j].Tag > bitTags {
-					e.Uint16(unknown[j].Tag)
-				}
-				j++
-			}
+		previous = field.Tag
+		if field.Tag <= bitTags {
+			low |= 1 << (field.Tag - 1)
+			lowCount++
 		}
 	}
-	w.ends = e.Reserve(4 * (w.count - 1))
-	return w
+	return low, f[lowCount:], low&present == 0
 }
 
 // Field starts the value of the present field with the tag, after the unknown fields before it.
 func (w *MessageWriter) Field(tag uint16) {
-	for w.next < len(w.unknown) && w.unknown[w.next].Tag < tag {
-		w.value()
-		w.e.Bytes(w.unknown[w.next].Value)
-		w.next++
+	if len(w.unknown) != 0 {
+		w.unknownFields(uint32(tag))
 	}
 	w.value()
 }
 
 // End writes the unknown fields after the last present field, and checks the length.
 func (w *MessageWriter) End() {
-	for w.next < len(w.unknown) {
-		w.value()
-		w.e.Bytes(w.unknown[w.next].Value)
-		w.next++
+	if len(w.unknown) != 0 {
+		w.unknownFields(noTag)
 	}
 	w.e.Limit(w.start)
 }
 
-// value starts the next value, which ends the one before it.
-func (w *MessageWriter) value() {
-	if w.index > 0 && w.index < w.count {
-		w.e.End(w.ends, w.index-1)
+// unknownFields writes the next unknown fields with tags before the tag.
+func (w *MessageWriter) unknownFields(tag uint32) {
+	for len(w.unknown) != 0 && uint32(w.unknown[0].Tag) < tag {
+		w.value()
+		w.e.Bytes(w.unknown[0].Value)
+		w.unknown = w.unknown[1:]
 	}
-	w.index++
+}
+
+// value starts the next value, which ends the one before it.
+//
+// No end is above the length of the message, and End checks the length.
+func (w *MessageWriter) value() {
+	if w.end >= w.ends {
+		binary.LittleEndian.PutUint32(w.e.buf[w.end:], uint32(len(w.e.buf)-w.ends))
+	}
+	w.end += 4
 }
 
 // MessageReader reads the fields of an encoded message in tag order.
+//
+// Read reads the fields of the schema, and Finish reads the rest.
+// There is no next field after an error, and Finish gets the error.
 type MessageReader struct {
-	b     []byte
-	bits  uint64
-	low   int
-	count int
-	ends  int
-	index int
-	tag   uint16
-	start int
-	value []byte
-	err   error
+	b       []byte
+	unknown *UnknownFields
+	low     uint64
+	tag     uint32
+	tags    int
+	ends    int
+	end     int
+	first   int
+	start   int
+	err     error
 }
 
-// NewMessageReader checks the header of the encoded message, with the levels left for it.
-func NewMessageReader(b []byte, levels int) (MessageReader, error) {
-	r := MessageReader{b: b}
+// Start checks the header of the encoded message, with the levels left for it.
+//
+// The fields that Read passes are added to the unknown fields, unless they are nil.
+func (r *MessageReader) Start(b []byte, levels int, unknown *UnknownFields) error {
+	r.tag = noTag
 	if levels <= 0 {
-		return r, ErrNestedTooDeep
+		return ErrNestedTooDeep
 	}
 	if len(b) == 0 {
-		return r, nil
+		return nil
 	}
 	if len(b) < highTagsFrom {
-		return r, tooShort(highTagsFrom, len(b))
+		return tooShort(highTagsFrom, len(b))
 	}
 	if len(b) > math.MaxUint32 {
-		return r, ErrTooLarge
+		return ErrTooLarge
 	}
 	high := int(binary.LittleEndian.Uint16(b))
 	if high > math.MaxUint16-bitTags {
-		return r, ErrInvalidMessage
+		return ErrInvalidMessage
 	}
-	r.bits = binary.LittleEndian.Uint64(b[bitsOffset:])
-	r.low = bits.OnesCount64(r.bits)
-	r.count = r.low + high
-	if r.count == 0 {
-		return r, ErrInvalidMessage
+	low := binary.LittleEndian.Uint64(b[bitsOffset:])
+	count := bits.OnesCount64(low) + high
+	if count == 0 {
+		return ErrInvalidMessage
 	}
-	r.ends = highTagsFrom + 2*high
-	r.start = r.ends + 4*(r.count-1)
-	if len(b) < r.start {
-		return r, tooShort(r.start, len(b))
+	ends := highTagsFrom + 2*high
+	first := ends + 4*(count-1)
+	if len(b) < first {
+		return tooShort(first, len(b))
 	}
-	return r, nil
+	r.b = b
+	r.unknown = unknown
+	r.low = low
+	r.tags = highTagsFrom
+	r.ends = ends
+	r.end = ends
+	r.first = first
+	r.start = first
+	r.advance(bitTags)
+	return nil
 }
 
-// Next reads the next field, and gets false at the end or when the message isn't valid.
-func (r *MessageReader) Next() bool {
-	if r.index == r.count || r.err != nil {
-		return false
-	}
-	var tag uint16
-	if r.bits != 0 {
-		tag = uint16(bits.TrailingZeros64(r.bits)) + 1
-		r.bits &= r.bits - 1
-	} else {
-		tag = binary.LittleEndian.Uint16(r.b[highTagsFrom+2*(r.index-r.low):])
-		if tag <= max(r.tag, bitTags) {
-			r.err = ErrInvalidMessage
-			return false
-		}
-	}
-	end := uint64(len(r.b))
-	if r.index+1 < r.count {
-		end = uint64(r.ends) + uint64(binary.LittleEndian.Uint32(r.b[r.ends+4*r.index:]))
-	}
-	if end < uint64(r.start) || end > uint64(len(r.b)) {
-		r.err = ErrInvalidEnd
-		return false
-	}
-	r.value = r.b[r.start:end]
-	r.tag = tag
-	r.start = int(end)
-	r.index++
-	return true
-}
-
-// Tag gets the tag of the field.
-func (r *MessageReader) Tag() uint16 {
+// Next gets the tag of the next field, or a number above every tag when there is none.
+//
+// It gets 0 for a tag that isn't above the one before it. Reading that field fails.
+func (r *MessageReader) Next() uint32 {
 	return r.tag
 }
 
-// Value gets the bytes of the value of the field.
-func (r *MessageReader) Value() []byte {
-	return r.value
+// Read reads the value of the field with the tag, and gets whether it is present.
+//
+// The tags are read in increasing order. The fields before the tag are unknown.
+func (r *MessageReader) Read(tag uint16) ([]byte, bool) {
+	if r.tag != uint32(tag) && !r.skip(tag) {
+		return nil, false
+	}
+	start, end := r.start, len(r.b)
+	if r.end < r.first {
+		end = r.ends + int(binary.LittleEndian.Uint32(r.b[r.end:]))
+		r.end += 4
+	}
+	if end < start || end > len(r.b) {
+		r.fail(ErrInvalidEnd)
+		return nil, false
+	}
+	r.start = end
+	r.advance(tag)
+	return r.b[start:end], true
 }
 
-// Unknown gets the field as an unknown field, with a copy of its bytes.
-func (r *MessageReader) Unknown() UnknownField {
-	return UnknownField{Tag: r.tag, Value: append([]byte{}, r.value...)}
+// advance moves to the tag of the next field, or to 0 when it isn't above the previous one.
+func (r *MessageReader) advance(previous uint16) {
+	switch {
+	case r.low != 0:
+		r.tag = uint32(bits.TrailingZeros64(r.low)) + 1
+		r.low &= r.low - 1
+	case r.tags < r.ends:
+		r.tag = uint32(binary.LittleEndian.Uint16(r.b[r.tags:]))
+		r.tags += 2
+		if r.tag <= max(uint32(previous), bitTags) {
+			r.tag = 0
+		}
+	default:
+		r.tag = noTag
+	}
 }
 
-// Err gets the error that stopped reading the message.
-func (r *MessageReader) Err() error {
+// skip reads the fields before the one with the tag as unknown, and gets whether it is next.
+func (r *MessageReader) skip(tag uint16) bool {
+	for r.tag < uint32(tag) {
+		r.keep()
+	}
+	return r.tag == uint32(tag)
+}
+
+// keep reads the next field, and adds it to the unknown fields with a copy of its bytes.
+func (r *MessageReader) keep() {
+	if tag, value, ok := r.next(); ok && r.unknown != nil {
+		*r.unknown = append(*r.unknown, UnknownField{Tag: tag, Value: append([]byte{}, value...)})
+	}
+}
+
+// next reads the next field, and gets false at the end or when the message isn't valid.
+func (r *MessageReader) next() (tag uint16, value []byte, ok bool) {
+	switch r.tag {
+	case noTag:
+	case 0:
+		r.fail(ErrInvalidMessage)
+	default:
+		tag = uint16(r.tag)
+		value, ok = r.Read(tag)
+	}
+	return
+}
+
+// fail ends the reading with the error.
+func (r *MessageReader) fail(err error) {
+	r.tag = noTag
+	r.err = err
+}
+
+// Finish reads the unknown fields after the last field, and gets the error that ended the reading.
+func (r *MessageReader) Finish() error {
+	for r.tag != noTag {
+		r.keep()
+	}
 	return r.err
 }
 
@@ -242,10 +307,11 @@ func MessageField(b []byte, tag uint16) ([]byte, bool) {
 // The known tags are in increasing order, and the values are the bytes of the message.
 func ReadUnknownFields(b []byte, known ...uint16) UnknownFields {
 	var fields UnknownFields
-	r, _ := NewMessageReader(b, MaxLevels)
-	for r.Next() {
-		if _, ok := slices.BinarySearch(known, r.tag); !ok {
-			fields = append(fields, UnknownField{Tag: r.tag, Value: ReadBytes(r.value)})
+	var r MessageReader
+	r.Start(b, MaxLevels, nil)
+	for tag, value, ok := r.next(); ok; tag, value, ok = r.next() {
+		if _, ok := slices.BinarySearch(known, tag); !ok {
+			fields = append(fields, UnknownField{Tag: tag, Value: ReadBytes(value)})
 		}
 	}
 	return fields
@@ -265,21 +331,23 @@ func SetField(b []byte, tag uint16, value []byte, present bool) ([]byte, error) 
 		return b, nil
 	}
 	fields := make(UnknownFields, 0, 8)
-	r, _ := NewMessageReader(b, MaxLevels)
-	for r.Next() {
-		if r.tag > tag && present {
+	var r MessageReader
+	r.Start(b, MaxLevels, nil)
+	for t, v, ok := r.next(); ok; t, v, ok = r.next() {
+		if t > tag && present {
 			fields = append(fields, UnknownField{Tag: tag, Value: value})
 			present = false
 		}
-		if r.tag != tag {
-			fields = append(fields, UnknownField{Tag: r.tag, Value: r.value})
+		if t != tag {
+			fields = append(fields, UnknownField{Tag: t, Value: v})
 		}
 	}
 	if present {
 		fields = append(fields, UnknownField{Tag: tag, Value: value})
 	}
 	e := NewEncoder(make([]byte, 0, len(b)+len(value)))
-	w := e.Message(nil, fields)
+	var w MessageWriter
+	w.Start(&e, 0, nil, fields)
 	w.End()
 	return e.Finish(b)
 }

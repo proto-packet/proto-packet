@@ -1375,13 +1375,12 @@ func (v *TimeOfDayMessage) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [1]uint16
-	n := 0
+	low := uint64(0)
 	if v.One.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.One.Valid {
 		m.Field(1)
 		e.TimeOfDay(v.One.Value)
@@ -1392,38 +1391,28 @@ func (v *TimeOfDayMessage) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *TimeOfDayMessage) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = TimeOfDayMessage{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *TimeOfDayMessage) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *TimeOfDayMessage) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			if err := protopacket.DecodeTimeOfDay(b, &v.One.Value); err != nil {
+				return err
+			}
+			v.One.Valid = true
 		}
-		if err := protopacket.DecodeTimeOfDay(b, &v.One.Value); err != nil {
-			return false, err
-		}
-		v.One.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -1460,9 +1449,8 @@ func (v *TimeOfDayMessage) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -1502,14 +1490,12 @@ func NewTimeOfDayMessageRef(b []byte) (TimeOfDayMessageRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r TimeOfDayMessageRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
@@ -1518,7 +1504,7 @@ func (r TimeOfDayMessageRef) Validate(levels int) error {
 			}
 		}
 	}
-	return m.Err()
+	return m.Finish()
 }
 
 // One gets the field `one`, if it is present.

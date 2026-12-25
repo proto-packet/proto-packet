@@ -142,21 +142,18 @@ func (v *Tiny) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [3]uint16
-	n := 0
+	low := uint64(0)
 	if v.Id.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.Name.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
 	if v.Count.Valid {
-		tags[n] = 3
-		n++
+		low |= 1 << 2
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.Id.Valid {
 		m.Field(1)
 		e.Uint64(v.Id.Value)
@@ -175,47 +172,43 @@ func (v *Tiny) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *Tiny) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = Tiny{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *Tiny) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *Tiny) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Id.Value = protopacket.DecodeUint64(b)
+			v.Id.Valid = true
 		}
-		v.Id.Value = protopacket.DecodeUint64(b)
-		v.Id.Valid = true
-	case 2:
-		if err := protopacket.DecodeString(b, &v.Name.Value); err != nil {
-			return false, err
-		}
-		v.Name.Valid = true
-	case 3:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.Count.Value = protopacket.DecodeUint32(b)
-		v.Count.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if err := protopacket.DecodeString(b, &v.Name.Value); err != nil {
+				return err
+			}
+			v.Name.Valid = true
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.Count.Value = protopacket.DecodeUint32(b)
+			v.Count.Valid = true
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -260,9 +253,8 @@ func (v *Tiny) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "name":
 				if r.Once(&seen[1]) {
@@ -273,9 +265,8 @@ func (v *Tiny) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "2":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(2)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "count":
 				if r.Once(&seen[2]) {
@@ -286,9 +277,8 @@ func (v *Tiny) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "3":
 				if r.Once(&seen[2]) {
-					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(3)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -330,28 +320,32 @@ func NewTinyRef(b []byte) (TinyRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r TinyRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
-		case 2:
+		}
+	}
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
 			if err := protopacket.CheckString(b); err != nil {
 				return err
 			}
-		case 3:
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
 		}
 	}
-	return m.Err()
+	return m.Finish()
 }
 
 // Id gets the field `id`, if it is present.
@@ -617,41 +611,33 @@ func (v *Event) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [8]uint16
-	n := 0
+	low := uint64(0)
 	if v.Id.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.User.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
 	if v.Kind.Valid {
-		tags[n] = 3
-		n++
+		low |= 1 << 2
 	}
 	if v.Count.Valid {
-		tags[n] = 4
-		n++
+		low |= 1 << 3
 	}
 	if v.Page.Valid {
-		tags[n] = 5
-		n++
+		low |= 1 << 4
 	}
 	if v.Price.Valid {
-		tags[n] = 6
-		n++
+		low |= 1 << 5
 	}
 	if v.Region.Valid {
-		tags[n] = 7
-		n++
+		low |= 1 << 6
 	}
 	if v.Flags.Valid {
-		tags[n] = 8
-		n++
+		low |= 1 << 7
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.Id.Valid {
 		m.Field(1)
 		e.Uint64(v.Id.Value)
@@ -690,77 +676,88 @@ func (v *Event) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *Event) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = Event{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *Event) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *Event) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Id.Value = protopacket.DecodeUint64(b)
+			v.Id.Valid = true
 		}
-		v.Id.Value = protopacket.DecodeUint64(b)
-		v.Id.Valid = true
-	case 2:
-		if err := protopacket.DecodeString(b, &v.User.Value); err != nil {
-			return false, err
-		}
-		v.User.Valid = true
-	case 3:
-		if err := protopacket.CheckLen(b, 2); err != nil {
-			return false, err
-		}
-		if err := protopacket.DecodeEnum(b, (*uint16)(&v.Kind.Value)); err != nil {
-			return false, err
-		}
-		v.Kind.Valid = true
-	case 4:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.Count.Value = protopacket.DecodeUint32(b)
-		v.Count.Valid = true
-	case 5:
-		if err := protopacket.DecodeString(b, &v.Page.Value); err != nil {
-			return false, err
-		}
-		v.Page.Valid = true
-	case 6:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
-		}
-		v.Price.Value = protopacket.DecodeInt64(b)
-		v.Price.Valid = true
-	case 7:
-		if err := protopacket.DecodeString(b, &v.Region.Value); err != nil {
-			return false, err
-		}
-		v.Region.Valid = true
-	case 8:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.Flags.Value = protopacket.DecodeUint32(b)
-		v.Flags.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if err := protopacket.DecodeString(b, &v.User.Value); err != nil {
+				return err
+			}
+			v.User.Valid = true
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
+			if err := protopacket.CheckLen(b, 2); err != nil {
+				return err
+			}
+			if err := protopacket.DecodeEnum(b, (*uint16)(&v.Kind.Value)); err != nil {
+				return err
+			}
+			v.Kind.Valid = true
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.Count.Value = protopacket.DecodeUint32(b)
+			v.Count.Valid = true
+		}
+	}
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
+			if err := protopacket.DecodeString(b, &v.Page.Value); err != nil {
+				return err
+			}
+			v.Page.Valid = true
+		}
+	}
+	if m.Next() <= 6 {
+		if b, ok := m.Read(6); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Price.Value = protopacket.DecodeInt64(b)
+			v.Price.Valid = true
+		}
+	}
+	if m.Next() <= 7 {
+		if b, ok := m.Read(7); ok {
+			if err := protopacket.DecodeString(b, &v.Region.Value); err != nil {
+				return err
+			}
+			v.Region.Valid = true
+		}
+	}
+	if m.Next() <= 8 {
+		if b, ok := m.Read(8); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.Flags.Value = protopacket.DecodeUint32(b)
+			v.Flags.Valid = true
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -825,9 +822,8 @@ func (v *Event) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "user":
 				if r.Once(&seen[1]) {
@@ -838,9 +834,8 @@ func (v *Event) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "2":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(2)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "kind":
 				if r.Once(&seen[2]) {
@@ -851,9 +846,8 @@ func (v *Event) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "3":
 				if r.Once(&seen[2]) {
-					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(3)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "count":
 				if r.Once(&seen[3]) {
@@ -864,9 +858,8 @@ func (v *Event) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "4":
 				if r.Once(&seen[3]) {
-					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(4)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "page":
 				if r.Once(&seen[4]) {
@@ -877,9 +870,8 @@ func (v *Event) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "5":
 				if r.Once(&seen[4]) {
-					if _, err := v.decodeField(5, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(5)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "price":
 				if r.Once(&seen[5]) {
@@ -890,9 +882,8 @@ func (v *Event) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "6":
 				if r.Once(&seen[5]) {
-					if _, err := v.decodeField(6, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(6)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "region":
 				if r.Once(&seen[6]) {
@@ -903,9 +894,8 @@ func (v *Event) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "7":
 				if r.Once(&seen[6]) {
-					if _, err := v.decodeField(7, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(7)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "flags":
 				if r.Once(&seen[7]) {
@@ -916,9 +906,8 @@ func (v *Event) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "8":
 				if r.Once(&seen[7]) {
-					if _, err := v.decodeField(8, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(8)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -965,51 +954,70 @@ func NewEventRef(b []byte) (EventRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r EventRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
-		case 2:
+		}
+	}
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
 			if err := protopacket.CheckString(b); err != nil {
 				return err
 			}
-		case 3:
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
 			if err := protopacket.CheckLen(b, 2); err != nil {
 				return err
 			}
 			if err := protopacket.CheckEnum(b); err != nil {
 				return err
 			}
-		case 4:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 5:
-			if err := protopacket.CheckString(b); err != nil {
-				return err
-			}
-		case 6:
-			if err := protopacket.CheckLen(b, 8); err != nil {
-				return err
-			}
-		case 7:
-			if err := protopacket.CheckString(b); err != nil {
-				return err
-			}
-		case 8:
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
 		}
 	}
-	return m.Err()
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 6 {
+		if b, ok := m.Read(6); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 7 {
+		if b, ok := m.Read(7); ok {
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 8 {
+		if b, ok := m.Read(8); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Finish()
 }
 
 // Id gets the field `id`, if it is present.
@@ -1446,73 +1454,57 @@ func (v *Profile) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [16]uint16
-	n := 0
+	low := uint64(0)
 	if v.Id.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.Name.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
 	if v.Email.Valid {
-		tags[n] = 3
-		n++
+		low |= 1 << 2
 	}
 	if v.Age.Valid {
-		tags[n] = 4
-		n++
+		low |= 1 << 3
 	}
 	if v.Country.Valid {
-		tags[n] = 5
-		n++
+		low |= 1 << 4
 	}
 	if v.City.Valid {
-		tags[n] = 6
-		n++
+		low |= 1 << 5
 	}
 	if v.Score.Valid {
-		tags[n] = 7
-		n++
+		low |= 1 << 6
 	}
 	if v.Level.Valid {
-		tags[n] = 8
-		n++
+		low |= 1 << 7
 	}
 	if v.Created.Valid {
-		tags[n] = 9
-		n++
+		low |= 1 << 8
 	}
 	if v.Updated.Valid {
-		tags[n] = 10
-		n++
+		low |= 1 << 9
 	}
 	if v.Plan.Valid {
-		tags[n] = 11
-		n++
+		low |= 1 << 10
 	}
 	if v.Visits.Valid {
-		tags[n] = 12
-		n++
+		low |= 1 << 11
 	}
 	if v.Spent.Valid {
-		tags[n] = 13
-		n++
+		low |= 1 << 12
 	}
 	if v.Referrer.Valid {
-		tags[n] = 14
-		n++
+		low |= 1 << 13
 	}
 	if v.Lang.Valid {
-		tags[n] = 15
-		n++
+		low |= 1 << 14
 	}
 	if v.Active.Valid {
-		tags[n] = 16
-		n++
+		low |= 1 << 15
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.Id.Valid {
 		m.Field(1)
 		e.Uint64(v.Id.Value)
@@ -1583,124 +1575,159 @@ func (v *Profile) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *Profile) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = Profile{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *Profile) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *Profile) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Id.Value = protopacket.DecodeUint64(b)
+			v.Id.Valid = true
 		}
-		v.Id.Value = protopacket.DecodeUint64(b)
-		v.Id.Valid = true
-	case 2:
-		if err := protopacket.DecodeString(b, &v.Name.Value); err != nil {
-			return false, err
-		}
-		v.Name.Valid = true
-	case 3:
-		if err := protopacket.DecodeString(b, &v.Email.Value); err != nil {
-			return false, err
-		}
-		v.Email.Valid = true
-	case 4:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.Age.Value = protopacket.DecodeUint32(b)
-		v.Age.Valid = true
-	case 5:
-		if err := protopacket.DecodeString(b, &v.Country.Value); err != nil {
-			return false, err
-		}
-		v.Country.Valid = true
-	case 6:
-		if err := protopacket.DecodeString(b, &v.City.Value); err != nil {
-			return false, err
-		}
-		v.City.Valid = true
-	case 7:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
-		}
-		v.Score.Value = protopacket.DecodeInt64(b)
-		v.Score.Valid = true
-	case 8:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.Level.Value = protopacket.DecodeUint32(b)
-		v.Level.Valid = true
-	case 9:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
-		}
-		v.Created.Value = protopacket.Millitime(protopacket.DecodeInt64(b))
-		v.Created.Valid = true
-	case 10:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
-		}
-		v.Updated.Value = protopacket.Millitime(protopacket.DecodeInt64(b))
-		v.Updated.Valid = true
-	case 11:
-		if err := protopacket.CheckLen(b, 2); err != nil {
-			return false, err
-		}
-		if err := protopacket.DecodeEnum(b, (*uint16)(&v.Plan.Value)); err != nil {
-			return false, err
-		}
-		v.Plan.Valid = true
-	case 12:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.Visits.Value = protopacket.DecodeUint32(b)
-		v.Visits.Valid = true
-	case 13:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
-		}
-		v.Spent.Value = protopacket.DecodeInt64(b)
-		v.Spent.Valid = true
-	case 14:
-		if err := protopacket.DecodeString(b, &v.Referrer.Value); err != nil {
-			return false, err
-		}
-		v.Referrer.Valid = true
-	case 15:
-		if err := protopacket.DecodeString(b, &v.Lang.Value); err != nil {
-			return false, err
-		}
-		v.Lang.Valid = true
-	case 16:
-		if err := protopacket.CheckLen(b, 1); err != nil {
-			return false, err
-		}
-		if err := protopacket.DecodeBool(b, &v.Active.Value); err != nil {
-			return false, err
-		}
-		v.Active.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if err := protopacket.DecodeString(b, &v.Name.Value); err != nil {
+				return err
+			}
+			v.Name.Valid = true
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
+			if err := protopacket.DecodeString(b, &v.Email.Value); err != nil {
+				return err
+			}
+			v.Email.Valid = true
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.Age.Value = protopacket.DecodeUint32(b)
+			v.Age.Valid = true
+		}
+	}
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
+			if err := protopacket.DecodeString(b, &v.Country.Value); err != nil {
+				return err
+			}
+			v.Country.Valid = true
+		}
+	}
+	if m.Next() <= 6 {
+		if b, ok := m.Read(6); ok {
+			if err := protopacket.DecodeString(b, &v.City.Value); err != nil {
+				return err
+			}
+			v.City.Valid = true
+		}
+	}
+	if m.Next() <= 7 {
+		if b, ok := m.Read(7); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Score.Value = protopacket.DecodeInt64(b)
+			v.Score.Valid = true
+		}
+	}
+	if m.Next() <= 8 {
+		if b, ok := m.Read(8); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.Level.Value = protopacket.DecodeUint32(b)
+			v.Level.Valid = true
+		}
+	}
+	if m.Next() <= 9 {
+		if b, ok := m.Read(9); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Created.Value = protopacket.Millitime(protopacket.DecodeInt64(b))
+			v.Created.Valid = true
+		}
+	}
+	if m.Next() <= 10 {
+		if b, ok := m.Read(10); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Updated.Value = protopacket.Millitime(protopacket.DecodeInt64(b))
+			v.Updated.Valid = true
+		}
+	}
+	if m.Next() <= 11 {
+		if b, ok := m.Read(11); ok {
+			if err := protopacket.CheckLen(b, 2); err != nil {
+				return err
+			}
+			if err := protopacket.DecodeEnum(b, (*uint16)(&v.Plan.Value)); err != nil {
+				return err
+			}
+			v.Plan.Valid = true
+		}
+	}
+	if m.Next() <= 12 {
+		if b, ok := m.Read(12); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.Visits.Value = protopacket.DecodeUint32(b)
+			v.Visits.Valid = true
+		}
+	}
+	if m.Next() <= 13 {
+		if b, ok := m.Read(13); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Spent.Value = protopacket.DecodeInt64(b)
+			v.Spent.Valid = true
+		}
+	}
+	if m.Next() <= 14 {
+		if b, ok := m.Read(14); ok {
+			if err := protopacket.DecodeString(b, &v.Referrer.Value); err != nil {
+				return err
+			}
+			v.Referrer.Valid = true
+		}
+	}
+	if m.Next() <= 15 {
+		if b, ok := m.Read(15); ok {
+			if err := protopacket.DecodeString(b, &v.Lang.Value); err != nil {
+				return err
+			}
+			v.Lang.Valid = true
+		}
+	}
+	if m.Next() <= 16 {
+		if b, ok := m.Read(16); ok {
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+			if err := protopacket.DecodeBool(b, &v.Active.Value); err != nil {
+				return err
+			}
+			v.Active.Valid = true
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -1797,9 +1824,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "name":
 				if r.Once(&seen[1]) {
@@ -1810,9 +1836,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "2":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(2)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "email":
 				if r.Once(&seen[2]) {
@@ -1823,9 +1848,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "3":
 				if r.Once(&seen[2]) {
-					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(3)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "age":
 				if r.Once(&seen[3]) {
@@ -1836,9 +1860,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "4":
 				if r.Once(&seen[3]) {
-					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(4)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "country":
 				if r.Once(&seen[4]) {
@@ -1849,9 +1872,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "5":
 				if r.Once(&seen[4]) {
-					if _, err := v.decodeField(5, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(5)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "city":
 				if r.Once(&seen[5]) {
@@ -1862,9 +1884,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "6":
 				if r.Once(&seen[5]) {
-					if _, err := v.decodeField(6, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(6)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "score":
 				if r.Once(&seen[6]) {
@@ -1875,9 +1896,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "7":
 				if r.Once(&seen[6]) {
-					if _, err := v.decodeField(7, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(7)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "level":
 				if r.Once(&seen[7]) {
@@ -1888,9 +1908,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "8":
 				if r.Once(&seen[7]) {
-					if _, err := v.decodeField(8, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(8)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "created":
 				if r.Once(&seen[8]) {
@@ -1901,9 +1920,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "9":
 				if r.Once(&seen[8]) {
-					if _, err := v.decodeField(9, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(9)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "updated":
 				if r.Once(&seen[9]) {
@@ -1914,9 +1932,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "10":
 				if r.Once(&seen[9]) {
-					if _, err := v.decodeField(10, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(10)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "plan":
 				if r.Once(&seen[10]) {
@@ -1927,9 +1944,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "11":
 				if r.Once(&seen[10]) {
-					if _, err := v.decodeField(11, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(11)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "visits":
 				if r.Once(&seen[11]) {
@@ -1940,9 +1956,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "12":
 				if r.Once(&seen[11]) {
-					if _, err := v.decodeField(12, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(12)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "spent":
 				if r.Once(&seen[12]) {
@@ -1953,9 +1968,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "13":
 				if r.Once(&seen[12]) {
-					if _, err := v.decodeField(13, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(13)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "referrer":
 				if r.Once(&seen[13]) {
@@ -1966,9 +1980,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "14":
 				if r.Once(&seen[13]) {
-					if _, err := v.decodeField(14, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(14)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "lang":
 				if r.Once(&seen[14]) {
@@ -1979,9 +1992,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "15":
 				if r.Once(&seen[14]) {
-					if _, err := v.decodeField(15, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(15)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "active":
 				if r.Once(&seen[15]) {
@@ -1992,9 +2004,8 @@ func (v *Profile) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "16":
 				if r.Once(&seen[15]) {
-					if _, err := v.decodeField(16, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(16)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -2049,77 +2060,120 @@ func NewProfileRef(b []byte) (ProfileRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r ProfileRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
-		case 2:
+		}
+	}
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
 			if err := protopacket.CheckString(b); err != nil {
 				return err
 			}
-		case 3:
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
 			if err := protopacket.CheckString(b); err != nil {
 				return err
 			}
-		case 4:
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
-		case 5:
+		}
+	}
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
 			if err := protopacket.CheckString(b); err != nil {
 				return err
 			}
-		case 6:
+		}
+	}
+	if m.Next() <= 6 {
+		if b, ok := m.Read(6); ok {
 			if err := protopacket.CheckString(b); err != nil {
 				return err
 			}
-		case 7:
+		}
+	}
+	if m.Next() <= 7 {
+		if b, ok := m.Read(7); ok {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
-		case 8:
+		}
+	}
+	if m.Next() <= 8 {
+		if b, ok := m.Read(8); ok {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
-		case 9:
+		}
+	}
+	if m.Next() <= 9 {
+		if b, ok := m.Read(9); ok {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
-		case 10:
+		}
+	}
+	if m.Next() <= 10 {
+		if b, ok := m.Read(10); ok {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
-		case 11:
+		}
+	}
+	if m.Next() <= 11 {
+		if b, ok := m.Read(11); ok {
 			if err := protopacket.CheckLen(b, 2); err != nil {
 				return err
 			}
 			if err := protopacket.CheckEnum(b); err != nil {
 				return err
 			}
-		case 12:
+		}
+	}
+	if m.Next() <= 12 {
+		if b, ok := m.Read(12); ok {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
-		case 13:
+		}
+	}
+	if m.Next() <= 13 {
+		if b, ok := m.Read(13); ok {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
-		case 14:
+		}
+	}
+	if m.Next() <= 14 {
+		if b, ok := m.Read(14); ok {
 			if err := protopacket.CheckString(b); err != nil {
 				return err
 			}
-		case 15:
+		}
+	}
+	if m.Next() <= 15 {
+		if b, ok := m.Read(15); ok {
 			if err := protopacket.CheckString(b); err != nil {
 				return err
 			}
-		case 16:
+		}
+	}
+	if m.Next() <= 16 {
+		if b, ok := m.Read(16); ok {
 			if err := protopacket.CheckLen(b, 1); err != nil {
 				return err
 			}
@@ -2128,7 +2182,7 @@ func (r ProfileRef) Validate(levels int) error {
 			}
 		}
 	}
-	return m.Err()
+	return m.Finish()
 }
 
 // Id gets the field `id`, if it is present.
@@ -2795,37 +2849,30 @@ func (v *Summary) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [7]uint16
-	n := 0
+	low := uint64(0)
 	if v.Id.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.User.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
 	if v.Label.Valid {
-		tags[n] = 3
-		n++
+		low |= 1 << 2
 	}
 	if v.Total.Valid {
-		tags[n] = 4
-		n++
+		low |= 1 << 3
 	}
 	if v.Count.Valid {
-		tags[n] = 5
-		n++
+		low |= 1 << 4
 	}
 	if v.Kind.Valid {
-		tags[n] = 6
-		n++
+		low |= 1 << 5
 	}
 	if v.Region.Valid {
-		tags[n] = 7
-		n++
+		low |= 1 << 6
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.Id.Valid {
 		m.Field(1)
 		e.Uint64(v.Id.Value)
@@ -2860,71 +2907,79 @@ func (v *Summary) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *Summary) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = Summary{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *Summary) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *Summary) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Id.Value = protopacket.DecodeUint64(b)
+			v.Id.Valid = true
 		}
-		v.Id.Value = protopacket.DecodeUint64(b)
-		v.Id.Valid = true
-	case 2:
-		if err := protopacket.DecodeString(b, &v.User.Value); err != nil {
-			return false, err
-		}
-		v.User.Valid = true
-	case 3:
-		if err := protopacket.DecodeString(b, &v.Label.Value); err != nil {
-			return false, err
-		}
-		v.Label.Valid = true
-	case 4:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
-		}
-		v.Total.Value = protopacket.DecodeInt64(b)
-		v.Total.Valid = true
-	case 5:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.Count.Value = protopacket.DecodeUint32(b)
-		v.Count.Valid = true
-	case 6:
-		if err := protopacket.CheckLen(b, 2); err != nil {
-			return false, err
-		}
-		if err := protopacket.DecodeEnum(b, (*uint16)(&v.Kind.Value)); err != nil {
-			return false, err
-		}
-		v.Kind.Valid = true
-	case 7:
-		if err := protopacket.DecodeString(b, &v.Region.Value); err != nil {
-			return false, err
-		}
-		v.Region.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if err := protopacket.DecodeString(b, &v.User.Value); err != nil {
+				return err
+			}
+			v.User.Valid = true
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
+			if err := protopacket.DecodeString(b, &v.Label.Value); err != nil {
+				return err
+			}
+			v.Label.Valid = true
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Total.Value = protopacket.DecodeInt64(b)
+			v.Total.Valid = true
+		}
+	}
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.Count.Value = protopacket.DecodeUint32(b)
+			v.Count.Valid = true
+		}
+	}
+	if m.Next() <= 6 {
+		if b, ok := m.Read(6); ok {
+			if err := protopacket.CheckLen(b, 2); err != nil {
+				return err
+			}
+			if err := protopacket.DecodeEnum(b, (*uint16)(&v.Kind.Value)); err != nil {
+				return err
+			}
+			v.Kind.Valid = true
+		}
+	}
+	if m.Next() <= 7 {
+		if b, ok := m.Read(7); ok {
+			if err := protopacket.DecodeString(b, &v.Region.Value); err != nil {
+				return err
+			}
+			v.Region.Valid = true
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -2985,9 +3040,8 @@ func (v *Summary) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "user":
 				if r.Once(&seen[1]) {
@@ -2998,9 +3052,8 @@ func (v *Summary) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "2":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(2)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "label":
 				if r.Once(&seen[2]) {
@@ -3011,9 +3064,8 @@ func (v *Summary) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "3":
 				if r.Once(&seen[2]) {
-					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(3)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "total":
 				if r.Once(&seen[3]) {
@@ -3024,9 +3076,8 @@ func (v *Summary) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "4":
 				if r.Once(&seen[3]) {
-					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(4)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "count":
 				if r.Once(&seen[4]) {
@@ -3037,9 +3088,8 @@ func (v *Summary) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "5":
 				if r.Once(&seen[4]) {
-					if _, err := v.decodeField(5, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(5)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "kind":
 				if r.Once(&seen[5]) {
@@ -3050,9 +3100,8 @@ func (v *Summary) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "6":
 				if r.Once(&seen[5]) {
-					if _, err := v.decodeField(6, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(6)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "region":
 				if r.Once(&seen[6]) {
@@ -3063,9 +3112,8 @@ func (v *Summary) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "7":
 				if r.Once(&seen[6]) {
-					if _, err := v.decodeField(7, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(7)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -3111,47 +3159,63 @@ func NewSummaryRef(b []byte) (SummaryRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r SummaryRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
-		case 2:
+		}
+	}
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
 			if err := protopacket.CheckString(b); err != nil {
 				return err
 			}
-		case 3:
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
 			if err := protopacket.CheckString(b); err != nil {
 				return err
 			}
-		case 4:
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
-		case 5:
+		}
+	}
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
-		case 6:
+		}
+	}
+	if m.Next() <= 6 {
+		if b, ok := m.Read(6); ok {
 			if err := protopacket.CheckLen(b, 2); err != nil {
 				return err
 			}
 			if err := protopacket.CheckEnum(b); err != nil {
 				return err
 			}
-		case 7:
+		}
+	}
+	if m.Next() <= 7 {
+		if b, ok := m.Read(7); ok {
 			if err := protopacket.CheckString(b); err != nil {
 				return err
 			}
 		}
 	}
-	return m.Err()
+	return m.Finish()
 }
 
 // Id gets the field `id`, if it is present.

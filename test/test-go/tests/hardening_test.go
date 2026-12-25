@@ -131,7 +131,8 @@ func TestHardeningHTTP(t *testing.T) {
 func TestHardeningCodecsAndJSON(t *testing.T) {
 	// MessageReader rejects highCount > 65535 - 64 as ErrInvalidMessage.
 	badHigh := []byte{0xC0, 0xFF, 0, 0, 0, 0, 0, 0, 0, 0}
-	if _, err := protopacket.NewMessageReader(badHigh, protopacket.MaxLevels); !errors.Is(err, protopacket.ErrInvalidMessage) {
+	var message protopacket.MessageReader
+	if err := message.Start(badHigh, protopacket.MaxLevels, nil); !errors.Is(err, protopacket.ErrInvalidMessage) {
 		t.Fatalf("expected ErrInvalidMessage, got %v", err)
 	}
 

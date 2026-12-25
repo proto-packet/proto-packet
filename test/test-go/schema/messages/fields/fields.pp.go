@@ -68,25 +68,21 @@ func (v *GeneralFields) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [4]uint16
-	n := 0
+	low := uint64(0)
 	if v.One.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.Two.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
 	if v.Three.Valid {
-		tags[n] = 3
-		n++
+		low |= 1 << 2
 	}
 	if v.Four.Valid {
-		tags[n] = 4
-		n++
+		low |= 1 << 3
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.One.Valid {
 		m.Field(1)
 		e.Bool(v.One.Value)
@@ -109,57 +105,56 @@ func (v *GeneralFields) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *GeneralFields) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = GeneralFields{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *GeneralFields) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := protopacket.CheckLen(b, 1); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *GeneralFields) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+			if err := protopacket.DecodeBool(b, &v.One.Value); err != nil {
+				return err
+			}
+			v.One.Valid = true
 		}
-		if err := protopacket.DecodeBool(b, &v.One.Value); err != nil {
-			return false, err
-		}
-		v.One.Valid = true
-	case 2:
-		if err := protopacket.CheckLen(b, 16); err != nil {
-			return false, err
-		}
-		v.Two.Value = protopacket.DecodeUUID(b)
-		v.Two.Valid = true
-	case 3:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		if err := protopacket.DecodeChar(b, &v.Three.Value); err != nil {
-			return false, err
-		}
-		v.Three.Valid = true
-	case 4:
-		if err := protopacket.DecodeString(b, &v.Four.Value); err != nil {
-			return false, err
-		}
-		v.Four.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if err := protopacket.CheckLen(b, 16); err != nil {
+				return err
+			}
+			v.Two.Value = protopacket.DecodeUUID(b)
+			v.Two.Valid = true
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			if err := protopacket.DecodeChar(b, &v.Three.Value); err != nil {
+				return err
+			}
+			v.Three.Valid = true
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
+			if err := protopacket.DecodeString(b, &v.Four.Value); err != nil {
+				return err
+			}
+			v.Four.Valid = true
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -208,9 +203,8 @@ func (v *GeneralFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "two":
 				if r.Once(&seen[1]) {
@@ -221,9 +215,8 @@ func (v *GeneralFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "2":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(2)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "three":
 				if r.Once(&seen[2]) {
@@ -234,9 +227,8 @@ func (v *GeneralFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "3":
 				if r.Once(&seen[2]) {
-					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(3)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "four":
 				if r.Once(&seen[3]) {
@@ -247,9 +239,8 @@ func (v *GeneralFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "4":
 				if r.Once(&seen[3]) {
-					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(4)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -292,38 +283,45 @@ func NewGeneralFieldsRef(b []byte) (GeneralFieldsRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r GeneralFieldsRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := protopacket.CheckLen(b, 1); err != nil {
 				return err
 			}
 			if err := protopacket.CheckBool(b); err != nil {
 				return err
 			}
-		case 2:
+		}
+	}
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
 			if err := protopacket.CheckLen(b, 16); err != nil {
 				return err
 			}
-		case 3:
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
 			if err := protopacket.CheckChar(b); err != nil {
 				return err
 			}
-		case 4:
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
 			if err := protopacket.CheckString(b); err != nil {
 				return err
 			}
 		}
 	}
-	return m.Err()
+	return m.Finish()
 }
 
 // One gets the field `one`, if it is present.
@@ -662,49 +660,39 @@ func (v *IntegerFields) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [10]uint16
-	n := 0
+	low := uint64(0)
 	if v.One.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.Two.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
 	if v.Three.Valid {
-		tags[n] = 3
-		n++
+		low |= 1 << 2
 	}
 	if v.Four.Valid {
-		tags[n] = 4
-		n++
+		low |= 1 << 3
 	}
 	if v.Five.Valid {
-		tags[n] = 5
-		n++
+		low |= 1 << 4
 	}
 	if v.Six.Valid {
-		tags[n] = 6
-		n++
+		low |= 1 << 5
 	}
 	if v.Seven.Valid {
-		tags[n] = 7
-		n++
+		low |= 1 << 6
 	}
 	if v.Eight.Valid {
-		tags[n] = 8
-		n++
+		low |= 1 << 7
 	}
 	if v.Nine.Valid {
-		tags[n] = 9
-		n++
+		low |= 1 << 8
 	}
 	if v.Ten.Valid {
-		tags[n] = 10
-		n++
+		low |= 1 << 9
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.One.Valid {
 		m.Field(1)
 		e.Uint8(v.One.Value)
@@ -751,90 +739,107 @@ func (v *IntegerFields) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *IntegerFields) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = IntegerFields{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *IntegerFields) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := protopacket.CheckLen(b, 1); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *IntegerFields) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+			v.One.Value = b[0]
+			v.One.Valid = true
 		}
-		v.One.Value = b[0]
-		v.One.Valid = true
-	case 2:
-		if err := protopacket.CheckLen(b, 2); err != nil {
-			return false, err
-		}
-		v.Two.Value = protopacket.DecodeUint16(b)
-		v.Two.Valid = true
-	case 3:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.Three.Value = protopacket.DecodeUint32(b)
-		v.Three.Valid = true
-	case 4:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
-		}
-		v.Four.Value = protopacket.DecodeUint64(b)
-		v.Four.Valid = true
-	case 5:
-		if err := protopacket.CheckLen(b, 16); err != nil {
-			return false, err
-		}
-		v.Five.Value = protopacket.DecodeUint128(b)
-		v.Five.Valid = true
-	case 6:
-		if err := protopacket.CheckLen(b, 1); err != nil {
-			return false, err
-		}
-		v.Six.Value = int8(b[0])
-		v.Six.Valid = true
-	case 7:
-		if err := protopacket.CheckLen(b, 2); err != nil {
-			return false, err
-		}
-		v.Seven.Value = protopacket.DecodeInt16(b)
-		v.Seven.Valid = true
-	case 8:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.Eight.Value = protopacket.DecodeInt32(b)
-		v.Eight.Valid = true
-	case 9:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
-		}
-		v.Nine.Value = protopacket.DecodeInt64(b)
-		v.Nine.Valid = true
-	case 10:
-		if err := protopacket.CheckLen(b, 16); err != nil {
-			return false, err
-		}
-		v.Ten.Value = protopacket.DecodeInt128(b)
-		v.Ten.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if err := protopacket.CheckLen(b, 2); err != nil {
+				return err
+			}
+			v.Two.Value = protopacket.DecodeUint16(b)
+			v.Two.Valid = true
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.Three.Value = protopacket.DecodeUint32(b)
+			v.Three.Valid = true
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Four.Value = protopacket.DecodeUint64(b)
+			v.Four.Valid = true
+		}
+	}
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
+			if err := protopacket.CheckLen(b, 16); err != nil {
+				return err
+			}
+			v.Five.Value = protopacket.DecodeUint128(b)
+			v.Five.Valid = true
+		}
+	}
+	if m.Next() <= 6 {
+		if b, ok := m.Read(6); ok {
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+			v.Six.Value = int8(b[0])
+			v.Six.Valid = true
+		}
+	}
+	if m.Next() <= 7 {
+		if b, ok := m.Read(7); ok {
+			if err := protopacket.CheckLen(b, 2); err != nil {
+				return err
+			}
+			v.Seven.Value = protopacket.DecodeInt16(b)
+			v.Seven.Valid = true
+		}
+	}
+	if m.Next() <= 8 {
+		if b, ok := m.Read(8); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.Eight.Value = protopacket.DecodeInt32(b)
+			v.Eight.Valid = true
+		}
+	}
+	if m.Next() <= 9 {
+		if b, ok := m.Read(9); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Nine.Value = protopacket.DecodeInt64(b)
+			v.Nine.Valid = true
+		}
+	}
+	if m.Next() <= 10 {
+		if b, ok := m.Read(10); ok {
+			if err := protopacket.CheckLen(b, 16); err != nil {
+				return err
+			}
+			v.Ten.Value = protopacket.DecodeInt128(b)
+			v.Ten.Valid = true
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -907,9 +912,8 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "two":
 				if r.Once(&seen[1]) {
@@ -920,9 +924,8 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "2":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(2)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "three":
 				if r.Once(&seen[2]) {
@@ -933,9 +936,8 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "3":
 				if r.Once(&seen[2]) {
-					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(3)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "four":
 				if r.Once(&seen[3]) {
@@ -946,9 +948,8 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "4":
 				if r.Once(&seen[3]) {
-					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(4)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "five":
 				if r.Once(&seen[4]) {
@@ -959,9 +960,8 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "5":
 				if r.Once(&seen[4]) {
-					if _, err := v.decodeField(5, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(5)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "six":
 				if r.Once(&seen[5]) {
@@ -972,9 +972,8 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "6":
 				if r.Once(&seen[5]) {
-					if _, err := v.decodeField(6, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(6)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "seven":
 				if r.Once(&seen[6]) {
@@ -985,9 +984,8 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "7":
 				if r.Once(&seen[6]) {
-					if _, err := v.decodeField(7, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(7)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "eight":
 				if r.Once(&seen[7]) {
@@ -998,9 +996,8 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "8":
 				if r.Once(&seen[7]) {
-					if _, err := v.decodeField(8, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(8)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "nine":
 				if r.Once(&seen[8]) {
@@ -1011,9 +1008,8 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "9":
 				if r.Once(&seen[8]) {
-					if _, err := v.decodeField(9, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(9)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "ten":
 				if r.Once(&seen[9]) {
@@ -1024,9 +1020,8 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "10":
 				if r.Once(&seen[9]) {
-					if _, err := v.decodeField(10, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(10)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -1075,56 +1070,81 @@ func NewIntegerFieldsRef(b []byte) (IntegerFieldsRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r IntegerFieldsRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := protopacket.CheckLen(b, 1); err != nil {
 				return err
 			}
-		case 2:
+		}
+	}
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
 			if err := protopacket.CheckLen(b, 2); err != nil {
 				return err
 			}
-		case 3:
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
-		case 4:
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
-		case 5:
-			if err := protopacket.CheckLen(b, 16); err != nil {
-				return err
-			}
-		case 6:
-			if err := protopacket.CheckLen(b, 1); err != nil {
-				return err
-			}
-		case 7:
-			if err := protopacket.CheckLen(b, 2); err != nil {
-				return err
-			}
-		case 8:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 9:
-			if err := protopacket.CheckLen(b, 8); err != nil {
-				return err
-			}
-		case 10:
+		}
+	}
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
 			if err := protopacket.CheckLen(b, 16); err != nil {
 				return err
 			}
 		}
 	}
-	return m.Err()
+	if m.Next() <= 6 {
+		if b, ok := m.Read(6); ok {
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 7 {
+		if b, ok := m.Read(7); ok {
+			if err := protopacket.CheckLen(b, 2); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 8 {
+		if b, ok := m.Read(8); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 9 {
+		if b, ok := m.Read(9); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 10 {
+		if b, ok := m.Read(10); ok {
+			if err := protopacket.CheckLen(b, 16); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Finish()
 }
 
 // One gets the field `one`, if it is present.
@@ -1601,17 +1621,15 @@ func (v *FloatFields) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [2]uint16
-	n := 0
+	low := uint64(0)
 	if v.One.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.Two.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.One.Valid {
 		m.Field(1)
 		e.Float32(v.One.Value)
@@ -1626,46 +1644,39 @@ func (v *FloatFields) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *FloatFields) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = FloatFields{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *FloatFields) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *FloatFields) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			if err := protopacket.DecodeFloat32(b, &v.One.Value); err != nil {
+				return err
+			}
+			v.One.Valid = true
 		}
-		if err := protopacket.DecodeFloat32(b, &v.One.Value); err != nil {
-			return false, err
-		}
-		v.One.Valid = true
-	case 2:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
-		}
-		if err := protopacket.DecodeFloat64(b, &v.Two.Value); err != nil {
-			return false, err
-		}
-		v.Two.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			if err := protopacket.DecodeFloat64(b, &v.Two.Value); err != nil {
+				return err
+			}
+			v.Two.Valid = true
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -1706,9 +1717,8 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "two":
 				if r.Once(&seen[1]) {
@@ -1719,9 +1729,8 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "2":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(2)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -1762,21 +1771,22 @@ func NewFloatFieldsRef(b []byte) (FloatFieldsRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r FloatFieldsRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
 			if err := protopacket.CheckFloat32(b); err != nil {
 				return err
 			}
-		case 2:
+		}
+	}
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
@@ -1785,7 +1795,7 @@ func (r FloatFieldsRef) Validate(levels int) error {
 			}
 		}
 	}
-	return m.Err()
+	return m.Finish()
 }
 
 // One gets the field `one`, if it is present.
@@ -2032,29 +2042,24 @@ func (v *TimeFields) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [5]uint16
-	n := 0
+	low := uint64(0)
 	if v.One.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.Two.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
 	if v.Three.Valid {
-		tags[n] = 3
-		n++
+		low |= 1 << 2
 	}
 	if v.Four.Valid {
-		tags[n] = 4
-		n++
+		low |= 1 << 3
 	}
 	if v.Five.Valid {
-		tags[n] = 5
-		n++
+		low |= 1 << 4
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.One.Valid {
 		m.Field(1)
 		e.Int64(int64(v.One.Value))
@@ -2081,60 +2086,62 @@ func (v *TimeFields) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *TimeFields) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = TimeFields{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *TimeFields) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *TimeFields) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.One.Value = protopacket.Nanotime(protopacket.DecodeInt64(b))
+			v.One.Valid = true
 		}
-		v.One.Value = protopacket.Nanotime(protopacket.DecodeInt64(b))
-		v.One.Valid = true
-	case 2:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
-		}
-		v.Two.Value = protopacket.Microtime(protopacket.DecodeInt64(b))
-		v.Two.Valid = true
-	case 3:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
-		}
-		v.Three.Value = protopacket.Millitime(protopacket.DecodeInt64(b))
-		v.Three.Valid = true
-	case 4:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.Four.Value = protopacket.Date(protopacket.DecodeInt32(b))
-		v.Four.Valid = true
-	case 5:
-		if err := protopacket.CheckLen(b, 8); err != nil {
-			return false, err
-		}
-		v.Five.Value = protopacket.Duration(protopacket.DecodeInt64(b))
-		v.Five.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Two.Value = protopacket.Microtime(protopacket.DecodeInt64(b))
+			v.Two.Valid = true
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Three.Value = protopacket.Millitime(protopacket.DecodeInt64(b))
+			v.Three.Valid = true
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.Four.Value = protopacket.Date(protopacket.DecodeInt32(b))
+			v.Four.Valid = true
+		}
+	}
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			v.Five.Value = protopacket.Duration(protopacket.DecodeInt64(b))
+			v.Five.Valid = true
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -2187,9 +2194,8 @@ func (v *TimeFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "two":
 				if r.Once(&seen[1]) {
@@ -2200,9 +2206,8 @@ func (v *TimeFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "2":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(2)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "three":
 				if r.Once(&seen[2]) {
@@ -2213,9 +2218,8 @@ func (v *TimeFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "3":
 				if r.Once(&seen[2]) {
-					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(3)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "four":
 				if r.Once(&seen[3]) {
@@ -2226,9 +2230,8 @@ func (v *TimeFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "4":
 				if r.Once(&seen[3]) {
-					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(4)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "five":
 				if r.Once(&seen[4]) {
@@ -2239,9 +2242,8 @@ func (v *TimeFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "5":
 				if r.Once(&seen[4]) {
-					if _, err := v.decodeField(5, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(5)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -2285,36 +2287,46 @@ func NewTimeFieldsRef(b []byte) (TimeFieldsRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r TimeFieldsRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
-			if err := protopacket.CheckLen(b, 8); err != nil {
-				return err
-			}
-		case 2:
-			if err := protopacket.CheckLen(b, 8); err != nil {
-				return err
-			}
-		case 3:
-			if err := protopacket.CheckLen(b, 8); err != nil {
-				return err
-			}
-		case 4:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 5:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
 		}
 	}
-	return m.Err()
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Finish()
 }
 
 // One gets the field `one`, if it is present.
@@ -2642,21 +2654,18 @@ func (v *ListFields) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [3]uint16
-	n := 0
+	low := uint64(0)
 	if v.One.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.Two.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
 	if v.Three.Valid {
-		tags[n] = 3
-		n++
+		low |= 1 << 2
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.One.Valid {
 		m.Field(1)
 		e.Bytes(v.One.Value[:])
@@ -2698,68 +2707,64 @@ func (v *ListFields) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *ListFields) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = ListFields{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *ListFields) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := protopacket.CheckLen(b, 3); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *ListFields) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := protopacket.CheckLen(b, 3); err != nil {
+				return err
+			}
+			copy(v.One.Value[:], b)
+			v.One.Valid = true
 		}
-		copy(v.One.Value[:], b)
-		v.One.Valid = true
-	case 2:
-		v.Two.Value = protopacket.DecodeBytes(b)
-		v.Two.Valid = true
-	case 3:
-		if s2 := b; len(s2) > 0 {
-			keys2, values2, err := protopacket.MapKeys(s2)
-			if err != nil {
-				return false, err
-			}
-			count2, err := protopacket.ListCount(keys2)
-			if err != nil {
-				return false, err
-			}
-			if err := protopacket.CheckLen(values2, count2*1); err != nil {
-				return false, err
-			}
-			ents2 := make([]protopacket.Entry[string, uint8], count2)
-			for i2 := range ents2 {
-				if err := protopacket.DecodeString(protopacket.Element(keys2[4:], count2, i2), &ents2[i2].Key); err != nil {
-					return false, err
-				}
-				ents2[i2].Value = protopacket.Slot(values2, 1, i2)[0]
-			}
-			if !protopacket.StrictlyIncreasingKeys(ents2, protopacket.Compare[string]) {
-				return false, protopacket.ErrInvalidMap
-			}
-			v.Three.Value = make(map[string]uint8, count2)
-			for i2 := range ents2 {
-				v.Three.Value[ents2[i2].Key] = ents2[i2].Value
-			}
-		}
-		v.Three.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			v.Two.Value = protopacket.DecodeBytes(b)
+			v.Two.Valid = true
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
+			if s2 := b; len(s2) > 0 {
+				keys2, values2, err := protopacket.MapKeys(s2)
+				if err != nil {
+					return err
+				}
+				count2, err := protopacket.ListCount(keys2)
+				if err != nil {
+					return err
+				}
+				if err := protopacket.CheckLen(values2, count2*1); err != nil {
+					return err
+				}
+				ents2 := make([]protopacket.Entry[string, uint8], count2)
+				for i2 := range ents2 {
+					if err := protopacket.DecodeString(protopacket.Element(keys2[4:], count2, i2), &ents2[i2].Key); err != nil {
+						return err
+					}
+					ents2[i2].Value = protopacket.Slot(values2, 1, i2)[0]
+				}
+				if !protopacket.StrictlyIncreasingKeys(ents2, protopacket.Compare[string]) {
+					return protopacket.ErrInvalidMap
+				}
+				v.Three.Value = make(map[string]uint8, count2)
+				for i2 := range ents2 {
+					v.Three.Value[ents2[i2].Key] = ents2[i2].Value
+				}
+			}
+			v.Three.Valid = true
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -2813,9 +2818,8 @@ func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "two":
 				if r.Once(&seen[1]) {
@@ -2826,9 +2830,8 @@ func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "2":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(2)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "three":
 				if r.Once(&seen[2]) {
@@ -2850,9 +2853,8 @@ func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "3":
 				if r.Once(&seen[2]) {
-					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(3)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -2894,18 +2896,19 @@ func NewListFieldsRef(b []byte) (ListFieldsRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r ListFieldsRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := protopacket.CheckLen(b, 3); err != nil {
 				return err
 			}
-		case 3:
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
 			if s1 := b; len(s1) > 0 {
 				keys1, values1, err := protopacket.MapKeys(s1)
 				if err != nil {
@@ -2934,7 +2937,7 @@ func (r ListFieldsRef) Validate(levels int) error {
 			}
 		}
 	}
-	return m.Err()
+	return m.Finish()
 }
 
 // One gets the field `one`, if it is present.
@@ -3325,21 +3328,18 @@ func (v *ListFieldsBuilder) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [3]uint16
-	n := 0
+	low := uint64(0)
 	if v.One.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.Two.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
 	if v.Three.Valid {
-		tags[n] = 3
-		n++
+		low |= 1 << 2
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.One.Valid {
 		m.Field(1)
 		e.Bytes(v.One.Value[:])
@@ -3446,13 +3446,12 @@ func (v *NamedFields) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [1]uint16
-	n := 0
+	low := uint64(0)
 	if v.One.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.One.Valid {
 		m.Field(1)
 		v.One.Value.EncodePacket(e)
@@ -3463,35 +3462,25 @@ func (v *NamedFields) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *NamedFields) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = NamedFields{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *NamedFields) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := v.One.Value.DecodePacket(b, levels); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *NamedFields) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := v.One.Value.DecodePacket(b, levels); err != nil {
+				return err
+			}
+			v.One.Valid = true
 		}
-		v.One.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -3528,9 +3517,8 @@ func (v *NamedFields) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -3570,20 +3558,18 @@ func NewNamedFieldsRef(b []byte) (NamedFieldsRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r NamedFieldsRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := GeneralFieldsRef(b).Validate(levels - 1); err != nil {
 				return err
 			}
 		}
 	}
-	return m.Err()
+	return m.Finish()
 }
 
 // One gets the field `one`, if it is present.

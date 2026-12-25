@@ -44,33 +44,21 @@ func (v *Empty) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	m := e.Message(nil, v.UnknownFields)
+	low := uint64(0)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	m.End()
 	e.Exit()
 }
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *Empty) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = Empty{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
-}
-
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *Empty) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	return false, nil
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -128,13 +116,11 @@ func NewEmptyRef(b []byte) (EmptyRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r EmptyRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-	}
-	return m.Err()
+	return m.Finish()
 }
 
 // UnknownFields gets the fields of tags the schema doesn't have.

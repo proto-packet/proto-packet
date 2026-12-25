@@ -484,17 +484,15 @@ func (v *Deck) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [2]uint16
-	n := 0
+	low := uint64(0)
 	if v.Cards.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.Prices.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.Cards.Valid {
 		m.Field(1)
 		for i0 := range v.Cards.Value {
@@ -525,75 +523,68 @@ func (v *Deck) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *Deck) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = Deck{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *Deck) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if s0 := b; len(s0) > 0 {
-			count0, err := protopacket.PackedCount(s0, 7)
-			if err != nil {
-				return false, err
-			}
-			v.Cards.Value = make([]Card, count0)
-			for i0 := range v.Cards.Value {
-				if err := v.Cards.Value[i0].DecodePacket(protopacket.Slot(s0, 7, i0), levels); err != nil {
-					return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *Deck) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if s0 := b; len(s0) > 0 {
+				count0, err := protopacket.PackedCount(s0, 7)
+				if err != nil {
+					return err
+				}
+				v.Cards.Value = make([]Card, count0)
+				for i0 := range v.Cards.Value {
+					if err := v.Cards.Value[i0].DecodePacket(protopacket.Slot(s0, 7, i0), levels); err != nil {
+						return err
+					}
 				}
 			}
+			v.Cards.Valid = true
 		}
-		v.Cards.Valid = true
-	case 2:
-		if s1 := b; len(s1) > 0 {
-			keys1, values1, err := protopacket.MapKeys(s1)
-			if err != nil {
-				return false, err
-			}
-			count1, err := protopacket.PackedCount(keys1, 2)
-			if err != nil {
-				return false, err
-			}
-			if err := protopacket.CheckLen(values1, count1*6); err != nil {
-				return false, err
-			}
-			ents1 := make([]protopacket.Entry[money.Currency, money.Amount], count1)
-			for i1 := range ents1 {
-				if err := protopacket.DecodeEnum(protopacket.Slot(keys1, 2, i1), (*uint16)(&ents1[i1].Key)); err != nil {
-					return false, err
-				}
-				if err := ents1[i1].Value.DecodePacket(protopacket.Slot(values1, 6, i1), levels); err != nil {
-					return false, err
-				}
-			}
-			if !protopacket.StrictlyIncreasingKeys(ents1, protopacket.Compare[money.Currency]) {
-				return false, protopacket.ErrInvalidMap
-			}
-			v.Prices.Value = make(map[money.Currency]money.Amount, count1)
-			for i1 := range ents1 {
-				v.Prices.Value[ents1[i1].Key] = ents1[i1].Value
-			}
-		}
-		v.Prices.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if s1 := b; len(s1) > 0 {
+				keys1, values1, err := protopacket.MapKeys(s1)
+				if err != nil {
+					return err
+				}
+				count1, err := protopacket.PackedCount(keys1, 2)
+				if err != nil {
+					return err
+				}
+				if err := protopacket.CheckLen(values1, count1*6); err != nil {
+					return err
+				}
+				ents1 := make([]protopacket.Entry[money.Currency, money.Amount], count1)
+				for i1 := range ents1 {
+					if err := protopacket.DecodeEnum(protopacket.Slot(keys1, 2, i1), (*uint16)(&ents1[i1].Key)); err != nil {
+						return err
+					}
+					if err := ents1[i1].Value.DecodePacket(protopacket.Slot(values1, 6, i1), levels); err != nil {
+						return err
+					}
+				}
+				if !protopacket.StrictlyIncreasingKeys(ents1, protopacket.Compare[money.Currency]) {
+					return protopacket.ErrInvalidMap
+				}
+				v.Prices.Value = make(map[money.Currency]money.Amount, count1)
+				for i1 := range ents1 {
+					v.Prices.Value[ents1[i1].Key] = ents1[i1].Value
+				}
+			}
+			v.Prices.Valid = true
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -652,9 +643,8 @@ func (v *Deck) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "prices":
 				if r.Once(&seen[1]) {
@@ -676,9 +666,8 @@ func (v *Deck) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "2":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(2)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -719,14 +708,12 @@ func NewDeckRef(b []byte) (DeckRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r DeckRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if s0 := b; len(s0) > 0 {
 				count0, err := protopacket.PackedCount(s0, 7)
 				if err != nil {
@@ -738,7 +725,10 @@ func (r DeckRef) Validate(levels int) error {
 					}
 				}
 			}
-		case 2:
+		}
+	}
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
 			if s1 := b; len(s1) > 0 {
 				keys1, values1, err := protopacket.MapKeys(s1)
 				if err != nil {
@@ -772,7 +762,7 @@ func (r DeckRef) Validate(levels int) error {
 			}
 		}
 	}
-	return m.Err()
+	return m.Finish()
 }
 
 // Cards gets the field `cards`, if it is present.
@@ -1105,17 +1095,15 @@ func (v *DeckBuilder) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [2]uint16
-	n := 0
+	low := uint64(0)
 	if v.Cards.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.Prices.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.Cards.Valid {
 		m.Field(1)
 		for i0 := range protopacket.Len(v.Cards.Value) {
