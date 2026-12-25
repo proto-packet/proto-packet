@@ -60,6 +60,7 @@ The types of the runtime are in the `ProtoPacket` namespace.
 - The `P` and `S` of a decimal are digit types, so `fixed<10, 2>` is `Fixed64<Digits<Digit1, Digit0>, Digit2>`.
 - A decimal is its scaled integer, and `Parse` never rounds.
 - A float NaN is written as the one NaN of the format, and `-0.0` as `0.0`.
+- A `bigint` of more than 4,300 digits has no JSON.
 
 ## Codecs
 

@@ -39,7 +39,6 @@
 
 - Mark deprecated types and members with `warnings.deprecated` once Python 3.13 is the minimum.
 - Publish the `proto-packet` package to PyPI.
-- Write and read the JSON of a `bigint` past 4,300 digits, the limit of `int` text in Python.
 
 ## TypeScript
 

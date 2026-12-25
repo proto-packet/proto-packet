@@ -59,21 +59,28 @@ public class VectorTests
     /// <summary>
     /// Gets each vector of a JSON text.
     /// </summary>
-    public static TheoryData<string, string, string?> JsonVectors => Support.Vectors.Json();
+    public static TheoryData<string, string?, string?> JsonVectors => Support.Vectors.Json();
 
     /// <summary>
-    /// Checks that the text reads to a value that encodes to the bytes, or that it isn't read.
+    /// Checks that the text reads to a value that encodes to the bytes, or that one has no other.
     /// </summary>
     [Theory]
     [MemberData(nameof(JsonVectors))]
-    public void ReadsJsonAlike(string type, string json, string? hex)
+    public void ReadsJsonAlike(string type, string? json, string? hex)
     {
         SchemaTypes.Call(typeof(VectorTests), nameof(CheckJson), type, json, hex);
     }
 
-    private static void CheckJson<T, TCodec>(string json, string? hex)
+    private static void CheckJson<T, TCodec>(string? json, string? hex)
         where TCodec : ICodec<T>
     {
+        if (json is null)
+        {
+            T value = Packet.Decode<T, TCodec>(Convert.FromHexString(hex!));
+            Assert.Equal(PacketError.TooLarge, Assert.Throws<PacketException>(
+                () => Packet.ToJson<T, TCodec>(value)).Reason);
+            return;
+        }
         if (hex is null)
         {
             Assert.Throws<PacketException>(() => Packet.FromJson<T, TCodec>(json));

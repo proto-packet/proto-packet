@@ -280,7 +280,8 @@ The newer numbers are structs, and the runtime has functions to make and read th
 
 In JSON an `f16` and a probability are numbers, and an `f128`, a `fixed<P, S>` and a `bigint` are
 text, so no precision is lost. A `fixed<P, S>` and a `bigint` are read from integer numbers too, and
-are text keys of a map. A map with keys of the other ones is a list of entries.
+are text keys of a map. A map with keys of the other ones is a list of entries. A `bigint` of more
+than 4,300 digits has no JSON, so writing it fails with `PP_ERROR_TOO_LARGE`.
 
 ## Errors
 

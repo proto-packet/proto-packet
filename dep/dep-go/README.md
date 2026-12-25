@@ -55,6 +55,7 @@ The numbers Go doesn't have are types of this module.
 - The digits `P` and `S` are the types `D0` to `D38`, and a decimal of more than `P` digits isn't created.
 - A probability is its bits `n` over the largest `n`, and converts to and from an `f64`. (ex: `Probability8Of(0.2)`)
 - A decoded `bigint` is never `nil`, and a `bigint` key is in a `[]protopacket.Entry[K, V]`.
+- A `bigint` of more than 4,300 digits has no JSON.
 
 ## Values
 

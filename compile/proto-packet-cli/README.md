@@ -160,6 +160,7 @@ Each type is what `JSON.parse` returns for the JSON that the runtimes write.
 
 - The fields and the cases have their schema names, even when a `typescript.name` renames them.
 - An unknown field of a message is a property with its tag number, which isn't in the type.
+- A `bigint` of more than 4,300 digits has no JSON.
 - A service has no JSON type, so a schema file with only services generates no file.
 - The types of a dependency are imported from its package, whose files must be JSON types too.
 

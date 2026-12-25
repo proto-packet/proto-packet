@@ -189,14 +189,14 @@ final class Vectors {
      * A JSON test vector: a text of a type, and what it reads to.
      *
      * @param type the full name of the type, which is its schema name
-     * @param json the JSON text
+     * @param json the JSON text, or {@code null} if the value has none
      * @param hex the hex text of the encoding, or {@code null} if the text is not read
      */
     record JsonVector(String type, String json, String hex) {
 
         @Override
         public String toString() {
-            return this.type + " " + this.json;
+            return this.type + " " + (this.json == null ? this.hex : this.json);
         }
     }
 

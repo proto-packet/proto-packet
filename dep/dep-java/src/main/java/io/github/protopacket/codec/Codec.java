@@ -1,6 +1,7 @@
 package io.github.protopacket.codec;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.EncodeException;
 import io.github.protopacket.json.JsonException;
 import io.github.protopacket.json.JsonReader;
 import io.github.protopacket.json.JsonWriter;
@@ -134,6 +135,7 @@ public interface Codec<T> extends Encoder<T> {
      *
      * @param value the value
      * @param writer the writer
+     * @throws EncodeException if a {@code bigint} has too many digits for JSON
      */
     void writeJson(T value, JsonWriter writer);
 
@@ -152,6 +154,7 @@ public interface Codec<T> extends Encoder<T> {
      * @param value the value
      * @return the text
      * @throws UnsupportedOperationException if a key of the type is not text
+     * @throws EncodeException if a {@code bigint} has too many digits for JSON
      */
     default String toKey(T value) {
         throw new UnsupportedOperationException();

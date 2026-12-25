@@ -91,6 +91,16 @@ pp_u128 pp_f128_order_key(pp_f128 value);
 int pp_bigint_compare(pp_bigint a, pp_bigint b);
 
 /**
+ * The most digits of a `bigint` in JSON.
+ *
+ * A longer one takes so long to convert that it blocks a server.
+ */
+#define PP_BIGINT_JSON_DIGITS 4300
+
+/** The most bytes of a `bigint` of `PP_BIGINT_JSON_DIGITS` digits. */
+#define PP_BIGINT_JSON_SIZE 1786
+
+/**
  * Writes the decimal text of the valid `value` to new memory from `malloc`, and gets its `len`.
  *
  * Gets `NULL` when it is out of memory.

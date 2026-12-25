@@ -38,8 +38,8 @@ struct Vector {
     /// The qualified schema name of the type.
     std::string type;
 
-    /// The JSON, which an invalid vector doesn't have.
-    std::string json;
+    /// The JSON, which an invalid vector and a value without JSON don't have.
+    std::optional<std::string> json;
 
     /// The encoded bytes, in hex.
     std::string hex;
@@ -61,7 +61,7 @@ Vector read_vector(std::string_view line) {
                 return in.string(vector.type);
             }
             if (key == "json") {
-                return in.string(vector.json);
+                return in.string(vector.json.emplace());
             }
             if (key == "hex") {
                 vector.has_hex = true;
@@ -122,7 +122,7 @@ TEST(vectors) {
             continue;
         }
         try {
-            checks->vector(test::bytes(vector.hex), vector.json);
+            checks->vector(test::bytes(vector.hex), vector.json.value_or(""));
         } catch (const test::Failure& failure) {
             failures += "\n  " + vector.type + " " + vector.hex + "\n    " + failure.message;
         }
@@ -145,14 +145,21 @@ TEST(invalid_vectors) {
 }
 
 /// Checks that the text of each JSON vector reads to its bytes or isn't read, as in every language.
+///
+/// # Note
+/// - A vector without a text has the bytes of a value that has no JSON.
 TEST(json_vectors) {
     std::string failures;
     for (const Vector& vector : read_vectors(PROTO_PACKET_JSON_VECTORS)) {
         const test::Checks* const checks = test::vector_checks(vector.type);
         CHECK(checks != nullptr);
-        const std::optional<std::vector<std::uint8_t>> bytes = checks->read(vector.json);
+        if (!vector.json) {
+            CHECK_EQ(checks->json_error(test::bytes(vector.hex)), proto_packet::Error::TooLarge);
+            continue;
+        }
+        const std::optional<std::vector<std::uint8_t>> bytes = checks->read(*vector.json);
         if (vector.has_hex ? bytes != test::bytes(vector.hex) : bytes.has_value()) {
-            failures += "\n  " + vector.type + " " + vector.json;
+            failures += "\n  " + vector.type + " " + *vector.json;
         }
     }
     if (!failures.empty()) {

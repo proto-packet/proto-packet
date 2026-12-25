@@ -98,13 +98,16 @@ def invalid_vectors() -> list[InvalidVector]:
 
 @dataclass(frozen=True)
 class JsonVector:
-    """A JSON test vector: a text of a type that reads to the bytes, or that isn't read without them."""
+    """A JSON test vector: a text of a type that reads to the bytes, or that isn't read without them.
+
+    - Without a text, the bytes are of a value that has no JSON.
+    """
 
     type_name: str
     """The name of the type in the schema. (ex: `structs.nested.Point`)"""
 
-    json: str
-    """The JSON text."""
+    json: str | None
+    """The JSON text, or `None` if the value has none."""
 
     data: bytes | None
     """The encoded bytes of the value, or `None` if the text isn't read."""
@@ -121,7 +124,7 @@ def json_vectors() -> list[JsonVector]:
     return [
         JsonVector(
             line["type"],
-            line["json"],
+            line.get("json"),
             bytes.fromhex(line["hex"]) if "hex" in line else None,
         )
         for line in lines
@@ -149,7 +152,7 @@ def check_one_encoding(test: unittest.TestCase, cls: type[Any], data: bytes) -> 
             value: Any = pp.decode(cls, changed)
         except pp.DecodeError:
             continue
-        test.assertEqual(pp.encode(cls, value), changed, f"{value!r}")
+        test.assertEqual(pp.encode(cls, value), changed)
 
 
 def check_codec(test: unittest.TestCase, value: Any, data: bytes, text: str) -> None:

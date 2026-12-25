@@ -47,6 +47,9 @@ struct Checks {
 
     /// Checks if the bytes decode.
     bool (*decodes)(const std::vector<std::uint8_t>& bytes) = nullptr;
+
+    /// Gets the error of writing the JSON of the bytes. (see [json_error])
+    proto_packet::Error (*json_error)(const std::vector<std::uint8_t>& bytes) = nullptr;
 };
 
 /// The checks of a type, with its qualified schema name.
@@ -78,6 +81,12 @@ void check_order(const T& a, const T& b, const std::vector<std::uint8_t>& a_byte
 template <typename T>
 bool decodes(const std::vector<std::uint8_t>& bytes) {
     return proto_packet::decode<T>(bytes).has_value();
+}
+
+/// Gets the error of writing the JSON of the encoded `bytes` of a `T`.
+template <typename T>
+proto_packet::Error json_error(const std::vector<std::uint8_t>& bytes) {
+    return proto_packet::to_json(decoded<T>(bytes)).error();
 }
 
 /// Checks that the `bytes` fail to decode as a `T`, or are the one encoding of their value.
@@ -199,6 +208,7 @@ inline constexpr Checks checks = {
     .json = &check_json<T>,
     .read = &read_json<T>,
     .decodes = &decodes<T>,
+    .json_error = &json_error<T>,
 };
 
 } // namespace test

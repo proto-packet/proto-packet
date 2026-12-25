@@ -45,7 +45,10 @@ public final class EncodeException extends RuntimeException {
         /** A decimal has more digits than its {@code fixed<P, S>}, before or after the point. */
         INVALID_FIXED("a decimal with more digits than its type"),
 
-        /** A value, or an end in it, is more than {@code u32::MAX} bytes. */
+        /**
+         * A value, or an end in it, is more than {@code u32::MAX} bytes, or a {@code bigint} is too
+         * long for JSON.
+         */
         TOO_LARGE("too large");
 
         /** The message. */

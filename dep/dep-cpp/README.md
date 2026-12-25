@@ -93,6 +93,7 @@ A number C++ doesn't have is a type of this library.
 - A decimal of more than 18 digits is an `i128`, and its text has exactly `S` digits after the point.
 - A probability is its bits over their largest value, and is the nearest to an `f64`, clamped to 0 and 1.
 - A `BigInt` converts to and from the integers and its decimal text, and a ref gets a `BigIntRef`.
+- A `BigInt` of more than 4,300 digits has no JSON.
 - A conversion that can fail gets a `std::optional`. (ex: `Fixed<10, 2>::from_text("12.50")`)
 
 ```cpp

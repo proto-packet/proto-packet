@@ -46,11 +46,16 @@ class TestVectors(unittest.TestCase):
                     vector.form("Ref")(vector.data)
 
     def test_json_vectors(self) -> None:
-        """The text of each JSON vector reads to its bytes, or isn't read."""
+        """The text of each JSON vector reads to its bytes, or one of them is missing."""
         for vector in json_vectors():
             with self.subTest(vector.type_name, json=vector.json):
                 cls: type[Any] = vector.type()
-                if vector.data is None:
+                if vector.json is None:
+                    large: Any = pp.decode(cls, vector.data or b"")
+                    with self.assertRaises(pp.EncodeError) as raised:
+                        pp.to_json(cls, large)
+                    self.assertEqual(raised.exception.reason, pp.Reason.TOO_LARGE)
+                elif vector.data is None:
                     with self.assertRaises(pp.JsonError):
                         pp.from_json(cls, vector.json)
                 else:

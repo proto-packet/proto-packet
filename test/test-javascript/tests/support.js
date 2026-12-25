@@ -49,7 +49,9 @@ export function readInvalidVectors() {
 /**
  * A JSON test vector: a text that reads to the encoded bytes in hex, or that isn't read without them.
  *
- * @typedef {{ type: string, json: string, hex?: string }} JsonVector
+ * - Without a text, the bytes are of a value that has no JSON.
+ *
+ * @typedef {{ type: string, json?: string, hex?: string }} JsonVector
  */
 
 /**

@@ -1,6 +1,7 @@
 package io.github.protopacket.codec;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.EncodeException;
 import io.github.protopacket.json.JsonException;
 import io.github.protopacket.json.JsonReader;
 import io.github.protopacket.json.JsonReader.Token;
@@ -28,6 +29,16 @@ public final class Json {
 
     /** The smallest {@code i64}. */
     private static final BigInteger I64_MIN = BigInteger.valueOf(Long.MIN_VALUE);
+
+    /**
+     * The most digits of a {@code bigint}.
+     *
+     * <p>A longer one takes so long to convert that it blocks a server.
+     */
+    private static final int MAX_BIG_INT_DIGITS = 4_300;
+
+    /** The first integer with more than the most digits of a {@code bigint}. */
+    private static final BigInteger BIG_INT_LIMIT = BigInteger.TEN.pow(MAX_BIG_INT_DIGITS);
 
     private Json() {}
 
@@ -518,7 +529,7 @@ public final class Json {
      * @param reader the reader
      * @param text the text
      * @return the value
-     * @throws JsonException if the text is not an integer
+     * @throws JsonException if the text is not an integer, or has too many digits
      */
     public static BigInteger keyBigInt(JsonReader reader, String text) throws JsonException {
         boolean negative = text.startsWith("-");
@@ -539,10 +550,27 @@ public final class Json {
         if (firstNonZero == text.length()) {
             return BigInteger.ZERO;
         }
+        if (text.length() - firstNonZero > MAX_BIG_INT_DIGITS) {
+            throw reader.error("a bigint with too many digits");
+        }
         if (firstNonZero == start) {
             return new BigInteger(text);
         }
         return new BigInteger((negative ? "-" : "") + text.substring(firstNonZero));
+    }
+
+    /**
+     * Gets the decimal text of a {@code bigint}.
+     *
+     * @param value the value
+     * @return the text
+     * @throws EncodeException if the value has too many digits
+     */
+    static String bigIntText(BigInteger value) {
+        if (value.abs().compareTo(BIG_INT_LIMIT) >= 0) {
+            throw new EncodeException(EncodeException.Reason.TOO_LARGE);
+        }
+        return value.toString();
     }
 
     /**

@@ -6,7 +6,7 @@
 /**
  * A writer of JSON, which counts the text past the end of its buffer without writing it.
  *
- * - The `error` is the first error of a value, which is only out of memory for a `bigint`.
+ * - The `error` is the first error of a value, which only a `bigint` has.
  */
 typedef struct pp_json_writer {
     char *buffer;
@@ -277,17 +277,35 @@ static void pp_put_text_value(pp_json_writer *w, pp_kind kind, const void *value
     }
 }
 
-/** Writes the decimal text of the `bigint` at the `value`, in quotes. */
+/** Keeps the `error`, unless there is one already. */
+static void pp_json_fail(pp_json_writer *w, pp_error error) {
+    w->error = w->error == PP_OK ? error : w->error;
+}
+
+/**
+ * Writes the decimal text of the `bigint` at the `value`, in quotes.
+ *
+ * - Fails with `PP_ERROR_TOO_LARGE` for more than `PP_BIGINT_JSON_DIGITS` digits.
+ */
 static void pp_put_bigint_text(pp_json_writer *w, const void *value) {
     pp_bigint bigint;
     memcpy(&bigint, value, sizeof bigint);
+    if (bigint.len > PP_BIGINT_JSON_SIZE) {
+        pp_json_fail(w, PP_ERROR_TOO_LARGE);
+        return;
+    }
     size_t len;
     char *text = pp_bigint_text_malloc(bigint, &len);
     if (text == NULL) {
-        w->error = w->error == PP_OK ? PP_ERROR_OUT_OF_MEMORY : w->error;
+        pp_json_fail(w, PP_ERROR_OUT_OF_MEMORY);
         return;
     }
-    pp_put_quoted(w, text, len);
+    size_t digits = text[0] == '-' ? len - 1 : len;
+    if (digits > PP_BIGINT_JSON_DIGITS) {
+        pp_json_fail(w, PP_ERROR_TOO_LARGE);
+    } else {
+        pp_put_quoted(w, text, len);
+    }
     free(text);
 }
 

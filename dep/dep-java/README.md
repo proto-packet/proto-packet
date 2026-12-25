@@ -58,6 +58,7 @@ A decode error is a `DecodeException` with its `Reason`, and a JSON error is a `
 - A float is never `-0.0` or a NaN other than the one NaN, which is last in the order of floats.
 - A `fixed<P, S>` with more than `P` digits fails a setter and the encoding. (`EncodeException`)
 - An `f128` is text in JSON, and `Float128.parse` and `toString` give its shortest decimal.
+- A `bigint` of more than 4,300 digits has no JSON. (`EncodeException`)
 - A struct is read from JSON as an object of its fields, or as an array of them in their order.
   A `null` element is an absent optional field.
 - A message and a variant are ordered by their encoded bytes. In Java they are compared field by

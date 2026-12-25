@@ -48,7 +48,7 @@ macro_rules! check_type {
         let type_tag: &TypeTag = &TYPE_TAGS[name];
         let json: Option<String> = <$ref>::new($bytes)
             .ok()
-            .map(|encoded: $ref| serde_json::to_string(&encoded.decode()).unwrap());
+            .and_then(|encoded: $ref| serde_json::to_string(&encoded.decode()).ok());
         assert_eq!(CODEC.decode(type_tag, $bytes).ok(), json, "{name}");
         if let Ok(text) = std::str::from_utf8($bytes) {
             let encoded: Option<Vec<u8>> = serde_json::from_str::<$native>(text)

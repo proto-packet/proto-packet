@@ -65,13 +65,17 @@ export function readInvalidVectors(): InvalidVector[] {
     .map((line: string): InvalidVector => JSON.parse(line) as InvalidVector);
 }
 
-/** A JSON test vector: a text that reads to the encoded bytes, or that isn't read without them. */
+/**
+ * A JSON test vector: a text that reads to the encoded bytes, or that isn't read without them.
+ *
+ * - Without a text, the bytes are of a value that has no JSON.
+ */
 export interface JsonVector {
   /** The schema name of the type. (ex: `structs.nested.Point`) */
   readonly type: string;
 
   /** The JSON text. */
-  readonly json: string;
+  readonly json?: string;
 
   /** The encoded bytes, in hex. */
   readonly hex?: string;

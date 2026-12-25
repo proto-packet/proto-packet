@@ -89,10 +89,12 @@ fun invalidVectors(): List<InvalidVector> =
 /**
  * A JSON test vector: a [json] text of the [type], and the [hex] it reads to, or none if it isn't
  * read.
+ *
+ * Without a text, the [hex] is of a value that has no JSON.
  */
-data class JsonVector(val type: String, val json: String, val hex: String?) {
+data class JsonVector(val type: String, val json: String?, val hex: String?) {
 
-    override fun toString(): String = "${this.type} ${this.json}"
+    override fun toString(): String = "${this.type} ${this.json ?: this.hex}"
 }
 
 /** Reads every JSON vector, in the order of the file. */
@@ -113,7 +115,7 @@ fun jsonVectors(): List<JsonVector> =
         }
         reader.endObject()
         reader.end()
-        JsonVector(checkNotNull(type), checkNotNull(json), hex)
+        JsonVector(checkNotNull(type), json, hex)
     }
 
 /**

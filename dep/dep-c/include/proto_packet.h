@@ -46,7 +46,10 @@ typedef enum pp_error {
     /** There were too many bytes. */
     PP_ERROR_TOO_LONG,
 
-    /** A value, or an end in it, is more than `UINT32_MAX` bytes. */
+    /**
+     * A value, or an end in it, is more than `UINT32_MAX` bytes, or a `bigint` is too long for
+     * JSON.
+     */
     PP_ERROR_TOO_LARGE,
 
     /** An unused bit is not 0, or a bitset doesn't end with its 1 bit. */

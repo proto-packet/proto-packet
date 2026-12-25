@@ -107,7 +107,28 @@ static void check_json_vector(const pp_type *type, const char *json, const char 
     pp_arena_free(&arena);
 }
 
-/** Checks that the text of each JSON vector reads to its bytes, or isn't read. */
+/** Checks that the value of the `type` of the `hex` is too large for JSON. */
+static void check_no_json(const pp_type *type, const char *hex) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    void *value = support_alloc(type->size);
+    size_t len = strlen(hex) / 2;
+    uint8_t *bytes = support_alloc(len + 1);
+    CHECK(support_from_hex(hex, bytes, len) == len);
+    if (CHECK_OK(pp_decode(type, bytes, len, &arena, value))) {
+        pp_string json;
+        CHECK_ERROR(pp_write_json_arena(type, value, &arena, &json), PP_ERROR_TOO_LARGE);
+    }
+    free(bytes);
+    free(value);
+    pp_arena_free(&arena);
+}
+
+/**
+ * Checks that the text of each JSON vector reads to its bytes, or isn't read.
+ *
+ * - A vector without a text has the bytes of a value that has no JSON.
+ */
 static void test_json_vectors(void) {
     FILE *file = fopen(PACKET_JSON_VECTORS, "r");
     if (!CHECK(file != NULL)) {
@@ -123,13 +144,17 @@ static void test_json_vectors(void) {
         const char *json = support_unescape(json_start);
         const char *hex = support_unescape(hex_start);
         const pp_type *type = type_name == NULL ? NULL : support_type_named(type_name);
-        if (!CHECK(type != NULL && json != NULL)) {
+        if (!CHECK(type != NULL && (json != NULL || hex != NULL))) {
             continue;
         }
         int failures = support_failures();
-        check_json_vector(type, json, hex);
+        if (json == NULL) {
+            check_no_json(type, hex);
+        } else {
+            check_json_vector(type, json, hex);
+        }
         if (support_failures() != failures) {
-            (void)fprintf(stderr, "  %s %s\n", type_name, json);
+            (void)fprintf(stderr, "  %s %s\n", type_name, json == NULL ? hex : json);
         }
         count++;
     }

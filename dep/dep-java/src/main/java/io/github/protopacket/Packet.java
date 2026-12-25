@@ -42,6 +42,7 @@ public interface Packet {
      * Writes the JSON of the value.
      *
      * @param writer the writer
+     * @throws EncodeException if a {@code bigint} has too many digits for JSON
      */
     void writeJson(JsonWriter writer);
 
@@ -49,6 +50,7 @@ public interface Packet {
      * Gets the JSON of the value.
      *
      * @return the JSON text
+     * @throws EncodeException if a {@code bigint} has too many digits for JSON
      */
     default String toJson() {
         JsonWriter writer = new JsonWriter();

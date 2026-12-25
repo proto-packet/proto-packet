@@ -15,7 +15,7 @@ class Reason(enum.Enum):
     """There were too many bytes."""
 
     TOO_LARGE = "too large"
-    """A value, or an end in it, is more than `u32::MAX` bytes."""
+    """A value, or an end in it, is more than `u32::MAX` bytes, or a `bigint` is too long for JSON."""
 
     INVALID_BIT_PADDING = "invalid bit padding"
     """An unused bit is not 0, or a bitset doesn't end with its 1 bit."""

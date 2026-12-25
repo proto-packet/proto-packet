@@ -59,6 +59,7 @@ An `f16` is rounded when it is written, like an `f32`, and `pp.f16Round(x)` is t
 A probability is written as its nearest value, which `pp.p8.nearest(x)` gets, and a number that isn't from 0 to 1 is an error.
 A `pp.Float128` is converted by `Float128.fromNumber`, `toNumber`, `Float128.parse` and `toString`, its shortest
 decimal. A `fixed<10, 2>` of `12.50` is `1250n`, and `pp.fixed(10, 2)` has its `text`, `parse` and `toNumber`.
+A `bigint` of more than 4,300 digits has no JSON.
 
 An absent field is `undefined`, and a field of an `option<T>` is `null` when it is present and empty.
 The unknown fields of a message are in its `$unknown` property, in the order of their tags.
