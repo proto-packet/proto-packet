@@ -10,6 +10,8 @@ from collections import defaultdict
 from typing import Any
 
 import proto_packet as pp
+from proto_packet import support as pps
+from proto_packet._elements import encoded, remove_entry, set_entry
 
 from proto_packet_test.messages.collections import Collections, CollectionsBuf, Entry
 from proto_packet_test.structs import fields
@@ -57,6 +59,12 @@ def maps() -> MapFields:
     """Gets a `MapFields` without entries, whose optional map is absent."""
     empty: pp.FrozenMap[Any, Any] = pp.FrozenMap()
     return MapFields(empty, empty, empty, empty, empty, None, empty)
+
+
+def sets(eight: frozenset[bool] = frozenset()) -> SetFields:
+    """Gets a `SetFields` without elements but the bits, whose optional set is absent."""
+    empty: frozenset[Any] = frozenset()
+    return SetFields(empty, empty, empty, empty, empty, None, empty, eight)
 
 
 def tree(levels: int) -> Tree:
@@ -173,7 +181,7 @@ class TestElementSetters(unittest.TestCase):
     def check_set(
         self, buf: Any, native: Any, others: Any, name: str, counts: dict[str, int]
     ) -> Any:
-        """Adds each element of `others` to the set `name`, and then removes its first elements."""
+        """Adds each element of `others` to the set `name`, and then removes every element."""
         values: Any = getattr(native, name)
         for element in getattr(others, name) or ():
             elements: frozenset[Any] = values or frozenset()
@@ -184,7 +192,7 @@ class TestElementSetters(unittest.TestCase):
             self.assertEqual(buf.encode(), native.encode(), name)
             counts["added"] += added
         remover: Any = getattr(buf, f"remove_{name}_element")
-        for element in list(values or ())[:2]:
+        for element in list(values or ()):
             self.assertTrue(remover(element), name)
             self.assertFalse(remover(element), name)
             values = without(values, element)
@@ -202,7 +210,7 @@ class TestElementSetters(unittest.TestCase):
         name: str,
         counts: dict[str, int],
     ) -> Any:
-        """Sets each entry of `others` in the map `name`, and then removes its first keys."""
+        """Sets each entry of `others` in the map `name`, and then removes every key."""
         values: Any = getattr(native, name)
         entries: Any = (getattr(others, name) or pp.FrozenMap()).items()
         sources: Any = (getattr(source, name) or pp.FrozenMap()).values()
@@ -213,7 +221,7 @@ class TestElementSetters(unittest.TestCase):
             self.assertEqual(buf.encode(), native.encode(), name)
             counts["entry set"] += 1
         remover: Any = getattr(buf, f"remove_{name}_entry")
-        for key in list(values or ())[:2]:
+        for key in list(values or ()):
             self.assertTrue(remover(key), name)
             self.assertFalse(remover(key), name)
             values = pp.FrozenMap(without_key(values, key))
@@ -261,8 +269,8 @@ class TestElementSetters(unittest.TestCase):
         self.assertGreater(count, 0)
 
     def test_arrays(self) -> None:
-        """An element of an array of the header is set in place, and one of the tail by writing the
-        field again."""
+        """An element of an array of the header is set in place, and one of the tail can have
+        another size."""
         expected: ArrayFields = dataclasses.replace(
             arrays(),
             one=(1.0, 9.0, 3.0),
@@ -395,24 +403,15 @@ class TestElementSetters(unittest.TestCase):
         expected: MapFields = dataclasses.replace(maps(), six=pp.FrozenMap({ID: value}))
         self.assertEqual(buf.encode(), expected.encode())
 
-        empty: SetFields = SetFields(
-            frozenset(),
-            frozenset(),
-            frozenset(),
-            frozenset(),
-            frozenset(),
-            None,
-            frozenset(),
-            frozenset(),
-        )
-        sets: SetFieldsBuf = SetFieldsBuf(empty)
-        self.assertFalse(sets.remove_six_element(ID))
-        self.assertTrue(sets.add_six_element(ID))
-        self.assertFalse(sets.add_six_element(ID))
-        self.assertEqual(sets.decode(), dataclasses.replace(empty, six=frozenset({ID})))
+        set_buf: SetFieldsBuf = SetFieldsBuf(sets())
+        self.assertFalse(set_buf.remove_six_element(ID))
+        self.assertTrue(set_buf.add_six_element(ID))
+        self.assertFalse(set_buf.add_six_element(ID))
+        expected_sets: SetFields = dataclasses.replace(sets(), six=frozenset({ID}))
+        self.assertEqual(set_buf.decode(), expected_sets)
 
     def test_sets(self) -> None:
-        """A set is written again when it changes, and keeps the order of its elements."""
+        """A set keeps the order of its elements when one is added or removed."""
         native: SetFields = SetFields(
             frozenset({1, 7}),
             frozenset({"a"}),
@@ -444,6 +443,46 @@ class TestElementSetters(unittest.TestCase):
         )
         self.assertEqual(buf.encode(), expected.encode())
         SetFieldsBuf(buf.encode())
+
+    def test_bits(self) -> None:
+        """A bit is added to and removed from each index of the values of a map and of a set."""
+        # no map of the test schema has bits as its values
+        codec: pps.MapCodec[int, bool] = pps.MapCodec(pps.U8, pps.BOOL)
+        for count in range(18):
+            entries: dict[int, bool] = {2 * i + 1: i % 3 == 0 for i in range(count)}
+            data: bytes = bytes(encoded(codec, pp.FrozenMap(entries)))
+            for key, value in itertools.product(range(2 * count + 1), [False, True]):
+                added: bytearray = bytearray(data)
+                changed: bytes | None = set_entry(codec, memoryview(added), key, value)
+                native: dict[int, bool] = {**entries, key: value}
+                self.assertEqual(
+                    added if changed is None else changed,
+                    encoded(codec, pp.FrozenMap(native)),
+                    f"{count} {key} {value}",
+                )
+            for key in range(2 * count + 1):
+                left: dict[int, bool] = {k: v for k, v in entries.items() if k != key}
+                changed = remove_entry(codec, memoryview(bytearray(data)), key)
+                self.assertEqual(changed is not None, key in entries)
+                self.assertEqual(
+                    data if changed is None else changed,
+                    encoded(codec, pp.FrozenMap(left)),
+                    f"{count} {key}",
+                )
+
+        elements: list[bool] = [False, True]
+        subsets: list[frozenset[bool]] = [
+            frozenset(subset)
+            for count in range(3)
+            for subset in itertools.combinations(elements, count)
+        ]
+        for subset, element in itertools.product(subsets, elements):
+            buf: SetFieldsBuf = SetFieldsBuf(sets(subset))
+            self.assertEqual(buf.add_eight_element(element), element not in subset)
+            self.assertEqual(buf.encode(), sets(subset | {element}).encode())
+            buf = SetFieldsBuf(sets(subset))
+            self.assertEqual(buf.remove_eight_element(element), element in subset)
+            self.assertEqual(buf.encode(), sets(subset - {element}).encode())
 
     def test_messages(self) -> None:
         """An absent field of a message has no elements, and an absent map gets its first entry."""

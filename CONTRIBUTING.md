@@ -36,6 +36,9 @@ those parts: one per language, where `rust` also builds the compiler and runs th
 The CI runs a job for each part on each pull request and on `master`, and fails if it changes a
 file, such as unformatted code or generated code that wasn't regenerated.
 
+The build of `cpp` takes the longest, so the CI runs a job for each of its own parts, which are
+`test`, `portable`, `headers` and `lint`. (ex: `PARTS=lint ./build.sh cpp`)
+
 Each part needs its tools:
 
 - `rust` and `csharp`: `jq` and `xxd`, which write the seeds of the fuzz targets.

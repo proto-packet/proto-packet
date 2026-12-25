@@ -3,6 +3,7 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -97,6 +98,39 @@ inline bool content_length_too_large(const httplib::Request& request, std::size_
     return false;
 }
 
+/// Reads and drops the body of the refused `request`, up to the `limit`. Checks if it was read whole.
+///
+/// # Note
+/// - The connection of a body that isn't read is closed, and a client that is still sending the body
+///   can get an error of its connection in place of the response.
+inline bool drop_httplib_body(const httplib::Request& request,
+                              const httplib::ContentReader& content_reader, std::size_t limit) {
+    if (content_length_too_large(request, limit)) {
+        return false;
+    }
+    std::size_t left = limit;
+    return content_reader([&left](const char*, std::size_t len) {
+        if (len > left) {
+            return false;
+        }
+        left -= len;
+        return true;
+    });
+}
+
+/// Authorizes the `call` of the `service` with its `request`, and gets its context.
+///
+/// An exception of the `authorizer` is an `InternalServerError`.
+template <typename Context, typename A>
+ServiceResult<Context> authorize(const A& authorizer, std::string_view service,
+                                 std::string_view call, const HttpRequest& request) {
+    try {
+        return std::invoke(authorizer, service, call, request);
+    } catch (...) {
+        return ServiceErrorReason::InternalServerError;
+    }
+}
+
 /// Sets the status, the `Content-Type`, and the body of the `response` of httplib to the `found` one.
 inline void set_httplib_response(httplib::Response& response, const HttpResponse& found,
                                  bool close_connection = false) {
@@ -124,6 +158,7 @@ inline constexpr std::size_t default_body_limit = std::size_t{2} << 20;
 /// - Route, method, authorization, and format are checked before reading the request body.
 /// - A `405` response includes `Allow: POST`.
 /// - A body larger than `body_limit` fails with `413 Content Too Large`.
+/// - The body of a refused call is read up to the limit and dropped, before the response.
 /// - Pass `0` for `body_limit` to use `default_body_limit`.
 /// - The `server` holds a reference to the `service`, which outlives it, and a copy of the `authorizer`.
 /// - The server calls the service and the authorizer on many threads at once.
@@ -140,34 +175,38 @@ void serve(httplib::Server& server, const Service<Context>& service, A authorize
         detail::set_httplib_response(response, http_response(ServiceErrorReason::MethodNotAllowed));
     };
     const httplib::Server::HandlerWithContentReader method_not_allowed_body =
-        [](const httplib::Request&, httplib::Response& response, const httplib::ContentReader&) {
+        [limit](const httplib::Request& request, httplib::Response& response,
+                const httplib::ContentReader& content_reader) {
+            const bool dropped = detail::drop_httplib_body(request, content_reader, limit);
             detail::set_httplib_response(
-                response, http_response(ServiceErrorReason::MethodNotAllowed), true);
+                response, http_response(ServiceErrorReason::MethodNotAllowed), !dropped);
         };
     const httplib::Server::HandlerWithContentReader post_handler =
         [&service, authorizer = std::move(authorizer),
          limit](const httplib::Request& request, httplib::Response& response,
                 const httplib::ContentReader& content_reader) {
+            const auto refuse = [&](const ServiceError& error) {
+                const bool dropped = detail::drop_httplib_body(request, content_reader, limit);
+                detail::set_httplib_response(response, http_response(error), !dropped);
+            };
             const std::optional<std::string_view> call = detail::path_call(service, request.path);
             if (!call) {
-                detail::set_httplib_response(response, http_response(ServiceErrorReason::NotFound),
-                                             true);
+                refuse(ServiceErrorReason::NotFound);
                 return;
             }
             std::vector<HttpHeader> headers;
             const HttpRequest head = detail::httplib_request_head(request, headers);
             try {
                 const ServiceResult<Context> context =
-                    std::invoke(authorizer, service.name(), *call, head);
+                    detail::authorize<Context>(authorizer, service.name(), *call, head);
                 if (!context) {
-                    detail::set_httplib_response(response, http_response(context.error()), true);
+                    refuse(context.error());
                     return;
                 }
                 const std::optional<Format> format =
                     detail::call_format(head.query, head.content_type);
                 if (!format) {
-                    detail::set_httplib_response(
-                        response, http_response(ServiceErrorReason::UnsupportedMediaType), true);
+                    refuse(ServiceErrorReason::UnsupportedMediaType);
                     return;
                 }
                 if (detail::content_length_too_large(request, limit)) {

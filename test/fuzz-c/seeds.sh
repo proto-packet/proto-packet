@@ -36,6 +36,12 @@ jq -r --argjson types "$types" '
 ' "$VECTORS" |
     write_seeds json 'do { my ($number, $json) = split(/ /, $_, 2); pack("n", $number) . $json }'
 
+# Setters: the bytes of each vector after their length, then of the next vector of its type
+jq -rs 'group_by(.type)[] | map(.hex) | .[-1:] + . | range(length - 1) as $i | .[$i:$i + 2][]' \
+    "$VECTORS" | paste -d ' ' - - |
+    write_seeds setters \
+        'do { my ($a, $b) = split(/ /, $_, -1); pack("nH*", length($a) / 2, "$a$b") }'
+
 # Seeds: each input that failed a target once, in the folder of its target in `regressions/`
 for folder in "$FUZZ_DIR/regressions/"*/; do
     target="$(basename "$folder")"

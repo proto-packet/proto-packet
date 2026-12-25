@@ -6,6 +6,7 @@ import { Empty } from '../src/structs/empty.ts';
 import { FloatFields, GeneralFields, IntegerFields, ListFields, TimeFields } from '../src/structs/fields.ts';
 import { MapFields } from '../src/structs/maps.ts';
 import { Point, StructFields } from '../src/structs/nested.ts';
+import { GeneralFields as OptionalFields } from '../src/structs/optional_fields.ts';
 import { OptionalValues } from '../src/structs/optional_values.ts';
 import { SetFields } from '../src/structs/sets.ts';
 import { checkOneEncoding, hex, throwsReason } from './support.ts';
@@ -274,4 +275,35 @@ test('invalid bytes fail with their reason', (): void => {
   const badBits: Uint8Array = general.slice();
   badBits[20] = 2;
   throwsReason(() => GeneralFields.decode(badBits), 'InvalidBitPadding');
+});
+
+test('an encoding has nothing of the ones before it, or of one in a getter', (): void => {
+  const point: Point = { x: 1, y: 2 };
+  const encoded: Uint8Array = Point.encode(point);
+  const larger: GeneralFields = {
+    one: true,
+    two: 'ffffffff-ffff-ffff-ffff-ffffffffffff',
+    three: '\u{10ffff}',
+    four: 'x'.repeat(100),
+  };
+  for (const length of [100, 2_000, 60_000, 200_000, 100]) {
+    const text: string = '\uffff'.repeat(length);
+    assert.equal(GeneralFields.decode(GeneralFields.encode({ ...larger, four: text })).four, text);
+    assert.equal(hex(Point.encode(point)), '0100000002000000');
+    assert.equal(hex(OptionalFields.encode({})), '00'.repeat(21));
+  }
+
+  // a value that fails after its first field
+  throwsReason(() => Point.encode({ x: 0xffff_ffff, y: 0.5 }), 'InvalidValue');
+  assert.equal(hex(Point.encode({ x: 0, y: 0 })), '0000000000000000');
+
+  // a value whose field encodes another one
+  const nested: Point = {
+    get x(): number {
+      return Point.encode({ x: 0xffff_ffff, y: 0xffff_ffff }).length;
+    },
+    y: 0,
+  };
+  assert.equal(hex(Point.encode(nested)), '0800000000000000');
+  assert.equal(hex(encoded), '0100000002000000');
 });

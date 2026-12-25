@@ -16,12 +16,16 @@ AddressSanitizer and UndefinedBehaviorSanitizer.
 - `json`: the number of a type in two bytes, then any bytes as its JSON.
     - A value that is read must write JSON that reads back to a value with the same JSON.
     - A value that is read and can be encoded must decode back to a value with the same JSON.
+- `setters`: the length of an encoding in two bytes, that encoding, then a second one of each type.
+    - A field, a case, an element or a map entry of the second is set in a buf of the first.
+    - An element or an entry of the first is removed from its set or its map.
+    - The buf must then have the encoding of the value with the change.
 
 ## Seeds
 
 `seeds.sh` writes the seeds of each target to a folder, which needs `jq` and `perl`.
 
-- The seeds are the test vectors: their bytes for `decode`, and their JSON for `json`.
+- The seeds are the test vectors, and those of `setters` pair each with the next one of its type.
 - The seeds also have each input that failed a target once, in the folder of the target in
   `regressions/`.
 - `test/test-c/build.sh` runs each target over its seeds, which needs no fuzzer.

@@ -52,27 +52,7 @@ static void pp_write_value(
 
 /* Encoded Values */
 
-/** The most bytes of an encoded value that are kept on the stack. */
-#define PP_STACK_VALUE_SIZE 256
-
-/** The encoding of a value, before it is written to a buf. */
-typedef struct pp_encoded_value {
-    uint8_t stack[PP_STACK_VALUE_SIZE];
-    uint8_t *data;
-    size_t len;
-} pp_encoded_value;
-
-/**
- * Encodes the `value` of the `type`, or no bytes when it is `NULL`.
- *
- * - The value can be from the bytes of a buf, so it is encoded before any of them change.
- * - It is freed with `pp_encoded_value_free`, even when this fails.
- */
-static pp_error pp_encode_field_value(
-    const pp_type *type,
-    const void *value,
-    pp_encoded_value *encoded
-) {
+pp_error pp_encode_field_value(const pp_type *type, const void *value, pp_encoded_value *encoded) {
     encoded->data = encoded->stack;
     encoded->len = 0;
     if (value == NULL) {
@@ -94,8 +74,7 @@ static pp_error pp_encode_field_value(
     return PP_OK;
 }
 
-/** Frees the `encoded` value. */
-static void pp_encoded_value_free(pp_encoded_value *encoded) {
+void pp_encoded_value_free(pp_encoded_value *encoded) {
     if (encoded->data != encoded->stack) {
         free(encoded->data);
     }
@@ -159,12 +138,9 @@ void pp_buf_free(void *buf) {
 
 /** Sets or clears the presence bit of the optional `field` of the struct of the `len` `data`. */
 static void pp_set_presence(const pp_struct_field *field, uint8_t *data, size_t len, bool present) {
-    if (field->presence != PP_PRESENCE_BIT || field->presence_offset >= len) {
-        return;
+    if (field->presence == PP_PRESENCE_BIT && field->presence_offset < len) {
+        pp_set_bit(data, field->presence_offset, field->presence_bit, present);
     }
-    uint8_t mask = (uint8_t)(1U << field->presence_bit);
-    uint8_t *byte = data + field->presence_offset;
-    *byte = (uint8_t)(present ? *byte | mask : *byte & ~mask);
 }
 
 /**
@@ -338,6 +314,25 @@ static void pp_merge_sources(
     }
 }
 
+/** Writes the message in the `buf` again, with the field of the `source` in its place. */
+static pp_error pp_put_source(pp_buf_layout *buf, const pp_field_source *source) {
+    size_t room = pp_ref_message_len(buf->data, buf->len) + 1;
+    pp_field_sources fields = {malloc(sizeof(pp_field_source) * room), 0, 0, 0, false};
+    if (fields.data == NULL) {
+        return PP_ERROR_OUT_OF_MEMORY;
+    }
+    pp_merge_sources(*buf, source, &fields);
+    pp_error error = PP_ERROR_TOO_LARGE;
+    if (!fields.overflow && fields.len <= UINT16_MAX) {
+        size_t len = 10 + 2 * fields.high_count + PP_END_SIZE * (fields.len - 1);
+        if (fields.values_len <= UINT32_MAX - len) {
+            error = pp_write_message(&fields, len + fields.values_len, buf);
+        }
+    }
+    free(fields.data);
+    return error;
+}
+
 pp_error pp_buf_set_message_field(const pp_type *type, void *buf, uint16_t tag, const void *value) {
     const pp_message_field *known = NULL;
     if (type->kind == PP_KIND_MESSAGE) {
@@ -368,23 +363,7 @@ pp_error pp_buf_set_message_field(const pp_type *type, void *buf, uint16_t tag, 
         pp_encoded_value_free(&encoded);
         return error;
     }
-    size_t room = pp_ref_message_len(layout.data, layout.len) + 1;
-    pp_field_sources fields = {malloc(sizeof(pp_field_source) * room), 0, 0, 0, false};
-    if (fields.data == NULL) {
-        return PP_ERROR_OUT_OF_MEMORY;
-    }
-    pp_merge_sources(layout, &source, &fields);
-    if (fields.overflow || fields.len > UINT16_MAX) {
-        error = PP_ERROR_TOO_LARGE;
-    } else {
-        size_t len = 10 + 2 * fields.high_count + PP_END_SIZE * (fields.len - 1);
-        if (fields.values_len > UINT32_MAX - len) {
-            error = PP_ERROR_TOO_LARGE;
-        } else {
-            error = pp_write_message(&fields, len + fields.values_len, &layout);
-        }
-    }
-    free(fields.data);
+    error = pp_put_source(&layout, &source);
     pp_buf_store(buf, layout);
     return error;
 }
@@ -460,6 +439,22 @@ void pp_buf_remove_unknown_fields(const pp_type *type, void *buf) {
     if (type->kind == PP_KIND_MESSAGE) {
         pp_remove_fields(buf, PP_INFO(pp_message_info, type), 0);
     }
+}
+
+/* Encoded Fields */
+
+pp_error pp_buf_set_encoded(const pp_type *type, void *buf, size_t field, pp_bytes value) {
+    pp_buf_layout layout = pp_buf_of(buf);
+    pp_error error;
+    if (type->kind == PP_KIND_MESSAGE) {
+        pp_field_source source = {(uint16_t)field, value, NULL, NULL};
+        error = pp_put_source(&layout, &source);
+    } else {
+        const pp_struct_info *info = PP_INFO(pp_struct_info, type);
+        error = pp_set_tail_field(info, &layout, &info->fields[field], value, true);
+    }
+    pp_buf_store(buf, layout);
+    return error;
 }
 
 /* Variants */
@@ -547,9 +542,7 @@ pp_error pp_mut_set_struct_field(
         if (value != NULL) {
             memcpy(&b, value, sizeof b);
         }
-        uint8_t mask = (uint8_t)(1U << field->bit);
-        uint8_t *byte = data + field->place;
-        *byte = (uint8_t)(b ? *byte | mask : *byte & ~mask);
+        pp_set_bit(data, field->place, field->bit, b);
     } else if (value == NULL) {
         memset(data + field->place, 0, base->fixed_size);
     } else if (size > 0) {
@@ -625,9 +618,7 @@ pp_error pp_mut_set_element(
     if (element->kind == PP_KIND_BOOL) {
         bool b;
         memcpy(&b, value, sizeof b);
-        uint8_t mask = (uint8_t)(1U << (index % 8));
-        uint8_t *byte = data + array->place + index / 8;
-        *byte = (uint8_t)(b ? *byte | mask : *byte & ~mask);
+        pp_set_bit(data, array->place + index / 8, (uint8_t)(index % 8), b);
     } else if (size > 0) {
         pp_write_value(element, value, PP_FIELD_LEVELS, data + array->place + index * size, size);
     }

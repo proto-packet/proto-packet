@@ -46,7 +46,9 @@ struct Checks {
 using NamedChecks = std::pair<std::string_view, Checks>;
 
 // The checks of the structs, the messages and the variants, in files that compile in parallel.
+// - The structs are in two files that take as long as each other.
 std::span<const NamedChecks> struct_checks();
+std::span<const NamedChecks> other_struct_checks();
 std::span<const NamedChecks> message_checks();
 std::span<const NamedChecks> variant_checks();
 
