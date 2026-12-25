@@ -109,6 +109,15 @@ size_t support_change_count(void);
 void support_check_forms(const pp_type *type, const uint8_t *bytes, size_t len, const void *value);
 
 /**
+ * Checks the setters of the `first` bytes of the `type` with the parts of the `second`.
+ *
+ * - A field, a case, an element or an entry of the second is set in the first.
+ * - An element or an entry of the first is removed.
+ * - The bytes are then the encoding of the first value with that change.
+ */
+void support_check_setters(const pp_type *type, pp_bytes first, pp_bytes second);
+
+/**
  * Checks that the field with the `tag` is removed from the message `bytes` when it `is_present`.
  *
  * - The C value and a buf of the `bytes` are the `expected` bytes after it is removed.

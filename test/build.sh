@@ -539,6 +539,41 @@ for file in "$FUZZ_DIR/fuzz_targets/"*.rs; do
 done
 rm -r "$seeds"
 
+# Codec: Format, Lint, Document and Test
+CODEC_DIR="$TEST_DIR/test-codec"
+cargo fmt --manifest-path "$CODEC_DIR/Cargo.toml" --all
+cargo clippy --manifest-path "$CODEC_DIR/Cargo.toml" --all-targets -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$CODEC_DIR/Cargo.toml" --no-deps
+cargo test --manifest-path "$CODEC_DIR/Cargo.toml"
+
+# Codec Commands: a value encodes to a file and decodes back, from the file and the standard input
+value="$(mktemp)"
+json='{"x":1,"y":2}'
+"$PACKET" encode "$TEST_DIR/schema" structs.nested.Point <<< "$json" > "$value"
+for decoded in "$("$PACKET" decode "$TEST_DIR/schema" structs.nested.Point "$value")" \
+    "$("$PACKET" decode "$TEST_DIR/schema" structs.nested.Point < "$value")"; do
+    if [[ "$decoded" != "$json" || "$(xxd -p "$value")" != 0100000002000000 ]]; then
+        echo "expected the value to decode to its JSON: $decoded" >&2
+        exit 1
+    fi
+done
+
+# Codec Commands: each fails with its error
+check_value_error() {
+    local code="$1"
+    shift
+    if output="$("$PACKET" "$@" 2>&1)" || [[ "$output" != *"error[$code]"* ]]; then
+        echo "expected $code: packet $*" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+}
+check_value_error CLI_INVALID_TYPE decode "$TEST_DIR/schema" nested.Point "$value"
+check_value_error CLI_READ_VALUE decode "$TEST_DIR/schema" structs.nested.Point "$value.missing"
+check_value_error CLI_DECODE_VALUE decode "$TEST_DIR/schema" u16 "$value"
+check_value_error CLI_ENCODE_VALUE encode "$TEST_DIR/schema" u16 <<< "-1"
+rm "$value"
+
 # Language Server: Format, Lint, Document and Test, with the project valid
 LSP_DIR="$TEST_DIR/test-lsp"
 "$PACKET" check --deny-warnings "$LSP_DIR/project"

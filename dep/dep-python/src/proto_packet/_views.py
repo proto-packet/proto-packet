@@ -168,27 +168,38 @@ class BitsRef(Sequence[bool]):
         return f"BitsRef({list(self)!r})"
 
 
+def place(
+    elem: Codec[Any], items: ListRef[Any] | BitsRef, key: Any
+) -> tuple[int, bool]:
+    """Gets the index of the element with the `key` in the sorted `items`, and if there is one.
+
+    - Without one, it is the index of the first element after the key.
+    """
+    low: int = 0
+    high: int = len(items)
+    while low < high:
+        mid: int = (low + high) // 2
+        other: Any = elem.key(items._native(mid))
+        if other < key:
+            low = mid + 1
+        elif key < other:
+            high = mid
+        else:
+            return mid, True
+    return low, False
+
+
 def search(elem: Codec[Any], items: ListRef[Any] | BitsRef, x: object) -> int:
     """Gets the index of `x` in the sorted `items` of the `elem` codec, or -1 if it isn't one.
 
     - An `x` that isn't a value of the type is in no place.
     """
+    value: Any = x
     try:
-        key: Any = elem.key(x)
-        low: int = 0
-        high: int = len(items)
-        while low < high:
-            mid: int = (low + high) // 2
-            other: Any = elem.key(items._native(mid))
-            if other < key:
-                low = mid + 1
-            elif key < other:
-                high = mid
-            else:
-                return mid
+        index, is_in = place(elem, items, elem.key(value))
     except (TypeError, AttributeError, ValueError):
-        pass
-    return -1
+        return -1
+    return index if is_in else -1
 
 
 class SetRef[T](AbstractSet[T]):

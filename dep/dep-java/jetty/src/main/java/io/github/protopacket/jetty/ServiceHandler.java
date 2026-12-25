@@ -23,6 +23,7 @@ import java.util.Objects;
  *   <li>It leaves any other path to the next handler, so a {@code Handler.Sequence} serves many
  *       services.
  *   <li>The body of a request is read whole, once its call is authorized.
+ *   <li>The body of a refused call is read up to the limit and dropped, before the response.
  * </ul>
  */
 public final class ServiceHandler extends Handler.Abstract {
@@ -32,6 +33,9 @@ public final class ServiceHandler extends Handler.Abstract {
 
     /** The routes of the service, with the authorization of a request. */
     private final Route route;
+
+    /** The maximum request body size in bytes. */
+    private final int maxRequestBytes;
 
     /**
      * Creates a new handler of a service without a context, which every call is authorized for.
@@ -74,6 +78,7 @@ public final class ServiceHandler extends Handler.Abstract {
         String name = service.name();
         Objects.requireNonNull(authorizer);
         this.prefix = "/" + name + "/";
+        this.maxRequestBytes = maxRequestBytes;
         this.route =
                 (String path, Request request) ->
                         router.route(
@@ -112,6 +117,56 @@ public final class ServiceHandler extends Handler.Abstract {
             return false;
         }
         HttpRouter.Response routed = this.route.route(path, request);
+        Runnable respond = () -> respond(request, response, callback, routed);
+        // a client that expects 100 Continue hasn't sent the body
+        if (request.getHeaders().contains(HttpHeader.EXPECT)
+                || request.getLength() > this.maxRequestBytes) {
+            respond.run();
+        } else {
+            dropBody(request, this.maxRequestBytes, respond);
+        }
+        return true;
+    }
+
+    /**
+     * Reads and drops what is left of the body of a request, up to a limit, and then runs the
+     * {@code next} step.
+     *
+     * <p>Jetty closes the connection of a body that isn't read, and a client that is still sending
+     * the body can get an error of its connection in place of the response. No thread waits for the
+     * body.
+     *
+     * @param request the request
+     * @param limit the most bytes to read
+     * @param next the next step
+     */
+    private static void dropBody(Request request, long limit, Runnable next) {
+        long left = limit;
+        boolean ended = false;
+        while (left >= 0 && !ended) {
+            Content.Chunk chunk = request.read();
+            if (chunk == null) {
+                long rest = left;
+                request.demand(() -> dropBody(request, rest, next));
+                return;
+            }
+            left -= chunk.remaining();
+            ended = chunk.isLast() || Content.Chunk.isFailure(chunk);
+            chunk.release();
+        }
+        next.run();
+    }
+
+    /**
+     * Writes the response of a request.
+     *
+     * @param request the request
+     * @param response the response to write
+     * @param callback the callback that completes the request
+     * @param routed the response of the call
+     */
+    private static void respond(
+            Request request, Response response, Callback callback, HttpRouter.Response routed) {
         // the response has to say that the connection closes when a body is still on its way
         request.consumeAvailable();
         response.setStatus(routed.status());
@@ -121,7 +176,6 @@ public final class ServiceHandler extends Handler.Abstract {
             response.getHeaders().put(HttpHeader.ALLOW, allow);
         }
         response.write(true, ByteBuffer.wrap(routed.body()), callback);
-        return true;
     }
 
     /**

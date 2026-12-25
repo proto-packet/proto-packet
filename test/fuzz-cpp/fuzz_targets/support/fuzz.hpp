@@ -22,7 +22,8 @@ namespace fuzz {
 template <typename F>
 void each_type(const F& check) {
     for (const std::span<const test::NamedChecks> part :
-         {test::struct_checks(), test::message_checks(), test::variant_checks()}) {
+         {test::struct_checks(), test::other_struct_checks(), test::message_checks(),
+          test::variant_checks()}) {
         for (const auto& [name, checks] : part) {
             try {
                 check(checks);

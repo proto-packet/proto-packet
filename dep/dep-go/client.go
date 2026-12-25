@@ -131,13 +131,9 @@ func encodeRequest(
 ) ([]byte, error) {
 	switch format {
 	case FormatBinary:
-		e := NewEncoder(nil)
-		encode(&e)
-		return e.Finish(nil)
+		return marshal(encode)
 	case FormatJSON:
-		w := NewJSONWriter(nil)
-		encodeJSON(&w)
-		return w.Finish(nil)
+		return marshalJSON(encodeJSON)
 	}
 	return nil, errUnsupportedFormat
 }

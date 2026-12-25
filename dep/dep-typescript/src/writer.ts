@@ -38,6 +38,12 @@ export class Writer {
     return this.bytes.slice(0, this.length);
   }
 
+  /** Clears the writer, which is then like a new one. */
+  clear(): void {
+    this.bytes.fill(0, 0, this.length);
+    this.length = 0;
+  }
+
   /** Adds the `size` of zero bytes, and gets the offset of the first. */
   reserve(size: number): number {
     const offset: number = this.length;

@@ -14,6 +14,14 @@ if [[ $# == 0 ]]; then
     files=("${files[@]%.rs}")
 fi
 
+# Shard: a part of the test files, so CI runs them on several machines (ex: `SHARD=1/2`)
+SHARD="${SHARD:-1/1}"
+sharded=()
+for ((i = ${SHARD%/*} - 1; i < ${#files[@]}; i += ${SHARD#*/})); do
+    sharded+=("${files[i]}")
+done
+files=("${sharded[@]}")
+
 # Limits: the seconds a test file gets, and the test files that run at once
 LIMIT=1800
 JOBS="$(getconf _NPROCESSORS_ONLN)"

@@ -21,6 +21,8 @@ This folder holds the ProtoPacket end-to-end tests.
   reader rejects, with the schema name of its type, the hex of its bytes and the Rust error. Its
   `json.jsonl` is written by hand too, with a line for each JSON text that every reader reads to
   the same bytes, or that every reader rejects if the line has no bytes.
+- `test-codec/`: the tests of the codec, which decodes and encodes the test vectors without
+  generated code. (see its `README.md`)
 - `test-lsp/`: the tests of the language server, which open and edit the schema project in its
   `project/` folder.
 - `test-dependencies/`: the schemas and Rust crates of three projects that depend on each other,
@@ -38,6 +40,8 @@ This folder holds the ProtoPacket end-to-end tests.
   TypeScript project, which are run by hand. (see its `README.md`)
 - `fuzz-typescript/`: the fuzz targets, which check the generated code of the TypeScript project and
   its runtime with any bytes. (see its `README.md`)
+- `bench-go/`: the benchmarks of the Go runtime, which `test-go/build.sh` builds and checks. (see its
+  `README.md`)
 - `bench-java/`: the benchmarks of the Java runtime, which `test-java/build.sh` builds and checks.
   (see its `README.md`)
 - `bench-csharp/` and `fuzz-csharp/`: the benchmarks and the fuzz targets of the C# runtime, which
@@ -47,7 +51,7 @@ Run `build.sh` to compile and format the schema, format each case of `format/`, 
 file and project of `errors/` fails with its error, check the warnings of each project of
 `warnings/` and the changes of each case of `breaking/`, then format, lint, document and test the
 Rust project, which records the test vectors, generate, format and lint the benchmarks, format and
-lint the fuzz targets and run each over its seeds, and test the language server.
+lint the fuzz targets and run each over its seeds, and test the codec and the language server.
 
 The project of each language has a `build.sh`, which generates its code, then formats, lints and
 tests its runtime and its project, except `test-rust/`, which the `build.sh` here builds. The root

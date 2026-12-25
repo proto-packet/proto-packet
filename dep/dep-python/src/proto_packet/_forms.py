@@ -6,13 +6,15 @@ import struct
 from collections.abc import Buffer
 from typing import Any, ClassVar, Final, Self
 
-from proto_packet._codec import MAX_LEN, MAX_NESTED_LEVELS, U8, Codec
-from proto_packet._collections import (
-    ArrayCodec,
-    FixedBytesCodec,
-    ListCodec,
-    MapCodec,
-    SetCodec,
+from proto_packet._codec import MAX_LEN, MAX_NESTED_LEVELS, Codec
+from proto_packet._elements import (
+    add_element,
+    encoded,
+    remove_element,
+    remove_entry,
+    set_bit,
+    set_element,
+    set_entry,
 )
 from proto_packet._errors import EncodeError, Reason
 from proto_packet._packet import (
@@ -26,102 +28,32 @@ from proto_packet._packet import (
     encode_value,
     message_fields,
 )
-from proto_packet._values import FrozenMap, Some
+from proto_packet._values import Some
 
 _U16: Final = struct.Struct("<H")
 _U32: Final = struct.Struct("<I")
 _MESSAGE_HEAD: Final = struct.Struct("<HQ")
 
-
-def _encoded(codec: Codec[Any], value: Any) -> bytearray:
-    """Encodes the `value` of a field or a case, which is a level below its struct."""
-    out: bytearray = bytearray()
-    try:
-        codec.encode(value, out, MAX_NESTED_LEVELS - 1)
-    except (struct.error, OverflowError) as error:
-        raise EncodeError(Reason.OUT_OF_RANGE, str(error)) from None
-    return out
-
-
-def _set_bit(m: memoryview, bit: int, value: bool) -> None:
-    """Sets the `bit` of `m` to the `value`."""
-    mask: int = 1 << (bit & 7)
-    m[bit >> 3] = m[bit >> 3] | mask if value else m[bit >> 3] & ~mask
-
-
-def _element_codec(codec: Codec[Any]) -> Codec[Any]:
-    """Gets the codec of an element of a list, an array or a set, or of a key of a map.
-
-    - An element of bytes is a `u8`.
-    """
-    if isinstance(codec, ListCodec | ArrayCodec | SetCodec):
-        elem: Codec[Any] = codec._elem
-        return elem
-    if isinstance(codec, MapCodec):
-        key: Codec[Any] = codec._key
-        return key
-    return U8
-
-
-def _index(index: int, count: int) -> int:
-    """Gets the `index` of one of the `count` elements, which is from the end when it is negative.
-
-    - Raises `IndexError` if there is no element at the `index`.
-    """
-    if index < 0:
-        index += count
-    if not 0 <= index < count:
-        raise IndexError("list index out of range")
-    return index
-
-
-def _with_element(values: Any, index: int, value: Any) -> Any:
-    """Gets the elements of a list or an array with the `value` at the `index`.
-
-    - Absent `values` have no elements.
-    - Bytes are bytes, and any other elements are a tuple.
-    """
-    elements: Any = () if values is None else values
-    at: int = _index(index, len(elements))
-    if isinstance(elements, bytes):
-        byte: bytes = bytes((U8.check(value),))
-        return elements[:at] + byte + elements[at + 1 :]
-    return (*elements[:at], value, *elements[at + 1 :])
-
-
-def _array_len(codec: Codec[Any]) -> int:
-    """Gets the number of elements of an array of the `codec`."""
-    if isinstance(codec, ArrayCodec | FixedBytesCodec):
-        count: int = codec._len
-        return count
-    raise TypeError("not the codec of an array")
-
-
-def _key_of(codec: Codec[Any], value: Any) -> tuple[Any] | None:
-    """Gets the key that sorts the `value` of the `codec` in a tuple, or `None` for a value that
-    isn't of its type."""
-    try:
-        return (codec.key(value),)
-    except (TypeError, AttributeError, ValueError):
-        return None
+_NO_BYTES: Final = memoryview(b"")
+"""The bytes of an empty set or map, which an absent one gets its first element in."""
 
 
 class _Elements:
     """The setters of the elements of the lists, the arrays, the sets and the maps of a `Buf`.
 
-    - A field is written again with the element, from its decoded elements.
+    - The bytes of the elements that aren't set are kept, without decoding them.
     - A set keeps the order of its elements, and a map the order of its keys.
     - An absent field has no elements, and an absent set or map gets its first one.
     """
 
     __slots__ = ()
 
-    def _decoded(self, index: int) -> tuple[Codec[Any], Any]:
-        """Gets the codec of the field with the `index`, and its value or `None` when it is absent."""
+    def _bytes_of(self, index: int) -> tuple[Codec[Any], memoryview | None]:
+        """Gets the codec of the field with the `index`, and its bytes or `None` if it is absent."""
         raise NotImplementedError
 
-    def _set(self, index: int, value: Any) -> None:
-        """Sets the field with the `index` to the `value`."""
+    def _put(self, index: int, data: bytes | bytearray) -> None:
+        """Sets the field with the `index` to the encoded `data`."""
         raise NotImplementedError
 
     def _set_element(self, index: int, at: int, value: Any) -> None:
@@ -130,36 +62,32 @@ class _Elements:
         - Raises `IndexError` if there is no element at the index `at`.
         - Raises `EncodeError` if the value is out of the range of its type.
         """
-        _, values = self._decoded(index)
-        self._set(index, _with_element(values, at, value))
+        codec, m = self._bytes_of(index)
+        if m is None:
+            raise IndexError("the field is absent")
+        data: bytes | None = set_element(codec, m, at, value)
+        if data is not None:
+            self._put(index, data)
 
     def _add_element(self, index: int, value: Any) -> bool:
         """Adds the `value` to the set field with the `index`. Returns if it wasn't in the set.
 
         - Raises `EncodeError` if the value is out of the range of its type.
         """
-        codec, values = self._decoded(index)
-        elem: Codec[Any] = _element_codec(codec)
-        elements: frozenset[Any] = frozenset() if values is None else values
-        key: Any = elem.key(value)
-        if any(elem.key(element) == key for element in elements):
+        codec, m = self._bytes_of(index)
+        data: bytes | None = add_element(codec, m or _NO_BYTES, value)
+        if data is None:
             return False
-        self._set(index, elements | {value})
+        self._put(index, data)
         return True
 
     def _remove_element(self, index: int, value: Any) -> bool:
         """Removes the `value` from the set field with the `index`. Returns if it was in the set."""
-        codec, values = self._decoded(index)
-        elem: Codec[Any] = _element_codec(codec)
-        key: tuple[Any] | None = _key_of(elem, value)
-        if values is None or key is None:
+        codec, m = self._bytes_of(index)
+        data: bytes | None = remove_element(codec, m or _NO_BYTES, value)
+        if data is None:
             return False
-        kept: frozenset[Any] = frozenset(
-            element for element in values if (elem.key(element),) != key
-        )
-        if len(kept) == len(values):
-            return False
-        self._set(index, kept)
+        self._put(index, data)
         return True
 
     def _set_entry(self, index: int, key: Any, value: Any) -> None:
@@ -167,34 +95,18 @@ class _Elements:
 
         - Raises `EncodeError` if the key or the value is out of the range of its type.
         """
-        codec, values = self._decoded(index)
-        key_codec: Codec[Any] = _element_codec(codec)
-        order: Any = key_codec.key(key)
-        entries: list[tuple[Any, Any]] = []
-        if values is not None:
-            entries = [
-                (other, entry)
-                for other, entry in values.items()
-                if key_codec.key(other) != order
-            ]
-        entries.append((key, value))
-        self._set(index, FrozenMap(entries))
+        codec, m = self._bytes_of(index)
+        data: bytes | None = set_entry(codec, m or _NO_BYTES, key, value)
+        if data is not None:
+            self._put(index, data)
 
     def _remove_entry(self, index: int, key: Any) -> bool:
         """Removes the `key` from the map field with the `index`. Returns if it was in the map."""
-        codec, values = self._decoded(index)
-        key_codec: Codec[Any] = _element_codec(codec)
-        order: tuple[Any] | None = _key_of(key_codec, key)
-        if values is None or order is None:
+        codec, m = self._bytes_of(index)
+        data: bytes | None = remove_entry(codec, m or _NO_BYTES, key)
+        if data is None:
             return False
-        entries: list[tuple[Any, Any]] = [
-            (other, entry)
-            for other, entry in values.items()
-            if (key_codec.key(other),) != order
-        ]
-        if len(entries) == len(values):
-            return False
-        self._set(index, FrozenMap(entries))
+        self._put(index, data)
         return True
 
 
@@ -339,17 +251,17 @@ class StructMut[T](StructRef[T]):
         present: bool = value is not None or not field.is_optional
         if field.bit is not None:
             if field.flag is not None:
-                _set_bit(m, field.flag, present)
-            _set_bit(m, field.bit, present and bool(value))
+                set_bit(m, field.flag, present)
+            set_bit(m, field.bit, present and bool(value))
             return
         s: int = field.at or 0
         e: int = s + (field.codec.size or 0)
         if present:
-            m[s:e] = _encoded(field.codec, value.value if field.is_some else value)
+            m[s:e] = encoded(field.codec, value.value if field.is_some else value)
         else:
             m[s:e] = bytes(e - s)
         if field.flag is not None:
-            _set_bit(m, field.flag, present)
+            set_bit(m, field.flag, present)
 
     def _set_array_element(self, index: int, at: int, value: Any) -> None:
         """Sets the element at the index `at` of the fixed-size array field with the `index`, in
@@ -362,22 +274,16 @@ class StructMut[T](StructRef[T]):
         m: memoryview = self._m
         flag: int | None = field.flag
         if flag is not None and not m[flag >> 3] >> (flag & 7) & 1:
-            raise IndexError("the array is absent")
-        elem: Codec[Any] = _element_codec(field.codec)
-        at = _index(at, _array_len(field.codec))
+            raise IndexError("the field is absent")
         s: int = field.at or 0
-        if elem.is_bit:
-            _set_bit(m, 8 * s + at, bool(value))
-            return
-        size: int = elem.size or 0
-        m[s + at * size : s + at * size + size] = _encoded(elem, value)
+        set_element(field.codec, m[s : s + (field.codec.size or 0)], at, value)
 
 
 class StructBuf[T, V](StructMut[T], _Elements):
     """The owned encoded bytes of a struct, whose fields are set.
 
     - A field is set in place if its size can't change, and else the bytes are written again.
-    - An element of a list, an array, a set or a map of the tail is set with the field.
+    - An element of the tail is set in place too if its size is the same.
     - A `Ref` got from it isn't kept up to date once a field is set.
     """
 
@@ -400,11 +306,22 @@ class StructBuf[T, V](StructMut[T], _Elements):
         if field.entry is None:
             super()._set(index, value)
             return
-        present: bool = value is not None or not field.is_optional
-        data: bytes | bytearray = b""
-        if present:
-            data = _encoded(field.codec, value.value if field.is_some else value)
-        s, e = self._entry(field.entry)
+        if value is None and field.is_optional:
+            self._put(index, b"", present=False)
+        else:
+            value = value.value if field.is_some else value
+            self._put(index, encoded(field.codec, value))
+
+    def _put(
+        self, index: int, data: bytes | bytearray, *, present: bool = True
+    ) -> None:
+        """Sets the field with the `index` in the tail to the encoded `data`.
+
+        - An absent field has no bytes.
+        """
+        field: Field = self._codec._fields[index]
+        entry: int = field.entry or 0
+        s, e = self._entry(entry)
         m: memoryview = self._m
         if len(data) == e - s:
             m[s:e] = data
@@ -416,14 +333,14 @@ class StructBuf[T, V](StructMut[T], _Elements):
                 raise EncodeError(Reason.TOO_LARGE)
             delta: int = len(data) - (e - s)
             t: int = self._codec._ends
-            for at in range(t + 4 * field.entry, t + 4 * self._codec._entries - 4, 4):
+            for at in range(t + 4 * entry, t + 4 * self._codec._entries - 4, 4):
                 _U32.pack_into(out, at, _U32.unpack_from(out, at)[0] + delta)
             m = self._m = memoryview(out)
         if field.flag is not None:
-            _set_bit(m, field.flag, present)
+            set_bit(m, field.flag, present)
 
-    def _decoded(self, index: int) -> tuple[Codec[Any], Any]:
-        """Gets the codec of the field with the `index`, and its value or `None` when it is absent.
+    def _bytes_of(self, index: int) -> tuple[Codec[Any], memoryview | None]:
+        """Gets the codec of the field with the `index`, and its bytes or `None` if it is absent.
 
         - The field has a presence bit if it is optional, like a list, an array, a set and a map.
         """
@@ -437,8 +354,7 @@ class StructBuf[T, V](StructMut[T], _Elements):
             e: int = s + (field.codec.size or 0)
         else:
             s, e = self._entry(field.entry)
-        value: Any = field.codec.decode(m[s:e].tobytes(), 0, e - s, MAX_NESTED_LEVELS)
-        return field.codec, value
+        return field.codec, m[s:e]
 
 
 def _message_entry(m: memoryview, tag: int) -> tuple[int, int] | None:
@@ -534,7 +450,7 @@ class MessageBuf[T, V](MessageRef[T], _Elements):
 
     - A field is set in place if its size is the same, and else the bytes are written again.
     - A field set to `None` is removed.
-    - An element of a list, an array, a set or a map is set with the field.
+    - An element of a field is set in place too if its size is the same.
     - A `Ref` got from it isn't kept up to date once a field is set or removed.
     """
 
@@ -578,8 +494,12 @@ class MessageBuf[T, V](MessageRef[T], _Elements):
         if value is None:
             self.remove_field(field.tag)
             return
+        self._put(index, encoded(field.codec, value.value if field.is_some else value))
+
+    def _put(self, index: int, data: bytes | bytearray) -> None:
+        """Sets the field with the `index` to the encoded `data`."""
+        field: Field = self._codec._fields[index]
         m: memoryview = self._m
-        data: bytearray = _encoded(field.codec, value.value if field.is_some else value)
         bounds: tuple[int, int] | None = _message_entry(m, field.tag)
         if bounds is not None and len(data) == bounds[1] - bounds[0]:
             m[bounds[0] : bounds[1]] = data
@@ -608,16 +528,13 @@ class MessageBuf[T, V](MessageRef[T], _Elements):
         writer.finish()
         self._m = memoryview(out)
 
-    def _decoded(self, index: int) -> tuple[Codec[Any], Any]:
-        """Gets the codec of the field with the `index`, and its value or `None` when it is absent."""
+    def _bytes_of(self, index: int) -> tuple[Codec[Any], memoryview | None]:
+        """Gets the codec of the field with the `index`, and its bytes or `None` if it is absent."""
         field: Field = self._codec._fields[index]
-        m: memoryview = self._m
-        bounds: tuple[int, int] | None = _message_entry(m, field.tag)
+        bounds: tuple[int, int] | None = _message_entry(self._m, field.tag)
         if bounds is None:
             return field.codec, None
-        s, e = bounds
-        value: Any = field.codec.decode(m[s:e].tobytes(), 0, e - s, MAX_NESTED_LEVELS)
-        return field.codec, value
+        return field.codec, self._m[bounds[0] : bounds[1]]
 
 
 def _tag(entry: tuple[int, Buffer]) -> int:
@@ -698,7 +615,7 @@ class VariantBuf[T, V](VariantRef[T]):
         case: Any = self._codec._by_tag[tag]
         out: bytearray = bytearray(case.tag_bytes)
         if case.codec is not None:
-            out += _encoded(case.codec, value)
+            out += encoded(case.codec, value)
         if len(out) > MAX_LEN:
             raise EncodeError(Reason.TOO_LARGE)
         if len(out) == len(self._m):

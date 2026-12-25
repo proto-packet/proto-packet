@@ -23,6 +23,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "codec"
+path = "fuzz_targets/codec.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "decode"
 path = "fuzz_targets/decode.rs"
 test = false
@@ -88,6 +95,9 @@ bench = false
 [dependencies]
 proto-packet = { path = "../../dep/dep-rust", features = ["axum", "json"] }
 proto-packet-breaking = { path = "../../compile/proto-packet-breaking" }
+proto-packet-codec = { path = "../../compile/proto-packet-codec" }
+proto-packet-compile = { path = "../../compile/proto-packet-compile" }
+proto-packet-gen = { path = "../../compile/proto-packet-gen" }
 proto-packet-link = { path = "../../compile/proto-packet-link" }
 proto-packet-lsp = { path = "../../compile/proto-packet-lsp" }
 proto-packet-parse = { path = "../../compile/proto-packet-parse" }

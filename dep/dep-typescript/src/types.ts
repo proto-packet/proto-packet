@@ -278,11 +278,27 @@ export function checkDependency(name: string, codec: Codec<unknown>, size: numbe
   }
 }
 
-/** Encodes the `value` with the `codec`. */
+/** The most bytes of a writer that is kept. */
+const MAX_KEPT: number = 64 * 1024;
+
+/** The writer that is kept for the next value, since a new buffer takes longer than encoding a small value. */
+let kept: Writer | undefined;
+
+/**
+ * Encodes the `value` with the `codec`.
+ *
+ * - The writer is taken while it is written to, since the value can have a getter that encodes another one.
+ */
 export function encode<T>(codec: Codec<T>, value: T): Uint8Array {
-  const w: Writer = new Writer();
+  const w: Writer = kept ?? new Writer(1024);
+  kept = undefined;
   codec.write(w, value, MAX_LEVELS);
-  return w.finish();
+  const bytes: Uint8Array = w.finish();
+  if (w.bytes.length <= MAX_KEPT) {
+    w.clear();
+    kept = w;
+  }
+  return bytes;
 }
 
 /** Decodes a value of the `codec` from its `bytes`, with the `levels` left for it. */

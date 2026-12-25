@@ -682,6 +682,30 @@ class ServiceTest {
     }
 
     @Test
+    void refusedBodies() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext(
+                "/",
+                new ServiceHttpHandler(new NamesService<>(new AddingNames()), new NumberKeys()));
+        server.start();
+        String url = "http://127.0.0.1:" + server.getAddress().getPort();
+        try {
+            String path = "/services.Names/type";
+            byte[] half = new byte[300_000];
+            try (RawConnection connection = new RawConnection(url)) {
+                // the connection is kept for the next call, so the whole body is read
+                for (int i = 0; i < 2; i++) {
+                    String response =
+                            connection.refused(path, "Content-Length: 600000", half, half);
+                    assertTrue(response.startsWith("HTTP/1.1 401 "), response);
+                }
+            }
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
     void routeAuthorization() throws Exception {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext(

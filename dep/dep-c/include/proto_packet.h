@@ -1131,7 +1131,8 @@ pp_error pp_buf_set_variant_case(const pp_type *type, void *buf, uint16_t tag, c
  * - The `field` is the index of a field of a struct, or the tag of a field of a message.
  * - The `value` is the C value of the element.
  * - An element of an array in the header of a struct is set in place, like `pp_mut_set_element`.
- * - Any other element is set by writing the field again, with its other elements as they were.
+ * - Any other element of the same encoded length is set in place too, and else the bytes of the
+ *   other elements are copied as they are.
  * - Fails with `PP_ERROR_INDEX_OUT_OF_RANGE` past the last element, or when the field is absent.
  * - The buf is left as it was when this fails.
  */

@@ -16,6 +16,7 @@ It needs a nightly toolchain with the `miri` and `rust-src` components.
 ./miri.sh                                         # every test file, little-endian
 ./miri.sh s390x-unknown-linux-gnu                 # every test file, big-endian
 ./miri.sh s390x-unknown-linux-gnu struct_maps     # one test file
+SHARD=1/2 ./miri.sh                               # the first half of the test files
 ```
 
 - The first argument is the target, then the test files.
