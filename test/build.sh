@@ -27,14 +27,32 @@ if [[ "$(grep -c '^warning\[' <<< "$output")" != 1 || "$output" != *"warning[W_D
     exit 1
 fi
 
-# Target Folder: a file that didn't change keeps its modified time
+# Target Folder: nothing is written if nothing changed
 stamp="$(mktemp)"
 "$PACKET" compile --serde "$TEST_DIR/schema" "$RUST_DIR/src"
-if [[ -n "$(find "$RUST_DIR/src" -type f -newer "$stamp")" ]]; then
-    echo "expected the files that didn't change to keep their modified times" >&2
+if [[ -n "$(find "$RUST_DIR/src" -newer "$stamp")" ]]; then
+    echo "expected nothing to be written: $RUST_DIR/src" >&2
     exit 1
 fi
 rm "$stamp"
+
+# Target Folder: a file that changed is written, one that didn't keeps its modified time, and a file
+# or a folder of an earlier compile is removed
+target="$(mktemp -d)"
+"$PACKET" compile "$TEST_DIR/wide" "$target"
+stamp="$(mktemp)"
+changed="$(find "$target" -type f -name "*.rs" | sort | head -n 1)"
+cp "$changed" "$target/earlier.rs"
+mkdir "$target/earlier"
+echo "// changed" >>"$changed"
+"$PACKET" compile "$TEST_DIR/wide" "$target"
+if [[ "$(find "$target" -type f -newer "$stamp")" != "$changed" ||
+    "$(tail -n 1 "$changed")" == "// changed" || -e "$target/earlier.rs" ||
+    -e "$target/earlier" ]]; then
+    echo "expected only the file that changed to be written: $changed" >&2
+    exit 1
+fi
+rm -r "$target" "$stamp"
 
 # Target Folder: a folder with a file the compiler didn't write isn't written
 target="$(mktemp -d)"
@@ -155,8 +173,10 @@ if [[ "$(id -u)" != 0 ]]; then
     check_file_error C_READ_FILE compile "$work/source" "$work/target"
     chmod 644 "$work/target/lib.rs"
 
-    # File Errors: a target folder in a folder that can't be written
+    # File Errors: a target folder in a folder that can't be written, which only a change needs
     chmod 555 "$work"
+    "$PACKET" compile "$work/source" "$work/target"
+    echo "struct B {}" >"$work/source/b.pps"
     check_file_error C_WRITE_FILE compile "$work/source" "$work/target"
     chmod 755 "$work"
 

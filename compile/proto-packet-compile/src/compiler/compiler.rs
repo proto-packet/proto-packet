@@ -86,7 +86,7 @@ impl Compiler {
     ///
     /// # Note
     /// - All code is generated before the `target` folder is written.
-    /// - The files of the `target` folder are replaced. (see [TargetWriter::write])
+    /// - The files of the `target` folder are replaced if any changed. (see [TargetWriter::write])
     pub fn compile(&self, source: &Path, target: &Path) -> Result<Vec<FileWarnings>, CompileError> {
         self.check_source_outside_target(source, target)?;
         let (queue, warnings): (GeneratedFileQueue, Vec<FileWarnings>) = self.generate(source)?;
