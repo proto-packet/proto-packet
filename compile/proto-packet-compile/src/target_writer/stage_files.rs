@@ -103,7 +103,7 @@ impl TargetWriter {
     ///
     /// # Note
     /// - A file that can't be read has changed, so it is written again.
-    fn is_unchanged(&self, earlier: &Path, content: &str) -> bool {
+    pub(crate) fn is_unchanged(&self, earlier: &Path, content: &str) -> bool {
         std::fs::metadata(earlier).is_ok_and(|metadata: Metadata| {
             metadata.is_file() && metadata.len() == content.len() as u64
         }) && std::fs::read(earlier).is_ok_and(|bytes: Vec<u8>| bytes == content.as_bytes())

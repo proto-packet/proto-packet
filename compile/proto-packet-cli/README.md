@@ -38,6 +38,12 @@ cargo install proto-packet-cli
 - `--ignore-renames` stops `breaking` from reporting a renamed field or case, or a removed or changed sub-service.
 - `--check` makes `fmt` change nothing and fail on any schema file that isn't formatted.
 
+## Target Folder
+
+- The target folder holds only generated files, so `compile` removes a file whose schema is gone and fails on a file it didn't write.
+- A file or a folder in it whose name starts with a `.` is kept.
+- A file that didn't change keeps its modified time, and `compile` writes nothing if none changed.
+
 ## Packages
 
 The `packet.yml` file in the root folder of a project sets the package of its code in each language.

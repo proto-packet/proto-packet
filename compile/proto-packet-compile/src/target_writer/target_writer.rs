@@ -1,5 +1,6 @@
 use crate::CompileError;
 use proto_packet_gen::{GeneratedFile, GeneratedFileQueue};
+use std::collections::BTreeSet;
 use std::fs::{DirEntry, Metadata, ReadDir};
 use std::io::{Error, ErrorKind};
 use std::path::{Path, PathBuf};
@@ -27,18 +28,26 @@ impl TargetWriter {
     /// - The staging folder then takes the place of the `target` folder.
     /// - So a failed write leaves the `target` folder as it was.
     /// - A file that didn't change keeps its modified time, so Cargo doesn't build it again.
+    /// - Nothing is written if the `target` folder is up to date.
     pub fn write(&self, target: &Path, queue: &GeneratedFileQueue) -> Result<(), CompileError> {
         let target: PathBuf =
             std::fs::canonicalize(target).unwrap_or_else(|_: Error| target.to_path_buf());
-        let exists: bool = self.check_target(target.as_path())?;
+        let earlier: Option<BTreeSet<PathBuf>> = self.check_target(target.as_path())?;
         let files: Vec<GeneratedFile> = std::iter::from_fn(|| queue.pop()).collect();
+        // an old folder left by an earlier swap can have entries to move back
+        if let Some(paths) = &earlier
+            && self.is_up_to_date(target.as_path(), paths, &files)
+            && !self.sibling(target.as_path(), "old")?.exists()
+        {
+            return Ok(());
+        }
         let staging: PathBuf = self.create_staging(target.as_path())?;
         if let Err(error) = self.stage_files(target.as_path(), staging.as_path(), &files) {
             // the error of the write is the one to report
             let _: Result<(), Error> = std::fs::remove_dir_all(staging.as_path());
             return Err(error);
         }
-        let result: Result<(), CompileError> = if exists {
+        let result: Result<(), CompileError> = if earlier.is_some() {
             self.swap(target.as_path(), staging.as_path())
         } else {
             self.move_path(staging.as_path(), target.as_path())
