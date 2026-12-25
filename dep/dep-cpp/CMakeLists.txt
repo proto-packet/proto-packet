@@ -79,7 +79,8 @@ if(PROTO_PACKET_INSTALL)
     )
 endif()
 
-# The HTTP transport of clients in `proto_packet/curl.hpp`, with libcurl when it is found
+# The HTTP transports of clients in `proto_packet/curl.hpp` and `proto_packet/async_curl.hpp`, with
+# libcurl when it is found
 find_package(CURL QUIET)
 if(CURL_FOUND)
     add_library(proto_packet_curl INTERFACE)

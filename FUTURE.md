@@ -10,10 +10,6 @@
 - Read C JSON floats past the exact fast path without `strtod`, like Eisel-Lemire does.
 - Speed up the C `f128` text, which does exact math on big integers of up to 768 limbs.
 
-## C++
-
-- Make the asynchronous calls of the C++ HTTP transport with the multi interface of libcurl, without a thread for each.
-
 ## C#
 
 - Add a `ref struct` ref over a span, for encoded bytes on the stack.
