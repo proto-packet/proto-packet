@@ -1,5 +1,5 @@
+use crate::read_vectors;
 use serde::Deserialize;
-use std::path::PathBuf;
 
 /// A test vector, which is a line of a file in `test/vectors`.
 #[derive(Clone, Debug, Deserialize)]
@@ -25,15 +25,6 @@ impl Vector {
 
     /// Reads the vectors in the `file` of `test/vectors`.
     pub fn read(file: &str) -> Vec<Self> {
-        let path: PathBuf = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../vectors")
-            .join(file);
-        let vectors: Vec<Self> = std::fs::read_to_string(path)
-            .expect("the vectors")
-            .lines()
-            .map(|line: &str| serde_json::from_str(line).expect("a vector"))
-            .collect();
-        assert!(!vectors.is_empty());
-        vectors
+        read_vectors(file)
     }
 }
