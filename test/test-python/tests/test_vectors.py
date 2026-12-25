@@ -11,6 +11,7 @@ from tests.support import (
     check_decode_error,
     check_one_encoding,
     invalid_vectors,
+    json_vectors,
     vectors,
 )
 
@@ -43,3 +44,15 @@ class TestVectors(unittest.TestCase):
                 check_decode_error(self, vector.type(), vector.data, vector.reason)
                 with self.assertRaises(pp.DecodeError):
                     vector.form("Ref")(vector.data)
+
+    def test_json_vectors(self) -> None:
+        """The text of each JSON vector reads to its bytes, or isn't read."""
+        for vector in json_vectors():
+            with self.subTest(vector.type_name, json=vector.json):
+                cls: type[Any] = vector.type()
+                if vector.data is None:
+                    with self.assertRaises(pp.JsonError):
+                        pp.from_json(cls, vector.json)
+                else:
+                    value: Any = pp.from_json(cls, vector.json)
+                    self.assertEqual(pp.encode(cls, value), vector.data)

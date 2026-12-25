@@ -334,6 +334,15 @@ inline Error Type<::test::game::table::Seat>::read_json(JsonReader& in, Value& v
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::test::core::shapes::Point>>(value.place, levels);
+        fields.read<List<Type<::test::core::shapes::Point>>>(value.path, levels);
+        fields.read<Option<Type<::test::core::money::Amount>>>(value.tip, levels);
+        fields.read<Enum<::test::core::money::Currency>>(value.currency, levels);
+        fields.read<List<Type<::test::cards::deck::Card>>>(value.hand, levels);
+        return fields.finish();
+    }
     value.tip.reset();
     std::array<bool, 5> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {

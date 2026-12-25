@@ -288,6 +288,15 @@ inline Error Type<::structs::fields::TimeFields>::write_json(JsonWriter& out, co
 }
 
 inline Error Type<::structs::fields::TimeFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<NanotimeCodec>(value.one);
+        fields.read<MicrotimeCodec>(value.two);
+        fields.read<MillitimeCodec>(value.three);
+        fields.read<DateCodec>(value.four);
+        fields.read<DurationCodec>(value.five);
+        return fields.finish();
+    }
     std::array<bool, 5> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {

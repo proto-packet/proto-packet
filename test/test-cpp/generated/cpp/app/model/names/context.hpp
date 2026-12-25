@@ -120,6 +120,11 @@ inline Error Type<::app::model::names::Context>::write_json(JsonWriter& out, con
 }
 
 inline Error Type<::app::model::names::Context>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U32>(value.value);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "value") {

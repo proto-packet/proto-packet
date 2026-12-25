@@ -120,6 +120,11 @@ inline Error Type<::renames::Node>::write_json(JsonWriter& out, const Value& val
 }
 
 inline Error Type<::renames::Node>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U8>(value.value);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "value") {

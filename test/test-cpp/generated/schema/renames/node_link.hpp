@@ -125,6 +125,11 @@ inline Error Type<::renames::NodeLink>::write_json(JsonWriter& out, const Value&
 }
 
 inline Error Type<::renames::NodeLink>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::renames::Node>>(value.node);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "node") {

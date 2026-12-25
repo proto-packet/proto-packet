@@ -532,6 +532,24 @@ public readonly struct FloatFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<g
     public static global::ProtoPacket.Test.Numbers.Floats.FloatFields ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Numbers.Floats.FloatFields fields = new global::ProtoPacket.Test.Numbers.Floats.FloatFields
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Half, global::ProtoPacket.Codecs.F16Codec>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Float128, global::ProtoPacket.Codecs.F128Codec>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Half?, global::ProtoPacket.Codecs.ValueNullableCodec<global::System.Half, global::ProtoPacket.Codecs.F16Codec>>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Float128?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Float128, global::ProtoPacket.Codecs.F128Codec>>(ref reader, levels),
+                Five = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::System.Half>, global::ProtoPacket.Codecs.ListCodec<global::System.Half, global::ProtoPacket.Codecs.F16Codec>>(ref reader, levels),
+                Six = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Float128[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Float128, global::ProtoPacket.Codecs.F128Codec, global::ProtoPacket.Codecs.Digit2>>(ref reader, levels),
+                Seven = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedSet<global::System.Half>, global::ProtoPacket.Codecs.SetCodec<global::System.Half, global::ProtoPacket.Codecs.F16Codec>>(ref reader, levels),
+                Eight = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Float128, global::System.Half>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Float128, global::System.Half, global::ProtoPacket.Codecs.F128Codec, global::ProtoPacket.Codecs.F16Codec>>(ref reader, levels),
+                Nine = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Numbers.Floats.Halves>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Numbers.Floats.Halves, global::ProtoPacket.Test.Numbers.Floats.HalvesCodec>>(ref reader, levels),
+                Ten = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Numbers.Floats.Quads>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Numbers.Floats.Quads, global::ProtoPacket.Test.Numbers.Floats.QuadsCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::System.Half> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Float128> field1 = default;

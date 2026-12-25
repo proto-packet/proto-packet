@@ -162,6 +162,12 @@ inline Error Type<::test::core::shapes::Point>::write_json(JsonWriter& out, cons
 }
 
 inline Error Type<::test::core::shapes::Point>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U32>(value.x);
+        fields.read<U32>(value.y);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "x") {

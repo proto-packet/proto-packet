@@ -444,6 +444,22 @@ public readonly struct PlainListsCodec : global::ProtoPacket.Codecs.IRefCodec<gl
     public static global::ProtoPacket.Test.Structs.Plain.PlainLists ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Plain.PlainLists fields = new global::ProtoPacket.Test.Structs.Plain.PlainLists
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Nested.Point>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Vector>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec>>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Triangle>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Plain.Triangle, global::ProtoPacket.Test.Structs.Plain.TriangleCodec>>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Weighted>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Plain.Weighted, global::ProtoPacket.Test.Structs.Plain.WeightedCodec>>(ref reader, levels),
+                Five = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Glyph>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Plain.Glyph, global::ProtoPacket.Test.Structs.Plain.GlyphCodec>>(ref reader, levels),
+                Six = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Padded>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Plain.Padded, global::ProtoPacket.Test.Structs.Plain.PaddedCodec>>(ref reader, levels),
+                Seven = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<double>, global::ProtoPacket.Codecs.ListCodec<double, global::ProtoPacket.Codecs.F64Codec>>(ref reader, levels),
+                Eight = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::System.Text.Rune>, global::ProtoPacket.Codecs.ListCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Nested.Point>> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Vector>> field1 = default;

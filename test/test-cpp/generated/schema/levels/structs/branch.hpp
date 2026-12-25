@@ -503,6 +503,17 @@ inline Error Type<::levels::structs::Branch>::read_json(JsonReader& in, Value& v
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Option<Type<::levels::structs::Leaf>>>(value.leaf, levels);
+        fields.read<Option<Type<::levels::structs::Twig>>>(value.twig, levels);
+        fields.read<Option<Type<::levels::structs::Bud>>>(value.bud, levels);
+        fields.read<Option<Array<Type<::levels::structs::Bud>, 2>>>(value.pair, levels);
+        fields.read<List<Type<::levels::structs::Bud>>>(value.buds, levels);
+        fields.read<MapCodec<U8, Type<::levels::structs::Bud>>>(value.labels, levels);
+        fields.read<Option<Boxed<Type<::levels::structs::Branch>>>>(value.next, levels);
+        return fields.finish();
+    }
     value.leaf.reset();
     value.twig.reset();
     value.bud.reset();

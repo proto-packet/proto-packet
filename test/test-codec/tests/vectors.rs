@@ -1,5 +1,5 @@
 use proto_packet_codec::CodecError;
-use proto_packet_test_codec::{Vector, codec, from_hex, to_hex, type_tag};
+use proto_packet_test_codec::{JsonVector, Vector, codec, from_hex, to_hex, type_tag};
 use proto_packet_tree::TypeTag;
 
 #[test]
@@ -30,5 +30,17 @@ fn rejects_every_invalid_vector() {
         let result: Result<String, CodecError> =
             codec().decode(&type_tag, from_hex(vector.hex.as_str()).as_slice());
         assert!(result.is_err(), "{vector:?}");
+    }
+}
+
+#[test]
+fn reads_every_json_vector() {
+    for vector in JsonVector::read() {
+        let type_tag: TypeTag = type_tag(vector.type_name.as_str());
+        let hex: Option<String> = codec()
+            .encode(&type_tag, vector.json.as_str())
+            .ok()
+            .map(|bytes: Vec<u8>| to_hex(bytes.as_slice()));
+        assert_eq!(hex, vector.hex, "{vector:?}");
     }
 }

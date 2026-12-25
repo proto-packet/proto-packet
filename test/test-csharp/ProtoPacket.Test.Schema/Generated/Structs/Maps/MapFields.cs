@@ -428,6 +428,21 @@ public readonly struct MapFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<glo
     public static global::ProtoPacket.Test.Structs.Maps.MapFields ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Maps.MapFields fields = new global::ProtoPacket.Test.Structs.Maps.MapFields
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<uint, ulong>, global::ProtoPacket.Codecs.MapCodec<uint, ulong, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.U64Codec>>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<string, string>, global::ProtoPacket.Codecs.MapCodec<string, string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.StringCodec>>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Types.SpecialTypes>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<byte[], global::System.Collections.Generic.List<string>>, global::ProtoPacket.Codecs.MapCodec<byte[], global::System.Collections.Generic.List<string>, global::ProtoPacket.Codecs.BytesCodec, global::ProtoPacket.Codecs.ListCodec<string, global::ProtoPacket.Codecs.StringCodec>>>(ref reader, levels),
+                Five = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<byte, global::System.Collections.Generic.SortedDictionary<byte, bool>>, global::ProtoPacket.Codecs.MapCodec<byte, global::System.Collections.Generic.SortedDictionary<byte, bool>, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Codecs.MapCodec<byte, bool, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Codecs.BoolCodec>>>(ref reader, levels),
+                Six = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<global::System.Guid, float[]>?, global::ProtoPacket.Codecs.NullableCodec<global::System.Collections.Generic.SortedDictionary<global::System.Guid, float[]>, global::ProtoPacket.Codecs.MapCodec<global::System.Guid, float[], global::ProtoPacket.Codecs.UuidCodec, global::ProtoPacket.Codecs.ArrayCodec<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit2>>>>(ref reader, levels),
+                Seven = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<uint, global::ProtoPacket.Test.Structs.Empty_.Empty>, global::ProtoPacket.Codecs.MapCodec<uint, global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.SortedDictionary<uint, ulong>> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.SortedDictionary<string, string>> field1 = default;

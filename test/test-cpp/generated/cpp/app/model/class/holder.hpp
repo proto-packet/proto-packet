@@ -171,6 +171,12 @@ inline Error Type<::app::model::class_::Holder>::write_json(JsonWriter& out, con
 }
 
 inline Error Type<::app::model::class_::Holder>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::app::model::names::Keywords>>(value.keywords);
+        fields.read<Type<::app::model::names::Moved>>(value.renamed);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "keywords") {

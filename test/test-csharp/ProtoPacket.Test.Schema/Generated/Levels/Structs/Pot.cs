@@ -296,6 +296,16 @@ public readonly struct PotCodec : global::ProtoPacket.Codecs.IRefCodec<global::P
     public static global::ProtoPacket.Test.Levels.Structs.Pot ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Levels.Structs.Pot fields = new global::ProtoPacket.Test.Levels.Structs.Pot
+            {
+                Bud = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(ref reader, levels),
+                Buds = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Levels.Structs.Bud> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud>> field1 = default;

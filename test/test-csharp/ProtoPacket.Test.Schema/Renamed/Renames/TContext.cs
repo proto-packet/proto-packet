@@ -267,6 +267,15 @@ public readonly struct TContextCodec : global::ProtoPacket.Codecs.IRefCodec<glob
     public static global::ProtoPacket.Renamed.Renames.TContext ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Renamed.Renames.TContext fields = new global::ProtoPacket.Renamed.Renames.TContext
+            {
+                Value = global::ProtoPacket.Codecs.JsonRead.Field<uint, global::ProtoPacket.Codecs.U32Codec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<uint> field0 = default;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))

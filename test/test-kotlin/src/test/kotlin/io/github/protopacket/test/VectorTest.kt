@@ -2,6 +2,7 @@ package io.github.protopacket.test
 
 import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
+import io.github.protopacket.json.JsonException
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -90,6 +91,23 @@ class VectorTest {
                         Forms.of(vector.type).ref(bytes, 0, bytes.size)
                     }
                 assertEquals(vector.reason(), checked.reason())
+            }
+        }
+    }
+
+    /** Reads the text of each JSON vector to its bytes, or checks that it isn't read. */
+    @TestFactory
+    fun json(): List<DynamicTest> {
+        assertTrue(jsonVectors().isNotEmpty())
+        return jsonVectors().map { vector: JsonVector ->
+            dynamicTest(vector.toString()) {
+                val functions: Functions = functions(vector.type)
+                if (vector.hex == null) {
+                    assertThrows(JsonException::class.java) { functions.fromJson(vector.json) }
+                } else {
+                    val read: Packet = functions.fromJson(vector.json)
+                    assertEquals(vector.hex, HEX.formatHex(read.encode()))
+                }
             }
         }
     }

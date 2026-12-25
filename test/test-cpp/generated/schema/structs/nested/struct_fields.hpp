@@ -274,6 +274,14 @@ inline Error Type<::structs::nested::StructFields>::write_json(JsonWriter& out, 
 }
 
 inline Error Type<::structs::nested::StructFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::structs::nested::Point>>(value.one);
+        fields.read<Option<Type<::structs::nested::Point>>>(value.two);
+        fields.read<Type<::structs::types::SpecialTypes>>(value.three);
+        fields.read<Option<Type<::structs::types::SpecialTypes>>>(value.four);
+        return fields.finish();
+    }
     value.two.reset();
     value.four.reset();
     std::array<bool, 4> seen = {};

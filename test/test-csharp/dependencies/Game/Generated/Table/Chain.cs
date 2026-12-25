@@ -312,6 +312,16 @@ public readonly struct ChainCodec : global::ProtoPacket.Codecs.IRefCodec<global:
     public static global::ProtoPacket.Test.Game.Table_.Chain ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Game.Table_.Chain fields = new global::ProtoPacket.Test.Game.Table_.Chain
+            {
+                Next = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Game.Table_.Chain?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Game.Table_.Chain, global::ProtoPacket.Test.Game.Table_.ChainCodec>>(ref reader, levels),
+                Trail = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Core.Shapes.Trail?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Core.Shapes.Trail, global::ProtoPacket.Test.Core.Shapes.TrailCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Game.Table_.Chain> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Core.Shapes.Trail> field1 = default;

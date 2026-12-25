@@ -125,6 +125,11 @@ inline Error Type<::levels::structs::Twig>::write_json(JsonWriter& out, const Va
 }
 
 inline Error Type<::levels::structs::Twig>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::levels::structs::Leaf>>(value.leaf);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "leaf") {

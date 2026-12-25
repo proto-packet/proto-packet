@@ -140,6 +140,11 @@ inline Error Type<::app::model::defaults::Shades>::write_json(JsonWriter& out, c
 }
 
 inline Error Type<::app::model::defaults::Shades>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Boxed<Array<Enum<::app::model::defaults::Shade>, 2>>>(value.shades);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "shades") {

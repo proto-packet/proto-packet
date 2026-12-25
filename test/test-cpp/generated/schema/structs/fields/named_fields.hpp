@@ -113,6 +113,11 @@ inline Error Type<::structs::fields::NamedFields>::write_json(JsonWriter& out, c
 }
 
 inline Error Type<::structs::fields::NamedFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::structs::fields::GeneralFields>>(value.one);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {

@@ -47,6 +47,25 @@ export function readInvalidVectors() {
 }
 
 /**
+ * A JSON test vector: a text that reads to the encoded bytes in hex, or that isn't read without them.
+ *
+ * @typedef {{ type: string, json: string, hex?: string }} JsonVector
+ */
+
+/**
+ * Reads the JSON test vectors that every language shares.
+ *
+ * @returns {JsonVector[]}
+ */
+export function readJsonVectors() {
+  const path = new URL('../../vectors/json.jsonl', import.meta.url);
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .filter((line) => line.length > 0)
+    .map((line) => /** @type {JsonVector} */ (JSON.parse(line)));
+}
+
+/**
  * The JavaScript names of the types that the schema renames, by their schema names.
  *
  * @type {ReadonlyMap<string, string>}

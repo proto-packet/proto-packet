@@ -162,6 +162,12 @@ inline Error Type<::structs::plain::Weighted>::write_json(JsonWriter& out, const
 }
 
 inline Error Type<::structs::plain::Weighted>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U32>(value.id);
+        fields.read<F32>(value.weight);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "id") {

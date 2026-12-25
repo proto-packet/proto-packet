@@ -297,6 +297,16 @@ public readonly struct WeightedCodec : global::ProtoPacket.Codecs.IRefCodec<glob
     public static global::ProtoPacket.Test.Structs.Plain.Weighted ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Plain.Weighted fields = new global::ProtoPacket.Test.Structs.Plain.Weighted
+            {
+                Id = global::ProtoPacket.Codecs.JsonRead.Field<uint, global::ProtoPacket.Codecs.U32Codec>(ref reader, levels),
+                Weight = global::ProtoPacket.Codecs.JsonRead.Field<float, global::ProtoPacket.Codecs.F32Codec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<uint> field0 = default;
         global::ProtoPacket.Codecs.JsonField<float> field1 = default;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string_view>
 #include <utility>
@@ -24,6 +25,9 @@ using BytesCheck = void (*)(const std::vector<std::uint8_t>& bytes);
 /// A check of any text as the JSON of a type.
 using JsonCheck = void (*)(std::string_view text);
 
+/// A read of a text as the JSON of a type.
+using JsonRead = std::optional<std::vector<std::uint8_t>> (*)(std::string_view text);
+
 /// The checks of a type.
 struct Checks {
     /// The check of each vector.
@@ -37,6 +41,9 @@ struct Checks {
 
     /// The check of any text. (see [check_json])
     JsonCheck json = nullptr;
+
+    /// The read of any text. (see [read_json])
+    JsonRead read = nullptr;
 
     /// Checks if the bytes decode.
     bool (*decodes)(const std::vector<std::uint8_t>& bytes) = nullptr;
@@ -118,6 +125,13 @@ void check_json(std::string_view text) {
     }
 }
 
+/// Reads the JSON `text` of a `T`. Gets the encoded bytes of the value, or none if it isn't read.
+template <typename T>
+std::optional<std::vector<std::uint8_t>> read_json(std::string_view text) {
+    const proto_packet::Result<T> value = proto_packet::from_json<T>(text);
+    return value ? std::optional(encoded(*value)) : std::nullopt;
+}
+
 /// Checks that each change of the encoded `bytes` of a `T` fails to decode, or is one encoding.
 ///
 /// # Note
@@ -183,6 +197,7 @@ inline constexpr Checks checks = {
     .pair = &check_pair<T>,
     .bytes = &check_bytes<T>,
     .json = &check_json<T>,
+    .read = &read_json<T>,
     .decodes = &decodes<T>,
 };
 

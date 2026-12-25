@@ -502,6 +502,22 @@ public readonly struct ArrayFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<g
     public static global::ProtoPacket.Test.Structs.Arrays.ArrayFields ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Arrays.ArrayFields fields = new global::ProtoPacket.Test.Structs.Arrays.ArrayFields
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<float[], global::ProtoPacket.Codecs.ArrayCodec<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit3>>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<bool[], global::ProtoPacket.Codecs.ArrayCodec<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit2>>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Structs.Nested.Point[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Codecs.Digit2>>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<byte[][], global::ProtoPacket.Codecs.ArrayCodec<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>>(ref reader, levels),
+                Five = global::ProtoPacket.Codecs.JsonRead.Field<ushort[]?, global::ProtoPacket.Codecs.NullableCodec<ushort[], global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit4>>>(ref reader, levels),
+                Six = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<uint[]>, global::ProtoPacket.Codecs.ListCodec<uint[], global::ProtoPacket.Codecs.ArrayCodec<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.Digit2>>>(ref reader, levels),
+                Seven = global::ProtoPacket.Codecs.JsonRead.Field<string[], global::ProtoPacket.Codecs.ArrayCodec<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>>(ref reader, levels),
+                Eight = global::ProtoPacket.Codecs.JsonRead.Field<byte[][]?, global::ProtoPacket.Codecs.NullableCodec<byte[][], global::ProtoPacket.Codecs.ArrayCodec<byte[], global::ProtoPacket.Codecs.BytesCodec, global::ProtoPacket.Codecs.Digit2>>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<float[]> field0 = default;
         global::ProtoPacket.Codecs.JsonField<bool[]> field1 = default;

@@ -18,6 +18,9 @@ VECTORS: Path = Path(__file__).parents[2] / "vectors" / "encodings.jsonl"
 INVALID_VECTORS: Path = Path(__file__).parents[2] / "vectors" / "invalid.jsonl"
 """The invalid test vectors, written by hand, which every language's reader rejects."""
 
+JSON_VECTORS: Path = Path(__file__).parents[2] / "vectors" / "json.jsonl"
+"""The JSON test vectors, written by hand, which every language reads alike."""
+
 RENAMES: dict[str, str] = {"renames.NodeRef": "renames.NodeLink"}
 """The types renamed in Python, by their names in the schema."""
 
@@ -88,6 +91,38 @@ def invalid_vectors() -> list[InvalidVector]:
             line["type"],
             bytes.fromhex(line["hex"]),
             pp.Reason[re.sub(r"(?<!^)(?=[A-Z])", "_", line["error"]).upper()],
+        )
+        for line in lines
+    ]
+
+
+@dataclass(frozen=True)
+class JsonVector:
+    """A JSON test vector: a text of a type that reads to the bytes, or that isn't read without them."""
+
+    type_name: str
+    """The name of the type in the schema. (ex: `structs.nested.Point`)"""
+
+    json: str
+    """The JSON text."""
+
+    data: bytes | None
+    """The encoded bytes of the value, or `None` if the text isn't read."""
+
+    def type(self) -> type[Any]:
+        """Gets the class of the type, in the generated package of the test schema."""
+        return Vector(self.type_name, "", b"").type()
+
+
+def json_vectors() -> list[JsonVector]:
+    """Gets every JSON test vector."""
+    with JSON_VECTORS.open(encoding="utf-8") as file:
+        lines: list[dict[str, str]] = [json.loads(line) for line in file]
+    return [
+        JsonVector(
+            line["type"],
+            line["json"],
+            bytes.fromhex(line["hex"]) if "hex" in line else None,
         )
         for line in lines
     ]

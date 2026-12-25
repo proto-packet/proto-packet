@@ -181,6 +181,12 @@ inline Error Type<::structs::layout::Flags>::write_json(JsonWriter& out, const V
 }
 
 inline Error Type<::structs::layout::Flags>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Bool>(value.set);
+        fields.read<Option<U8>>(value.count);
+        return fields.finish();
+    }
     value.count.reset();
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {

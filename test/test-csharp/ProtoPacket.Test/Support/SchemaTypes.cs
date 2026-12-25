@@ -37,7 +37,7 @@ internal static class SchemaTypes
     /// <remarks>
     /// The <paramref name="type"/> is the name of the type in the schema.
     /// </remarks>
-    public static void Call(Type owner, string name, string type, params object[] args)
+    public static void Call(Type owner, string name, string type, params object?[] args)
     {
         (Type value, Type codec) = Types[type];
         Invoke(owner, name, [value, codec], args);
@@ -49,7 +49,7 @@ internal static class SchemaTypes
     /// <remarks>
     /// The <paramref name="type"/> is the name of the type in the schema.
     /// </remarks>
-    public static void CallWithRef(Type owner, string name, string type, params object[] args)
+    public static void CallWithRef(Type owner, string name, string type, params object?[] args)
     {
         (Type value, Type codec) = Types[type];
         Type reference = Form(value, "Ref");
@@ -84,7 +84,7 @@ internal static class SchemaTypes
     /// <summary>
     /// Calls the generic method with the <paramref name="name"/> of the <paramref name="owner"/> with the <paramref name="types"/>.
     /// </summary>
-    private static void Invoke(Type owner, string name, Type[] types, object[] args)
+    private static void Invoke(Type owner, string name, Type[] types, object?[] args)
     {
         BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static;
         MethodInfo method = owner.GetMethod(name, flags)!;

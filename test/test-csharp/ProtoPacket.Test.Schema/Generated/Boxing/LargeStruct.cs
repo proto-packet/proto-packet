@@ -273,6 +273,15 @@ public readonly struct LargeStructCodec : global::ProtoPacket.Codecs.IRefCodec<g
     public static global::ProtoPacket.Test.Boxing.LargeStruct ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Boxing.LargeStruct fields = new global::ProtoPacket.Test.Boxing.LargeStruct
+            {
+                Large = global::ProtoPacket.Codecs.JsonRead.Field<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit4, global::ProtoPacket.Codecs.Digit1>, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit4>>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<byte[]> field0 = default;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))

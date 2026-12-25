@@ -175,6 +175,13 @@ inline Error Type<::structs::layout::Texts>::write_json(JsonWriter& out, const V
 }
 
 inline Error Type<::structs::layout::Texts>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<String>(value.one);
+        fields.read<String>(value.two);
+        fields.read<String>(value.three);
+        return fields.finish();
+    }
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {

@@ -246,6 +246,13 @@ inline Error Type<::structs::layout::OddArrays>::write_json(JsonWriter& out, con
 }
 
 inline Error Type<::structs::layout::OddArrays>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Array<Array<Bool, 3>, 2>>(value.flags);
+        fields.read<Array<Type<::structs::empty::Empty>, 2>>(value.empties);
+        fields.read<Bool>(value.last);
+        return fields.finish();
+    }
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "flags") {

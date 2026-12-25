@@ -266,6 +266,15 @@ public readonly struct MeshCodec : global::ProtoPacket.Codecs.IRefCodec<global::
     public static global::ProtoPacket.Bench.PpStruct.Mesh_.Mesh ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Bench.PpStruct.Mesh_.Mesh fields = new global::ProtoPacket.Bench.PpStruct.Mesh_.Mesh
+            {
+                Triangles = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Bench.PpStruct.Mesh_.Triangle>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Bench.PpStruct.Mesh_.Triangle, global::ProtoPacket.Bench.PpStruct.Mesh_.TriangleCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.List<global::ProtoPacket.Bench.PpStruct.Mesh_.Triangle>> field0 = default;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))

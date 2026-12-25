@@ -269,6 +269,15 @@ public readonly struct HolderCodec : global::ProtoPacket.Codecs.IRefCodec<global
     public static global::ProtoPacket.Test.Deprecated.Holder ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Deprecated.Holder fields = new global::ProtoPacket.Test.Deprecated.Holder
+            {
+                Point = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Deprecated.OldPoint, global::ProtoPacket.Test.Deprecated.OldPointCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Deprecated.OldPoint> field0 = default;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))

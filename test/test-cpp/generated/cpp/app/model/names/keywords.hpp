@@ -246,6 +246,14 @@ inline Error Type<::app::model::names::Keywords>::write_json(JsonWriter& out, co
 }
 
 inline Error Type<::app::model::names::Keywords>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U8>(value.class_);
+        fields.read<U8>(value.int_);
+        fields.read<U8>(value.std_);
+        fields.read<U8>(value.assert_);
+        return fields.finish();
+    }
     std::array<bool, 4> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "class") {

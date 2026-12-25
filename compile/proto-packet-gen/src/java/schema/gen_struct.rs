@@ -9,7 +9,7 @@ use code_gen::java::{
     WithFields, WithFunctions, WithImplements, WithModifiers, WithResult, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
-use proto_packet_tree::{ModPath, Struct, StructField, TypeDec};
+use proto_packet_tree::{ModPath, Struct, StructField, TypeDec, TypeTag};
 
 /// A field of a struct, with its layout.
 pub(crate) struct LaidField<'a> {
@@ -572,7 +572,7 @@ impl JavaGenerator {
     ///
     /// # Note
     /// - The array has an element for each field, in the order they are declared.
-    /// - A `null` is an absent optional value, even when the type of a value is optional.
+    /// - A `null` is an absent value, unless the type of a value is optional.
     fn gen_struct_read_json_array(
         &self,
         file: &JvmFile<'_>,
@@ -595,6 +595,16 @@ impl JavaGenerator {
             let set: String = format!("{} = {read}", stored.stored(value));
             if !stored.field.is_optional {
                 block.add_semi(set);
+                continue;
+            }
+            if let (ValueKind::Codec(codec), TypeTag::Option { .. }) =
+                (&field.kind, stored.field.type_tag)
+            {
+                block.add_semi(format!(
+                    "{} = {}.option({codec}).readJson({reader}).orElse(null)",
+                    stored.stored(value),
+                    file.rt("codec.Containers")
+                ));
                 continue;
             }
             let mut set: Block = Block::default().with_semi(set);

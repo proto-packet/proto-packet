@@ -1699,6 +1699,9 @@ func (v *KeyOrder) DecodeJSON(r *protopacket.JSONReader) {
 					v.Floats[x2.Key] = x2.Value
 				}
 			}
+			if _, ok2 := protopacket.SortedEntries(v.Floats, protopacket.CompareFloat[float32]); !ok2 {
+				r.Fail("a repeated key")
+			}
 		}
 		if r.Field(3, 10) {
 			v.Dates = make(map[protopacket.Date]uint8)
@@ -1890,6 +1893,9 @@ func (v *KeyOrder) DecodeJSON(r *protopacket.JSONReader) {
 								}
 								v.Floats[x14.Key] = x14.Value
 							}
+						}
+						if _, ok14 := protopacket.SortedEntries(v.Floats, protopacket.CompareFloat[float32]); !ok14 {
+							r.Fail("a repeated key")
 						}
 					}
 				case "dates":

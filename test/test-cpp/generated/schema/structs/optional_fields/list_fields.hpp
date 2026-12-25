@@ -260,6 +260,13 @@ inline Error Type<::structs::optional_fields::ListFields>::write_json(JsonWriter
 }
 
 inline Error Type<::structs::optional_fields::ListFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Option<Array<U8, 3>>>(value.one);
+        fields.read<Option<List<U8>>>(value.two);
+        fields.read<Option<MapCodec<String, U8>>>(value.three);
+        return fields.finish();
+    }
     value.one.reset();
     value.two.reset();
     value.three.reset();

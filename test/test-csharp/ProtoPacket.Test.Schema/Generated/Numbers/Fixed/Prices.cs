@@ -297,6 +297,16 @@ public readonly struct PricesCodec : global::ProtoPacket.Codecs.IRefCodec<global
     public static global::ProtoPacket.Test.Numbers.Fixed.Prices ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Numbers.Fixed.Prices fields = new global::ProtoPacket.Test.Numbers.Fixed.Prices
+            {
+                Low = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>>(ref reader, levels),
+                High = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>> field1 = default;

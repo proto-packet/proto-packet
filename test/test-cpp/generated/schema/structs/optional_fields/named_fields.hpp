@@ -141,6 +141,11 @@ inline Error Type<::structs::optional_fields::NamedFields>::read_json(JsonReader
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Option<Type<::structs::optional_fields::GeneralFields>>>(value.one, levels);
+        return fields.finish();
+    }
     value.one.reset();
     std::array<bool, 1> seen = {};
     return read_object(in, [&](std::string_view key) {

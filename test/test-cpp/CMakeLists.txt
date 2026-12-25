@@ -101,6 +101,7 @@ target_link_libraries(vectors PRIVATE type_checks)
 target_compile_definitions(vectors PRIVATE
     PROTO_PACKET_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/encodings.jsonl"
     PROTO_PACKET_INVALID_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/invalid.jsonl"
+    PROTO_PACKET_JSON_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/json.jsonl"
 )
 
 # HTTP: the transport and the server adapter, which the tests call each other with

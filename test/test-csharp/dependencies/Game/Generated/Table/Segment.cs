@@ -302,6 +302,16 @@ public readonly struct SegmentCodec : global::ProtoPacket.Codecs.IRefCodec<globa
     public static global::ProtoPacket.Test.Game.Table_.Segment ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Game.Table_.Segment fields = new global::ProtoPacket.Test.Game.Table_.Segment
+            {
+                Start = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Core.Shapes.Point, global::ProtoPacket.Test.Core.Shapes.PointCodec>(ref reader, levels),
+                End = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Core.Shapes.Point, global::ProtoPacket.Test.Core.Shapes.PointCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Core.Shapes.Point> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Core.Shapes.Point> field1 = default;

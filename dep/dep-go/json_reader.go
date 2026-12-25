@@ -536,14 +536,11 @@ func (r *JSONReader) Uint128() Uint128 {
 
 // Int128 reads an i128, as text or as a number.
 func (r *JSONReader) Int128() Int128 {
-	if r.peek() != '"' {
-		return Int128From(r.Int(64))
-	}
-	text, ok := r.text()
+	text, ok := r.textOrInteger()
 	if !ok {
 		return Int128{}
 	}
-	v, ok := ParseInt128(string(text))
+	v, ok := ParseInt128(text)
 	if !ok {
 		r.Fail("an invalid i128")
 	}

@@ -336,6 +336,14 @@ inline Error Type<::test::game::table::Round>::read_json(JsonReader& in, Value& 
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Option<Type<::test::game::table::Stake>>>(value.stake, levels);
+        fields.read<Array<Type<::test::core::shapes::Stride>, 2>>(value.steps, levels);
+        fields.read<Option<Enum<::test::core::money::Currency>>>(value.currency, levels);
+        fields.read<Option<Type<::test::core::money::Payment>>>(value.payment, levels);
+        return fields.finish();
+    }
     value.stake.reset();
     value.currency.reset();
     value.payment.reset();

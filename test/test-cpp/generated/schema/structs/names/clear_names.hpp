@@ -162,6 +162,12 @@ inline Error Type<::structs::names::ClearNames>::write_json(JsonWriter& out, con
 }
 
 inline Error Type<::structs::names::ClearNames>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U8>(value.name);
+        fields.read<U8>(value.clear_name);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "name") {

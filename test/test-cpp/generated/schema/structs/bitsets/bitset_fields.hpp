@@ -239,6 +239,14 @@ inline Error Type<::structs::bitsets::BitsetFields>::write_json(JsonWriter& out,
 }
 
 inline Error Type<::structs::bitsets::BitsetFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<BitsetCodec>(value.one);
+        fields.read<Option<BitsetCodec>>(value.two);
+        fields.read<List<BitsetCodec>>(value.three);
+        fields.read<MapCodec<BitsetCodec, BitsetCodec>>(value.four);
+        return fields.finish();
+    }
     value.two.reset();
     std::array<bool, 4> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {

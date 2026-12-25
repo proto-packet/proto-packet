@@ -26,10 +26,14 @@ def _reject_constant(name: str) -> NoReturn:
 
 
 def _parse_json_int(text: str) -> int | float:
-    """Parses a JSON integer token, treating `-0` as `-0.0` like Rust's `serde_json`."""
-    if text == "-0":
-        return -0.0
-    return int(text)
+    """Parses a JSON integer token, as a `float` where Rust's `serde_json` reads one.
+
+    - `-0` is a `float`, and so is an integer that neither a `u64` nor an `i64` holds.
+    """
+    if text == "-0" or len(text) > 20:
+        return float(text)
+    value: int = int(text)
+    return value if -(1 << 63) <= value < 1 << 64 else float(text)
 
 
 def _check_json_depth(text: str) -> None:

@@ -399,6 +399,15 @@ inline Error Type<::structs::optional_fields::TimeFields>::write_json(JsonWriter
 }
 
 inline Error Type<::structs::optional_fields::TimeFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Option<NanotimeCodec>>(value.one);
+        fields.read<Option<MicrotimeCodec>>(value.two);
+        fields.read<Option<MillitimeCodec>>(value.three);
+        fields.read<Option<DateCodec>>(value.four);
+        fields.read<Option<DurationCodec>>(value.five);
+        return fields.finish();
+    }
     value.one.reset();
     value.two.reset();
     value.three.reset();

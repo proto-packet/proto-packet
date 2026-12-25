@@ -418,6 +418,21 @@ public readonly struct LogEntryCodec : global::ProtoPacket.Codecs.IRefCodec<glob
     public static global::ProtoPacket.Bench.PpStruct.Log_.LogEntry ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Bench.PpStruct.Log_.LogEntry fields = new global::ProtoPacket.Bench.PpStruct.Log_.LogEntry
+            {
+                Timestamp = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>(ref reader, levels),
+                Address = global::ProtoPacket.Codecs.JsonRead.Field<string, global::ProtoPacket.Codecs.StringCodec>(ref reader, levels),
+                Method = global::ProtoPacket.Codecs.JsonRead.Field<string, global::ProtoPacket.Codecs.StringCodec>(ref reader, levels),
+                Path = global::ProtoPacket.Codecs.JsonRead.Field<string, global::ProtoPacket.Codecs.StringCodec>(ref reader, levels),
+                Status = global::ProtoPacket.Codecs.JsonRead.Field<ushort, global::ProtoPacket.Codecs.U16Codec>(ref reader, levels),
+                Size = global::ProtoPacket.Codecs.JsonRead.Field<uint, global::ProtoPacket.Codecs.U32Codec>(ref reader, levels),
+                UserAgent = global::ProtoPacket.Codecs.JsonRead.Field<string, global::ProtoPacket.Codecs.StringCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Millitime> field0 = default;
         global::ProtoPacket.Codecs.JsonField<string> field1 = default;

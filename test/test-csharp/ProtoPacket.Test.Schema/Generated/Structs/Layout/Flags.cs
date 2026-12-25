@@ -305,6 +305,16 @@ public readonly struct FlagsCodec : global::ProtoPacket.Codecs.IRefCodec<global:
     public static global::ProtoPacket.Test.Structs.Layout.Flags ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Layout.Flags fields = new global::ProtoPacket.Test.Structs.Layout.Flags
+            {
+                Set = global::ProtoPacket.Codecs.JsonRead.Field<bool, global::ProtoPacket.Codecs.BoolCodec>(ref reader, levels),
+                Count = global::ProtoPacket.Codecs.JsonRead.Field<byte?, global::ProtoPacket.Codecs.ValueNullableCodec<byte, global::ProtoPacket.Codecs.U8Codec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<bool> field0 = default;
         global::ProtoPacket.Codecs.JsonField<byte> field1 = default;

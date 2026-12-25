@@ -715,6 +715,20 @@ inline Error Type<::structs::optional_fields::IntegerFields>::write_json(JsonWri
 }
 
 inline Error Type<::structs::optional_fields::IntegerFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Option<U8>>(value.one);
+        fields.read<Option<U16>>(value.two);
+        fields.read<Option<U32>>(value.three);
+        fields.read<Option<U64>>(value.four);
+        fields.read<Option<U128>>(value.five);
+        fields.read<Option<I8>>(value.six);
+        fields.read<Option<I16>>(value.seven);
+        fields.read<Option<I32>>(value.eight);
+        fields.read<Option<I64>>(value.nine);
+        fields.read<Option<I128>>(value.ten);
+        return fields.finish();
+    }
     value.one.reset();
     value.two.reset();
     value.three.reset();

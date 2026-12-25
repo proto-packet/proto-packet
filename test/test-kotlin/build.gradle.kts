@@ -69,6 +69,7 @@ sourceSets.main {
 tasks.test {
     systemProperty("vectors", file("../vectors/encodings.jsonl").absolutePath)
     systemProperty("invalidVectors", file("../vectors/invalid.jsonl").absolutePath)
+    systemProperty("jsonVectors", file("../vectors/json.jsonl").absolutePath)
     systemProperty("serviceVectors", file("../vectors/services.jsonl").absolutePath)
 }
 

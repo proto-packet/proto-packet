@@ -266,6 +266,15 @@ public readonly struct LogCodec : global::ProtoPacket.Codecs.IRefCodec<global::P
     public static global::ProtoPacket.Bench.PpStruct.Log_.Log ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Bench.PpStruct.Log_.Log fields = new global::ProtoPacket.Bench.PpStruct.Log_.Log
+            {
+                Entries = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Bench.PpStruct.Log_.LogEntry>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Bench.PpStruct.Log_.LogEntry, global::ProtoPacket.Bench.PpStruct.Log_.LogEntryCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.List<global::ProtoPacket.Bench.PpStruct.Log_.LogEntry>> field0 = default;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))

@@ -531,6 +531,18 @@ inline Error Type<::structs::arrays::ArrayFields>::write_json(JsonWriter& out, c
 }
 
 inline Error Type<::structs::arrays::ArrayFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Array<F32, 3>>(value.one);
+        fields.read<Array<Bool, 2>>(value.two);
+        fields.read<Array<Type<::structs::nested::Point>, 2>>(value.three);
+        fields.read<Array<Array<U8, 3>, 2>>(value.four);
+        fields.read<Option<Array<U16, 4>>>(value.five);
+        fields.read<List<Array<U32, 2>>>(value.six);
+        fields.read<Array<String, 2>>(value.seven);
+        fields.read<Option<Array<List<U8>, 2>>>(value.eight);
+        return fields.finish();
+    }
     value.five.reset();
     value.eight.reset();
     std::array<bool, 8> seen = {};

@@ -173,6 +173,12 @@ inline Error Type<::test::game::table::Segment>::write_json(JsonWriter& out, con
 }
 
 inline Error Type<::test::game::table::Segment>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::test::core::shapes::Point>>(value.start);
+        fields.read<Type<::test::core::shapes::Point>>(value.end);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "start") {

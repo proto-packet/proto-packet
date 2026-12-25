@@ -382,6 +382,18 @@ public readonly struct RoundCodec : global::ProtoPacket.Codecs.IRefCodec<global:
     public static global::ProtoPacket.Test.Game.Table_.Round ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Game.Table_.Round fields = new global::ProtoPacket.Test.Game.Table_.Round
+            {
+                Stake = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Game.Table_.Stake?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Game.Table_.Stake, global::ProtoPacket.Test.Game.Table_.StakeCodec>>(ref reader, levels),
+                Steps = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Core.Shapes.Stride[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Core.Shapes.Stride, global::ProtoPacket.Test.Core.Shapes.StrideCodec, global::ProtoPacket.Codecs.Digit2>>(ref reader, levels),
+                Currency = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Core.Money.Currency?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Test.Core.Money.Currency, global::ProtoPacket.Test.Core.Money.CurrencyCodec>>(ref reader, levels),
+                Payment = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Core.Money.Payment?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Core.Money.Payment, global::ProtoPacket.Test.Core.Money.PaymentCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Game.Table_.Stake> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Core.Shapes.Stride[]> field1 = default;

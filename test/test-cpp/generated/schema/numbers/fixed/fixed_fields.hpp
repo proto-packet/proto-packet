@@ -542,6 +542,20 @@ inline Error Type<::numbers::fixed::FixedFields>::read_json(JsonReader& in, Valu
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<FixedCodec<18, 2>>(value.one, levels);
+        fields.read<FixedCodec<19, 2>>(value.two, levels);
+        fields.read<FixedCodec<38, 38>>(value.three, levels);
+        fields.read<FixedCodec<1, 0>>(value.four, levels);
+        fields.read<Option<FixedCodec<10, 2>>>(value.five, levels);
+        fields.read<List<FixedCodec<10, 2>>>(value.six, levels);
+        fields.read<Array<FixedCodec<30, 10>, 2>>(value.seven, levels);
+        fields.read<SetCodec<FixedCodec<5, 0>>>(value.eight, levels);
+        fields.read<MapCodec<FixedCodec<10, 2>, FixedCodec<20, 5>>>(value.nine, levels);
+        fields.read<List<Type<::numbers::fixed::Prices>>>(value.ten, levels);
+        return fields.finish();
+    }
     value.five.reset();
     std::array<bool, 10> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {

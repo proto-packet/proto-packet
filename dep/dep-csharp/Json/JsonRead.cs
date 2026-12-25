@@ -96,6 +96,32 @@ public static class JsonRead
     }
 
     /// <summary>
+    /// Reads the next field of a struct that is an array of its fields, with the codec of the whole field.
+    /// </summary>
+    /// <exception cref="PacketException">The value isn't valid, or the array is at its end.</exception>
+    public static T Field<T, TCodec>(ref Utf8JsonReader reader, int levels)
+        where TCodec : ICodec<T>
+    {
+        if (!NextElement(ref reader))
+        {
+            throw PacketException.Json("an array has fewer values than the struct has fields");
+        }
+        return TCodec.ReadJson(ref reader, levels);
+    }
+
+    /// <summary>
+    /// Moves to the end of a struct that is an array of its fields.
+    /// </summary>
+    /// <exception cref="PacketException">The array has another value.</exception>
+    public static void EndFields(ref Utf8JsonReader reader)
+    {
+        if (NextElement(ref reader))
+        {
+            throw PacketException.Json("an array has more values than the struct has fields");
+        }
+    }
+
+    /// <summary>
     /// Checks the token is <c>null</c>.
     /// </summary>
     public static void Null(ref Utf8JsonReader reader)

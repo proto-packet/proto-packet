@@ -162,6 +162,12 @@ inline Error Type<::numbers::fixed::Prices>::write_json(JsonWriter& out, const V
 }
 
 inline Error Type<::numbers::fixed::Prices>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<FixedCodec<10, 2>>(value.low);
+        fields.read<FixedCodec<10, 2>>(value.high);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "low") {

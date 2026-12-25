@@ -465,6 +465,20 @@ inline Error Type<::structs::layout::ManyBits>::write_json(JsonWriter& out, cons
 }
 
 inline Error Type<::structs::layout::ManyBits>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Bool>(value.one);
+        fields.read<Bool>(value.two);
+        fields.read<Bool>(value.three);
+        fields.read<Bool>(value.four);
+        fields.read<Bool>(value.five);
+        fields.read<Bool>(value.six);
+        fields.read<Bool>(value.seven);
+        fields.read<Bool>(value.eight);
+        fields.read<Bool>(value.nine);
+        fields.read<Option<Bool>>(value.ten);
+        return fields.finish();
+    }
     value.ten.reset();
     std::array<bool, 10> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {

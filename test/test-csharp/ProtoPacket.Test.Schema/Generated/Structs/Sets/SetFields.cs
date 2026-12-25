@@ -453,6 +453,22 @@ public readonly struct SetFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<glo
     public static global::ProtoPacket.Test.Structs.Sets.SetFields ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Sets.SetFields fields = new global::ProtoPacket.Test.Structs.Sets.SetFields
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedSet<uint>, global::ProtoPacket.Codecs.SetCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedSet<string>, global::ProtoPacket.Codecs.SetCodec<string, global::ProtoPacket.Codecs.StringCodec>>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedSet<global::ProtoPacket.Test.Structs.Nested.Point>, global::ProtoPacket.Codecs.SetCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedSet<byte[]>, global::ProtoPacket.Codecs.SetCodec<byte[], global::ProtoPacket.Codecs.BytesCodec>>(ref reader, levels),
+                Five = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedSet<global::System.Collections.Generic.SortedSet<byte>>, global::ProtoPacket.Codecs.SetCodec<global::System.Collections.Generic.SortedSet<byte>, global::ProtoPacket.Codecs.SetCodec<byte, global::ProtoPacket.Codecs.U8Codec>>>(ref reader, levels),
+                Six = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedSet<global::System.Guid>?, global::ProtoPacket.Codecs.NullableCodec<global::System.Collections.Generic.SortedSet<global::System.Guid>, global::ProtoPacket.Codecs.SetCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>>>(ref reader, levels),
+                Seven = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedSet<global::ProtoPacket.Test.Structs.Empty_.Empty>, global::ProtoPacket.Codecs.SetCodec<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>>(ref reader, levels),
+                Eight = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedSet<bool>, global::ProtoPacket.Codecs.SetCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.SortedSet<uint>> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.SortedSet<string>> field1 = default;

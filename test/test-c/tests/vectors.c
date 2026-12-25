@@ -1,3 +1,5 @@
+#include <stdlib.h>
+
 #include "tests.h"
 
 /** The most bytes of a line of the vectors. */
@@ -86,9 +88,60 @@ static void test_invalid(void) {
     (void)fclose(file);
 }
 
+/** Checks that the `json` of the `type` reads to the bytes of the `hex`, or isn't read without it. */
+static void check_json_vector(const pp_type *type, const char *json, const char *hex) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    void *value = support_alloc(type->size);
+    pp_error error = pp_read_json(type, json, strlen(json), &arena, value);
+    if (hex == NULL) {
+        CHECK(error != PP_OK);
+    } else if (CHECK_OK(error)) {
+        size_t len = strlen(hex) / 2;
+        uint8_t *bytes = support_alloc(len + 1);
+        CHECK(support_from_hex(hex, bytes, len) == len);
+        support_check_bytes(type, value, bytes, len);
+        free(bytes);
+    }
+    free(value);
+    pp_arena_free(&arena);
+}
+
+/** Checks that the text of each JSON vector reads to its bytes, or isn't read. */
+static void test_json_vectors(void) {
+    FILE *file = fopen(PACKET_JSON_VECTORS, "r");
+    if (!CHECK(file != NULL)) {
+        return;
+    }
+    static char line[VECTORS_MAX_LINE];
+    size_t count = 0;
+    while (fgets(line, VECTORS_MAX_LINE, file) != NULL) {
+        char *type_start = support_find_string(line, "type");
+        char *json_start = support_find_string(line, "json");
+        char *hex_start = support_find_string(line, "hex");
+        const char *type_name = support_unescape(type_start);
+        const char *json = support_unescape(json_start);
+        const char *hex = support_unescape(hex_start);
+        const pp_type *type = type_name == NULL ? NULL : support_type_named(type_name);
+        if (!CHECK(type != NULL && json != NULL)) {
+            continue;
+        }
+        int failures = support_failures();
+        check_json_vector(type, json, hex);
+        if (support_failures() != failures) {
+            (void)fprintf(stderr, "  %s %s\n", type_name, json);
+        }
+        count++;
+    }
+    CHECK(count > 0);
+    (void)printf("  %zu JSON vectors\n", count);
+    (void)fclose(file);
+}
+
 const test_case vector_tests[] = {
     {"encodings", test_encodings},
     {"invalid", test_invalid},
+    {"json_vectors", test_json_vectors},
 };
 
 const size_t vector_test_count = sizeof vector_tests / sizeof vector_tests[0];

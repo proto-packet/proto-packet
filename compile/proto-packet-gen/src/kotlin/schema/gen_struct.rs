@@ -1,5 +1,5 @@
 use crate::jvm::{CodecConstants, Form, JvmField, JvmFile, JvmNames, JvmTypes};
-use crate::kotlin::{KotlinGenerator, Locals, StoredField};
+use crate::kotlin::{KotlinGenerator, Locals, StoredField, ValueKind};
 use crate::{Docs, FieldLayout, FieldPresence, GenError, StructBit, StructLayout};
 use code_gen::kotlin::{
     Class, Function, IfStatement, Object, Var, VarInit, WhenCase, WhenStatement, WhileLoop,
@@ -511,7 +511,7 @@ impl KotlinGenerator {
     ///
     /// # Note
     /// - The array has an element for each field, in the order they are declared.
-    /// - A `null` is an absent optional value, even when the type of a value is optional.
+    /// - A `null` is an absent value, unless the type of a value is optional.
     fn gen_struct_read_json_array(
         &self,
         file: &JvmFile<'_>,
@@ -531,6 +531,15 @@ impl KotlinGenerator {
             let set: String = format!("{local} = {read}");
             if !field.is_optional() {
                 block.add_literal(set);
+                continue;
+            }
+            if let (ValueKind::Codec(codec), TypeTag::Option { .. }) =
+                (&field.kind, field.type_tag())
+            {
+                block.add_literal(format!(
+                    "{local} = {}.option({codec}).readJson({reader}).orElse(null)",
+                    file.rt("codec.Containers")
+                ));
                 continue;
             }
             block.add_statement(

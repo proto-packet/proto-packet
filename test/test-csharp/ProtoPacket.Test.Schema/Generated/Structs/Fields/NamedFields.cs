@@ -267,6 +267,15 @@ public readonly struct NamedFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<g
     public static global::ProtoPacket.Test.Structs.Fields.NamedFields ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Fields.NamedFields fields = new global::ProtoPacket.Test.Structs.Fields.NamedFields
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Structs.Fields.GeneralFields, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Structs.Fields.GeneralFields> field0 = default;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))

@@ -210,6 +210,12 @@ inline Error Type<::structs::optional_fields::FloatFields>::write_json(JsonWrite
 }
 
 inline Error Type<::structs::optional_fields::FloatFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Option<F32>>(value.one);
+        fields.read<Option<F64>>(value.two);
+        return fields.finish();
+    }
     value.one.reset();
     value.two.reset();
     std::array<bool, 2> seen = {};

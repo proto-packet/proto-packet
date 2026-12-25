@@ -340,6 +340,17 @@ public readonly struct OddArraysCodec : global::ProtoPacket.Codecs.IRefCodec<glo
     public static global::ProtoPacket.Test.Structs.Layout.OddArrays ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Layout.OddArrays fields = new global::ProtoPacket.Test.Structs.Layout.OddArrays
+            {
+                Flags = global::ProtoPacket.Codecs.JsonRead.Field<bool[][], global::ProtoPacket.Codecs.ArrayCodec<bool[], global::ProtoPacket.Codecs.ArrayCodec<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>>(ref reader, levels),
+                Empties = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Structs.Empty_.Empty[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec, global::ProtoPacket.Codecs.Digit2>>(ref reader, levels),
+                Last = global::ProtoPacket.Codecs.JsonRead.Field<bool, global::ProtoPacket.Codecs.BoolCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<bool[][]> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Structs.Empty_.Empty[]> field1 = default;

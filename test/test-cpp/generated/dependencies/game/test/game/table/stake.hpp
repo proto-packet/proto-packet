@@ -128,6 +128,11 @@ inline Error Type<::test::game::table::Stake>::write_json(JsonWriter& out, const
 }
 
 inline Error Type<::test::game::table::Stake>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::test::core::money::Amount>>(value.amount);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "amount") {

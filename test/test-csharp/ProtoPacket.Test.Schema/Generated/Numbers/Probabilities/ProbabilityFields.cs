@@ -478,6 +478,22 @@ public readonly struct ProbabilityFieldsCodec : global::ProtoPacket.Codecs.IRefC
     public static global::ProtoPacket.Test.Numbers.Probabilities.ProbabilityFields ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Numbers.Probabilities.ProbabilityFields fields = new global::ProtoPacket.Test.Numbers.Probabilities.ProbabilityFields
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Probability8, global::ProtoPacket.Codecs.P8Codec>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Probability16, global::ProtoPacket.Codecs.P16Codec>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Probability32, global::ProtoPacket.Codecs.P32Codec>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Probability8?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Probability8, global::ProtoPacket.Codecs.P8Codec>>(ref reader, levels),
+                Five = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Probability32>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Probability32, global::ProtoPacket.Codecs.P32Codec>>(ref reader, levels),
+                Six = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Probability16[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Probability16, global::ProtoPacket.Codecs.P16Codec, global::ProtoPacket.Codecs.Digit3>>(ref reader, levels),
+                Seven = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Probability8, global::ProtoPacket.Probability32>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Probability8, global::ProtoPacket.Probability32, global::ProtoPacket.Codecs.P8Codec, global::ProtoPacket.Codecs.P32Codec>>(ref reader, levels),
+                Eight = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Test.Numbers.Probabilities.Odds>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Numbers.Probabilities.Odds, global::ProtoPacket.Test.Numbers.Probabilities.OddsCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Probability8> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Probability16> field1 = default;

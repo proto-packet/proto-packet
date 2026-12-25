@@ -65,6 +65,27 @@ export function readInvalidVectors(): InvalidVector[] {
     .map((line: string): InvalidVector => JSON.parse(line) as InvalidVector);
 }
 
+/** A JSON test vector: a text that reads to the encoded bytes, or that isn't read without them. */
+export interface JsonVector {
+  /** The schema name of the type. (ex: `structs.nested.Point`) */
+  readonly type: string;
+
+  /** The JSON text. */
+  readonly json: string;
+
+  /** The encoded bytes, in hex. */
+  readonly hex?: string;
+}
+
+/** Reads the JSON test vectors that every language shares. */
+export function readJsonVectors(): JsonVector[] {
+  const path: URL = new URL('../../vectors/json.jsonl', import.meta.url);
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .filter((line: string): boolean => line.length > 0)
+    .map((line: string): JsonVector => JSON.parse(line) as JsonVector);
+}
+
 /** The TypeScript names of the types that the schema renames, by their schema names. */
 const RENAMES: ReadonlyMap<string, string> = new Map([['renames.NodeRef', 'NodeLink']]);
 

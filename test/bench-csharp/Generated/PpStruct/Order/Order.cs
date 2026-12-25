@@ -450,6 +450,22 @@ public readonly struct OrderCodec : global::ProtoPacket.Codecs.IRefCodec<global:
     public static global::ProtoPacket.Bench.PpStruct.Order_.Order ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Bench.PpStruct.Order_.Order fields = new global::ProtoPacket.Bench.PpStruct.Order_.Order
+            {
+                Id = global::ProtoPacket.Codecs.JsonRead.Field<ulong, global::ProtoPacket.Codecs.U64Codec>(ref reader, levels),
+                Customer = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Bench.PpStruct.Order_.Customer, global::ProtoPacket.Bench.PpStruct.Order_.CustomerCodec>(ref reader, levels),
+                Items = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.List<global::ProtoPacket.Bench.PpStruct.Order_.LineItem>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Bench.PpStruct.Order_.LineItem, global::ProtoPacket.Bench.PpStruct.Order_.LineItemCodec>>(ref reader, levels),
+                Attributes = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Collections.Generic.SortedDictionary<string, string>, global::ProtoPacket.Codecs.MapCodec<string, string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.StringCodec>>(ref reader, levels),
+                Status = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Bench.PpStruct.Order_.Status, global::ProtoPacket.Bench.PpStruct.Order_.StatusCodec>(ref reader, levels),
+                Payment = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Bench.PpStruct.Order_.Payment, global::ProtoPacket.Bench.PpStruct.Order_.PaymentCodec>(ref reader, levels),
+                Created = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>(ref reader, levels),
+                Notes = global::ProtoPacket.Codecs.JsonRead.Field<string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<ulong> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Bench.PpStruct.Order_.Customer> field1 = default;

@@ -447,6 +447,18 @@ inline Error Type<::structs::optional_values::OptionalValues>::read_json(JsonRea
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<List<Option<U32>>>(value.one, levels);
+        fields.read<Array<Option<String>, 3>>(value.two, levels);
+        fields.read<MapCodec<Option<U8>, Option<String>>>(value.three, levels);
+        fields.read<Option<Option<U8>>>(value.four, levels);
+        fields.read<Option<Option<String>>>(value.five, levels);
+        fields.read<List<Option<Enum<::structs::optional_values::Color>>>>(value.six, levels);
+        fields.read<List<Option<Type<::structs::optional_values::Shape>>>>(value.seven, levels);
+        fields.read<Array<Option<Bool>, 2>>(value.eight, levels);
+        return fields.finish();
+    }
     value.four.reset();
     value.five.reset();
     std::array<bool, 8> seen = {};

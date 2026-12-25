@@ -365,6 +365,18 @@ public readonly struct StructFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<
     public static global::ProtoPacket.Test.Structs.Nested.StructFields ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Nested.StructFields fields = new global::ProtoPacket.Test.Structs.Nested.StructFields
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Structs.Nested.Point?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Structs.Types.SpecialTypes?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Structs.Nested.Point> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Structs.Nested.Point> field1 = default;

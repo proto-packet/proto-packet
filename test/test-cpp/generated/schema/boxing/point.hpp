@@ -162,6 +162,12 @@ inline Error Type<::boxing::Point>::write_json(JsonWriter& out, const Value& val
 }
 
 inline Error Type<::boxing::Point>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<I32>(value.x);
+        fields.read<I32>(value.y);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "x") {

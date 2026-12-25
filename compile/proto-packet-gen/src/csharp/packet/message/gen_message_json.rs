@@ -17,7 +17,7 @@ impl CSharpGenerator {
         fields: &[CSharpField],
         type_path: &str,
     ) -> Function {
-        let mut function: Function = self.codec_read_json(type_path);
+        let mut function: Function = self.codec_read_json(type_path).with_semi(Self::BELOW);
         let locals: [&str; 1] = [
             "global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null",
         ];

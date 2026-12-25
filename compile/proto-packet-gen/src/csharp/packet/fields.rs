@@ -212,7 +212,6 @@ impl CSharpGenerator {
         locals: &[&str],
         other: Block,
     ) {
-        function.add_semi(Self::BELOW);
         function.add_semi(format!("{}.StartObject(ref reader)", Self::JSON_READ));
         for (index, field) in fields.iter().enumerate() {
             let value_type: String = context.type_of(field.value_tag());
@@ -305,24 +304,25 @@ impl CSharpGenerator {
             .map(|(field, value): (&CSharpField, String)| format!("{} = {value}", field.ident()))
             .collect();
         members.extend(extra.map(str::to_string));
-        self.add_initializer(function, type_path, members);
+        function.add_statement(self.initializer("return", type_path, members));
     }
 
-    /// Adds the statement that returns the new value of the C# `type_path` with the `members` set.
+    /// Gets the statement with the new value of the C# `type_path` with the `members` set.
     ///
     /// # Note
+    /// - The `head` is the statement up to the value. (ex: `return` or `Point value =`)
     /// - A member is set by its C# assignment. (ex: `X = 1`)
-    fn add_initializer(&self, function: &mut Function, type_path: &str, members: Vec<String>) {
+    pub(crate) fn initializer(&self, head: &str, type_path: &str, members: Vec<String>) -> Block {
         if members.is_empty() {
-            function.add_semi(format!("return new {type_path}()"));
-            return;
+            return Block::default().with_semi(format!("{head} new {type_path}()"));
         }
-        function.add_literal(format!("return new {type_path}"));
-        function.add_literal("{");
+        let mut block: Block = Block::default()
+            .with_literal(format!("{head} new {type_path}"))
+            .with_literal("{");
         for member in members {
-            function.add_literal(format!("    {member},"));
+            block.add_literal(format!("    {member},"));
         }
-        function.add_literal("};");
+        block.with_literal("};")
     }
 
     /// Creates the `From` function of the builder with the `names` of a struct or a message with
@@ -337,7 +337,7 @@ impl CSharpGenerator {
         fields: &[CSharpField],
         extra: Option<&str>,
     ) -> Function {
-        let mut function: Function = self.builder_from(names);
+        let function: Function = self.builder_from(names);
         let mut members: Vec<String> = fields
             .iter()
             .enumerate()
@@ -355,7 +355,6 @@ impl CSharpGenerator {
             })
             .collect();
         members.extend(extra.map(str::to_string));
-        self.add_initializer(&mut function, names.builder_path(), members);
-        function
+        function.with_statement(self.initializer("return", names.builder_path(), members))
     }
 }

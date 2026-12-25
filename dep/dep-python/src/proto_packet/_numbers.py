@@ -301,7 +301,8 @@ class BigIntCodec(Codec[int]):
     """A `bigint`, as an `int` of any size: its fewest little-endian two's complement bytes.
 
     - 0 has no bytes, and more bytes than the fewest fail to decode.
-    - Its JSON is its decimal text, and an integer number is read too. (ex: `"-129"`)
+    - Its JSON is its decimal text. (ex: `"-129"`)
+    - An integer number of up to 64 bits is read too.
     """
 
     __slots__ = ()

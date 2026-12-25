@@ -204,6 +204,13 @@ inline Error Type<::renames::Coords>::write_json(JsonWriter& out, const Value& v
 }
 
 inline Error Type<::renames::Coords>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U32>(value.x);
+        fields.read<U32>(value.y);
+        fields.read<U32>(value.set_y);
+        return fields.finish();
+    }
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "x") {

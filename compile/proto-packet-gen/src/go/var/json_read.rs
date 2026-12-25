@@ -198,6 +198,12 @@ impl GoFile<'_> {
             code.open(format!("if !protopacket.SortUniqueKeys({dst}, {compare}) {{").as_str());
             code.line("r.Fail(\"a repeated key\")");
             code.close();
+        } else if self.context().has_nan(key) {
+            let compare: String = self.compare_fn(key, 0);
+            let entries: String = format!("protopacket.SortedEntries({dst}, {compare})");
+            code.open(format!("if _, ok{n} := {entries}; !ok{n} {{").as_str());
+            code.line("r.Fail(\"a repeated key\")");
+            code.close();
         }
     }
 

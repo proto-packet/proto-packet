@@ -358,6 +358,18 @@ public readonly struct GeneralFieldsCodec : global::ProtoPacket.Codecs.IRefCodec
     public static global::ProtoPacket.Test.Structs.Fields.GeneralFields ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Structs.Fields.GeneralFields fields = new global::ProtoPacket.Test.Structs.Fields.GeneralFields
+            {
+                One = global::ProtoPacket.Codecs.JsonRead.Field<bool, global::ProtoPacket.Codecs.BoolCodec>(ref reader, levels),
+                Two = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(ref reader, levels),
+                Three = global::ProtoPacket.Codecs.JsonRead.Field<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>(ref reader, levels),
+                Four = global::ProtoPacket.Codecs.JsonRead.Field<string, global::ProtoPacket.Codecs.StringCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<bool> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Guid> field1 = default;

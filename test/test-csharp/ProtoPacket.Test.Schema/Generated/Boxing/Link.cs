@@ -296,6 +296,16 @@ public readonly struct LinkCodec : global::ProtoPacket.Codecs.IRefCodec<global::
     public static global::ProtoPacket.Test.Boxing.Link ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Boxing.Link fields = new global::ProtoPacket.Test.Boxing.Link
+            {
+                Value = global::ProtoPacket.Codecs.JsonRead.Field<uint, global::ProtoPacket.Codecs.U32Codec>(ref reader, levels),
+                Rest = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Boxing.Chain, global::ProtoPacket.Test.Boxing.ChainCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<uint> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Boxing.Chain> field1 = default;

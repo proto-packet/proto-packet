@@ -176,6 +176,12 @@ inline Error Type<::levels::structs::Pot>::read_json(JsonReader& in, Value& valu
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Type<::levels::structs::Bud>>(value.bud, levels);
+        fields.read<List<Type<::levels::structs::Bud>>>(value.buds, levels);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "bud") {

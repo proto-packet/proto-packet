@@ -400,6 +400,18 @@ inline Error Type<::structs::lists::ListFields>::read_json(JsonReader& in, Value
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<List<U32>>(value.one, levels);
+        fields.read<List<Bool>>(value.two, levels);
+        fields.read<List<String>>(value.three, levels);
+        fields.read<List<Type<::structs::nested::Point>>>(value.four, levels);
+        fields.read<List<Type<::structs::types::SpecialTypes>>>(value.five, levels);
+        fields.read<List<List<U8>>>(value.six, levels);
+        fields.read<Option<List<U16>>>(value.seven, levels);
+        fields.read<List<Type<::structs::empty::Empty>>>(value.eight, levels);
+        return fields.finish();
+    }
     value.seven.reset();
     std::array<bool, 8> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {

@@ -127,6 +127,11 @@ inline Error Type<::test::core::shapes::Trail>::read_json(JsonReader& in, Value&
     if (const Error error = enter_level(levels); error != Error::None) {
         return error;
     }
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<List<Type<::test::core::shapes::Point>>>(value.points, levels);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "points") {

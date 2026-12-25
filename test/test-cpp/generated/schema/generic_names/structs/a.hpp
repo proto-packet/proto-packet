@@ -120,6 +120,11 @@ inline Error Type<::generic_names::structs::A>::write_json(JsonWriter& out, cons
 }
 
 inline Error Type<::generic_names::structs::A>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<U8>(value.one);
+        return fields.finish();
+    }
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {

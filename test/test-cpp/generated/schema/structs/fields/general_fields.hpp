@@ -238,6 +238,14 @@ inline Error Type<::structs::fields::GeneralFields>::write_json(JsonWriter& out,
 }
 
 inline Error Type<::structs::fields::GeneralFields>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<Bool>(value.one);
+        fields.read<UuidCodec>(value.two);
+        fields.read<Char>(value.three);
+        fields.read<String>(value.four);
+        return fields.finish();
+    }
     std::array<bool, 4> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {

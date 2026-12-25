@@ -726,11 +726,16 @@ impl CppGenerator {
     /// Gets the body of the `read_json` function of a struct.
     ///
     /// # Note
+    /// - A struct is an object of its fields, or an array of them in declaration order.
     /// - A field the struct doesn't have is skipped.
     /// - A field that isn't optional must be there once.
     fn struct_read_json(&self, members: &[StructMember<'_>], levels: CodecLevels) -> Block {
         let arg: &str = levels.arg();
-        let mut block: Block = levels.enter();
+        let mut block: Block = levels
+            .enter()
+            .with_literal("if (in.peek() == '[') {")
+            .with_statement(Indented::new(self.struct_read_json_array(members, levels)))
+            .with_literal("}");
         let required: usize = members
             .iter()
             .filter(|member: &&StructMember<'_>| !member.presence.is_optional())
@@ -779,5 +784,18 @@ impl CppGenerator {
         block.add_semi("    return error");
         block.add_literal("}");
         block.with_semi(format!("return check_seen<{required}>(seen)"))
+    }
+
+    /// Gets the statements that read the JSON array of the fields of a struct.
+    fn struct_read_json_array(&self, members: &[StructMember<'_>], levels: CodecLevels) -> Block {
+        let arg: &str = levels.arg();
+        let mut block: Block = Block::default().with_semi("FieldsReader fields(in)");
+        for member in members {
+            block.add_semi(format!(
+                "fields.read<{}>(value.{}{arg})",
+                member.slot_codec, member.ident
+            ));
+        }
+        block.with_semi("return fields.finish()")
     }
 }

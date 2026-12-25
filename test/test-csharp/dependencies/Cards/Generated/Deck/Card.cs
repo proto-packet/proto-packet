@@ -302,6 +302,16 @@ public readonly struct CardCodec : global::ProtoPacket.Codecs.IRefCodec<global::
     public static global::ProtoPacket.Test.Cards.Deck_.Card ReadJson(ref global::System.Text.Json.Utf8JsonReader reader, int levels)
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        if (reader.TokenType == global::System.Text.Json.JsonTokenType.StartArray)
+        {
+            global::ProtoPacket.Test.Cards.Deck_.Card fields = new global::ProtoPacket.Test.Cards.Deck_.Card
+            {
+                Rank = global::ProtoPacket.Codecs.JsonRead.Field<byte, global::ProtoPacket.Codecs.U8Codec>(ref reader, levels),
+                Price = global::ProtoPacket.Codecs.JsonRead.Field<global::ProtoPacket.Test.Core.Money.Amount, global::ProtoPacket.Test.Core.Money.AmountCodec>(ref reader, levels),
+            };
+            global::ProtoPacket.Codecs.JsonRead.EndFields(ref reader);
+            return fields;
+        }
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<byte> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Core.Money.Amount> field1 = default;

@@ -162,6 +162,12 @@ inline Error Type<::structs::plain::Wide>::write_json(JsonWriter& out, const Val
 }
 
 inline Error Type<::structs::plain::Wide>::read_json(JsonReader& in, Value& value) {
+    if (in.peek() == '[') {
+        FieldsReader fields(in);
+        fields.read<F64>(value.x);
+        fields.read<F64>(value.y);
+        return fields.finish();
+    }
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "x") {

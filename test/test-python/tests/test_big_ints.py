@@ -63,13 +63,14 @@ class TestBigInts(unittest.TestCase):
                 big_ints.BigIntCaseValue(value).encode()  # type: ignore[arg-type]
 
     def test_json(self) -> None:
-        """A `bigint` is its decimal text, and an integer number is read too."""
+        """A `bigint` is its decimal text, and an integer number of up to 64 bits is read too."""
         test_cases: list[tuple[str, int]] = [
             ("-5", -5),
             ('"-5"', -5),
             ('"0"', 0),
             ('"-0"', 0),
-            ("12345678901234567890123", 12345678901234567890123),
+            (str(2**64 - 1), 2**64 - 1),
+            (str(-(2**63)), -(2**63)),
             (f'"{2**300}"', 2**300),
         ]
         for text, value in test_cases:
@@ -86,6 +87,8 @@ class TestBigInts(unittest.TestCase):
             '"-"',
             "true",
             "1e3",
+            str(2**64),
+            str(-(2**63) - 1),
         ]:
             with self.subTest(text), self.assertRaises(pp.JsonError):
                 big_ints.BigIntCase.from_json(f'{{"Value":{text}}}')

@@ -383,17 +383,9 @@ private constructor(
                 Json.element(reader, "three")
                 three = THREE_CODEC.readJson(reader)
                 Json.element(reader, "four")
-                if (reader.peek() == JsonReader.Token.NULL) {
-                    reader.nextNull()
-                } else {
-                    four = FOUR_CODEC.readJson(reader)
-                }
+                four = Containers.option(FOUR_CODEC).readJson(reader).orElse(null)
                 Json.element(reader, "five")
-                if (reader.peek() == JsonReader.Token.NULL) {
-                    reader.nextNull()
-                } else {
-                    five = FIVE_CODEC.readJson(reader)
-                }
+                five = Containers.option(FIVE_CODEC).readJson(reader).orElse(null)
                 Json.element(reader, "six")
                 six = SIX_CODEC.readJson(reader)
                 Json.element(reader, "seven")
