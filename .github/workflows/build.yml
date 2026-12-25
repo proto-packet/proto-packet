@@ -1,7 +1,7 @@
 # Runs the build on each pull request and on `master`, with a job for each part of `build.sh` and
 # one for each plugin. The build formats the code and regenerates the generated code, so it fails if
-# it changes a file. C++ has a job for each compiler, since one builds for a long time, and one on
-# Windows for MSVC.
+# it changes a file. C++ has a job for each compiler and part of its build, since they take a long
+# time, and two on Windows for MSVC.
 name: Build
 
 on:
@@ -11,18 +11,21 @@ on:
 
 jobs:
   build:
-    name: Build (${{ matrix.part }}${{ matrix.compilers && format(', {0}', matrix.compilers) || '' }})
+    name: Build (${{ matrix.name || matrix.part }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         part: [rust, c, csharp, go, java, javascript, kotlin, python, typescript]
-        # C++: the lint runs with the Clang build
+        # C++: the lint needs Clang, and the headers are checked with both compilers
         include:
-          - part: cpp
-            compilers: clang++
-          - part: cpp
-            compilers: g++
+          - { part: cpp, name: "cpp, clang++", compilers: clang++, cpp_parts: test }
+          - { part: cpp, name: "cpp, clang++, portable", compilers: clang++, cpp_parts: portable }
+          - { part: cpp, name: "cpp, g++", compilers: g++, cpp_parts: test }
+          - { part: cpp, name: "cpp, g++, portable", compilers: g++, cpp_parts: portable }
+          - { part: cpp, name: "cpp, headers", compilers: clang++ g++, cpp_parts: headers }
+          - { part: cpp, name: "cpp, lint, 1/2", compilers: clang++, cpp_parts: lint, shard: 1/2 }
+          - { part: cpp, name: "cpp, lint, 2/2", compilers: clang++, cpp_parts: lint, shard: 2/2 }
     # No debug info, which keeps the cache of the target folders small enough for the runner's disk
     env:
       CARGO_PROFILE_DEV_DEBUG: 0
@@ -51,9 +54,9 @@ jobs:
       # C: the HTTP server of services needs libmicrohttpd and its headers
       - if: matrix.part == 'c'
         run: sudo apt-get install -y libmicrohttpd-dev
-      # C++: the HTTP server adapter of services needs cpp-httplib
+      # C++: the HTTP server adapter of services needs cpp-httplib, and the tests are linked by mold
       - if: matrix.part == 'cpp'
-        run: sudo apt-get install -y libcpp-httplib-dev
+        run: sudo apt-get install -y libcpp-httplib-dev mold
       # C and C++: the runner has gcc, clang and CMake, but an older clang-format and clang-tidy
       - if: matrix.part == 'c' || matrix.part == 'cpp'
         run: pipx install clang-format==22.1.8 && pipx install clang-tidy==22.1.8
@@ -93,6 +96,9 @@ jobs:
         run: ./build.sh ${{ matrix.part }}
         env:
           COMPILERS: ${{ matrix.compilers }}
+          PARTS: ${{ matrix.cpp_parts }}
+          SHARD: ${{ matrix.shard }}
+          LDFLAGS: ${{ matrix.part == 'cpp' && '-fuse-ld=mold' || '' }}
       # C: built with gcc above, and with clang here (C++ has a job for each)
       - if: matrix.part == 'c'
         name: Build with Clang
@@ -104,23 +110,29 @@ jobs:
 
   # The C++ runtime and the generated code with MSVC, which needs no compiler, since the generated code
   # is checked in
+  # - The vectors take as long to compile as all the other tests, so they have their own job.
   msvc:
-    name: Build (cpp, msvc)
+    name: Build (cpp, msvc, ${{ matrix.target }})
     runs-on: windows-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [tests, vectors]
     steps:
       - uses: actions/checkout@v5
       # The HTTP transport of clients needs libcurl, and the HTTP server of services cpp-httplib
-      - run: vcpkg install curl cpp-httplib --triplet x64-windows
+      # - The triplet leaves out their debug builds.
+      - run: vcpkg install curl "cpp-httplib[core]" --triplet x64-windows-release
       - name: Configure
         run: >
           cmake -S test/test-cpp -B test/test-cpp/build/msvc
           "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
-          "-DVCPKG_TARGET_TRIPLET=x64-windows"
+          "-DVCPKG_TARGET_TRIPLET=x64-windows-release"
       - name: Build
-        run: cmake --build test/test-cpp/build/msvc --config Release
+        run: cmake --build test/test-cpp/build/msvc --config Release --target ${{ matrix.target }}
       - name: Test
-        run: test/test-cpp/build/msvc/Release/tests.exe
+        run: test/test-cpp/build/msvc/Release/${{ matrix.target }}.exe
 
   # The JetBrains plugin, built and verified against a downloaded RustRover, whose platform is Java
   # 25
@@ -149,9 +161,9 @@ jobs:
       - name: Build
         run: plugins/vscode/build.sh
 
-  # Runs Miri with strict provenance on 64-bit, big-endian, and 32-bit targets.
+  # Runs Miri with strict provenance on 64-bit, big-endian, and 32-bit targets, each in two jobs.
   miri:
-    name: Miri (${{ matrix.target }})
+    name: Miri (${{ matrix.target }}, ${{ matrix.shard }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -161,6 +173,7 @@ jobs:
           - x86_64-unknown-linux-gnu
           - s390x-unknown-linux-gnu
           - i686-unknown-linux-gnu
+        shard: [1/2, 2/2]
     env:
       CARGO_PROFILE_DEV_DEBUG: 0
     steps:
@@ -174,3 +187,5 @@ jobs:
           workspaces: test/test-rust
       - name: Run Miri
         run: ./test/test-rust/miri.sh ${{ matrix.target }}
+        env:
+          SHARD: ${{ matrix.shard }}

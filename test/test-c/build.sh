@@ -18,6 +18,9 @@ CLANG_TIDY="${CLANG_TIDY:-clang-tidy}"
 BUILD_DIR="${BUILD_DIR:-$C_DIR/build/$(basename "$CC")}"
 FUZZ_BUILD_DIR="${FUZZ_BUILD_DIR:-$FUZZ_DIR/build/$(basename "$CC")}"
 
+# Jobs: the processes that run at once, one for each processor
+JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN)}"
+
 # Generate: the test schema with a package, and the schema of the C names without one
 "$PACKET" fmt --check "$C_DIR/schema" "$C_DIR/errors"
 "$PACKET" compile --lang c --package test "$TEST_DIR/schema" "$C_DIR/gen/test"
@@ -58,24 +61,25 @@ rm -r "$wide"
 # Build: the runtime and the tests, with every warning an error, and with the sanitizers
 "$CMAKE" -S "$C_DIR" -B "$BUILD_DIR" -DCMAKE_C_COMPILER="$CC" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     > /dev/null
-"$CMAKE" --build "$BUILD_DIR" --parallel
+"$CMAKE" --build "$BUILD_DIR" --parallel "$JOBS"
 
 # Build: the fuzz targets, with libFuzzer when the compiler has it, and with a driver otherwise
 "$CMAKE" -S "$FUZZ_DIR" -B "$FUZZ_BUILD_DIR" -DCMAKE_C_COMPILER="$CC" \
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON > /dev/null
-"$CMAKE" --build "$FUZZ_BUILD_DIR" --parallel
+"$CMAKE" --build "$FUZZ_BUILD_DIR" --parallel "$JOBS"
 
-# Lint: on macOS, clang-tidy finds the C library in the SDK
-tidy_args=()
-if command -v xcrun > /dev/null; then
-    tidy_args+=("--extra-arg=-isysroot$(xcrun --show-sdk-path)")
+# Lint: with the commands of a Clang build, so a build without Clang isn't linted
+# - On macOS, clang-tidy finds the C library in the SDK.
+if "$CC" --version | grep -q clang; then
+    tidy=("$CLANG_TIDY" --quiet --config-file="$DEP_C_DIR/.clang-tidy")
+    if command -v xcrun > /dev/null; then
+        tidy+=("--extra-arg=-isysroot$(xcrun --show-sdk-path)")
+    fi
+    printf '%s\0' "$DEP_C_DIR/src/"*.c "$C_DIR/gen/"*/*.c "$C_DIR/gen/dependencies/"*/*.c \
+        "$C_DIR/tests/"*.c | xargs -0 -P "$JOBS" -n 1 "${tidy[@]}" -p "$BUILD_DIR"
+    printf '%s\0' "$FUZZ_DIR/fuzz_targets/"*.c "$FUZZ_DIR/fuzz_targets/support/"*.c |
+        xargs -0 -P "$JOBS" -n 1 "${tidy[@]}" -p "$FUZZ_BUILD_DIR"
 fi
-"$CLANG_TIDY" --quiet -p "$BUILD_DIR" --config-file="$DEP_C_DIR/.clang-tidy" \
-    ${tidy_args[@]+"${tidy_args[@]}"} "$DEP_C_DIR/src/"*.c "$C_DIR/gen/"*/*.c \
-    "$C_DIR/gen/dependencies/"*/*.c "$C_DIR/tests/"*.c
-"$CLANG_TIDY" --quiet -p "$FUZZ_BUILD_DIR" --config-file="$DEP_C_DIR/.clang-tidy" \
-    ${tidy_args[@]+"${tidy_args[@]}"} "$FUZZ_DIR/fuzz_targets/"*.c \
-    "$FUZZ_DIR/fuzz_targets/support/"*.c
 
 # C++: the generated headers compile as C++ too
 printf '#include "test.h"\n#include "packet.h"\n#include "test_game.h"\n' | "$CXX" -std=c++11 \
@@ -118,7 +122,7 @@ rm -r "$seeds"
 install_dir="$(mktemp -d)"
 "$CMAKE" -S "$DEP_C_DIR" -B "$install_dir/dep-build" -DCMAKE_C_COMPILER="$CC" \
     -DCMAKE_INSTALL_PREFIX="$install_dir/prefix" > /dev/null
-"$CMAKE" --build "$install_dir/dep-build" --parallel > /dev/null
+"$CMAKE" --build "$install_dir/dep-build" --parallel "$JOBS" > /dev/null
 "$CMAKE" --install "$install_dir/dep-build" > /dev/null
 cat > "$install_dir/consumer.c" << 'EOF'
 #include "proto_packet.h"
@@ -158,7 +162,7 @@ target_link_libraries(
 EOF
 "$CMAKE" -S "$install_dir" -B "$install_dir/consumer-build" -DCMAKE_C_COMPILER="$CC" \
     -DCMAKE_PREFIX_PATH="$install_dir/prefix" > /dev/null
-"$CMAKE" --build "$install_dir/consumer-build" --parallel > /dev/null
+"$CMAKE" --build "$install_dir/consumer-build" --parallel "$JOBS" > /dev/null
 "$install_dir/consumer-build/consumer"
 if command -v pkg-config > /dev/null; then
     pc_path="$install_dir/prefix/lib/pkgconfig:$install_dir/prefix/lib64/pkgconfig"
