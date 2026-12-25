@@ -5,6 +5,7 @@ set -euo pipefail
 FUZZ_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEST_DIR="$(cd "$FUZZ_DIR/.." && pwd)"
 VECTORS="$TEST_DIR/vectors/encodings.jsonl"
+CODE="$TEST_DIR/test-c/gen/test/test.c"
 
 # Arguments: the folder of the seeds, which gets a folder for each target
 SEEDS_DIR="${1:?usage: seeds.sh <folder>}"
@@ -23,8 +24,17 @@ write_seeds() {
 # Decode: the bytes of each vector
 jq -r .hex "$VECTORS" | LC_ALL=C sort -u | write_seeds decode 'pack("H*", $_)'
 
-# JSON: the JSON of each vector
-jq -r .json "$VECTORS" | LC_ALL=C sort -u | write_seeds json '$_'
+# JSON: the number of the type of each vector, which is its place in `test_packet_types`, then its
+# JSON
+types="$(perl -0777 -ne '
+    my %names = /^const pp_type (\w+) = \{[^"}]+"([^"]+)"/mg;
+    my ($list) = /test_packet_types\[\] = \{([^}]+)\}/;
+    print map { "$names{$_}\n" } $list =~ /&(\w+)/g;
+' "$CODE" | jq -Rn '[inputs]')"
+jq -r --argjson types "$types" '
+    .type as $type | "\($types | index($type) // error("no type \($type)")) \(.json)"
+' "$VECTORS" |
+    write_seeds json 'do { my ($number, $json) = split(/ /, $_, 2); pack("n", $number) . $json }'
 
 # Setters: the bytes of each vector after their length, then of the next vector of its type
 jq -rs 'group_by(.type)[] | map(.hex) | .[-1:] + . | range(length - 1) as $i | .[$i:$i + 2][]' \

@@ -13,7 +13,7 @@ AddressSanitizer and UndefinedBehaviorSanitizer.
     - Bytes that decode must be the one encoding of their value.
     - The ref, the bufs and the mut of bytes that decode must agree with their value.
     - A message must be the one without a field after the field is removed by its tag.
-- `json`: any bytes as the JSON of each type.
+- `json`: the number of a type in two bytes, then any bytes as its JSON.
     - A value that is read must write JSON that reads back to a value with the same JSON.
     - A value that is read and can be encoded must decode back to a value with the same JSON.
 - `setters`: the length of an encoding in two bytes, that encoding, then a second one of each type.
@@ -44,5 +44,6 @@ CC="$(brew --prefix llvm@22)/bin/clang" ./fuzz.sh decode
 ```
 
 - The first argument is the target, then the seconds, then any more options of libFuzzer.
+- A target gets the tokens of its dictionary when it has one. (ex: `json.dict`)
 - The seeds are written to `corpus/`, and each input that reaches new code is kept there.
 - An input that fails is saved in `artifacts/`.

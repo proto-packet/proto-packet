@@ -292,7 +292,7 @@ static pp_error pp_read_key(pp_json_reader *r, const char **key, size_t *len) {
 
 /** Checks if the `len` `text` is the `name`. */
 static bool pp_is_name(const char *text, size_t len, const char *name) {
-    return strncmp(text, name, len) == 0 && name[len] == '\0';
+    return strncmp(text, name, len) == 0 && strlen(name) == len;
 }
 
 /** Gets the tag number of the `key` of a field or a case, which is only digits, or 0. */

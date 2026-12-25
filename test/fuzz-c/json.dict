@@ -1,0 +1,36 @@
+# The tokens of JSON for the `json` target, in the syntax of libFuzzer.
+
+# Values
+"null"
+"true"
+"false"
+"[]"
+"{}"
+"\"\""
+
+# Separators
+"\":"
+",\""
+
+# Escapes
+"\\u0000"
+"\\u0041"
+"\\ud83d\\ude00"
+"\\ud83d"
+"\\ude00"
+"\\\""
+"\\\\"
+"\\n"
+
+# Numbers
+"-0"
+"1e400"
+"1e-400"
+"65535"
+"65536"
+"18446744073709551616"
+"\"NaN\""
+"\"-Infinity\""
+
+# Bytes in base 64
+"AQ=="

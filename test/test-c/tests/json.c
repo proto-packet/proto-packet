@@ -208,6 +208,21 @@ static void test_options(void) {
     support_check_json_error(&test_Option_u8_type, "nul", PP_ERROR_JSON_SYNTAX);
 }
 
+/** A name is compared to its end, so one with a NUL after it is another name. */
+static void test_names(void) {
+    const pp_type *type = &test_structs_nested_Point_type;
+    support_check_json(type, "{\"x\":1,\"x\\u0000\":3,\"y\":2}", "{\"x\":1,\"y\":2}");
+    support_check_json_error(type, "{\"x\\u0000\":1,\"y\":2}", PP_ERROR_JSON_MISSING_FIELD);
+    support_check_json_error(type, "{\"x\\u0000x\":1,\"y\":2}", PP_ERROR_JSON_MISSING_FIELD);
+    support_check_json(&test_services_GreetRequest_type, "{\"name\\u0000\":\"a\"}", "{}");
+    type = &test_enums_colors_Color_type;
+    support_check_json_error(type, "\"Red\\u0000\"", PP_ERROR_JSON_UNKNOWN_NAME);
+    type = &test_variants_empty_cases_Value_type;
+    support_check_json_error(type, "\"None\\u0000\"", PP_ERROR_JSON_UNKNOWN_NAME);
+    support_check_json_error(type, "{\"Number\\u0000\":5}", PP_ERROR_JSON_UNKNOWN_NAME);
+    support_check_json_error(&pp_f64_type, "\"NaN\\u0000\"", PP_ERROR_JSON_VALUE);
+}
+
 /** JSON may have whitespace between its tokens, and nothing after its value. */
 static void test_syntax(void) {
     const pp_type *type = &test_structs_nested_Point_type;
@@ -235,6 +250,7 @@ const test_case json_tests[] = {
     {"uuids", test_uuids},
     {"bytes", test_bytes},
     {"options", test_options},
+    {"names", test_names},
     {"syntax", test_syntax},
 };
 

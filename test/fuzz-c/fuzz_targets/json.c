@@ -1,5 +1,8 @@
 /**
- * Checks any bytes as the JSON of each type of the test schema.
+ * Checks any bytes as the JSON of a type of the test schema.
+ *
+ * The input is the number of the type in two bytes, which is its place in `test_packet_types`, then
+ * the JSON.
  */
 
 #include "fuzz.h"
@@ -46,9 +49,12 @@ static void json_check(const pp_type *type, const char *text, size_t len) {
 }
 
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
-    for (size_t i = 0; i < test_packet_type_count; i++) {
-        json_check(test_packet_types[i], (const char *)data, size);
-        fuzz_stop_on_failure(test_packet_types[i]);
+    if (size < 2) {
+        return 0;
     }
+    size_t number = (size_t)data[0] << 8 | data[1];
+    const pp_type *type = test_packet_types[number % test_packet_type_count];
+    json_check(type, (const char *)data + 2, size - 2);
+    fuzz_stop_on_failure(type);
     return 0;
 }
