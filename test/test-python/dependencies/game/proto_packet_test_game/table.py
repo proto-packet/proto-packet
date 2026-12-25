@@ -1072,7 +1072,7 @@ class _Seat__Codec(pps.StructCodec[Seat]):
             tip_ = _Seat__tip.decode(b, s + 8, s + 14, levels - 1)
         else:
             tip_ = pps.zeros(b, s + 8, s + 14)
-        return Seat(
+        return self.make(
             _Seat__place.decode(b, s, s + 8, levels - 1),
             _Seat__path.decode(b, p[0], p[1], levels - 1),
             tip_,
@@ -1105,7 +1105,7 @@ class _Stake__Codec(pps.StructCodec[Stake]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Stake:
         pps.check_size(s, e, 6)
-        return Stake(_money__Amount.decode(b, s, s + 6, levels))
+        return self.make(_money__Amount.decode(b, s, s + 6, levels))
 
     def encode(self, v: Stake, out: bytearray, levels: int) -> None:
         _money__Amount.encode(v.amount, out, levels)
@@ -1116,7 +1116,7 @@ class _Segment__Codec(pps.StructCodec[Segment]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Segment:
         pps.check_size(s, e, 16)
-        return Segment(
+        return self.make(
             _shapes__Point.decode(b, s, s + 8, levels),
             _shapes__Point.decode(b, s + 8, s + 16, levels),
         )
@@ -1144,7 +1144,7 @@ class _Chain__Codec(pps.StructCodec[Chain]):
             trail_ = _shapes__Trail.decode(b, p[1], p[2], levels - 1)
         else:
             trail_ = pps.empty(p[1], p[2])
-        return Chain(next_, trail_)
+        return self.make(next_, trail_)
 
     def encode(self, v: Chain, out: bytearray, levels: int) -> None:
         pps.check_encode_level(levels)
@@ -1183,7 +1183,7 @@ class _Round__Codec(pps.StructCodec[Round]):
             payment_ = None
         else:
             payment_ = _money__Payment.decode(b, s + 11, e, levels - 1)
-        return Round(
+        return self.make(
             stake_,
             _Round__steps.decode(b, s + 6, s + 8, levels - 1),
             currency_,
@@ -1213,6 +1213,7 @@ class _Table__Codec(pps.MessageCodec[Table]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Table:
         pps.check_level(levels)
+        bits, spans, unknown = self.split(b, s, e)
         seats_ = None
         deck_ = None
         bills_ = None
@@ -1220,75 +1221,78 @@ class _Table__Codec(pps.MessageCodec[Table]):
         paid_ = None
         tree_ = None
         boxed_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    seats_ = _Table__seats.decode(b, fs, fe, levels - 1)
-                case 2:
-                    deck_ = _deck__Deck.decode(b, fs, fe, levels - 1)
-                case 3:
-                    bills_ = _Table__bills.decode(b, fs, fe, levels - 1)
-                case 4:
-                    payments_ = _Table__payments.decode(b, fs, fe, levels - 1)
-                case 5:
-                    paid_ = _Table__paid.decode(b, fs, fe, levels - 1)
-                case 6:
-                    tree_ = _shapes__Tree.decode(b, fs, fe, levels - 1)
-                case 7:
-                    boxed_ = _Table__boxed.decode(b, fs, fe, levels - 1)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return Table(
-            seats=seats_,
-            deck=deck_,
-            bills=bills_,
-            payments=payments_,
-            paid=paid_,
-            tree=tree_,
-            boxed=boxed_,
-            unknown_fields=tuple(unknown),
+        if bits & 1:
+            fs, fe = next(spans)
+            seats_ = _Table__seats.decode(b, fs, fe, levels - 1)
+        if bits & 2:
+            fs, fe = next(spans)
+            deck_ = _deck__Deck.decode(b, fs, fe, levels - 1)
+        if bits & 4:
+            fs, fe = next(spans)
+            bills_ = _Table__bills.decode(b, fs, fe, levels - 1)
+        if bits & 8:
+            fs, fe = next(spans)
+            payments_ = _Table__payments.decode(b, fs, fe, levels - 1)
+        if bits & 16:
+            fs, fe = next(spans)
+            paid_ = _Table__paid.decode(b, fs, fe, levels - 1)
+        if bits & 32:
+            fs, fe = next(spans)
+            tree_ = _shapes__Tree.decode(b, fs, fe, levels - 1)
+        if bits & 64:
+            fs, fe = next(spans)
+            boxed_ = _Table__boxed.decode(b, fs, fe, levels - 1)
+        return self.make(
+            seats_,
+            deck_,
+            bills_,
+            payments_,
+            paid_,
+            tree_,
+            boxed_,
+            unknown,
         )
 
     def encode_fields(self, v: Table, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.seats is not None:
-            tags.append(1)
+            bits |= 1
         if v.deck is not None:
-            tags.append(2)
+            bits |= 2
         if v.bills is not None:
-            tags.append(3)
+            bits |= 4
         if v.payments is not None:
-            tags.append(4)
+            bits |= 8
         if v.paid is not None:
-            tags.append(5)
+            bits |= 16
         if v.tree is not None:
-            tags.append(6)
+            bits |= 32
         if v.boxed is not None:
-            tags.append(7)
-        w = pps.MessageWriter(out, tags)
+            bits |= 64
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.seats is not None:
             _Table__seats.encode(v.seats, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.deck is not None:
             _deck__Deck.encode(v.deck, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.bills is not None:
             _Table__bills.encode(v.bills, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.payments is not None:
             _Table__payments.encode(v.payments, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.paid is not None:
             _Table__paid.encode(v.paid, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.tree is not None:
             _shapes__Tree.encode(v.tree, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.boxed is not None:
             _Table__boxed.encode(v.boxed, out, levels - 1)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _Seat = _Seat__Codec(Seat, SeatRef, None, 17, levels=3, counted=True)

@@ -234,101 +234,91 @@ class _VersionOne__Codec(pps.MessageCodec[VersionOne]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> VersionOne:
+        bits, spans, unknown = self.split(b, s, e)
         id_ = None
         name_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 2:
-                    id_ = pps.U32.decode(b, fs, fe, levels)
-                case 4:
-                    name_ = pps.to_str(b, fs, fe)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return VersionOne(
-            id=id_,
-            name=name_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 2:
+            fs, fe = next(spans)
+            id_ = pps.U32.decode(b, fs, fe, levels)
+        if bits & 8:
+            fs, fe = next(spans)
+            name_ = pps.to_str(b, fs, fe)
+        return self.make(id_, name_, unknown)
 
     def encode_fields(self, v: VersionOne, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.id is not None:
-            tags.append(2)
+            bits |= 2
         if v.name is not None:
-            tags.append(4)
-        w = pps.MessageWriter(out, tags)
+            bits |= 8
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.id is not None:
             pps.U32.encode(v.id, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.name is not None:
             out += pps.str_bytes(v.name)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 class _VersionTwo__Codec(pps.MessageCodec[VersionTwo]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> VersionTwo:
+        bits, spans, unknown = self.split(b, s, e)
         is_new_ = None
         id_ = None
         score_ = None
         name_ = None
         notes_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    is_new_ = pps.BOOL.decode(b, fs, fe, levels)
-                case 2:
-                    id_ = pps.U32.decode(b, fs, fe, levels)
-                case 3:
-                    score_ = pps.F32.decode(b, fs, fe, levels)
-                case 4:
-                    name_ = pps.to_str(b, fs, fe)
-                case 5:
-                    notes_ = _VersionTwo__notes.decode(b, fs, fe, levels)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return VersionTwo(
-            is_new=is_new_,
-            id=id_,
-            score=score_,
-            name=name_,
-            notes=notes_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            is_new_ = pps.BOOL.decode(b, fs, fe, levels)
+        if bits & 2:
+            fs, fe = next(spans)
+            id_ = pps.U32.decode(b, fs, fe, levels)
+        if bits & 4:
+            fs, fe = next(spans)
+            score_ = pps.F32.decode(b, fs, fe, levels)
+        if bits & 8:
+            fs, fe = next(spans)
+            name_ = pps.to_str(b, fs, fe)
+        if bits & 16:
+            fs, fe = next(spans)
+            notes_ = _VersionTwo__notes.decode(b, fs, fe, levels)
+        return self.make(is_new_, id_, score_, name_, notes_, unknown)
 
     def encode_fields(self, v: VersionTwo, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.is_new is not None:
-            tags.append(1)
+            bits |= 1
         if v.id is not None:
-            tags.append(2)
+            bits |= 2
         if v.score is not None:
-            tags.append(3)
+            bits |= 4
         if v.name is not None:
-            tags.append(4)
+            bits |= 8
         if v.notes is not None:
-            tags.append(5)
-        w = pps.MessageWriter(out, tags)
+            bits |= 16
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.is_new is not None:
             pps.BOOL.encode(v.is_new, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.id is not None:
             pps.U32.encode(v.id, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.score is not None:
             pps.F32.encode(v.score, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.name is not None:
             out += pps.str_bytes(v.name)
-            w.end()
+            ends.append(len(out))
         if v.notes is not None:
             _VersionTwo__notes.encode(v.notes, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _VersionOne = _VersionOne__Codec(VersionOne, VersionOneRef, levels=1)

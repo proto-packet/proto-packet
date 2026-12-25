@@ -914,7 +914,7 @@ class _ManyBits__Codec(pps.StructCodec[ManyBits]):
         (bits,) = _ManyBits__S0.unpack_from(b, s)
         if bits >> 11:
             pps.invalid_bits()
-        return ManyBits(
+        return self.make(
             bits & 1 != 0,
             bits & 2 != 0,
             bits & 4 != 0,
@@ -963,7 +963,7 @@ class _Flags__Codec(pps.StructCodec[Flags]):
         if bits >> 2:
             pps.invalid_bits()
         count_ = count_ if bits & 2 else pps.zeros(b, s, s + 1)
-        return Flags(bits & 1 != 0, count_)
+        return self.make(bits & 1 != 0, count_)
 
     def encode(self, v: Flags, out: bytearray, levels: int) -> None:
         bits = 0
@@ -984,7 +984,7 @@ class _FlagHolder__Codec(pps.StructCodec[FlagHolder]):
         (bits,) = _FlagHolder__S1.unpack_from(b, s + 3)
         if bits >> 1:
             pps.invalid_bits()
-        return FlagHolder(first_, _Flags.decode(b, s + 1, s + 3, levels), bits & 1 != 0)
+        return self.make(first_, _Flags.decode(b, s + 1, s + 3, levels), bits & 1 != 0)
 
     def encode(self, v: FlagHolder, out: bytearray, levels: int) -> None:
         bits = 0
@@ -1002,7 +1002,7 @@ class _Texts__Codec(pps.StructCodec[Texts]):
         pps.check_header(s, e, 8)
         e0, e1 = _Texts__S0.unpack_from(b, s)
         p = pps.tail(s, e, (e0, e1))
-        return Texts(
+        return self.make(
             pps.to_str(b, p[0], p[1]),
             pps.to_str(b, p[1], p[2]),
             pps.to_str(b, p[2], p[3]),
@@ -1028,7 +1028,7 @@ class _TextHolder__Codec(pps.StructCodec[TextHolder]):
         pps.check_header(s, e, 5)
         id_, e0 = _TextHolder__S0.unpack_from(b, s)
         p = pps.tail(s + 1, e, (e0,))
-        return TextHolder(
+        return self.make(
             id_,
             _Texts.decode(b, p[0], p[1], levels),
             pps.to_str(b, p[1], p[2]),
@@ -1053,7 +1053,7 @@ class _OddArrays__Codec(pps.StructCodec[OddArrays]):
         (bits,) = _OddArrays__S0.unpack_from(b, s + 2)
         if bits >> 1:
             pps.invalid_bits()
-        return OddArrays(
+        return self.make(
             _OddArrays__flags.decode(b, s, s + 2, levels),
             _OddArrays__empties.decode(b, s + 2, s + 2, levels),
             bits & 1 != 0,

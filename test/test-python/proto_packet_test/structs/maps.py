@@ -284,7 +284,7 @@ class _MapFields__Codec(pps.StructCodec[MapFields]):
             six_ = _MapFields__six.decode(b, p[5], p[6], levels)
         else:
             six_ = pps.empty(p[5], p[6])
-        return MapFields(
+        return self.make(
             _MapFields__one.decode(b, p[0], p[1], levels),
             _MapFields__two.decode(b, p[1], p[2], levels),
             _MapFields__three.decode(b, p[2], p[3], levels - 1),

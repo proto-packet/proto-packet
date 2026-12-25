@@ -252,7 +252,7 @@ class _Point__Codec(pps.StructCodec[Point]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Point:
         pps.check_size(s, e, 8)
         x_, y_ = _Point__S0.unpack_from(b, s)
-        return Point(x_, y_)
+        return self.make(x_, y_)
 
     def encode(self, v: Point, out: bytearray, levels: int) -> None:
         out += _Point__S0.pack(v.x, v.y)
@@ -275,7 +275,7 @@ class _StructFields__Codec(pps.StructCodec[StructFields]):
             four_ = _types__SpecialTypes.decode(b, p[1], p[2], levels)
         else:
             four_ = pps.empty(p[1], p[2])
-        return StructFields(
+        return self.make(
             _Point.decode(b, s, s + 8, levels),
             two_,
             _types__SpecialTypes.decode(b, p[0], p[1], levels),

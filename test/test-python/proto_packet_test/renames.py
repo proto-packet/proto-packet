@@ -606,7 +606,7 @@ class _Node__Codec(pps.StructCodec[Node]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Node:
         pps.check_size(s, e, 1)
         (value_,) = _Node__S0.unpack_from(b, s)
-        return Node(value_)
+        return self.make(value_)
 
     def encode(self, v: Node, out: bytearray, levels: int) -> None:
         out += _Node__S0.pack(v.value)
@@ -617,7 +617,7 @@ class _NodeLink__Codec(pps.StructCodec[NodeLink]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> NodeLink:
         pps.check_size(s, e, 1)
-        return NodeLink(_Node.decode(b, s, s + 1, levels))
+        return self.make(_Node.decode(b, s, s + 1, levels))
 
     def encode(self, v: NodeLink, out: bytearray, levels: int) -> None:
         _Node.encode(v.node, out, levels)
@@ -629,7 +629,7 @@ class _Coords__Codec(pps.StructCodec[Coords]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Coords:
         pps.check_size(s, e, 12)
         x_, y_, set_y_ = _Coords__S0.unpack_from(b, s)
-        return Coords(x_, y_, set_y_)
+        return self.make(x_, y_, set_y_)
 
     def encode(self, v: Coords, out: bytearray, levels: int) -> None:
         out += _Coords__S0.pack(v.x, v.y, v.set_y)
@@ -640,37 +640,32 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Labeled:
         pps.check_level(levels)
+        bits, spans, unknown = self.split(b, s, e)
         name_ = None
         link_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    name_ = pps.to_str(b, fs, fe)
-                case 2:
-                    link_ = _Labeled__link.decode(b, fs, fe, levels - 1)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return Labeled(
-            name=name_,
-            link=link_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            name_ = pps.to_str(b, fs, fe)
+        if bits & 2:
+            fs, fe = next(spans)
+            link_ = _Labeled__link.decode(b, fs, fe, levels - 1)
+        return self.make(name_, link_, unknown)
 
     def encode_fields(self, v: Labeled, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.name is not None:
-            tags.append(1)
+            bits |= 1
         if v.link is not None:
-            tags.append(2)
-        w = pps.MessageWriter(out, tags)
+            bits |= 2
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.name is not None:
             out += pps.str_bytes(v.name)
-            w.end()
+            ends.append(len(out))
         if v.link is not None:
             _Labeled__link.encode(v.link, out, levels - 1)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 class _Camel__Codec(pps.StructCodec[Camel]):
@@ -679,7 +674,7 @@ class _Camel__Codec(pps.StructCodec[Camel]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Camel:
         pps.check_size(s, e, 1)
         (foo_bar_,) = _Camel__S0.unpack_from(b, s)
-        return Camel(foo_bar_)
+        return self.make(foo_bar_)
 
     def encode(self, v: Camel, out: bytearray, levels: int) -> None:
         out += _Camel__S0.pack(v.foo_bar)

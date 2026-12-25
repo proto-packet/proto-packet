@@ -163,64 +163,59 @@ class _Vine__Codec(pps.MessageCodec[Vine]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Vine:
         pps.check_level(levels)
+        bits, spans, unknown = self.split(b, s, e)
         length_ = None
         leaf_ = None
         bud_ = None
         buds_ = None
         next_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    length_ = pps.U32.decode(b, fs, fe, levels)
-                case 2:
-                    leaf_ = _Vine__leaf.decode(b, fs, fe, levels - 1)
-                case 3:
-                    bud_ = _structs__Bud.decode(b, fs, fe, levels - 1)
-                case 4:
-                    buds_ = _Vine__buds.decode(b, fs, fe, levels - 1)
-                case 5:
-                    next_ = _Vine.decode(b, fs, fe, levels - 1)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return Vine(
-            length=length_,
-            leaf=leaf_,
-            bud=bud_,
-            buds=buds_,
-            next=next_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            length_ = pps.U32.decode(b, fs, fe, levels)
+        if bits & 2:
+            fs, fe = next(spans)
+            leaf_ = _Vine__leaf.decode(b, fs, fe, levels - 1)
+        if bits & 4:
+            fs, fe = next(spans)
+            bud_ = _structs__Bud.decode(b, fs, fe, levels - 1)
+        if bits & 8:
+            fs, fe = next(spans)
+            buds_ = _Vine__buds.decode(b, fs, fe, levels - 1)
+        if bits & 16:
+            fs, fe = next(spans)
+            next_ = _Vine.decode(b, fs, fe, levels - 1)
+        return self.make(length_, leaf_, bud_, buds_, next_, unknown)
 
     def encode_fields(self, v: Vine, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.length is not None:
-            tags.append(1)
+            bits |= 1
         if v.leaf is not None:
-            tags.append(2)
+            bits |= 2
         if v.bud is not None:
-            tags.append(3)
+            bits |= 4
         if v.buds is not None:
-            tags.append(4)
+            bits |= 8
         if v.next is not None:
-            tags.append(5)
-        w = pps.MessageWriter(out, tags)
+            bits |= 16
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.length is not None:
             pps.U32.encode(v.length, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.leaf is not None:
             _Vine__leaf.encode(v.leaf, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.bud is not None:
             _structs__Bud.encode(v.bud, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.buds is not None:
             _Vine__buds.encode(v.buds, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.next is not None:
             _Vine.encode(v.next, out, levels - 1)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _Vine = _Vine__Codec(Vine, VineRef, counted=True)

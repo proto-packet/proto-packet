@@ -454,7 +454,7 @@ class _EnumFields__Codec(pps.StructCodec[EnumFields]):
         pps.check_size(s, e, 7)
         one_, two_, three_, four_ = _EnumFields__S0.unpack_from(b, s)
         two_ = _colors__Color.of(two_) if two_ else None
-        return EnumFields(
+        return self.make(
             _colors__Color.of(one_),
             two_,
             three_,
@@ -484,7 +484,7 @@ class _EnumCollections__Codec(pps.StructCodec[EnumCollections]):
             four_ = _EnumCollections__four.decode(b, s + 6, s + 10, levels)
         else:
             four_ = pps.zeros(b, s + 6, s + 10)
-        return EnumCollections(
+        return self.make(
             _EnumCollections__one.decode(b, p[0], p[1], levels),
             _EnumCollections__two.decode(b, s, s + 6, levels),
             _EnumCollections__three.decode(b, p[1], p[2], levels),
@@ -514,46 +514,41 @@ class _EnumMessage__Codec(pps.MessageCodec[EnumMessage]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> EnumMessage:
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
         two_ = None
         three_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = _colors__Color.decode(b, fs, fe, levels)
-                case 2:
-                    two_ = _EnumMessage__two.decode(b, fs, fe, levels)
-                case 3:
-                    three_ = _EnumMessage__three.decode(b, fs, fe, levels)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return EnumMessage(
-            one=one_,
-            two=two_,
-            three=three_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = _colors__Color.decode(b, fs, fe, levels)
+        if bits & 2:
+            fs, fe = next(spans)
+            two_ = _EnumMessage__two.decode(b, fs, fe, levels)
+        if bits & 4:
+            fs, fe = next(spans)
+            three_ = _EnumMessage__three.decode(b, fs, fe, levels)
+        return self.make(one_, two_, three_, unknown)
 
     def encode_fields(self, v: EnumMessage, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
+            bits |= 1
         if v.two is not None:
-            tags.append(2)
+            bits |= 2
         if v.three is not None:
-            tags.append(3)
-        w = pps.MessageWriter(out, tags)
+            bits |= 4
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             _colors__Color.encode(v.one, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.two is not None:
             _EnumMessage__two.encode(v.two, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.three is not None:
             _EnumMessage__three.encode(v.three, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _EnumFields = _EnumFields__Codec(EnumFields, EnumFieldsRef, 7, levels=1)

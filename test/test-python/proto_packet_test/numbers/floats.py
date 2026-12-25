@@ -711,7 +711,7 @@ class _Halves__Codec(pps.StructCodec[Halves]):
             a_ = pps.check_f16(b, s)
         if b_ == 0.0 or b_ != b_:
             b_ = pps.check_f16(b, s + 2)
-        return Halves(a_, b_)
+        return self.make(a_, b_)
 
     def encode(self, v: Halves, out: bytearray, levels: int) -> None:
         out += _Halves__S0.pack(pps.canonical(v.a), pps.canonical(v.b))
@@ -723,7 +723,7 @@ class _Quads__Codec(pps.StructCodec[Quads]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Quads:
         pps.check_size(s, e, 32)
         a_, b_ = _Quads__S0.unpack_from(b, s)
-        return Quads(pps.F128.of(a_), pps.F128.of(b_))
+        return self.make(pps.F128.of(a_), pps.F128.of(b_))
 
     def encode(self, v: Quads, out: bytearray, levels: int) -> None:
         out += _Quads__S0.pack(pps.F128.raw(v.a), pps.F128.raw(v.b))
@@ -746,7 +746,7 @@ class _FloatFields__Codec(pps.StructCodec[FloatFields]):
             three_ = pps.check_f16(b, s + 18)
         three_ = three_ if bits & 1 else pps.zeros(b, s + 18, s + 20)
         four_ = pps.F128.of(four_) if bits & 2 else pps.zeros(b, s + 20, s + 36)
-        return FloatFields(
+        return self.make(
             one_,
             pps.F128.of(two_),
             three_,
@@ -795,46 +795,41 @@ class _FloatMessage__Codec(pps.MessageCodec[FloatMessage]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> FloatMessage:
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
         two_ = None
         three_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = pps.F16.decode(b, fs, fe, levels)
-                case 2:
-                    two_ = pps.F128.decode(b, fs, fe, levels)
-                case 3:
-                    three_ = _FloatMessage__three.decode(b, fs, fe, levels)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return FloatMessage(
-            one=one_,
-            two=two_,
-            three=three_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = pps.F16.decode(b, fs, fe, levels)
+        if bits & 2:
+            fs, fe = next(spans)
+            two_ = pps.F128.decode(b, fs, fe, levels)
+        if bits & 4:
+            fs, fe = next(spans)
+            three_ = _FloatMessage__three.decode(b, fs, fe, levels)
+        return self.make(one_, two_, three_, unknown)
 
     def encode_fields(self, v: FloatMessage, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
+            bits |= 1
         if v.two is not None:
-            tags.append(2)
+            bits |= 2
         if v.three is not None:
-            tags.append(3)
-        w = pps.MessageWriter(out, tags)
+            bits |= 4
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             pps.F16.encode(v.one, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.two is not None:
             pps.F128.encode(v.two, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.three is not None:
             _FloatMessage__three.encode(v.three, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _Halves = _Halves__Codec(Halves, HalvesRef, 4, levels=1)

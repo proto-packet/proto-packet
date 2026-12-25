@@ -405,7 +405,7 @@ class _Hours__Codec(pps.StructCodec[Hours]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Hours:
         pps.check_size(s, e, 16)
         opens_, closes_ = _Hours__S0.unpack_from(b, s)
-        return Hours(pps.TIME_OF_DAY.of(opens_), pps.TIME_OF_DAY.of(closes_))
+        return self.make(pps.TIME_OF_DAY.of(opens_), pps.TIME_OF_DAY.of(closes_))
 
     def encode(self, v: Hours, out: bytearray, levels: int) -> None:
         out += _Hours__S0.pack(
@@ -426,7 +426,7 @@ class _TimeOfDayFields__Codec(pps.StructCodec[TimeOfDayFields]):
             pps.invalid_bits()
         p = pps.tail(s + 33, e, (e0,))
         two_ = pps.TIME_OF_DAY.of(two_) if bits & 1 else pps.zeros(b, s + 8, s + 16)
-        return TimeOfDayFields(
+        return self.make(
             pps.TIME_OF_DAY.of(one_),
             two_,
             _TimeOfDayFields__three.decode(b, p[0], p[1], levels),
@@ -456,28 +456,23 @@ class _TimeOfDayMessage__Codec(pps.MessageCodec[TimeOfDayMessage]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> TimeOfDayMessage:
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = pps.TIME_OF_DAY.decode(b, fs, fe, levels)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return TimeOfDayMessage(
-            one=one_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = pps.TIME_OF_DAY.decode(b, fs, fe, levels)
+        return self.make(one_, unknown)
 
     def encode_fields(self, v: TimeOfDayMessage, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
-        w = pps.MessageWriter(out, tags)
+            bits |= 1
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             pps.TIME_OF_DAY.encode(v.one, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _Hours = _Hours__Codec(Hours, HoursRef, 16, levels=1)

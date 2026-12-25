@@ -64,28 +64,23 @@ class _A__Codec(pps.MessageCodec[A]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> A:
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = pps.U8.decode(b, fs, fe, levels)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return A(
-            one=one_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = pps.U8.decode(b, fs, fe, levels)
+        return self.make(one_, unknown)
 
     def encode_fields(self, v: A, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
-        w = pps.MessageWriter(out, tags)
+            bits |= 1
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             pps.U8.encode(v.one, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _A = _A__Codec(A, ARef, levels=1)

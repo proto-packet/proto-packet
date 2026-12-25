@@ -272,7 +272,7 @@ class _Amount__Codec(pps.StructCodec[Amount]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Amount:
         pps.check_size(s, e, 6)
         units_, currency_ = _Amount__S0.unpack_from(b, s)
-        return Amount(units_, _Currency.of(currency_))
+        return self.make(units_, _Currency.of(currency_))
 
     def encode(self, v: Amount, out: bytearray, levels: int) -> None:
         out += _Amount__S0.pack(v.units, _Currency.raw(v.currency))
@@ -283,37 +283,32 @@ class _Bill__Codec(pps.MessageCodec[Bill]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Bill:
         pps.check_level(levels)
+        bits, spans, unknown = self.split(b, s, e)
         amount_ = None
         note_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    amount_ = _Bill__amount.decode(b, fs, fe, levels - 1)
-                case 2:
-                    note_ = pps.to_str(b, fs, fe)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return Bill(
-            amount=amount_,
-            note=note_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            amount_ = _Bill__amount.decode(b, fs, fe, levels - 1)
+        if bits & 2:
+            fs, fe = next(spans)
+            note_ = pps.to_str(b, fs, fe)
+        return self.make(amount_, note_, unknown)
 
     def encode_fields(self, v: Bill, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.amount is not None:
-            tags.append(1)
+            bits |= 1
         if v.note is not None:
-            tags.append(2)
-        w = pps.MessageWriter(out, tags)
+            bits |= 2
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.amount is not None:
             _Bill__amount.encode(v.amount, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.note is not None:
             out += pps.str_bytes(v.note)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _Currency = pps.EnumCodec(Currency)

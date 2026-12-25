@@ -341,7 +341,7 @@ class _Point__Codec(pps.StructCodec[Point]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Point:
         pps.check_size(s, e, 8)
         x_, y_ = _Point__S0.unpack_from(b, s)
-        return Point(x_, y_)
+        return self.make(x_, y_)
 
     def encode(self, v: Point, out: bytearray, levels: int) -> None:
         out += _Point__S0.pack(v.x, v.y)
@@ -353,7 +353,7 @@ class _Tree__Codec(pps.StructCodec[Tree]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Tree:
         pps.check_level(levels)
         pps.check_header(s, e, 8)
-        return Tree(
+        return self.make(
             _Tree__point.decode(b, s, s + 8, levels - 1),
             _Tree__branches.decode(b, s + 8, e, levels - 1),
         )
@@ -372,7 +372,7 @@ class _Trail__Codec(pps.StructCodec[Trail]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Trail:
         pps.check_level(levels)
         pps.check_header(s, e, 0)
-        return Trail(_Trail__points.decode(b, s, e, levels - 1))
+        return self.make(_Trail__points.decode(b, s, e, levels - 1))
 
     def encode(self, v: Trail, out: bytearray, levels: int) -> None:
         pps.check_encode_level(levels)
@@ -387,7 +387,7 @@ class _Stride__Codec(pps.StructCodec[Stride]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Stride:
         pps.check_size(s, e, 1)
         (distance_,) = _Stride__S0.unpack_from(b, s)
-        return Stride(distance_)
+        return self.make(distance_)
 
     def encode(self, v: Stride, out: bytearray, levels: int) -> None:
         out += _Stride__S0.pack(v.distance)

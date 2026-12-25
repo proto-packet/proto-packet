@@ -8,7 +8,7 @@ import unittest
 from typing import Any
 
 import proto_packet as pp
-from proto_packet import support as pps
+from proto_packet._packet import message_fields
 
 from proto_packet_test.messages import empty, nested, optional_fields, tags, versions
 from tests.forms import check_read
@@ -46,7 +46,7 @@ def names_by_tag(native: Any) -> dict[int, str]:
         value: Any = getattr(native, field.name)
         if value is not None and field.name != "unknown_fields":
             data: bytes = type(native)(**{field.name: value}).encode()
-            ((tag, _, _),) = pps.message_fields(data, 0, len(data))
+            ((tag, _, _),) = message_fields(data, 0, len(data))
             names[tag] = field.name
     return names
 
@@ -125,8 +125,7 @@ class TestFields(unittest.TestCase):
                 ref: Any = vector.form("Ref")(data)
                 names: dict[int, str] = names_by_tag(native)
                 fields: dict[int, bytes] = {
-                    tag: data[s:e]
-                    for tag, s, e in pps.message_fields(data, 0, len(data))
+                    tag: data[s:e] for tag, s, e in message_fields(data, 0, len(data))
                 }
                 self.assertEqual(message(fields), data)
                 for tag, value in fields.items():

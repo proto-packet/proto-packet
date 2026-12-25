@@ -397,37 +397,32 @@ class _Entry__Codec(pps.MessageCodec[Entry]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Entry:
+        bits, spans, unknown = self.split(b, s, e)
         key_ = None
         value_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    key_ = pps.to_str(b, fs, fe)
-                case 2:
-                    value_ = pps.U32.decode(b, fs, fe, levels)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return Entry(
-            key=key_,
-            value=value_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            key_ = pps.to_str(b, fs, fe)
+        if bits & 2:
+            fs, fe = next(spans)
+            value_ = pps.U32.decode(b, fs, fe, levels)
+        return self.make(key_, value_, unknown)
 
     def encode_fields(self, v: Entry, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.key is not None:
-            tags.append(1)
+            bits |= 1
         if v.value is not None:
-            tags.append(2)
-        w = pps.MessageWriter(out, tags)
+            bits |= 2
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.key is not None:
             out += pps.str_bytes(v.key)
-            w.end()
+            ends.append(len(out))
         if v.value is not None:
             pps.U32.encode(v.value, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 class _Collections__Codec(pps.MessageCodec[Collections]):
@@ -435,6 +430,7 @@ class _Collections__Codec(pps.MessageCodec[Collections]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Collections:
         pps.check_level(levels)
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
         two_ = None
         three_ = None
@@ -445,99 +441,105 @@ class _Collections__Codec(pps.MessageCodec[Collections]):
         eight_ = None
         nine_ = None
         ten_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = _Collections__one.decode(b, fs, fe, levels)
-                case 2:
-                    two_ = _Collections__two.decode(b, fs, fe, levels)
-                case 3:
-                    three_ = _Collections__three.decode(b, fs, fe, levels - 1)
-                case 4:
-                    four_ = _Collections__four.decode(b, fs, fe, levels)
-                case 5:
-                    five_ = _Collections__five.decode(b, fs, fe, levels)
-                case 6:
-                    six_ = _Collections__six.decode(b, fs, fe, levels)
-                case 7:
-                    seven_ = _Collections__seven.decode(b, fs, fe, levels)
-                case 8:
-                    eight_ = _Collections__eight.decode(b, fs, fe, levels - 1)
-                case 9:
-                    nine_ = _Collections__nine.decode(b, fs, fe, levels - 1)
-                case 10:
-                    ten_ = _Collections__ten.decode(b, fs, fe, levels - 1)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return Collections(
-            one=one_,
-            two=two_,
-            three=three_,
-            four=four_,
-            five=five_,
-            six=six_,
-            seven=seven_,
-            eight=eight_,
-            nine=nine_,
-            ten=ten_,
-            unknown_fields=tuple(unknown),
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = _Collections__one.decode(b, fs, fe, levels)
+        if bits & 2:
+            fs, fe = next(spans)
+            two_ = _Collections__two.decode(b, fs, fe, levels)
+        if bits & 4:
+            fs, fe = next(spans)
+            three_ = _Collections__three.decode(b, fs, fe, levels - 1)
+        if bits & 8:
+            fs, fe = next(spans)
+            four_ = _Collections__four.decode(b, fs, fe, levels)
+        if bits & 16:
+            fs, fe = next(spans)
+            five_ = _Collections__five.decode(b, fs, fe, levels)
+        if bits & 32:
+            fs, fe = next(spans)
+            six_ = _Collections__six.decode(b, fs, fe, levels)
+        if bits & 64:
+            fs, fe = next(spans)
+            seven_ = _Collections__seven.decode(b, fs, fe, levels)
+        if bits & 128:
+            fs, fe = next(spans)
+            eight_ = _Collections__eight.decode(b, fs, fe, levels - 1)
+        if bits & 256:
+            fs, fe = next(spans)
+            nine_ = _Collections__nine.decode(b, fs, fe, levels - 1)
+        if bits & 512:
+            fs, fe = next(spans)
+            ten_ = _Collections__ten.decode(b, fs, fe, levels - 1)
+        return self.make(
+            one_,
+            two_,
+            three_,
+            four_,
+            five_,
+            six_,
+            seven_,
+            eight_,
+            nine_,
+            ten_,
+            unknown,
         )
 
     def encode_fields(self, v: Collections, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
+            bits |= 1
         if v.two is not None:
-            tags.append(2)
+            bits |= 2
         if v.three is not None:
-            tags.append(3)
+            bits |= 4
         if v.four is not None:
-            tags.append(4)
+            bits |= 8
         if v.five is not None:
-            tags.append(5)
+            bits |= 16
         if v.six is not None:
-            tags.append(6)
+            bits |= 32
         if v.seven is not None:
-            tags.append(7)
+            bits |= 64
         if v.eight is not None:
-            tags.append(8)
+            bits |= 128
         if v.nine is not None:
-            tags.append(9)
+            bits |= 256
         if v.ten is not None:
-            tags.append(10)
-        w = pps.MessageWriter(out, tags)
+            bits |= 512
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             _Collections__one.encode(v.one, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.two is not None:
             _Collections__two.encode(v.two, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.three is not None:
             _Collections__three.encode(v.three, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.four is not None:
             _Collections__four.encode(v.four, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.five is not None:
             _Collections__five.encode(v.five, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.six is not None:
             _Collections__six.encode(v.six, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.seven is not None:
             _Collections__seven.encode(v.seven, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.eight is not None:
             _Collections__eight.encode(v.eight, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.nine is not None:
             _Collections__nine.encode(v.nine, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.ten is not None:
             _Collections__ten.encode(v.ten, out, levels - 1)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _Entry = _Entry__Codec(Entry, EntryRef, levels=1)

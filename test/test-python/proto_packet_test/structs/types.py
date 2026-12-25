@@ -105,7 +105,7 @@ class _SpecialTypes__Codec(pps.StructCodec[SpecialTypes]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> SpecialTypes:
         pps.check_header(s, e, 16)
         (one_,) = _SpecialTypes__S0.unpack_from(b, s)
-        return SpecialTypes(pps.UUID.of(one_), pps.to_str(b, s + 16, e))
+        return self.make(pps.UUID.of(one_), pps.to_str(b, s + 16, e))
 
     def encode(self, v: SpecialTypes, out: bytearray, levels: int) -> None:
         start = len(out)

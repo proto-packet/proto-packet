@@ -301,6 +301,7 @@ class _FunctionNames__Codec(pps.MessageCodec[FunctionNames]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> FunctionNames:
+        bits, spans, unknown = self.split(b, s, e)
         default_ = None
         new_ = None
         validate_ = None
@@ -309,120 +310,119 @@ class _FunctionNames__Codec(pps.MessageCodec[FunctionNames]):
         encode_to_vec_ = None
         min_ = None
         into_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    default_ = pps.U8.decode(b, fs, fe, levels)
-                case 2:
-                    new_ = pps.U8.decode(b, fs, fe, levels)
-                case 3:
-                    validate_ = pps.U8.decode(b, fs, fe, levels)
-                case 4:
-                    as_bytes_ = pps.U8.decode(b, fs, fe, levels)
-                case 5:
-                    unknown_fields__ = pps.U8.decode(b, fs, fe, levels)
-                case 6:
-                    encode_to_vec_ = pps.U8.decode(b, fs, fe, levels)
-                case 7:
-                    min_ = pps.U8.decode(b, fs, fe, levels)
-                case 8:
-                    into_ = pps.U8.decode(b, fs, fe, levels)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return FunctionNames(
-            default=default_,
-            new=new_,
-            validate=validate_,
-            as_bytes=as_bytes_,
-            unknown_fields_=unknown_fields__,
-            encode_to_vec=encode_to_vec_,
-            min=min_,
-            into=into_,
-            unknown_fields=tuple(unknown),
+        if bits & 1:
+            fs, fe = next(spans)
+            default_ = pps.U8.decode(b, fs, fe, levels)
+        if bits & 2:
+            fs, fe = next(spans)
+            new_ = pps.U8.decode(b, fs, fe, levels)
+        if bits & 4:
+            fs, fe = next(spans)
+            validate_ = pps.U8.decode(b, fs, fe, levels)
+        if bits & 8:
+            fs, fe = next(spans)
+            as_bytes_ = pps.U8.decode(b, fs, fe, levels)
+        if bits & 16:
+            fs, fe = next(spans)
+            unknown_fields__ = pps.U8.decode(b, fs, fe, levels)
+        if bits & 32:
+            fs, fe = next(spans)
+            encode_to_vec_ = pps.U8.decode(b, fs, fe, levels)
+        if bits & 64:
+            fs, fe = next(spans)
+            min_ = pps.U8.decode(b, fs, fe, levels)
+        if bits & 128:
+            fs, fe = next(spans)
+            into_ = pps.U8.decode(b, fs, fe, levels)
+        return self.make(
+            default_,
+            new_,
+            validate_,
+            as_bytes_,
+            unknown_fields__,
+            encode_to_vec_,
+            min_,
+            into_,
+            unknown,
         )
 
     def encode_fields(self, v: FunctionNames, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.default is not None:
-            tags.append(1)
+            bits |= 1
         if v.new is not None:
-            tags.append(2)
+            bits |= 2
         if v.validate is not None:
-            tags.append(3)
+            bits |= 4
         if v.as_bytes is not None:
-            tags.append(4)
+            bits |= 8
         if v.unknown_fields_ is not None:
-            tags.append(5)
+            bits |= 16
         if v.encode_to_vec is not None:
-            tags.append(6)
+            bits |= 32
         if v.min is not None:
-            tags.append(7)
+            bits |= 64
         if v.into is not None:
-            tags.append(8)
-        w = pps.MessageWriter(out, tags)
+            bits |= 128
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.default is not None:
             pps.U8.encode(v.default, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.new is not None:
             pps.U8.encode(v.new, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.validate is not None:
             pps.U8.encode(v.validate, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.as_bytes is not None:
             pps.U8.encode(v.as_bytes, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.unknown_fields_ is not None:
             pps.U8.encode(v.unknown_fields_, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.encode_to_vec is not None:
             pps.U8.encode(v.encode_to_vec, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.min is not None:
             pps.U8.encode(v.min, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.into is not None:
             pps.U8.encode(v.into, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 class _ClearNames__Codec(pps.MessageCodec[ClearNames]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> ClearNames:
+        bits, spans, unknown = self.split(b, s, e)
         name_ = None
         clear_name_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    name_ = pps.U8.decode(b, fs, fe, levels)
-                case 2:
-                    clear_name_ = pps.U8.decode(b, fs, fe, levels)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return ClearNames(
-            name=name_,
-            clear_name=clear_name_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            name_ = pps.U8.decode(b, fs, fe, levels)
+        if bits & 2:
+            fs, fe = next(spans)
+            clear_name_ = pps.U8.decode(b, fs, fe, levels)
+        return self.make(name_, clear_name_, unknown)
 
     def encode_fields(self, v: ClearNames, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.name is not None:
-            tags.append(1)
+            bits |= 1
         if v.clear_name is not None:
-            tags.append(2)
-        w = pps.MessageWriter(out, tags)
+            bits |= 2
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.name is not None:
             pps.U8.encode(v.name, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.clear_name is not None:
             pps.U8.encode(v.clear_name, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _FunctionNames = _FunctionNames__Codec(FunctionNames, FunctionNamesRef, levels=1)

@@ -139,60 +139,50 @@ class _Aliases__Codec(pps.MessageCodec[Aliases]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Aliases:
         pps.check_level(levels)
+        bits, spans, unknown = self.split(b, s, e)
         empty_struct_ = None
         empty_message_ = None
         point_ = None
         boxing_point_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    empty_struct_ = _Aliases__empty_struct.decode(b, fs, fe, levels - 1)
-                case 2:
-                    empty_message_ = _Aliases__empty_message.decode(
-                        b,
-                        fs,
-                        fe,
-                        levels - 1,
-                    )
-                case 3:
-                    point_ = _Aliases__point.decode(b, fs, fe, levels - 1)
-                case 4:
-                    boxing_point_ = _Aliases__boxing_point.decode(b, fs, fe, levels - 1)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return Aliases(
-            empty_struct=empty_struct_,
-            empty_message=empty_message_,
-            point=point_,
-            boxing_point=boxing_point_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            empty_struct_ = _Aliases__empty_struct.decode(b, fs, fe, levels - 1)
+        if bits & 2:
+            fs, fe = next(spans)
+            empty_message_ = _Aliases__empty_message.decode(b, fs, fe, levels - 1)
+        if bits & 4:
+            fs, fe = next(spans)
+            point_ = _Aliases__point.decode(b, fs, fe, levels - 1)
+        if bits & 8:
+            fs, fe = next(spans)
+            boxing_point_ = _Aliases__boxing_point.decode(b, fs, fe, levels - 1)
+        return self.make(empty_struct_, empty_message_, point_, boxing_point_, unknown)
 
     def encode_fields(self, v: Aliases, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.empty_struct is not None:
-            tags.append(1)
+            bits |= 1
         if v.empty_message is not None:
-            tags.append(2)
+            bits |= 2
         if v.point is not None:
-            tags.append(3)
+            bits |= 4
         if v.boxing_point is not None:
-            tags.append(4)
-        w = pps.MessageWriter(out, tags)
+            bits |= 8
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.empty_struct is not None:
             _Aliases__empty_struct.encode(v.empty_struct, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.empty_message is not None:
             _Aliases__empty_message.encode(v.empty_message, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.point is not None:
             _Aliases__point.encode(v.point, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.boxing_point is not None:
             _Aliases__boxing_point.encode(v.boxing_point, out, levels - 1)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _Aliases = _Aliases__Codec(Aliases, AliasesRef, levels=2, counted=True)

@@ -761,61 +761,57 @@ class _GeneralFields__Codec(pps.MessageCodec[GeneralFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> GeneralFields:
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
         two_ = None
         three_ = None
         four_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = pp.Some(_GeneralFields__one.decode(b, fs, fe, levels))
-                case 2:
-                    two_ = pp.Some(_GeneralFields__two.decode(b, fs, fe, levels))
-                case 3:
-                    three_ = pp.Some(_GeneralFields__three.decode(b, fs, fe, levels))
-                case 4:
-                    four_ = pp.Some(_GeneralFields__four.decode(b, fs, fe, levels))
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return GeneralFields(
-            one=one_,
-            two=two_,
-            three=three_,
-            four=four_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = pp.Some(_GeneralFields__one.decode(b, fs, fe, levels))
+        if bits & 2:
+            fs, fe = next(spans)
+            two_ = pp.Some(_GeneralFields__two.decode(b, fs, fe, levels))
+        if bits & 4:
+            fs, fe = next(spans)
+            three_ = pp.Some(_GeneralFields__three.decode(b, fs, fe, levels))
+        if bits & 8:
+            fs, fe = next(spans)
+            four_ = pp.Some(_GeneralFields__four.decode(b, fs, fe, levels))
+        return self.make(one_, two_, three_, four_, unknown)
 
     def encode_fields(self, v: GeneralFields, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
+            bits |= 1
         if v.two is not None:
-            tags.append(2)
+            bits |= 2
         if v.three is not None:
-            tags.append(3)
+            bits |= 4
         if v.four is not None:
-            tags.append(4)
-        w = pps.MessageWriter(out, tags)
+            bits |= 8
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             _GeneralFields__one.encode(v.one.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.two is not None:
             _GeneralFields__two.encode(v.two.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.three is not None:
             _GeneralFields__three.encode(v.three.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.four is not None:
             _GeneralFields__four.encode(v.four.value, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 class _IntegerFields__Codec(pps.MessageCodec[IntegerFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> IntegerFields:
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
         two_ = None
         three_ = None
@@ -826,246 +822,237 @@ class _IntegerFields__Codec(pps.MessageCodec[IntegerFields]):
         eight_ = None
         nine_ = None
         ten_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = pp.Some(_IntegerFields__one.decode(b, fs, fe, levels))
-                case 2:
-                    two_ = pp.Some(_IntegerFields__two.decode(b, fs, fe, levels))
-                case 3:
-                    three_ = pp.Some(_IntegerFields__three.decode(b, fs, fe, levels))
-                case 4:
-                    four_ = pp.Some(_IntegerFields__four.decode(b, fs, fe, levels))
-                case 5:
-                    five_ = pp.Some(_IntegerFields__five.decode(b, fs, fe, levels))
-                case 6:
-                    six_ = pp.Some(_IntegerFields__six.decode(b, fs, fe, levels))
-                case 7:
-                    seven_ = pp.Some(_IntegerFields__seven.decode(b, fs, fe, levels))
-                case 8:
-                    eight_ = pp.Some(_IntegerFields__eight.decode(b, fs, fe, levels))
-                case 9:
-                    nine_ = pp.Some(_IntegerFields__nine.decode(b, fs, fe, levels))
-                case 10:
-                    ten_ = pp.Some(_IntegerFields__ten.decode(b, fs, fe, levels))
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return IntegerFields(
-            one=one_,
-            two=two_,
-            three=three_,
-            four=four_,
-            five=five_,
-            six=six_,
-            seven=seven_,
-            eight=eight_,
-            nine=nine_,
-            ten=ten_,
-            unknown_fields=tuple(unknown),
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = pp.Some(_IntegerFields__one.decode(b, fs, fe, levels))
+        if bits & 2:
+            fs, fe = next(spans)
+            two_ = pp.Some(_IntegerFields__two.decode(b, fs, fe, levels))
+        if bits & 4:
+            fs, fe = next(spans)
+            three_ = pp.Some(_IntegerFields__three.decode(b, fs, fe, levels))
+        if bits & 8:
+            fs, fe = next(spans)
+            four_ = pp.Some(_IntegerFields__four.decode(b, fs, fe, levels))
+        if bits & 16:
+            fs, fe = next(spans)
+            five_ = pp.Some(_IntegerFields__five.decode(b, fs, fe, levels))
+        if bits & 32:
+            fs, fe = next(spans)
+            six_ = pp.Some(_IntegerFields__six.decode(b, fs, fe, levels))
+        if bits & 64:
+            fs, fe = next(spans)
+            seven_ = pp.Some(_IntegerFields__seven.decode(b, fs, fe, levels))
+        if bits & 128:
+            fs, fe = next(spans)
+            eight_ = pp.Some(_IntegerFields__eight.decode(b, fs, fe, levels))
+        if bits & 256:
+            fs, fe = next(spans)
+            nine_ = pp.Some(_IntegerFields__nine.decode(b, fs, fe, levels))
+        if bits & 512:
+            fs, fe = next(spans)
+            ten_ = pp.Some(_IntegerFields__ten.decode(b, fs, fe, levels))
+        return self.make(
+            one_,
+            two_,
+            three_,
+            four_,
+            five_,
+            six_,
+            seven_,
+            eight_,
+            nine_,
+            ten_,
+            unknown,
         )
 
     def encode_fields(self, v: IntegerFields, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
+            bits |= 1
         if v.two is not None:
-            tags.append(2)
+            bits |= 2
         if v.three is not None:
-            tags.append(3)
+            bits |= 4
         if v.four is not None:
-            tags.append(4)
+            bits |= 8
         if v.five is not None:
-            tags.append(5)
+            bits |= 16
         if v.six is not None:
-            tags.append(6)
+            bits |= 32
         if v.seven is not None:
-            tags.append(7)
+            bits |= 64
         if v.eight is not None:
-            tags.append(8)
+            bits |= 128
         if v.nine is not None:
-            tags.append(9)
+            bits |= 256
         if v.ten is not None:
-            tags.append(10)
-        w = pps.MessageWriter(out, tags)
+            bits |= 512
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             _IntegerFields__one.encode(v.one.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.two is not None:
             _IntegerFields__two.encode(v.two.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.three is not None:
             _IntegerFields__three.encode(v.three.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.four is not None:
             _IntegerFields__four.encode(v.four.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.five is not None:
             _IntegerFields__five.encode(v.five.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.six is not None:
             _IntegerFields__six.encode(v.six.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.seven is not None:
             _IntegerFields__seven.encode(v.seven.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.eight is not None:
             _IntegerFields__eight.encode(v.eight.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.nine is not None:
             _IntegerFields__nine.encode(v.nine.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.ten is not None:
             _IntegerFields__ten.encode(v.ten.value, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 class _FloatFields__Codec(pps.MessageCodec[FloatFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> FloatFields:
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
         two_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = pp.Some(_FloatFields__one.decode(b, fs, fe, levels))
-                case 2:
-                    two_ = pp.Some(_FloatFields__two.decode(b, fs, fe, levels))
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return FloatFields(
-            one=one_,
-            two=two_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = pp.Some(_FloatFields__one.decode(b, fs, fe, levels))
+        if bits & 2:
+            fs, fe = next(spans)
+            two_ = pp.Some(_FloatFields__two.decode(b, fs, fe, levels))
+        return self.make(one_, two_, unknown)
 
     def encode_fields(self, v: FloatFields, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
+            bits |= 1
         if v.two is not None:
-            tags.append(2)
-        w = pps.MessageWriter(out, tags)
+            bits |= 2
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             _FloatFields__one.encode(v.one.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.two is not None:
             _FloatFields__two.encode(v.two.value, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 class _TimeFields__Codec(pps.MessageCodec[TimeFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> TimeFields:
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
         two_ = None
         three_ = None
         four_ = None
         five_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = pp.Some(_TimeFields__one.decode(b, fs, fe, levels))
-                case 2:
-                    two_ = pp.Some(_TimeFields__two.decode(b, fs, fe, levels))
-                case 3:
-                    three_ = pp.Some(_TimeFields__three.decode(b, fs, fe, levels))
-                case 4:
-                    four_ = pp.Some(_TimeFields__four.decode(b, fs, fe, levels))
-                case 5:
-                    five_ = pp.Some(_TimeFields__five.decode(b, fs, fe, levels))
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return TimeFields(
-            one=one_,
-            two=two_,
-            three=three_,
-            four=four_,
-            five=five_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = pp.Some(_TimeFields__one.decode(b, fs, fe, levels))
+        if bits & 2:
+            fs, fe = next(spans)
+            two_ = pp.Some(_TimeFields__two.decode(b, fs, fe, levels))
+        if bits & 4:
+            fs, fe = next(spans)
+            three_ = pp.Some(_TimeFields__three.decode(b, fs, fe, levels))
+        if bits & 8:
+            fs, fe = next(spans)
+            four_ = pp.Some(_TimeFields__four.decode(b, fs, fe, levels))
+        if bits & 16:
+            fs, fe = next(spans)
+            five_ = pp.Some(_TimeFields__five.decode(b, fs, fe, levels))
+        return self.make(one_, two_, three_, four_, five_, unknown)
 
     def encode_fields(self, v: TimeFields, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
+            bits |= 1
         if v.two is not None:
-            tags.append(2)
+            bits |= 2
         if v.three is not None:
-            tags.append(3)
+            bits |= 4
         if v.four is not None:
-            tags.append(4)
+            bits |= 8
         if v.five is not None:
-            tags.append(5)
-        w = pps.MessageWriter(out, tags)
+            bits |= 16
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             _TimeFields__one.encode(v.one.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.two is not None:
             _TimeFields__two.encode(v.two.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.three is not None:
             _TimeFields__three.encode(v.three.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.four is not None:
             _TimeFields__four.encode(v.four.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.five is not None:
             _TimeFields__five.encode(v.five.value, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 class _ListFields__Codec(pps.MessageCodec[ListFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> ListFields:
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
         two_ = None
         three_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = pp.Some(_ListFields__one.decode(b, fs, fe, levels))
-                case 2:
-                    two_ = pp.Some(_ListFields__two.decode(b, fs, fe, levels))
-                case 3:
-                    three_ = pp.Some(_ListFields__three.decode(b, fs, fe, levels))
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return ListFields(
-            one=one_,
-            two=two_,
-            three=three_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = pp.Some(_ListFields__one.decode(b, fs, fe, levels))
+        if bits & 2:
+            fs, fe = next(spans)
+            two_ = pp.Some(_ListFields__two.decode(b, fs, fe, levels))
+        if bits & 4:
+            fs, fe = next(spans)
+            three_ = pp.Some(_ListFields__three.decode(b, fs, fe, levels))
+        return self.make(one_, two_, three_, unknown)
 
     def encode_fields(self, v: ListFields, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
+            bits |= 1
         if v.two is not None:
-            tags.append(2)
+            bits |= 2
         if v.three is not None:
-            tags.append(3)
-        w = pps.MessageWriter(out, tags)
+            bits |= 4
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             _ListFields__one.encode(v.one.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.two is not None:
             _ListFields__two.encode(v.two.value, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.three is not None:
             _ListFields__three.encode(v.three.value, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 class _NamedFields__Codec(pps.MessageCodec[NamedFields]):
@@ -1073,28 +1060,23 @@ class _NamedFields__Codec(pps.MessageCodec[NamedFields]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> NamedFields:
         pps.check_level(levels)
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = pp.Some(_NamedFields__one.decode(b, fs, fe, levels - 1))
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return NamedFields(
-            one=one_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = pp.Some(_NamedFields__one.decode(b, fs, fe, levels - 1))
+        return self.make(one_, unknown)
 
     def encode_fields(self, v: NamedFields, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
-        w = pps.MessageWriter(out, tags)
+            bits |= 1
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             _NamedFields__one.encode(v.one.value, out, levels - 1)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _GeneralFields = _GeneralFields__Codec(GeneralFields, GeneralFieldsRef, levels=1)

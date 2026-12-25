@@ -452,56 +452,46 @@ class _GreetRequest__Codec(pps.MessageCodec[GreetRequest]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> GreetRequest:
+        bits, spans, unknown = self.split(b, s, e)
         name_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    name_ = pps.to_str(b, fs, fe)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return GreetRequest(
-            name=name_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            name_ = pps.to_str(b, fs, fe)
+        return self.make(name_, unknown)
 
     def encode_fields(self, v: GreetRequest, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.name is not None:
-            tags.append(1)
-        w = pps.MessageWriter(out, tags)
+            bits |= 1
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.name is not None:
             out += pps.str_bytes(v.name)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 class _GreetResponse__Codec(pps.MessageCodec[GreetResponse]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> GreetResponse:
+        bits, spans, unknown = self.split(b, s, e)
         greeting_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    greeting_ = pps.to_str(b, fs, fe)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return GreetResponse(
-            greeting=greeting_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            greeting_ = pps.to_str(b, fs, fe)
+        return self.make(greeting_, unknown)
 
     def encode_fields(self, v: GreetResponse, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.greeting is not None:
-            tags.append(1)
-        w = pps.MessageWriter(out, tags)
+            bits |= 1
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.greeting is not None:
             out += pps.str_bytes(v.greeting)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _GreetRequest = _GreetRequest__Codec(GreetRequest, GreetRequestRef, levels=1)
