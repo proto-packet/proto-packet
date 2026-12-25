@@ -100,6 +100,11 @@ fn write(schema_name: &str, bytes: &[u8]) -> serde_json::Result<String> {
 #[test]
 fn json_vectors() {
     for line in VECTORS.lines() {
+        // the longest `bigint` values take a minute under Miri
+        if cfg!(miri) && line.len() > 3_000 {
+            continue;
+        }
+
         let vector: serde_json::Value = serde_json::from_str(line).unwrap();
         let schema_name: &str = vector["type"].as_str().unwrap();
         let Some(json) = vector["json"].as_str() else {
