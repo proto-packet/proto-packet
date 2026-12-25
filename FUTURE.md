@@ -24,6 +24,7 @@
 ## Go
 
 - Add YAML and other text formats.
+- Add the pipeline and the setters of the Rust benchmarks to the Go benchmarks.
 
 ## Java
 

@@ -6,6 +6,7 @@ GO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEST_DIR="$(cd "$GO_DIR/.." && pwd)"
 ROOT_DIR="$(cd "$TEST_DIR/.." && pwd)"
 DEP_DIR="$ROOT_DIR/dep/dep-go"
+BENCH_DIR="$TEST_DIR/bench-go"
 
 # Compiler: the one in `PACKET`, or the debug build of the compiler
 PACKET="${PACKET:-$ROOT_DIR/compile/target/debug/packet}"
@@ -24,10 +25,14 @@ for project in core cards game; do
     "$PACKET" compile --lang go "$LINKED_DIR/$project/schema" "$GO_DIR/dependencies/$project"
 done
 
-# Format: the runtime, the generated code and the tests are formatted
+# Compile Benchmarks: the schema of the Rust benchmarks
+"$PACKET" compile --lang go --package github.com/proto-packet/proto-packet/test/bench-go/schema \
+    "$TEST_DIR/bench-rust/schema/proto-packet" "$BENCH_DIR/schema"
+
+# Format: the runtime, the generated code, the tests and the benchmarks are formatted
 wide="$(mktemp -d)"
 "$PACKET" compile --lang go --package example.com/wide "$TEST_DIR/wide" "$wide"
-unformatted="$(gofmt -l "$DEP_DIR" "$GO_DIR" "$wide")"
+unformatted="$(gofmt -l "$DEP_DIR" "$GO_DIR" "$BENCH_DIR" "$wide")"
 rm -r "$wide"
 if [[ -n "$unformatted" ]]; then
     echo "expected gofmt to change no file:" >&2
@@ -35,13 +40,17 @@ if [[ -n "$unformatted" ]]; then
     exit 1
 fi
 
-# Lint: the runtime, the generated code and the tests
+# Lint: the runtime, the generated code, the tests and the benchmarks
 (cd "$DEP_DIR" && go vet ./...)
 (cd "$GO_DIR" && go vet ./...)
+(cd "$BENCH_DIR" && go vet ./...)
 
 # Test: the runtime and the test project
 (cd "$DEP_DIR" && go test ./...)
 (cd "$GO_DIR" && go test ./...)
+
+# Benchmarks: a check of every case times nothing, but it checks what each measurement reads
+(cd "$BENCH_DIR" && go test ./...)
 
 # Names: the names project is compiled into a module of its own
 # - The module's code uses each name the project should make.

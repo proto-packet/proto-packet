@@ -36,6 +36,8 @@ This folder holds the ProtoPacket end-to-end tests.
   TypeScript project, which are run by hand. (see its `README.md`)
 - `fuzz-typescript/`: the fuzz targets, which check the generated code of the TypeScript project and
   its runtime with any bytes. (see its `README.md`)
+- `bench-go/`: the benchmarks of the Go runtime, which `test-go/build.sh` builds and checks. (see its
+  `README.md`)
 - `bench-java/`: the benchmarks of the Java runtime, which `test-java/build.sh` builds and checks.
   (see its `README.md`)
 - `bench-csharp/` and `fuzz-csharp/`: the benchmarks and the fuzz targets of the C# runtime, which
