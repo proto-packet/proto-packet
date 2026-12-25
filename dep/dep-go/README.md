@@ -62,6 +62,7 @@ The numbers Go doesn't have are types of this module.
 - A variant field holds a case, and a case of a tag the schema doesn't have is kept as it is.
 - A message keeps the fields of the tags the schema doesn't have, and writes them back.
 - A value is encoded in one pass, with no reflection, by the methods generated for its type.
+- `MarshalBinary` and `MarshalJSON` keep buffers of up to 64 KiB between calls, in a `sync.Pool`.
 
 ## Fields
 

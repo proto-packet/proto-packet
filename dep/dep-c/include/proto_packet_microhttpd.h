@@ -39,6 +39,7 @@ typedef struct pp_microhttpd_server {
  * - The daemon uses `MHD_OPTION_URI_LOG_CALLBACK` and `MHD_OPTION_NOTIFY_COMPLETED` of its own.
  * - The request of a call is its path and its query as they were sent, its headers and its body.
  * - A body of more than the limit is `413 Content Too Large`, and a 405 has `Allow: POST`.
+ * - The body of a refused call is read up to the limit and dropped, before the response.
  * - The service and the authorizer are called from the threads of the daemon.
  *
  * Gets the daemon, which `MHD_stop_daemon` stops, or `NULL` when it can't start.

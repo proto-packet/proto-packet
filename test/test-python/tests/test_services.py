@@ -304,6 +304,34 @@ def post(
     return Response(start["status"], dict(start["headers"]), end["body"], error)
 
 
+def call_events(
+    app: App, headers: list[tuple[bytes, bytes]], messages: list[dict[str, Any]]
+) -> list[Any]:
+    """Gets what the `app` receives and sends in a call, where the server has the `messages`.
+
+    - A message it receives is `receive`, and one it sends is its status, or `body`.
+    """
+    events: list[Any] = []
+    left: list[dict[str, Any]] = list(messages)
+
+    async def receive() -> dict[str, Any]:
+        events.append("receive")
+        return left.pop(0)
+
+    async def send(message: dict[str, Any]) -> None:
+        events.append(message.get("status", "body"))
+
+    scope: dict[str, Any] = {
+        "type": "http",
+        "method": "POST",
+        "path": "/services.Names/type",
+        "query_string": b"",
+        "headers": headers,
+    }
+    asyncio.run(app(scope, receive, send))
+    return events
+
+
 def serve(apps: Mapping[str, App]) -> http.server.ThreadingHTTPServer:
     """Serves the `apps` by the name of their service on a local port, in a thread.
 
@@ -704,6 +732,37 @@ class TestServices(unittest.TestCase):
                 self.assertEqual(response.status, 401)
         response = post(app, "/services.Names/type", b"\x01", authorization=b"10")
         self.assertEqual(response.status, 400)
+
+    def test_refused_bodies(self) -> None:
+        """The body of a refused call is read up to the limit and dropped, before the response."""
+        app: App = pp.asgi_app(
+            NamesService(AddingNames()), authorize=number_keys, body_limit=10
+        )
+        more: dict[str, Any] = {
+            "type": "http.request",
+            "body": b"1234",
+            "more_body": True,
+        }
+        last: dict[str, Any] = {"type": "http.request", "body": b"5678"}
+        gone: dict[str, Any] = {"type": "http.disconnect"}
+        # the headers, the messages of the server, how many of them are read, and if the call is answered
+        type Headers = list[tuple[bytes, bytes]]
+        test_cases: list[tuple[Headers, list[dict[str, Any]], int, bool]] = [
+            ([], [last], 1, True),
+            ([(b"content-length", b"8")], [more, last], 2, True),
+            # a body over the limit
+            ([], [more, more, more, more, last], 3, True),
+            ([(b"Content-Length", b"11")], [more, more, last], 0, True),
+            # a client that expects `100 Continue` hasn't sent the body
+            ([(b"Expect", b"100-continue")], [more, last], 0, True),
+            # a client that is gone
+            ([], [more, gone], 2, False),
+        ]
+        for headers, messages, read, answered in test_cases:
+            with self.subTest(headers=headers, messages=len(messages)):
+                events: list[Any] = call_events(app, headers, messages)
+                answer: list[Any] = [401, "body"] if answered else []
+                self.assertEqual(events, ["receive"] * read + answer)
 
     def test_route_body_limits(self) -> None:
         """A request of more than the body limit is `413 Content Too Large`."""

@@ -128,7 +128,7 @@ def norm(point: PointView) -> int:  # takes a `Point`, its `Ref` and its `Buf`
 from schema.shapes import Polygon, PolygonBuf, PolygonMut, PolygonViewMut
 
 buf = PolygonBuf(Polygon(corners=(1, 2, 3), names=("a",), tags=frozenset()))
-buf.set_names_at(0, "b")  # writes the list again, with its other elements
+buf.set_names_at(0, "b")  # sets the text in place, since its size is the same
 assert buf.add_tags_element("red")  # gets if it wasn't in the set
 
 
@@ -140,7 +140,8 @@ def flip(polygon: PolygonViewMut) -> None:  # takes a `PolygonMut` and a `Polygo
 - A set has `remove_<f>_element(value)`, and a map has `set_<f>_entry(key, value)` and `remove_<f>_entry(key)`.
 - An adder and a remover get if they changed the set or the map.
 - A `Mut` sets an element of a fixed-size array of the header in place, and so does a `Buf`.
-- A `Buf` writes a field of the tail or of a message again, with the element set.
+- A `Buf` sets any other element in place if its size is the same.
+- Else it copies the bytes of the other elements, which aren't decoded.
 - An index past the last element raises `IndexError`, and a negative index is from the end.
 - An absent field has no elements, but an absent set or map gets its first element.
 - A set keeps the order of its elements, and a map the order of its keys.

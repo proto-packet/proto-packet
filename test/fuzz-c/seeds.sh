@@ -9,14 +9,28 @@ VECTORS="$TEST_DIR/vectors/encodings.jsonl"
 # Arguments: the folder of the seeds, which gets a folder for each target
 SEEDS_DIR="${1:?usage: seeds.sh <folder>}"
 
-# Seeds: the bytes of each test vector for `decode`, and its JSON for `json`
-mkdir -p "$SEEDS_DIR/decode" "$SEEDS_DIR/json"
-jq -r .hex "$VECTORS" | sort -u | while IFS= read -r hex; do
-    xxd -r -p <<<"$hex" >"$SEEDS_DIR/decode/vector-$(shasum <<<"$hex" | cut -c 1-40)"
-done
-jq -r .json "$VECTORS" | sort -u | while IFS= read -r json; do
-    printf '%s' "$json" >"$SEEDS_DIR/json/vector-$(shasum <<<"$json" | cut -c 1-40)"
-done
+# Writes each line of the input to a seed of the target `$1`, which the Perl code `$2` gets from it
+write_seeds() {
+    mkdir -p "$SEEDS_DIR/$1"
+    SEED="$SEEDS_DIR/$1/vector" perl -ne '
+        chomp;
+        open(my $seed, ">:raw", "$ENV{SEED}-$.") or die "$ENV{SEED}-$.: $!";
+        print $seed '"$2"';
+        close($seed) or die "$ENV{SEED}-$.: $!";
+    '
+}
+
+# Decode: the bytes of each vector
+jq -r .hex "$VECTORS" | LC_ALL=C sort -u | write_seeds decode 'pack("H*", $_)'
+
+# JSON: the JSON of each vector
+jq -r .json "$VECTORS" | LC_ALL=C sort -u | write_seeds json '$_'
+
+# Setters: the bytes of each vector after their length, then of the next vector of its type
+jq -rs 'group_by(.type)[] | map(.hex) | .[-1:] + . | range(length - 1) as $i | .[$i:$i + 2][]' \
+    "$VECTORS" | paste -d ' ' - - |
+    write_seeds setters \
+        'do { my ($a, $b) = split(/ /, $_, -1); pack("nH*", length($a) / 2, "$a$b") }'
 
 # Seeds: each input that failed a target once, in the folder of its target in `regressions/`
 for folder in "$FUZZ_DIR/regressions/"*/; do

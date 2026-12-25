@@ -603,8 +603,7 @@ void pp_ref_value(
     pp_ref_entry(type, value, index, false, view, size);
 }
 
-/** Finds the encoded `key` in the `count` valid encoded elements of the `list`. */
-static bool pp_search(
+bool pp_search_slices(
     const pp_type *element,
     pp_bytes list,
     size_t count,
@@ -627,6 +626,7 @@ static bool pp_search(
             high = middle;
         }
     }
+    *index = low;
     return false;
 }
 
@@ -664,12 +664,12 @@ bool pp_ref_find(
     (void)pp_encode_value(element, key, PP_MAX_NESTED_LEVELS, target, &key_len);
     pp_bytes encoded = {buffer, key_len};
     size_t found = 0;
-    bool is_found = pp_search(element, list, pp_list_len(element, list), encoded, &found);
+    bool is_found = pp_search_slices(element, list, pp_list_len(element, list), encoded, &found);
     if (buffer != stack) {
         free(buffer);
     }
     if (index != NULL) {
-        *index = found;
+        *index = is_found ? found : 0;
     }
     return is_found;
 }

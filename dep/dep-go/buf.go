@@ -16,9 +16,7 @@ func FieldEncoder(buf []byte) *Encoder {
 
 // MarshalVariant encodes a variant, or its builder, and fails when it has no case.
 func MarshalVariant(v Encodable) ([]byte, error) {
-	e := NewEncoder(nil)
-	e.Variant(v)
-	return e.Finish(nil)
+	return marshal(func(e *Encoder) { e.Variant(v) })
 }
 
 // SetBit sets the bit with the index of the byte at the offset.

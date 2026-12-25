@@ -13,12 +13,16 @@ import java.util.Objects;
  *
  * <p>A server serves it at the path of the service. (ex: {@code
  * server.createContext("/services.Greeter/", handler)}) The body of a request is read whole, once
- * its call is authorized.
+ * its call is authorized. The body of a refused call is read up to the limit and dropped, before
+ * the response.
  */
 public final class ServiceHttpHandler implements HttpHandler {
 
     /** The routes of the service, with the authorization of a request. */
     private final Route route;
+
+    /** The maximum request body size in bytes. */
+    private final int maxRequestBytes;
 
     /**
      * Creates a new handler of a service without a context, which every call is authorized for.
@@ -61,6 +65,7 @@ public final class ServiceHttpHandler implements HttpHandler {
         HttpRouter<C> router = new HttpRouter<>(service);
         String name = service.name();
         Objects.requireNonNull(authorizer);
+        this.maxRequestBytes = maxRequestBytes;
         this.route =
                 (HttpExchange exchange) -> {
                     URI uri = exchange.getRequestURI();
@@ -96,6 +101,10 @@ public final class ServiceHttpHandler implements HttpHandler {
     public void handle(HttpExchange exchange) throws IOException {
         try (exchange) {
             HttpRouter.Response response = this.route.route(exchange);
+            HttpRouter.dropBody(
+                    exchange.getRequestBody(),
+                    exchange.getRequestHeaders().getFirst("Content-Length"),
+                    this.maxRequestBytes);
             byte[] body = response.body();
             exchange.getResponseHeaders().set("Content-Type", response.contentType());
             String allow = response.allow();

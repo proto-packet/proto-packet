@@ -53,7 +53,7 @@ target_compile_definitions(
 )
 
 # Targets
-set(PP_TARGETS decode json)
+set(PP_TARGETS decode json setters)
 foreach(target ${PP_TARGETS})
     add_executable(${target} fuzz_targets/${target}.c)
     target_link_libraries(${target} PRIVATE fuzz_support)

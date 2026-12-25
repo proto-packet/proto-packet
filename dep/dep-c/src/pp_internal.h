@@ -176,6 +176,12 @@ static inline bool pp_bit(const uint8_t *p, size_t offset, uint8_t bit) {
     return ((p[offset] >> bit) & 1) != 0;
 }
 
+/** Sets the bit of the byte at the `offset` of the `p` to the `value`. */
+static inline void pp_set_bit(uint8_t *p, size_t offset, uint8_t bit, bool value) {
+    uint8_t mask = (uint8_t)(1U << bit);
+    p[offset] = (uint8_t)(value ? p[offset] | mask : p[offset] & ~mask);
+}
+
 /** Gets the start and the end of the value `index` of `count`, after a checked end list at `p`. */
 static inline void pp_entry_of(
     const uint8_t *p,
@@ -236,6 +242,19 @@ void pp_read_scalar(const pp_type *type, pp_bytes value, void *out);
 int pp_compare_slices(const pp_type *type, pp_bytes a, pp_bytes b);
 
 /**
+ * Finds the encoded `key` in the `count` increasing elements of the valid encoded `list`.
+ *
+ * Sets the `index` to where it is, or to where it would go.
+ */
+bool pp_search_slices(
+    const pp_type *element,
+    pp_bytes list,
+    size_t count,
+    pp_bytes key,
+    size_t *index
+);
+
+/**
  * Checks that the `count` elements of the valid encoded `list` are strictly increasing.
  *
  * Fails with the `error` when two aren't.
@@ -248,19 +267,6 @@ pp_error pp_check_encoded_increasing(
 );
 
 /* Order */
-
-/**
- * Compares the values `a` and `b` of the `type`, and sets the `order`.
- *
- * The `levels` are the levels left for the values.
- */
-pp_error pp_compare_values(
-    const pp_type *type,
-    const void *a,
-    const void *b,
-    int levels,
-    int *order
-);
 
 /**
  * Checks that the `count` elements at the `data`, `stride` bytes apart, are strictly increasing.
@@ -340,6 +346,37 @@ pp_error pp_decode_value(
 
 /** Gets the `size` bytes from the `arena`, aligned to the `align`, and sets them to zeros. */
 void *pp_arena_zeros(pp_arena *arena, size_t size, size_t align);
+
+/* Bufs */
+
+/** The most bytes of an encoded value that are kept on the stack. */
+#define PP_STACK_VALUE_SIZE 256
+
+/** The encoding of a value, before it is written to a buf. */
+typedef struct pp_encoded_value {
+    uint8_t stack[PP_STACK_VALUE_SIZE];
+    uint8_t *data;
+    size_t len;
+} pp_encoded_value;
+
+/**
+ * Encodes the `value` of the `type`, or no bytes when it is `NULL`.
+ *
+ * - The value can be from the bytes of a buf, so it is encoded before any of them change.
+ * - It is freed with `pp_encoded_value_free`, even when this fails.
+ */
+pp_error pp_encode_field_value(const pp_type *type, const void *value, pp_encoded_value *encoded);
+
+/** Frees the `encoded` value. */
+void pp_encoded_value_free(pp_encoded_value *encoded);
+
+/**
+ * Sets the `field` of the `type` in the `buf` to its encoded `value`, which isn't from the buf.
+ *
+ * - The `field` is the index of a tail field of a struct, or the tag of a field of a message.
+ * - The buf is left as it was when this fails.
+ */
+pp_error pp_buf_set_encoded(const pp_type *type, void *buf, size_t field, pp_bytes value);
 
 /* Services */
 
