@@ -7,6 +7,9 @@ generated code. The `fmt` target checks the formatter of the compiler.
 
 ## Targets
 
+- `codec`: any bytes in the codec of the compiler, as each struct, message and variant.
+    - The bytes and the JSON that the generated type rejects must be rejected.
+    - The JSON and the bytes that the generated type writes must be written.
 - `decode`: any bytes as an encoding of each struct, message and variant.
     - Bytes that are valid must read the same in every form.
     - Bytes that are valid must be the one encoding of their value.

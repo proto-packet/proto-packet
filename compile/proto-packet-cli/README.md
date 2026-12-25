@@ -22,6 +22,8 @@ cargo install proto-packet-cli
 | `packet fmt <paths>`                       | Formats the schema files and the schema files of the folders in place. |
 | `packet validate <file>`                   | Validates a schema file and prints its semantic tree.                  |
 | `packet parse <file>`                      | Parses a schema file and prints its syntax tree.                       |
+| `packet decode <source> <type> [file]`     | Decodes a value and prints its JSON.                                   |
+| `packet encode <source> <type> [file]`     | Encodes the JSON of a value and prints its bytes.                      |
 | `packet lsp`                               | Runs the language server, which an editor starts for schema files.     |
 
 ## Options
@@ -82,6 +84,21 @@ A `git` dependency is fetched with your own `git`, so it has your logins.
 - A tag that was moved isn't fetched again until its folder is deleted.
 - The `path` dependencies of a project from git must be in its repository.
 - The language server fetches nothing, so run `packet check` after a new `git` dependency is added.
+
+## Values
+
+`packet decode` prints the JSON of an encoded value, and `packet encode` prints the bytes of its JSON. They read the schema files of the project, so they need no generated code.
+
+```sh
+packet decode schema deck.cards.Card card.bin
+packet encode schema deck.cards.Card card.json > card.bin
+curl https://example.com/cards | packet decode schema '[]deck.cards.Card'
+```
+
+- A type has its mod path, and any type of a field can be used. (ex: `map<string, deck.cards.Card>`)
+- Without a file, the value is read from the standard input.
+- The JSON is the one that the code of every language writes.
+- The error of an invalid value has its place. (ex: `[3].rank`)
 
 ## JSON Types
 

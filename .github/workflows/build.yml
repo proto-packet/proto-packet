@@ -45,6 +45,7 @@ jobs:
             test/test-rust
             test/bench-rust
             test/fuzz-rust
+            test/test-codec
             test/test-lsp
             test/test-dependencies
 

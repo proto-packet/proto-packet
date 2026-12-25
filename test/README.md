@@ -19,6 +19,8 @@ This folder holds the ProtoPacket end-to-end tests.
   a line of JSON for each value they check, with the schema name of its type, its JSON and the hex
   of its bytes. Its `invalid.jsonl` is written by hand, with a line for each encoding that every
   reader rejects, with the schema name of its type, the hex of its bytes and the Rust error.
+- `test-codec/`: the tests of the codec, which decodes and encodes the test vectors without
+  generated code. (see its `README.md`)
 - `test-lsp/`: the tests of the language server, which open and edit the schema project in its
   `project/` folder.
 - `test-dependencies/`: the schemas and Rust crates of three projects that depend on each other,
@@ -47,7 +49,7 @@ Run `build.sh` to compile and format the schema, format each case of `format/`, 
 file and project of `errors/` fails with its error, check the warnings of each project of
 `warnings/` and the changes of each case of `breaking/`, then format, lint, document and test the
 Rust project, which records the test vectors, generate, format and lint the benchmarks, format and
-lint the fuzz targets and run each over its seeds, and test the language server.
+lint the fuzz targets and run each over its seeds, and test the codec and the language server.
 
 The project of each language has a `build.sh`, which generates its code, then formats, lints and
 tests its runtime and its project, except `test-rust/`, which the `build.sh` here builds. The root
