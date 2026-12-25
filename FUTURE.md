@@ -6,7 +6,6 @@
 
 ## C
 
-- Change an element of a C buf in its bytes, without decoding the whole field to an arena first.
 - Add C lists that map the program's data to elements with a callback as they are encoded.
 - Read C JSON floats past the exact fast path without `strtod`, like Eisel-Lemire does.
 - Speed up the C `f128` text, which does exact math on big integers of up to 768 limbs.
@@ -45,7 +44,6 @@
 - Mark deprecated types and members with `warnings.deprecated` once Python 3.13 is the minimum.
 - Publish the `proto-packet` package to PyPI.
 - Write and read the JSON of a `bigint` past 4,300 digits, the limit of `int` text in Python.
-- Copy the bytes of the elements a `Buf` doesn't set, as Rust does, in place of decoding them.
 
 ## TypeScript
 
