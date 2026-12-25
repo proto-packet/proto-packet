@@ -312,7 +312,7 @@ class _SetFields__Codec(pps.StructCodec[SetFields]):
             six_ = _SetFields__six.decode(b, p[5], p[6], levels)
         else:
             six_ = pps.empty(p[5], p[6])
-        return SetFields(
+        return self.make(
             _SetFields__one.decode(b, p[0], p[1], levels),
             _SetFields__two.decode(b, p[1], p[2], levels),
             _SetFields__three.decode(b, p[2], p[3], levels - 1),

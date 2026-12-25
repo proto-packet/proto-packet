@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import dataclasses
 import enum
+import functools
 import itertools
 import operator
 import struct
-from collections.abc import Buffer, Callable, Sequence
+from collections.abc import Buffer, Callable, Iterator, Sequence
+from types import CodeType
 from typing import Any, Final, NamedTuple, NoReturn, Self
 
 from proto_packet._codec import (
@@ -38,6 +40,15 @@ from proto_packet._values import Some
 
 _U16: Final = struct.Struct("<H")
 _MESSAGE_HEAD: Final = struct.Struct("<HQ")
+
+_ENDS: Final = tuple(struct.Struct(f"<{count}I") for count in range(64))
+"""The end list of a message with tags up to 64, by its count."""
+
+_HEADERS: Final = tuple(struct.Struct(f"<HQ{count}I") for count in range(64))
+"""The header of a message with tags up to 64, by the count of its end list."""
+
+_ROOMS: Final = (b"", *(bytes(header.size) for header in _HEADERS))
+"""The room for the header of a message with tags up to 64, by the count of its fields."""
 
 _CODECS: Final[dict[type[object], Codec[Any]]] = {}
 
@@ -624,6 +635,29 @@ def _key_of(fields: tuple[Field, ...], v: object) -> tuple[Any, ...]:
     return tuple(keys)
 
 
+@functools.cache
+def _maker_code(count: int) -> CodeType:
+    """Compiles the function of `_maker` for a class with `count` attributes."""
+    args: str = ", ".join(f"v{index}" for index in range(count))
+    lines: list[str] = [f"def make({args}):", "    value = new(cls)"]
+    lines.extend(f"    set{index}(value, v{index})" for index in range(count))
+    lines.append("    return value")
+    return compile("\n".join(lines), "<proto_packet>", "exec")
+
+
+def _maker[T](cls: type[T], attrs: Sequence[str]) -> Callable[..., T]:
+    """Gets a function that makes a value of a frozen class from the values of its `attrs`.
+
+    - It sets the slots of the value, which takes half the time of the constructor.
+    """
+    names: dict[str, Any] = {"cls": cls, "new": object.__new__}
+    for index, attr in enumerate(attrs):
+        names[f"set{index}"] = getattr(cls, attr).__set__
+    exec(_maker_code(len(attrs)), names)
+    make: Callable[..., T] = names["make"]
+    return make
+
+
 class PacketCodec[T](Codec[T]):
     """A struct, a message or a variant, whose bytes its `Ref` class reads in place.
 
@@ -662,7 +696,10 @@ class StructCodec[T](PacketCodec[T]):
     - A variable-size struct has its end list at `ends`.
     """
 
-    __slots__ = ("_by_name", "_ends", "_entries", "_fields")
+    __slots__ = ("_by_name", "_ends", "_entries", "_fields", "make")
+
+    make: Callable[..., T]
+    """Makes a value from the values of its fields."""
 
     def __init__(
         self,
@@ -685,6 +722,7 @@ class StructCodec[T](PacketCodec[T]):
         self._fields = fields
         self._by_name = {field.name: index for index, field in enumerate(fields)}
         self._entries = sum(field.entry is not None for field in fields)
+        self.make = _maker(self._cls, [field.attr for field in fields])
 
     def key(self, v: T) -> Any:
         return _key_of(self._fields, v)
@@ -702,7 +740,7 @@ class StructCodec[T](PacketCodec[T]):
             if len(j) != len(fields):
                 fail(f"expected a `{name}` of {len(fields)} fields, got {len(j)}")
             elements: list[Any] = j
-            return self._cls(
+            return self.make(
                 *(
                     field.read_element(x, levels)
                     for field, x in zip(fields, elements, strict=True)
@@ -725,7 +763,7 @@ class StructCodec[T](PacketCodec[T]):
         for field, value in zip(fields, values, strict=True):
             if value is UNSET:
                 fail(f"a missing field `{field.name}`")
-        return self._cls(*values)
+        return self.make(*values)
 
 
 class MessageCodec[M: Message](PacketCodec[M]):
@@ -734,9 +772,22 @@ class MessageCodec[M: Message](PacketCodec[M]):
     - Its JSON is an object of its known fields, and then of its unknown fields by tag.
     - An unknown field is the text of its tag and the base-64 of its value.
     - A value to encode without unknown fields needn't have them. (ex: a builder)
+    - Generated code reads the known fields as bits, which are `tag - 1` for a tag up to 64, and
+      then from 64 for the known tags above it.
     """
 
-    __slots__ = ("_by_name", "_by_tag", "_fields", "_tags")
+    __slots__ = (
+        "_bits",
+        "_by_name",
+        "_by_tag",
+        "_fields",
+        "_low_bits",
+        "_tags",
+        "make",
+    )
+
+    make: Callable[..., M]
+    """Makes a value from the values of its fields, as they are declared, and its unknown fields."""
 
     def __init__(
         self,
@@ -751,6 +802,8 @@ class MessageCodec[M: Message](PacketCodec[M]):
         self._by_name: dict[str, int] = {}
         self._by_tag: dict[str, int] = {}
         self._tags: dict[int, int] = {}
+        self._bits: dict[int, int] = {}
+        self._low_bits: int = 0
 
     def define(self, *fields: Field) -> None:
         """Defines the fields, in the order they are declared."""
@@ -758,6 +811,49 @@ class MessageCodec[M: Message](PacketCodec[M]):
         self._by_name = {field.name: index for index, field in enumerate(fields)}
         self._by_tag = {str(field.tag): index for index, field in enumerate(fields)}
         self._tags = {field.tag: index for index, field in enumerate(fields)}
+        high_tags: list[int] = sorted(tag for tag in self._tags if tag > 64)
+        self._bits = {tag: 1 << (tag - 1) for tag in self._tags if tag <= 64}
+        self._low_bits = sum(self._bits.values())
+        self._bits.update({tag: 1 << bit for bit, tag in enumerate(high_tags, 64)})
+        self.make = _maker(
+            self._cls, [*(field.attr for field in fields), "unknown_fields"]
+        )
+
+    def split(
+        self, b: bytes, s: int, e: int
+    ) -> tuple[int, Iterator[tuple[int, int]], tuple[UnknownField, ...]]:
+        """Splits the fields of the message from `s` to `e` into the known and the unknown ones.
+
+        - Returns the bits of the known fields, the start and the end of each, and the unknown fields.
+        """
+        if s == e:
+            return 0, iter(()), ()
+        if 10 <= e - s <= MAX_LEN:
+            high, bits = _MESSAGE_HEAD.unpack_from(b, s)
+            if high == 0 and bits and bits | self._low_bits == self._low_bits:
+                ends: int = s + 10
+                count: int = bits.bit_count() - 1
+                first: int = ends + 4 * count
+                if first <= e:
+                    bounds: list[int] = [
+                        first,
+                        *[ends + end for end in _ENDS[count].unpack_from(b, ends)],
+                        e,
+                    ]
+                    if bounds == sorted(bounds):
+                        return bits, itertools.pairwise(bounds), ()
+        # the rest are the messages with a high tag, an unknown field or an error
+        bits = 0
+        spans: list[tuple[int, int]] = []
+        unknown: list[UnknownField] = []
+        for tag, fs, fe in message_fields(b, s, e):
+            bit: int | None = self._bits.get(tag)
+            if bit is None:
+                unknown.append(UnknownField(tag, b[fs:fe]))
+            else:
+                bits |= bit
+                spans.append((fs, fe))
+        return bits, iter(spans), tuple(unknown)
 
     def encode(self, v: M, out: bytearray, levels: int) -> None:
         if self._counted:
@@ -833,11 +929,7 @@ class MessageCodec[M: Message](PacketCodec[M]):
                 seen[index] = True
                 value = json_encoded(fields[index].codec, x, levels)
             values[index] = Some(value) if fields[index].is_some else value
-        attrs: dict[str, Any] = {
-            field.attr: value for field, value in zip(fields, values, strict=True)
-        }
-        attrs["unknown_fields"] = unknown_fields(unknown)
-        return self._cls(**attrs)
+        return self.make(*values, unknown_fields(unknown))
 
 
 class Case:
@@ -1087,6 +1179,45 @@ def all_unknown(b: bytes, s: int, e: int) -> tuple[UnknownField, ...]:
 
 
 _U32: Final = struct.Struct("<I")
+
+
+def start_message(out: bytearray, bits: int, tags: Sequence[int] = ()) -> int:
+    """Makes room for the header of a message, and gets where it starts.
+
+    - The `bits` are the tags up to 64 of its fields, and the `tags` are the ones above 64.
+    """
+    start: int = len(out)
+    if tags:
+        out += bytes(6 + 4 * bits.bit_count() + 6 * len(tags))
+    else:
+        out += _ROOMS[bits.bit_count()]
+    return start
+
+
+def end_message(
+    out: bytearray, start: int, bits: int, ends: list[int], tags: Sequence[int] = ()
+) -> None:
+    """Writes the header at `start` of a message, whose fields end at the `ends` in `out`."""
+    if not ends:
+        return
+    if len(out) - start > MAX_LEN:
+        encode_error(Reason.TOO_LARGE)
+    ends.pop()
+    first: int = start + 10 + 2 * len(tags)
+    if tags:
+        struct.pack_into(
+            f"<HQ{len(tags)}H{len(ends)}I",
+            out,
+            start,
+            len(tags),
+            bits,
+            *tags,
+            *[end - first for end in ends],
+        )
+    else:
+        _HEADERS[len(ends)].pack_into(
+            out, start, 0, bits, *[end - first for end in ends]
+        )
 
 
 class MessageWriter:

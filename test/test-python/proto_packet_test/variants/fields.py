@@ -248,11 +248,7 @@ class _VariantFields__Codec(pps.StructCodec[VariantFields]):
             two_ = None
         else:
             two_ = _shapes__Shape.decode(b, p[1], p[2], levels - 1)
-        return VariantFields(
-            _shapes__Shape.decode(b, p[0], p[1], levels - 1),
-            two_,
-            three_,
-        )
+        return self.make(_shapes__Shape.decode(b, p[0], p[1], levels - 1), two_, three_)
 
     def encode(self, v: VariantFields, out: bytearray, levels: int) -> None:
         pps.check_encode_level(levels)
@@ -272,46 +268,41 @@ class _VariantMessage__Codec(pps.MessageCodec[VariantMessage]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> VariantMessage:
         pps.check_level(levels)
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
         two_ = None
         three_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = _shapes__Shape.decode(b, fs, fe, levels - 1)
-                case 2:
-                    two_ = _VariantMessage__two.decode(b, fs, fe, levels - 1)
-                case 3:
-                    three_ = _VariantMessage__three.decode(b, fs, fe, levels - 1)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return VariantMessage(
-            one=one_,
-            two=two_,
-            three=three_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = _shapes__Shape.decode(b, fs, fe, levels - 1)
+        if bits & 2:
+            fs, fe = next(spans)
+            two_ = _VariantMessage__two.decode(b, fs, fe, levels - 1)
+        if bits & 4:
+            fs, fe = next(spans)
+            three_ = _VariantMessage__three.decode(b, fs, fe, levels - 1)
+        return self.make(one_, two_, three_, unknown)
 
     def encode_fields(self, v: VariantMessage, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
+            bits |= 1
         if v.two is not None:
-            tags.append(2)
+            bits |= 2
         if v.three is not None:
-            tags.append(3)
-        w = pps.MessageWriter(out, tags)
+            bits |= 4
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             _shapes__Shape.encode(v.one, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.two is not None:
             _VariantMessage__two.encode(v.two, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.three is not None:
             _VariantMessage__three.encode(v.three, out, levels - 1)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _VariantFields = _VariantFields__Codec(

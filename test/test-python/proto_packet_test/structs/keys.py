@@ -550,7 +550,7 @@ class _Pair__Codec(pps.StructCodec[Pair]):
         if bits >> 1:
             pps.invalid_bits()
         first_ = first_ if bits & 1 else pps.zeros(b, s, s + 1)
-        return Pair(first_, second_)
+        return self.make(first_, second_)
 
     def encode(self, v: Pair, out: bytearray, levels: int) -> None:
         bits = 0
@@ -566,7 +566,7 @@ class _Labeled__Codec(pps.StructCodec[Labeled]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Labeled:
         pps.check_header(s, e, 1)
         (number_,) = _Labeled__S0.unpack_from(b, s)
-        return Labeled(_nested__Label.decode(b, s + 1, e, levels), number_)
+        return self.make(_nested__Label.decode(b, s + 1, e, levels), number_)
 
     def encode(self, v: Labeled, out: bytearray, levels: int) -> None:
         start = len(out)
@@ -583,7 +583,7 @@ class _KeyOrder__Codec(pps.StructCodec[KeyOrder]):
         pps.check_header(s, e, 36)
         e0, e1, e2, e3, e4, e5, e6, e7, e8 = _KeyOrder__S0.unpack_from(b, s)
         p = pps.tail(s, e, (e0, e1, e2, e3, e4, e5, e6, e7, e8))
-        return KeyOrder(
+        return self.make(
             _KeyOrder__signed.decode(b, p[0], p[1], levels),
             _KeyOrder__chars.decode(b, p[1], p[2], levels),
             _KeyOrder__floats.decode(b, p[2], p[3], levels),

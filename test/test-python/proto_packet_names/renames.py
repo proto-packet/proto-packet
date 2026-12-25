@@ -367,7 +367,7 @@ class _Point__Codec(pps.StructCodec[Point]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Point:
         pps.check_size(s, e, 8)
         first_, y_ = _Point__S0.unpack_from(b, s)
-        return Point(first_, y_)
+        return self.make(first_, y_)
 
     def encode(self, v: Point, out: bytearray, levels: int) -> None:
         out += _Point__S0.pack(v.first, v.y)
@@ -378,37 +378,32 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Labeled:
         pps.check_level(levels)
+        bits, spans, unknown = self.split(b, s, e)
         title_ = None
         point_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    title_ = pps.to_str(b, fs, fe)
-                case 2:
-                    point_ = _Labeled__point.decode(b, fs, fe, levels - 1)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return Labeled(
-            title=title_,
-            point=point_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            title_ = pps.to_str(b, fs, fe)
+        if bits & 2:
+            fs, fe = next(spans)
+            point_ = _Labeled__point.decode(b, fs, fe, levels - 1)
+        return self.make(title_, point_, unknown)
 
     def encode_fields(self, v: Labeled, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.title is not None:
-            tags.append(1)
+            bits |= 1
         if v.point is not None:
-            tags.append(2)
-        w = pps.MessageWriter(out, tags)
+            bits |= 2
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.title is not None:
             out += pps.str_bytes(v.title)
-            w.end()
+            ends.append(len(out))
         if v.point is not None:
             _Labeled__point.encode(v.point, out, levels - 1)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _Point = _Point__Codec(Point, PointRef, 8, levels=1)

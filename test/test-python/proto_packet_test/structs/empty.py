@@ -50,7 +50,7 @@ class _Empty__Codec(pps.StructCodec[Empty]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Empty:
         pps.check_size(s, e, 0)
-        return Empty()
+        return self.make()
 
     def encode(self, v: Empty, out: bytearray, levels: int) -> None:
         pass

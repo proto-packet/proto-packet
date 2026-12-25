@@ -891,7 +891,7 @@ class _Keywords__Codec(pps.StructCodec[Keywords]):
         lambda__, encode__, int__, global__, bits = _Keywords__S0.unpack_from(b, s)
         if bits >> 1:
             pps.invalid_bits()
-        return Keywords(lambda__, encode__, int__, bits & 1 != 0, global__)
+        return self.make(lambda__, encode__, int__, bits & 1 != 0, global__)
 
     def encode(self, v: Keywords, out: bytearray, levels: int) -> None:
         bits = 0
@@ -905,110 +905,107 @@ class _KeywordMessage__Codec(pps.MessageCodec[KeywordMessage]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> KeywordMessage:
         pps.check_level(levels)
+        bits, spans, unknown = self.split(b, s, e)
         import__ = None
         unknown_fields__ = None
         from_json__ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    import__ = _KeywordMessage__import_.decode(b, fs, fe, levels - 1)
-                case 2:
-                    unknown_fields__ = pps.U8.decode(b, fs, fe, levels)
-                case 3:
-                    from_json__ = pps.to_str(b, fs, fe)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return KeywordMessage(
-            import_=import__,
-            unknown_fields_=unknown_fields__,
-            from_json_=from_json__,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            import__ = _KeywordMessage__import_.decode(b, fs, fe, levels - 1)
+        if bits & 2:
+            fs, fe = next(spans)
+            unknown_fields__ = pps.U8.decode(b, fs, fe, levels)
+        if bits & 4:
+            fs, fe = next(spans)
+            from_json__ = pps.to_str(b, fs, fe)
+        return self.make(import__, unknown_fields__, from_json__, unknown)
 
     def encode_fields(self, v: KeywordMessage, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.import_ is not None:
-            tags.append(1)
+            bits |= 1
         if v.unknown_fields_ is not None:
-            tags.append(2)
+            bits |= 2
         if v.from_json_ is not None:
-            tags.append(3)
-        w = pps.MessageWriter(out, tags)
+            bits |= 4
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.import_ is not None:
             _KeywordMessage__import_.encode(v.import_, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.unknown_fields_ is not None:
             pps.U8.encode(v.unknown_fields_, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.from_json_ is not None:
             out += pps.str_bytes(v.from_json_)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 class _MethodMessage__Codec(pps.MessageCodec[MethodMessage]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> MethodMessage:
+        bits, spans, unknown = self.split(b, s, e)
         get_field__ = None
         remove_field__ = None
         remove_unknown_fields__ = None
         without_field__ = None
         without_unknown_fields__ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    get_field__ = pps.U8.decode(b, fs, fe, levels)
-                case 2:
-                    remove_field__ = pps.U8.decode(b, fs, fe, levels)
-                case 3:
-                    remove_unknown_fields__ = pps.U8.decode(b, fs, fe, levels)
-                case 4:
-                    without_field__ = pps.U8.decode(b, fs, fe, levels)
-                case 5:
-                    without_unknown_fields__ = pps.U8.decode(b, fs, fe, levels)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return MethodMessage(
-            get_field_=get_field__,
-            remove_field_=remove_field__,
-            remove_unknown_fields_=remove_unknown_fields__,
-            without_field_=without_field__,
-            without_unknown_fields_=without_unknown_fields__,
-            unknown_fields=tuple(unknown),
+        if bits & 1:
+            fs, fe = next(spans)
+            get_field__ = pps.U8.decode(b, fs, fe, levels)
+        if bits & 2:
+            fs, fe = next(spans)
+            remove_field__ = pps.U8.decode(b, fs, fe, levels)
+        if bits & 4:
+            fs, fe = next(spans)
+            remove_unknown_fields__ = pps.U8.decode(b, fs, fe, levels)
+        if bits & 8:
+            fs, fe = next(spans)
+            without_field__ = pps.U8.decode(b, fs, fe, levels)
+        if bits & 16:
+            fs, fe = next(spans)
+            without_unknown_fields__ = pps.U8.decode(b, fs, fe, levels)
+        return self.make(
+            get_field__,
+            remove_field__,
+            remove_unknown_fields__,
+            without_field__,
+            without_unknown_fields__,
+            unknown,
         )
 
     def encode_fields(self, v: MethodMessage, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.get_field_ is not None:
-            tags.append(1)
+            bits |= 1
         if v.remove_field_ is not None:
-            tags.append(2)
+            bits |= 2
         if v.remove_unknown_fields_ is not None:
-            tags.append(3)
+            bits |= 4
         if v.without_field_ is not None:
-            tags.append(4)
+            bits |= 8
         if v.without_unknown_fields_ is not None:
-            tags.append(5)
-        w = pps.MessageWriter(out, tags)
+            bits |= 16
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.get_field_ is not None:
             pps.U8.encode(v.get_field_, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.remove_field_ is not None:
             pps.U8.encode(v.remove_field_, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.remove_unknown_fields_ is not None:
             pps.U8.encode(v.remove_unknown_fields_, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.without_field_ is not None:
             pps.U8.encode(v.without_field_, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.without_unknown_fields_ is not None:
             pps.U8.encode(v.without_unknown_fields_, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 class _MethodStruct__Codec(pps.StructCodec[MethodStruct]):
@@ -1017,7 +1014,7 @@ class _MethodStruct__Codec(pps.StructCodec[MethodStruct]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> MethodStruct:
         pps.check_size(s, e, 1)
         (get_field_,) = _MethodStruct__S0.unpack_from(b, s)
-        return MethodStruct(get_field_)
+        return self.make(get_field_)
 
     def encode(self, v: MethodStruct, out: bytearray, levels: int) -> None:
         out += _MethodStruct__S0.pack(v.get_field)
@@ -1029,7 +1026,7 @@ class _C__Codec(pps.StructCodec[C]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> C:
         pps.check_size(s, e, 1)
         (value_,) = _C__S0.unpack_from(b, s)
-        return C(value_)
+        return self.make(value_)
 
     def encode(self, v: C, out: bytearray, levels: int) -> None:
         out += _C__S0.pack(v.value)

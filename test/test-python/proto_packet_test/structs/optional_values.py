@@ -386,7 +386,7 @@ class _OptionalValues__Codec(pps.StructCodec[OptionalValues]):
             five_ = pp.Some(_OptionalValues__five.decode(b, p[3], p[4], levels))
         else:
             five_ = pps.empty(p[3], p[4])
-        return OptionalValues(
+        return self.make(
             _OptionalValues__one.decode(b, p[0], p[1], levels),
             _OptionalValues__two.decode(b, p[1], p[2], levels),
             _OptionalValues__three.decode(b, p[2], p[3], levels),

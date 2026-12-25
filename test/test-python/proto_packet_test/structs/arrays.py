@@ -321,7 +321,7 @@ class _ArrayFields__Codec(pps.StructCodec[ArrayFields]):
             eight_ = _ArrayFields__eight.decode(b, p[2], p[3], levels)
         else:
             eight_ = pps.empty(p[2], p[3])
-        return ArrayFields(
+        return self.make(
             _ArrayFields__one.decode(b, s, s + 12, levels),
             _ArrayFields__two.decode(b, s + 12, s + 13, levels),
             _ArrayFields__three.decode(b, s + 13, s + 29, levels),

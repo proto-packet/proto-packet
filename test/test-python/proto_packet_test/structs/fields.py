@@ -958,7 +958,7 @@ class _GeneralFields__Codec(pps.StructCodec[GeneralFields]):
         two_, three_, bits = _GeneralFields__S0.unpack_from(b, s)
         if bits >> 1:
             pps.invalid_bits()
-        return GeneralFields(
+        return self.make(
             bits & 1 != 0,
             pps.UUID.of(two_),
             pps.CHAR.of(three_),
@@ -992,7 +992,7 @@ class _IntegerFields__Codec(pps.StructCodec[IntegerFields]):
             nine_,
             ten_,
         ) = _IntegerFields__S0.unpack_from(b, s)
-        return IntegerFields(
+        return self.make(
             one_,
             two_,
             three_,
@@ -1030,7 +1030,7 @@ class _FloatFields__Codec(pps.StructCodec[FloatFields]):
             one_ = pps.check_f32(b, s)
         if two_ == 0.0 or two_ != two_:
             two_ = pps.check_f64(b, s + 4)
-        return FloatFields(one_, two_)
+        return self.make(one_, two_)
 
     def encode(self, v: FloatFields, out: bytearray, levels: int) -> None:
         out += _FloatFields__S0.pack(pps.canonical(v.one), pps.canonical(v.two))
@@ -1042,7 +1042,7 @@ class _TimeFields__Codec(pps.StructCodec[TimeFields]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> TimeFields:
         pps.check_size(s, e, 36)
         one_, two_, three_, four_, five_ = _TimeFields__S0.unpack_from(b, s)
-        return TimeFields(
+        return self.make(
             pps.NANOTIME.of(one_),
             pps.MICROTIME.of(two_),
             pps.MILLITIME.of(three_),
@@ -1061,7 +1061,7 @@ class _ListFields__Codec(pps.StructCodec[ListFields]):
         pps.check_header(s, e, 7)
         one_, e0 = _ListFields__S0.unpack_from(b, s)
         p = pps.tail(s + 3, e, (e0,))
-        return ListFields(
+        return self.make(
             one_,
             b[p[0] : p[1]],
             _ListFields__three.decode(b, p[1], p[2], levels),
@@ -1083,7 +1083,7 @@ class _NamedFields__Codec(pps.StructCodec[NamedFields]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> NamedFields:
         pps.check_header(s, e, 0)
-        return NamedFields(_GeneralFields.decode(b, s, e, levels))
+        return self.make(_GeneralFields.decode(b, s, e, levels))
 
     def encode(self, v: NamedFields, out: bytearray, levels: int) -> None:
         start = len(out)

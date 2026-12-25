@@ -190,83 +190,74 @@ class _EdgeTags__Codec(pps.MessageCodec[EdgeTags]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> EdgeTags:
+        bits, spans, unknown = self.split(b, s, e)
         min_ = None
         max_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    min_ = pps.U32.decode(b, fs, fe, levels)
-                case 65535:
-                    max_ = pps.U32.decode(b, fs, fe, levels)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return EdgeTags(
-            min=min_,
-            max=max_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            min_ = pps.U32.decode(b, fs, fe, levels)
+        if bits & 1 << 64:
+            fs, fe = next(spans)
+            max_ = pps.U32.decode(b, fs, fe, levels)
+        return self.make(min_, max_, unknown)
 
     def encode_fields(self, v: EdgeTags, out: bytearray, levels: int) -> None:
+        bits = 0
         tags: list[int] = []
         if v.min is not None:
-            tags.append(1)
+            bits |= 1
         if v.max is not None:
             tags.append(65535)
-        w = pps.MessageWriter(out, tags)
+        start = pps.start_message(out, bits, tags)
+        ends: list[int] = []
         if v.min is not None:
             pps.U32.encode(v.min, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.max is not None:
             pps.U32.encode(v.max, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends, tags)
 
 
 class _UnorderedTags__Codec(pps.MessageCodec[UnorderedTags]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> UnorderedTags:
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
         two_ = None
         three_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = pps.to_str(b, fs, fe)
-                case 2:
-                    two_ = pps.to_str(b, fs, fe)
-                case 3:
-                    three_ = pps.to_str(b, fs, fe)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return UnorderedTags(
-            one=one_,
-            two=two_,
-            three=three_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = pps.to_str(b, fs, fe)
+        if bits & 2:
+            fs, fe = next(spans)
+            two_ = pps.to_str(b, fs, fe)
+        if bits & 4:
+            fs, fe = next(spans)
+            three_ = pps.to_str(b, fs, fe)
+        return self.make(three_, one_, two_, unknown)
 
     def encode_fields(self, v: UnorderedTags, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
+            bits |= 1
         if v.two is not None:
-            tags.append(2)
+            bits |= 2
         if v.three is not None:
-            tags.append(3)
-        w = pps.MessageWriter(out, tags)
+            bits |= 4
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             out += pps.str_bytes(v.one)
-            w.end()
+            ends.append(len(out))
         if v.two is not None:
             out += pps.str_bytes(v.two)
-            w.end()
+            ends.append(len(out))
         if v.three is not None:
             out += pps.str_bytes(v.three)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _EdgeTags = _EdgeTags__Codec(EdgeTags, EdgeTagsRef, levels=1)

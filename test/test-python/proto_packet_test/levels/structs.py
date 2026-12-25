@@ -542,7 +542,7 @@ class _Leaf__Codec(pps.StructCodec[Leaf]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Leaf:
         pps.check_size(s, e, 4)
         (value_,) = _Leaf__S0.unpack_from(b, s)
-        return Leaf(value_)
+        return self.make(value_)
 
     def encode(self, v: Leaf, out: bytearray, levels: int) -> None:
         out += _Leaf__S0.pack(v.value)
@@ -553,7 +553,7 @@ class _Twig__Codec(pps.StructCodec[Twig]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Twig:
         pps.check_size(s, e, 4)
-        return Twig(_Leaf.decode(b, s, s + 4, levels))
+        return self.make(_Leaf.decode(b, s, s + 4, levels))
 
     def encode(self, v: Twig, out: bytearray, levels: int) -> None:
         _Leaf.encode(v.leaf, out, levels)
@@ -572,7 +572,7 @@ class _Bud__Codec(pps.StructCodec[Bud]):
             leaf_ = _Bud__leaf.decode(b, s, s + 4, levels - 1)
         else:
             leaf_ = pps.zeros(b, s, s + 4)
-        return Bud(leaf_)
+        return self.make(leaf_)
 
     def encode(self, v: Bud, out: bytearray, levels: int) -> None:
         pps.check_encode_level(levels)
@@ -592,7 +592,7 @@ class _Pot__Codec(pps.StructCodec[Pot]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Pot:
         pps.check_level(levels)
         pps.check_header(s, e, 5)
-        return Pot(
+        return self.make(
             _Bud.decode(b, s, s + 5, levels - 1),
             _Pot__buds.decode(b, s + 5, e, levels - 1),
         )
@@ -635,7 +635,7 @@ class _Branch__Codec(pps.StructCodec[Branch]):
             next_ = _Branch.decode(b, p[2], p[3], levels - 1)
         else:
             next_ = pps.empty(p[2], p[3])
-        return Branch(
+        return self.make(
             leaf_,
             twig_,
             bud_,

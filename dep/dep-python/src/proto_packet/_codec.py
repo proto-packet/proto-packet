@@ -225,7 +225,8 @@ class IntCodec(Codec[int]):
         self._quoted: bool = size == 8
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> int:
-        check_size(s, e, self._struct.size)
+        if e - s != self.size:
+            check_size(s, e, self._struct.size)
         value: int = self._struct.unpack_from(b, s)[0]
         return value
 

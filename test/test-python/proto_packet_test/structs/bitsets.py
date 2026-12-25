@@ -273,7 +273,7 @@ class _BitsetFields__Codec(pps.StructCodec[BitsetFields]):
             two_ = pps.BITSET.decode(b, p[1], p[2], levels)
         else:
             two_ = pps.empty(p[1], p[2])
-        return BitsetFields(
+        return self.make(
             pps.BITSET.decode(b, p[0], p[1], levels),
             two_,
             _BitsetFields__three.decode(b, p[2], p[3], levels),
@@ -303,28 +303,23 @@ class _BitsetMessage__Codec(pps.MessageCodec[BitsetMessage]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> BitsetMessage:
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = pps.BITSET.decode(b, fs, fe, levels)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return BitsetMessage(
-            one=one_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = pps.BITSET.decode(b, fs, fe, levels)
+        return self.make(one_, unknown)
 
     def encode_fields(self, v: BitsetMessage, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
-        w = pps.MessageWriter(out, tags)
+            bits |= 1
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             pps.BITSET.encode(v.one, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _BitsetFields = _BitsetFields__Codec(BitsetFields, BitsetFieldsRef, None, 1, levels=1)

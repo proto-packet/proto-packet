@@ -270,7 +270,7 @@ class _Card__Codec(pps.StructCodec[Card]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Card:
         pps.check_size(s, e, 7)
         (rank_,) = _Card__S0.unpack_from(b, s)
-        return Card(rank_, _money__Amount.decode(b, s + 1, s + 7, levels))
+        return self.make(rank_, _money__Amount.decode(b, s + 1, s + 7, levels))
 
     def encode(self, v: Card, out: bytearray, levels: int) -> None:
         out += _Card__S0.pack(v.rank)
@@ -282,37 +282,32 @@ class _Deck__Codec(pps.MessageCodec[Deck]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Deck:
         pps.check_level(levels)
+        bits, spans, unknown = self.split(b, s, e)
         cards_ = None
         prices_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    cards_ = _Deck__cards.decode(b, fs, fe, levels - 1)
-                case 2:
-                    prices_ = _Deck__prices.decode(b, fs, fe, levels - 1)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return Deck(
-            cards=cards_,
-            prices=prices_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            cards_ = _Deck__cards.decode(b, fs, fe, levels - 1)
+        if bits & 2:
+            fs, fe = next(spans)
+            prices_ = _Deck__prices.decode(b, fs, fe, levels - 1)
+        return self.make(cards_, prices_, unknown)
 
     def encode_fields(self, v: Deck, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.cards is not None:
-            tags.append(1)
+            bits |= 1
         if v.prices is not None:
-            tags.append(2)
-        w = pps.MessageWriter(out, tags)
+            bits |= 2
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.cards is not None:
             _Deck__cards.encode(v.cards, out, levels - 1)
-            w.end()
+            ends.append(len(out))
         if v.prices is not None:
             _Deck__prices.encode(v.prices, out, levels - 1)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _Card = _Card__Codec(Card, CardRef, 7, levels=2)

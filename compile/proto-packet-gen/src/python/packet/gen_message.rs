@@ -18,6 +18,9 @@ struct MessageFieldPlan<'a> {
 
     /// If a value is a level below the message. (see [PythonGenerator::is_nested])
     is_nested: bool,
+
+    /// The code of the bit of the field, in the bits of the decoded fields.
+    bit: String,
 }
 
 impl MessageFieldPlan<'_> {
@@ -56,6 +59,7 @@ impl PythonGenerator {
     ) {
         let class: String = self.class_name(message);
         let levels: TypeLevels = context.type_dec_levels(message);
+        let high_tags: Vec<u16> = self.high_tags(message);
         let mut fields: Vec<MessageFieldPlan<'_>> = message
             .fields()
             .iter()
@@ -75,6 +79,7 @@ impl PythonGenerator {
                     attr,
                     codec,
                     is_nested,
+                    bit: self.field_bit(field, &high_tags),
                 }
             })
             .collect();
@@ -86,10 +91,11 @@ impl PythonGenerator {
             .iter()
             .map(|field: &MessageFieldPlan<'_>| self.message_field(field))
             .collect();
+        let locals: Vec<String> = fields.iter().map(MessageFieldPlan::local).collect();
         fields.sort_by_key(MessageFieldPlan::tag);
         sections
             .codec_classes
-            .push(self.message_codec_class(&class, levels, &fields));
+            .push(self.message_codec_class(&class, levels, &fields, &locals));
         let mut args: Vec<PyExpr> = vec![
             PyExpr::atom(class.as_str()),
             PyExpr::atom(format!("{class}Ref")),
@@ -103,6 +109,30 @@ impl PythonGenerator {
             format!("_{class}.define"),
             descriptors,
         ));
+    }
+
+    /// Gets the tag numbers of the `message` above 64, in order.
+    fn high_tags(&self, message: &Message) -> Vec<u16> {
+        let mut tags: Vec<u16> = message
+            .fields()
+            .iter()
+            .map(|field: &MessageField| field.tag_number().get())
+            .filter(|tag: &u16| *tag > 64)
+            .collect();
+        tags.sort_unstable();
+        tags
+    }
+
+    /// Gets the code of the bit of the `field`, in the bits of the decoded fields of its message.
+    ///
+    /// # Note
+    /// - A tag up to 64 has its bit of the format, and the `high_tags` have the bits after them.
+    fn field_bit(&self, field: &MessageField, high_tags: &[u16]) -> String {
+        let tag: u16 = field.tag_number().get();
+        match high_tags.binary_search(&tag) {
+            Ok(index) => format!("1 << {}", 64 + index),
+            Err(_) => (1u64 << (tag - 1)).to_string(),
+        }
     }
 
     /// Gets the class of the `message`, whose `fields` are in the declared order.
@@ -154,12 +184,13 @@ impl PythonGenerator {
     /// Gets the codec class of the message with the `class`, the `levels` and the `fields`.
     ///
     /// # Note
-    /// - The `fields` are in tag order.
+    /// - The `fields` are in tag order, and their `locals` are in the declared order.
     fn message_codec_class(
         &self,
         class: &str,
         levels: TypeLevels,
         fields: &[MessageFieldPlan<'_>],
+        locals: &[String],
     ) -> PyCode {
         let mut code: PyCode = PyCode::default();
         let base: String = format!("pps.MessageCodec[{class}]");
@@ -169,7 +200,7 @@ impl PythonGenerator {
         code.blank();
         self.decode_header(&mut code, class);
         code.indent();
-        self.gen_message_decode(&mut code, class, levels, fields);
+        self.gen_message_decode(&mut code, class, levels, fields, locals);
         code.dedent();
         if !fields.is_empty() {
             code.blank();
@@ -183,12 +214,16 @@ impl PythonGenerator {
     }
 
     /// Adds the body of the `decode` method of the message with the `class`, `levels` and `fields`.
+    ///
+    /// # Note
+    /// - The value is made from the `locals` of the fields, which are in the declared order.
     fn gen_message_decode(
         &self,
         code: &mut PyCode,
         class: &str,
         levels: TypeLevels,
         fields: &[MessageFieldPlan<'_>],
+        locals: &[String],
     ) {
         if levels.is_counted() {
             code.line("pps.check_level(levels)");
@@ -199,37 +234,27 @@ impl PythonGenerator {
             ));
             return;
         }
+        code.line("bits, spans, unknown = self.split(b, s, e)");
         for field in fields {
             code.line(format!("{} = None", field.local()));
         }
-        code.line("unknown: list[pp.UnknownField] = []");
-        code.block(
-            "for tag, fs, fe in pps.message_fields(b, s, e):",
-            |code: &mut PyCode| {
-                code.block("match tag:", |code: &mut PyCode| {
-                    for field in fields {
-                        code.block(
-                            format!("case {}:", field.tag()).as_str(),
-                            |code: &mut PyCode| {
-                                let value: PyExpr = self.message_field_decode(field);
-                                code.assign(field.local().as_str(), &value);
-                            },
-                        );
-                    }
-                    code.block("case _:", |code: &mut PyCode| {
-                        code.line("unknown.append(pp.UnknownField(tag, b[fs:fe]))");
-                    });
-                });
-            },
-        );
-        let mut args: Vec<PyExpr> = fields
+        for field in fields {
+            code.block(
+                format!("if bits & {}:", field.bit).as_str(),
+                |code: &mut PyCode| {
+                    code.line("fs, fe = next(spans)");
+                    let value: PyExpr = self.message_field_decode(field);
+                    code.assign(field.local().as_str(), &value);
+                },
+            );
+        }
+        let args: Vec<PyExpr> = locals
             .iter()
-            .map(|field: &MessageFieldPlan<'_>| {
-                PyExpr::atom(format!("{}={}", field.attr, field.local()))
-            })
+            .map(String::as_str)
+            .chain(std::iter::once("unknown"))
+            .map(PyExpr::atom)
             .collect();
-        args.push(PyExpr::atom("unknown_fields=tuple(unknown)"));
-        code.statement("return ", &PyExpr::exploded_call(class, args), "");
+        code.statement("return ", &PyExpr::call("self.make", args), "");
     }
 
     /// Gets the code that decodes the value of the `field` from `fs` to `fe`.
@@ -260,18 +285,31 @@ impl PythonGenerator {
     /// Adds the body of the `encode_fields` method of a message with the `fields`.
     ///
     /// # Note
-    /// - The tags of the fields that are present are found first, since the header holds them.
+    /// - The fields that are present are found first, since the room for the header is before them.
+    /// - They are the bits of the tags up to 64, and the list of the tags above it.
     fn gen_message_encode(&self, code: &mut PyCode, fields: &[MessageFieldPlan<'_>]) {
-        code.line("tags: list[int] = []");
+        let has_high_tags: bool = fields
+            .iter()
+            .any(|field: &MessageFieldPlan<'_>| field.tag() > 64);
+        let tags: &str = if has_high_tags { ", tags" } else { "" };
+        code.line("bits = 0");
+        if has_high_tags {
+            code.line("tags: list[int] = []");
+        }
         for field in fields {
             code.block(
                 format!("if v.{} is not None:", field.attr).as_str(),
                 |code: &mut PyCode| {
-                    code.line(format!("tags.append({})", field.tag()));
+                    if field.tag() > 64 {
+                        code.line(format!("tags.append({})", field.tag()));
+                    } else {
+                        code.line(format!("bits |= {}", field.bit));
+                    }
                 },
             );
         }
-        code.line("w = pps.MessageWriter(out, tags)");
+        code.line(format!("start = pps.start_message(out, bits{tags})"));
+        code.line("ends: list[int] = []");
         for field in fields {
             let attr: String = format!("v.{}", field.attr);
             code.block(
@@ -301,10 +339,10 @@ impl PythonGenerator {
                             code.statement("", &encode, "");
                         }
                     }
-                    code.line("w.end()");
+                    code.line("ends.append(len(out))");
                 },
             );
         }
-        code.line("w.finish()");
+        code.line(format!("pps.end_message(out, start, bits, ends{tags})"));
     }
 }

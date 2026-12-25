@@ -534,7 +534,7 @@ class _Odds__Codec(pps.StructCodec[Odds]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Odds:
         pps.check_size(s, e, 4)
         win_, loss_ = _Odds__S0.unpack_from(b, s)
-        return Odds(pps.P16.of(win_), pps.P16.of(loss_))
+        return self.make(pps.P16.of(win_), pps.P16.of(loss_))
 
     def encode(self, v: Odds, out: bytearray, levels: int) -> None:
         out += _Odds__S0.pack(pps.P16.raw(v.win), pps.P16.raw(v.loss))
@@ -552,7 +552,7 @@ class _ProbabilityFields__Codec(pps.StructCodec[ProbabilityFields]):
             pps.invalid_bits()
         p = pps.tail(s + 15, e, (e0, e1))
         four_ = pps.P8.of(four_) if bits & 1 else pps.zeros(b, s + 7, s + 8)
-        return ProbabilityFields(
+        return self.make(
             pps.P8.of(one_),
             pps.P16.of(two_),
             pps.P32.of(three_),
@@ -592,37 +592,32 @@ class _ProbabilityMessage__Codec(pps.MessageCodec[ProbabilityMessage]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> ProbabilityMessage:
+        bits, spans, unknown = self.split(b, s, e)
         one_ = None
         two_ = None
-        unknown: list[pp.UnknownField] = []
-        for tag, fs, fe in pps.message_fields(b, s, e):
-            match tag:
-                case 1:
-                    one_ = pps.P8.decode(b, fs, fe, levels)
-                case 2:
-                    two_ = pps.P32.decode(b, fs, fe, levels)
-                case _:
-                    unknown.append(pp.UnknownField(tag, b[fs:fe]))
-        return ProbabilityMessage(
-            one=one_,
-            two=two_,
-            unknown_fields=tuple(unknown),
-        )
+        if bits & 1:
+            fs, fe = next(spans)
+            one_ = pps.P8.decode(b, fs, fe, levels)
+        if bits & 2:
+            fs, fe = next(spans)
+            two_ = pps.P32.decode(b, fs, fe, levels)
+        return self.make(one_, two_, unknown)
 
     def encode_fields(self, v: ProbabilityMessage, out: bytearray, levels: int) -> None:
-        tags: list[int] = []
+        bits = 0
         if v.one is not None:
-            tags.append(1)
+            bits |= 1
         if v.two is not None:
-            tags.append(2)
-        w = pps.MessageWriter(out, tags)
+            bits |= 2
+        start = pps.start_message(out, bits)
+        ends: list[int] = []
         if v.one is not None:
             pps.P8.encode(v.one, out, levels)
-            w.end()
+            ends.append(len(out))
         if v.two is not None:
             pps.P32.encode(v.two, out, levels)
-            w.end()
-        w.finish()
+            ends.append(len(out))
+        pps.end_message(out, start, bits, ends)
 
 
 _Odds = _Odds__Codec(Odds, OddsRef, 4, levels=1)

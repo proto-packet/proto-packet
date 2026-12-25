@@ -77,7 +77,7 @@ impl PythonGenerator {
             .iter()
             .map(|field: &FieldPlan<'_>| self.decoded_field(code, plan, field))
             .collect();
-        code.statement("return ", &PyExpr::call(plan.class.as_str(), args), "");
+        code.statement("return ", &PyExpr::call("self.make", args), "");
     }
 
     /// Gets the local variables a segment `item` is unpacked into.

@@ -372,7 +372,7 @@ class _ListFields__Codec(pps.StructCodec[ListFields]):
             seven_ = _ListFields__seven.decode(b, p[6], p[7], levels)
         else:
             seven_ = pps.empty(p[6], p[7])
-        return ListFields(
+        return self.make(
             _ListFields__one.decode(b, p[0], p[1], levels),
             _ListFields__two.decode(b, p[1], p[2], levels),
             _ListFields__three.decode(b, p[2], p[3], levels),
@@ -418,7 +418,7 @@ class _Tree__Codec(pps.StructCodec[Tree]):
         pps.check_level(levels)
         pps.check_header(s, e, 4)
         (value_,) = _Tree__S0.unpack_from(b, s)
-        return Tree(value_, _Tree__children.decode(b, s + 4, e, levels - 1))
+        return self.make(value_, _Tree__children.decode(b, s + 4, e, levels - 1))
 
     def encode(self, v: Tree, out: bytearray, levels: int) -> None:
         pps.check_encode_level(levels)

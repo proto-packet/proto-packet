@@ -999,7 +999,7 @@ class _Vector__Codec(pps.StructCodec[Vector]):
             y_ = pps.check_f32(b, s + 4)
         if z_ == 0.0 or z_ != z_:
             z_ = pps.check_f32(b, s + 8)
-        return Vector(x_, y_, z_)
+        return self.make(x_, y_, z_)
 
     def encode(self, v: Vector, out: bytearray, levels: int) -> None:
         out += _Vector__S0.pack(
@@ -1014,7 +1014,7 @@ class _Triangle__Codec(pps.StructCodec[Triangle]):
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Triangle:
         pps.check_size(s, e, 48)
-        return Triangle(
+        return self.make(
             _Triangle__corners.decode(b, s, s + 36, levels),
             _Vector.decode(b, s + 36, s + 48, levels),
         )
@@ -1032,7 +1032,7 @@ class _Weighted__Codec(pps.StructCodec[Weighted]):
         id_, weight_ = _Weighted__S0.unpack_from(b, s)
         if weight_ == 0.0 or weight_ != weight_:
             weight_ = pps.check_f32(b, s + 4)
-        return Weighted(id_, weight_)
+        return self.make(id_, weight_)
 
     def encode(self, v: Weighted, out: bytearray, levels: int) -> None:
         out += _Weighted__S0.pack(v.id, pps.canonical(v.weight))
@@ -1046,7 +1046,7 @@ class _Glyph__Codec(pps.StructCodec[Glyph]):
         character_, width_, id_ = _Glyph__S0.unpack_from(b, s)
         if width_ == 0.0 or width_ != width_:
             width_ = pps.check_f64(b, s + 4)
-        return Glyph(pps.CHAR.of(character_), width_, pps.UUID.of(id_))
+        return self.make(pps.CHAR.of(character_), width_, pps.UUID.of(id_))
 
     def encode(self, v: Glyph, out: bytearray, levels: int) -> None:
         out += _Glyph__S0.pack(
@@ -1062,7 +1062,7 @@ class _Letters__Codec(pps.StructCodec[Letters]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Letters:
         pps.check_size(s, e, 8)
         first_, second_ = _Letters__S0.unpack_from(b, s)
-        return Letters(pps.CHAR.of(first_), pps.CHAR.of(second_))
+        return self.make(pps.CHAR.of(first_), pps.CHAR.of(second_))
 
     def encode(self, v: Letters, out: bytearray, levels: int) -> None:
         out += _Letters__S0.pack(pps.CHAR.raw(v.first), pps.CHAR.raw(v.second))
@@ -1078,7 +1078,7 @@ class _Wide__Codec(pps.StructCodec[Wide]):
             x_ = pps.check_f64(b, s)
         if y_ == 0.0 or y_ != y_:
             y_ = pps.check_f64(b, s + 8)
-        return Wide(x_, y_)
+        return self.make(x_, y_)
 
     def encode(self, v: Wide, out: bytearray, levels: int) -> None:
         out += _Wide__S0.pack(pps.canonical(v.x), pps.canonical(v.y))
@@ -1090,7 +1090,7 @@ class _Padded__Codec(pps.StructCodec[Padded]):
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Padded:
         pps.check_size(s, e, 5)
         small_, large_ = _Padded__S0.unpack_from(b, s)
-        return Padded(small_, large_)
+        return self.make(small_, large_)
 
     def encode(self, v: Padded, out: bytearray, levels: int) -> None:
         out += _Padded__S0.pack(v.small, v.large)
@@ -1104,7 +1104,7 @@ class _PlainLists__Codec(pps.StructCodec[PlainLists]):
         pps.check_header(s, e, 28)
         e0, e1, e2, e3, e4, e5, e6 = _PlainLists__S0.unpack_from(b, s)
         p = pps.tail(s, e, (e0, e1, e2, e3, e4, e5, e6))
-        return PlainLists(
+        return self.make(
             _PlainLists__one.decode(b, p[0], p[1], levels - 1),
             _PlainLists__two.decode(b, p[1], p[2], levels - 1),
             _PlainLists__three.decode(b, p[2], p[3], levels - 1),
