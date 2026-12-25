@@ -16,6 +16,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -1023,4 +1025,43 @@ func TestHTTPClients(t *testing.T) {
 	// a status that isn't a reason
 	_, err = transport.Call(ctx, "services.Greeter", "teapot", nil)
 	checkClientKind(t, "teapot", err, protopacket.ClientTransport)
+}
+
+// TestHTTPConnections tests that an HTTP transport keeps the connections of the calls it made at once.
+func TestHTTPConnections(t *testing.T) {
+	const calls = 32
+	var connections atomic.Int64
+	var round sync.WaitGroup
+	handler := func(w http.ResponseWriter, r *http.Request) {
+		round.Done()
+		round.Wait() // so each call of a round has its own connection
+		_, _ = io.Copy(w, r.Body)
+	}
+	server := httptest.NewUnstartedServer(http.HandlerFunc(handler))
+	server.Config.ConnState = func(_ net.Conn, state http.ConnState) {
+		if state == http.StateNew {
+			connections.Add(1)
+		}
+	}
+	server.Start()
+	defer server.Close()
+	transport := packethttp.NewTransport(server.URL)
+	for range 3 {
+		var done sync.WaitGroup
+		round.Add(calls)
+		done.Add(calls)
+		for range calls {
+			go func() {
+				defer done.Done()
+				response, err := transport.Call(context.Background(), "service", "call", []byte{1})
+				if err != nil || !bytes.Equal(response, []byte{1}) {
+					t.Errorf("call: %v, %v", response, err)
+				}
+			}()
+		}
+		done.Wait()
+	}
+	if got := connections.Load(); got != calls {
+		t.Errorf("expected %d connections, got %d", calls, got)
+	}
 }

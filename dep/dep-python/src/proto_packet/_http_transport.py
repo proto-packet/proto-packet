@@ -3,16 +3,31 @@
 from __future__ import annotations
 
 import asyncio
+import collections
+import concurrent.futures
+import contextvars
+import copy
+import functools
 import http.client
 import math
+import os
+import select
+import socket
+import sys
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Mapping
-from typing import Any, Final
+import weakref
+from collections.abc import Callable, Mapping
+from typing import TYPE_CHECKING, Any, Final
 
 from proto_packet._client import ClientError, ClientErrorKind, Transport
 from proto_packet._service import Format, ServiceError, ServiceErrorReason
+
+if TYPE_CHECKING:
+    import ssl
 
 DEFAULT_TIMEOUT: Final[float] = 30.0
 """The default HTTP call timeout in seconds."""
@@ -20,18 +35,19 @@ DEFAULT_TIMEOUT: Final[float] = 30.0
 DEFAULT_MAX_RESPONSE_BYTES: Final[int] = 64 * 1024 * 1024
 """The default maximum response body size in bytes."""
 
+DEFAULT_MAX_CONNECTIONS: Final[int] = 100
+"""The default maximum number of connections, and so of calls at once."""
+
 _CHUNK_SIZE: Final[int] = 8 * 1024
 _HEADER_SEPARATORS: Final[frozenset[str]] = frozenset('()<>@,;:\\"/[]?={}')
 
+_USER_AGENT: Final[str] = (
+    f"Python-urllib/{sys.version_info.major}.{sys.version_info.minor}"
+)
+"""The user agent that `urllib` sends too, for the calls with an `opener`."""
 
-def _default_opener() -> urllib.request.OpenerDirector:
-    """Creates an opener with only HTTP and HTTPS handlers and no redirects."""
-    opener = urllib.request.OpenerDirector()
-    opener.add_handler(urllib.request.HTTPHandler())
-    opener.add_handler(urllib.request.HTTPSHandler())
-    opener.add_handler(urllib.request.HTTPDefaultErrorHandler())
-    opener.add_handler(urllib.request.HTTPErrorProcessor())
-    return opener
+_MAX_IDLE_SECONDS: Final[float] = 4.0
+"""How long an idle connection is kept, which is less than the 5 seconds after which uvicorn closes it."""
 
 
 def _validate_url(url: str) -> urllib.parse.SplitResult:
@@ -62,13 +78,101 @@ def _validate_header(name: str, value: str) -> None:
         raise ValueError("invalid header value")
 
 
+def _ssl_context() -> ssl.SSLContext:
+    """Creates the context of HTTPS connections, which checks the certificate of the server."""
+    import ssl
+
+    context: ssl.SSLContext = ssl.create_default_context()
+    context.set_alpn_protocols(["http/1.1"])
+    return context
+
+
+def _is_readable(connection: http.client.HTTPConnection) -> bool:
+    """Checks if the idle `connection` has something to read, such as its end."""
+    if sys.platform == "win32":
+        return bool(select.select([connection.sock], [], [], 0)[0])
+    poll = select.poll()
+    poll.register(connection.sock, select.POLLIN)
+    return bool(poll.poll(0))
+
+
+def _close_all(
+    idle: collections.deque[tuple[float, http.client.HTTPConnection]],
+) -> None:
+    """Closes and removes the `idle` connections."""
+    while idle:
+        idle.pop()[1].close()
+
+
+class _Pool:
+    """The threads that make the calls of a transport, and the connections they keep open.
+
+    - A forked process starts over, since it has no threads and must not use the connections of its parent.
+    """
+
+    __slots__ = (
+        "__weakref__",
+        "_idle",
+        "_lock",
+        "_max_connections",
+        "_process",
+        "_threads",
+    )
+
+    def __init__(self, max_connections: int) -> None:
+        """Creates the pool."""
+        self._max_connections: int = max_connections
+        self._idle: collections.deque[tuple[float, http.client.HTTPConnection]] = (
+            collections.deque()
+        )
+        self._start()
+        weakref.finalize(self, _close_all, self._idle)
+
+    def _start(self) -> None:
+        """Starts without a thread and without a connection."""
+        self._process: int = os.getpid()
+        self._lock = threading.Lock()
+        self._threads = concurrent.futures.ThreadPoolExecutor(
+            self._max_connections, "proto-packet"
+        )
+        _close_all(self._idle)
+
+    async def run(self, call: Callable[[], bytes]) -> bytes:
+        """Runs the `call` in a thread."""
+        if self._process != os.getpid():
+            self._start()
+        run = functools.partial(contextvars.copy_context().run, call)
+        return await asyncio.get_running_loop().run_in_executor(self._threads, run)
+
+    def take(self) -> http.client.HTTPConnection | None:
+        """Takes the connection that was used last, or gets `None` if there is none that still works."""
+        while True:
+            with self._lock:
+                if not self._idle:
+                    return None
+                since, connection = self._idle.pop()
+            is_old: bool = time.monotonic() - since >= _MAX_IDLE_SECONDS
+            if not is_old and not _is_readable(connection):
+                return connection
+            connection.close()
+
+    def keep(self, connection: http.client.HTTPConnection) -> None:
+        """Keeps the open `connection` for the next call, and closes the ones that were idle for too long."""
+        now: float = time.monotonic()
+        with self._lock:
+            self._idle.append((now, connection))
+            while self._idle and now - self._idle[0][0] >= _MAX_IDLE_SECONDS:
+                self._idle.popleft()[1].close()
+
+
 class HttpTransport(Transport):
     """A transport that calls a service over HTTP, like `asgi_app` serves it.
 
     - Each call is a `POST` of its request to `{url}/{name}/{call}`, with the media type of its format.
     - An error is the reason of its status, with the body after its reason phrase as its message.
     - A status that isn't a reason is a `TRANSPORT` error, and so is any status but 200 that isn't an error.
-    - A call is made with `urllib` in a thread, so it doesn't block the event loop.
+    - A call is made in a thread, so it doesn't block the event loop.
+    - A connection is kept open for the next call, of the transport or of one of its copies.
     """
 
     __slots__ = (
@@ -76,8 +180,9 @@ class HttpTransport(Transport):
         "_headers",
         "_max_response_bytes",
         "_opener",
+        "_pool",
+        "_ssl_context",
         "_timeout",
-        "_url",
         "_url_parts",
     )
 
@@ -88,20 +193,28 @@ class HttpTransport(Transport):
         opener: urllib.request.OpenerDirector | None = None,
         timeout: float | None = DEFAULT_TIMEOUT,
         max_response_bytes: int = DEFAULT_MAX_RESPONSE_BYTES,
+        max_connections: int = DEFAULT_MAX_CONNECTIONS,
     ) -> None:
         """Creates a transport of the services at the `url`. (ex: `https://example.com/api`)
 
-        - Without `opener`, uses an HTTP/HTTPS-only opener with redirects disabled.
+        - It makes `max_connections` calls at once, and any more wait for one of them to end.
+        - Without an `opener`, no redirect is followed.
+        - An `opener` makes each call on a connection of its own.
         """
         self._url_parts: urllib.parse.SplitResult = _validate_url(url)
         if timeout is not None and (not math.isfinite(timeout) or timeout <= 0):
             raise ValueError("timeout must be a positive finite number or None")
         if max_response_bytes < 0:
             raise ValueError("max_response_bytes must not be negative")
-        self._url: str = url
-        self._opener: urllib.request.OpenerDirector = (
-            _default_opener() if opener is None else opener
+        if max_connections < 1:
+            raise ValueError("max_connections must be positive")
+        self._opener: urllib.request.OpenerDirector | None = opener
+        self._ssl_context: ssl.SSLContext | None = (
+            _ssl_context()
+            if opener is None and self._url_parts.scheme == "https"
+            else None
         )
+        self._pool: _Pool = _Pool(max_connections)
         self._headers: Mapping[str, str] = {}
         self._format: Format = Format.BINARY
         self._timeout: float | None = timeout
@@ -130,7 +243,7 @@ class HttpTransport(Transport):
             k: v for k, v in self._headers.items() if k.lower() != lower
         }
         updated[name] = value
-        transport: HttpTransport = self._copy()
+        transport: HttpTransport = copy.copy(self)
         transport._headers = updated
         return transport
 
@@ -138,7 +251,7 @@ class HttpTransport(Transport):
         """Gets a copy of the transport that makes its calls in the `format`, which is binary by default."""
         if not isinstance(format, Format):
             raise ValueError(f"unsupported format: {format!r}")
-        transport: HttpTransport = self._copy()
+        transport: HttpTransport = copy.copy(self)
         transport._format = format
         return transport
 
@@ -146,7 +259,7 @@ class HttpTransport(Transport):
         """Gets a copy of the transport with the HTTP timeout in seconds, or `None`."""
         if timeout is not None and (not math.isfinite(timeout) or timeout <= 0):
             raise ValueError("timeout must be a positive finite number or None")
-        transport: HttpTransport = self._copy()
+        transport: HttpTransport = copy.copy(self)
         transport._timeout = timeout
         return transport
 
@@ -154,20 +267,8 @@ class HttpTransport(Transport):
         """Gets a copy of the transport with the maximum response body size in bytes."""
         if max_response_bytes < 0:
             raise ValueError("max_response_bytes must not be negative")
-        transport: HttpTransport = self._copy()
+        transport: HttpTransport = copy.copy(self)
         transport._max_response_bytes = max_response_bytes
-        return transport
-
-    def _copy(self) -> HttpTransport:
-        """Gets a copy of the transport."""
-        transport: HttpTransport = HttpTransport(
-            self._url,
-            opener=self._opener,
-            timeout=self._timeout,
-            max_response_bytes=self._max_response_bytes,
-        )
-        transport._headers = self._headers
-        transport._format = self._format
         return transport
 
     async def call(self, service: str, call: str, request: bytes) -> bytes:
@@ -175,46 +276,91 @@ class HttpTransport(Transport):
         _validate_segment(call, "call")
         base_path: str = self._url_parts.path.rstrip("/")
         path: str = f"{base_path}/{service}/{call}"
-        url: str = urllib.parse.urlunsplit(
-            (
-                self._url_parts.scheme,
-                self._url_parts.netloc,
-                path,
-                self._url_parts.query,
-                self._url_parts.fragment,
-            )
-        )
-        return await asyncio.to_thread(self._post, url, request)
+        return await self._pool.run(functools.partial(self._post, path, request))
 
-    def _post(self, url: str, request: bytes) -> bytes:
-        """Posts the `request` to the `url`. Gets the body of the response."""
+    def _post(self, path: str, request: bytes) -> bytes:
+        """Posts the `request` to the `path`. Gets the body of the response."""
         headers: dict[str, str] = {
-            **self._headers,
-            "Content-Type": self._format.media_type,
+            name.capitalize(): value for name, value in self._headers.items()
         }
+        headers.pop("Transfer-encoding", None)
+        headers["Content-length"] = str(len(request))
+        headers["Content-type"] = self._format.media_type
         try:
-            http_request = urllib.request.Request(
-                url, data=request, headers=headers, method="POST"
+            status, body = (
+                self._send(path, headers, request)
+                if self._opener is None
+                else self._open(self._opener, path, headers, request)
             )
-            opened = (
-                self._opener.open(http_request)
-                if self._timeout is None
-                else self._opener.open(http_request, timeout=self._timeout)
-            )
-            with opened as response:
-                status: int = response.status
-                body: bytes = _read_bounded(response, self._max_response_bytes)
-        except urllib.error.HTTPError as error:
-            with error:
-                body = _read_bounded(error, self._max_response_bytes)
-            raise _status_error(error.code, body) from error
-        except ClientError:
-            raise
         except (OSError, http.client.HTTPException, ValueError) as error:
             raise ClientError(ClientErrorKind.TRANSPORT, str(error)) from error
         if status != 200:
             raise _status_error(status, body)
         return body
+
+    def _send(
+        self, path: str, headers: Mapping[str, str], request: bytes
+    ) -> tuple[int, bytes]:
+        """Posts the `request` on a kept connection, or on a new one. Gets the status and the body."""
+        query: str = self._url_parts.query
+        target: str = f"{path}?{query}" if query else path
+        timeout: float | None = (
+            socket.getdefaulttimeout() if self._timeout is None else self._timeout
+        )
+        connection: http.client.HTTPConnection | None = self._pool.take()
+        if connection is None:
+            connection = self._connect(timeout)
+        else:
+            connection.sock.settimeout(timeout)
+        try:
+            connection.request(
+                "POST", target, request, {"User-agent": _USER_AGENT, **headers}
+            )
+            with connection.getresponse() as response:
+                status: int = response.status
+                body: bytes = _read_bounded(response, self._max_response_bytes)
+        except BaseException:
+            connection.close()
+            raise
+        # an interim status has another response after it, which isn't the one of the next call
+        if status < 200 or connection.sock is None:
+            connection.close()
+        else:
+            self._pool.keep(connection)
+        return status, body
+
+    def _connect(self, timeout: float | None) -> http.client.HTTPConnection:
+        """Creates a connection to the server, which its first request opens."""
+        host: str = self._url_parts.netloc
+        if self._ssl_context is None:
+            return http.client.HTTPConnection(host, timeout=timeout)
+        return http.client.HTTPSConnection(
+            host, timeout=timeout, context=self._ssl_context
+        )
+
+    def _open(
+        self,
+        opener: urllib.request.OpenerDirector,
+        path: str,
+        headers: Mapping[str, str],
+        request: bytes,
+    ) -> tuple[int, bytes]:
+        """Posts the `request` with the `opener`. Gets the status and the body."""
+        url: str = self._url_parts._replace(path=path).geturl()
+        http_request = urllib.request.Request(
+            url, data=request, headers=dict(headers), method="POST"
+        )
+        try:
+            opened = (
+                opener.open(http_request)
+                if self._timeout is None
+                else opener.open(http_request, timeout=self._timeout)
+            )
+        except urllib.error.HTTPError as error:
+            with error:
+                return error.code, _read_bounded(error, self._max_response_bytes)
+        with opened as response:
+            return response.status, _read_bounded(response, self._max_response_bytes)
 
 
 def _read_bounded(response: Any, limit: int) -> bytes:
@@ -242,6 +388,9 @@ def _read_bounded(response: Any, limit: int) -> bytes:
                 f"response exceeds limit of {limit} bytes",
             )
         buf += chunk
+    missing: int | None = getattr(response, "length", None)
+    if missing:
+        raise http.client.IncompleteRead(bytes(buf), missing)
     return bytes(buf)
 
 

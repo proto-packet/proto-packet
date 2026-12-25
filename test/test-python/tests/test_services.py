@@ -6,13 +6,17 @@ import asyncio
 import http.server
 import inspect
 import json
+import socket
 import threading
 import unittest
+import unittest.mock
+import urllib.request
 from collections.abc import Callable, Coroutine, Mapping
 from pathlib import Path
 from typing import Any, NamedTuple
 
 import proto_packet as pp
+from proto_packet import _http_transport
 from proto_packet import support as pps
 
 from proto_packet_names import keywords, renames
@@ -365,6 +369,51 @@ def serve(apps: Mapping[str, App]) -> http.server.ThreadingHTTPServer:
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
+
+
+class EchoServer(http.server.ThreadingHTTPServer):
+    """A server on a local port that answers each request with its body, and counts its connections.
+
+    - It answers the requests in rounds, so each request of a round needs its own connection.
+    """
+
+    request_queue_size = 128
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        """Answers the requests of a connection, which it keeps open."""
+
+        protocol_version = "HTTP/1.1"
+        server: EchoServer
+
+        def setup(self) -> None:
+            super().setup()
+            with self.server.lock:
+                self.server.connections += 1
+
+        def do_POST(self) -> None:
+            length = int(self.headers["Content-Length"])
+            body: bytes = self.rfile.read(length)
+            self.server.round.wait()
+            self.send_response(200)
+            self.send_header("Content-Length", str(length))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format: str, *args: Any) -> None:
+            """Logs nothing, so the tests print nothing."""
+
+    def __init__(self, calls: int) -> None:
+        """Creates the server, whose rounds have the number of `calls`."""
+        super().__init__(("127.0.0.1", 0), self.Handler)
+        self.round = threading.Barrier(calls, timeout=10)
+        self.lock = threading.Lock()
+        self.connections: int = 0
+        threading.Thread(target=self.serve_forever, daemon=True).start()
+
+    @property
+    def url(self) -> str:
+        """The base URL of the server."""
+        return f"http://127.0.0.1:{self.server_port}"
 
 
 class TestServices(unittest.TestCase):
@@ -946,3 +995,110 @@ class TestServices(unittest.TestCase):
         teapot = transport.call("services.Greeter", "teapot", b"")
         client_error = self.check_client_error(teapot, pp.ClientErrorKind.TRANSPORT)
         self.assertEqual(str(client_error), "transport error: unexpected status: 418")
+
+    def test_http_connections(self) -> None:
+        """An HTTP transport and its copies keep the connections of the calls they made at once."""
+        server = self.echo_server(32)
+        transport = pp.HttpTransport(server.url)
+
+        async def call_at_once(transport: pp.HttpTransport) -> None:
+            calls = [transport.call("service", "call", b"%d" % i) for i in range(32)]
+            self.assertEqual(
+                await asyncio.gather(*calls), [b"%d" % i for i in range(32)]
+            )
+
+        asyncio.run(call_at_once(transport))
+        asyncio.run(call_at_once(transport.with_header("Authorization", "key")))
+        asyncio.run(call_at_once(transport.with_format(pp.Format.JSON)))
+        self.assertEqual(server.connections, 32)
+
+    def test_http_connection_limits(self) -> None:
+        """An HTTP transport makes as many calls at once as it may have connections."""
+        server = self.echo_server(1)
+        with self.assertRaises(ValueError):
+            pp.HttpTransport(server.url, max_connections=0)
+        transport = pp.HttpTransport(server.url, max_connections=2)
+
+        async def call_at_once() -> None:
+            calls = [transport.call("service", "call", b"%d" % i) for i in range(32)]
+            self.assertEqual(
+                await asyncio.gather(*calls), [b"%d" % i for i in range(32)]
+            )
+
+        asyncio.run(call_at_once())
+        self.assertLessEqual(server.connections, 2)
+
+    def test_http_connection_reuse(self) -> None:
+        """A connection isn't used again once it was idle for too long, or after a fork."""
+        server = self.echo_server(1)
+        transport = pp.HttpTransport(server.url)
+
+        def check_call(connections: int) -> None:
+            response = asyncio.run(transport.call("service", "call", b"a"))
+            self.assertEqual(response, b"a")
+            self.assertEqual(server.connections, connections)
+
+        check_call(1)
+        check_call(1)
+        with unittest.mock.patch.object(_http_transport, "_MAX_IDLE_SECONDS", 0.0):
+            check_call(2)
+            check_call(3)
+        check_call(4)
+        with unittest.mock.patch("os.getpid", return_value=0):
+            check_call(5)
+            check_call(5)
+
+        # an opener makes each call on a connection of its own
+        transport = pp.HttpTransport(
+            server.url,
+            opener=urllib.request.build_opener(urllib.request.ProxyHandler({})),
+        )
+        check_call(6)
+        check_call(7)
+
+    def test_http_closed_connections(self) -> None:
+        """A connection that the server closed isn't used again."""
+        listener = socket.create_server(("127.0.0.1", 0))
+        self.addCleanup(listener.close)
+        transport = pp.HttpTransport(f"http://127.0.0.1:{listener.getsockname()[1]}")
+
+        async def answer(response: bytes) -> bytes:
+            """Makes a call to a server that answers with the `response` and then closes."""
+
+            def serve_one() -> None:
+                connection, _ = listener.accept()
+                with connection:
+                    connection.recv(65536)
+                    connection.sendall(response)
+
+            served = asyncio.create_task(asyncio.to_thread(serve_one))
+            body = await transport.call("service", "call", b"")
+            await served
+            return body
+
+        # each of these responses keeps the connection open, which the server closes anyway
+        for _ in range(3):
+            response = b"HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\na"
+            self.assertEqual(asyncio.run(answer(response)), b"a")
+
+        # a response that ends early
+        for response in (
+            b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\na",
+            b"HTTP/1.1 400 Bad Request\r\nContent-Length: 2\r\n\r\na",
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n1\r\na\r\n",
+            b"",
+        ):
+            self.check_client_error(answer(response), pp.ClientErrorKind.TRANSPORT)
+
+        # an interim response, whose connection has the final one next
+        response = b"HTTP/1.1 103 Early Hints\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\na"
+        self.check_client_error(answer(response), pp.ClientErrorKind.TRANSPORT)
+        response = b"HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\nb"
+        self.assertEqual(asyncio.run(answer(response)), b"b")
+
+    def echo_server(self, calls: int) -> EchoServer:
+        """Starts a server that answers the number of `calls` in each of its rounds."""
+        server = EchoServer(calls)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return server
