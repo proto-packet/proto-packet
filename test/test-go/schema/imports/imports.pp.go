@@ -72,25 +72,21 @@ func (v *Aliases) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [4]uint16
-	n := 0
+	low := uint64(0)
 	if v.EmptyStruct.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.EmptyMessage.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
 	if v.Point.Valid {
-		tags[n] = 3
-		n++
+		low |= 1 << 2
 	}
 	if v.BoxingPoint.Valid {
-		tags[n] = 4
-		n++
+		low |= 1 << 3
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.EmptyStruct.Valid {
 		m.Field(1)
 		v.EmptyStruct.Value.EncodePacket(e)
@@ -113,50 +109,49 @@ func (v *Aliases) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *Aliases) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = Aliases{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *Aliases) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := v.EmptyStruct.Value.DecodePacket(b, levels); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *Aliases) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := v.EmptyStruct.Value.DecodePacket(b, levels); err != nil {
+				return err
+			}
+			v.EmptyStruct.Valid = true
 		}
-		v.EmptyStruct.Valid = true
-	case 2:
-		if err := v.EmptyMessage.Value.DecodePacket(b, levels); err != nil {
-			return false, err
-		}
-		v.EmptyMessage.Valid = true
-	case 3:
-		if err := v.Point.Value.DecodePacket(b, levels); err != nil {
-			return false, err
-		}
-		v.Point.Valid = true
-	case 4:
-		if err := v.BoxingPoint.Value.DecodePacket(b, levels); err != nil {
-			return false, err
-		}
-		v.BoxingPoint.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if err := v.EmptyMessage.Value.DecodePacket(b, levels); err != nil {
+				return err
+			}
+			v.EmptyMessage.Valid = true
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
+			if err := v.Point.Value.DecodePacket(b, levels); err != nil {
+				return err
+			}
+			v.Point.Valid = true
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
+			if err := v.BoxingPoint.Value.DecodePacket(b, levels); err != nil {
+				return err
+			}
+			v.BoxingPoint.Valid = true
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -205,9 +200,8 @@ func (v *Aliases) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "empty_message":
 				if r.Once(&seen[1]) {
@@ -218,9 +212,8 @@ func (v *Aliases) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "2":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(2)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "point":
 				if r.Once(&seen[2]) {
@@ -231,9 +224,8 @@ func (v *Aliases) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "3":
 				if r.Once(&seen[2]) {
-					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(3)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "boxing_point":
 				if r.Once(&seen[3]) {
@@ -244,9 +236,8 @@ func (v *Aliases) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "4":
 				if r.Once(&seen[3]) {
-					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(4)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -289,32 +280,39 @@ func NewAliasesRef(b []byte) (AliasesRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r AliasesRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := structs__empty.EmptyRef(b).Validate(levels - 1); err != nil {
 				return err
 			}
-		case 2:
+		}
+	}
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
 			if err := messages__empty.EmptyRef(b).Validate(levels - 1); err != nil {
 				return err
 			}
-		case 3:
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
 			if err := nested.PointRef(b).Validate(levels - 1); err != nil {
 				return err
 			}
-		case 4:
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
 			if err := boxing.PointRef(b).Validate(levels - 1); err != nil {
 				return err
 			}
 		}
 	}
-	return m.Err()
+	return m.Finish()
 }
 
 // EmptyStruct gets the field `empty_struct`, if it is present.

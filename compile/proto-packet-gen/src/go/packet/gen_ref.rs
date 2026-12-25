@@ -261,29 +261,18 @@ impl GoFile<'_> {
         let ref_name: String = GoNames.ref_name(type_name);
         self.gen_ref_type(code, type_name, "message");
         self.open_validate(code, ref_name.as_str(), "message");
-        code.line("m, err := protopacket.NewMessageReader(r, levels)");
-        code.open("if err != nil {");
+        code.line("var m protopacket.MessageReader");
+        code.open("if err := m.Start(r, levels, nil); err != nil {");
         code.line("return err");
         code.close();
-        let mut cases: GoCode = code.sub();
         for field in fields {
-            let mut value: GoCode = cases.sub();
+            let mut value: GoCode = code.sub();
             self.validate(&mut value, field.field.type_tag(), "b", VALIDATE, false);
             if !value.is_empty() {
-                cases.open(format!("case {}:", field.tag()).as_str());
-                cases.join(value);
-                cases.end_case();
+                field.when_present(code, value);
             }
         }
-        code.open("for m.Next() {");
-        if !cases.is_empty() {
-            code.line("b := m.Value()");
-            code.line("switch m.Tag() {");
-            code.join(cases);
-            code.line("}");
-        }
-        code.close();
-        code.line("return m.Err()");
+        code.line("return m.Finish()");
         code.close();
         for field in fields {
             self.gen_message_getter(code, ref_name.as_str(), field);

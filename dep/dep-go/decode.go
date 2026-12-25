@@ -9,11 +9,8 @@ import (
 
 // CheckLen checks that the bytes are exactly the size.
 func CheckLen(b []byte, size int) error {
-	if len(b) < size {
-		return tooShort(size, len(b))
-	}
-	if len(b) > size {
-		return tooLong(size, len(b))
+	if len(b) != size {
+		return wrongLen(size, len(b))
 	}
 	return nil
 }

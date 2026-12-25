@@ -75,29 +75,24 @@ func (v *Vine) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [5]uint16
-	n := 0
+	low := uint64(0)
 	if v.Length.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.Leaf.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
 	if v.Bud.Valid {
-		tags[n] = 3
-		n++
+		low |= 1 << 2
 	}
 	if v.Buds.Valid {
-		tags[n] = 4
-		n++
+		low |= 1 << 3
 	}
 	if v.Next != nil {
-		tags[n] = 5
-		n++
+		low |= 1 << 4
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.Length.Valid {
 		m.Field(1)
 		e.Uint32(v.Length.Value)
@@ -126,65 +121,67 @@ func (v *Vine) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *Vine) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = Vine{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *Vine) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.Length.Value = protopacket.DecodeUint32(b)
-		v.Length.Valid = true
-	case 2:
-		if err := v.Leaf.Value.DecodePacket(b, levels); err != nil {
-			return false, err
-		}
-		v.Leaf.Valid = true
-	case 3:
-		if err := v.Bud.Value.DecodePacket(b, levels); err != nil {
-			return false, err
-		}
-		v.Bud.Valid = true
-	case 4:
-		if s0 := b; len(s0) > 0 {
-			count0, err := protopacket.PackedCount(s0, 5)
-			if err != nil {
-				return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *Vine) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
 			}
-			v.Buds.Value = make([]structs.Bud, count0)
-			for i0 := range v.Buds.Value {
-				if err := v.Buds.Value[i0].DecodePacket(protopacket.Slot(s0, 5, i0), levels); err != nil {
-					return false, err
+			v.Length.Value = protopacket.DecodeUint32(b)
+			v.Length.Valid = true
+		}
+	}
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if err := v.Leaf.Value.DecodePacket(b, levels); err != nil {
+				return err
+			}
+			v.Leaf.Valid = true
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
+			if err := v.Bud.Value.DecodePacket(b, levels); err != nil {
+				return err
+			}
+			v.Bud.Valid = true
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
+			if s0 := b; len(s0) > 0 {
+				count0, err := protopacket.PackedCount(s0, 5)
+				if err != nil {
+					return err
+				}
+				v.Buds.Value = make([]structs.Bud, count0)
+				for i0 := range v.Buds.Value {
+					if err := v.Buds.Value[i0].DecodePacket(protopacket.Slot(s0, 5, i0), levels); err != nil {
+						return err
+					}
 				}
 			}
+			v.Buds.Valid = true
 		}
-		v.Buds.Valid = true
-	case 5:
-		v.Next = new(Vine)
-		if err := v.Next.DecodePacket(b, levels); err != nil {
-			return false, err
-		}
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
+			v.Next = new(Vine)
+			if err := v.Next.DecodePacket(b, levels); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -241,9 +238,8 @@ func (v *Vine) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "leaf":
 				if r.Once(&seen[1]) {
@@ -254,9 +250,8 @@ func (v *Vine) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "2":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(2)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "bud":
 				if r.Once(&seen[2]) {
@@ -267,9 +262,8 @@ func (v *Vine) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "3":
 				if r.Once(&seen[2]) {
-					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(3)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "buds":
 				if r.Once(&seen[3]) {
@@ -285,9 +279,8 @@ func (v *Vine) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "4":
 				if r.Once(&seen[3]) {
-					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(4)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "next":
 				if r.Once(&seen[4]) {
@@ -298,9 +291,8 @@ func (v *Vine) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "5":
 				if r.Once(&seen[4]) {
-					if _, err := v.decodeField(5, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(5)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -344,26 +336,33 @@ func NewVineRef(b []byte) (VineRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r VineRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
-		case 2:
+		}
+	}
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
 			if err := structs.LeafRef(b).Validate(levels - 1); err != nil {
 				return err
 			}
-		case 3:
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
 			if err := structs.BudRef(b).Validate(levels - 1); err != nil {
 				return err
 			}
-		case 4:
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
 			if s0 := b; len(s0) > 0 {
 				count0, err := protopacket.PackedCount(s0, 5)
 				if err != nil {
@@ -375,13 +374,16 @@ func (r VineRef) Validate(levels int) error {
 					}
 				}
 			}
-		case 5:
+		}
+	}
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
 			if err := VineRef(b).Validate(levels - 1); err != nil {
 				return err
 			}
 		}
 	}
-	return m.Err()
+	return m.Finish()
 }
 
 // Length gets the field `length`, if it is present.
@@ -771,29 +773,24 @@ func (v *VineBuilder) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [5]uint16
-	n := 0
+	low := uint64(0)
 	if v.Length.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.Leaf.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
 	if v.Bud.Valid {
-		tags[n] = 3
-		n++
+		low |= 1 << 2
 	}
 	if v.Buds.Valid {
-		tags[n] = 4
-		n++
+		low |= 1 << 3
 	}
 	if v.Next != nil {
-		tags[n] = 5
-		n++
+		low |= 1 << 4
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.Length.Valid {
 		m.Field(1)
 		e.Uint32(v.Length.Value)

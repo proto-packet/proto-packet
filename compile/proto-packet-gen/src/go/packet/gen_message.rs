@@ -11,6 +11,13 @@ pub(super) struct GoMessageField<'a> {
 }
 
 impl GoMessageField<'_> {
+    //! Constants
+
+    /// The number of tags that have a bit in the header of a message.
+    const BIT_TAGS: u16 = 64;
+}
+
+impl GoMessageField<'_> {
     //! Properties
 
     /// Gets the tag number.
@@ -41,6 +48,28 @@ impl GoMessageField<'_> {
         let type_tag: &TypeTag = self.field.type_tag();
         !matches!(type_tag, TypeTag::Option { .. })
             && file.context().is_pointer(self.field.is_boxed(), type_tag)
+    }
+
+    /// Checks if the tag number is above the ones that have a bit in the header of a message.
+    fn is_high(&self) -> bool {
+        self.tag() > Self::BIT_TAGS
+    }
+}
+
+impl GoMessageField<'_> {
+    //! Reading
+
+    /// Writes the `value` code for when the field is present.
+    ///
+    /// # Note
+    /// - The bytes of the field are `b` in the code.
+    pub(super) fn when_present(&self, code: &mut GoCode, value: GoCode) {
+        let tag: u16 = self.tag();
+        code.open(format!("if m.Next() <= {tag} {{").as_str());
+        code.open(format!("if b, ok := m.Read({tag}); ok {{").as_str());
+        code.join(value);
+        code.close();
+        code.close();
     }
 }
 
@@ -82,8 +111,7 @@ impl GoFile<'_> {
         by_tag.sort_by_key(|field: &GoMessageField<'_>| field.tag());
         self.gen_marshal_methods(code, type_name.as_str(), "message");
         self.gen_message_encode(code, type_name.as_str(), &by_tag, Form::Native);
-        self.gen_message_decode(code, type_name.as_str());
-        self.gen_message_decode_field(code, type_name.as_str(), &by_tag);
+        self.gen_message_decode(code, type_name.as_str(), &by_tag);
         self.gen_message_encode_json(code, type_name.as_str(), &fields);
         self.gen_message_decode_json(code, type_name.as_str(), &fields);
         let described: Vec<PacketField> = fields
@@ -127,25 +155,34 @@ impl GoFile<'_> {
             format!("func (v *{type_name}) EncodePacket(e *protopacket.Encoder) {{").as_str(),
         );
         self.enter(code, "e");
-        if fields.is_empty() {
-            code.line("m := e.Message(nil, v.UnknownFields)");
+        code.line("low := uint64(0)");
+        let high_count: usize = fields
+            .iter()
+            .filter(|field: &&GoMessageField<'_>| field.is_high())
+            .count();
+        let high: &str = if high_count > 0 {
+            code.line(format!("high := make([]uint16, 0, {high_count})").as_str());
+            "high"
         } else {
-            code.line(format!("var tags [{}]uint16", fields.len()).as_str());
-            code.line("n := 0");
-            for field in fields {
-                code.open(format!("if {} {{", field.slot(self).present()).as_str());
-                code.line(format!("tags[n] = {}", field.tag()).as_str());
-                code.line("n++");
-                code.close();
+            "nil"
+        };
+        for field in fields {
+            code.open(format!("if {} {{", field.slot(self).present()).as_str());
+            if field.is_high() {
+                code.line(format!("high = append(high, {})", field.tag()).as_str());
+            } else {
+                code.line(format!("low |= 1 << {}", field.tag() - 1).as_str());
             }
-            code.line("m := e.Message(tags[:n], v.UnknownFields)");
-            for field in fields {
-                let slot: Slot = field.slot(self);
-                code.open(format!("if {} {{", slot.present()).as_str());
-                code.line(format!("m.Field({})", field.tag()).as_str());
-                self.encode_message_value(code, field, &slot, form);
-                code.close();
-            }
+            code.close();
+        }
+        code.line("var m protopacket.MessageWriter");
+        code.line(format!("m.Start(e, low, {high}, v.UnknownFields)").as_str());
+        for field in fields {
+            let slot: Slot = field.slot(self);
+            code.open(format!("if {} {{", slot.present()).as_str());
+            code.line(format!("m.Field({})", field.tag()).as_str());
+            self.encode_message_value(code, field, &slot, form);
+            code.close();
         }
         code.line("m.End()");
         code.line("e.Exit()");
@@ -170,7 +207,12 @@ impl GoFile<'_> {
     }
 
     /// Writes the `DecodePacket` method.
-    fn gen_message_decode(&self, code: &mut GoCode, type_name: &str) {
+    fn gen_message_decode(
+        &self,
+        code: &mut GoCode,
+        type_name: &str,
+        fields: &[GoMessageField<'_>],
+    ) {
         code.blank();
         code.line(
             "// DecodePacket reads the message from its exact bytes, with the levels left for it.",
@@ -178,27 +220,26 @@ impl GoFile<'_> {
         code.open(
             format!("func (v *{type_name}) DecodePacket(b []byte, levels int) error {{").as_str(),
         );
-        code.line("m, err := protopacket.NewMessageReader(b, levels)");
-        code.open("if err != nil {");
+        code.line("var m protopacket.MessageReader");
+        code.open("if err := m.Start(b, levels, &v.UnknownFields); err != nil {");
         code.line("return err");
         code.close();
         code.line(format!("*v = {type_name}{{}}").as_str());
-        code.open("for m.Next() {");
-        code.line("known, err := v.decodeField(m.Tag(), m.Value(), levels-1)");
-        code.open("if err != nil {");
-        code.line("return err");
-        code.close();
-        code.open("if !known {");
-        code.line("v.UnknownFields = append(v.UnknownFields, m.Unknown())");
-        code.close();
-        code.close();
-        code.line("return m.Err()");
-        code.close();
+        if fields.is_empty() {
+            code.line("return m.Finish()");
+            code.close();
+        } else {
+            code.line("return v.decodeFields(&m, levels-1)");
+            code.close();
+            self.gen_message_decode_fields(code, type_name, fields);
+        }
     }
 
-    /// Writes the `decodeField` method, which decodes the value of a field with a tag the schema
-    /// has.
-    fn gen_message_decode_field(
+    /// Writes the `decodeFields` method.
+    ///
+    /// # Note
+    /// - JSON uses it for a field that is given by its tag.
+    fn gen_message_decode_fields(
         &self,
         code: &mut GoCode,
         type_name: &str,
@@ -207,47 +248,38 @@ impl GoFile<'_> {
         code.start_fn();
         code.blank();
         code.line(
-            "// decodeField decodes the value of the field with the tag, if the schema has it.",
+            "// decodeFields sets the present fields, with the levels left for their values.",
         );
         code.open(
             format!(
-                "func (v *{type_name}) decodeField(tag uint16, b []byte, levels int) \
-                 (bool, error) {{"
+                "func (v *{type_name}) decodeFields(m *protopacket.MessageReader, levels int) \
+                 error {{"
             )
             .as_str(),
         );
-        if fields.is_empty() {
-            code.line("return false, nil");
-            code.close();
-            return;
-        }
         let dec: Dec<'_> = Dec {
-            fail: "return false, ",
+            fail: "return ",
             levels: "levels",
         };
-        code.line("switch tag {");
         for field in fields {
-            code.open(format!("case {}:", field.tag()).as_str());
+            let mut value: GoCode = code.sub();
             let slot: Slot = field.slot(self);
             let (is_boxed, type_tag) = (field.field.is_boxed(), field.field.type_tag());
             if let Some(before) = slot.before_set(self.go_type(type_tag).as_str()) {
-                code.line(before.as_str());
+                value.line(before.as_str());
             }
+            let target: String = slot.value();
             if field.is_pointer(self) {
-                self.decode(code, type_tag, "b", slot.value().as_str(), dec, false);
+                self.decode(&mut value, type_tag, "b", target.as_str(), dec, false);
             } else {
-                self.decode_member(code, is_boxed, type_tag, "b", slot.value().as_str(), dec);
+                self.decode_member(&mut value, is_boxed, type_tag, "b", target.as_str(), dec);
             }
             if let Some(after) = slot.after_set() {
-                code.line(after.as_str());
+                value.line(after.as_str());
             }
-            code.end_case();
+            field.when_present(code, value);
         }
-        code.open("default:");
-        code.line("return false, nil");
-        code.end_case();
-        code.line("}");
-        code.line("return true, nil");
+        code.line("return m.Finish()");
         code.close();
     }
 
@@ -339,12 +371,8 @@ impl GoFile<'_> {
             let tag: u16 = field.tag();
             code.open(format!("case \"{tag}\":").as_str());
             code.open(format!("if r.Once(&seen[{index}]) {{").as_str());
-            code.open(
-                format!("if _, err := v.decodeField({tag}, r.Bytes(), r.Levels()); err != nil {{")
-                    .as_str(),
-            );
-            code.line("r.FailWith(err)");
-            code.close();
+            code.line(format!("m := r.TaggedField({tag})").as_str());
+            code.line("r.FailWith(v.decodeFields(&m, r.Levels()))");
             code.close();
             code.end_case();
         }

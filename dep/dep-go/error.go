@@ -174,6 +174,18 @@ func tooLong(expected, actual int) error {
 	return &Error{Kind: KindTooLong, Expected: expected, Actual: actual}
 }
 
+// wrongLen creates the error of a value that needs the expected bytes and has the actual bytes.
+//
+// Inlining it would put its code in every decoded field.
+//
+//go:noinline
+func wrongLen(expected, actual int) error {
+	if actual < expected {
+		return tooShort(expected, actual)
+	}
+	return tooLong(expected, actual)
+}
+
 // JSONError is why JSON text can't be read.
 //
 // A value that can't be written as JSON fails with the *Error of its encoding.

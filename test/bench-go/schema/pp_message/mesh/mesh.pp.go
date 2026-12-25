@@ -1084,13 +1084,12 @@ func (v *Mesh) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [1]uint16
-	n := 0
+	low := uint64(0)
 	if v.Triangles.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.Triangles.Valid {
 		m.Field(1)
 		for i0 := range v.Triangles.Value {
@@ -1103,44 +1102,34 @@ func (v *Mesh) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *Mesh) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = Mesh{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *Mesh) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if s0 := b; len(s0) > 0 {
-			count0, err := protopacket.PackedCount(s0, 48)
-			if err != nil {
-				return false, err
-			}
-			v.Triangles.Value = make([]Triangle, count0)
-			for i0 := range v.Triangles.Value {
-				if err := v.Triangles.Value[i0].DecodePacket(protopacket.Slot(s0, 48, i0), levels); err != nil {
-					return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *Mesh) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if s0 := b; len(s0) > 0 {
+				count0, err := protopacket.PackedCount(s0, 48)
+				if err != nil {
+					return err
+				}
+				v.Triangles.Value = make([]Triangle, count0)
+				for i0 := range v.Triangles.Value {
+					if err := v.Triangles.Value[i0].DecodePacket(protopacket.Slot(s0, 48, i0), levels); err != nil {
+						return err
+					}
 				}
 			}
+			v.Triangles.Valid = true
 		}
-		v.Triangles.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -1186,9 +1175,8 @@ func (v *Mesh) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -1228,14 +1216,12 @@ func NewMeshRef(b []byte) (MeshRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r MeshRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if s0 := b; len(s0) > 0 {
 				count0, err := protopacket.PackedCount(s0, 48)
 				if err != nil {
@@ -1249,7 +1235,7 @@ func (r MeshRef) Validate(levels int) error {
 			}
 		}
 	}
-	return m.Err()
+	return m.Finish()
 }
 
 // Triangles gets the field `triangles`, if it is present.
@@ -1470,13 +1456,12 @@ func (v *MeshBuilder) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [1]uint16
-	n := 0
+	low := uint64(0)
 	if v.Triangles.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.Triangles.Valid {
 		m.Field(1)
 		for i0 := range protopacket.Len(v.Triangles.Value) {

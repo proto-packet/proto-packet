@@ -110,137 +110,105 @@ func (v *Wide) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [32]uint16
-	n := 0
+	low := uint64(0)
 	if v.F01.Valid {
-		tags[n] = 1
-		n++
+		low |= 1 << 0
 	}
 	if v.F02.Valid {
-		tags[n] = 2
-		n++
+		low |= 1 << 1
 	}
 	if v.F03.Valid {
-		tags[n] = 3
-		n++
+		low |= 1 << 2
 	}
 	if v.F04.Valid {
-		tags[n] = 4
-		n++
+		low |= 1 << 3
 	}
 	if v.F05.Valid {
-		tags[n] = 5
-		n++
+		low |= 1 << 4
 	}
 	if v.F06.Valid {
-		tags[n] = 6
-		n++
+		low |= 1 << 5
 	}
 	if v.F07.Valid {
-		tags[n] = 7
-		n++
+		low |= 1 << 6
 	}
 	if v.F08.Valid {
-		tags[n] = 8
-		n++
+		low |= 1 << 7
 	}
 	if v.F09.Valid {
-		tags[n] = 9
-		n++
+		low |= 1 << 8
 	}
 	if v.F10.Valid {
-		tags[n] = 10
-		n++
+		low |= 1 << 9
 	}
 	if v.F11.Valid {
-		tags[n] = 11
-		n++
+		low |= 1 << 10
 	}
 	if v.F12.Valid {
-		tags[n] = 12
-		n++
+		low |= 1 << 11
 	}
 	if v.F13.Valid {
-		tags[n] = 13
-		n++
+		low |= 1 << 12
 	}
 	if v.F14.Valid {
-		tags[n] = 14
-		n++
+		low |= 1 << 13
 	}
 	if v.F15.Valid {
-		tags[n] = 15
-		n++
+		low |= 1 << 14
 	}
 	if v.F16.Valid {
-		tags[n] = 16
-		n++
+		low |= 1 << 15
 	}
 	if v.F17.Valid {
-		tags[n] = 17
-		n++
+		low |= 1 << 16
 	}
 	if v.F18.Valid {
-		tags[n] = 18
-		n++
+		low |= 1 << 17
 	}
 	if v.F19.Valid {
-		tags[n] = 19
-		n++
+		low |= 1 << 18
 	}
 	if v.F20.Valid {
-		tags[n] = 20
-		n++
+		low |= 1 << 19
 	}
 	if v.F21.Valid {
-		tags[n] = 21
-		n++
+		low |= 1 << 20
 	}
 	if v.F22.Valid {
-		tags[n] = 22
-		n++
+		low |= 1 << 21
 	}
 	if v.F23.Valid {
-		tags[n] = 23
-		n++
+		low |= 1 << 22
 	}
 	if v.F24.Valid {
-		tags[n] = 24
-		n++
+		low |= 1 << 23
 	}
 	if v.F25.Valid {
-		tags[n] = 25
-		n++
+		low |= 1 << 24
 	}
 	if v.F26.Valid {
-		tags[n] = 26
-		n++
+		low |= 1 << 25
 	}
 	if v.F27.Valid {
-		tags[n] = 27
-		n++
+		low |= 1 << 26
 	}
 	if v.F28.Valid {
-		tags[n] = 28
-		n++
+		low |= 1 << 27
 	}
 	if v.F29.Valid {
-		tags[n] = 29
-		n++
+		low |= 1 << 28
 	}
 	if v.F30.Valid {
-		tags[n] = 30
-		n++
+		low |= 1 << 29
 	}
 	if v.F31.Valid {
-		tags[n] = 31
-		n++
+		low |= 1 << 30
 	}
 	if v.F32.Valid {
-		tags[n] = 32
-		n++
+		low |= 1 << 31
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, nil, v.UnknownFields)
 	if v.F01.Valid {
 		m.Field(1)
 		e.Uint32(v.F01.Value)
@@ -375,222 +343,305 @@ func (v *Wide) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *Wide) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = Wide{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *Wide) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 1:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *Wide) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F01.Value = protopacket.DecodeUint32(b)
+			v.F01.Valid = true
 		}
-		v.F01.Value = protopacket.DecodeUint32(b)
-		v.F01.Valid = true
-	case 2:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F02.Value = protopacket.DecodeUint32(b)
-		v.F02.Valid = true
-	case 3:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F03.Value = protopacket.DecodeUint32(b)
-		v.F03.Valid = true
-	case 4:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F04.Value = protopacket.DecodeUint32(b)
-		v.F04.Valid = true
-	case 5:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F05.Value = protopacket.DecodeUint32(b)
-		v.F05.Valid = true
-	case 6:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F06.Value = protopacket.DecodeUint32(b)
-		v.F06.Valid = true
-	case 7:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F07.Value = protopacket.DecodeUint32(b)
-		v.F07.Valid = true
-	case 8:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F08.Value = protopacket.DecodeUint32(b)
-		v.F08.Valid = true
-	case 9:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F09.Value = protopacket.DecodeUint32(b)
-		v.F09.Valid = true
-	case 10:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F10.Value = protopacket.DecodeUint32(b)
-		v.F10.Valid = true
-	case 11:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F11.Value = protopacket.DecodeUint32(b)
-		v.F11.Valid = true
-	case 12:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F12.Value = protopacket.DecodeUint32(b)
-		v.F12.Valid = true
-	case 13:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F13.Value = protopacket.DecodeUint32(b)
-		v.F13.Valid = true
-	case 14:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F14.Value = protopacket.DecodeUint32(b)
-		v.F14.Valid = true
-	case 15:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F15.Value = protopacket.DecodeUint32(b)
-		v.F15.Valid = true
-	case 16:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F16.Value = protopacket.DecodeUint32(b)
-		v.F16.Valid = true
-	case 17:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F17.Value = protopacket.DecodeUint32(b)
-		v.F17.Valid = true
-	case 18:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F18.Value = protopacket.DecodeUint32(b)
-		v.F18.Valid = true
-	case 19:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F19.Value = protopacket.DecodeUint32(b)
-		v.F19.Valid = true
-	case 20:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F20.Value = protopacket.DecodeUint32(b)
-		v.F20.Valid = true
-	case 21:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F21.Value = protopacket.DecodeUint32(b)
-		v.F21.Valid = true
-	case 22:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F22.Value = protopacket.DecodeUint32(b)
-		v.F22.Valid = true
-	case 23:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F23.Value = protopacket.DecodeUint32(b)
-		v.F23.Valid = true
-	case 24:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F24.Value = protopacket.DecodeUint32(b)
-		v.F24.Valid = true
-	case 25:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F25.Value = protopacket.DecodeUint32(b)
-		v.F25.Valid = true
-	case 26:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F26.Value = protopacket.DecodeUint32(b)
-		v.F26.Valid = true
-	case 27:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F27.Value = protopacket.DecodeUint32(b)
-		v.F27.Valid = true
-	case 28:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F28.Value = protopacket.DecodeUint32(b)
-		v.F28.Valid = true
-	case 29:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F29.Value = protopacket.DecodeUint32(b)
-		v.F29.Valid = true
-	case 30:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F30.Value = protopacket.DecodeUint32(b)
-		v.F30.Valid = true
-	case 31:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F31.Value = protopacket.DecodeUint32(b)
-		v.F31.Valid = true
-	case 32:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F32.Value = protopacket.DecodeUint32(b)
-		v.F32.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F02.Value = protopacket.DecodeUint32(b)
+			v.F02.Valid = true
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F03.Value = protopacket.DecodeUint32(b)
+			v.F03.Valid = true
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F04.Value = protopacket.DecodeUint32(b)
+			v.F04.Valid = true
+		}
+	}
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F05.Value = protopacket.DecodeUint32(b)
+			v.F05.Valid = true
+		}
+	}
+	if m.Next() <= 6 {
+		if b, ok := m.Read(6); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F06.Value = protopacket.DecodeUint32(b)
+			v.F06.Valid = true
+		}
+	}
+	if m.Next() <= 7 {
+		if b, ok := m.Read(7); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F07.Value = protopacket.DecodeUint32(b)
+			v.F07.Valid = true
+		}
+	}
+	if m.Next() <= 8 {
+		if b, ok := m.Read(8); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F08.Value = protopacket.DecodeUint32(b)
+			v.F08.Valid = true
+		}
+	}
+	if m.Next() <= 9 {
+		if b, ok := m.Read(9); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F09.Value = protopacket.DecodeUint32(b)
+			v.F09.Valid = true
+		}
+	}
+	if m.Next() <= 10 {
+		if b, ok := m.Read(10); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F10.Value = protopacket.DecodeUint32(b)
+			v.F10.Valid = true
+		}
+	}
+	if m.Next() <= 11 {
+		if b, ok := m.Read(11); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F11.Value = protopacket.DecodeUint32(b)
+			v.F11.Valid = true
+		}
+	}
+	if m.Next() <= 12 {
+		if b, ok := m.Read(12); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F12.Value = protopacket.DecodeUint32(b)
+			v.F12.Valid = true
+		}
+	}
+	if m.Next() <= 13 {
+		if b, ok := m.Read(13); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F13.Value = protopacket.DecodeUint32(b)
+			v.F13.Valid = true
+		}
+	}
+	if m.Next() <= 14 {
+		if b, ok := m.Read(14); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F14.Value = protopacket.DecodeUint32(b)
+			v.F14.Valid = true
+		}
+	}
+	if m.Next() <= 15 {
+		if b, ok := m.Read(15); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F15.Value = protopacket.DecodeUint32(b)
+			v.F15.Valid = true
+		}
+	}
+	if m.Next() <= 16 {
+		if b, ok := m.Read(16); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F16.Value = protopacket.DecodeUint32(b)
+			v.F16.Valid = true
+		}
+	}
+	if m.Next() <= 17 {
+		if b, ok := m.Read(17); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F17.Value = protopacket.DecodeUint32(b)
+			v.F17.Valid = true
+		}
+	}
+	if m.Next() <= 18 {
+		if b, ok := m.Read(18); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F18.Value = protopacket.DecodeUint32(b)
+			v.F18.Valid = true
+		}
+	}
+	if m.Next() <= 19 {
+		if b, ok := m.Read(19); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F19.Value = protopacket.DecodeUint32(b)
+			v.F19.Valid = true
+		}
+	}
+	if m.Next() <= 20 {
+		if b, ok := m.Read(20); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F20.Value = protopacket.DecodeUint32(b)
+			v.F20.Valid = true
+		}
+	}
+	if m.Next() <= 21 {
+		if b, ok := m.Read(21); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F21.Value = protopacket.DecodeUint32(b)
+			v.F21.Valid = true
+		}
+	}
+	if m.Next() <= 22 {
+		if b, ok := m.Read(22); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F22.Value = protopacket.DecodeUint32(b)
+			v.F22.Valid = true
+		}
+	}
+	if m.Next() <= 23 {
+		if b, ok := m.Read(23); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F23.Value = protopacket.DecodeUint32(b)
+			v.F23.Valid = true
+		}
+	}
+	if m.Next() <= 24 {
+		if b, ok := m.Read(24); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F24.Value = protopacket.DecodeUint32(b)
+			v.F24.Valid = true
+		}
+	}
+	if m.Next() <= 25 {
+		if b, ok := m.Read(25); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F25.Value = protopacket.DecodeUint32(b)
+			v.F25.Valid = true
+		}
+	}
+	if m.Next() <= 26 {
+		if b, ok := m.Read(26); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F26.Value = protopacket.DecodeUint32(b)
+			v.F26.Valid = true
+		}
+	}
+	if m.Next() <= 27 {
+		if b, ok := m.Read(27); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F27.Value = protopacket.DecodeUint32(b)
+			v.F27.Valid = true
+		}
+	}
+	if m.Next() <= 28 {
+		if b, ok := m.Read(28); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F28.Value = protopacket.DecodeUint32(b)
+			v.F28.Valid = true
+		}
+	}
+	if m.Next() <= 29 {
+		if b, ok := m.Read(29); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F29.Value = protopacket.DecodeUint32(b)
+			v.F29.Valid = true
+		}
+	}
+	if m.Next() <= 30 {
+		if b, ok := m.Read(30); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F30.Value = protopacket.DecodeUint32(b)
+			v.F30.Valid = true
+		}
+	}
+	if m.Next() <= 31 {
+		if b, ok := m.Read(31); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F31.Value = protopacket.DecodeUint32(b)
+			v.F31.Valid = true
+		}
+	}
+	if m.Next() <= 32 {
+		if b, ok := m.Read(32); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F32.Value = protopacket.DecodeUint32(b)
+			v.F32.Valid = true
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -751,9 +802,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "1":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(1)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f02":
 				if r.Once(&seen[1]) {
@@ -764,9 +814,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "2":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(2)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f03":
 				if r.Once(&seen[2]) {
@@ -777,9 +826,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "3":
 				if r.Once(&seen[2]) {
-					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(3)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f04":
 				if r.Once(&seen[3]) {
@@ -790,9 +838,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "4":
 				if r.Once(&seen[3]) {
-					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(4)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f05":
 				if r.Once(&seen[4]) {
@@ -803,9 +850,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "5":
 				if r.Once(&seen[4]) {
-					if _, err := v.decodeField(5, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(5)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f06":
 				if r.Once(&seen[5]) {
@@ -816,9 +862,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "6":
 				if r.Once(&seen[5]) {
-					if _, err := v.decodeField(6, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(6)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f07":
 				if r.Once(&seen[6]) {
@@ -829,9 +874,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "7":
 				if r.Once(&seen[6]) {
-					if _, err := v.decodeField(7, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(7)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f08":
 				if r.Once(&seen[7]) {
@@ -842,9 +886,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "8":
 				if r.Once(&seen[7]) {
-					if _, err := v.decodeField(8, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(8)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f09":
 				if r.Once(&seen[8]) {
@@ -855,9 +898,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "9":
 				if r.Once(&seen[8]) {
-					if _, err := v.decodeField(9, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(9)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f10":
 				if r.Once(&seen[9]) {
@@ -868,9 +910,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "10":
 				if r.Once(&seen[9]) {
-					if _, err := v.decodeField(10, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(10)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f11":
 				if r.Once(&seen[10]) {
@@ -881,9 +922,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "11":
 				if r.Once(&seen[10]) {
-					if _, err := v.decodeField(11, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(11)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f12":
 				if r.Once(&seen[11]) {
@@ -894,9 +934,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "12":
 				if r.Once(&seen[11]) {
-					if _, err := v.decodeField(12, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(12)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f13":
 				if r.Once(&seen[12]) {
@@ -907,9 +946,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "13":
 				if r.Once(&seen[12]) {
-					if _, err := v.decodeField(13, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(13)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f14":
 				if r.Once(&seen[13]) {
@@ -920,9 +958,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "14":
 				if r.Once(&seen[13]) {
-					if _, err := v.decodeField(14, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(14)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f15":
 				if r.Once(&seen[14]) {
@@ -933,9 +970,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "15":
 				if r.Once(&seen[14]) {
-					if _, err := v.decodeField(15, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(15)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f16":
 				if r.Once(&seen[15]) {
@@ -946,9 +982,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "16":
 				if r.Once(&seen[15]) {
-					if _, err := v.decodeField(16, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(16)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f17":
 				if r.Once(&seen[16]) {
@@ -959,9 +994,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "17":
 				if r.Once(&seen[16]) {
-					if _, err := v.decodeField(17, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(17)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f18":
 				if r.Once(&seen[17]) {
@@ -972,9 +1006,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "18":
 				if r.Once(&seen[17]) {
-					if _, err := v.decodeField(18, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(18)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f19":
 				if r.Once(&seen[18]) {
@@ -985,9 +1018,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "19":
 				if r.Once(&seen[18]) {
-					if _, err := v.decodeField(19, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(19)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f20":
 				if r.Once(&seen[19]) {
@@ -998,9 +1030,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "20":
 				if r.Once(&seen[19]) {
-					if _, err := v.decodeField(20, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(20)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f21":
 				if r.Once(&seen[20]) {
@@ -1011,9 +1042,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "21":
 				if r.Once(&seen[20]) {
-					if _, err := v.decodeField(21, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(21)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f22":
 				if r.Once(&seen[21]) {
@@ -1024,9 +1054,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "22":
 				if r.Once(&seen[21]) {
-					if _, err := v.decodeField(22, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(22)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f23":
 				if r.Once(&seen[22]) {
@@ -1037,9 +1066,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "23":
 				if r.Once(&seen[22]) {
-					if _, err := v.decodeField(23, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(23)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f24":
 				if r.Once(&seen[23]) {
@@ -1050,9 +1078,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "24":
 				if r.Once(&seen[23]) {
-					if _, err := v.decodeField(24, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(24)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f25":
 				if r.Once(&seen[24]) {
@@ -1063,9 +1090,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "25":
 				if r.Once(&seen[24]) {
-					if _, err := v.decodeField(25, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(25)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f26":
 				if r.Once(&seen[25]) {
@@ -1076,9 +1102,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "26":
 				if r.Once(&seen[25]) {
-					if _, err := v.decodeField(26, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(26)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f27":
 				if r.Once(&seen[26]) {
@@ -1089,9 +1114,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "27":
 				if r.Once(&seen[26]) {
-					if _, err := v.decodeField(27, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(27)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f28":
 				if r.Once(&seen[27]) {
@@ -1102,9 +1126,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "28":
 				if r.Once(&seen[27]) {
-					if _, err := v.decodeField(28, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(28)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f29":
 				if r.Once(&seen[28]) {
@@ -1115,9 +1138,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "29":
 				if r.Once(&seen[28]) {
-					if _, err := v.decodeField(29, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(29)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f30":
 				if r.Once(&seen[29]) {
@@ -1128,9 +1150,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "30":
 				if r.Once(&seen[29]) {
-					if _, err := v.decodeField(30, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(30)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f31":
 				if r.Once(&seen[30]) {
@@ -1141,9 +1162,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "31":
 				if r.Once(&seen[30]) {
-					if _, err := v.decodeField(31, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(31)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f32":
 				if r.Once(&seen[31]) {
@@ -1154,9 +1174,8 @@ func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "32":
 				if r.Once(&seen[31]) {
-					if _, err := v.decodeField(32, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(32)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -1227,144 +1246,235 @@ func NewWideRef(b []byte) (WideRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r WideRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 1:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 2:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 3:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 4:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 5:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 6:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 7:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 8:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 9:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 10:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 11:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 12:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 13:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 14:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 15:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 16:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 17:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 18:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 19:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 20:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 21:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 22:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 23:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 24:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 25:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 26:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 27:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 28:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 29:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 30:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 31:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 32:
+	if m.Next() <= 1 {
+		if b, ok := m.Read(1); ok {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
 		}
 	}
-	return m.Err()
+	if m.Next() <= 2 {
+		if b, ok := m.Read(2); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 3 {
+		if b, ok := m.Read(3); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 4 {
+		if b, ok := m.Read(4); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 5 {
+		if b, ok := m.Read(5); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 6 {
+		if b, ok := m.Read(6); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 7 {
+		if b, ok := m.Read(7); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 8 {
+		if b, ok := m.Read(8); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 9 {
+		if b, ok := m.Read(9); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 10 {
+		if b, ok := m.Read(10); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 11 {
+		if b, ok := m.Read(11); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 12 {
+		if b, ok := m.Read(12); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 13 {
+		if b, ok := m.Read(13); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 14 {
+		if b, ok := m.Read(14); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 15 {
+		if b, ok := m.Read(15); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 16 {
+		if b, ok := m.Read(16); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 17 {
+		if b, ok := m.Read(17); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 18 {
+		if b, ok := m.Read(18); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 19 {
+		if b, ok := m.Read(19); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 20 {
+		if b, ok := m.Read(20); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 21 {
+		if b, ok := m.Read(21); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 22 {
+		if b, ok := m.Read(22); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 23 {
+		if b, ok := m.Read(23); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 24 {
+		if b, ok := m.Read(24); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 25 {
+		if b, ok := m.Read(25); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 26 {
+		if b, ok := m.Read(26); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 27 {
+		if b, ok := m.Read(27); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 28 {
+		if b, ok := m.Read(28); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 29 {
+		if b, ok := m.Read(29); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 30 {
+		if b, ok := m.Read(30); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 31 {
+		if b, ok := m.Read(31); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 32 {
+		if b, ok := m.Read(32); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Finish()
 }
 
 // F01 gets the field `f01`, if it is present.
@@ -2577,137 +2687,106 @@ func (v *HighTags) EncodePacket(e *protopacket.Encoder) {
 	if !e.Enter() {
 		return
 	}
-	var tags [32]uint16
-	n := 0
+	low := uint64(0)
+	high := make([]uint16, 0, 32)
 	if v.F01.Valid {
-		tags[n] = 101
-		n++
+		high = append(high, 101)
 	}
 	if v.F02.Valid {
-		tags[n] = 102
-		n++
+		high = append(high, 102)
 	}
 	if v.F03.Valid {
-		tags[n] = 103
-		n++
+		high = append(high, 103)
 	}
 	if v.F04.Valid {
-		tags[n] = 104
-		n++
+		high = append(high, 104)
 	}
 	if v.F05.Valid {
-		tags[n] = 105
-		n++
+		high = append(high, 105)
 	}
 	if v.F06.Valid {
-		tags[n] = 106
-		n++
+		high = append(high, 106)
 	}
 	if v.F07.Valid {
-		tags[n] = 107
-		n++
+		high = append(high, 107)
 	}
 	if v.F08.Valid {
-		tags[n] = 108
-		n++
+		high = append(high, 108)
 	}
 	if v.F09.Valid {
-		tags[n] = 109
-		n++
+		high = append(high, 109)
 	}
 	if v.F10.Valid {
-		tags[n] = 110
-		n++
+		high = append(high, 110)
 	}
 	if v.F11.Valid {
-		tags[n] = 111
-		n++
+		high = append(high, 111)
 	}
 	if v.F12.Valid {
-		tags[n] = 112
-		n++
+		high = append(high, 112)
 	}
 	if v.F13.Valid {
-		tags[n] = 113
-		n++
+		high = append(high, 113)
 	}
 	if v.F14.Valid {
-		tags[n] = 114
-		n++
+		high = append(high, 114)
 	}
 	if v.F15.Valid {
-		tags[n] = 115
-		n++
+		high = append(high, 115)
 	}
 	if v.F16.Valid {
-		tags[n] = 116
-		n++
+		high = append(high, 116)
 	}
 	if v.F17.Valid {
-		tags[n] = 117
-		n++
+		high = append(high, 117)
 	}
 	if v.F18.Valid {
-		tags[n] = 118
-		n++
+		high = append(high, 118)
 	}
 	if v.F19.Valid {
-		tags[n] = 119
-		n++
+		high = append(high, 119)
 	}
 	if v.F20.Valid {
-		tags[n] = 120
-		n++
+		high = append(high, 120)
 	}
 	if v.F21.Valid {
-		tags[n] = 121
-		n++
+		high = append(high, 121)
 	}
 	if v.F22.Valid {
-		tags[n] = 122
-		n++
+		high = append(high, 122)
 	}
 	if v.F23.Valid {
-		tags[n] = 123
-		n++
+		high = append(high, 123)
 	}
 	if v.F24.Valid {
-		tags[n] = 124
-		n++
+		high = append(high, 124)
 	}
 	if v.F25.Valid {
-		tags[n] = 125
-		n++
+		high = append(high, 125)
 	}
 	if v.F26.Valid {
-		tags[n] = 126
-		n++
+		high = append(high, 126)
 	}
 	if v.F27.Valid {
-		tags[n] = 127
-		n++
+		high = append(high, 127)
 	}
 	if v.F28.Valid {
-		tags[n] = 128
-		n++
+		high = append(high, 128)
 	}
 	if v.F29.Valid {
-		tags[n] = 129
-		n++
+		high = append(high, 129)
 	}
 	if v.F30.Valid {
-		tags[n] = 130
-		n++
+		high = append(high, 130)
 	}
 	if v.F31.Valid {
-		tags[n] = 131
-		n++
+		high = append(high, 131)
 	}
 	if v.F32.Valid {
-		tags[n] = 132
-		n++
+		high = append(high, 132)
 	}
-	m := e.Message(tags[:n], v.UnknownFields)
+	var m protopacket.MessageWriter
+	m.Start(e, low, high, v.UnknownFields)
 	if v.F01.Valid {
 		m.Field(101)
 		e.Uint32(v.F01.Value)
@@ -2842,222 +2921,305 @@ func (v *HighTags) EncodePacket(e *protopacket.Encoder) {
 
 // DecodePacket reads the message from its exact bytes, with the levels left for it.
 func (v *HighTags) DecodePacket(b []byte, levels int) error {
-	m, err := protopacket.NewMessageReader(b, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(b, levels, &v.UnknownFields); err != nil {
 		return err
 	}
 	*v = HighTags{}
-	for m.Next() {
-		known, err := v.decodeField(m.Tag(), m.Value(), levels-1)
-		if err != nil {
-			return err
-		}
-		if !known {
-			v.UnknownFields = append(v.UnknownFields, m.Unknown())
-		}
-	}
-	return m.Err()
+	return v.decodeFields(&m, levels-1)
 }
 
-// decodeField decodes the value of the field with the tag, if the schema has it.
-func (v *HighTags) decodeField(tag uint16, b []byte, levels int) (bool, error) {
-	switch tag {
-	case 101:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
+// decodeFields sets the present fields, with the levels left for their values.
+func (v *HighTags) decodeFields(m *protopacket.MessageReader, levels int) error {
+	if m.Next() <= 101 {
+		if b, ok := m.Read(101); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F01.Value = protopacket.DecodeUint32(b)
+			v.F01.Valid = true
 		}
-		v.F01.Value = protopacket.DecodeUint32(b)
-		v.F01.Valid = true
-	case 102:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F02.Value = protopacket.DecodeUint32(b)
-		v.F02.Valid = true
-	case 103:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F03.Value = protopacket.DecodeUint32(b)
-		v.F03.Valid = true
-	case 104:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F04.Value = protopacket.DecodeUint32(b)
-		v.F04.Valid = true
-	case 105:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F05.Value = protopacket.DecodeUint32(b)
-		v.F05.Valid = true
-	case 106:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F06.Value = protopacket.DecodeUint32(b)
-		v.F06.Valid = true
-	case 107:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F07.Value = protopacket.DecodeUint32(b)
-		v.F07.Valid = true
-	case 108:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F08.Value = protopacket.DecodeUint32(b)
-		v.F08.Valid = true
-	case 109:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F09.Value = protopacket.DecodeUint32(b)
-		v.F09.Valid = true
-	case 110:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F10.Value = protopacket.DecodeUint32(b)
-		v.F10.Valid = true
-	case 111:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F11.Value = protopacket.DecodeUint32(b)
-		v.F11.Valid = true
-	case 112:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F12.Value = protopacket.DecodeUint32(b)
-		v.F12.Valid = true
-	case 113:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F13.Value = protopacket.DecodeUint32(b)
-		v.F13.Valid = true
-	case 114:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F14.Value = protopacket.DecodeUint32(b)
-		v.F14.Valid = true
-	case 115:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F15.Value = protopacket.DecodeUint32(b)
-		v.F15.Valid = true
-	case 116:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F16.Value = protopacket.DecodeUint32(b)
-		v.F16.Valid = true
-	case 117:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F17.Value = protopacket.DecodeUint32(b)
-		v.F17.Valid = true
-	case 118:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F18.Value = protopacket.DecodeUint32(b)
-		v.F18.Valid = true
-	case 119:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F19.Value = protopacket.DecodeUint32(b)
-		v.F19.Valid = true
-	case 120:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F20.Value = protopacket.DecodeUint32(b)
-		v.F20.Valid = true
-	case 121:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F21.Value = protopacket.DecodeUint32(b)
-		v.F21.Valid = true
-	case 122:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F22.Value = protopacket.DecodeUint32(b)
-		v.F22.Valid = true
-	case 123:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F23.Value = protopacket.DecodeUint32(b)
-		v.F23.Valid = true
-	case 124:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F24.Value = protopacket.DecodeUint32(b)
-		v.F24.Valid = true
-	case 125:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F25.Value = protopacket.DecodeUint32(b)
-		v.F25.Valid = true
-	case 126:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F26.Value = protopacket.DecodeUint32(b)
-		v.F26.Valid = true
-	case 127:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F27.Value = protopacket.DecodeUint32(b)
-		v.F27.Valid = true
-	case 128:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F28.Value = protopacket.DecodeUint32(b)
-		v.F28.Valid = true
-	case 129:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F29.Value = protopacket.DecodeUint32(b)
-		v.F29.Valid = true
-	case 130:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F30.Value = protopacket.DecodeUint32(b)
-		v.F30.Valid = true
-	case 131:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F31.Value = protopacket.DecodeUint32(b)
-		v.F31.Valid = true
-	case 132:
-		if err := protopacket.CheckLen(b, 4); err != nil {
-			return false, err
-		}
-		v.F32.Value = protopacket.DecodeUint32(b)
-		v.F32.Valid = true
-	default:
-		return false, nil
 	}
-	return true, nil
+	if m.Next() <= 102 {
+		if b, ok := m.Read(102); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F02.Value = protopacket.DecodeUint32(b)
+			v.F02.Valid = true
+		}
+	}
+	if m.Next() <= 103 {
+		if b, ok := m.Read(103); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F03.Value = protopacket.DecodeUint32(b)
+			v.F03.Valid = true
+		}
+	}
+	if m.Next() <= 104 {
+		if b, ok := m.Read(104); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F04.Value = protopacket.DecodeUint32(b)
+			v.F04.Valid = true
+		}
+	}
+	if m.Next() <= 105 {
+		if b, ok := m.Read(105); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F05.Value = protopacket.DecodeUint32(b)
+			v.F05.Valid = true
+		}
+	}
+	if m.Next() <= 106 {
+		if b, ok := m.Read(106); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F06.Value = protopacket.DecodeUint32(b)
+			v.F06.Valid = true
+		}
+	}
+	if m.Next() <= 107 {
+		if b, ok := m.Read(107); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F07.Value = protopacket.DecodeUint32(b)
+			v.F07.Valid = true
+		}
+	}
+	if m.Next() <= 108 {
+		if b, ok := m.Read(108); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F08.Value = protopacket.DecodeUint32(b)
+			v.F08.Valid = true
+		}
+	}
+	if m.Next() <= 109 {
+		if b, ok := m.Read(109); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F09.Value = protopacket.DecodeUint32(b)
+			v.F09.Valid = true
+		}
+	}
+	if m.Next() <= 110 {
+		if b, ok := m.Read(110); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F10.Value = protopacket.DecodeUint32(b)
+			v.F10.Valid = true
+		}
+	}
+	if m.Next() <= 111 {
+		if b, ok := m.Read(111); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F11.Value = protopacket.DecodeUint32(b)
+			v.F11.Valid = true
+		}
+	}
+	if m.Next() <= 112 {
+		if b, ok := m.Read(112); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F12.Value = protopacket.DecodeUint32(b)
+			v.F12.Valid = true
+		}
+	}
+	if m.Next() <= 113 {
+		if b, ok := m.Read(113); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F13.Value = protopacket.DecodeUint32(b)
+			v.F13.Valid = true
+		}
+	}
+	if m.Next() <= 114 {
+		if b, ok := m.Read(114); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F14.Value = protopacket.DecodeUint32(b)
+			v.F14.Valid = true
+		}
+	}
+	if m.Next() <= 115 {
+		if b, ok := m.Read(115); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F15.Value = protopacket.DecodeUint32(b)
+			v.F15.Valid = true
+		}
+	}
+	if m.Next() <= 116 {
+		if b, ok := m.Read(116); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F16.Value = protopacket.DecodeUint32(b)
+			v.F16.Valid = true
+		}
+	}
+	if m.Next() <= 117 {
+		if b, ok := m.Read(117); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F17.Value = protopacket.DecodeUint32(b)
+			v.F17.Valid = true
+		}
+	}
+	if m.Next() <= 118 {
+		if b, ok := m.Read(118); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F18.Value = protopacket.DecodeUint32(b)
+			v.F18.Valid = true
+		}
+	}
+	if m.Next() <= 119 {
+		if b, ok := m.Read(119); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F19.Value = protopacket.DecodeUint32(b)
+			v.F19.Valid = true
+		}
+	}
+	if m.Next() <= 120 {
+		if b, ok := m.Read(120); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F20.Value = protopacket.DecodeUint32(b)
+			v.F20.Valid = true
+		}
+	}
+	if m.Next() <= 121 {
+		if b, ok := m.Read(121); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F21.Value = protopacket.DecodeUint32(b)
+			v.F21.Valid = true
+		}
+	}
+	if m.Next() <= 122 {
+		if b, ok := m.Read(122); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F22.Value = protopacket.DecodeUint32(b)
+			v.F22.Valid = true
+		}
+	}
+	if m.Next() <= 123 {
+		if b, ok := m.Read(123); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F23.Value = protopacket.DecodeUint32(b)
+			v.F23.Valid = true
+		}
+	}
+	if m.Next() <= 124 {
+		if b, ok := m.Read(124); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F24.Value = protopacket.DecodeUint32(b)
+			v.F24.Valid = true
+		}
+	}
+	if m.Next() <= 125 {
+		if b, ok := m.Read(125); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F25.Value = protopacket.DecodeUint32(b)
+			v.F25.Valid = true
+		}
+	}
+	if m.Next() <= 126 {
+		if b, ok := m.Read(126); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F26.Value = protopacket.DecodeUint32(b)
+			v.F26.Valid = true
+		}
+	}
+	if m.Next() <= 127 {
+		if b, ok := m.Read(127); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F27.Value = protopacket.DecodeUint32(b)
+			v.F27.Valid = true
+		}
+	}
+	if m.Next() <= 128 {
+		if b, ok := m.Read(128); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F28.Value = protopacket.DecodeUint32(b)
+			v.F28.Valid = true
+		}
+	}
+	if m.Next() <= 129 {
+		if b, ok := m.Read(129); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F29.Value = protopacket.DecodeUint32(b)
+			v.F29.Valid = true
+		}
+	}
+	if m.Next() <= 130 {
+		if b, ok := m.Read(130); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F30.Value = protopacket.DecodeUint32(b)
+			v.F30.Valid = true
+		}
+	}
+	if m.Next() <= 131 {
+		if b, ok := m.Read(131); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F31.Value = protopacket.DecodeUint32(b)
+			v.F31.Valid = true
+		}
+	}
+	if m.Next() <= 132 {
+		if b, ok := m.Read(132); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			v.F32.Value = protopacket.DecodeUint32(b)
+			v.F32.Valid = true
+		}
+	}
+	return m.Finish()
 }
 
 // EncodeJSON writes the message as JSON, with its unknown fields as base-64 by tag.
@@ -3218,9 +3380,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "101":
 				if r.Once(&seen[0]) {
-					if _, err := v.decodeField(101, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(101)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f02":
 				if r.Once(&seen[1]) {
@@ -3231,9 +3392,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "102":
 				if r.Once(&seen[1]) {
-					if _, err := v.decodeField(102, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(102)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f03":
 				if r.Once(&seen[2]) {
@@ -3244,9 +3404,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "103":
 				if r.Once(&seen[2]) {
-					if _, err := v.decodeField(103, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(103)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f04":
 				if r.Once(&seen[3]) {
@@ -3257,9 +3416,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "104":
 				if r.Once(&seen[3]) {
-					if _, err := v.decodeField(104, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(104)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f05":
 				if r.Once(&seen[4]) {
@@ -3270,9 +3428,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "105":
 				if r.Once(&seen[4]) {
-					if _, err := v.decodeField(105, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(105)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f06":
 				if r.Once(&seen[5]) {
@@ -3283,9 +3440,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "106":
 				if r.Once(&seen[5]) {
-					if _, err := v.decodeField(106, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(106)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f07":
 				if r.Once(&seen[6]) {
@@ -3296,9 +3452,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "107":
 				if r.Once(&seen[6]) {
-					if _, err := v.decodeField(107, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(107)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f08":
 				if r.Once(&seen[7]) {
@@ -3309,9 +3464,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "108":
 				if r.Once(&seen[7]) {
-					if _, err := v.decodeField(108, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(108)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f09":
 				if r.Once(&seen[8]) {
@@ -3322,9 +3476,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "109":
 				if r.Once(&seen[8]) {
-					if _, err := v.decodeField(109, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(109)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f10":
 				if r.Once(&seen[9]) {
@@ -3335,9 +3488,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "110":
 				if r.Once(&seen[9]) {
-					if _, err := v.decodeField(110, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(110)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f11":
 				if r.Once(&seen[10]) {
@@ -3348,9 +3500,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "111":
 				if r.Once(&seen[10]) {
-					if _, err := v.decodeField(111, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(111)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f12":
 				if r.Once(&seen[11]) {
@@ -3361,9 +3512,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "112":
 				if r.Once(&seen[11]) {
-					if _, err := v.decodeField(112, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(112)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f13":
 				if r.Once(&seen[12]) {
@@ -3374,9 +3524,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "113":
 				if r.Once(&seen[12]) {
-					if _, err := v.decodeField(113, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(113)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f14":
 				if r.Once(&seen[13]) {
@@ -3387,9 +3536,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "114":
 				if r.Once(&seen[13]) {
-					if _, err := v.decodeField(114, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(114)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f15":
 				if r.Once(&seen[14]) {
@@ -3400,9 +3548,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "115":
 				if r.Once(&seen[14]) {
-					if _, err := v.decodeField(115, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(115)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f16":
 				if r.Once(&seen[15]) {
@@ -3413,9 +3560,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "116":
 				if r.Once(&seen[15]) {
-					if _, err := v.decodeField(116, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(116)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f17":
 				if r.Once(&seen[16]) {
@@ -3426,9 +3572,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "117":
 				if r.Once(&seen[16]) {
-					if _, err := v.decodeField(117, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(117)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f18":
 				if r.Once(&seen[17]) {
@@ -3439,9 +3584,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "118":
 				if r.Once(&seen[17]) {
-					if _, err := v.decodeField(118, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(118)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f19":
 				if r.Once(&seen[18]) {
@@ -3452,9 +3596,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "119":
 				if r.Once(&seen[18]) {
-					if _, err := v.decodeField(119, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(119)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f20":
 				if r.Once(&seen[19]) {
@@ -3465,9 +3608,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "120":
 				if r.Once(&seen[19]) {
-					if _, err := v.decodeField(120, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(120)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f21":
 				if r.Once(&seen[20]) {
@@ -3478,9 +3620,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "121":
 				if r.Once(&seen[20]) {
-					if _, err := v.decodeField(121, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(121)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f22":
 				if r.Once(&seen[21]) {
@@ -3491,9 +3632,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "122":
 				if r.Once(&seen[21]) {
-					if _, err := v.decodeField(122, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(122)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f23":
 				if r.Once(&seen[22]) {
@@ -3504,9 +3644,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "123":
 				if r.Once(&seen[22]) {
-					if _, err := v.decodeField(123, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(123)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f24":
 				if r.Once(&seen[23]) {
@@ -3517,9 +3656,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "124":
 				if r.Once(&seen[23]) {
-					if _, err := v.decodeField(124, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(124)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f25":
 				if r.Once(&seen[24]) {
@@ -3530,9 +3668,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "125":
 				if r.Once(&seen[24]) {
-					if _, err := v.decodeField(125, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(125)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f26":
 				if r.Once(&seen[25]) {
@@ -3543,9 +3680,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "126":
 				if r.Once(&seen[25]) {
-					if _, err := v.decodeField(126, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(126)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f27":
 				if r.Once(&seen[26]) {
@@ -3556,9 +3692,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "127":
 				if r.Once(&seen[26]) {
-					if _, err := v.decodeField(127, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(127)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f28":
 				if r.Once(&seen[27]) {
@@ -3569,9 +3704,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "128":
 				if r.Once(&seen[27]) {
-					if _, err := v.decodeField(128, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(128)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f29":
 				if r.Once(&seen[28]) {
@@ -3582,9 +3716,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "129":
 				if r.Once(&seen[28]) {
-					if _, err := v.decodeField(129, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(129)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f30":
 				if r.Once(&seen[29]) {
@@ -3595,9 +3728,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "130":
 				if r.Once(&seen[29]) {
-					if _, err := v.decodeField(130, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(130)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f31":
 				if r.Once(&seen[30]) {
@@ -3608,9 +3740,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "131":
 				if r.Once(&seen[30]) {
-					if _, err := v.decodeField(131, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(131)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			case "f32":
 				if r.Once(&seen[31]) {
@@ -3621,9 +3752,8 @@ func (v *HighTags) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			case "132":
 				if r.Once(&seen[31]) {
-					if _, err := v.decodeField(132, r.Bytes(), r.Levels()); err != nil {
-						r.FailWith(err)
-					}
+					m := r.TaggedField(132)
+					r.FailWith(v.decodeFields(&m, r.Levels()))
 				}
 			default:
 				if tag, ok := protopacket.ParseTag(key); ok {
@@ -3694,144 +3824,235 @@ func NewHighTagsRef(b []byte) (HighTagsRef, error) {
 
 // Validate checks the bytes of the message like its decoding, with the levels left for it.
 func (r HighTagsRef) Validate(levels int) error {
-	m, err := protopacket.NewMessageReader(r, levels)
-	if err != nil {
+	var m protopacket.MessageReader
+	if err := m.Start(r, levels, nil); err != nil {
 		return err
 	}
-	for m.Next() {
-		b := m.Value()
-		switch m.Tag() {
-		case 101:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 102:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 103:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 104:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 105:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 106:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 107:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 108:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 109:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 110:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 111:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 112:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 113:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 114:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 115:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 116:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 117:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 118:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 119:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 120:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 121:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 122:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 123:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 124:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 125:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 126:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 127:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 128:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 129:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 130:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 131:
-			if err := protopacket.CheckLen(b, 4); err != nil {
-				return err
-			}
-		case 132:
+	if m.Next() <= 101 {
+		if b, ok := m.Read(101); ok {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
 		}
 	}
-	return m.Err()
+	if m.Next() <= 102 {
+		if b, ok := m.Read(102); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 103 {
+		if b, ok := m.Read(103); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 104 {
+		if b, ok := m.Read(104); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 105 {
+		if b, ok := m.Read(105); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 106 {
+		if b, ok := m.Read(106); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 107 {
+		if b, ok := m.Read(107); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 108 {
+		if b, ok := m.Read(108); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 109 {
+		if b, ok := m.Read(109); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 110 {
+		if b, ok := m.Read(110); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 111 {
+		if b, ok := m.Read(111); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 112 {
+		if b, ok := m.Read(112); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 113 {
+		if b, ok := m.Read(113); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 114 {
+		if b, ok := m.Read(114); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 115 {
+		if b, ok := m.Read(115); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 116 {
+		if b, ok := m.Read(116); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 117 {
+		if b, ok := m.Read(117); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 118 {
+		if b, ok := m.Read(118); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 119 {
+		if b, ok := m.Read(119); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 120 {
+		if b, ok := m.Read(120); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 121 {
+		if b, ok := m.Read(121); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 122 {
+		if b, ok := m.Read(122); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 123 {
+		if b, ok := m.Read(123); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 124 {
+		if b, ok := m.Read(124); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 125 {
+		if b, ok := m.Read(125); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 126 {
+		if b, ok := m.Read(126); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 127 {
+		if b, ok := m.Read(127); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 128 {
+		if b, ok := m.Read(128); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 129 {
+		if b, ok := m.Read(129); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 130 {
+		if b, ok := m.Read(130); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 131 {
+		if b, ok := m.Read(131); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	if m.Next() <= 132 {
+		if b, ok := m.Read(132); ok {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Finish()
 }
 
 // F01 gets the field `f01`, if it is present.

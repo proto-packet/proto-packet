@@ -928,6 +928,15 @@ func (r *JSONReader) UnknownField(fields *UnknownFields, tag uint16) {
 	*fields = append(*fields, UnknownField{Tag: tag, Value: value})
 }
 
+// TaggedField reads the bytes of the field with the tag, as a message with no other field.
+func (r *JSONReader) TaggedField(tag uint16) MessageReader {
+	m := MessageReader{b: r.Bytes(), tag: noTag}
+	if r.err == nil {
+		m.tag = uint32(tag)
+	}
+	return m
+}
+
 // FinishUnknownFields sorts the unknown fields by tag and fails if any tag is repeated.
 func (r *JSONReader) FinishUnknownFields(fields UnknownFields) {
 	if len(fields) < 2 {
