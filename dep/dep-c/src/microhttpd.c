@@ -12,7 +12,16 @@ static const unsigned int pp_microhttpd_too_large = 413;
 /** The start of the query parameter with the name of the format of a call. */
 static const char pp_microhttpd_format_param[] = "fmt=";
 
+/** The text of an error whose cause the client doesn't get. */
+static const char pp_microhttpd_internal[] = "Internal Server Error";
+
 /* Requests */
+
+/** An error to answer a request with, whose status is 0 without one. */
+typedef struct pp_microhttpd_error {
+    unsigned int status;
+    const char *text;
+} pp_microhttpd_error;
 
 /** A request that is being read, with its path, its query, and its body so far. */
 typedef struct pp_microhttpd_request {
@@ -25,6 +34,9 @@ typedef struct pp_microhttpd_request {
     const char *call;
     void *context;
     pp_format format;
+
+    /** The error of a refused call, which is answered once its body is read and dropped. */
+    pp_microhttpd_error refusal;
 
     /** Whether the first call of the access handler, which has only the headers, was made. */
     bool started;
@@ -64,6 +76,7 @@ static void *pp_microhttpd_uri(void *state, const char *uri, struct MHD_Connecti
     request->call = NULL;
     request->context = NULL;
     request->format = PP_FORMAT_BINARY;
+    request->refusal = (pp_microhttpd_error){0, NULL};
     request->started = false;
     request->has_arena = false;
     request->too_large = false;
@@ -90,6 +103,11 @@ static void pp_microhttpd_completed(
         free(request);
         *request_state = NULL;
     }
+}
+
+/** Gets the most bytes of the body of a request of the `server`. */
+static size_t pp_microhttpd_limit(const pp_microhttpd_server *server) {
+    return server->body_limit == 0 ? PP_MICROHTTPD_BODY_LIMIT : server->body_limit;
 }
 
 /** Releases the buffered body of the `request`. */
@@ -311,105 +329,76 @@ static enum MHD_Result pp_microhttpd_respond(
     return result;
 }
 
-/** Answers the request of the `connection` with the error `text` and the `status`. */
-static enum MHD_Result pp_microhttpd_respond_text(
-    struct MHD_Connection *connection,
-    unsigned int status,
-    const char *text,
-    bool close_connection
-) {
-    const uint8_t *body = (const uint8_t *)text;
-    return pp_microhttpd_respond(
-        connection,
-        status,
-        pp_microhttpd_text,
-        body,
-        strlen(text),
-        close_connection
-    );
-}
-
-/** Answers the request of the `connection` with a failed call or authorization error. */
+/** Answers the request of the `connection` with the `error`. */
 static enum MHD_Result pp_microhttpd_respond_error(
     struct MHD_Connection *connection,
-    pp_error result,
-    const pp_service_error *error,
-    pp_arena *arena,
+    pp_microhttpd_error error,
     bool close_connection
 ) {
-    if (result != PP_ERROR_SERVICE) {
-        return pp_microhttpd_respond_text(
-            connection,
-            PP_REASON_INTERNAL_SERVER_ERROR,
-            "Internal Server Error",
-            close_connection
-        );
-    }
-    const char *phrase = pp_reason_phrase(error->reason);
-    unsigned int status = (unsigned int)error->reason;
-    if (phrase == NULL) {
-        status = PP_REASON_INTERNAL_SERVER_ERROR;
-        phrase = "Internal Server Error";
-    }
-    if (error->message == NULL) {
-        return pp_microhttpd_respond_text(connection, status, phrase, close_connection);
-    }
-    size_t phrase_len = strlen(phrase);
-    size_t message_len = strlen(error->message);
-    if (phrase_len > SIZE_MAX - message_len - 3) {
-        return pp_microhttpd_respond_text(
-            connection,
-            PP_REASON_INTERNAL_SERVER_ERROR,
-            "Internal Server Error",
-            close_connection
-        );
-    }
-    size_t len = phrase_len + 2 + message_len;
-    char *text = pp_arena_alloc(arena, len + 1, 1);
-    if (text == NULL) {
-        return pp_microhttpd_respond_text(
-            connection,
-            PP_REASON_INTERNAL_SERVER_ERROR,
-            "Internal Server Error",
-            close_connection
-        );
-    }
-    memcpy(text, phrase, phrase_len);
-    text[phrase_len] = ':';
-    text[phrase_len + 1] = ' ';
-    memcpy(text + phrase_len + 2, error->message, message_len);
-    text[len] = '\0';
     return pp_microhttpd_respond(
         connection,
-        status,
+        error.status,
         pp_microhttpd_text,
-        (const uint8_t *)text,
-        len,
+        (const uint8_t *)error.text,
+        strlen(error.text),
         close_connection
     );
 }
 
-/** Checks route, method, authorization, format, and `Content-Length` before buffering the body. */
-static enum MHD_Result pp_microhttpd_start_request(
+/** Gets the error of a call or an authorization that failed with the `result`, in the `arena`. */
+static pp_microhttpd_error pp_microhttpd_error_of(
+    pp_error result,
+    const pp_service_error *error,
+    pp_arena *arena
+) {
+    const pp_microhttpd_error internal = {
+        PP_REASON_INTERNAL_SERVER_ERROR,
+        pp_microhttpd_internal,
+    };
+    if (result != PP_ERROR_SERVICE) {
+        return internal;
+    }
+    pp_microhttpd_error found = {(unsigned int)error->reason, pp_reason_phrase(error->reason)};
+    if (found.text == NULL) {
+        found = internal;
+    }
+    if (error->message == NULL) {
+        return found;
+    }
+    size_t phrase_len = strlen(found.text);
+    size_t message_len = strlen(error->message);
+    if (phrase_len > SIZE_MAX - message_len - 3) {
+        return internal;
+    }
+    char *text = pp_arena_alloc(arena, phrase_len + 2 + message_len + 1, 1);
+    if (text == NULL) {
+        return internal;
+    }
+    memcpy(text, found.text, phrase_len);
+    text[phrase_len] = ':';
+    text[phrase_len + 1] = ' ';
+    memcpy(text + phrase_len + 2, error->message, message_len + 1);
+    found.text = text;
+    return found;
+}
+
+/**
+ * Checks the route, the method, the authorization and the format of the `request`.
+ *
+ * Gets the error of a refused call, or one with the status 0.
+ */
+static pp_microhttpd_error pp_microhttpd_accept(
     const pp_microhttpd_server *server,
     struct MHD_Connection *connection,
     const char *method,
     pp_microhttpd_request *request
 ) {
-    request->started = true;
-    pp_arena_init(&request->arena);
-    request->has_arena = true;
     request->call = pp_microhttpd_path_call(server->service.info, request->path);
     if (request->call == NULL) {
-        return pp_microhttpd_respond_text(connection, PP_REASON_NOT_FOUND, "Not Found", true);
+        return (pp_microhttpd_error){PP_REASON_NOT_FOUND, "Not Found"};
     }
     if (strcmp(method, "POST") != 0) {
-        return pp_microhttpd_respond_text(
-            connection,
-            PP_REASON_METHOD_NOT_ALLOWED,
-            "Method Not Allowed",
-            true
-        );
+        return (pp_microhttpd_error){PP_REASON_METHOD_NOT_ALLOWED, "Method Not Allowed"};
     }
     const char *content_type =
         MHD_lookup_connection_value(connection, MHD_HEADER_KIND, MHD_HTTP_HEADER_CONTENT_TYPE);
@@ -422,18 +411,11 @@ static enum MHD_Result pp_microhttpd_start_request(
         0,
         NULL,
     };
-    if (pp_microhttpd_headers_of(connection, &request->arena, &head) != PP_OK) {
-        return pp_microhttpd_respond_text(
-            connection,
-            PP_REASON_INTERNAL_SERVER_ERROR,
-            "Internal Server Error",
-            true
-        );
-    }
+    pp_service_error error = {PP_REASON_INTERNAL_SERVER_ERROR, NULL};
+    pp_error result = pp_microhttpd_headers_of(connection, &request->arena, &head);
     const pp_http_authorizer *authorizer = server->authorizer;
-    if (authorizer != NULL && authorizer->authorize != NULL) {
-        pp_service_error error = {PP_REASON_INTERNAL_SERVER_ERROR, NULL};
-        pp_error result = authorizer->authorize(
+    if (result == PP_OK && authorizer != NULL && authorizer->authorize != NULL) {
+        result = authorizer->authorize(
             authorizer->state,
             server->service.info->name,
             request->call,
@@ -442,26 +424,47 @@ static enum MHD_Result pp_microhttpd_start_request(
             &request->context,
             &error
         );
-        if (result != PP_OK) {
-            return pp_microhttpd_respond_error(connection, result, &error, &request->arena, true);
-        }
+    }
+    if (result != PP_OK) {
+        return pp_microhttpd_error_of(result, &error, &request->arena);
     }
     if (!pp_microhttpd_find_format(request->query, content_type, &request->format)) {
-        return pp_microhttpd_respond_text(
+        return (pp_microhttpd_error){PP_REASON_UNSUPPORTED_MEDIA_TYPE, "Unsupported Media Type"};
+    }
+    return (pp_microhttpd_error){0, NULL};
+}
+
+/**
+ * Starts the `request` once its headers are read, and answers it when its body isn't to be read.
+ *
+ * - The connection of a body that isn't read is closed, and a client that is still sending the body
+ *   can get an error of its connection in place of the response. So the body of a refused call is
+ *   read first.
+ * - A client that expects `100 Continue` hasn't sent the body.
+ */
+static enum MHD_Result pp_microhttpd_start_request(
+    const pp_microhttpd_server *server,
+    struct MHD_Connection *connection,
+    const char *method,
+    pp_microhttpd_request *request
+) {
+    request->started = true;
+    pp_arena_init(&request->arena);
+    request->has_arena = true;
+    request->refusal = pp_microhttpd_accept(server, connection, method, request);
+    bool refused = request->refusal.status != 0;
+    if (pp_microhttpd_content_length_too_large(connection, pp_microhttpd_limit(server))) {
+        pp_microhttpd_error too_large = {pp_microhttpd_too_large, "Content Too Large"};
+        return pp_microhttpd_respond_error(
             connection,
-            PP_REASON_UNSUPPORTED_MEDIA_TYPE,
-            "Unsupported Media Type",
+            refused ? request->refusal : too_large,
             true
         );
     }
-    size_t limit = server->body_limit == 0 ? PP_MICROHTTPD_BODY_LIMIT : server->body_limit;
-    if (pp_microhttpd_content_length_too_large(connection, limit)) {
-        return pp_microhttpd_respond_text(
-            connection,
-            pp_microhttpd_too_large,
-            "Content Too Large",
-            true
-        );
+    const char *expect =
+        MHD_lookup_connection_value(connection, MHD_HEADER_KIND, MHD_HTTP_HEADER_EXPECT);
+    if (refused && expect != NULL) {
+        return pp_microhttpd_respond_error(connection, request->refusal, true);
     }
     return MHD_YES;
 }
@@ -485,17 +488,13 @@ static enum MHD_Result pp_microhttpd_handle(
         &body,
         &error
     );
-    if (result != PP_OK) {
-        return pp_microhttpd_respond_error(connection, result, &error, &read->arena, false);
-    }
     const char *media_type = pp_format_media_type(read->format);
-    if (media_type == NULL) {
-        return pp_microhttpd_respond_text(
-            connection,
-            PP_REASON_INTERNAL_SERVER_ERROR,
-            "Internal Server Error",
-            false
-        );
+    if (result == PP_OK && media_type == NULL) {
+        result = PP_ERROR_NULL;
+    }
+    if (result != PP_OK) {
+        pp_microhttpd_error failed = pp_microhttpd_error_of(result, &error, &read->arena);
+        return pp_microhttpd_respond_error(connection, failed, false);
     }
     return pp_microhttpd_respond(connection, 200, media_type, body.data, body.len, false);
 }
@@ -507,6 +506,7 @@ static enum MHD_Result pp_microhttpd_handle(
  *
  * - The first call validates headers before buffering any body bytes.
  * - Each next call buffers a part of the body up to the limit, and the last one handles the call.
+ * - A part of the body of a refused call is dropped, and one over the limit closes the connection.
  */
 static enum MHD_Result pp_microhttpd_access(
     void *state,
@@ -528,23 +528,29 @@ static enum MHD_Result pp_microhttpd_access(
     if (!request->started) {
         return pp_microhttpd_start_request(server, connection, method, request);
     }
+    size_t limit = pp_microhttpd_limit(server);
+    bool refused = request->refusal.status != 0;
     if (*upload_data_size != 0) {
-        size_t limit = server->body_limit == 0 ? PP_MICROHTTPD_BODY_LIMIT : server->body_limit;
-        pp_microhttpd_append(request, limit, upload_data, *upload_data_size);
+        if (!refused) {
+            pp_microhttpd_append(request, limit, upload_data, *upload_data_size);
+        } else if (*upload_data_size > limit - request->len) {
+            return MHD_NO;
+        } else {
+            request->len += *upload_data_size;
+        }
         *upload_data_size = 0;
         return MHD_YES;
     }
+    if (refused) {
+        return pp_microhttpd_respond_error(connection, request->refusal, false);
+    }
     if (request->too_large) {
-        return pp_microhttpd_respond_text(
-            connection,
-            pp_microhttpd_too_large,
-            "Content Too Large",
-            true
-        );
+        pp_microhttpd_error too_large = {pp_microhttpd_too_large, "Content Too Large"};
+        return pp_microhttpd_respond_error(connection, too_large, true);
     }
     if (request->out_of_memory) {
-        unsigned int status = PP_REASON_INTERNAL_SERVER_ERROR;
-        return pp_microhttpd_respond_text(connection, status, "Internal Server Error", true);
+        pp_microhttpd_error failed = {PP_REASON_INTERNAL_SERVER_ERROR, pp_microhttpd_internal};
+        return pp_microhttpd_respond_error(connection, failed, true);
     }
     return pp_microhttpd_handle(server, connection, request);
 }

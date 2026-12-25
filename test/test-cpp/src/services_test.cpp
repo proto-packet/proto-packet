@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <chrono>
 #include <cstdint>
 #include <fstream>
 #include <initializer_list>
@@ -9,6 +10,7 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <thread>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -1036,6 +1038,27 @@ TEST(http_servers) {
         GreeterClient(HttpTransport(throwing_server.url())).step(NestedPoint{.x = 1, .y = 2});
     CHECK(broken.error() == ServiceError(ServiceErrorReason::InternalServerError));
     curl_global_cleanup();
+}
+
+/// The body of a refused call is read and dropped, so the client gets the response.
+TEST(http_refused_bodies) {
+    AddingNames names;
+    const NamesService service(names);
+    const test::Server server([&](httplib::Server& http) {
+        proto_packet::serve(http, service, authorize_number_key);
+    });
+    httplib::Client client(server.url());
+    const std::string half(300'000, '\0');
+    const httplib::ContentProvider body = [&](std::size_t, std::size_t, httplib::DataSink& sink) {
+        // the server has the time to refuse the call before each half
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        return sink.write(half.data(), half.size());
+    };
+    const httplib::Result refused =
+        client.Post("/services.Names/type", 2 * half.size(), body, "application/octet-stream");
+    CHECK(refused);
+    CHECK_EQ(refused->status, 401);
+    CHECK_EQ(refused->body, std::string("Unauthorized"));
 }
 
 namespace {

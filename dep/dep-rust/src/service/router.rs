@@ -1,14 +1,17 @@
 use crate::service::{
     Authorize, Format, NoAuthorization, Service, ServiceError, ServiceErrorReason,
 };
-use axum::Router;
-use axum::body::{Body, Bytes};
+use axum::body::{Body, Bytes, HttpBody};
 use axum::extract::{FromRequest, Request};
-use axum::http::header::CONTENT_TYPE;
+use axum::http::header::{CONTENT_TYPE, EXPECT};
 use axum::http::request::Parts;
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
+use axum::{RequestExt, Router};
+use std::future::poll_fn;
+use std::pin::Pin;
 use std::sync::Arc;
+use std::task::Context;
 
 /// The query parameter with the name of the format of a call.
 const FORMAT_PARAM: &str = "fmt";
@@ -38,6 +41,7 @@ where
 /// - A call is authorized first, then a format that isn't supported is `UnsupportedMediaType`.
 /// - An error is its HTTP status, with its reason phrase and its message as the body.
 /// - The body limit is axum's default, so add a `DefaultBodyLimit` layer for larger calls.
+/// - The body of a refused call is read up to the limit and dropped, before the response.
 ///
 /// # Panics
 /// Panics if two calls have the same path, or if a name isn't a valid path segment.
@@ -73,18 +77,17 @@ where
     A: Authorize<Context = S::Context>,
 {
     let (parts, body): (Parts, Body) = request.into_parts();
-    let context: S::Context = match authorizer.authorize(S::NAME, call, &parts).await {
-        Ok(context) => context,
-        Err(error) => return error.into_response(),
+    let accepted: Result<(S::Context, Format), ServiceError> =
+        accept_call(service.as_ref(), authorizer.as_ref(), call, &parts).await;
+    let request: Request = Request::from_parts(parts, body);
+    let (context, format): (S::Context, Format) = match accepted {
+        Ok(accepted) => accepted,
+        Err(error) => {
+            drop_body(request).await;
+            return error.into_response();
+        }
     };
-    let format: Format = match call_format(parts.uri.query(), parts.headers.get(CONTENT_TYPE)) {
-        Ok(format) => format,
-        Err(error) => return error.into_response(),
-    };
-    if !service.supports_format(format) {
-        return ServiceError::from(ServiceErrorReason::UnsupportedMediaType).into_response();
-    }
-    let request: Bytes = match Bytes::from_request(Request::from_parts(parts, body), &()).await {
+    let request: Bytes = match Bytes::from_request(request, &()).await {
         Ok(request) => request,
         Err(rejection) => return rejection.into_response(),
     };
@@ -97,6 +100,56 @@ where
             .into_response(),
         Err(error) => error.into_response(),
     }
+}
+
+/// Authorizes the `call` of the `service` with the `parts` of its request, and checks its format.
+///
+/// Gets the context and the format of the call.
+///
+/// # Errors
+/// - The `authorizer` doesn't authorize the call.
+/// - The format isn't supported.
+async fn accept_call<S, A>(
+    service: &S,
+    authorizer: &A,
+    call: &str,
+    parts: &Parts,
+) -> Result<(S::Context, Format), ServiceError>
+where
+    S: Service,
+    A: Authorize<Context = S::Context>,
+{
+    let context: S::Context = authorizer.authorize(S::NAME, call, parts).await?;
+    let format: Format = call_format(parts.uri.query(), parts.headers.get(CONTENT_TYPE))?;
+    if !service.supports_format(format) {
+        return Err(ServiceErrorReason::UnsupportedMediaType.into());
+    }
+    Ok((context, format))
+}
+
+/// Reads and drops the body of the refused `request`, up to the body limit.
+///
+/// # Note
+/// - The connection of a body that isn't read is closed, and a client that is still sending the body
+///   can get an error of its connection in place of the response.
+/// - Nothing is read of a body whose length is more than the limit.
+/// - A client that expects `100 Continue` hasn't sent the body.
+async fn drop_body(request: Request) {
+    if request.headers().contains_key(EXPECT) {
+        return;
+    }
+    let len: u64 = request.body().size_hint().lower();
+    let mut body: Body = request.into_limited_body();
+    if body
+        .size_hint()
+        .upper()
+        .is_some_and(|limit: u64| limit < len)
+    {
+        return;
+    }
+    while let Some(Ok(_)) =
+        poll_fn(|context: &mut Context<'_>| Pin::new(&mut body).poll_frame(context)).await
+    {}
 }
 
 /// Gets the format of a call from the `fmt` parameter of its `query`, or from its `content_type`.

@@ -2,6 +2,7 @@ package io.github.protopacket.test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -35,8 +36,6 @@ import services.NamesService;
 
 import structs.nested.Point;
 
-import java.io.IOException;
-import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -163,37 +162,33 @@ class JettyTest {
                 reason(() -> transport.call("services.Names", "type", new byte[] {1})));
     }
 
-    /**
-     * Sends a request without its body, and reads until the server closes the connection.
-     *
-     * @param path the path of the call
-     * @param length the {@code Content-Length} of the request
-     * @return the response
-     */
-    private String sendWithoutBody(String path, int length) throws IOException {
-        URI uri = URI.create(this.url);
-        try (Socket socket = new Socket(uri.getHost(), uri.getPort())) {
-            List<String> lines =
-                    List.of(
-                            "POST " + path + " HTTP/1.1",
-                            "Host: " + uri.getAuthority(),
-                            "Content-Length: " + length,
-                            "",
-                            "");
-            socket.getOutputStream().write(String.join("\r\n", lines).getBytes(UTF_8));
-            return new String(socket.getInputStream().readAllBytes(), UTF_8);
-        }
-    }
-
     @Test
-    void unreadBodies() throws Exception {
-        // the response says that the connection closes, so the client doesn't use it again
-        String unauthorized = this.sendWithoutBody("/services.Names/type", 4);
-        assertTrue(unauthorized.startsWith("HTTP/1.1 401 "), unauthorized);
-        assertTrue(unauthorized.contains("\r\nConnection: close\r\n"), unauthorized);
-        String tooLarge = this.sendWithoutBody("/services.Greeter/greet", Integer.MAX_VALUE);
-        assertTrue(tooLarge.startsWith("HTTP/1.1 413 "), tooLarge);
-        assertTrue(tooLarge.contains("\r\nConnection: close\r\n"), tooLarge);
+    void refusedBodies() throws Exception {
+        String path = "/services.Names/type";
+        byte[] half = new byte[300_000];
+        try (RawConnection connection = new RawConnection(this.url)) {
+            // the connection is kept for the next call, so the whole body is read
+            for (int i = 0; i < 2; i++) {
+                String response = connection.refused(path, "Content-Length: 600000", half, half);
+                assertTrue(response.startsWith("HTTP/1.1 401 "), response);
+                assertFalse(response.contains("\r\nConnection: close\r\n"), response);
+            }
+        }
+
+        // a client that expects 100 Continue hasn't sent the body, and nothing is read of a body
+        // whose length is more than the limit
+        // - The response says that the connection closes, so the client doesn't use it again.
+        List<String> headers =
+                List.of(
+                        "Content-Length: 4\r\nExpect: 100-continue",
+                        "Content-Length: " + Integer.MAX_VALUE);
+        for (String header : headers) {
+            try (RawConnection connection = new RawConnection(this.url)) {
+                String response = connection.refused(path, header);
+                assertTrue(response.startsWith("HTTP/1.1 401 "), response);
+                assertTrue(response.contains("\r\nConnection: close\r\n"), response);
+            }
+        }
     }
 
     @Test

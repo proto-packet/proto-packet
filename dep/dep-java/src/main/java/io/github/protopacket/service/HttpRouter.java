@@ -19,6 +19,7 @@ import java.util.Optional;
  *   <li>A call is authorized first, then a format that isn't supported is {@code 415 Unsupported
  *       Media Type}.
  *   <li>The body of a request is read once its call is authorized.
+ *   <li>A server drops the body of a refused call with {@link #dropBody} before it responds.
  *   <li>An error is its HTTP status, with its reason phrase and its message as the body.
  *   <li>An exception that isn't a {@link ServiceException} is logged, and is {@code 500 Internal
  *       Server Error} without its message.
@@ -101,14 +102,8 @@ public final class HttpRouter<C> {
         if (maxBytes < 0) {
             throw new IllegalArgumentException("max request bytes must not be negative");
         }
-        if (contentLength != null) {
-            try {
-                if (Long.parseLong(contentLength.trim()) > maxBytes) {
-                    throw new PayloadTooLargeException(maxBytes);
-                }
-            } catch (NumberFormatException ignored) {
-                // Fall back to counting bytes as they are read.
-            }
+        if (isTooLong(contentLength, maxBytes)) {
+            throw new PayloadTooLargeException(maxBytes);
         }
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buffer = new byte[BUFFER_SIZE];
@@ -122,6 +117,49 @@ public final class HttpRouter<C> {
             total += read;
         }
         return out.toByteArray();
+    }
+
+    /**
+     * Reads and drops what is left of a request body stream, up to {@code maxBytes}.
+     *
+     * <p>A server closes the connection of a body that isn't read, and a client that is still
+     * sending the body can get an error of its connection in place of the response.
+     *
+     * @param stream the request body stream
+     * @param contentLength the {@code Content-Length} header value, or {@code null}
+     * @param maxBytes the maximum allowed body size in bytes, and nothing of a longer body is read
+     * @throws IOException if reading fails
+     */
+    public static void dropBody(InputStream stream, String contentLength, int maxBytes)
+            throws IOException {
+        if (isTooLong(contentLength, maxBytes)) {
+            return;
+        }
+        byte[] buffer = new byte[BUFFER_SIZE];
+        long left = maxBytes;
+        int read;
+        while (left >= 0 && (read = stream.read(buffer)) != -1) {
+            left -= read;
+        }
+    }
+
+    /**
+     * Checks if a {@code Content-Length} is more than {@code maxBytes}.
+     *
+     * @param contentLength the {@code Content-Length} header value, or {@code null}
+     * @param maxBytes the maximum allowed body size in bytes
+     * @return {@code true} if it is, and {@code false} without a valid length
+     */
+    private static boolean isTooLong(String contentLength, int maxBytes) {
+        if (contentLength == null) {
+            return false;
+        }
+        try {
+            return Long.parseLong(contentLength.trim()) > maxBytes;
+        } catch (NumberFormatException ignored) {
+            // the bytes are counted as they are read
+            return false;
+        }
     }
 
     /**
