@@ -115,7 +115,7 @@ class RenamesTest {
         )
 
         val buf = HolderBuf.from(holder)
-        buf.writer = "def"
+        buf.setWriter("def")
         assertEquals(holder.copy(writer = "def"), Holder.decode(buf.encode()))
     }
 
