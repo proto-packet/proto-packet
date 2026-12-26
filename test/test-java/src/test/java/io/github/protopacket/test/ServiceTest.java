@@ -26,6 +26,7 @@ import io.github.protopacket.service.ServiceErrorReason;
 import io.github.protopacket.service.ServiceException;
 import io.github.protopacket.service.ServiceHttpHandler;
 import io.github.protopacket.service.Transport;
+import io.github.protopacket.service.UrlConnectionTransport;
 import io.github.protopacket.types.IntList;
 
 import org.junit.jupiter.api.Test;
@@ -1124,6 +1125,146 @@ class ServiceTest {
             // a cancelled call closes its request, so the server stops
             CompletableFuture<Point> slow =
                     new GreeterClient(new HttpTransport(httpClient, base + "/slow"))
+                            .stepAsync(new Point(1, 2));
+            assertTrue(arrived.await(10, TimeUnit.SECONDS));
+            assertTrue(slow.cancel(true));
+            assertTrue(closed.await(10, TimeUnit.SECONDS));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void urlConnectionClients() throws Exception {
+        CountDownLatch arrived = new CountDownLatch(1);
+        CountDownLatch closed = new CountDownLatch(1);
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
+        server.createContext(
+                "/services.Names/",
+                new ServiceHttpHandler(new NamesService<>(new AddingNames()), new NumberKeys()));
+        server.createContext(
+                "/services.Greeter/",
+                new ServiceHttpHandler(new GreeterService<>(new TestGreeter())));
+        server.createContext(
+                "/services.Greeter/teapot",
+                (HttpExchange exchange) -> {
+                    try (exchange) {
+                        exchange.sendResponseHeaders(418, -1);
+                    }
+                });
+        server.createContext(
+                "/services.Greeter/moved",
+                (HttpExchange exchange) -> {
+                    try (exchange) {
+                        exchange.getResponseHeaders().set("Location", "/services.Greeter/step");
+                        exchange.sendResponseHeaders(302, -1);
+                    }
+                });
+        server.createContext(
+                "/big/services.Greeter/step",
+                (HttpExchange exchange) -> {
+                    try (exchange) {
+                        // no `Content-Length`, so the client counts the bytes
+                        exchange.sendResponseHeaders(200, 0);
+                        exchange.getResponseBody().write(new byte[64]);
+                    }
+                });
+        server.createContext(
+                "/silent/services.Greeter/step",
+                (HttpExchange exchange) -> {
+                    try (exchange) {
+                        Thread.sleep(2_000);
+                    } catch (InterruptedException error) {
+                        throw new IllegalStateException(error);
+                    }
+                });
+        server.createContext(
+                "/slow/services.Greeter/step",
+                (HttpExchange exchange) -> {
+                    arrived.countDown();
+                    try (exchange) {
+                        exchange.sendResponseHeaders(200, 0);
+                        while (true) {
+                            exchange.getResponseBody().write(new byte[1024]);
+                            exchange.getResponseBody().flush();
+                            Thread.sleep(5);
+                        }
+                    } catch (IOException error) {
+                        closed.countDown();
+                    } catch (InterruptedException error) {
+                        throw new IllegalStateException(error);
+                    }
+                });
+        server.start();
+        try {
+            String url = "http://127.0.0.1:" + server.getAddress().getPort();
+
+            // a call goes to the router, and its headers go with it
+            UrlConnectionTransport transport = new UrlConnectionTransport(url + "/");
+            NamesClient names = new NamesClient(transport.withHeader("authorization", "10"));
+            assertEquals(11, names.type(1));
+            for (Format format : Format.values()) {
+                GreeterClient client = new GreeterClient(transport.withFormat(format));
+                assertEquals(new Point(2, 3), client.step(new Point(1, 2)));
+                assertEquals(6, client.sum(IntList.of(1, 2, 3)));
+                assertEquals(new Point(2, 3), client.stepAsync(new Point(1, 2)).get());
+                assertEquals(
+                        ServiceErrorReason.BAD_REQUEST,
+                        clientReason(() -> client.greet(new GreetRequest())));
+            }
+
+            // an error is the reason of its status, with its message from the body
+            assertEquals(ServiceErrorReason.FORBIDDEN, clientReason(() -> names.new_(1)));
+            NamesClient unkeyed = new NamesClient(transport);
+            assertEquals(ServiceErrorReason.UNAUTHORIZED, clientReason(() -> unkeyed.type(1)));
+            Executable invalid = () -> transport.call("services.Greeter", "step", new byte[] {1});
+            assertEquals(
+                    "not enough bytes",
+                    clientError(ClientException.Kind.SERVICE, invalid)
+                            .serviceException()
+                            .orElseThrow()
+                            .getMessage());
+
+            // a status that isn't a reason, and a redirect, which isn't followed
+            for (String call : List.of("teapot", "moved")) {
+                clientError(
+                        ClientException.Kind.TRANSPORT,
+                        () -> transport.call("services.Greeter", call, new byte[0]));
+            }
+
+            // a name, a header, an address and a URL that can't be called
+            clientError(
+                    ClientException.Kind.TRANSPORT,
+                    () -> transport.call("a/b", "step", new byte[0]));
+            clientError(
+                    ClientException.Kind.TRANSPORT,
+                    () ->
+                            transport
+                                    .withHeader("bad\r\nheader", "x")
+                                    .call("services.Greeter", "step", new byte[8]));
+            for (String other : List.of("http://127.0.0.1:1", "ftp://127.0.0.1", "other://a")) {
+                futureError(
+                        ClientException.Kind.TRANSPORT,
+                        new UrlConnectionTransport(other)
+                                .callAsync("services.Greeter", "step", new byte[0]));
+            }
+
+            // the size limit and the timeout
+            UrlConnectionTransport big = new UrlConnectionTransport(url + "/big");
+            assertEquals(64, big.call("services.Greeter", "step", new byte[0]).length);
+            for (UrlConnectionTransport limited :
+                    List.of(
+                            big.withMaxResponseBytes(32),
+                            new UrlConnectionTransport(url + "/silent").withTimeout(50))) {
+                clientError(
+                        ClientException.Kind.TRANSPORT,
+                        () -> limited.call("services.Greeter", "step", new byte[0]));
+            }
+
+            // a cancelled call closes its request, so the server stops
+            CompletableFuture<Point> slow =
+                    new GreeterClient(new UrlConnectionTransport(url + "/slow"))
                             .stepAsync(new Point(1, 2));
             assertTrue(arrived.await(10, TimeUnit.SECONDS));
             assertTrue(slow.cancel(true));

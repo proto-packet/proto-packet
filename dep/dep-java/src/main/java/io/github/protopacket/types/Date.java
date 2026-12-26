@@ -136,7 +136,7 @@ public record Date(int days) implements Comparable<Date> {
             text.append('+');
         }
         String digits = Long.toString(Math.abs(year));
-        text.repeat('0', Math.max(4 - digits.length(), 0)).append(digits);
+        text.append("0".repeat(Math.max(4 - digits.length(), 0))).append(digits);
         text.append(month < 10 ? "-0" : "-").append(month);
         text.append(day < 10 ? "-0" : "-").append(day);
         return text.toString();

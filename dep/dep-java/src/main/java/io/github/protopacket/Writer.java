@@ -1,10 +1,9 @@
 package io.github.protopacket;
 
+import io.github.protopacket.codec.Bytes;
+import io.github.protopacket.codec.Threads;
 import io.github.protopacket.types.Int128;
 
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.VarHandle;
-import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.UUID;
@@ -18,22 +17,6 @@ import java.util.UUID;
  * with its own {@code encodeTo(Writer)}.
  */
 public final class Writer {
-
-    /** The little-endian view of 2 bytes. */
-    private static final VarHandle SHORT =
-            MethodHandles.byteArrayViewVarHandle(short[].class, ByteOrder.LITTLE_ENDIAN);
-
-    /** The little-endian view of 4 bytes. */
-    private static final VarHandle INT =
-            MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.LITTLE_ENDIAN);
-
-    /** The little-endian view of 8 bytes. */
-    private static final VarHandle LONG =
-            MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
-
-    /** The big-endian view of 8 bytes. */
-    private static final VarHandle BIG_LONG =
-            MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.BIG_ENDIAN);
 
     /** The most bytes an array can hold. */
     private static final int MAX_LENGTH = Integer.MAX_VALUE - 8;
@@ -112,7 +95,7 @@ public final class Writer {
      * @return the writer
      */
     static Writer borrow() {
-        if (Thread.currentThread().isVirtual()) {
+        if (Threads.isVirtual()) {
             return new Writer();
         }
         byte[][] kept = KEPT.get();
@@ -205,7 +188,7 @@ public final class Writer {
      */
     public void writeShort(int value) {
         ensure(2);
-        SHORT.set(this.bytes, this.length, (short) value);
+        Bytes.setShort(this.bytes, this.length, value);
         this.length += 2;
     }
 
@@ -216,7 +199,7 @@ public final class Writer {
      */
     public void writeInt(int value) {
         ensure(4);
-        INT.set(this.bytes, this.length, value);
+        Bytes.setInt(this.bytes, this.length, value);
         this.length += 4;
     }
 
@@ -227,7 +210,7 @@ public final class Writer {
      */
     public void writeLong(long value) {
         ensure(8);
-        LONG.set(this.bytes, this.length, value);
+        Bytes.setLong(this.bytes, this.length, value);
         this.length += 8;
     }
 
@@ -238,8 +221,8 @@ public final class Writer {
      */
     public void writeInt128(Int128 value) {
         ensure(16);
-        LONG.set(this.bytes, this.length, value.low());
-        LONG.set(this.bytes, this.length + 8, value.high());
+        Bytes.setLong(this.bytes, this.length, value.low());
+        Bytes.setLong(this.bytes, this.length + 8, value.high());
         this.length += 16;
     }
 
@@ -250,8 +233,8 @@ public final class Writer {
      */
     public void writeUuid(UUID value) {
         ensure(16);
-        BIG_LONG.set(this.bytes, this.length, value.getMostSignificantBits());
-        BIG_LONG.set(this.bytes, this.length + 8, value.getLeastSignificantBits());
+        Bytes.setBigLong(this.bytes, this.length, value.getMostSignificantBits());
+        Bytes.setBigLong(this.bytes, this.length + 8, value.getLeastSignificantBits());
         this.length += 16;
     }
 
@@ -365,9 +348,9 @@ public final class Writer {
      */
     private static boolean hasQuestionMark(byte[] bytes) {
         int last = bytes.length - 8;
-        long marks = questionMarks((long) LONG.get(bytes, last));
+        long marks = questionMarks(Bytes.getLong(bytes, last));
         for (int offset = 0; offset < last; offset += 8) {
-            marks |= questionMarks((long) LONG.get(bytes, offset));
+            marks |= questionMarks(Bytes.getLong(bytes, offset));
         }
         return marks != 0;
     }
@@ -451,7 +434,7 @@ public final class Writer {
      * @param value the value, of which the low 16 bits are set
      */
     public void setShort(int offset, int value) {
-        SHORT.set(this.bytes, offset, (short) value);
+        Bytes.setShort(this.bytes, offset, value);
     }
 
     /**
@@ -461,7 +444,7 @@ public final class Writer {
      * @param value the value
      */
     public void setInt(int offset, int value) {
-        INT.set(this.bytes, offset, value);
+        Bytes.setInt(this.bytes, offset, value);
     }
 
     /**
@@ -474,7 +457,7 @@ public final class Writer {
      * @param index the index of the end
      */
     public void setEnd(int ends, int index) {
-        INT.set(this.bytes, ends + 4 * index, this.length - ends);
+        Bytes.setInt(this.bytes, ends + 4 * index, this.length - ends);
     }
 
     /**

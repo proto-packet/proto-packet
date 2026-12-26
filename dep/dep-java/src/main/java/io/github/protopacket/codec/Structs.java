@@ -3,9 +3,6 @@ package io.github.protopacket.codec;
 import io.github.protopacket.EncodeException;
 import io.github.protopacket.Writer;
 
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.VarHandle;
-import java.nio.ByteOrder;
 import java.util.Arrays;
 
 /**
@@ -15,18 +12,6 @@ import java.util.Arrays;
  * from the start of the end list.
  */
 public final class Structs {
-
-    /** The little-endian view of 2 bytes. */
-    private static final VarHandle SHORT =
-            MethodHandles.byteArrayViewVarHandle(short[].class, ByteOrder.LITTLE_ENDIAN);
-
-    /** The little-endian view of 4 bytes. */
-    private static final VarHandle INT =
-            MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.LITTLE_ENDIAN);
-
-    /** The little-endian view of 8 bytes. */
-    private static final VarHandle LONG =
-            MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
 
     /** The most bytes an array can hold. */
     private static final int MAX_LENGTH = Integer.MAX_VALUE - 8;
@@ -88,7 +73,7 @@ public final class Structs {
         System.arraycopy(bytes, stop, result, start + length, bytes.length - stop);
         for (int next = index; next < count; next++) {
             int offset = ends + 4 * next;
-            INT.set(result, offset, (int) INT.get(result, offset) + change);
+            Bytes.setInt(result, offset, Bytes.getInt(result, offset) + change);
         }
         return result;
     }
@@ -154,7 +139,7 @@ public final class Structs {
      * @param value the value, of which the low 16 bits are set
      */
     public static void putShort(byte[] bytes, int offset, int value) {
-        SHORT.set(bytes, offset, (short) value);
+        Bytes.setShort(bytes, offset, value);
     }
 
     /**
@@ -165,7 +150,7 @@ public final class Structs {
      * @param value the value
      */
     public static void putInt(byte[] bytes, int offset, int value) {
-        INT.set(bytes, offset, value);
+        Bytes.setInt(bytes, offset, value);
     }
 
     /**
@@ -176,7 +161,7 @@ public final class Structs {
      * @param value the value
      */
     public static void putLong(byte[] bytes, int offset, long value) {
-        LONG.set(bytes, offset, value);
+        Bytes.setLong(bytes, offset, value);
     }
 
     /**
@@ -188,7 +173,7 @@ public final class Structs {
      * @param value the value
      */
     public static void putFloat(byte[] bytes, int offset, float value) {
-        INT.set(bytes, offset, value == 0.0f ? 0 : Float.floatToIntBits(value));
+        Bytes.setInt(bytes, offset, value == 0.0f ? 0 : Float.floatToIntBits(value));
     }
 
     /**
@@ -200,7 +185,7 @@ public final class Structs {
      * @param value the value
      */
     public static void putDouble(byte[] bytes, int offset, double value) {
-        LONG.set(bytes, offset, value == 0.0 ? 0 : Double.doubleToLongBits(value));
+        Bytes.setLong(bytes, offset, value == 0.0 ? 0 : Double.doubleToLongBits(value));
     }
 
     /**
@@ -215,6 +200,6 @@ public final class Structs {
         if (value < 0 || value > 0x10FFFF || (value >= 0xD800 && value <= 0xDFFF)) {
             throw new EncodeException(EncodeException.Reason.INVALID_CHAR);
         }
-        INT.set(bytes, offset, value);
+        Bytes.setInt(bytes, offset, value);
     }
 }

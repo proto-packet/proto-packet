@@ -265,9 +265,10 @@ public final class JsonWriter {
         int scientific = point - 1;
         if (scientific >= (isFloat ? -6 : -5) && scientific < (isFloat ? 13 : 16)) {
             if (point <= 0) {
-                this.text.append("0.").repeat('0', -point).append(digits, 0, count);
+                this.text.append("0.").append("0".repeat(-point)).append(digits, 0, count);
             } else if (point >= count) {
-                this.text.append(digits, 0, count).repeat('0', point - count).append(".0");
+                this.text.append(digits, 0, count);
+                this.text.append("0".repeat(point - count)).append(".0");
             } else {
                 this.text.append(digits, 0, point).append('.');
                 this.text.append(digits, point, count - point);
