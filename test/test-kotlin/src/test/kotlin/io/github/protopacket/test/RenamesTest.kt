@@ -4,6 +4,13 @@ import io.github.protopacket.MutableMessage
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
+import io.github.protopacket.test.hidden.CODEC_
+import io.github.protopacket.test.hidden.Companion_
+import io.github.protopacket.test.hidden.Holder
+import io.github.protopacket.test.hidden.HolderBuf
+import io.github.protopacket.test.hidden.Known_
+import io.github.protopacket.test.hidden.Unrecognized_
+import io.github.protopacket.test.hidden.VIEWER_
 import io.github.protopacket.test.renames.C
 import io.github.protopacket.test.renames.Finder
 import io.github.protopacket.test.renames.FinderService
@@ -78,6 +85,38 @@ class RenamesTest {
             assertTrue(buf.dropField(tagNumber))
             assertNull(buf.getField(tagNumber))
         }
+    }
+
+    @Test
+    fun typesNamedLikeTheMembersOfATypeAreEscaped() {
+        val codec = CODEC_(x = 1, writer = "a")
+        val viewer = VIEWER_(x = 2)
+        val companion = Companion_(x = 3)
+        val holder =
+            Holder(
+                codec = codec,
+                viewer = viewer,
+                known = Known_.ONE,
+                unrecognized = Unrecognized_.CODEC_(codec),
+                codecs = listOf(codec),
+                viewers = mapOf("b" to viewer),
+                companion = companion,
+                companions = listOf(companion),
+                writer = "c",
+            )
+        assertEquals(holder, Holder.decode(holder.encode()))
+        assertEquals(holder, Holder.fromJson(holder.toJson()))
+        assertEquals(
+            """{"codec":{"x":1,"writer":"a"},"viewer":{"x":2},"known":"One",""" +
+                """"unrecognized":{"CODEC":{"x":1,"writer":"a"}},""" +
+                """"codecs":[{"x":1,"writer":"a"}],"viewers":{"b":{"x":2}},""" +
+                """"companion":{"x":3},"companions":[{"x":3}],"writer":"c"}""",
+            holder.toJson(),
+        )
+
+        val buf = HolderBuf.from(holder)
+        buf.writer = "def"
+        assertEquals(holder.copy(writer = "def"), Holder.decode(buf.encode()))
     }
 
     @Test

@@ -68,7 +68,7 @@ impl JavaGenerator {
             Form::Ref => {
                 let locals: Locals = Locals::new(file);
                 let constants: CodecConstants = CodecConstants::default();
-                let viewers: CodecConstants = CodecConstants::with_suffix("VIEWER");
+                let viewers: CodecConstants = CodecConstants::with_suffix(Self::VIEWER_FIELD);
                 let getters: Vec<Getter> = self.variant_getters(file, &cases, Some(&viewers));
                 let validate: Function =
                     self.gen_variant_validate(file, &locals, &constants, &cases);
@@ -81,7 +81,7 @@ impl JavaGenerator {
                 self.form_code(file, class, type_dec, &summary)
             }
             Form::Buf => {
-                let throwaway: CodecConstants = CodecConstants::with_suffix("VIEWER");
+                let throwaway: CodecConstants = CodecConstants::with_suffix(Self::VIEWER_FIELD);
                 let getters: Vec<Getter> = self.variant_getters(file, &cases, Some(&throwaway));
                 let mut class: Class = self.gen_buf_class(file, type_dec, &getters);
                 for case in &cases {

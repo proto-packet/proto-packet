@@ -3,7 +3,6 @@ use crate::jvm::{JvmContext, JvmField, JvmNames};
 use crate::{ESCAPE, GenError, NameErrors, escape, is_listed};
 use proto_packet_tree::{
     CaseNameRef, FieldNameRef, ModPath, TypeDec, TypeNameRef, TypeTag, VariantCase, WithCaseName,
-    WithConfig, WithTypeName,
 };
 
 impl JvmField<'_> {
@@ -138,12 +137,13 @@ impl JavaGenerator {
     ///
     /// # Note
     /// - A type with the name of a `java.lang` type the generated code uses gets a trailing `_`.
-    pub(crate) fn type_name<T>(&self, type_dec: &T) -> String
-    where
-        T: WithConfig + WithTypeName,
-    {
+    /// - So does a type that a member of a generated type hides. (ex: `CODEC`)
+    pub(crate) fn type_name(&self, type_dec: &TypeDec) -> String {
         let name: &str = Self::LANGUAGE.type_name(type_dec);
-        escape(name, self.is_java_lang_type(name) || self.is_keyword(name))
+        let is_reserved: bool = self.is_java_lang_type(name)
+            || self.is_keyword(name)
+            || self.is_hidden_type(type_dec, name);
+        escape(name, is_reserved)
     }
 }
 
@@ -197,7 +197,7 @@ impl JvmNames for JavaGenerator {
     /// Gets the names of the records of the cases of a variant. (ex: `Circle`)
     ///
     /// # Note
-    /// - A record named like the variant or a nested type of it gets a trailing `_`.
+    /// - A record named like the variant, its codec or a nested type of it gets a trailing `_`.
     /// - So does a record named like a `java.lang` type the generated code uses.
     fn variant_case_names(
         &self,
@@ -213,6 +213,7 @@ impl JvmNames for JavaGenerator {
                 let is_reserved: bool = name == type_name
                     || name == Self::UNRECOGNIZED
                     || name == Self::CODEC_CLASS
+                    || name == Self::CODEC_FIELD
                     || self.is_java_lang_type(name);
                 (case.case_name(), escape(name, is_reserved))
             })

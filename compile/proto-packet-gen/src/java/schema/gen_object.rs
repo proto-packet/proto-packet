@@ -1,3 +1,4 @@
+use crate::escape;
 use crate::java::{JavaGenerator, StoredField, ValueKind};
 use crate::jvm::{CodecConstants, JvmFile, JvmNames};
 use code_gen::WithStatements;
@@ -45,6 +46,11 @@ impl Locals {
             order: file.local("order"),
             hash: file.local("hash"),
         }
+    }
+
+    /// Gets the name of the writer of a function whose parameter has the `name`.
+    pub(crate) fn writer_beside(&self, name: &str) -> String {
+        escape(self.writer.as_str(), self.writer == name)
     }
 
     /// Gets the levels left for a value in the type.

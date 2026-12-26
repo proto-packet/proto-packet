@@ -39,8 +39,25 @@ pub(crate) trait JvmNames: JvmGenerator {
     /// The name of the codec of a generated type.
     const CODEC_FIELD: &'static str = "CODEC";
 
+    /// The name of the viewer of a generated ref.
+    const VIEWER_FIELD: &'static str = "VIEWER";
+
     /// Checks if the `name` is a keyword.
     fn is_keyword(&self, name: &str) -> bool;
+
+    /// Checks if the `type_dec` can't have the `name`, since a member of a generated type hides it.
+    ///
+    /// # Note
+    /// - A constant of a type hides every type with its name.
+    /// - A nested type can't have the name of the type it is in.
+    fn is_hidden_type(&self, type_dec: &TypeDec, name: &str) -> bool {
+        let is_nested: bool = match type_dec {
+            TypeDec::Enum(_) => [Self::KNOWN, Self::UNRECOGNIZED].contains(&name),
+            TypeDec::Variant(_) => name == Self::UNRECOGNIZED,
+            TypeDec::Struct(_) | TypeDec::Message(_) | TypeDec::Service(_) => false,
+        };
+        is_nested || [Self::CODEC_FIELD, Self::VIEWER_FIELD].contains(&name)
+    }
 
     /// Escapes the members of the `fields` that would conflict, and checks the rest don't.
     fn resolve_field_names<'a>(

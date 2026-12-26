@@ -3,7 +3,6 @@ use crate::kotlin::KotlinGenerator;
 use crate::{GenError, NameErrors, escape, is_listed};
 use proto_packet_tree::{
     CaseNameRef, FieldNameRef, ModPath, TypeDec, TypeNameRef, VariantCase, WithCaseName,
-    WithConfig, WithTypeName,
 };
 
 impl KotlinGenerator {
@@ -25,7 +24,7 @@ impl KotlinGenerator {
     /// The name of the private object of the codecs of the cases of a variant.
     pub(crate) const CODECS: &str = "Codecs";
 
-    /// The name of a companion object, which a nested type can't have.
+    /// The name of a companion object, which a type can't have.
     pub(crate) const COMPANION: &str = "Companion";
 }
 
@@ -33,11 +32,14 @@ impl KotlinGenerator {
     //! Type Names
 
     /// Gets the Kotlin name of the `type_dec`.
-    pub(crate) fn type_name<T>(&self, type_dec: &T) -> String
-    where
-        T: WithConfig + WithTypeName,
-    {
-        self.ident(Self::LANGUAGE.type_name(type_dec))
+    ///
+    /// # Note
+    /// - A type that a member of a generated type hides gets a trailing `_`. (ex: `Companion`)
+    pub(crate) fn type_name(&self, type_dec: &TypeDec) -> String {
+        let name: &str = Self::LANGUAGE.type_name(type_dec);
+        let is_reserved: bool =
+            self.is_keyword(name) || name == Self::COMPANION || self.is_hidden_type(type_dec, name);
+        escape(name, is_reserved)
     }
 }
 
@@ -87,7 +89,7 @@ impl JvmNames for KotlinGenerator {
     /// Gets the names of the classes of the cases of a variant. (ex: `Circle`)
     ///
     /// # Note
-    /// - A class named like the variant or a nested type of it gets a trailing `_`.
+    /// - A class named like the variant, its codec or a nested type of it gets a trailing `_`.
     fn variant_case_names(
         &self,
         mod_path: &ModPath,
@@ -100,7 +102,13 @@ impl JvmNames for KotlinGenerator {
             .map(|case: &VariantCase| {
                 let name: &str = Self::LANGUAGE.case_name(case);
                 let is_reserved: bool = name == type_name
-                    || [Self::UNRECOGNIZED, Self::CODECS, Self::COMPANION].contains(&name);
+                    || [
+                        Self::UNRECOGNIZED,
+                        Self::CODECS,
+                        Self::COMPANION,
+                        Self::CODEC_FIELD,
+                    ]
+                    .contains(&name);
                 (
                     case.case_name(),
                     escape(self.ident(name).as_str(), is_reserved),
