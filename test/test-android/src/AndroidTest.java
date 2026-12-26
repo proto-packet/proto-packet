@@ -30,13 +30,18 @@ import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Tests the runtime and the generated Java code on Android, whose old versions can't run JUnit.
  *
- * <p>The argument is the folder of the test vectors. The program exits with 1 if a test fails.
+ * <p>The argument is the folder of the test vectors. The program names each check that fails, and
+ * exits with 1 if one does.
  */
 public final class AndroidTest {
+
+    /** The number of checks that failed. */
+    private static final AtomicInteger FAILED = new AtomicInteger();
 
     private AndroidTest() {}
 
@@ -54,8 +59,8 @@ public final class AndroidTest {
             System.out.println("JSON texts: " + testJson(folder.resolve("json.jsonl")));
             testThreads();
             testHttp();
-            System.out.println("passed");
-            System.exit(0);
+            System.out.println("failed checks: " + FAILED.get());
+            System.exit(FAILED.get() == 0 ? 0 : 1);
         } catch (Throwable error) {
             error.printStackTrace(System.out);
             System.exit(1);
@@ -99,7 +104,7 @@ public final class AndroidTest {
                 check(true, reason.equalsIgnoreCase(vector.get("error")), line);
                 continue;
             }
-            throw new AssertionError("expected an error: " + line);
+            check("an error", "none", line);
         }
         return lines.size();
     }
@@ -310,7 +315,8 @@ public final class AndroidTest {
     /** Checks that two values are equal. */
     private static void check(Object expected, Object actual, String what) {
         if (expected == null ? actual != null : !expected.equals(actual)) {
-            throw new AssertionError(what + "\nexpected: " + expected + "\nactual: " + actual);
+            FAILED.incrementAndGet();
+            System.out.println(what + "\nexpected: " + expected + "\nactual: " + actual);
         }
     }
 }

@@ -1,5 +1,7 @@
 package io.github.protopacket.json;
 
+import io.github.protopacket.codec.FloatText;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.Arrays;
@@ -137,7 +139,7 @@ public final class JsonWriter {
     public void value(float value) {
         if (Float.isFinite(value)) {
             startValue();
-            String java = Float.toString(value);
+            String java = FloatText.of(value);
             if (value != 0 && Math.abs(value) < Float.MIN_NORMAL) {
                 String digit = roundToDigit(value);
                 java = Float.parseFloat(digit) == value ? digit : java;
@@ -157,7 +159,7 @@ public final class JsonWriter {
     public void value(double value) {
         if (Double.isFinite(value)) {
             startValue();
-            String java = Double.toString(value);
+            String java = FloatText.of(value);
             if (value != 0 && Math.abs(value) < Double.MIN_NORMAL) {
                 String digit = roundToDigit(value);
                 java = Double.parseDouble(digit) == value ? digit : java;
