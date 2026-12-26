@@ -20,6 +20,17 @@ The code of a version of the compiler needs the same version of this package.
 `--json-types` generates only the types of the JSON instead, which don't need this package. (see the README of
 [proto-packet-cli](https://crates.io/crates/proto-packet-cli))
 
+## TypeScript Settings
+
+The generated TypeScript code imports its files with their `.ts` extensions, which `tsc` rejects by default (`TS5097`).
+One of these `compilerOptions` in `tsconfig.json` allows it:
+
+- `"rewriteRelativeImportExtensions": true` for a project that `tsc` compiles, such as one of `tsc --init`.
+- `"allowImportingTsExtensions": true` for a project with `noEmit` that another tool compiles, such as one of Next.js.
+
+The projects of Vite have the setting, and Node runs the `.ts` files without it.
+The code of `--lang javascript` needs neither.
+
 ## Dependencies
 
 The code of a project imports the generated packages of the projects it depends on.
@@ -212,4 +223,4 @@ The HTTP transport sends each call with the global `fetch`, or with its `fetch` 
 The package is ES2024 modules with no dependencies, for Node 22 or later and every current browser.
 Only `proto-packet/node` is for Node alone, so the rest of the package imports nothing of Node.
 
-The guide to the runtime is at [protopacket.com](https://protopacket.com/typescript/runtime).
+The binary format and JSON are on [protopacket.com](https://protopacket.com).
