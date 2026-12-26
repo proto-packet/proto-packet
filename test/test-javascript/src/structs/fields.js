@@ -441,7 +441,7 @@ export const FloatFields = pp.struct({
     r.f64(start + 4);
   },
   compare(a, b) {
-    let c = pp.f32.compare(a.one, b.one);
+    const c = pp.f32.compare(a.one, b.one);
     if (c !== 0) return c;
     return pp.f64.compare(a.two, b.two);
   },

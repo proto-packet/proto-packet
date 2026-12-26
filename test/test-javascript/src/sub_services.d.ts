@@ -118,7 +118,7 @@ export declare class CartsClient {
  * }
  * ```
  */
-export interface Shop {}
+export type Shop = object;
 
 /** An implementation of {@link Shop} as a runtime service. */
 export declare class ShopService<C = void> implements pp.Service<C> {
@@ -196,7 +196,7 @@ export declare class ShopClient {
  * }
  * ```
  */
-export interface SubNames {}
+export type SubNames = object;
 
 /** An implementation of {@link SubNames} as a runtime service. */
 export declare class SubNamesService<C = void> implements pp.Service<C> {

@@ -175,7 +175,7 @@ export interface BigIntFieldsView {
 }
 
 /** The fields of {@link BigIntFields}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface BigIntFieldsViewMut extends BigIntFieldsView {}
+export type BigIntFieldsViewMut = BigIntFieldsView;
 
 /** A ref of an encoded {@link BigIntFields}, which reads each field when it is got. */
 export class BigIntFieldsRef extends pp.PacketRef<BigIntFields> implements BigIntFieldsView {

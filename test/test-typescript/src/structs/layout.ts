@@ -437,7 +437,7 @@ export const Flags: pp.Struct<Flags, FlagsRef> = pp.struct({
     }
   },
   compare(a, b) {
-    let c = pp.bool.compare(a.set, b.set);
+    const c = pp.bool.compare(a.set, b.set);
     if (c !== 0) return c;
     return pp.compareOptional(pp.u8, a.count, b.count);
   },
@@ -764,7 +764,7 @@ export interface TextsView {
 }
 
 /** The fields of {@link Texts}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface TextsViewMut extends TextsView {}
+export type TextsViewMut = TextsView;
 
 /** A ref of an encoded {@link Texts}, which reads each field when it is got. */
 export class TextsRef extends pp.PacketRef<Texts> implements TextsView {

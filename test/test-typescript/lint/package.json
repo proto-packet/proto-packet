@@ -1,0 +1,13 @@
+{
+  "name": "proto-packet-lint",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The linter of the TypeScript code that the ProtoPacket compiler generates.",
+  "type": "module",
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0"
+  }
+}

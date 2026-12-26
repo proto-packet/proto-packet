@@ -93,7 +93,7 @@ export interface ListFieldsView {
 }
 
 /** The fields of {@link ListFields}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface ListFieldsViewMut extends ListFieldsView {}
+export type ListFieldsViewMut = ListFieldsView;
 
 /** A ref of an encoded {@link ListFields}, which reads each field when it is got. */
 export declare class ListFieldsRef extends pp.PacketRef<ListFields> implements ListFieldsView {

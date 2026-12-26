@@ -321,7 +321,7 @@ export const Segment = pp.struct({
     Point.check(r, start + 8, start + 16, levels - 1);
   },
   compare(a, b) {
-    let c = Point.compare(a.start, b.start);
+    const c = Point.compare(a.start, b.start);
     if (c !== 0) return c;
     return Point.compare(a.end, b.end);
   },
@@ -438,7 +438,7 @@ export const Chain = pp.struct({
     }
   },
   compare(a, b) {
-    let c = pp.compareOptional(Chain, a.next, b.next);
+    const c = pp.compareOptional(Chain, a.next, b.next);
     if (c !== 0) return c;
     return pp.compareOptional(Trail, a.trail, b.trail);
   },
@@ -1165,7 +1165,7 @@ export class CasinoService {
     this.service = service;
   }
 
-  async handle(_context, _call, _format, _request) {
+  async handle() {
     throw new pp.ServiceError('NotFound');
   }
 }

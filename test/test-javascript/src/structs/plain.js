@@ -161,7 +161,7 @@ export const Triangle = pp.struct({
     Vector.check(r, start + 36, start + 48, levels - 1);
   },
   compare(a, b) {
-    let c = array3Vector.compare(a.corners, b.corners);
+    const c = array3Vector.compare(a.corners, b.corners);
     if (c !== 0) return c;
     return Vector.compare(a.normal, b.normal);
   },
@@ -253,7 +253,7 @@ export const Weighted = pp.struct({
     r.f32(start + 4);
   },
   compare(a, b) {
-    let c = pp.u32.compare(a.id, b.id);
+    const c = pp.u32.compare(a.id, b.id);
     if (c !== 0) return c;
     return pp.f32.compare(a.weight, b.weight);
   },
@@ -454,7 +454,7 @@ export const Letters = pp.struct({
     r.char(start + 4);
   },
   compare(a, b) {
-    let c = pp.char.compare(a.first, b.first);
+    const c = pp.char.compare(a.first, b.first);
     if (c !== 0) return c;
     return pp.char.compare(a.second, b.second);
   },
@@ -543,7 +543,7 @@ export const Wide = pp.struct({
     r.f64(start + 8);
   },
   compare(a, b) {
-    let c = pp.f64.compare(a.x, b.x);
+    const c = pp.f64.compare(a.x, b.x);
     if (c !== 0) return c;
     return pp.f64.compare(a.y, b.y);
   },
@@ -630,7 +630,7 @@ export const Padded = pp.struct({
     pp.checkLevels(levels);
   },
   compare(a, b) {
-    let c = pp.u8.compare(a.small, b.small);
+    const c = pp.u8.compare(a.small, b.small);
     if (c !== 0) return c;
     return pp.u32.compare(a.large, b.large);
   },

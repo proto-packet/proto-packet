@@ -243,7 +243,7 @@ export declare class NamesClient {
  * service Silent {}
  * ```
  */
-export interface Silent {}
+export type Silent = object;
 
 /** An implementation of {@link Silent} as a runtime service. */
 export declare class SilentService<C = void> implements pp.Service<C> {
