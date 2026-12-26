@@ -18,8 +18,10 @@ const TABLE: &str = "game/schema/table.pps";
 
 /// Starts a client of the projects of the linked crates, with the schema file open.
 fn start() -> LspClient {
-    let root: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR")).join("../test-dependencies");
-    let root: PathBuf = root.canonicalize().expect("the projects");
+    let tests: &Path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("the tests");
+    let root: PathBuf = tests.join("test-dependencies");
     let mut client: LspClient = LspClient::start_with(root, ClientCapabilities::default());
     client.open(TABLE);
     client
