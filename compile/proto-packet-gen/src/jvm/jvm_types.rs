@@ -101,7 +101,8 @@ pub(crate) trait JvmTypes: JvmGenerator {
                 file.rt(format!("types.{}", probability_class(*probability)).as_str())
             }
             TypeTag::Named(name) => file.named(name),
-            TypeTag::List { base } | TypeTag::Array { base, .. } => match self.primitive_list(base) {
+            TypeTag::List { base } | TypeTag::Array { base, .. } => match self.primitive_list(base)
+            {
                 Some(list) => file.rt(list.class),
                 None => format!(
                     "{}<{}>",

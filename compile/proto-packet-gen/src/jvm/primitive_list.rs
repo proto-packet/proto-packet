@@ -22,7 +22,9 @@ impl PrimitiveList {
     /// Gets the list type that stores elements of the `base` type without boxing.
     pub(crate) fn of(base: &TypeTag) -> Option<Self> {
         let (class, list_codec, array_codec): (&str, &str, &str) = match base {
-            TypeTag::General(GeneralType::Boolean) => ("types.BooleanList", "BOOL_LIST", "boolList"),
+            TypeTag::General(GeneralType::Boolean) => {
+                ("types.BooleanList", "BOOL_LIST", "boolList")
+            }
             TypeTag::General(GeneralType::Character) => ("types.IntList", "CHAR_LIST", "charList"),
             TypeTag::Integer(integer) => match integer {
                 IntegerType::UnsignedInt8 => ("types.ByteList", "U8_LIST", "u8List"),
