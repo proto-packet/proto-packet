@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Folders
-TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT_DIR="$(cd "$TEST_DIR/.." && pwd)"
+# Folders: in the form of Windows there, since Cargo reads them from files
+TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && { pwd -W 2> /dev/null || pwd; })"
+ROOT_DIR="$(dirname "$TEST_DIR")"
 RUST_DIR="$TEST_DIR/test-rust"
 
 # Compiler: the debug build of the compiler, unless `PACKET` names another
 PACKET="${PACKET:-$ROOT_DIR/compile/target/debug/packet}"
+
+# Windows: the temporary folders have the paths that the compiler prints
+if [[ "${OS:-}" == Windows_NT ]]; then
+    TMPDIR="$(cygpath --mixed --long-name "$(mktemp -d)")"
+    export TMPDIR
+fi
 
 # Home: the dependencies from git are fetched to a new folder, and not to the one of the user
 PACKET_HOME="$(mktemp -d)"
@@ -121,9 +127,11 @@ echo "struct A {}" >"$work/source/a.pps"
 # File Errors: a source folder that doesn't exist
 check_file_error C_READ_FOLDER check "$work/missing"
 
-# File Errors: a broken link to a schema file
-ln -s missing.pps "$work/linked/a.pps"
-check_file_error C_READ_SCHEMA_FILE check "$work/linked"
+# File Errors: a broken link to a schema file, which the shell of Windows can't make
+if [[ "${OS:-}" != Windows_NT ]]; then
+    ln -s missing.pps "$work/linked/a.pps"
+    check_file_error C_READ_SCHEMA_FILE check "$work/linked"
+fi
 
 # File Errors: a file in the place of the old folder
 mkdir "$work/target"
@@ -161,8 +169,9 @@ done
 rm "$work/source/packet.yml"
 check_file_error CLI_MISSING_OPTION check --lang go "$work/source"
 
-# File Errors: the rest need a mode to stop them, which doesn't stop root
-if [[ "$(id -u)" != 0 ]]; then
+# File Errors: the rest need a mode to stop them, which doesn't stop root and which Windows doesn't
+# have
+if [[ "$(id -u)" != 0 && "${OS:-}" != Windows_NT ]]; then
     "$PACKET" compile "$work/source" "$work/target"
 
     # File Errors: a file of the target folder that can't be read
@@ -300,7 +309,7 @@ git -C "$repo" -c user.name=test -c user.email=test@example.com commit --quiet -
 rm -r "$repo/schema"
 cp -R "$TEST_DIR/breaking/type_removed/new" "$repo/schema"
 if output="$("$PACKET" breaking --against HEAD "$repo/schema" 2>&1)" ||
-    [[ "$output" != *"error[B_TYPE_REMOVED]"* || "$output" != *"HEAD:$repo/schema/a.pps"* ]]; then
+    [[ "$output" != *"error[B_TYPE_REMOVED]"* || "${output//\\//}" != *"HEAD:$repo/schema/a.pps"* ]]; then
     echo "expected B_TYPE_REMOVED against HEAD: $repo" >&2
     echo "$output" >&2
     exit 1
