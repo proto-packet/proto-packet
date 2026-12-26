@@ -29,9 +29,15 @@ class MessageTest {
     @Test
     fun unknownFieldsAreKept() {
         val two =
-            VersionTwo(isNew = true, id = 7, score = 1.5f, name = "seven", notes = listOf("a", "b"))
+            VersionTwo(
+                isNew = true,
+                id = 7u,
+                score = 1.5f,
+                name = "seven",
+                notes = listOf("a", "b"),
+            )
         val one: VersionOne = VersionOne.decode(two.encode())
-        assertEquals(7, one.id)
+        assertEquals(7u, one.id)
         assertEquals(listOf(1, 3, 5), one.unknownFields.map(UnknownField::tagNumber))
         assertArrayEquals(two.encode(), one.encode())
         assertEquals(two, VersionTwo.decode(one.encode()))
@@ -40,7 +46,7 @@ class MessageTest {
 
         val dropped: VersionOne = one.dropUnknownFields()
         assertEquals(listOf<UnknownField>(), dropped.unknownFields)
-        assertEquals(VersionTwo(id = 7, name = "seven"), VersionTwo.decode(dropped.encode()))
+        assertEquals(VersionTwo(id = 7u, name = "seven"), VersionTwo.decode(dropped.encode()))
         assertEquals(one, dropped.copy(unknownFields = one.unknownFields))
     }
 
@@ -62,7 +68,7 @@ class MessageTest {
 
     @Test
     fun fieldsByTagNumber() {
-        val one = VersionOne(id = 7)
+        val one = VersionOne(id = 7u)
         val bytes: String = Base64.getEncoder().encodeToString(byteArrayOf(7, 0, 0, 0))
         assertEquals(one, VersionOne.fromJson("""{"2":"$bytes"}"""))
         assertThrows(JsonException::class.java) { VersionOne.fromJson("""{"id":7,"2":"$bytes"}""") }
@@ -71,7 +77,7 @@ class MessageTest {
 
     @Test
     fun highTags() {
-        val tags = EdgeTags(max = 9)
+        val tags = EdgeTags(max = 9u)
         assertNull(tags.min)
         assertEquals(tags, EdgeTags.decode(tags.encode()))
         assertEquals(tags, EdgeTags.fromJson(tags.toJson()))
@@ -79,13 +85,13 @@ class MessageTest {
 
     @Test
     fun orderIsTheOrderOfTheBytes() {
-        assertTrue(VersionOne() < VersionOne(id = 0))
-        assertEquals(0, VersionOne(id = 1).compareTo(VersionOne(id = 1)))
+        assertTrue(VersionOne() < VersionOne(id = 0u))
+        assertEquals(0, VersionOne(id = 1u).compareTo(VersionOne(id = 1u)))
     }
 
     @Test
     fun namesOfGeneratedMembersAreEscaped() {
-        val names = FunctionNames(unknownFields_ = 1, new = 2)
+        val names = FunctionNames(unknownFields_ = 1u, new = 2u)
         assertEquals("""{"new":2,"unknown_fields":1}""", names.toJson())
         assertEquals(listOf<UnknownField>(), names.unknownFields)
         assertEquals(names, FunctionNames.decode(names.encode()))

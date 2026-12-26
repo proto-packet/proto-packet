@@ -12,7 +12,7 @@ import io.github.protopacket.test.core.money.AmountView
  */
 interface CardView : Source<Card> {
     /** The rank. */
-    val rank: Byte
+    val rank: UByte
 
     /** The price. */
     val price: AmountView

@@ -3,11 +3,11 @@
 package io.github.protopacket.test.suspending.library
 
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.coroutines.SuspendService
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * An implementation of [Books] as a runtime service.
@@ -32,29 +32,32 @@ class BooksService<C>(
         return when (call) {
             "find" -> {
                 val response: Book =
-                    this.service.find(context, Payloads.decodeRequest(Scalars.U32, format, request))
+                    this.service.find(
+                        context,
+                        Payloads.decodeRequest(Unsigned.U32, format, request),
+                    )
                 Payloads.encodeResponse(Book.CODEC, format, response)
             }
             "wait" -> {
-                val response: Int =
+                val response: UInt =
                     this.service.wait_(
                         context,
-                        Payloads.decodeRequest(Scalars.U32, format, request),
+                        Payloads.decodeRequest(Unsigned.U32, format, request),
                     )
-                Payloads.encodeResponse(Scalars.U32, format, response)
+                Payloads.encodeResponse(Unsigned.U32, format, response)
             }
             "handle" -> {
-                val response: Int =
+                val response: UInt =
                     this.service.handle(
                         context,
-                        Payloads.decodeRequest(Scalars.U32, format, request),
+                        Payloads.decodeRequest(Unsigned.U32, format, request),
                     )
-                Payloads.encodeResponse(Scalars.U32, format, response)
+                Payloads.encodeResponse(Unsigned.U32, format, response)
             }
             "old" -> {
-                val response: Int =
-                    this.service.old(context, Payloads.decodeRequest(Scalars.U32, format, request))
-                Payloads.encodeResponse(Scalars.U32, format, response)
+                val response: UInt =
+                    this.service.old(context, Payloads.decodeRequest(Unsigned.U32, format, request))
+                Payloads.encodeResponse(Unsigned.U32, format, response)
             }
             else -> throw ServiceException(ServiceErrorReason.NOT_FOUND)
         }

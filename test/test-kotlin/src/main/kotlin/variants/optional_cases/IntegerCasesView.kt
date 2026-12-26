@@ -16,16 +16,16 @@ interface IntegerCasesView : Source<IntegerCases> {
     fun tagNumber(): Int
 
     /** An optional `u8` case. */
-    fun asOne(): Optional<Byte>?
+    fun asOne(): Optional<UByte>?
 
     /** An optional `u16` case. */
-    fun asTwo(): Optional<Short>?
+    fun asTwo(): Optional<UShort>?
 
     /** An optional `u32` case. */
-    fun asThree(): Optional<Int>?
+    fun asThree(): Optional<UInt>?
 
     /** An optional `u64` case. */
-    fun asFour(): Optional<Long>?
+    fun asFour(): Optional<ULong>?
 
     /** An optional `u128` case. */
     fun asFive(): Optional<Int128>?

@@ -24,7 +24,8 @@ private constructor(
 ) : FruitView {
     override fun tagNumber(): Int = Views.enumTag(bytes_, start_)
 
-    override fun asSeed(): Int? = if (tagNumber() == 1) Read.u32(bytes_, start_ + 2) else null
+    override fun asSeed(): UInt? =
+        if (tagNumber() == 1) Read.u32(bytes_, start_ + 2).toUInt() else null
 
     override fun asLeaf(): LeafRef? =
         if (tagNumber() == 2) LeafRef.VIEWER.view(bytes_, start_ + 2, end_) else null

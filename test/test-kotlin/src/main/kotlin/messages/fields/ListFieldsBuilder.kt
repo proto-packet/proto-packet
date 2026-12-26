@@ -12,6 +12,7 @@ import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 
 /** A builder of a [ListFields], which encodes its fields without creating the message. */
 class ListFieldsBuilder(
@@ -20,7 +21,7 @@ class ListFieldsBuilder(
     /** A list field. */
     val two: ByteList? = null,
     /** A map field. */
-    val three: Map<out String, Byte>? = null,
+    val three: Map<out String, UByte>? = null,
     unknownFields: Collection<UnknownField> = emptyList(),
 ) : Source<ListFields> {
     /**
@@ -77,7 +78,7 @@ class ListFieldsBuilder(
     companion object {
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3)
         private val ONE_ENCODER: Codec<ByteList> = Lists.u8List(3)
-        private val THREE_ENCODER: Encoder<Map<out String, Byte>> =
-            Encoders.map(Scalars.STRING, Scalars.U8)
+        private val THREE_ENCODER: Encoder<Map<out String, UByte>> =
+            Encoders.map(Scalars.STRING, Unsigned.U8)
     }
 }

@@ -3,10 +3,10 @@
 package deprecated
 
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.ClientException
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.Transport
+import io.github.protopacket.unsigned.Unsigned
 
 /** A client of [Pinger], which makes its calls through a transport. */
 class PingerClient(
@@ -19,15 +19,15 @@ class PingerClient(
      * @throws ClientException if the call fails
      */
     @Throws(ClientException::class)
-    fun ping(request: Byte): Byte {
+    fun ping(request: UByte): UByte {
         val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "deprecated.Pinger",
                 "ping",
-                Payloads.encodeClientRequest(Scalars.U8, format, request),
+                Payloads.encodeClientRequest(Unsigned.U8, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U8, format, response)
+        return Payloads.decodeClientResponse(Unsigned.U8, format, response)
     }
 
     /**
@@ -37,14 +37,14 @@ class PingerClient(
      */
     @Throws(ClientException::class)
     @Deprecated("Deprecated in the schema.")
-    fun oldPing(request: Byte): Byte {
+    fun oldPing(request: UByte): UByte {
         val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "deprecated.Pinger",
                 "old_ping",
-                Payloads.encodeClientRequest(Scalars.U8, format, request),
+                Payloads.encodeClientRequest(Unsigned.U8, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U8, format, response)
+        return Payloads.decodeClientResponse(Unsigned.U8, format, response)
     }
 }

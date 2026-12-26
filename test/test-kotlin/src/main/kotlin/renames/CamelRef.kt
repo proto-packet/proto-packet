@@ -17,8 +17,8 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : CamelView {
-    override val fooBar: Byte
-        get() = Read.u8(bytes_, start_)
+    override val fooBar: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
     /** Decodes the value. */
     fun decode(): Camel = Views.decode(Camel.CODEC, bytes_, start_, end_)

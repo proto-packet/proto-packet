@@ -9,7 +9,7 @@ package io.github.protopacket.test.core.money
  */
 interface AmountViewMut : AmountView {
     /** Sets the `units` field. */
-    fun setUnits(units: Int)
+    fun setUnits(units: UInt)
 
     /** Sets the `currency` field. */
     fun setCurrency(currency: Currency)

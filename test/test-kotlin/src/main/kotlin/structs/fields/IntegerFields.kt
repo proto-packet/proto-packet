@@ -54,13 +54,13 @@ import io.github.protopacket.types.Int128
  */
 class IntegerFields(
     /** A `u8` field. */
-    override val one: Byte,
+    override val one: UByte,
     /** A `u16` field. */
-    override val two: Short,
+    override val two: UShort,
     /** A `u32` field. */
-    override val three: Int,
+    override val three: UInt,
     /** A `u64` field. */
-    override val four: Long,
+    override val four: ULong,
     /** A `u128` field. */
     override val five: Int128,
     /** An `i8` field. */
@@ -76,10 +76,10 @@ class IntegerFields(
 ) : Packet, Comparable<IntegerFields>, IntegerFieldsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
-        one: Byte = this.one,
-        two: Short = this.two,
-        three: Int = this.three,
-        four: Long = this.four,
+        one: UByte = this.one,
+        two: UShort = this.two,
+        three: UInt = this.three,
+        four: ULong = this.four,
         five: Int128 = this.five,
         six: Byte = this.six,
         seven: Short = this.seven,
@@ -92,8 +92,8 @@ class IntegerFields(
         writer.enter()
         writer.writeByte(this.one.toInt())
         writer.writeShort(this.two.toInt())
-        writer.writeInt(this.three)
-        writer.writeLong(this.four)
+        writer.writeInt(this.three.toInt())
+        writer.writeLong(this.four.toLong())
         writer.writeInt128(this.five)
         writer.writeByte(this.six.toInt())
         writer.writeShort(this.seven.toInt())
@@ -106,13 +106,13 @@ class IntegerFields(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("one")
-        writer.value(this.one.toUByte().toLong())
+        writer.value(this.one.toLong())
         writer.name("two")
-        writer.value(this.two.toUShort().toLong())
+        writer.value(this.two.toLong())
         writer.name("three")
-        writer.value(this.three.toUInt().toLong())
+        writer.value(this.three.toLong())
         writer.name("four")
-        writer.value(this.four.toULong().toString())
+        writer.value(this.four.toString())
         writer.name("five")
         Scalars.U128.writeJson(this.five, writer)
         writer.name("six")
@@ -129,19 +129,19 @@ class IntegerFields(
     }
 
     override fun compareTo(other: IntegerFields): Int {
-        var order: Int = this.one.toUByte().compareTo(other.one.toUByte())
+        var order: Int = this.one.compareTo(other.one)
         if (order != 0) {
             return order
         }
-        order = this.two.toUShort().compareTo(other.two.toUShort())
+        order = this.two.compareTo(other.two)
         if (order != 0) {
             return order
         }
-        order = this.three.toUInt().compareTo(other.three.toUInt())
+        order = this.three.compareTo(other.three)
         if (order != 0) {
             return order
         }
-        order = this.four.toULong().compareTo(other.four.toULong())
+        order = this.four.compareTo(other.four)
         if (order != 0) {
             return order
         }
@@ -203,13 +203,13 @@ class IntegerFields(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("IntegerFields(")
         text.append("one=")
-        text.append(this.one.toUByte())
+        text.append(this.one)
         text.append(", two=")
-        text.append(this.two.toUShort())
+        text.append(this.two)
         text.append(", three=")
-        text.append(this.three.toUInt())
+        text.append(this.three)
         text.append(", four=")
-        text.append(this.four.toULong())
+        text.append(this.four)
         text.append(", five=")
         text.append(this.five)
         text.append(", six=")
@@ -260,10 +260,10 @@ class IntegerFields(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): IntegerFields {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 62)
-            val one: Byte = Read.u8(bytes, start)
-            val two: Short = Read.u16(bytes, start + 1)
-            val three: Int = Read.u32(bytes, start + 3)
-            val four: Long = Read.u64(bytes, start + 7)
+            val one: UByte = Read.u8(bytes, start).toUByte()
+            val two: UShort = Read.u16(bytes, start + 1).toUShort()
+            val three: UInt = Read.u32(bytes, start + 3).toUInt()
+            val four: ULong = Read.u64(bytes, start + 7).toULong()
             val five: Int128 = Read.u128(bytes, start + 15)
             val six: Byte = Read.u8(bytes, start + 31)
             val seven: Short = Read.u16(bytes, start + 32)
@@ -296,10 +296,10 @@ class IntegerFields(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): IntegerFields {
             reader.enter()
-            var one: Byte? = null
-            var two: Short? = null
-            var three: Int? = null
-            var four: Long? = null
+            var one: UByte? = null
+            var two: UShort? = null
+            var three: UInt? = null
+            var four: ULong? = null
             var five: Int128? = null
             var six: Byte? = null
             var seven: Short? = null
@@ -309,13 +309,13 @@ class IntegerFields(
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "one")
-                one = Json.readInt(reader, 0, 0xFF).toByte()
+                one = Json.readInt(reader, 0, 0xFF).toUByte()
                 Json.element(reader, "two")
-                two = Json.readInt(reader, 0, 0xFFFF).toShort()
+                two = Json.readInt(reader, 0, 0xFFFF).toUShort()
                 Json.element(reader, "three")
-                three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "four")
-                four = Json.readU64(reader)
+                four = Json.readU64(reader).toULong()
                 Json.element(reader, "five")
                 five = Scalars.U128.readJson(reader)
                 Json.element(reader, "six")
@@ -337,19 +337,19 @@ class IntegerFields(
                     when (name) {
                         "one" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            one = Json.readInt(reader, 0, 0xFF).toByte()
+                            one = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         "two" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                            two = Json.readInt(reader, 0, 0xFFFF).toShort()
+                            two = Json.readInt(reader, 0, 0xFFFF).toUShort()
                         }
                         "three" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 2)
-                            three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "four" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 3)
-                            four = Json.readU64(reader)
+                            four = Json.readU64(reader).toULong()
                         }
                         "five" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 4)

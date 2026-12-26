@@ -17,8 +17,8 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : StrideView {
-    override val distance: Byte
-        get() = Read.u8(bytes_, start_)
+    override val distance: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
     /** Decodes the value. */
     fun decode(): Stride = Views.decode(Stride.CODEC, bytes_, start_, end_)

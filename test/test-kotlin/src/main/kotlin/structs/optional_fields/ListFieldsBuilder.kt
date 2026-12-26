@@ -10,6 +10,7 @@ import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 
 /** A builder of a [ListFields], which encodes its fields without creating the struct. */
 class ListFieldsBuilder(
@@ -18,7 +19,7 @@ class ListFieldsBuilder(
     /** An optional list field. */
     val two: ByteList? = null,
     /** An optional map field. */
-    val three: Map<out String, Byte>? = null,
+    val three: Map<out String, UByte>? = null,
 ) : Source<ListFields> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
@@ -50,7 +51,7 @@ class ListFieldsBuilder(
 
     companion object {
         private val ONE_ENCODER: Codec<ByteList> = Lists.u8List(3)
-        private val THREE_ENCODER: Encoder<Map<out String, Byte>> =
-            Encoders.map(Scalars.STRING, Scalars.U8)
+        private val THREE_ENCODER: Encoder<Map<out String, UByte>> =
+            Encoders.map(Scalars.STRING, Unsigned.U8)
     }
 }

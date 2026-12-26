@@ -13,10 +13,10 @@ import io.github.protopacket.types.UnknownField
  */
 interface ClearNamesView : MessageView<ClearNames> {
     /** A field without a clear function, since a buf sets it from its value. */
-    val name: Byte?
+    val name: UByte?
 
     /** A field named like the clear function of `name`. */
-    val clearName: Byte?
+    val clearName: UByte?
 
     /**
      * The fields the message doesn't know, which it writes back.

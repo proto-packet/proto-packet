@@ -8,7 +8,7 @@ import io.github.protopacket.Writer
 /** A builder of a [Camel], which encodes its fields without creating the struct. */
 class CamelBuilder(
     /** A field renamed to snake case. */
-    val fooBar: Byte
+    val fooBar: UByte
 ) : Source<Camel> {
     override fun encodeTo(writer: Writer) {
         writer.enter()

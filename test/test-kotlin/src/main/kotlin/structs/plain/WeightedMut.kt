@@ -21,7 +21,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : WeightedView, WeightedViewMut {
-    override val id: Int
+    override val id: UInt
         get() = asRef().id
 
     override val weight: Float
@@ -44,8 +44,8 @@ private constructor(
     }
 
     /** Sets the `id` field. */
-    override fun setId(id: Int) {
-        Structs.putInt(bytes_, start_, id)
+    override fun setId(id: UInt) {
+        Structs.putInt(bytes_, start_, id.toInt())
     }
 
     /** Sets the `weight` field. */

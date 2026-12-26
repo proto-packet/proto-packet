@@ -31,10 +31,10 @@ class Labeled(
     /** The message field, which is in the tail. */
     override val label: Label,
     /** The field in the header, which comes first in the bytes. */
-    override val number: Byte,
+    override val number: UByte,
 ) : Packet, Comparable<Labeled>, LabeledView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(label: Label = this.label, number: Byte = this.number): Labeled =
+    fun copy(label: Label = this.label, number: UByte = this.number): Labeled =
         Labeled(label, number)
 
     override fun encodeTo(writer: Writer) {
@@ -49,7 +49,7 @@ class Labeled(
         writer.name("label")
         this.label.writeJson(writer)
         writer.name("number")
-        writer.value(this.number.toUByte().toLong())
+        writer.value(this.number.toLong())
         writer.endObject()
     }
 
@@ -58,7 +58,7 @@ class Labeled(
         if (order != 0) {
             return order
         }
-        order = this.number.toUByte().compareTo(other.number.toUByte())
+        order = this.number.compareTo(other.number)
         if (order != 0) {
             return order
         }
@@ -80,7 +80,7 @@ class Labeled(
         text.append("label=")
         text.append(this.label)
         text.append(", number=")
-        text.append(this.number.toUByte())
+        text.append(this.number)
         return text.append(')').toString()
     }
 
@@ -117,7 +117,7 @@ class Labeled(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Labeled {
             Read.checkLevels(levels_)
             Read.checkMinSize(start, end, 1)
-            val number: Byte = Read.u8(bytes, start)
+            val number: UByte = Read.u8(bytes, start).toUByte()
             val entryStart: Int = start + 1
             val entryEnd: Int = end
             val label: Label = Label.decode(bytes, entryStart, entryEnd, levels_ - 1)
@@ -148,13 +148,13 @@ class Labeled(
         fun readJson(reader: JsonReader): Labeled {
             reader.enter()
             var label: Label? = null
-            var number: Byte? = null
+            var number: UByte? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "label")
                 label = Label.readJson(reader)
                 Json.element(reader, "number")
-                number = Json.readInt(reader, 0, 0xFF).toByte()
+                number = Json.readInt(reader, 0, 0xFF).toUByte()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -168,7 +168,7 @@ class Labeled(
                         }
                         "number" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                            number = Json.readInt(reader, 0, 0xFF).toByte()
+                            number = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         else -> reader.skipValue()
                     }

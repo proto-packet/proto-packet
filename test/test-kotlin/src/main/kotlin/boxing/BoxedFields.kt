@@ -8,14 +8,14 @@ import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
 import io.github.protopacket.codec.Json
-import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A struct with boxed fields.
@@ -46,7 +46,7 @@ private constructor(
     /** An optional boxed struct field. */
     override val two: Point?,
     /** A boxed array field. */
-    override val three: ShortList,
+    override val three: UShortList,
     /** An optional boxed array field. */
     override val four: List<String>?,
     /** A boxed enum field. */
@@ -57,13 +57,13 @@ private constructor(
     constructor(
         one: Point,
         two: Point? = null,
-        three: List<Short>,
+        three: List<UShort>,
         four: List<String>? = null,
         five: Color,
     ) : this(
         one,
         two,
-        Containers.checkArray(ShortList.copyOf(three), 3),
+        Containers.checkArray(UShortList.copyOf(three), 3),
         four?.let { Containers.copyArray(it, 2) },
         five,
         Unit,
@@ -73,7 +73,7 @@ private constructor(
     fun copy(
         one: Point = this.one,
         two: Point? = this.two,
-        three: List<Short> = this.three,
+        three: List<UShort> = this.three,
         four: List<String>? = this.four,
         five: Color = this.five,
     ): BoxedFields = BoxedFields(one, two, three, four, five)
@@ -199,7 +199,7 @@ private constructor(
                 ::readJson,
             )
 
-        private val THREE_CODEC: Codec<ShortList> = Lists.u16List(3)
+        private val THREE_CODEC: Codec<UShortList> = Unsigned.u16List(3)
         private val FOUR_CODEC: Codec<List<String>> = Containers.array(Scalars.STRING, 2)
 
         /**
@@ -232,7 +232,7 @@ private constructor(
                     Read.checkAbsent(bytes, start + 8, 8)
                     null
                 }
-            val three: ShortList = THREE_CODEC.decode(bytes, start + 16, start + 22, levels_ - 1)
+            val three: UShortList = THREE_CODEC.decode(bytes, start + 16, start + 22, levels_ - 1)
             val five: Color = Color.fromTagNumber(Read.enumTag(bytes, start + 22))
             Read.checkBitPadding(bytes, start + 24, 2)
             val entryStart: Int = start + 25
@@ -272,7 +272,7 @@ private constructor(
             reader.enter()
             var one: Point? = null
             var two: Point? = null
-            var three: ShortList? = null
+            var three: UShortList? = null
             var four: List<String>? = null
             var five: Color? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {

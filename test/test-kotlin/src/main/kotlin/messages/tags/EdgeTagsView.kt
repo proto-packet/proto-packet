@@ -13,10 +13,10 @@ import io.github.protopacket.types.UnknownField
  */
 interface EdgeTagsView : MessageView<EdgeTags> {
     /** The field with the smallest tag number. */
-    val min: Int?
+    val min: UInt?
 
     /** The field with the largest tag number. */
-    val max: Int?
+    val max: UInt?
 
     /**
      * The fields the message doesn't know, which it writes back.

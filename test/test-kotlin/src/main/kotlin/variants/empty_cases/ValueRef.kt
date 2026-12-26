@@ -21,7 +21,8 @@ private constructor(
 
     override fun isNone(): Boolean = tagNumber() == 1
 
-    override fun asNumber(): Int? = if (tagNumber() == 2) Read.u32(bytes_, start_ + 2) else null
+    override fun asNumber(): UInt? =
+        if (tagNumber() == 2) Read.u32(bytes_, start_ + 2).toUInt() else null
 
     override fun isUnknown(): Boolean = tagNumber() == 3
 

@@ -21,7 +21,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : NodeView, NodeViewMut {
-    override val value: Byte
+    override val value: UByte
         get() = asRef().value
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -41,7 +41,7 @@ private constructor(
     }
 
     /** Sets the `value` field. */
-    override fun setValue(value: Byte) {
+    override fun setValue(value: UByte) {
         Structs.putByte(bytes_, start_, value.toInt())
     }
 

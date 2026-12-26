@@ -10,21 +10,21 @@ import io.github.protopacket.types.UnknownField
 /** A builder of a [FunctionNames], which encodes its fields without creating the message. */
 class FunctionNamesBuilder(
     /** A field named like the function that creates a native message. */
-    val default: Byte? = null,
+    val default: UByte? = null,
     /** A field named like a constructor. */
-    val new: Byte? = null,
+    val new: UByte? = null,
     /** A field named like the function that validates an encoded message. */
-    val validate: Byte? = null,
+    val validate: UByte? = null,
     /** A field named like the function that gets the bytes of an encoded message. */
-    val asBytes: Byte? = null,
+    val asBytes: UByte? = null,
     /** A field named like the function that gets the unknown fields of a native message. */
-    val unknownFields_: Byte? = null,
+    val unknownFields_: UByte? = null,
     /** A field named like the function that encodes a value to new bytes. */
-    val encodeToVec: Byte? = null,
+    val encodeToVec: UByte? = null,
     /** A field named like the function that gets the smaller of two values. */
-    val min: Byte? = null,
+    val min: UByte? = null,
     /** A field named like the function that converts a value. */
-    val into: Byte? = null,
+    val into: UByte? = null,
     unknownFields: Collection<UnknownField> = emptyList(),
 ) : Source<FunctionNames> {
     /**

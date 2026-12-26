@@ -29,7 +29,7 @@ private constructor(
     override val two: Color?
         get() = asRef().two
 
-    override val three: Byte
+    override val three: UByte
         get() = asRef().three
 
     override val four: Level
@@ -76,7 +76,7 @@ private constructor(
     }
 
     /** Sets the `three` field. */
-    override fun setThree(three: Byte) {
+    override fun setThree(three: UByte) {
         Structs.putByte(bytes_, start_ + 4, three.toInt())
     }
 

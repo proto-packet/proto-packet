@@ -9,12 +9,12 @@ import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
 import io.github.protopacket.codec.Edits
-import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 
 /** A buf of a [BoxedFields]: its bytes, which its setters rewrite. */
@@ -26,7 +26,7 @@ class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) :
     override val two: PointRef?
         get() = asRef().two
 
-    override val three: List<Short>
+    override val three: List<UShort>
         get() = asRef().three
 
     override val four: List<String>?
@@ -65,7 +65,7 @@ class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `three` field. */
-    override fun setThree(three: ShortList) {
+    override fun setThree(three: UShortList) {
         val writer: Writer = Writer()
         writer.enter()
         THREE_ENCODER.encode(three, writer)
@@ -77,7 +77,7 @@ class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * @throws IndexOutOfBoundsException if the `index` is past the last element
      */
-    override fun setThreeAt(index: Int, value: Short) {
+    override fun setThreeAt(index: Int, value: UShort) {
         Objects.checkIndex(index, 3)
         Structs.putShort(bytes_, 16 + 2 * index, value.toInt())
     }
@@ -142,7 +142,7 @@ class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     companion object {
-        private val THREE_ENCODER: Codec<ShortList> = Lists.u16List(3)
+        private val THREE_ENCODER: Codec<UShortList> = Unsigned.u16List(3)
         private val FOUR_ENCODER: Codec<List<String>> = Containers.array(Scalars.STRING, 2)
 
         /**

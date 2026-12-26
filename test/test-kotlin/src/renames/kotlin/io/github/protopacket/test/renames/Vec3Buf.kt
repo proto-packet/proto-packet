@@ -11,13 +11,13 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Vec3]: its bytes, which its setters rewrite. */
 class Vec3Buf private constructor(private var bytes_: ByteArray) : Vec3View, Vec3ViewMut {
-    override val first: kotlin.Int
+    override val first: UInt
         get() = asRef().first
 
-    override val when_: kotlin.Int
+    override val when_: UInt
         get() = asRef().when_
 
-    override val copy_: kotlin.Int
+    override val copy_: UInt
         get() = asRef().copy_
 
     override val count: IntRef
@@ -27,18 +27,18 @@ class Vec3Buf private constructor(private var bytes_: ByteArray) : Vec3View, Vec
     fun asRef(): Vec3Ref = Vec3Ref.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `first` field. */
-    override fun setFirst(first: kotlin.Int) {
-        Structs.putInt(bytes_, 0, first)
+    override fun setFirst(first: UInt) {
+        Structs.putInt(bytes_, 0, first.toInt())
     }
 
     /** Sets the `when_` field. */
-    override fun setWhen_(when_: kotlin.Int) {
-        Structs.putInt(bytes_, 4, when_)
+    override fun setWhen_(when_: UInt) {
+        Structs.putInt(bytes_, 4, when_.toInt())
     }
 
     /** Sets the `copy_` field. */
-    override fun setCopy_(copy_: kotlin.Int) {
-        Structs.putInt(bytes_, 8, copy_)
+    override fun setCopy_(copy_: UInt) {
+        Structs.putInt(bytes_, 8, copy_.toInt())
     }
 
     /** Sets the `count` field. */

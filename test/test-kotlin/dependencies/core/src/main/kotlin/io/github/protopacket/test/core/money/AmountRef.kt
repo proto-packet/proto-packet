@@ -17,8 +17,8 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : AmountView {
-    override val units: Int
-        get() = Read.u32(bytes_, start_)
+    override val units: UInt
+        get() = Read.u32(bytes_, start_).toUInt()
 
     override val currency: Currency
         get() = Currency.fromTagNumber(Views.enumTag(bytes_, start_ + 4))

@@ -5,7 +5,7 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.types.BooleanList
 import io.github.protopacket.types.ByteList
-import io.github.protopacket.types.IntList
+import io.github.protopacket.unsigned.UIntList
 import java.util.UUID
 import messages.collections.Collections
 import messages.collections.CollectionsBuilder
@@ -50,8 +50,11 @@ class BuilderTest {
             UnorderedTags(three = "c", one = "a", two = "bb"),
         )
         check(UnorderedTagsBuilder(three = "c", two = ""), UnorderedTags(three = "c", two = ""))
-        check(EdgeTagsBuilder(min = 1, max = -1), EdgeTags(min = 1, max = -1))
-        check(EdgeTagsBuilder(max = 0), EdgeTags(max = 0))
+        check(
+            EdgeTagsBuilder(min = 1u, max = (-1).toUInt()),
+            EdgeTags(min = 1u, max = (-1).toUInt()),
+        )
+        check(EdgeTagsBuilder(max = 0u), EdgeTags(max = 0u))
         check(EdgeTagsBuilder(), EdgeTags())
     }
 
@@ -59,20 +62,21 @@ class BuilderTest {
     fun mappedLists() {
         // the elements of the program are mapped to their sources when the list is written
         val numbers: List<Int> = listOf(1, 22, 333)
-        val items: List<Pair<String, Int>> = listOf("k" to 1, "" to -1)
+        val items: List<Pair<String, UInt>> = listOf("k" to 1u, "" to UInt.MAX_VALUE)
         check(
             CollectionsBuilder(
-                one = IntList.of(1, 2, 255),
+                one = UIntList.copyOf(listOf(1u, 2u, 255u)),
                 two = Mapped.list(numbers) { number: Int -> number.toString() },
                 three =
-                    Mapped.list(items) { (key, value): Pair<String, Int> ->
+                    Mapped.list(items) { (key, value): Pair<String, UInt> ->
                         EntryBuilder(key = key, value = value)
                     },
             ),
             Collections(
-                one = listOf(1, 2, 255),
+                one = listOf(1u, 2u, 255u),
                 two = listOf("1", "22", "333"),
-                three = listOf(Entry(key = "k", value = 1), Entry(key = "", value = -1)),
+                three =
+                    listOf(Entry(key = "k", value = 1u), Entry(key = "", value = (-1).toUInt())),
             ),
         )
 
@@ -89,10 +93,10 @@ class BuilderTest {
         // each kind of element
         val fields =
             ListFields(
-                one = listOf(1, 2, -1),
+                one = listOf(1u, 2u, UInt.MAX_VALUE),
                 two = listOf(true, false),
                 three = listOf("a", "", "long text"),
-                four = listOf(Point(1, 2), Point(3, 4)),
+                four = listOf(Point(1u, 2u), Point(3u, 4u)),
                 five = listOf(SpecialTypes(UUID.randomUUID(), "x"), SpecialTypes(UUID(0, 0), "")),
                 six = listOf(ByteList.of(1, 2), ByteList.of()),
                 eight = listOf(Empty(), Empty()),
@@ -116,13 +120,19 @@ class BuilderTest {
         // a builder with a list of itself, mapped by a function that calls itself
         val tree =
             Tree(
-                1,
-                listOf(Tree(2, listOf(Tree(3, listOf()), Tree(4, listOf()))), Tree(5, listOf())),
+                1u,
+                listOf(
+                    Tree(2u, listOf(Tree(3u, listOf()), Tree(4u, listOf()))),
+                    Tree(5u, listOf()),
+                ),
             )
         check(treeBuilder(tree), tree)
 
         // a case of a variant
-        check(ShapeTwoBuilder.polygon(IntList.of(3, 4)), ShapeTwo.Polygon(listOf(3, 4)))
+        check(
+            ShapeTwoBuilder.polygon(UIntList.copyOf(listOf(3u, 4u))),
+            ShapeTwo.Polygon(listOf(3u, 4u)),
+        )
     }
 
     /** Creates the builder of the [tree], with the builders of its children. */
@@ -134,45 +144,45 @@ class BuilderTest {
         // the values of a map of the program are mapped to their sources
         val counts: Map<String, Int> = sortedMapOf("a" to 1, "b" to 2)
         val entries: Map<Entry, Entry> =
-            sortedMapOf(Entry(key = "k", value = 1) to Entry(key = "v", value = 2))
+            sortedMapOf(Entry(key = "k", value = 1u) to Entry(key = "v", value = 2u))
         check(
             CollectionsBuilder(
-                seven = Mapped.values(counts) { count: Int -> count * 10 },
+                seven = Mapped.values(counts) { count: Int -> count.toUInt() * 10u },
                 eight =
                     Mapped.values(entries) { value: Entry ->
                         EntryBuilder(key = value.key, value = value.value)
                     },
             ),
             Collections(
-                seven = mapOf("a" to 10, "b" to 20),
-                eight = mapOf(Entry(key = "k", value = 1) to Entry(key = "v", value = 2)),
+                seven = mapOf("a" to 10u, "b" to 20u),
+                eight = mapOf(Entry(key = "k", value = 1u) to Entry(key = "v", value = 2u)),
             ),
         )
 
         // the keys of a map and the elements of a set are in any order, and are written in order
         check(
             CollectionsBuilder(
-                seven = mapOf("z" to 1, "y" to 2, "x" to 3),
+                seven = mapOf("z" to 1u, "y" to 2u, "x" to 3u),
                 ten =
                     listOf(
-                        Entry(key = "b", value = 2),
-                        Entry(key = "a", value = 1),
-                        Entry(key = "b", value = 2),
+                        Entry(key = "b", value = 2u),
+                        Entry(key = "a", value = 1u),
+                        Entry(key = "b", value = 2u),
                     ),
             ),
             Collections(
-                seven = mapOf("x" to 3, "y" to 2, "z" to 1),
-                ten = setOf(Entry(key = "a", value = 1), Entry(key = "b", value = 2)),
+                seven = mapOf("x" to 3u, "y" to 2u, "z" to 1u),
+                ten = setOf(Entry(key = "a", value = 1u), Entry(key = "b", value = 2u)),
             ),
         )
     }
 
     @Test
     fun variants() {
-        check(ShapeBuilder.circle(0), Shape.Circle(0))
-        check(ShapeBuilder.circle(-1), Shape.Circle(-1))
-        check(ShapeBuilder.square(PointBuilder(1, 2)), Shape.Square(Point(1, 2)))
-        check(ShapeBuilder.square(Point(1, 2)), Shape.Square(Point(1, 2)))
+        check(ShapeBuilder.circle(0u), Shape.Circle(0u))
+        check(ShapeBuilder.circle((-1).toUInt()), Shape.Circle((-1).toUInt()))
+        check(ShapeBuilder.square(PointBuilder(1u, 2u)), Shape.Square(Point(1u, 2u)))
+        check(ShapeBuilder.square(Point(1u, 2u)), Shape.Square(Point(1u, 2u)))
         check(ShapeBuilder.text(""), Shape.Text(""))
         check(ShapeBuilder.text("hi"), Shape.Text("hi"))
         check(ShapeBuilder.flag(false), Shape.Flag(false))

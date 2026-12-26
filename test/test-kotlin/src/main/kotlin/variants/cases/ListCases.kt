@@ -17,6 +17,7 @@ import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.SortedMap
 import java.util.SortedSet
 
@@ -47,7 +48,7 @@ sealed interface ListCases : Packet, Comparable<ListCases>, ListCasesView {
 
     override fun asTwo(): ByteList? = (this as? Two)?.value
 
-    override fun asThree(): SortedMap<String, Byte>? = (this as? Three)?.value
+    override fun asThree(): SortedMap<String, UByte>? = (this as? Three)?.value
 
     override fun asFour(): SortedSet<String>? = (this as? Four)?.value
 
@@ -239,12 +240,12 @@ sealed interface ListCases : Packet, Comparable<ListCases>, ListCasesView {
     class Three
     internal constructor(
         /** The value. */
-        val value: SortedMap<String, Byte>,
+        val value: SortedMap<String, UByte>,
         unit: Unit,
     ) : ListCases {
         /** Creates the case. */
         constructor(
-            value: Map<String, Byte>
+            value: Map<String, UByte>
         ) : this(Containers.copyMap(value, Scalars.STRING), Unit)
 
         override fun tagNumber(): Int = 3
@@ -363,7 +364,8 @@ sealed interface ListCases : Packet, Comparable<ListCases>, ListCasesView {
     /** The codecs of the values of the cases. */
     private object Codecs {
         val ONE_CODEC: Codec<ByteList> = Lists.u8List(3)
-        val THREE_CODEC: Codec<SortedMap<String, Byte>> = Containers.map(Scalars.STRING, Scalars.U8)
+        val THREE_CODEC: Codec<SortedMap<String, UByte>> =
+            Containers.map(Scalars.STRING, Unsigned.U8)
         val FOUR_CODEC: Codec<SortedSet<String>> = Containers.set(Scalars.STRING)
     }
 }

@@ -17,6 +17,7 @@ import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.Int128
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A message with integer fields.
@@ -58,13 +59,13 @@ import io.github.protopacket.types.UnknownField
 class IntegerFields
 private constructor(
     /** A `u8` field. */
-    override val one: Byte?,
+    override val one: UByte?,
     /** A `u16` field. */
-    override val two: Short?,
+    override val two: UShort?,
     /** A `u32` field. */
-    override val three: Int?,
+    override val three: UInt?,
     /** A `u64` field. */
-    override val four: Long?,
+    override val four: ULong?,
     /** A `u128` field. */
     override val five: Int128?,
     /** An `i8` field. */
@@ -87,10 +88,10 @@ private constructor(
 ) : Packet, Comparable<IntegerFields>, IntegerFieldsView {
     /** Creates a new [IntegerFields]. */
     constructor(
-        one: Byte? = null,
-        two: Short? = null,
-        three: Int? = null,
-        four: Long? = null,
+        one: UByte? = null,
+        two: UShort? = null,
+        three: UInt? = null,
+        four: ULong? = null,
         five: Int128? = null,
         six: Byte? = null,
         seven: Short? = null,
@@ -116,10 +117,10 @@ private constructor(
 
     /** Creates a copy of the message, with the given values in place of its own. */
     fun copy(
-        one: Byte? = this.one,
-        two: Short? = this.two,
-        three: Int? = this.three,
-        four: Long? = this.four,
+        one: UByte? = this.one,
+        two: UShort? = this.two,
+        three: UInt? = this.three,
+        four: ULong? = this.four,
         five: Int128? = this.five,
         six: Byte? = this.six,
         seven: Short? = this.seven,
@@ -223,11 +224,11 @@ private constructor(
             }
             if (this.three != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.three)
+                writer.writeInt(this.three.toInt())
             }
             if (this.four != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeLong(this.four)
+                writer.writeLong(this.four.toLong())
             }
             if (this.five != null) {
                 index = Messages.startField(writer, ends, index)
@@ -262,19 +263,19 @@ private constructor(
         writer.beginObject()
         if (this.one != null) {
             writer.name("one")
-            writer.value(this.one.toUByte().toLong())
+            writer.value(this.one.toLong())
         }
         if (this.two != null) {
             writer.name("two")
-            writer.value(this.two.toUShort().toLong())
+            writer.value(this.two.toLong())
         }
         if (this.three != null) {
             writer.name("three")
-            writer.value(this.three.toUInt().toLong())
+            writer.value(this.three.toLong())
         }
         if (this.four != null) {
             writer.name("four")
-            writer.value(this.four.toULong().toString())
+            writer.value(this.four.toString())
         }
         if (this.five != null) {
             writer.name("five")
@@ -343,25 +344,25 @@ private constructor(
         if (this.one == null) {
             text.append("null")
         } else {
-            text.append(this.one.toUByte())
+            text.append(this.one)
         }
         text.append(", two=")
         if (this.two == null) {
             text.append("null")
         } else {
-            text.append(this.two.toUShort())
+            text.append(this.two)
         }
         text.append(", three=")
         if (this.three == null) {
             text.append("null")
         } else {
-            text.append(this.three.toUInt())
+            text.append(this.three)
         }
         text.append(", four=")
         if (this.four == null) {
             text.append("null")
         } else {
-            text.append(this.four.toULong())
+            text.append(this.four)
         }
         text.append(", five=")
         if (this.five == null) {
@@ -440,10 +441,10 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): IntegerFields {
             Read.checkLevels(levels_)
             val fields: MessageReader = MessageReader(bytes, start, end)
-            var one: Byte? = null
-            var two: Short? = null
-            var three: Int? = null
-            var four: Long? = null
+            var one: UByte? = null
+            var two: UShort? = null
+            var three: UInt? = null
+            var four: ULong? = null
             var five: Int128? = null
             var six: Byte? = null
             var seven: Short? = null
@@ -455,19 +456,19 @@ private constructor(
                 when (fields.tagNumber()) {
                     1 -> {
                         Read.checkSize(fields.start(), fields.end(), 1)
-                        one = Read.u8(bytes, fields.start())
+                        one = Read.u8(bytes, fields.start()).toUByte()
                     }
                     2 -> {
                         Read.checkSize(fields.start(), fields.end(), 2)
-                        two = Read.u16(bytes, fields.start())
+                        two = Read.u16(bytes, fields.start()).toUShort()
                     }
                     3 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
-                        three = Read.u32(bytes, fields.start())
+                        three = Read.u32(bytes, fields.start()).toUInt()
                     }
                     4 -> {
                         Read.checkSize(fields.start(), fields.end(), 8)
-                        four = Read.u64(bytes, fields.start())
+                        four = Read.u64(bytes, fields.start()).toULong()
                     }
                     5 -> {
                         Read.checkSize(fields.start(), fields.end(), 16)
@@ -545,10 +546,10 @@ private constructor(
             reader.enter()
             reader.beginObject()
             var seen0: Long = 0L
-            var one: Byte? = null
-            var two: Short? = null
-            var three: Int? = null
-            var four: Long? = null
+            var one: UByte? = null
+            var two: UShort? = null
+            var three: UInt? = null
+            var four: ULong? = null
             var five: Int128? = null
             var six: Byte? = null
             var seven: Short? = null
@@ -564,7 +565,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            one = Json.readInt(reader, 0, 0xFF).toByte()
+                            one = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                     }
                     "two" -> {
@@ -572,7 +573,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            two = Json.readInt(reader, 0, 0xFFFF).toShort()
+                            two = Json.readInt(reader, 0, 0xFFFF).toUShort()
                         }
                     }
                     "three" -> {
@@ -580,7 +581,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                     }
                     "four" -> {
@@ -588,7 +589,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            four = Json.readU64(reader)
+                            four = Json.readU64(reader).toULong()
                         }
                     }
                     "five" -> {
@@ -641,19 +642,19 @@ private constructor(
                     }
                     "1" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                        one = Json.decodeBytes(reader, Scalars.U8)
+                        one = Json.decodeBytes(reader, Unsigned.U8)
                     }
                     "2" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                        two = Json.decodeBytes(reader, Scalars.U16)
+                        two = Json.decodeBytes(reader, Unsigned.U16)
                     }
                     "3" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 2)
-                        three = Json.decodeBytes(reader, Scalars.U32)
+                        three = Json.decodeBytes(reader, Unsigned.U32)
                     }
                     "4" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 3)
-                        four = Json.decodeBytes(reader, Scalars.U64)
+                        four = Json.decodeBytes(reader, Unsigned.U64)
                     }
                     "5" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 4)

@@ -8,7 +8,7 @@ import io.github.protopacket.Writer
 /** A builder of a [A], which encodes its fields without creating the struct. */
 class ABuilder(
     /** A field. */
-    val one: Byte
+    val one: UByte
 ) : Source<A> {
     override fun encodeTo(writer: Writer) {
         writer.enter()

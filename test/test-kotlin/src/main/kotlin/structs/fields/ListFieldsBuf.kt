@@ -15,6 +15,7 @@ import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 
 /** A buf of a [ListFields]: its bytes, which its setters rewrite. */
@@ -26,7 +27,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     override val two: ByteList
         get() = asRef().two
 
-    override val three: Map<String, Byte>
+    override val three: Map<String, UByte>
         get() = asRef().three
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -68,7 +69,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
             Edits.listWithElement(
                 bytes_,
                 Structs.entry(bytes_, 3, 1, 0, bytes_.size),
-                Scalars.U8,
+                Scalars.I8,
                 index,
                 value,
             )
@@ -76,7 +77,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Map<out String, Byte>) {
+    fun setThree(three: Map<out String, UByte>) {
         val writer: Writer = Writer()
         writer.enter()
         THREE_ENCODER.encode(three, writer)
@@ -84,13 +85,13 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `three` field. */
-    fun setThreeEntry(key: String, value: Byte) {
+    fun setThreeEntry(key: String, value: UByte) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 3, 1, 1, bytes_.size),
                 Scalars.STRING,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
                 value,
             )
@@ -104,7 +105,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
                 bytes_,
                 Structs.entry(bytes_, 3, 1, 1, bytes_.size),
                 Scalars.STRING,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 3, 1, 1, writer)
@@ -126,8 +127,8 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
 
     companion object {
         private val ONE_ENCODER: Codec<ByteList> = Lists.u8List(3)
-        private val THREE_ENCODER: Encoder<Map<out String, Byte>> =
-            Encoders.map(Scalars.STRING, Scalars.U8)
+        private val THREE_ENCODER: Encoder<Map<out String, UByte>> =
+            Encoders.map(Scalars.STRING, Unsigned.U8)
 
         /**
          * Creates a buf of a copy of the encoded `bytes`, which it checks.

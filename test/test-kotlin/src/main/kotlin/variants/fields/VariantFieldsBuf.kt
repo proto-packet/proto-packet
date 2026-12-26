@@ -20,7 +20,7 @@ class VariantFieldsBuf private constructor(private var bytes_: ByteArray) :
     override val two: ShapeRef?
         get() = asRef().two
 
-    override val three: Byte
+    override val three: UByte
         get() = asRef().three
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -51,7 +51,7 @@ class VariantFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `three` field. */
-    override fun setThree(three: Byte) {
+    override fun setThree(three: UByte) {
         Structs.putByte(bytes_, 0, three.toInt())
     }
 

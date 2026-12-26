@@ -10,7 +10,7 @@ class FlagsBuilder(
     /** A `bool` field. */
     val set: Boolean,
     /** An optional field, which keeps the struct fixed-size. */
-    val count: Byte? = null,
+    val count: UByte? = null,
 ) : Source<Flags> {
     override fun encodeTo(writer: Writer) {
         writer.enter()

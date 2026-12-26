@@ -11,14 +11,14 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Stride]: its bytes, which its setters rewrite. */
 class StrideBuf private constructor(private var bytes_: ByteArray) : StrideView, StrideViewMut {
-    override val distance: Byte
+    override val distance: UByte
         get() = asRef().distance
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): StrideRef = StrideRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `distance` field. */
-    override fun setDistance(distance: Byte) {
+    override fun setDistance(distance: UByte) {
         Structs.putByte(bytes_, 0, distance.toInt())
     }
 

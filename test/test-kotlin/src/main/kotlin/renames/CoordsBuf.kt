@@ -11,31 +11,31 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Coords]: its bytes, which its setters rewrite. */
 class CoordsBuf private constructor(private var bytes_: ByteArray) : CoordsView, CoordsViewMut {
-    override val x: Int
+    override val x: UInt
         get() = asRef().x
 
-    override val y: Int
+    override val y: UInt
         get() = asRef().y
 
-    override val setY: Int
+    override val setY: UInt
         get() = asRef().setY
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): CoordsRef = CoordsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `x` field. */
-    override fun setX(x: Int) {
-        Structs.putInt(bytes_, 0, x)
+    override fun setX(x: UInt) {
+        Structs.putInt(bytes_, 0, x.toInt())
     }
 
     /** Sets the `y` field. */
-    override fun setY(y: Int) {
-        Structs.putInt(bytes_, 4, y)
+    override fun setY(y: UInt) {
+        Structs.putInt(bytes_, 4, y.toInt())
     }
 
     /** Sets the `setY` field. */
-    override fun setSetY(setY: Int) {
-        Structs.putInt(bytes_, 8, setY)
+    override fun setSetY(setY: UInt) {
+        Structs.putInt(bytes_, 8, setY.toInt())
     }
 
     /** Decodes the value. */

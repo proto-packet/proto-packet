@@ -11,11 +11,11 @@ import io.github.protopacket.codec.Json
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A variant that holds itself, with a case of each kind that is a level below it.
@@ -43,7 +43,7 @@ sealed interface Fruit : Packet, Comparable<Fruit>, FruitView {
     /** Gets the tag number of the case. */
     override fun tagNumber(): Int
 
-    override fun asSeed(): Int? = (this as? Seed)?.value
+    override fun asSeed(): UInt? = (this as? Seed)?.value
 
     override fun asLeaf(): levels.structs.Leaf? = (this as? Leaf)?.value
 
@@ -90,7 +90,7 @@ sealed interface Fruit : Packet, Comparable<Fruit>, FruitView {
             return when (tagNumber) {
                 1 -> {
                     Read.checkSize(valueStart, end, 4)
-                    Seed(Read.u32(bytes, valueStart))
+                    Seed(Read.u32(bytes, valueStart).toUInt())
                 }
                 2 -> {
                     Leaf(levels.structs.Leaf.decode(bytes, valueStart, end, levels_ - 1))
@@ -139,8 +139,8 @@ sealed interface Fruit : Packet, Comparable<Fruit>, FruitView {
                 val name: String = Json.caseName(reader)
                 value =
                     when (name) {
-                        "Seed" -> Seed(Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt())
-                        "1" -> Seed(Json.decodeBytes(reader, Scalars.U32))
+                        "Seed" -> Seed(Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt())
+                        "1" -> Seed(Json.decodeBytes(reader, Unsigned.U32))
                         "Leaf" -> Leaf(levels.structs.Leaf.readJson(reader))
                         "2" -> Leaf(Json.decodeBytes(reader, levels.structs.Leaf.CODEC))
                         "Bud" -> Bud(levels.structs.Bud.readJson(reader))
@@ -164,21 +164,21 @@ sealed interface Fruit : Packet, Comparable<Fruit>, FruitView {
     /** A number, which has no levels. */
     class Seed(
         /** The value. */
-        val value: Int
+        val value: UInt
     ) : Fruit {
         override fun tagNumber(): Int = 1
 
         override fun encodeTo(writer: Writer) {
             writer.enter()
             writer.writeShort(1)
-            writer.writeInt(this.value)
+            writer.writeInt(this.value.toInt())
             writer.exit()
         }
 
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Seed")
-            writer.value(this.value.toUInt().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -189,7 +189,7 @@ sealed interface Fruit : Packet, Comparable<Fruit>, FruitView {
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Seed(")
             text.append("value=")
-            text.append(this.value.toUInt())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }

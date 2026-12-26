@@ -15,31 +15,31 @@ class FunctionNamesBuf private constructor(private var bytes_: ByteArray) : Func
 
     override fun tagNumber(): Int = asRef().tagNumber()
 
-    override fun asBytes(): Byte? = asRef().asBytes()
+    override fun asBytes(): UByte? = asRef().asBytes()
 
-    override fun asRef_(): Byte? = asRef().asRef_()
+    override fun asRef_(): UByte? = asRef().asRef_()
 
-    override fun asVariant(): Byte? = asRef().asVariant()
+    override fun asVariant(): UByte? = asRef().asVariant()
 
-    override fun asView(): Byte? = asRef().asView()
+    override fun asView(): UByte? = asRef().asView()
 
     /** Sets the value to the `Bytes` case. */
-    fun setBytes(value: Byte) {
+    fun setBytes(value: UByte) {
         bytes_ = FunctionNamesBuilder.bytes(value).encode()
     }
 
     /** Sets the value to the `Ref` case. */
-    fun setRef(value: Byte) {
+    fun setRef(value: UByte) {
         bytes_ = FunctionNamesBuilder.ref(value).encode()
     }
 
     /** Sets the value to the `Variant` case. */
-    fun setVariant(value: Byte) {
+    fun setVariant(value: UByte) {
         bytes_ = FunctionNamesBuilder.variant(value).encode()
     }
 
     /** Sets the value to the `View` case. */
-    fun setView(value: Byte) {
+    fun setView(value: UByte) {
         bytes_ = FunctionNamesBuilder.view(value).encode()
     }
 

@@ -25,10 +25,10 @@ interface ArrayFieldsView : Source<ArrayFields> {
     val four: List<ByteList>
 
     /** An optional array. */
-    val five: List<Short>?
+    val five: List<UShort>?
 
     /** A list of arrays. */
-    val six: List<List<Int>>
+    val six: List<List<UInt>>
 
     /** An array of variable-size elements. */
     val seven: List<String>

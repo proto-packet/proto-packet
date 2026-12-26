@@ -15,6 +15,7 @@ import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A variant with a renamed case.
@@ -41,11 +42,11 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
     /** Gets the tag number of the case. */
     override fun tagNumber(): kotlin.Int
 
-    override fun asCount(): kotlin.Int? = (this as? Count)?.value
+    override fun asCount(): UInt? = (this as? Count)?.value
 
     override fun asString(): kotlin.String? = (this as? String)?.value
 
-    override fun asCompanion(): Byte? = (this as? Companion_)?.value
+    override fun asCompanion(): UByte? = (this as? Companion_)?.value
 
     override fun isUnrecognized(): Boolean = this is Unrecognized_
 
@@ -92,14 +93,14 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
             return when (tagNumber) {
                 1 -> {
                     Read.checkSize(valueStart, end, 4)
-                    Count(Read.u32(bytes, valueStart))
+                    Count(Read.u32(bytes, valueStart).toUInt())
                 }
                 2 -> {
                     String(Read.string(bytes, valueStart, end))
                 }
                 3 -> {
                     Read.checkSize(valueStart, end, 1)
-                    Companion_(Read.u8(bytes, valueStart))
+                    Companion_(Read.u8(bytes, valueStart).toUByte())
                 }
                 4 -> {
                     Read.checkSize(valueStart, end, 0)
@@ -145,12 +146,12 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
                 val name: kotlin.String = Json.caseName(reader)
                 value =
                     when (name) {
-                        "Number" -> Count(Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt())
-                        "1" -> Count(Json.decodeBytes(reader, Scalars.U32))
+                        "Number" -> Count(Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt())
+                        "1" -> Count(Json.decodeBytes(reader, Unsigned.U32))
                         "String" -> String(reader.nextString())
                         "2" -> String(Json.decodeBytes(reader, Scalars.STRING))
-                        "Companion" -> Companion_(Json.readInt(reader, 0, 0xFF).toByte())
-                        "3" -> Companion_(Json.decodeBytes(reader, Scalars.U8))
+                        "Companion" -> Companion_(Json.readInt(reader, 0, 0xFF).toUByte())
+                        "3" -> Companion_(Json.decodeBytes(reader, Unsigned.U8))
                         "Unrecognized" -> {
                             reader.nextNull()
                             Unrecognized_
@@ -174,21 +175,21 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
     /** A renamed case. */
     class Count(
         /** The value. */
-        val value: kotlin.Int
+        val value: UInt
     ) : Value {
         override fun tagNumber(): kotlin.Int = 1
 
         override fun encodeTo(writer: Writer) {
             writer.enter()
             writer.writeShort(1)
-            writer.writeInt(this.value)
+            writer.writeInt(this.value.toInt())
             writer.exit()
         }
 
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Number")
-            writer.value(this.value.toUInt().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -199,7 +200,7 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
         override fun toString(): kotlin.String {
             val text: StringBuilder = StringBuilder("Count(")
             text.append("value=")
-            text.append(this.value.toUInt())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }
@@ -240,7 +241,7 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
     /** A case named like the companion object. */
     class Companion_(
         /** The value. */
-        val value: Byte
+        val value: UByte
     ) : Value {
         override fun tagNumber(): kotlin.Int = 3
 
@@ -254,7 +255,7 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Companion")
-            writer.value(this.value.toUByte().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -265,7 +266,7 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
         override fun toString(): kotlin.String {
             val text: StringBuilder = StringBuilder("Companion_(")
             text.append("value=")
-            text.append(this.value.toUByte())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }

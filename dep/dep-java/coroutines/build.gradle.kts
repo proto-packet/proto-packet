@@ -16,7 +16,7 @@ repositories {
 val ktfmt: Configuration = configurations.create("ktfmt")
 
 dependencies {
-    api(project(":"))
+    api(project(":proto-packet-kotlin"))
     api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     ktfmt("com.facebook:ktfmt:0.64")
 }

@@ -24,7 +24,7 @@ import levels.structs.LeafRef
  * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
 class VineBuf private constructor(private var bytes_: ByteArray) : VineView, MutableMessage<Vine> {
-    override val length: Int?
+    override val length: UInt?
         get() = asRef().length
 
     override val leaf: LeafRef?
@@ -52,13 +52,13 @@ class VineBuf private constructor(private var bytes_: ByteArray) : VineView, Mut
      *
      * A `null` clears it.
      */
-    fun setLength(length: Int?) {
+    fun setLength(length: UInt?) {
         if (length == null) {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            writer.writeInt(length)
+            writer.writeInt(length.toInt())
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
     }

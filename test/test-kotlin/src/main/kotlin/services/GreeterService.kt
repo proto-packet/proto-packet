@@ -5,13 +5,12 @@ package services
 import enums.colors.Color
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
-import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.Service
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Optional
 import structs.nested.Point
 
@@ -48,17 +47,17 @@ class GreeterService<C>(
                 val response: Optional<Color> =
                     this.service.color(
                         context,
-                        Payloads.decodeRequest(Scalars.U16, format, request),
+                        Payloads.decodeRequest(Unsigned.U16, format, request),
                     )
                 Payloads.encodeResponse(COLOR_RESPONSE_CODEC, format, response)
             }
             "sum" -> {
-                val response: Long =
+                val response: ULong =
                     this.service.sum(
                         context,
-                        Payloads.decodeRequest(Lists.U32_LIST, format, request),
+                        Payloads.decodeRequest(Unsigned.U32_LIST, format, request),
                     )
-                Payloads.encodeResponse(Scalars.U64, format, response)
+                Payloads.encodeResponse(Unsigned.U64, format, response)
             }
             else -> throw ServiceException(ServiceErrorReason.NOT_FOUND)
         }

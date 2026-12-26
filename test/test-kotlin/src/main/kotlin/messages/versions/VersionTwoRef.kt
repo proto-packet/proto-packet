@@ -29,10 +29,10 @@ private constructor(
                 if (it < 0) null else Read.bool(bytes_, Read.rangeStart(it))
             }
 
-    override val id: Int?
+    override val id: UInt?
         get() =
             Messages.find(bytes_, start_, end_, 2).let {
-                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it)).toUInt()
             }
 
     override val score: Float?

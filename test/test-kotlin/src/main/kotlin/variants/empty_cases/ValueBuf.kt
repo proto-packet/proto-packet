@@ -17,7 +17,7 @@ class ValueBuf private constructor(private var bytes_: ByteArray) : ValueView {
 
     override fun isNone(): Boolean = asRef().isNone()
 
-    override fun asNumber(): Int? = asRef().asNumber()
+    override fun asNumber(): UInt? = asRef().asNumber()
 
     override fun isUnknown(): Boolean = asRef().isUnknown()
 
@@ -27,7 +27,7 @@ class ValueBuf private constructor(private var bytes_: ByteArray) : ValueView {
     }
 
     /** Sets the value to the `Number` case. */
-    fun setNumber(value: Int) {
+    fun setNumber(value: UInt) {
         bytes_ = ValueBuilder.number(value).encode()
     }
 

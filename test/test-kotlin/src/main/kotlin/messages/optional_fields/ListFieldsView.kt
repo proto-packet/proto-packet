@@ -21,7 +21,7 @@ interface ListFieldsView : MessageView<ListFields> {
     val two: Optional<ByteList>?
 
     /** An optional map field. */
-    val three: Optional<out Map<String, Byte>>?
+    val three: Optional<out Map<String, UByte>>?
 
     /**
      * The fields the message doesn't know, which it writes back.

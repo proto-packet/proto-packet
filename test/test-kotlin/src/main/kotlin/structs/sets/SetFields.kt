@@ -16,6 +16,7 @@ import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.SortedSet
 import java.util.UUID
 import structs.empty.Empty
@@ -55,7 +56,7 @@ import structs.nested.Point
 class SetFields
 private constructor(
     /** A set of fixed-size elements. */
-    override val one: SortedSet<Int>,
+    override val one: SortedSet<UInt>,
     /** A set of variable-size elements. */
     override val two: SortedSet<String>,
     /** A set of structs. */
@@ -63,7 +64,7 @@ private constructor(
     /** A set of lists. */
     override val four: SortedSet<ByteList>,
     /** A set of sets. */
-    override val five: SortedSet<SortedSet<Byte>>,
+    override val five: SortedSet<SortedSet<UByte>>,
     /** An optional set. */
     override val six: SortedSet<UUID>?,
     /** A set of elements of no size. */
@@ -74,16 +75,16 @@ private constructor(
 ) : Packet, Comparable<SetFields>, SetFieldsView {
     /** Creates a new [SetFields]. */
     constructor(
-        one: Set<Int>,
+        one: Set<UInt>,
         two: Set<String>,
         three: Set<Point>,
         four: Set<ByteList>,
-        five: Set<SortedSet<Byte>>,
+        five: Set<SortedSet<UByte>>,
         six: Set<UUID>? = null,
         seven: Set<Empty>,
         eight: Set<Boolean>,
     ) : this(
-        Containers.copySet(one, Scalars.U32),
+        Containers.copySet(one, Unsigned.U32),
         Containers.copySet(two, Scalars.STRING),
         Containers.copySet(three, Point.CODEC),
         Containers.copySet(four, Lists.U8_LIST),
@@ -96,11 +97,11 @@ private constructor(
 
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
-        one: Set<Int> = this.one,
+        one: Set<UInt> = this.one,
         two: Set<String> = this.two,
         three: Set<Point> = this.three,
         four: Set<ByteList> = this.four,
-        five: Set<SortedSet<Byte>> = this.five,
+        five: Set<SortedSet<UByte>> = this.five,
         six: Set<UUID>? = this.six,
         seven: Set<Empty> = this.seven,
         eight: Set<Boolean> = this.eight,
@@ -253,16 +254,16 @@ private constructor(
                 ::readJson,
             )
 
-        private val ONE_CODEC: Codec<SortedSet<Int>> = Containers.set(Scalars.U32)
+        private val ONE_CODEC: Codec<SortedSet<UInt>> = Containers.set(Unsigned.U32)
         private val TWO_CODEC: Codec<SortedSet<String>> = Containers.set(Scalars.STRING)
         private val THREE_CODEC: Codec<SortedSet<Point>> = Containers.set(Point.CODEC)
         private val FOUR_CODEC: Codec<SortedSet<ByteList>> = Containers.set(Lists.U8_LIST)
-        private val FIVE_CODEC: Codec<SortedSet<SortedSet<Byte>>> =
-            Containers.set(Containers.set(Scalars.U8))
+        private val FIVE_CODEC: Codec<SortedSet<SortedSet<UByte>>> =
+            Containers.set(Containers.set(Unsigned.U8))
         private val SIX_CODEC: Codec<SortedSet<UUID>> = Containers.set(Scalars.UUID_CODEC)
         private val SEVEN_CODEC: Codec<SortedSet<Empty>> = Containers.set(Empty.CODEC)
         private val EIGHT_CODEC: Codec<SortedSet<Boolean>> = Containers.set(Scalars.BOOL)
-        private val FIVE_ELEMENT_CODEC: Codec<SortedSet<Byte>> = Containers.set(Scalars.U8)
+        private val FIVE_ELEMENT_CODEC: Codec<SortedSet<UByte>> = Containers.set(Unsigned.U8)
 
         /**
          * Decodes a value from all of the `bytes`.
@@ -290,7 +291,7 @@ private constructor(
             val ends: Int = start + 1
             var entryStart: Int = ends + 28
             var entryEnd: Int = Read.end(bytes, ends, 0, entryStart, end)
-            val one: SortedSet<Int> = ONE_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
+            val one: SortedSet<UInt> = ONE_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 1, entryStart, end)
             val two: SortedSet<String> = TWO_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
@@ -304,7 +305,7 @@ private constructor(
                 FOUR_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 4, entryStart, end)
-            val five: SortedSet<SortedSet<Byte>> =
+            val five: SortedSet<SortedSet<UByte>> =
                 FIVE_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 5, entryStart, end)
@@ -349,11 +350,11 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): SetFields {
             reader.enter()
-            var one: SortedSet<Int>? = null
+            var one: SortedSet<UInt>? = null
             var two: SortedSet<String>? = null
             var three: SortedSet<Point>? = null
             var four: SortedSet<ByteList>? = null
-            var five: SortedSet<SortedSet<Byte>>? = null
+            var five: SortedSet<SortedSet<UByte>>? = null
             var six: SortedSet<UUID>? = null
             var seven: SortedSet<Empty>? = null
             var eight: SortedSet<Boolean>? = null

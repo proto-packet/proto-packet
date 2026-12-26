@@ -11,7 +11,7 @@ import io.github.protopacket.Source
  */
 interface FlagHolderViewMut : FlagHolderView {
     /** Sets the `first` field. */
-    fun setFirst(first: Byte)
+    fun setFirst(first: UByte)
 
     /** Sets the `flags` field. */
     fun setFlags(flags: Source<Flags>)

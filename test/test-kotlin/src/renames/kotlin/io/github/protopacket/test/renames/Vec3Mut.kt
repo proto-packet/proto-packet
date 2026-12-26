@@ -22,13 +22,13 @@ private constructor(
     private val start_: kotlin.Int,
     private val end_: kotlin.Int,
 ) : Vec3View, Vec3ViewMut {
-    override val first: kotlin.Int
+    override val first: UInt
         get() = asRef().first
 
-    override val when_: kotlin.Int
+    override val when_: UInt
         get() = asRef().when_
 
-    override val copy_: kotlin.Int
+    override val copy_: UInt
         get() = asRef().copy_
 
     override val count: IntRef
@@ -51,18 +51,18 @@ private constructor(
     }
 
     /** Sets the `first` field. */
-    override fun setFirst(first: kotlin.Int) {
-        Structs.putInt(bytes_, start_, first)
+    override fun setFirst(first: UInt) {
+        Structs.putInt(bytes_, start_, first.toInt())
     }
 
     /** Sets the `when_` field. */
-    override fun setWhen_(when_: kotlin.Int) {
-        Structs.putInt(bytes_, start_ + 4, when_)
+    override fun setWhen_(when_: UInt) {
+        Structs.putInt(bytes_, start_ + 4, when_.toInt())
     }
 
     /** Sets the `copy_` field. */
-    override fun setCopy_(copy_: kotlin.Int) {
-        Structs.putInt(bytes_, start_ + 8, copy_)
+    override fun setCopy_(copy_: UInt) {
+        Structs.putInt(bytes_, start_ + 8, copy_.toInt())
     }
 
     /** Sets the `count` field. */

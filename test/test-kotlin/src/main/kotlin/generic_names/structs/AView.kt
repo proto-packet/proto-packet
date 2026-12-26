@@ -11,5 +11,5 @@ import io.github.protopacket.Source
  */
 interface AView : Source<A> {
     /** A field. */
-    val one: Byte
+    val one: UByte
 }

@@ -8,9 +8,9 @@ import io.github.protopacket.Writer
 /** A builder of a [Pair], which encodes its fields without creating the struct. */
 class PairBuilder(
     /** The optional field. */
-    val first: Byte? = null,
+    val first: UByte? = null,
     /** The field after it. */
-    val second: Short,
+    val second: UShort,
 ) : Source<Pair> {
     override fun encodeTo(writer: Writer) {
         writer.enter()

@@ -16,6 +16,7 @@ import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * The first version of a message.
@@ -33,7 +34,7 @@ import io.github.protopacket.types.UnknownField
 class VersionOne
 private constructor(
     /** The id. */
-    override val id: Int?,
+    override val id: UInt?,
     /** The name. */
     override val name: String?,
     /**
@@ -46,7 +47,7 @@ private constructor(
 ) : Packet, Comparable<VersionOne>, VersionOneView {
     /** Creates a new [VersionOne]. */
     constructor(
-        id: Int? = null,
+        id: UInt? = null,
         name: String? = null,
         unknownFields: List<UnknownField> = emptyList(),
     ) : this(
@@ -59,7 +60,7 @@ private constructor(
 
     /** Creates a copy of the message, with the given values in place of its own. */
     fun copy(
-        id: Int? = this.id,
+        id: UInt? = this.id,
         name: String? = this.name,
         unknownFields: List<UnknownField> = this.unknownFields,
     ): VersionOne = VersionOne(id, name, unknownFields)
@@ -104,7 +105,7 @@ private constructor(
             index = Messages.writeUnknownFields(writer, this.unknownFields, 0, 2, ends, index)
             if (this.id != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.id)
+                writer.writeInt(this.id.toInt())
             }
             index = Messages.writeUnknownFields(writer, this.unknownFields, 2, 4, ends, index)
             if (this.name != null) {
@@ -120,7 +121,7 @@ private constructor(
         writer.beginObject()
         if (this.id != null) {
             writer.name("id")
-            writer.value(this.id.toUInt().toLong())
+            writer.value(this.id.toLong())
         }
         if (this.name != null) {
             writer.name("name")
@@ -153,7 +154,7 @@ private constructor(
         if (this.id == null) {
             text.append("null")
         } else {
-            text.append(this.id.toUInt())
+            text.append(this.id)
         }
         text.append(", name=")
         if (this.name == null) {
@@ -202,14 +203,14 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): VersionOne {
             Read.checkLevels(levels_)
             val fields: MessageReader = MessageReader(bytes, start, end)
-            var id: Int? = null
+            var id: UInt? = null
             var name: String? = null
             var unknownFields: List<UnknownField>? = null
             while (fields.next()) {
                 when (fields.tagNumber()) {
                     2 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
-                        id = Read.u32(bytes, fields.start())
+                        id = Read.u32(bytes, fields.start()).toUInt()
                     }
                     4 -> {
                         name = Read.string(bytes, fields.start(), fields.end())
@@ -253,7 +254,7 @@ private constructor(
             reader.enter()
             reader.beginObject()
             var seen0: Long = 0L
-            var id: Int? = null
+            var id: UInt? = null
             var name_: String? = null
             var unknownFields: List<UnknownField>? = null
             while (reader.hasNext()) {
@@ -264,7 +265,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            id = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            id = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                     }
                     "name" -> {
@@ -277,7 +278,7 @@ private constructor(
                     }
                     "2" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                        id = Json.decodeBytes(reader, Scalars.U32)
+                        id = Json.decodeBytes(reader, Unsigned.U32)
                     }
                     "4" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 1)

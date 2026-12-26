@@ -21,8 +21,8 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : CardView {
-    override val rank: Byte
-        get() = Read.u8(bytes_, start_)
+    override val rank: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
     override val price: AmountRef
         get() = AmountRef.VIEWER.view(bytes_, start_ + 1, start_ + 7)

@@ -4,7 +4,7 @@ import io.github.protopacket.EncodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.FloatList
-import io.github.protopacket.types.IntList
+import io.github.protopacket.unsigned.UIntList
 import java.util.UUID
 import messages.collections.Collections
 import messages.collections.CollectionsBuf
@@ -40,7 +40,7 @@ class ElementSettersTest {
                 .copy(
                     one = listOf(1f, 9f, 3f),
                     two = listOf(true, true),
-                    three = listOf(Point(7, 7), Point(3, 4)),
+                    three = listOf(Point(7u, 7u), Point(3u, 4u)),
                     four = listOf(bytes(1, 2, 3), bytes(0, 0, 0)),
                 )
         val encoded: ByteArray = arrays().encode()
@@ -52,14 +52,16 @@ class ElementSettersTest {
 
         // an element of a list or an array in the tail is set by writing the field again
         val tail: ArrayFieldsBuf = ArrayFieldsBuf.from(arrays())
-        tail.setSixAt(1, IntList.of(9, 9))
+        tail.setSixAt(1, UIntList.copyOf(listOf(9u, 9u)))
         tail.setSevenAt(0, "long text")
-        assertThrows(IndexOutOfBoundsException::class.java) { tail.setSixAt(2, IntList.of(0, 0)) }
+        assertThrows(IndexOutOfBoundsException::class.java) {
+            tail.setSixAt(2, UIntList.copyOf(listOf(0u, 0u)))
+        }
         assertThrows(IndexOutOfBoundsException::class.java) { tail.setSevenAt(2, "") }
         val written: ArrayFields =
             arrays()
                 .copy(
-                    six = listOf(IntList.of(1, 2), IntList.of(9, 9)),
+                    six = listOf(UIntList.copyOf(listOf(1u, 2u)), UIntList.copyOf(listOf(9u, 9u))),
                     seven = listOf("long text", "bc"),
                 )
         assertArrayEquals(written.encode(), tail.encode())
@@ -70,21 +72,22 @@ class ElementSettersTest {
     fun optionalElements() {
         // an absent array has no elements in any form
         val mut: ArrayFieldsMut = ArrayFieldsMut.of(arrays().encode())
-        assertThrows(IndexOutOfBoundsException::class.java) { mut.setFiveAt(0, 1) }
+        assertThrows(IndexOutOfBoundsException::class.java) { mut.setFiveAt(0, 1u) }
         val buf: ArrayFieldsBuf = ArrayFieldsBuf.from(arrays())
-        assertThrows(IndexOutOfBoundsException::class.java) { buf.setFiveAt(0, 1) }
+        assertThrows(IndexOutOfBoundsException::class.java) { buf.setFiveAt(0, 1u) }
         assertThrows(IndexOutOfBoundsException::class.java) { buf.setEightAt(0, ByteList.of()) }
         assertArrayEquals(arrays().encode(), buf.encode())
 
         // an element of a present array is set in every form
         val eight: List<ByteList> = listOf(bytes(1), bytes(2))
-        val present: ArrayFields = arrays().copy(five = listOf(1, 2, 3, 4), eight = eight)
-        val fived: ArrayFields = present.copy(five = listOf(1, 9, 3, 4))
+        val present: ArrayFields =
+            arrays().copy(five = listOf<UShort>(1u, 2u, 3u, 4u), eight = eight)
+        val fived: ArrayFields = present.copy(five = listOf<UShort>(1u, 9u, 3u, 4u))
         val encoded: ByteArray = present.encode()
         val presentBuf: ArrayFieldsBuf = ArrayFieldsBuf.from(present)
         for (view: ArrayFieldsViewMut in listOf(ArrayFieldsMut.of(encoded), presentBuf)) {
-            view.setFiveAt(1, 9)
-            assertThrows(IndexOutOfBoundsException::class.java) { view.setFiveAt(4, 9) }
+            view.setFiveAt(1, 9u)
+            assertThrows(IndexOutOfBoundsException::class.java) { view.setFiveAt(4, 9u) }
         }
         assertArrayEquals(fived.encode(), encoded)
         assertArrayEquals(fived.encode(), presentBuf.encode())
@@ -102,37 +105,40 @@ class ElementSettersTest {
         val value: MapFields =
             emptyMaps()
                 .copy(
-                    one = mapOf(1 to 10L, 3 to 30L),
+                    one = mapOf(1u to 10uL, 3u to 30uL),
                     two = mapOf("b" to "x"),
-                    seven = mapOf(4 to Empty()),
+                    seven = mapOf(4u to Empty()),
                 )
         val buf: MapFieldsBuf = MapFieldsBuf.from(value)
 
         // a key is added in order, and a key that is there gets the new value
-        for ((key, entry) in listOf(2 to 20L, 3 to 33L, 0 to 0L, 9 to -1L)) {
+        for ((key, entry) in listOf(2u to 20uL, 3u to 33uL, 0u to 0uL, 9u to ULong.MAX_VALUE)) {
             buf.setOneEntry(key, entry)
         }
         buf.setTwoEntry("a", "y")
         val special = SpecialTypes(KEY, "v")
-        buf.setThreeEntry(Point(1, 2), special)
-        buf.setSevenEntry(2, Empty())
+        buf.setThreeEntry(Point(1u, 2u), special)
+        buf.setSevenEntry(2u, Empty())
         val expected: MapFields =
             value.copy(
-                one = mapOf(0 to 0L, 1 to 10L, 2 to 20L, 3 to 33L, 9 to -1L),
+                one = mapOf(0u to 0uL, 1u to 10uL, 2u to 20uL, 3u to 33uL, 9u to ULong.MAX_VALUE),
                 two = mapOf("a" to "y", "b" to "x"),
-                three = mapOf(Point(1, 2) to special),
-                seven = mapOf(2 to Empty(), 4 to Empty()),
+                three = mapOf(Point(1u, 2u) to special),
+                seven = mapOf(2u to Empty(), 4u to Empty()),
             )
         assertArrayEquals(expected.encode(), buf.encode())
 
         // a removed key is gone, and a key that isn't there changes nothing
-        assertTrue(buf.removeOneEntry(1))
-        assertFalse(buf.removeOneEntry(5))
+        assertTrue(buf.removeOneEntry(1u))
+        assertFalse(buf.removeOneEntry(5u))
         for (key in listOf("a", "b")) {
             assertTrue(buf.removeTwoEntry(key), key)
         }
         val removed: MapFields =
-            expected.copy(one = mapOf(0 to 0L, 2 to 20L, 3 to 33L, 9 to -1L), two = mapOf())
+            expected.copy(
+                one = mapOf(0u to 0uL, 2u to 20uL, 3u to 33uL, 9u to ULong.MAX_VALUE),
+                two = mapOf(),
+            )
         assertArrayEquals(removed.encode(), buf.encode())
         assertEquals(removed, MapFieldsBuf.of(buf.encode()).decode())
     }
@@ -153,7 +159,7 @@ class ElementSettersTest {
         // a set adds and removes in order, and an absent set gets its first element
         val value =
             SetFields(
-                setOf(7),
+                setOf(7u),
                 setOf("a"),
                 setOf(),
                 setOf(),
@@ -165,8 +171,8 @@ class ElementSettersTest {
         val buf: SetFieldsBuf = SetFieldsBuf.from(value)
         assertTrue(buf.addTwoElement("b"))
         assertFalse(buf.addTwoElement("b"))
-        assertTrue(buf.removeOneElement(7))
-        assertFalse(buf.removeOneElement(7))
+        assertTrue(buf.removeOneElement(7u))
+        assertFalse(buf.removeOneElement(7u))
         assertFalse(buf.removeSixElement(KEY))
         assertTrue(buf.addSixElement(KEY))
         assertTrue(buf.addEightElement(false))
@@ -188,25 +194,25 @@ class ElementSettersTest {
         val buf: CollectionsBuf = CollectionsBuf.from(Collections())
 
         // an absent field has no elements, and an absent map gets its first entry
-        assertThrows(IndexOutOfBoundsException::class.java) { buf.setOneAt(0, 1) }
-        assertThrows(IndexOutOfBoundsException::class.java) { buf.setFourAt(0, 1) }
-        buf.setSevenEntry("k", 5)
+        assertThrows(IndexOutOfBoundsException::class.java) { buf.setOneAt(0, 1u) }
+        assertThrows(IndexOutOfBoundsException::class.java) { buf.setFourAt(0, 1u) }
+        buf.setSevenEntry("k", 5u)
 
-        buf.setOne(IntList.of(1, 2, 3))
-        buf.setOneAt(2, 9)
+        buf.setOne(UIntList.copyOf(listOf(1u, 2u, 3u)))
+        buf.setOneAt(2, 9u)
         buf.setTwo(listOf("a", "b"))
         buf.setTwoAt(0, "long")
         buf.setThree(listOf(Entry()))
-        val entry = Entry(key = "e", value = 4)
+        val entry = Entry(key = "e", value = 4u)
         buf.setThreeAt(0, entry)
         assertTrue(buf.addTenElement(entry))
         assertFalse(buf.addTenElement(entry))
         val expected =
             Collections(
-                one = listOf(1, 2, 9),
+                one = listOf(1u, 2u, 9u),
                 two = listOf("long", "b"),
                 three = listOf(entry),
-                seven = mapOf("k" to 5),
+                seven = mapOf("k" to 5u),
                 ten = setOf(entry),
             )
         assertEquals(expected, buf.decode())
@@ -224,7 +230,7 @@ class ElementSettersTest {
         val buf: TreeBuf = TreeBuf.from(trees(1))
         buf.setChildren(listOf(trees(1)))
         buf.setChildrenAt(0, trees(Packet.MAX_NESTED_LEVELS - 1))
-        val expected = Tree(1, listOf(trees(Packet.MAX_NESTED_LEVELS - 1)))
+        val expected = Tree(1u, listOf(trees(Packet.MAX_NESTED_LEVELS - 1)))
         assertArrayEquals(expected.encode(), buf.encode())
         assertThrows(EncodeException::class.java) {
             buf.setChildrenAt(0, trees(Packet.MAX_NESTED_LEVELS))
@@ -245,9 +251,9 @@ class ElementSettersTest {
             ArrayFields(
                 one = listOf(1f, 2f, 3f),
                 two = listOf(true, false),
-                three = listOf(Point(1, 2), Point(3, 4)),
+                three = listOf(Point(1u, 2u), Point(3u, 4u)),
                 four = listOf(bytes(1, 2, 3), bytes(4, 5, 6)),
-                six = listOf(IntList.of(1, 2), IntList.of(3, 4)),
+                six = listOf(UIntList.copyOf(listOf(1u, 2u)), UIntList.copyOf(listOf(3u, 4u))),
                 seven = listOf("a", "bc"),
             )
 
@@ -255,7 +261,7 @@ class ElementSettersTest {
         fun setHeader(view: ArrayFieldsViewMut) {
             view.setOneAt(1, 9f)
             view.setTwoAt(1, true)
-            view.setThreeAt(0, Point(7, 7))
+            view.setThreeAt(0, Point(7u, 7u))
             view.setFourAt(1, bytes(0, 0, 0))
             assertThrows(IndexOutOfBoundsException::class.java) { view.setOneAt(3, 0f) }
             assertThrows(IndexOutOfBoundsException::class.java) { view.setTwoAt(-1, true) }
@@ -271,9 +277,9 @@ class ElementSettersTest {
 
         /** Nests trees `levels` deep. */
         fun trees(levels: Int): Tree {
-            var tree = Tree(levels, listOf())
+            var tree = Tree(levels.toUInt(), listOf())
             for (level in levels - 1 downTo 1) {
-                tree = Tree(level, listOf(tree))
+                tree = Tree(level.toUInt(), listOf(tree))
             }
             return tree
         }

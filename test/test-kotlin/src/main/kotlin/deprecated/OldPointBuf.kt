@@ -14,14 +14,14 @@ import io.github.protopacket.codec.Views
 @Suppress("DEPRECATION")
 class OldPointBuf private constructor(private var bytes_: ByteArray) :
     OldPointView, OldPointViewMut {
-    override val x: Byte
+    override val x: UByte
         get() = asRef().x
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): OldPointRef = OldPointRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `x` field. */
-    override fun setX(x: Byte) {
+    override fun setX(x: UByte) {
         Structs.putByte(bytes_, 0, x.toInt())
     }
 

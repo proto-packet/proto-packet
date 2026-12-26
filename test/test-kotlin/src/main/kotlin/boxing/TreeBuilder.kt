@@ -10,7 +10,7 @@ import io.github.protopacket.types.UnknownField
 /** A builder of a [Tree], which encodes its fields without creating the message. */
 class TreeBuilder(
     /** The value. */
-    val value: Int? = null,
+    val value: UInt? = null,
     /** The left branch. */
     val left: Source<Tree>? = null,
     /** The right branch. */
@@ -48,7 +48,7 @@ class TreeBuilder(
             var index: Int = 0
             if (this.value != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.value)
+                writer.writeInt(this.value.toInt())
             }
             if (this.left != null) {
                 index = Messages.startField(writer, ends, index)

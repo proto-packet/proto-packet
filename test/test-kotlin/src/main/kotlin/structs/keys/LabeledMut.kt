@@ -25,7 +25,7 @@ private constructor(
     override val label: LabelRef
         get() = asRef().label
 
-    override val number: Byte
+    override val number: UByte
         get() = asRef().number
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -45,7 +45,7 @@ private constructor(
     }
 
     /** Sets the `number` field. */
-    override fun setNumber(number: Byte) {
+    override fun setNumber(number: UByte) {
         Structs.putByte(bytes_, start_, number.toInt())
     }
 

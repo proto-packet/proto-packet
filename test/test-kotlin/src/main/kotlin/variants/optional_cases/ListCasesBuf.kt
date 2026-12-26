@@ -21,7 +21,7 @@ class ListCasesBuf private constructor(private var bytes_: ByteArray) : ListCase
 
     override fun asTwo(): Optional<ByteList>? = asRef().asTwo()
 
-    override fun asThree(): Optional<Map<String, Byte>>? = asRef().asThree()
+    override fun asThree(): Optional<Map<String, UByte>>? = asRef().asThree()
 
     /** Sets the value to the `One` case. */
     fun setOne(value: ByteList?) {
@@ -34,7 +34,7 @@ class ListCasesBuf private constructor(private var bytes_: ByteArray) : ListCase
     }
 
     /** Sets the value to the `Three` case. */
-    fun setThree(value: Map<out String, Byte>?) {
+    fun setThree(value: Map<out String, UByte>?) {
         bytes_ = ListCasesBuilder.three(value).encode()
     }
 

@@ -11,11 +11,11 @@ import io.github.protopacket.codec.MessageReader
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A message whose view is named like the interface it extends, which the view names in full.
@@ -42,15 +42,15 @@ import io.github.protopacket.types.UnknownField
 class Message
 private constructor(
     /** A field named like the function that gets a field. */
-    override val getField_: kotlin.Int?,
+    override val getField_: UInt?,
     /** A field named like the function that drops a field. */
-    override val dropField_: kotlin.Int?,
+    override val dropField_: UInt?,
     /** A field named like the function that drops the unknown fields. */
-    override val dropUnknownFields_: kotlin.Int?,
+    override val dropUnknownFields_: UInt?,
     /** A field named like the parameter of the functions. */
-    override val tagNumber: kotlin.Int?,
+    override val tagNumber: UInt?,
     /** A field with a getter in Java that is named like the function that gets a field. */
-    override val field: kotlin.Int?,
+    override val field: UInt?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
@@ -61,11 +61,11 @@ private constructor(
 ) : Packet, Comparable<Message>, MessageView {
     /** Creates a new [Message]. */
     constructor(
-        getField_: kotlin.Int? = null,
-        dropField_: kotlin.Int? = null,
-        dropUnknownFields_: kotlin.Int? = null,
-        tagNumber: kotlin.Int? = null,
-        field: kotlin.Int? = null,
+        getField_: UInt? = null,
+        dropField_: UInt? = null,
+        dropUnknownFields_: UInt? = null,
+        tagNumber: UInt? = null,
+        field: UInt? = null,
         unknownFields: List<UnknownField> = emptyList(),
     ) : this(
         getField_,
@@ -80,11 +80,11 @@ private constructor(
 
     /** Creates a copy of the message, with the given values in place of its own. */
     fun copy(
-        getField_: kotlin.Int? = this.getField_,
-        dropField_: kotlin.Int? = this.dropField_,
-        dropUnknownFields_: kotlin.Int? = this.dropUnknownFields_,
-        tagNumber: kotlin.Int? = this.tagNumber,
-        field: kotlin.Int? = this.field,
+        getField_: UInt? = this.getField_,
+        dropField_: UInt? = this.dropField_,
+        dropUnknownFields_: UInt? = this.dropUnknownFields_,
+        tagNumber: UInt? = this.tagNumber,
+        field: UInt? = this.field,
         unknownFields: List<UnknownField> = this.unknownFields,
     ): Message = Message(getField_, dropField_, dropUnknownFields_, tagNumber, field, unknownFields)
 
@@ -148,23 +148,23 @@ private constructor(
             var index: kotlin.Int = 0
             if (this.getField_ != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.getField_)
+                writer.writeInt(this.getField_.toInt())
             }
             if (this.dropField_ != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.dropField_)
+                writer.writeInt(this.dropField_.toInt())
             }
             if (this.dropUnknownFields_ != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.dropUnknownFields_)
+                writer.writeInt(this.dropUnknownFields_.toInt())
             }
             if (this.tagNumber != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.tagNumber)
+                writer.writeInt(this.tagNumber.toInt())
             }
             if (this.field != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.field)
+                writer.writeInt(this.field.toInt())
             }
             Messages.writeUnknownFields(writer, this.unknownFields, 5, 65536, ends, index)
         }
@@ -175,23 +175,23 @@ private constructor(
         writer.beginObject()
         if (this.getField_ != null) {
             writer.name("get_field")
-            writer.value(this.getField_.toUInt().toLong())
+            writer.value(this.getField_.toLong())
         }
         if (this.dropField_ != null) {
             writer.name("drop_field")
-            writer.value(this.dropField_.toUInt().toLong())
+            writer.value(this.dropField_.toLong())
         }
         if (this.dropUnknownFields_ != null) {
             writer.name("drop_unknown_fields")
-            writer.value(this.dropUnknownFields_.toUInt().toLong())
+            writer.value(this.dropUnknownFields_.toLong())
         }
         if (this.tagNumber != null) {
             writer.name("tag_number")
-            writer.value(this.tagNumber.toUInt().toLong())
+            writer.value(this.tagNumber.toLong())
         }
         if (this.field != null) {
             writer.name("field")
-            writer.value(this.field.toUInt().toLong())
+            writer.value(this.field.toLong())
         }
         Messages.writeUnknownJson(this.unknownFields, writer)
         writer.endObject()
@@ -228,31 +228,31 @@ private constructor(
         if (this.getField_ == null) {
             text.append("null")
         } else {
-            text.append(this.getField_.toUInt())
+            text.append(this.getField_)
         }
         text.append(", dropField_=")
         if (this.dropField_ == null) {
             text.append("null")
         } else {
-            text.append(this.dropField_.toUInt())
+            text.append(this.dropField_)
         }
         text.append(", dropUnknownFields_=")
         if (this.dropUnknownFields_ == null) {
             text.append("null")
         } else {
-            text.append(this.dropUnknownFields_.toUInt())
+            text.append(this.dropUnknownFields_)
         }
         text.append(", tagNumber=")
         if (this.tagNumber == null) {
             text.append("null")
         } else {
-            text.append(this.tagNumber.toUInt())
+            text.append(this.tagNumber)
         }
         text.append(", field=")
         if (this.field == null) {
             text.append("null")
         } else {
-            text.append(this.field.toUInt())
+            text.append(this.field)
         }
         text.append(", unknownFields=")
         text.append(this.unknownFields)
@@ -298,33 +298,33 @@ private constructor(
         ): Message {
             Read.checkLevels(levels)
             val fields: MessageReader = MessageReader(bytes, start, end)
-            var getField_: kotlin.Int? = null
-            var dropField_: kotlin.Int? = null
-            var dropUnknownFields_: kotlin.Int? = null
-            var tagNumber: kotlin.Int? = null
-            var field: kotlin.Int? = null
+            var getField_: UInt? = null
+            var dropField_: UInt? = null
+            var dropUnknownFields_: UInt? = null
+            var tagNumber: UInt? = null
+            var field: UInt? = null
             var unknownFields: List<UnknownField>? = null
             while (fields.next()) {
                 when (fields.tagNumber()) {
                     1 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
-                        getField_ = Read.u32(bytes, fields.start())
+                        getField_ = Read.u32(bytes, fields.start()).toUInt()
                     }
                     2 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
-                        dropField_ = Read.u32(bytes, fields.start())
+                        dropField_ = Read.u32(bytes, fields.start()).toUInt()
                     }
                     3 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
-                        dropUnknownFields_ = Read.u32(bytes, fields.start())
+                        dropUnknownFields_ = Read.u32(bytes, fields.start()).toUInt()
                     }
                     4 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
-                        tagNumber = Read.u32(bytes, fields.start())
+                        tagNumber = Read.u32(bytes, fields.start()).toUInt()
                     }
                     5 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
-                        field = Read.u32(bytes, fields.start())
+                        field = Read.u32(bytes, fields.start()).toUInt()
                     }
                     else ->
                         unknownFields =
@@ -373,11 +373,11 @@ private constructor(
             reader.enter()
             reader.beginObject()
             var seen0: Long = 0L
-            var getField_: kotlin.Int? = null
-            var dropField_: kotlin.Int? = null
-            var dropUnknownFields_: kotlin.Int? = null
-            var tagNumber: kotlin.Int? = null
-            var field: kotlin.Int? = null
+            var getField_: UInt? = null
+            var dropField_: UInt? = null
+            var dropUnknownFields_: UInt? = null
+            var tagNumber: UInt? = null
+            var field: UInt? = null
             var unknownFields: List<UnknownField>? = null
             while (reader.hasNext()) {
                 val name: String = reader.nextName()
@@ -387,7 +387,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            getField_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            getField_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                     }
                     "drop_field" -> {
@@ -395,7 +395,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            dropField_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            dropField_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                     }
                     "drop_unknown_fields" -> {
@@ -403,7 +403,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            dropUnknownFields_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            dropUnknownFields_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                     }
                     "tag_number" -> {
@@ -411,7 +411,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            tagNumber = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            tagNumber = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                     }
                     "field" -> {
@@ -419,28 +419,28 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            field = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            field = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                     }
                     "1" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                        getField_ = Json.decodeBytes(reader, Scalars.U32)
+                        getField_ = Json.decodeBytes(reader, Unsigned.U32)
                     }
                     "2" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                        dropField_ = Json.decodeBytes(reader, Scalars.U32)
+                        dropField_ = Json.decodeBytes(reader, Unsigned.U32)
                     }
                     "3" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 2)
-                        dropUnknownFields_ = Json.decodeBytes(reader, Scalars.U32)
+                        dropUnknownFields_ = Json.decodeBytes(reader, Unsigned.U32)
                     }
                     "4" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 3)
-                        tagNumber = Json.decodeBytes(reader, Scalars.U32)
+                        tagNumber = Json.decodeBytes(reader, Unsigned.U32)
                     }
                     "5" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 4)
-                        field = Json.decodeBytes(reader, Scalars.U32)
+                        field = Json.decodeBytes(reader, Unsigned.U32)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
                 }

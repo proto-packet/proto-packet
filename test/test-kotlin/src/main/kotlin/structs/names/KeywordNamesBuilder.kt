@@ -8,7 +8,7 @@ import io.github.protopacket.Writer
 /** A builder of a [KeywordNames], which encodes its fields without creating the struct. */
 class KeywordNamesBuilder(
     /** A field named like the keyword of an option. */
-    val option: Byte
+    val option: UByte
 ) : Source<KeywordNames> {
     override fun encodeTo(writer: Writer) {
         writer.enter()

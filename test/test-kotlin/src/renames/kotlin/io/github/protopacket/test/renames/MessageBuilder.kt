@@ -10,15 +10,15 @@ import io.github.protopacket.types.UnknownField
 /** A builder of a [Message], which encodes its fields without creating the message. */
 class MessageBuilder(
     /** A field named like the function that gets a field. */
-    val getField_: kotlin.Int? = null,
+    val getField_: UInt? = null,
     /** A field named like the function that drops a field. */
-    val dropField_: kotlin.Int? = null,
+    val dropField_: UInt? = null,
     /** A field named like the function that drops the unknown fields. */
-    val dropUnknownFields_: kotlin.Int? = null,
+    val dropUnknownFields_: UInt? = null,
     /** A field named like the parameter of the functions. */
-    val tagNumber: kotlin.Int? = null,
+    val tagNumber: UInt? = null,
     /** A field with a getter in Java that is named like the function that gets a field. */
-    val field: kotlin.Int? = null,
+    val field: UInt? = null,
     unknownFields: Collection<UnknownField> = emptyList(),
 ) : Source<Message> {
     /**
@@ -58,23 +58,23 @@ class MessageBuilder(
             var index: kotlin.Int = 0
             if (this.getField_ != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.getField_)
+                writer.writeInt(this.getField_.toInt())
             }
             if (this.dropField_ != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.dropField_)
+                writer.writeInt(this.dropField_.toInt())
             }
             if (this.dropUnknownFields_ != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.dropUnknownFields_)
+                writer.writeInt(this.dropUnknownFields_.toInt())
             }
             if (this.tagNumber != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.tagNumber)
+                writer.writeInt(this.tagNumber.toInt())
             }
             if (this.field != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.field)
+                writer.writeInt(this.field.toInt())
             }
             Messages.writeUnknownFields(writer, this.unknownFields, 5, 65536, ends, index)
         }

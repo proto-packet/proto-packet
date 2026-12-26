@@ -15,7 +15,7 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Fork]: its bytes, which its setters rewrite. */
 class ForkBuf private constructor(private var bytes_: ByteArray) : ForkView, ForkViewMut {
-    override val value: Int
+    override val value: UInt
         get() = asRef().value
 
     override val branches: List<ForkRef>?
@@ -25,8 +25,8 @@ class ForkBuf private constructor(private var bytes_: ByteArray) : ForkView, For
     fun asRef(): ForkRef = ForkRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `value` field. */
-    override fun setValue(value: Int) {
-        Structs.putInt(bytes_, 0, value)
+    override fun setValue(value: UInt) {
+        Structs.putInt(bytes_, 0, value.toInt())
     }
 
     /**

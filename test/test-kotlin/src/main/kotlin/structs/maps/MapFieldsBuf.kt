@@ -17,6 +17,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.FloatList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.SortedMap
 import java.util.UUID
 import structs.empty.Empty
@@ -29,7 +30,7 @@ import structs.types.SpecialTypesRef
 /** A buf of a [MapFields]: its bytes, which its setters rewrite. */
 class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     MapFieldsView, MapFieldsViewMut {
-    override val one: Map<Int, Long>
+    override val one: Map<UInt, ULong>
         get() = asRef().one
 
     override val two: Map<String, String>
@@ -41,20 +42,20 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     override val four: Map<ByteList, List<String>>
         get() = asRef().four
 
-    override val five: Map<Byte, Map<Byte, Boolean>>
+    override val five: Map<UByte, Map<UByte, Boolean>>
         get() = asRef().five
 
     override val six: Map<UUID, List<Float>>?
         get() = asRef().six
 
-    override val seven: Map<Int, EmptyRef>
+    override val seven: Map<UInt, EmptyRef>
         get() = asRef().seven
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): MapFieldsRef = MapFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: Map<out Int, Long>) {
+    fun setOne(one: Map<out UInt, ULong>) {
         val writer: Writer = Writer()
         writer.enter()
         ONE_ENCODER.encode(one, writer)
@@ -62,13 +63,13 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `one` field. */
-    fun setOneEntry(key: Int, value: Long) {
+    fun setOneEntry(key: UInt, value: ULong) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 1, 6, 0, bytes_.size),
-                Scalars.U32,
-                Scalars.U64,
+                Unsigned.U32,
+                Unsigned.U64,
                 key,
                 value,
             )
@@ -76,13 +77,13 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Removes the `key` from the `one` field. Returns if it was in the map. */
-    fun removeOneEntry(key: Int): Boolean {
+    fun removeOneEntry(key: UInt): Boolean {
         val writer: Writer =
             Edits.mapWithoutEntry(
                 bytes_,
                 Structs.entry(bytes_, 1, 6, 0, bytes_.size),
-                Scalars.U32,
-                Scalars.U64,
+                Unsigned.U32,
+                Unsigned.U64,
                 key,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 1, 6, 0, writer)
@@ -198,7 +199,7 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `five` field. */
-    fun setFive(five: Map<out Byte, Map<out Byte, Boolean>>) {
+    fun setFive(five: Map<out UByte, Map<out UByte, Boolean>>) {
         val writer: Writer = Writer()
         writer.enter()
         FIVE_ENCODER.encode(five, writer)
@@ -206,13 +207,13 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `five` field. */
-    fun setFiveEntry(key: Byte, value: SortedMap<Byte, Boolean>) {
+    fun setFiveEntry(key: UByte, value: SortedMap<UByte, Boolean>) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 1, 6, 4, bytes_.size),
-                Scalars.U8,
-                Containers.map(Scalars.U8, Scalars.BOOL),
+                Unsigned.U8,
+                Containers.map(Unsigned.U8, Scalars.BOOL),
                 key,
                 value,
             )
@@ -220,13 +221,13 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Removes the `key` from the `five` field. Returns if it was in the map. */
-    fun removeFiveEntry(key: Byte): Boolean {
+    fun removeFiveEntry(key: UByte): Boolean {
         val writer: Writer =
             Edits.mapWithoutEntry(
                 bytes_,
                 Structs.entry(bytes_, 1, 6, 4, bytes_.size),
-                Scalars.U8,
-                Containers.map(Scalars.U8, Scalars.BOOL),
+                Unsigned.U8,
+                Containers.map(Unsigned.U8, Scalars.BOOL),
                 key,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 1, 6, 4, writer)
@@ -282,7 +283,7 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `seven` field. */
-    fun setSeven(seven: Map<out Int, Source<Empty>>) {
+    fun setSeven(seven: Map<out UInt, Source<Empty>>) {
         val writer: Writer = Writer()
         writer.enter()
         SEVEN_ENCODER.encode(seven, writer)
@@ -290,12 +291,12 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `seven` field. */
-    fun setSevenEntry(key: Int, value: Empty) {
+    fun setSevenEntry(key: UInt, value: Empty) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 1, 6, 6, bytes_.size),
-                Scalars.U32,
+                Unsigned.U32,
                 Empty.CODEC,
                 key,
                 value,
@@ -304,12 +305,12 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Removes the `key` from the `seven` field. Returns if it was in the map. */
-    fun removeSevenEntry(key: Int): Boolean {
+    fun removeSevenEntry(key: UInt): Boolean {
         val writer: Writer =
             Edits.mapWithoutEntry(
                 bytes_,
                 Structs.entry(bytes_, 1, 6, 6, bytes_.size),
-                Scalars.U32,
+                Unsigned.U32,
                 Empty.CODEC,
                 key,
             ) ?: return false
@@ -331,20 +332,20 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     companion object {
-        private val ONE_ENCODER: Encoder<Map<out Int, Long>> =
-            Encoders.map(Scalars.U32, Scalars.U64)
+        private val ONE_ENCODER: Encoder<Map<out UInt, ULong>> =
+            Encoders.map(Unsigned.U32, Unsigned.U64)
         private val TWO_ENCODER: Encoder<Map<out String, String>> =
             Encoders.map(Scalars.STRING, Scalars.STRING)
         private val THREE_ENCODER: Encoder<Map<out Point, Source<SpecialTypes>>> =
             Encoders.map(Point.CODEC, Encoders.source(SpecialTypes.CODEC))
         private val FOUR_ENCODER: Encoder<Map<out ByteList, List<String>>> =
             Encoders.map(Lists.U8_LIST, Containers.list(Scalars.STRING))
-        private val FIVE_ENCODER: Encoder<Map<out Byte, Map<out Byte, Boolean>>> =
-            Encoders.map(Scalars.U8, Encoders.map(Scalars.U8, Scalars.BOOL))
+        private val FIVE_ENCODER: Encoder<Map<out UByte, Map<out UByte, Boolean>>> =
+            Encoders.map(Unsigned.U8, Encoders.map(Unsigned.U8, Scalars.BOOL))
         private val SIX_ENCODER: Encoder<Map<out UUID, FloatList>> =
             Encoders.map(Scalars.UUID_CODEC, Lists.f32List(2))
-        private val SEVEN_ENCODER: Encoder<Map<out Int, Source<Empty>>> =
-            Encoders.map(Scalars.U32, Encoders.source(Empty.CODEC))
+        private val SEVEN_ENCODER: Encoder<Map<out UInt, Source<Empty>>> =
+            Encoders.map(Unsigned.U32, Encoders.source(Empty.CODEC))
 
         /**
          * Creates a buf of a copy of the encoded `bytes`, which it checks.

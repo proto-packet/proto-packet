@@ -18,8 +18,8 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : TextHolderView {
-    override val id: Byte
-        get() = Read.u8(bytes_, start_)
+    override val id: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
     override val texts: TextsRef
         get() =

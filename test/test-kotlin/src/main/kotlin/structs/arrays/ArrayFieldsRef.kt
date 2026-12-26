@@ -16,8 +16,9 @@ import io.github.protopacket.codec.Views
 import io.github.protopacket.types.BooleanList
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.FloatList
-import io.github.protopacket.types.IntList
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import structs.nested.Point
 import structs.nested.PointRef
@@ -41,12 +42,12 @@ private constructor(
     override val four: List<ByteList>
         get() = FOUR_VIEWER.view(bytes_, start_ + 29, start_ + 35)
 
-    override val five: List<Short>?
+    override val five: List<UShort>?
         get() =
             if (Read.bit(bytes_, start_ + 43, 0)) FIVE_VIEWER.view(bytes_, start_ + 35, start_ + 43)
             else null
 
-    override val six: List<List<Int>>
+    override val six: List<List<UInt>>
         get() =
             Structs.entry(bytes_, start_ + 44, 2, 0, end_).let {
                 SIX_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
@@ -90,8 +91,8 @@ private constructor(
         private val TWO_CODEC: Codec<BooleanList> = Lists.boolList(2)
         private val THREE_CODEC: Codec<List<Point>> = Containers.array(Point.CODEC, 2)
         private val FOUR_CODEC: Codec<List<ByteList>> = Containers.array(Lists.u8List(3), 2)
-        private val FIVE_CODEC: Codec<ShortList> = Lists.u16List(4)
-        private val SIX_CODEC: Codec<List<IntList>> = Containers.list(Lists.u32List(2))
+        private val FIVE_CODEC: Codec<UShortList> = Unsigned.u16List(4)
+        private val SIX_CODEC: Codec<List<UIntList>> = Containers.list(Unsigned.u32List(2))
         private val SEVEN_CODEC: Codec<List<String>> = Containers.array(Scalars.STRING, 2)
         private val EIGHT_CODEC: Codec<List<ByteList>> = Containers.array(Lists.U8_LIST, 2)
         private val ONE_VIEWER: Viewer<List<Float>> =
@@ -102,10 +103,13 @@ private constructor(
             Views.array(Point.CODEC, PointRef.VIEWER, 2)
         private val FOUR_VIEWER: Viewer<List<ByteList>> =
             Views.array(Lists.u8List(3), Views.BYTES, 2)
-        private val FIVE_VIEWER: Viewer<List<Short>> =
-            Views.array(Scalars.U16, Views.decoded(Scalars.U16), 4)
-        private val SIX_VIEWER: Viewer<List<List<Int>>> =
-            Views.list(Lists.u32List(2), Views.array(Scalars.U32, Views.decoded(Scalars.U32), 2))
+        private val FIVE_VIEWER: Viewer<List<UShort>> =
+            Views.array(Unsigned.U16, Views.decoded(Unsigned.U16), 4)
+        private val SIX_VIEWER: Viewer<List<List<UInt>>> =
+            Views.list(
+                Unsigned.u32List(2),
+                Views.array(Unsigned.U32, Views.decoded(Unsigned.U32), 2),
+            )
         private val SEVEN_VIEWER: Viewer<List<String>> =
             Views.array(Scalars.STRING, Views.STRING, 2)
         private val EIGHT_VIEWER: Viewer<List<ByteList>> =

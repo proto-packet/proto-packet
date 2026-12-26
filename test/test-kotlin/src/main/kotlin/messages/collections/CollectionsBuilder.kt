@@ -12,26 +12,27 @@ import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.types.BooleanList
-import io.github.protopacket.types.IntList
-import io.github.protopacket.types.ShortList
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 
 /** A builder of a [Collections], which encodes its fields without creating the message. */
 class CollectionsBuilder(
     /** A list of fixed-size elements. */
-    val one: IntList? = null,
+    val one: UIntList? = null,
     /** A list of variable-size elements. */
     val two: List<String>? = null,
     /** A list of messages. */
     val three: List<Source<Entry>>? = null,
     /** An array of fixed-size elements. */
-    val four: ShortList? = null,
+    val four: UShortList? = null,
     /** An array of `bool` elements. */
     val five: BooleanList? = null,
     /** An array of variable-size elements. */
     val six: List<String>? = null,
     /** A map. */
-    val seven: Map<out String, Int>? = null,
+    val seven: Map<out String, UInt>? = null,
     /** A map of message keys and values. */
     val eight: Map<out Entry, Source<Entry>>? = null,
     /** A boxed array of messages. */
@@ -92,7 +93,7 @@ class CollectionsBuilder(
             var index: Int = 0
             if (this.one != null) {
                 index = Messages.startField(writer, ends, index)
-                Lists.U32_LIST.encode(this.one, writer)
+                Unsigned.U32_LIST.encode(this.one, writer)
             }
             if (this.two != null) {
                 index = Messages.startField(writer, ends, index)
@@ -145,11 +146,11 @@ class CollectionsBuilder(
         private val TWO_ENCODER: Codec<List<String>> = Containers.list(Scalars.STRING)
         private val THREE_ENCODER: Encoder<List<Source<Entry>>> =
             Encoders.list(Encoders.source(Entry.CODEC))
-        private val FOUR_ENCODER: Codec<ShortList> = Lists.u16List(3)
+        private val FOUR_ENCODER: Codec<UShortList> = Unsigned.u16List(3)
         private val FIVE_ENCODER: Codec<BooleanList> = Lists.boolList(10)
         private val SIX_ENCODER: Codec<List<String>> = Containers.array(Scalars.STRING, 2)
-        private val SEVEN_ENCODER: Encoder<Map<out String, Int>> =
-            Encoders.map(Scalars.STRING, Scalars.U32)
+        private val SEVEN_ENCODER: Encoder<Map<out String, UInt>> =
+            Encoders.map(Scalars.STRING, Unsigned.U32)
         private val EIGHT_ENCODER: Encoder<Map<out Entry, Source<Entry>>> =
             Encoders.map(Entry.CODEC, Encoders.source(Entry.CODEC))
         private val NINE_ENCODER: Encoder<List<Source<Entry>>> =

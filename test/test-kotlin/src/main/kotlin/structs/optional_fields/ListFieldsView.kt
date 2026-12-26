@@ -18,5 +18,5 @@ interface ListFieldsView : Source<ListFields> {
     val two: ByteList?
 
     /** An optional map field. */
-    val three: Map<String, Byte>?
+    val three: Map<String, UByte>?
 }

@@ -11,5 +11,5 @@ import io.github.protopacket.Source
  */
 interface KeywordNamesView : Source<KeywordNames> {
     /** A field named like the keyword of an option. */
-    val option: Byte
+    val option: UByte
 }

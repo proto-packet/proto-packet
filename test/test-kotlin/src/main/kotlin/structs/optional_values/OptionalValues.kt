@@ -14,6 +14,7 @@ import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Optional
 import java.util.SortedMap
 
@@ -51,13 +52,13 @@ import java.util.SortedMap
 class OptionalValues
 private constructor(
     /** A list of optional fixed-size values. */
-    override val one: List<Optional<Int>>,
+    override val one: List<Optional<UInt>>,
     /** An array of optional variable-size values. */
     override val two: List<Optional<String>>,
     /** A map of optional keys to optional values. */
-    override val three: SortedMap<Optional<Byte>, Optional<String>>,
+    override val three: SortedMap<Optional<UByte>, Optional<String>>,
     /** An optional field of an optional fixed-size value. */
-    override val four: Optional<Byte>?,
+    override val four: Optional<UByte>?,
     /** An optional field of an optional variable-size value. */
     override val five: Optional<String>?,
     /** A list of optional enums. */
@@ -70,10 +71,10 @@ private constructor(
 ) : Packet, Comparable<OptionalValues>, OptionalValuesView {
     /** Creates a new [OptionalValues]. */
     constructor(
-        one: List<Optional<Int>>,
+        one: List<Optional<UInt>>,
         two: List<Optional<String>>,
-        three: Map<Optional<Byte>, Optional<String>>,
-        four: Optional<Byte>? = null,
+        three: Map<Optional<UByte>, Optional<String>>,
+        four: Optional<UByte>? = null,
         five: Optional<String>? = null,
         six: List<Optional<Color>>,
         seven: List<Optional<Shape>>,
@@ -92,10 +93,10 @@ private constructor(
 
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
-        one: List<Optional<Int>> = this.one,
+        one: List<Optional<UInt>> = this.one,
         two: List<Optional<String>> = this.two,
-        three: Map<Optional<Byte>, Optional<String>> = this.three,
-        four: Optional<Byte>? = this.four,
+        three: Map<Optional<UByte>, Optional<String>> = this.three,
+        four: Optional<UByte>? = this.four,
         five: Optional<String>? = this.five,
         six: List<Optional<Color>> = this.six,
         seven: List<Optional<Shape>> = this.seven,
@@ -263,13 +264,13 @@ private constructor(
                 ::readJson,
             )
 
-        private val ONE_CODEC: Codec<List<Optional<Int>>> =
-            Containers.list(Containers.option(Scalars.U32))
+        private val ONE_CODEC: Codec<List<Optional<UInt>>> =
+            Containers.list(Containers.option(Unsigned.U32))
         private val TWO_CODEC: Codec<List<Optional<String>>> =
             Containers.array(Containers.option(Scalars.STRING), 3)
-        private val THREE_CODEC: Codec<SortedMap<Optional<Byte>, Optional<String>>> =
-            Containers.map(Containers.option(Scalars.U8), Containers.option(Scalars.STRING))
-        private val FOUR_CODEC: Codec<Optional<Byte>> = Containers.option(Scalars.U8)
+        private val THREE_CODEC: Codec<SortedMap<Optional<UByte>, Optional<String>>> =
+            Containers.map(Containers.option(Unsigned.U8), Containers.option(Scalars.STRING))
+        private val FOUR_CODEC: Codec<Optional<UByte>> = Containers.option(Unsigned.U8)
         private val FIVE_CODEC: Codec<Optional<String>> = Containers.option(Scalars.STRING)
         private val SIX_CODEC: Codec<List<Optional<Color>>> =
             Containers.list(Containers.option(Color.CODEC))
@@ -300,7 +301,7 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): OptionalValues {
             Read.checkLevels(levels_)
             Read.checkMinSize(start, end, 27)
-            val four: Optional<Byte>? =
+            val four: Optional<UByte>? =
                 if (Read.bit(bytes, start + 6, 0))
                     FOUR_CODEC.decode(bytes, start, start + 2, levels_ - 1)
                 else {
@@ -313,7 +314,7 @@ private constructor(
             val ends: Int = start + 7
             var entryStart: Int = ends + 20
             var entryEnd: Int = Read.end(bytes, ends, 0, entryStart, end)
-            val one: List<Optional<Int>> =
+            val one: List<Optional<UInt>> =
                 ONE_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 1, entryStart, end)
@@ -321,7 +322,7 @@ private constructor(
                 TWO_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 2, entryStart, end)
-            val three: SortedMap<Optional<Byte>, Optional<String>> =
+            val three: SortedMap<Optional<UByte>, Optional<String>> =
                 THREE_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 3, entryStart, end)
@@ -366,10 +367,10 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): OptionalValues {
             reader.enter()
-            var one: List<Optional<Int>>? = null
+            var one: List<Optional<UInt>>? = null
             var two: List<Optional<String>>? = null
-            var three: SortedMap<Optional<Byte>, Optional<String>>? = null
-            var four: Optional<Byte>? = null
+            var three: SortedMap<Optional<UByte>, Optional<String>>? = null
+            var four: Optional<UByte>? = null
             var five: Optional<String>? = null
             var six: List<Optional<Color>>? = null
             var seven: List<Optional<Shape>>? = null

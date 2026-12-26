@@ -36,7 +36,7 @@ class ChangedTest {
 
     @Test
     fun structs() {
-        val place = Point(1, 2)
+        val place = Point(1u, 2u)
         assertChanged { Seat(place, emptyList(), null, Currency.EURO, emptyList()).encode() }
         assertChanged { SeatBuilder(place, emptyList(), null, Currency.EURO, emptyList()).encode() }
     }
@@ -44,7 +44,7 @@ class ChangedTest {
     @Test
     fun heldByAnotherStruct() {
         // the absent stake isn't loaded, but the zeros in its place are as long as an amount
-        assertChanged { RoundBuilder(steps = listOf(Stride(1.toByte()))).encode() }
+        assertChanged { RoundBuilder(steps = listOf(Stride(1.toUByte()))).encode() }
     }
 
     @Test

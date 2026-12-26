@@ -15,16 +15,16 @@ class ValueBuf private constructor(private var bytes_: ByteArray) : ValueView {
 
     override fun tagNumber(): kotlin.Int = asRef().tagNumber()
 
-    override fun asCount(): kotlin.Int? = asRef().asCount()
+    override fun asCount(): UInt? = asRef().asCount()
 
     override fun asString(): String? = asRef().asString()
 
-    override fun asCompanion(): Byte? = asRef().asCompanion()
+    override fun asCompanion(): UByte? = asRef().asCompanion()
 
     override fun isUnrecognized(): Boolean = asRef().isUnrecognized()
 
     /** Sets the value to the `Number` case. */
-    fun setCount(value: kotlin.Int) {
+    fun setCount(value: UInt) {
         bytes_ = ValueBuilder.count(value).encode()
     }
 
@@ -34,7 +34,7 @@ class ValueBuf private constructor(private var bytes_: ByteArray) : ValueView {
     }
 
     /** Sets the value to the `Companion` case. */
-    fun setCompanion(value: Byte) {
+    fun setCompanion(value: UByte) {
         bytes_ = ValueBuilder.companion(value).encode()
     }
 

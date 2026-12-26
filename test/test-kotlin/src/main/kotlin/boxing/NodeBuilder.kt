@@ -8,13 +8,13 @@ import io.github.protopacket.Writer
 /** A builder of a [Node], which encodes its fields without creating the struct. */
 class NodeBuilder(
     /** The value. */
-    val value: Int,
+    val value: UInt,
     /** The next node. */
     val next: Source<Node>? = null,
 ) : Source<Node> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.value)
+        writer.writeInt(this.value.toInt())
         writer.writeByte(if (this.next != null) 1 else 0)
         if (this.next != null) {
             this.next.encodeTo(writer)

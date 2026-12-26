@@ -17,11 +17,11 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : PairView {
-    override val first: Byte?
-        get() = if (Read.bit(bytes_, start_ + 3, 0)) Read.u8(bytes_, start_) else null
+    override val first: UByte?
+        get() = if (Read.bit(bytes_, start_ + 3, 0)) Read.u8(bytes_, start_).toUByte() else null
 
-    override val second: Short
-        get() = Read.u16(bytes_, start_ + 1)
+    override val second: UShort
+        get() = Read.u16(bytes_, start_ + 1).toUShort()
 
     /** Decodes the value. */
     fun decode(): Pair = Views.decode(Pair.CODEC, bytes_, start_, end_)

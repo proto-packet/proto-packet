@@ -21,7 +21,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : BookView, BookViewMut {
-    override val id: Int
+    override val id: UInt
         get() = asRef().id
 
     override val title: String
@@ -44,8 +44,8 @@ private constructor(
     }
 
     /** Sets the `id` field. */
-    override fun setId(id: Int) {
-        Structs.putInt(bytes_, start_, id)
+    override fun setId(id: UInt) {
+        Structs.putInt(bytes_, start_, id.toInt())
     }
 
     companion object {

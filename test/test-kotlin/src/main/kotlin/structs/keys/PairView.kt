@@ -11,8 +11,8 @@ import io.github.protopacket.Source
  */
 interface PairView : Source<Pair> {
     /** The optional field. */
-    val first: Byte?
+    val first: UByte?
 
     /** The field after it. */
-    val second: Short
+    val second: UShort
 }

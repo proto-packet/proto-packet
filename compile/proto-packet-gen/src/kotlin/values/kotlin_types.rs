@@ -1,6 +1,6 @@
 use crate::jvm::{JvmCodecs, JvmFile, JvmTypes, PrimitiveList};
 use crate::kotlin::{KotlinGenerator, KotlinTime, Primitive};
-use proto_packet_tree::{FloatType, GeneralType, TypeTag};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, TypeTag};
 
 impl JvmTypes for KotlinGenerator {
     const COLLECTIONS: &'static str = "kotlin.collections";
@@ -14,10 +14,34 @@ impl JvmTypes for KotlinGenerator {
             _ => Primitive::of(type_tag).map(|primitive: Primitive| primitive.kotlin_type(file)),
         }
     }
+
+    fn primitive_list(&self, base: &TypeTag) -> Option<PrimitiveList> {
+        let mut list: PrimitiveList = PrimitiveList::of(base)?;
+        list.class = match base {
+            TypeTag::Integer(IntegerType::UnsignedInt16) => "unsigned.UShortList",
+            TypeTag::Integer(IntegerType::UnsignedInt32) => "unsigned.UIntList",
+            TypeTag::Integer(IntegerType::UnsignedInt64) => "unsigned.ULongList",
+            _ => return Some(list),
+        };
+        list.codecs = Self::UNSIGNED_CODECS;
+        Some(list)
+    }
 }
 
 impl JvmCodecs for KotlinGenerator {
     const LAYOUT: &'static str = "codec.Encoder";
+
+    fn scalar_codecs(&self, type_tag: &TypeTag) -> &'static str {
+        match type_tag {
+            TypeTag::Integer(
+                IntegerType::UnsignedInt8
+                | IntegerType::UnsignedInt16
+                | IntegerType::UnsignedInt32
+                | IntegerType::UnsignedInt64,
+            ) => Self::UNSIGNED_CODECS,
+            _ => "codec.Scalars",
+        }
+    }
 
     fn scalar_view(
         &self,
@@ -36,6 +60,22 @@ impl JvmCodecs for KotlinGenerator {
 impl KotlinGenerator {
     //! Kotlin Types
 
+    /// The path of the runtime type that has the codecs of the unsigned types of Kotlin.
+    const UNSIGNED_CODECS: &'static str = "unsigned.Unsigned";
+
+    /// Gets the type of an element of a list or an array of the `base` type.
+    ///
+    /// # Note
+    /// - A list of `u8` is a `ByteList`, whose elements are of the type `Byte`.
+    pub(crate) fn element_type<'a>(&self, base: &'a TypeTag) -> &'a TypeTag {
+        match base {
+            TypeTag::Integer(IntegerType::UnsignedInt8) => {
+                &TypeTag::Integer(IntegerType::SignedInt8)
+            }
+            _ => base,
+        }
+    }
+
     /// Gets the Kotlin type of a parameter a stored value of the `type_tag` is created from.
     ///
     /// # Note
@@ -46,7 +86,7 @@ impl KotlinGenerator {
                 format!(
                     "{}<{}>",
                     self.collection(file, "List"),
-                    self.ref_type(file, base)
+                    self.ref_type(file, self.element_type(base))
                 )
             }
             TypeTag::Set { base } => format!(
@@ -110,14 +150,14 @@ impl KotlinGenerator {
                 fixed.precision(),
                 fixed.scale()
             ),
-            TypeTag::List { base } => match PrimitiveList::of(base) {
+            TypeTag::List { base } => match self.primitive_list(base) {
                 Some(list) => format!("{}.copyOf({value})", self.list_class(file, list)),
                 None => match self.fixed_checker(file, base, &codec) {
                     Some(check) => format!("{containers}.copyList({value}, {check})"),
                     None => format!("{containers}.copyList({value})"),
                 },
             },
-            TypeTag::Array { len, base } => match PrimitiveList::of(base) {
+            TypeTag::Array { len, base } => match self.primitive_list(base) {
                 Some(list) => format!(
                     "{containers}.checkArray({}.copyOf({value}), {len})",
                     self.list_class(file, list)
@@ -155,6 +195,6 @@ impl KotlinGenerator {
 
     /// Gets the name of the runtime type of the primitive `list`.
     fn list_class(&self, file: &JvmFile<'_>, list: PrimitiveList) -> String {
-        file.rt(format!("types.{}", list.class).as_str())
+        file.rt(list.class)
     }
 }

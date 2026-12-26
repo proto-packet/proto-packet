@@ -18,8 +18,9 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.BooleanList
 import io.github.protopacket.types.ByteList
-import io.github.protopacket.types.IntList
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import structs.empty.Empty
 import structs.empty.EmptyRef
 import structs.nested.Point
@@ -30,7 +31,7 @@ import structs.types.SpecialTypesRef
 /** A buf of a [ListFields]: its bytes, which its setters rewrite. */
 class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     ListFieldsView, ListFieldsViewMut {
-    override val one: List<Int>
+    override val one: List<UInt>
         get() = asRef().one
 
     override val two: List<Boolean>
@@ -48,7 +49,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     override val six: List<ByteList>
         get() = asRef().six
 
-    override val seven: List<Short>?
+    override val seven: List<UShort>?
         get() = asRef().seven
 
     override val eight: List<EmptyRef>
@@ -58,10 +59,10 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     fun asRef(): ListFieldsRef = ListFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: IntList) {
+    fun setOne(one: UIntList) {
         val writer: Writer = Writer()
         writer.enter()
-        Lists.U32_LIST.encode(one, writer)
+        Unsigned.U32_LIST.encode(one, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 0, writer)
     }
 
@@ -70,12 +71,12 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * @throws IndexOutOfBoundsException if the `index` is past the last element
      */
-    fun setOneAt(index: Int, value: Int) {
+    fun setOneAt(index: Int, value: UInt) {
         val writer: Writer =
             Edits.listWithElement(
                 bytes_,
                 Structs.entry(bytes_, 1, 7, 0, bytes_.size),
-                Scalars.U32,
+                Unsigned.U32,
                 index,
                 value,
             )
@@ -212,14 +213,14 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setSeven(seven: ShortList?) {
+    fun setSeven(seven: UShortList?) {
         if (seven == null) {
             bytes_ = Structs.setEntry(bytes_, 1, 7, 6, null)
             Structs.setBit(bytes_, 0, 0, false)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            Lists.U16_LIST.encode(seven, writer)
+            Unsigned.U16_LIST.encode(seven, writer)
             bytes_ = Structs.setEntry(bytes_, 1, 7, 6, writer)
             Structs.setBit(bytes_, 0, 0, true)
         }
@@ -230,12 +231,12 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * @throws IndexOutOfBoundsException if the `index` is past the last element
      */
-    fun setSevenAt(index: Int, value: Short) {
+    fun setSevenAt(index: Int, value: UShort) {
         val writer: Writer =
             Edits.listWithElement(
                 bytes_,
                 if (Read.bit(bytes_, 0, 0)) Structs.entry(bytes_, 1, 7, 6, bytes_.size) else -1L,
-                Scalars.U16,
+                Unsigned.U16,
                 index,
                 value,
             )

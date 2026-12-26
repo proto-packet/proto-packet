@@ -6,9 +6,9 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
-import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Scalars
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 
 /** A builder of a [BoxedFields], which encodes its fields without creating the struct. */
 class BoxedFieldsBuilder(
@@ -17,7 +17,7 @@ class BoxedFieldsBuilder(
     /** An optional boxed struct field. */
     val two: Source<Point>? = null,
     /** A boxed array field. */
-    val three: ShortList,
+    val three: UShortList,
     /** An optional boxed array field. */
     val four: List<String>? = null,
     /** A boxed enum field. */
@@ -46,7 +46,7 @@ class BoxedFieldsBuilder(
     }
 
     companion object {
-        private val THREE_ENCODER: Codec<ShortList> = Lists.u16List(3)
+        private val THREE_ENCODER: Codec<UShortList> = Unsigned.u16List(3)
         private val FOUR_ENCODER: Codec<List<String>> = Containers.array(Scalars.STRING, 2)
     }
 }

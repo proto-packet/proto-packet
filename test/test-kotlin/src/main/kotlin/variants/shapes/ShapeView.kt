@@ -15,7 +15,7 @@ interface ShapeView : Source<Shape> {
     fun tagNumber(): Int
 
     /** A circle with its radius. */
-    fun asCircle(): Int?
+    fun asCircle(): UInt?
 
     /** A square with its corner. */
     fun asSquare(): PointView?

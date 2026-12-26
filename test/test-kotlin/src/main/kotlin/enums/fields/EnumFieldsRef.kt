@@ -28,8 +28,8 @@ private constructor(
                 Color.fromTagNumber(Views.enumTag(bytes_, start_ + 2))
             else null
 
-    override val three: Byte
-        get() = Read.u8(bytes_, start_ + 4)
+    override val three: UByte
+        get() = Read.u8(bytes_, start_ + 4).toUByte()
 
     override val four: Level
         get() = Level.fromTagNumber(Views.enumTag(bytes_, start_ + 5))

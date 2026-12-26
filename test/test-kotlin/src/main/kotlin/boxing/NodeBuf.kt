@@ -11,7 +11,7 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Node]: its bytes, which its setters rewrite. */
 class NodeBuf private constructor(private var bytes_: ByteArray) : NodeView, NodeViewMut {
-    override val value: Int
+    override val value: UInt
         get() = asRef().value
 
     override val next: NodeRef?
@@ -21,8 +21,8 @@ class NodeBuf private constructor(private var bytes_: ByteArray) : NodeView, Nod
     fun asRef(): NodeRef = NodeRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `value` field. */
-    override fun setValue(value: Int) {
-        Structs.putInt(bytes_, 0, value)
+    override fun setValue(value: UInt) {
+        Structs.putInt(bytes_, 0, value.toInt())
     }
 
     /**

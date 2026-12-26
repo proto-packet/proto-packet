@@ -26,13 +26,13 @@ class RenamesTest {
 
     @Test
     fun renamedStruct() {
-        val coords = Vec3(first = 1, when_ = 2, copy_ = 3, count = Number(fun_ = -4))
-        assertEquals(1, coords.first)
+        val coords = Vec3(first = 1u, when_ = 2u, copy_ = 3u, count = Number(fun_ = -4))
+        assertEquals(1u, coords.first)
         assertEquals(-4, coords.count.fun_)
         assertEquals("""{"x":1,"when":2,"copy":3,"count":{"fun":-4}}""", coords.toJson())
         assertEquals(coords, Vec3.fromJson(coords.toJson()))
         assertEquals(coords, Vec3.decode(coords.encode()))
-        assertEquals(Vec3(1, 2, 5, Number(-4)), coords.copy(copy_ = 5))
+        assertEquals(Vec3(1u, 2u, 5u, Number(-4)), coords.copy(copy_ = 5u))
     }
 
     @Test
@@ -44,9 +44,9 @@ class RenamesTest {
 
     @Test
     fun renamedVariant() {
-        assertEquals("""{"Number":7}""", Value.Count(7).toJson())
+        assertEquals("""{"Number":7}""", Value.Count(7u).toJson())
         assertEquals(Value.String("a"), Value.fromJson("""{"String":"a"}"""))
-        assertEquals(Value.Companion_(1), Value.decode(Value.Companion_(1).encode()))
+        assertEquals(Value.Companion_(1u), Value.decode(Value.Companion_(1u).encode()))
         assertSame(Value.Unrecognized_, Value.fromJson("\"Unrecognized\""))
         assertEquals(
             Value.Unrecognized(5, io.github.protopacket.types.ByteList.of()),
@@ -58,11 +58,11 @@ class RenamesTest {
     fun fieldsNamedLikeTheFunctionsOfAMessage() {
         val message =
             Message(
-                getField_ = 1,
-                dropField_ = 2,
-                dropUnknownFields_ = 3,
-                tagNumber = 4,
-                field = 5,
+                getField_ = 1u,
+                dropField_ = 2u,
+                dropUnknownFields_ = 3u,
+                tagNumber = 4u,
+                field = 5u,
             )
         assertEquals(
             """{"get_field":1,"drop_field":2,"drop_unknown_fields":3,"tag_number":4,"field":5}""",
@@ -72,9 +72,9 @@ class RenamesTest {
 
         val buf: MutableMessage<Message> = MessageBuf.from(message)
         for (tagNumber in 1..5) {
-            assertEquals(tagNumber, message.getField(tagNumber))
+            assertEquals(tagNumber.toUInt(), message.getField(tagNumber))
             assertNull(message.dropField(tagNumber).getField(tagNumber))
-            assertEquals(tagNumber, buf.getField(tagNumber))
+            assertEquals(tagNumber.toUInt(), buf.getField(tagNumber))
             assertTrue(buf.dropField(tagNumber))
             assertNull(buf.getField(tagNumber))
         }
@@ -85,14 +85,14 @@ class RenamesTest {
         val finder: Finder<Void?> =
             object : Finder<Void?> {
                 override fun locate(context: Void?, request: Vec3): Vec3 =
-                    request.copy(first = request.first + 1)
+                    request.copy(first = request.first + 1u)
 
                 override fun fun_(context: Void?, request: Number): Number =
                     Number(request.fun_ + 1)
 
-                override fun wait_(context: Void?, request: Long): Long = request + 2
+                override fun wait_(context: Void?, request: ULong): ULong = request + 2u
 
-                override fun mark(context: Void?, request: C): C = C((request.value + 3).toByte())
+                override fun mark(context: Void?, request: C): C = C((request.value + 3u).toUByte())
             }
 
         // the service and its calls keep their schema names

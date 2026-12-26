@@ -15,7 +15,7 @@ interface ShapeTwoView : Source<ShapeTwo> {
     fun tagNumber(): Int
 
     /** A circle with its radius. */
-    fun asCircle(): Int?
+    fun asCircle(): UInt?
 
     /** A square with its corner. */
     fun asSquare(): PointView?
@@ -27,5 +27,5 @@ interface ShapeTwoView : Source<ShapeTwo> {
     fun asFlag(): Boolean?
 
     /** A polygon with the lengths of its sides. */
-    fun asPolygon(): List<Int>?
+    fun asPolygon(): List<UInt>?
 }

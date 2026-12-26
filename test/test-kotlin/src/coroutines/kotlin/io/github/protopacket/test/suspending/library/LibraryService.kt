@@ -3,11 +3,11 @@
 package io.github.protopacket.test.suspending.library
 
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.coroutines.SuspendService
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * An implementation of [Library] as a runtime service.
@@ -30,12 +30,12 @@ class LibraryService<C>(
     ): ByteArray {
         return when (call) {
             "count" -> {
-                val response: Long =
+                val response: ULong =
                     this.service.count(
                         context,
-                        Payloads.decodeRequest(Scalars.U32, format, request),
+                        Payloads.decodeRequest(Unsigned.U32, format, request),
                     )
-                Payloads.encodeResponse(Scalars.U64, format, response)
+                Payloads.encodeResponse(Unsigned.U64, format, response)
             }
             else -> throw ServiceException(ServiceErrorReason.NOT_FOUND)
         }

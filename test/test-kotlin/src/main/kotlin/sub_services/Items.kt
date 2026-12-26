@@ -22,5 +22,5 @@ interface Items<C> {
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun price(context: C, request: Int): Long
+    @Throws(ServiceException::class) fun price(context: C, request: UInt): ULong
 }

@@ -15,16 +15,16 @@ import java.util.Optional
  */
 interface IntegerFieldsView : MessageView<IntegerFields> {
     /** An optional `u8` field. */
-    val one: Optional<Byte>?
+    val one: Optional<UByte>?
 
     /** An optional `u16` field. */
-    val two: Optional<Short>?
+    val two: Optional<UShort>?
 
     /** An optional `u32` field. */
-    val three: Optional<Int>?
+    val three: Optional<UInt>?
 
     /** An optional `u64` field. */
-    val four: Optional<Long>?
+    val four: Optional<ULong>?
 
     /** An optional `u128` field. */
     val five: Optional<Int128>?

@@ -86,7 +86,7 @@ class BoxedMessageBuf private constructor(private var bytes_: ByteArray) :
             Edits.arrayWithElement(
                 bytes_,
                 Messages.find(bytes_, 0, bytes_.size, 2),
-                Scalars.U8,
+                Scalars.I8,
                 2,
                 index,
                 value,

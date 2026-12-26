@@ -10,10 +10,10 @@ import io.github.protopacket.codec.Containers
 import io.github.protopacket.codec.Json
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
+import io.github.protopacket.unsigned.Unsigned
 import java.util.SortedMap
 
 /**
@@ -57,7 +57,7 @@ private constructor(
     /** A list of structs of one or two levels. */
     override val buds: List<Bud>,
     /** A map of structs of one or two levels. */
-    override val labels: SortedMap<Byte, Bud>,
+    override val labels: SortedMap<UByte, Bud>,
     /** The next branch. */
     override val next: Branch?,
     unit: Unit,
@@ -69,7 +69,7 @@ private constructor(
         bud: Bud? = null,
         pair: List<Bud>? = null,
         buds: List<Bud>,
-        labels: Map<Byte, Bud>,
+        labels: Map<UByte, Bud>,
         next: Branch? = null,
     ) : this(
         leaf,
@@ -77,7 +77,7 @@ private constructor(
         bud,
         pair?.let { Containers.copyArray(it, 2) },
         Containers.copyList(buds),
-        Containers.copyMap(labels, Scalars.U8),
+        Containers.copyMap(labels, Unsigned.U8),
         next,
         Unit,
     )
@@ -89,7 +89,7 @@ private constructor(
         bud: Bud? = this.bud,
         pair: List<Bud>? = this.pair,
         buds: List<Bud> = this.buds,
-        labels: Map<Byte, Bud> = this.labels,
+        labels: Map<UByte, Bud> = this.labels,
         next: Branch? = this.next,
     ): Branch = Branch(leaf, twig, bud, pair, buds, labels, next)
 
@@ -284,8 +284,8 @@ private constructor(
 
         private val PAIR_CODEC: Codec<List<Bud>> = Containers.array(Bud.CODEC, 2)
         private val BUDS_CODEC: Codec<List<Bud>> = Containers.list(Bud.CODEC)
-        private val LABELS_CODEC: Codec<SortedMap<Byte, Bud>> =
-            Containers.map(Scalars.U8, Bud.CODEC)
+        private val LABELS_CODEC: Codec<SortedMap<UByte, Bud>> =
+            Containers.map(Unsigned.U8, Bud.CODEC)
 
         /**
          * Decodes a value from all of the `bytes`.
@@ -344,7 +344,7 @@ private constructor(
             val buds: List<Bud> = BUDS_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 1, entryStart, end)
-            val labels: SortedMap<Byte, Bud> =
+            val labels: SortedMap<UByte, Bud> =
                 LABELS_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = end
@@ -386,7 +386,7 @@ private constructor(
             var bud: Bud? = null
             var pair: List<Bud>? = null
             var buds: List<Bud>? = null
-            var labels: SortedMap<Byte, Bud>? = null
+            var labels: SortedMap<UByte, Bud>? = null
             var next: Branch? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()

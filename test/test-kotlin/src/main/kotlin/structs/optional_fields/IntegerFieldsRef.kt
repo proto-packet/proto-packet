@@ -18,17 +18,20 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : IntegerFieldsView {
-    override val one: Byte?
-        get() = if (Read.bit(bytes_, start_ + 62, 0)) Read.u8(bytes_, start_) else null
+    override val one: UByte?
+        get() = if (Read.bit(bytes_, start_ + 62, 0)) Read.u8(bytes_, start_).toUByte() else null
 
-    override val two: Short?
-        get() = if (Read.bit(bytes_, start_ + 62, 1)) Read.u16(bytes_, start_ + 1) else null
+    override val two: UShort?
+        get() =
+            if (Read.bit(bytes_, start_ + 62, 1)) Read.u16(bytes_, start_ + 1).toUShort() else null
 
-    override val three: Int?
-        get() = if (Read.bit(bytes_, start_ + 62, 2)) Read.u32(bytes_, start_ + 3) else null
+    override val three: UInt?
+        get() =
+            if (Read.bit(bytes_, start_ + 62, 2)) Read.u32(bytes_, start_ + 3).toUInt() else null
 
-    override val four: Long?
-        get() = if (Read.bit(bytes_, start_ + 62, 3)) Read.u64(bytes_, start_ + 7) else null
+    override val four: ULong?
+        get() =
+            if (Read.bit(bytes_, start_ + 62, 3)) Read.u64(bytes_, start_ + 7).toULong() else null
 
     override val five: Int128?
         get() = if (Read.bit(bytes_, start_ + 62, 4)) Read.u128(bytes_, start_ + 15) else null

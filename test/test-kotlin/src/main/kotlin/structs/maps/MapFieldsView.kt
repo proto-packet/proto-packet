@@ -16,7 +16,7 @@ import structs.types.SpecialTypesView
  */
 interface MapFieldsView : Source<MapFields> {
     /** A map of fixed-size keys and values. */
-    val one: Map<Int, Long>
+    val one: Map<UInt, ULong>
 
     /** A map of variable-size keys and values. */
     val two: Map<String, String>
@@ -28,11 +28,11 @@ interface MapFieldsView : Source<MapFields> {
     val four: Map<ByteList, List<String>>
 
     /** A map of maps. */
-    val five: Map<Byte, Map<Byte, Boolean>>
+    val five: Map<UByte, Map<UByte, Boolean>>
 
     /** An optional map. */
     val six: Map<UUID, List<Float>>?
 
     /** A map of values of no size. */
-    val seven: Map<Int, EmptyView>
+    val seven: Map<UInt, EmptyView>
 }

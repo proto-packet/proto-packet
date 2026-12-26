@@ -10,7 +10,7 @@ import io.github.protopacket.types.UnknownField
 /** A builder of a [VersionOne], which encodes its fields without creating the message. */
 class VersionOneBuilder(
     /** The id. */
-    val id: Int? = null,
+    val id: UInt? = null,
     /** The name. */
     val name: String? = null,
     unknownFields: Collection<UnknownField> = emptyList(),
@@ -44,7 +44,7 @@ class VersionOneBuilder(
             index = Messages.writeUnknownFields(writer, this.unknownFields, 0, 2, ends, index)
             if (this.id != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.id)
+                writer.writeInt(this.id.toInt())
             }
             index = Messages.writeUnknownFields(writer, this.unknownFields, 2, 4, ends, index)
             if (this.name != null) {

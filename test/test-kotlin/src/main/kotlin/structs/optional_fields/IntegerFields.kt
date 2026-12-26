@@ -54,13 +54,13 @@ import io.github.protopacket.types.Int128
  */
 class IntegerFields(
     /** An optional `u8` field. */
-    override val one: Byte? = null,
+    override val one: UByte? = null,
     /** An optional `u16` field. */
-    override val two: Short? = null,
+    override val two: UShort? = null,
     /** An optional `u32` field. */
-    override val three: Int? = null,
+    override val three: UInt? = null,
     /** An optional `u64` field. */
-    override val four: Long? = null,
+    override val four: ULong? = null,
     /** An optional `u128` field. */
     override val five: Int128? = null,
     /** An optional `i8` field. */
@@ -76,10 +76,10 @@ class IntegerFields(
 ) : Packet, Comparable<IntegerFields>, IntegerFieldsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
-        one: Byte? = this.one,
-        two: Short? = this.two,
-        three: Int? = this.three,
-        four: Long? = this.four,
+        one: UByte? = this.one,
+        two: UShort? = this.two,
+        three: UInt? = this.three,
+        four: ULong? = this.four,
         five: Int128? = this.five,
         six: Byte? = this.six,
         seven: Short? = this.seven,
@@ -101,12 +101,12 @@ class IntegerFields(
             writer.writeZeros(2)
         }
         if (this.three != null) {
-            writer.writeInt(this.three)
+            writer.writeInt(this.three.toInt())
         } else {
             writer.writeZeros(4)
         }
         if (this.four != null) {
-            writer.writeLong(this.four)
+            writer.writeLong(this.four.toLong())
         } else {
             writer.writeZeros(8)
         }
@@ -158,19 +158,19 @@ class IntegerFields(
         writer.beginObject()
         if (this.one != null) {
             writer.name("one")
-            writer.value(this.one.toUByte().toLong())
+            writer.value(this.one.toLong())
         }
         if (this.two != null) {
             writer.name("two")
-            writer.value(this.two.toUShort().toLong())
+            writer.value(this.two.toLong())
         }
         if (this.three != null) {
             writer.name("three")
-            writer.value(this.three.toUInt().toLong())
+            writer.value(this.three.toLong())
         }
         if (this.four != null) {
             writer.name("four")
-            writer.value(this.four.toULong().toString())
+            writer.value(this.four.toString())
         }
         if (this.five != null) {
             writer.name("five")
@@ -203,28 +203,28 @@ class IntegerFields(
         var order: Int =
             if (this.one == null || other.one == null)
                 (this.one != null).compareTo(other.one != null)
-            else this.one.toUByte().compareTo(other.one.toUByte())
+            else this.one.compareTo(other.one)
         if (order != 0) {
             return order
         }
         order =
             if (this.two == null || other.two == null)
                 (this.two != null).compareTo(other.two != null)
-            else this.two.toUShort().compareTo(other.two.toUShort())
+            else this.two.compareTo(other.two)
         if (order != 0) {
             return order
         }
         order =
             if (this.three == null || other.three == null)
                 (this.three != null).compareTo(other.three != null)
-            else this.three.toUInt().compareTo(other.three.toUInt())
+            else this.three.compareTo(other.three)
         if (order != 0) {
             return order
         }
         order =
             if (this.four == null || other.four == null)
                 (this.four != null).compareTo(other.four != null)
-            else this.four.toULong().compareTo(other.four.toULong())
+            else this.four.compareTo(other.four)
         if (order != 0) {
             return order
         }
@@ -307,25 +307,25 @@ class IntegerFields(
         if (this.one == null) {
             text.append("null")
         } else {
-            text.append(this.one.toUByte())
+            text.append(this.one)
         }
         text.append(", two=")
         if (this.two == null) {
             text.append("null")
         } else {
-            text.append(this.two.toUShort())
+            text.append(this.two)
         }
         text.append(", three=")
         if (this.three == null) {
             text.append("null")
         } else {
-            text.append(this.three.toUInt())
+            text.append(this.three)
         }
         text.append(", four=")
         if (this.four == null) {
             text.append("null")
         } else {
-            text.append(this.four.toULong())
+            text.append(this.four)
         }
         text.append(", five=")
         if (this.five == null) {
@@ -401,26 +401,26 @@ class IntegerFields(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): IntegerFields {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 64)
-            val one: Byte? =
-                if (Read.bit(bytes, start + 62, 0)) Read.u8(bytes, start)
+            val one: UByte? =
+                if (Read.bit(bytes, start + 62, 0)) Read.u8(bytes, start).toUByte()
                 else {
                     Read.checkAbsent(bytes, start, 1)
                     null
                 }
-            val two: Short? =
-                if (Read.bit(bytes, start + 62, 1)) Read.u16(bytes, start + 1)
+            val two: UShort? =
+                if (Read.bit(bytes, start + 62, 1)) Read.u16(bytes, start + 1).toUShort()
                 else {
                     Read.checkAbsent(bytes, start + 1, 2)
                     null
                 }
-            val three: Int? =
-                if (Read.bit(bytes, start + 62, 2)) Read.u32(bytes, start + 3)
+            val three: UInt? =
+                if (Read.bit(bytes, start + 62, 2)) Read.u32(bytes, start + 3).toUInt()
                 else {
                     Read.checkAbsent(bytes, start + 3, 4)
                     null
                 }
-            val four: Long? =
-                if (Read.bit(bytes, start + 62, 3)) Read.u64(bytes, start + 7)
+            val four: ULong? =
+                if (Read.bit(bytes, start + 62, 3)) Read.u64(bytes, start + 7).toULong()
                 else {
                     Read.checkAbsent(bytes, start + 7, 8)
                     null
@@ -488,10 +488,10 @@ class IntegerFields(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): IntegerFields {
             reader.enter()
-            var one: Byte? = null
-            var two: Short? = null
-            var three: Int? = null
-            var four: Long? = null
+            var one: UByte? = null
+            var two: UShort? = null
+            var three: UInt? = null
+            var four: ULong? = null
             var five: Int128? = null
             var six: Byte? = null
             var seven: Short? = null
@@ -504,25 +504,25 @@ class IntegerFields(
                 if (reader.peek() == JsonReader.Token.NULL) {
                     reader.nextNull()
                 } else {
-                    one = Json.readInt(reader, 0, 0xFF).toByte()
+                    one = Json.readInt(reader, 0, 0xFF).toUByte()
                 }
                 Json.element(reader, "two")
                 if (reader.peek() == JsonReader.Token.NULL) {
                     reader.nextNull()
                 } else {
-                    two = Json.readInt(reader, 0, 0xFFFF).toShort()
+                    two = Json.readInt(reader, 0, 0xFFFF).toUShort()
                 }
                 Json.element(reader, "three")
                 if (reader.peek() == JsonReader.Token.NULL) {
                     reader.nextNull()
                 } else {
-                    three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                    three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 }
                 Json.element(reader, "four")
                 if (reader.peek() == JsonReader.Token.NULL) {
                     reader.nextNull()
                 } else {
-                    four = Json.readU64(reader)
+                    four = Json.readU64(reader).toULong()
                 }
                 Json.element(reader, "five")
                 if (reader.peek() == JsonReader.Token.NULL) {
@@ -572,7 +572,7 @@ class IntegerFields(
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                one = Json.readInt(reader, 0, 0xFF).toByte()
+                                one = Json.readInt(reader, 0, 0xFF).toUByte()
                             }
                         }
                         "two" -> {
@@ -580,7 +580,7 @@ class IntegerFields(
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                two = Json.readInt(reader, 0, 0xFFFF).toShort()
+                                two = Json.readInt(reader, 0, 0xFFFF).toUShort()
                             }
                         }
                         "three" -> {
@@ -588,7 +588,7 @@ class IntegerFields(
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                                three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                             }
                         }
                         "four" -> {
@@ -596,7 +596,7 @@ class IntegerFields(
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                four = Json.readU64(reader)
+                                four = Json.readU64(reader).toULong()
                             }
                         }
                         "five" -> {

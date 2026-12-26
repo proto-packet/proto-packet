@@ -21,7 +21,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : AView, AViewMut {
-    override val one: Byte
+    override val one: UByte
         get() = asRef().one
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -41,7 +41,7 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    override fun setOne(one: Byte) {
+    override fun setOne(one: UByte) {
         Structs.putByte(bytes_, start_, one.toInt())
     }
 

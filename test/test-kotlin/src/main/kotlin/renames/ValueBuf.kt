@@ -15,17 +15,17 @@ class ValueBuf private constructor(private var bytes_: ByteArray) : ValueView {
 
     override fun tagNumber(): Int = asRef().tagNumber()
 
-    override fun asNumber(): Int? = asRef().asNumber()
+    override fun asNumber(): UInt? = asRef().asNumber()
 
-    override fun asUnrecognized(): Byte? = asRef().asUnrecognized()
+    override fun asUnrecognized(): UByte? = asRef().asUnrecognized()
 
     /** Sets the value to the `Number` case. */
-    fun setNumber(value: Int) {
+    fun setNumber(value: UInt) {
         bytes_ = ValueBuilder.number(value).encode()
     }
 
     /** Sets the value to the `Unrecognized` case. */
-    fun setUnrecognized(value: Byte) {
+    fun setUnrecognized(value: UByte) {
         bytes_ = ValueBuilder.unrecognized_(value).encode()
     }
 

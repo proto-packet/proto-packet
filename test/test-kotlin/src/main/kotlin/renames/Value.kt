@@ -10,11 +10,11 @@ import io.github.protopacket.codec.Json
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A variant with renamed cases.
@@ -37,9 +37,9 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
     /** Gets the tag number of the case. */
     override fun tagNumber(): Int
 
-    override fun asNumber(): Int? = (this as? Number)?.value
+    override fun asNumber(): UInt? = (this as? Number)?.value
 
-    override fun asUnrecognized(): Byte? = (this as? Unrecognized_)?.value
+    override fun asUnrecognized(): UByte? = (this as? Unrecognized_)?.value
 
     override fun compareTo(other: Value): Int = Messages.compareBytes(this.encode(), other.encode())
 
@@ -78,11 +78,11 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
             return when (tagNumber) {
                 1 -> {
                     Read.checkSize(valueStart, end, 4)
-                    Number(Read.u32(bytes, valueStart))
+                    Number(Read.u32(bytes, valueStart).toUInt())
                 }
                 2 -> {
                     Read.checkSize(valueStart, end, 1)
-                    Unrecognized_(Read.u8(bytes, valueStart))
+                    Unrecognized_(Read.u8(bytes, valueStart).toUByte())
                 }
                 else -> Unrecognized(tagNumber, ByteList.copyOf(bytes, valueStart, end))
             }
@@ -119,10 +119,10 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
                 val name: String = Json.caseName(reader)
                 value =
                     when (name) {
-                        "Number" -> Number(Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt())
-                        "1" -> Number(Json.decodeBytes(reader, Scalars.U32))
-                        "Unrecognized" -> Unrecognized_(Json.readInt(reader, 0, 0xFF).toByte())
-                        "2" -> Unrecognized_(Json.decodeBytes(reader, Scalars.U8))
+                        "Number" -> Number(Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt())
+                        "1" -> Number(Json.decodeBytes(reader, Unsigned.U32))
+                        "Unrecognized" -> Unrecognized_(Json.readInt(reader, 0, 0xFF).toUByte())
+                        "2" -> Unrecognized_(Json.decodeBytes(reader, Unsigned.U8))
                         else -> {
                             val tagNumber: Int = Json.unrecognizedTag(reader, name)
                             Unrecognized(tagNumber, ByteList.wrap(Json.readBase64(reader)))
@@ -138,21 +138,21 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
     /** A case renamed in Rust. */
     class Number(
         /** The value. */
-        val value: Int
+        val value: UInt
     ) : Value {
         override fun tagNumber(): Int = 1
 
         override fun encodeTo(writer: Writer) {
             writer.enter()
             writer.writeShort(1)
-            writer.writeInt(this.value)
+            writer.writeInt(this.value.toInt())
             writer.exit()
         }
 
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Number")
-            writer.value(this.value.toUInt().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -163,7 +163,7 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Number(")
             text.append("value=")
-            text.append(this.value.toUInt())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }
@@ -171,7 +171,7 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
     /** A case named like the case of unrecognized tag numbers, renamed in Rust. */
     class Unrecognized_(
         /** The value. */
-        val value: Byte
+        val value: UByte
     ) : Value {
         override fun tagNumber(): Int = 2
 
@@ -185,7 +185,7 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Unrecognized")
-            writer.value(this.value.toUByte().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -197,7 +197,7 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Unrecognized_(")
             text.append("value=")
-            text.append(this.value.toUByte())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }

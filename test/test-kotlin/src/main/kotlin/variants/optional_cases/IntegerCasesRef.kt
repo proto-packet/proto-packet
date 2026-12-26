@@ -12,6 +12,7 @@ import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.Int128
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import java.util.Optional
 
@@ -24,16 +25,16 @@ private constructor(
 ) : IntegerCasesView {
     override fun tagNumber(): Int = Views.enumTag(bytes_, start_)
 
-    override fun asOne(): Optional<Byte>? =
+    override fun asOne(): Optional<UByte>? =
         if (tagNumber() == 1) ONE_VIEWER.view(bytes_, start_ + 2, end_) else null
 
-    override fun asTwo(): Optional<Short>? =
+    override fun asTwo(): Optional<UShort>? =
         if (tagNumber() == 2) TWO_VIEWER.view(bytes_, start_ + 2, end_) else null
 
-    override fun asThree(): Optional<Int>? =
+    override fun asThree(): Optional<UInt>? =
         if (tagNumber() == 3) THREE_VIEWER.view(bytes_, start_ + 2, end_) else null
 
-    override fun asFour(): Optional<Long>? =
+    override fun asFour(): Optional<ULong>? =
         if (tagNumber() == 4) FOUR_VIEWER.view(bytes_, start_ + 2, end_) else null
 
     override fun asFive(): Optional<Int128>? =
@@ -74,24 +75,24 @@ private constructor(
         /** Views checked bytes, for the getters of the refs that hold one. */
         @JvmField val VIEWER: Viewer<IntegerCasesRef> = Viewer(::IntegerCasesRef)
 
-        private val VALUE_CODEC: Codec<Optional<Byte>> = Containers.option(Scalars.U8)
-        private val VALUE_CODEC_1: Codec<Optional<Short>> = Containers.option(Scalars.U16)
-        private val VALUE_CODEC_2: Codec<Optional<Int>> = Containers.option(Scalars.U32)
-        private val VALUE_CODEC_3: Codec<Optional<Long>> = Containers.option(Scalars.U64)
+        private val VALUE_CODEC: Codec<Optional<UByte>> = Containers.option(Unsigned.U8)
+        private val VALUE_CODEC_1: Codec<Optional<UShort>> = Containers.option(Unsigned.U16)
+        private val VALUE_CODEC_2: Codec<Optional<UInt>> = Containers.option(Unsigned.U32)
+        private val VALUE_CODEC_3: Codec<Optional<ULong>> = Containers.option(Unsigned.U64)
         private val VALUE_CODEC_4: Codec<Optional<Int128>> = Containers.option(Scalars.U128)
         private val VALUE_CODEC_5: Codec<Optional<Byte>> = Containers.option(Scalars.I8)
         private val VALUE_CODEC_6: Codec<Optional<Short>> = Containers.option(Scalars.I16)
         private val VALUE_CODEC_7: Codec<Optional<Int>> = Containers.option(Scalars.I32)
         private val VALUE_CODEC_8: Codec<Optional<Long>> = Containers.option(Scalars.I64)
         private val VALUE_CODEC_9: Codec<Optional<Int128>> = Containers.option(Scalars.I128)
-        private val ONE_VIEWER: Viewer<Optional<Byte>> =
-            Views.option(Scalars.U8, Views.decoded(Scalars.U8))
-        private val TWO_VIEWER: Viewer<Optional<Short>> =
-            Views.option(Scalars.U16, Views.decoded(Scalars.U16))
-        private val THREE_VIEWER: Viewer<Optional<Int>> =
-            Views.option(Scalars.U32, Views.decoded(Scalars.U32))
-        private val FOUR_VIEWER: Viewer<Optional<Long>> =
-            Views.option(Scalars.U64, Views.decoded(Scalars.U64))
+        private val ONE_VIEWER: Viewer<Optional<UByte>> =
+            Views.option(Unsigned.U8, Views.decoded(Unsigned.U8))
+        private val TWO_VIEWER: Viewer<Optional<UShort>> =
+            Views.option(Unsigned.U16, Views.decoded(Unsigned.U16))
+        private val THREE_VIEWER: Viewer<Optional<UInt>> =
+            Views.option(Unsigned.U32, Views.decoded(Unsigned.U32))
+        private val FOUR_VIEWER: Viewer<Optional<ULong>> =
+            Views.option(Unsigned.U64, Views.decoded(Unsigned.U64))
         private val FIVE_VIEWER: Viewer<Optional<Int128>> =
             Views.option(Scalars.U128, Views.decoded(Scalars.U128))
         private val SIX_VIEWER: Viewer<Optional<Byte>> =

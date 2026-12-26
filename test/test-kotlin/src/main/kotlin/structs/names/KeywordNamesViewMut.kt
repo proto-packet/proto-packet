@@ -9,5 +9,5 @@ package structs.names
  */
 interface KeywordNamesViewMut : KeywordNamesView {
     /** Sets the `option` field. */
-    fun setOption(option: Byte)
+    fun setOption(option: UByte)
 }
