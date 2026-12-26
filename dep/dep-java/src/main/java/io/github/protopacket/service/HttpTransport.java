@@ -7,16 +7,12 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.SortedMap;
-import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -31,6 +27,8 @@ import java.util.concurrent.CompletableFuture;
  *   <li>A status that isn't a reason is a {@code TRANSPORT} error.
  *   <li>A transport is immutable, so a header, format, timeout, or size limit is set on a copy.
  * </ul>
+ *
+ * <p>Android has no {@link HttpClient}, so it needs a {@link UrlConnectionTransport}.
  */
 public final class HttpTransport implements Transport {
 
@@ -126,14 +124,10 @@ public final class HttpTransport implements Transport {
      * @return the copy
      */
     public HttpTransport withHeader(String name, String value) {
-        TreeMap<String, String> headers = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-        headers.putAll(this.headers);
-        headers.remove(Objects.requireNonNull(name));
-        headers.put(name, Objects.requireNonNull(value));
         return new HttpTransport(
                 this.client,
                 this.baseUri,
-                Collections.unmodifiableSortedMap(headers),
+                HttpCalls.withHeader(this.headers, name, value),
                 this.format,
                 this.maxResponseBytes,
                 this.timeout);
@@ -202,7 +196,7 @@ public final class HttpTransport implements Transport {
         try {
             return this.responseBody(this.client.send(httpRequest, this::limitedBody));
         } catch (IOException error) {
-            throw transportError(error);
+            throw HttpCalls.transportError(error);
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
             throw new ClientException(ClientException.Kind.TRANSPORT, "interrupted", error);
@@ -221,7 +215,7 @@ public final class HttpTransport implements Transport {
                 this.client.sendAsync(httpRequest, this::limitedBody),
                 this::responseBody,
                 (Throwable error) -> {
-                    throw transportError(error);
+                    throw HttpCalls.transportError(error);
                 });
     }
 
@@ -237,7 +231,7 @@ public final class HttpTransport implements Transport {
     private HttpRequest buildRequest(String service, String call, byte[] request)
             throws ClientException {
         try {
-            URI uri = buildUri(service, call);
+            URI uri = HttpCalls.uri(this.baseUri, service, call);
             HttpRequest.Builder builder = HttpRequest.newBuilder(uri).timeout(this.timeout);
             for (Map.Entry<String, String> header : this.headers.entrySet()) {
                 builder.header(header.getKey(), header.getValue());
@@ -251,49 +245,6 @@ public final class HttpTransport implements Transport {
         } catch (IllegalArgumentException error) {
             throw new ClientException(ClientException.Kind.TRANSPORT, error.getMessage(), error);
         }
-    }
-
-    /**
-     * Builds the target URI for a service call.
-     *
-     * @param service the service name
-     * @param call the call name
-     * @return the target URI
-     * @throws ClientException if the base URI or path segment is invalid
-     */
-    private URI buildUri(String service, String call) throws ClientException {
-        if (!isValidSegment(service)) {
-            throw new ClientException(
-                    ClientException.Kind.TRANSPORT, "invalid service name: " + service, null);
-        }
-        if (!isValidSegment(call)) {
-            throw new ClientException(
-                    ClientException.Kind.TRANSPORT, "invalid call name: " + call, null);
-        }
-        if (this.baseUri.isOpaque()
-                || this.baseUri.getScheme() == null
-                || this.baseUri.getRawAuthority() == null) {
-            throw new ClientException(
-                    ClientException.Kind.TRANSPORT, "base URL cannot have path segments", null);
-        }
-        String rawPath = this.baseUri.getRawPath();
-        String basePath = rawPath == null ? "" : trimSlashes(rawPath);
-        StringBuilder uri = new StringBuilder();
-        uri.append(this.baseUri.getScheme())
-                .append("://")
-                .append(this.baseUri.getRawAuthority())
-                .append(basePath)
-                .append('/')
-                .append(service)
-                .append('/')
-                .append(call);
-        if (this.baseUri.getRawQuery() != null) {
-            uri.append('?').append(this.baseUri.getRawQuery());
-        }
-        if (this.baseUri.getRawFragment() != null) {
-            uri.append('#').append(this.baseUri.getRawFragment());
-        }
-        return URI.create(uri.toString());
     }
 
     /**
@@ -316,103 +267,10 @@ public final class HttpTransport implements Transport {
      * @throws ClientException if the body exceeds the size limit or the status isn't a success
      */
     private byte[] responseBody(HttpResponse<Optional<byte[]>> response) throws ClientException {
-        byte[] body =
-                response.body()
-                        .orElseThrow(
-                                () ->
-                                        new ClientException(
-                                                ClientException.Kind.TRANSPORT,
-                                                "response exceeds limit of "
-                                                        + this.maxResponseBytes
-                                                        + " bytes",
-                                                null));
+        byte[] body = response.body().orElseThrow(() -> HttpCalls.tooLarge(this.maxResponseBytes));
         if (response.statusCode() != 200) {
-            throw statusError(response.statusCode(), body);
+            throw HttpCalls.statusError(response.statusCode(), body);
         }
         return body;
-    }
-
-    /**
-     * Gets the error of a request that failed.
-     *
-     * @param error the exception
-     * @return the error
-     */
-    private static ClientException transportError(Throwable error) {
-        return new ClientException(ClientException.Kind.TRANSPORT, error.toString(), error);
-    }
-
-    /**
-     * Checks if a service or call name is a single safe URL path segment.
-     *
-     * @param segment the segment
-     * @return whether it is valid
-     */
-    private static boolean isValidSegment(String segment) {
-        if (segment == null || segment.isEmpty() || segment.equals(".") || segment.equals("..")) {
-            return false;
-        }
-        for (int index = 0; index < segment.length(); index++) {
-            char c = segment.charAt(index);
-            if (c == '/' || c == '\\' || c == '?' || c == '#' || c == '%' || c <= 0x1F
-                    || c == 0x7F) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * Gets the error of a response that isn't a success.
-     *
-     * @param status the status code
-     * @param body the body
-     * @return the error
-     */
-    private static ClientException statusError(int status, byte[] body) {
-        Optional<ServiceErrorReason> reason = ServiceErrorReason.fromStatusCode(status);
-        if (reason.isEmpty()) {
-            return new ClientException(
-                    ClientException.Kind.TRANSPORT, "unexpected status: " + status, null);
-        }
-        String phrase = reason.get().reasonPhrase();
-        String text = utf8(body);
-        String message;
-        if (text == null || text.isEmpty() || text.equals(phrase)) {
-            message = null;
-        } else if (text.startsWith(phrase + ": ")) {
-            message = text.substring(phrase.length() + 2);
-        } else {
-            message = text;
-        }
-        return new ClientException(new ServiceException(reason.get(), message));
-    }
-
-    /**
-     * Decodes the text of the body of an error.
-     *
-     * @param bytes the bytes
-     * @return the text, or {@code null} if the bytes are not UTF-8
-     */
-    private static String utf8(byte[] bytes) {
-        try {
-            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
-        } catch (CharacterCodingException error) {
-            return null;
-        }
-    }
-
-    /**
-     * Gets the URL without its trailing {@code /}s.
-     *
-     * @param url the URL
-     * @return the trimmed URL
-     */
-    private static String trimSlashes(String url) {
-        int end = url.length();
-        while (end > 0 && url.charAt(end - 1) == '/') {
-            end--;
-        }
-        return url.substring(0, end);
     }
 }

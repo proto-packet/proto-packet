@@ -39,6 +39,9 @@ file, such as unformatted code or generated code that wasn't regenerated.
 The build of `cpp` takes the longest, so the CI runs a job for each of its own parts, which are
 `test`, `portable`, `headers` and `lint`. (ex: `PARTS=lint ./build.sh cpp`)
 
+The CI also runs `test/test-android/build.sh` on Android emulators, which needs the Android SDK in
+`ANDROID_HOME`.
+
 Each part needs its tools:
 
 - `rust` and `csharp`: `jq` and `xxd`, which write the seeds of the fuzz targets.

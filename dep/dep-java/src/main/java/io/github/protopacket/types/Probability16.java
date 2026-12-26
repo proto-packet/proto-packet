@@ -1,5 +1,7 @@
 package io.github.protopacket.types;
 
+import io.github.protopacket.codec.FloatText;
+
 /**
  * A probability of 16 bits, the value of a {@code p16}.
  *
@@ -54,6 +56,6 @@ public record Probability16(short bits) implements Comparable<Probability16> {
      */
     @Override
     public String toString() {
-        return Double.toString(toDouble());
+        return FloatText.of(toDouble());
     }
 }

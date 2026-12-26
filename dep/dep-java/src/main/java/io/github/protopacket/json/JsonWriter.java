@@ -1,5 +1,7 @@
 package io.github.protopacket.json;
 
+import io.github.protopacket.codec.FloatText;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.Arrays;
@@ -137,7 +139,7 @@ public final class JsonWriter {
     public void value(float value) {
         if (Float.isFinite(value)) {
             startValue();
-            String java = Float.toString(value);
+            String java = FloatText.of(value);
             if (value != 0 && Math.abs(value) < Float.MIN_NORMAL) {
                 String digit = roundToDigit(value);
                 java = Float.parseFloat(digit) == value ? digit : java;
@@ -157,7 +159,7 @@ public final class JsonWriter {
     public void value(double value) {
         if (Double.isFinite(value)) {
             startValue();
-            String java = Double.toString(value);
+            String java = FloatText.of(value);
             if (value != 0 && Math.abs(value) < Double.MIN_NORMAL) {
                 String digit = roundToDigit(value);
                 java = Double.parseDouble(digit) == value ? digit : java;
@@ -265,9 +267,10 @@ public final class JsonWriter {
         int scientific = point - 1;
         if (scientific >= (isFloat ? -6 : -5) && scientific < (isFloat ? 13 : 16)) {
             if (point <= 0) {
-                this.text.append("0.").repeat('0', -point).append(digits, 0, count);
+                this.text.append("0.").append("0".repeat(-point)).append(digits, 0, count);
             } else if (point >= count) {
-                this.text.append(digits, 0, count).repeat('0', point - count).append(".0");
+                this.text.append(digits, 0, count);
+                this.text.append("0".repeat(point - count)).append(".0");
             } else {
                 this.text.append(digits, 0, point).append('.');
                 this.text.append(digits, point, count - point);

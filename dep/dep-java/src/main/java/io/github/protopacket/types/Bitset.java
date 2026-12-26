@@ -97,7 +97,7 @@ public final class Bitset implements Comparable<Bitset> {
      */
     public boolean get(int index) {
         if (index < 0 || index >= this.length) {
-            throw new IndexOutOfBoundsException(index);
+            throw new IndexOutOfBoundsException("index out of range: " + index);
         }
         return (this.bytes[index >>> 3] & (1 << (index & 7))) != 0;
     }

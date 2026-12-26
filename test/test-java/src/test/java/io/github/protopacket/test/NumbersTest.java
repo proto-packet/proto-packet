@@ -11,6 +11,7 @@ import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
 import io.github.protopacket.codec.Fixeds;
+import io.github.protopacket.codec.FloatText;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Scalars;
@@ -36,9 +37,11 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.MathContext;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 
 /** Tests the runtime types of the newer numbers: the floats, the decimals, the probabilities. */
@@ -138,6 +141,33 @@ class NumbersTest {
     //
     // f16
     //
+
+    /** Checks the text of old versions of Android, which starts from one that is too long. */
+    @Test
+    void shortestTextOfFloats() {
+        Random random = new Random(1);
+        for (int index = 0; index < 20_000; index++) {
+            // a power of two has a float below it that is closer than the one above it
+            double power = Math.scalb(1.0, index % 2046 - 1022);
+            double any = Double.longBitsToDouble(random.nextLong());
+            for (double value : new double[] {power, any, random.nextInt(100_000) / 100.0}) {
+                if (Double.isFinite(value)) {
+                    String text = new BigDecimal(value).round(new MathContext(17)).toString();
+                    assertEquals(Double.toString(value), FloatText.shorten(value, text, false));
+                }
+            }
+            float small = Float.intBitsToFloat(random.nextInt());
+            if (Float.isFinite(small)) {
+                String text = new BigDecimal(small).round(new MathContext(9)).toString();
+                assertEquals(Float.toString(small), FloatText.shorten(small, text, true));
+            }
+        }
+        assertEquals(
+                "4.9E-324", FloatText.shorten(Double.MIN_VALUE, "4.9406564584124654E-324", false));
+        assertEquals("1.1754944E-38", FloatText.shorten(Float.MIN_NORMAL, "1.17549435E-38", true));
+        assertEquals("NaN", FloatText.shorten(Double.NaN, "NaN", false));
+        assertEquals("-0.0", FloatText.shorten(-0.0, "-0.0", false));
+    }
 
     @Test
     void halfConversions() {

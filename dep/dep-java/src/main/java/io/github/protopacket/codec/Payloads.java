@@ -133,7 +133,7 @@ public final class Payloads {
         try {
             encoded = encodeClientRequest(requestCodec, format, request);
         } catch (ClientException error) {
-            return CompletableFuture.failedFuture(error);
+            return AsyncCalls.failed(error);
         }
         return AsyncCalls.then(
                 transport.callAsync(service, call, encoded),
