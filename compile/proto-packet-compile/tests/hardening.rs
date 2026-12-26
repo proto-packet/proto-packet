@@ -238,6 +238,49 @@ fn target_writer_rejects_unsafe_paths_and_nested_dot_entries() {
 }
 
 #[test]
+fn target_writer_allows_the_files_of_python_and_macos() {
+    let dir: TestDir = TestDir::new("target-writer-other-files");
+    let target: PathBuf = dir.path().join("out");
+    let writer: TargetWriter = TargetWriter::default();
+    let write = |text: &str| -> Result<(), CompileError> {
+        let queue: GeneratedFileQueue = GeneratedFileQueue::default();
+        queue.push(GeneratedFile::new(
+            PathBuf::from("sub/file.py"),
+            format!("{}\n{text}", GeneratedFile::marker_line("#")),
+        ));
+        writer.write(target.as_path(), &queue)
+    };
+    write("a = 1\n").unwrap();
+
+    let caches: [PathBuf; 2] = [target.join("__pycache__"), target.join("sub/__pycache__")];
+    for cache in &caches {
+        std::fs::create_dir(cache.as_path()).unwrap();
+        std::fs::write(cache.join("file.cpython-313.pyc"), [0xFF; 16]).unwrap();
+    }
+    let folder_file: PathBuf = target.join("sub/.DS_Store");
+    std::fs::write(folder_file.as_path(), [0xFF; 16]).unwrap();
+
+    // Nothing is written if nothing changed, so the files stay.
+    write("a = 1\n").unwrap();
+    assert!(caches.iter().all(|cache: &PathBuf| cache.exists()));
+    assert!(folder_file.exists());
+
+    // Any other file in a cache is rejected without deletion.
+    let other: PathBuf = caches[1].join("notes.txt");
+    std::fs::write(other.as_path(), "notes").unwrap();
+    let error: CompileError = write("a = 2\n").unwrap_err();
+    assert_eq!(error.code(), "C_TARGET_NOT_GENERATED");
+    assert!(other.exists());
+    std::fs::remove_file(other.as_path()).unwrap();
+
+    // A change replaces the folder, without the compiled code of the earlier files.
+    write("a = 2\n").unwrap();
+    assert!(!caches.iter().any(|cache: &PathBuf| cache.exists()));
+    let text: String = std::fs::read_to_string(target.join("sub/file.py")).unwrap();
+    assert!(text.ends_with("a = 2\n"));
+}
+
+#[test]
 fn package_validators_reject_traversal_and_accept_valid_names() {
     assert!(CGenerator::is_package("test"));
     assert!(CGenerator::is_package("app_v2"));

@@ -28,8 +28,7 @@ mypy() {
     uvx --python "$PYTHON" mypy@2.4.1 "$@"
 }
 
-# Python writes no `__pycache__` folder, which would make a target folder hold a file the compiler
-# didn't write
+# Python writes no `__pycache__` folder, so the build leaves no files behind
 export PYTHONDONTWRITEBYTECODE=1
 
 # Compile Schema: the shared test schema, and the schema of the names only Python has
@@ -92,6 +91,17 @@ mypy --cache-dir=/dev/null --config-file "$PYTHON_DIR/pyproject.toml" \
 DEPS_PATH="$PYTHON_DIR/dependencies/core:$PYTHON_DIR/dependencies/cards:$PYTHON_DIR/dependencies/game"
 PYTHONPATH="$DEP_DIR/src:$PYTHON_DIR:$DEPS_PATH" "$PYTHON" -m unittest discover --quiet \
     --start-directory "$PYTHON_DIR/tests" --top-level-directory "$PYTHON_DIR"
+
+# Target Folder: the code compiles again after Python wrote its `__pycache__` folders to it
+work="$(mktemp -d)"
+"$PACKET" compile --lang python "$LINKED_DIR/core/schema" "$work/proto_packet_test_core"
+"$PYTHON" -m compileall -q "$work"
+if [[ -z "$(find "$work" -name __pycache__)" ]]; then
+    echo "expected Python to write a __pycache__ folder: $work" >&2
+    exit 1
+fi
+"$PACKET" compile --lang python "$LINKED_DIR/core/schema" "$work/proto_packet_test_core"
+rm -r "$work"
 
 # Changed Dependency: importing fails when a dependency is from another version of its schema
 work="$(mktemp -d)"
