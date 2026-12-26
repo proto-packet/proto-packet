@@ -13,6 +13,9 @@ _F16: struct.Struct = struct.Struct("<e")
 _F16_U16: struct.Struct = struct.Struct("<H")
 _F32: struct.Struct = struct.Struct("<f")
 
+_F32_POWERS: tuple[float, ...] = tuple(float(10**places) for places in range(12))
+"""The powers of ten whose product with an `f32` is exact in a `float`."""
+
 _UNSIGNED: re.Pattern[str] = re.compile(r"[0-9]+")
 _SIGNED: re.Pattern[str] = re.compile(r"-?[0-9]+")
 _TAG: re.Pattern[str] = re.compile(r"[1-9][0-9]{0,4}")
@@ -76,9 +79,12 @@ def _layout(
 
 def f64_text(value: float) -> str:
     """Gets the shortest text of the finite `value` that reads back to it."""
+    value = float(value)
     if value == 0.0:
         return "0.0"
     negative: bool = value < 0.0
+    if 1e-4 <= (-value if negative else value) < 1e16:
+        return repr(value)
     digits, exponent = _split(repr(-value if negative else value))
     return _layout(negative, digits, exponent, -5, 15)
 
@@ -93,6 +99,8 @@ def f32_text(value: float) -> str:
         return "0.0"
     negative: bool = value < 0.0
     value = -value if negative else value
+    if 0.001 <= value < 1e7:
+        return f"-{_f32_fixed(value)}" if negative else _f32_fixed(value)
     low, high = 1, 9
     while low < high:
         middle: int = (low + high) // 2
@@ -109,6 +117,30 @@ def f32_text(value: float) -> str:
         if _reads_back(f"{above}e{above_exponent - len(above) + 1}", value):
             digits, exponent = above, above_exponent
     return _layout(negative, digits, exponent, -6, 12)
+
+
+def _f32_fixed(value: float) -> str:
+    """Gets the text of the `f32` `value` from 0.001 to 10,000,000, with the fewest decimal places.
+
+    - The decimals between the half-way points to the next `f32` values read back to the value.
+    - A half-way point has too many decimal places to be the text itself.
+    - The value and the half-way points times 10^11 have at most 52 bits, so they are exact.
+    """
+    fraction, exponent = math.frexp(value)
+    half: float = 2.0 ** (exponent - 25)
+    low: float = value - (half / 2 if fraction == 0.5 else half)
+    high: float = value + half
+    places: int = 0
+    number: int = round(value)
+    while not low * _F32_POWERS[places] < number < high * _F32_POWERS[places]:
+        places += 1
+        number = round(value * _F32_POWERS[places])
+    digits: str = str(number)
+    if places == 0:
+        return f"{digits}.0"
+    if len(digits) <= places:
+        return f"0.{digits.zfill(places)}"
+    return f"{digits[:-places]}.{digits[-places:]}"
 
 
 def _reads_back(text: str, value: float) -> bool:

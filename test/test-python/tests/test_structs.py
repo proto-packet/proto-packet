@@ -76,6 +76,24 @@ class TestStructs(unittest.TestCase):
             plain.Vector.from_json(value.to_json()), plain.Vector.decode(value.encode())
         )
 
+        # the ends of the values whose text needs no search for its digits
+        for text in [
+            "0.0009999999",
+            "0.001",
+            "0.12345679",
+            "-0.5",
+            "7846.4062",
+            "9999999.0",
+            "10000000.0",
+        ]:
+            value = plain.Vector(float(text), 0.0, 0.0)
+            self.assertEqual(value.to_json(), f'{{"x":{text},"y":0.0,"z":0.0}}')
+
+    def test_float_of_int(self) -> None:
+        """An `int` in a float field is written as a float."""
+        value = fields.FloatFields(5, -7)
+        self.assertEqual(value.to_json(), '{"one":5.0,"two":-7.0}')
+
     def test_chars(self) -> None:
         """A `char` is a Unicode scalar value, so a surrogate is neither written nor read."""
         data: bytes = le32(0xD800) + le32(0x41)
