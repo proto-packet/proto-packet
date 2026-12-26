@@ -120,7 +120,9 @@ impl LspClient {
     /// Gets the path to the `packet` compiler binary.
     #[must_use]
     pub fn packet_binary() -> PathBuf {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../compile/target/debug/packet")
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../compile/target/debug")
+            .join(format!("packet{}", std::env::consts::EXE_SUFFIX))
     }
 
     /// Gets the folder that the server of the `root` folder reads the fetched dependencies from.
@@ -156,8 +158,7 @@ impl LspClient {
 
     /// Runs `packet lsp` for the `root` folder, with the compiler that `test/build.sh` builds.
     fn spawn(root: &Path) -> Child {
-        let binary: PathBuf =
-            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../compile/target/debug/packet");
+        let binary: PathBuf = Self::packet_binary();
         assert!(
             binary.is_file(),
             "no compiler at {}, which `test/build.sh` builds",
@@ -191,15 +192,21 @@ impl LspClient {
     ///
     /// # Note
     /// - A byte of the path that a URI can't have is percent-encoded, like the server does.
+    /// - A path of Windows starts with its drive. (ex: `file:///C:/`)
     ///
     /// # Panics
     /// Panics if the path of the `file` isn't a URI.
     #[must_use]
     pub fn uri(&self, file: &str) -> Uri {
         let path: PathBuf = self.root.join(file);
-        let mut uri: String = String::from("file://");
+        let mut uri: String = String::from(if cfg!(windows) { "file:///" } else { "file://" });
         for byte in path.to_str().expect("a UTF-8 path").bytes() {
-            if byte.is_ascii_alphanumeric() || b"/-._~".contains(&byte) {
+            if cfg!(windows) && byte == b'\\' {
+                uri.push('/');
+            } else if byte.is_ascii_alphanumeric()
+                || b"/-._~".contains(&byte)
+                || (cfg!(windows) && byte == b':')
+            {
                 uri.push(byte as char);
             } else {
                 write!(uri, "%{byte:02X}").expect("a string");
