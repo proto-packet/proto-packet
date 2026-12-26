@@ -24,7 +24,7 @@ private constructor(
     override val set: Boolean
         get() = asRef().set
 
-    override val count: Byte?
+    override val count: UByte?
         get() = asRef().count
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -53,7 +53,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    override fun setCount(count: Byte?) {
+    override fun setCount(count: UByte?) {
         if (count == null) {
             Structs.clear(bytes_, start_, 1)
             Structs.setBit(bytes_, start_ + 1, 1, false)

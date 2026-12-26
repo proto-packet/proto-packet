@@ -12,11 +12,11 @@ class MessageFieldsBuilder(
     /** An optional message field. */
     val two: Source<Label>? = null,
     /** A fixed-size field, after the message fields. */
-    val three: Int,
+    val three: UInt,
 ) : Source<MessageFields> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.three)
+        writer.writeInt(this.three.toInt())
         writer.writeByte(if (this.two != null) 1 else 0)
         val ends: Int = writer.reserve(4)
         this.one.encodeTo(writer)

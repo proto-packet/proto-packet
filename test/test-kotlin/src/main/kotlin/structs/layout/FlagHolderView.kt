@@ -11,7 +11,7 @@ import io.github.protopacket.Source
  */
 interface FlagHolderView : Source<FlagHolder> {
     /** A field before the struct. */
-    val first: Byte
+    val first: UByte
 
     /** The struct, with its own bits inside it. */
     val flags: FlagsView

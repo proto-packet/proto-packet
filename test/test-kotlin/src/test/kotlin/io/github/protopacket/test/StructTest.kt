@@ -58,10 +58,10 @@ class StructTest {
         assertNull(absent.one)
         val fields: IntegerFields =
             absent.copy(
-                one = 0xFF.toByte(),
+                one = 0xFF.toUByte(),
                 five = Int128.parseUnsigned("340282366920938463463374607431768211455"),
             )
-        assertEquals((-1).toByte(), fields.one)
+        assertEquals(0xFF.toUByte(), fields.one)
         assertTrue(fields.toJson().startsWith("""{"one":255,"five":"3402823669"""))
         assertEquals(fields, IntegerFields.decode(fields.encode()))
         assertEquals(fields, IntegerFields.fromJson(fields.toJson()))
@@ -81,20 +81,20 @@ class StructTest {
     @Test
     fun absentFieldsAreBeforePresentOnes() {
         val absent = IntegerFields()
-        val present = IntegerFields(one = 0)
+        val present = IntegerFields(one = 0u)
         assertTrue(absent < present)
-        assertTrue(present < IntegerFields(one = 1))
-        assertTrue(IntegerFields(one = 1) < IntegerFields(one = 0xFF.toByte()))
+        assertTrue(present < IntegerFields(one = 1u))
+        assertTrue(IntegerFields(one = 1u) < IntegerFields(one = 0xFF.toUByte()))
     }
 
     @Test
     fun collectionsAreCopied() {
-        val numbers: MutableList<Int> = mutableListOf(1, 2)
+        val numbers: MutableList<UInt> = mutableListOf(1u, 2u)
         val fields =
             ListFields(numbers, listOf(), listOf(), listOf(), listOf(), listOf(), null, listOf())
-        numbers.add(3)
-        assertEquals(listOf(1, 2), fields.one)
-        assertEquals(2, fields.one.getInt(1))
+        numbers.add(3u)
+        assertEquals(listOf(1u, 2u), fields.one)
+        assertEquals(2u, fields.one[1])
         assertThrows(UnsupportedOperationException::class.java) {
             @Suppress("UNCHECKED_CAST") (fields.three as MutableList<String>).add("a")
         }
@@ -103,7 +103,7 @@ class StructTest {
 
     @Test
     fun arraysHaveTheirLength() {
-        val points: List<Point> = listOf(Point(1, 2), Point(3, 4))
+        val points: List<Point> = listOf(Point(1u, 2u), Point(3u, 4u))
         val bytes: ByteList = ByteList.of(1, 2, 3)
         val array = { one: List<Float> ->
             ArrayFields(
@@ -129,9 +129,12 @@ class StructTest {
     fun setsAreInTheOrderOfTheirType() {
         val fields: SetFields = SetFields.fromJson(EMPTY_SETS)
         val sorted: SetFields =
-            fields.copy(one = setOf(3, -1, 2), three = setOf(Point(2, 1), Point(1, 2)))
-        assertEquals(listOf(2, 3, -1), sorted.one.toList())
-        assertEquals(listOf(Point(1, 2), Point(2, 1)), sorted.three.toList())
+            fields.copy(
+                one = setOf(3u, UInt.MAX_VALUE, 2u),
+                three = setOf(Point(2u, 1u), Point(1u, 2u)),
+            )
+        assertEquals(listOf(2u, 3u, UInt.MAX_VALUE), sorted.one.toList())
+        assertEquals(listOf(Point(1u, 2u), Point(2u, 1u)), sorted.three.toList())
         assertEquals(sorted, SetFields.decode(sorted.encode()))
     }
 
@@ -157,7 +160,7 @@ class StructTest {
         assertThrows(JsonException::class.java) { Vector.fromJson("[1, 2, 3, 4]") }
         assertThrows(JsonException::class.java) { Vector.fromJson("[1, 2, null]") }
         assertEquals(
-            IntegerFields(one = 1),
+            IntegerFields(one = 1u),
             IntegerFields.fromJson("[1, null, null, null, null, null, null, null, null, null]"),
         )
     }

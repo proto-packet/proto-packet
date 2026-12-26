@@ -27,10 +27,10 @@ import io.github.protopacket.json.JsonWriter
  */
 class Camel(
     /** A field renamed to snake case. */
-    override val fooBar: Byte
+    override val fooBar: UByte
 ) : Packet, Comparable<Camel>, CamelView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(fooBar: Byte = this.fooBar): Camel = Camel(fooBar)
+    fun copy(fooBar: UByte = this.fooBar): Camel = Camel(fooBar)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
@@ -41,12 +41,12 @@ class Camel(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("fooBar")
-        writer.value(this.fooBar.toUByte().toLong())
+        writer.value(this.fooBar.toLong())
         writer.endObject()
     }
 
     override fun compareTo(other: Camel): Int {
-        var order: Int = this.fooBar.toUByte().compareTo(other.fooBar.toUByte())
+        var order: Int = this.fooBar.compareTo(other.fooBar)
         if (order != 0) {
             return order
         }
@@ -64,7 +64,7 @@ class Camel(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Camel(")
         text.append("fooBar=")
-        text.append(this.fooBar.toUByte())
+        text.append(this.fooBar)
         return text.append(')').toString()
     }
 
@@ -100,7 +100,7 @@ class Camel(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Camel {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 1)
-            val fooBar: Byte = Read.u8(bytes, start)
+            val fooBar: UByte = Read.u8(bytes, start).toUByte()
             return Camel(fooBar)
         }
 
@@ -127,11 +127,11 @@ class Camel(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Camel {
             reader.enter()
-            var fooBar: Byte? = null
+            var fooBar: UByte? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "fooBar")
-                fooBar = Json.readInt(reader, 0, 0xFF).toByte()
+                fooBar = Json.readInt(reader, 0, 0xFF).toUByte()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -141,7 +141,7 @@ class Camel(
                     when (name) {
                         "fooBar" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            fooBar = Json.readInt(reader, 0, 0xFF).toByte()
+                            fooBar = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         else -> reader.skipValue()
                     }

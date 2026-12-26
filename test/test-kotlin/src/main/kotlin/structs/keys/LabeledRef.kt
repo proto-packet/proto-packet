@@ -25,8 +25,8 @@ private constructor(
                 LabelRef.VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val number: Byte
-        get() = Read.u8(bytes_, start_)
+    override val number: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
     /** Decodes the value. */
     fun decode(): Labeled = Views.decode(Labeled.CODEC, bytes_, start_, end_)

@@ -14,32 +14,32 @@ import java.util.UUID
  */
 interface KeyOrderView : Source<KeyOrder> {
     /** Signed integers, by number. */
-    val signed: Map<Int, Byte>
+    val signed: Map<Int, UByte>
 
     /** Chars, by number. */
-    val chars: Map<Int, Byte>
+    val chars: Map<Int, UByte>
 
     /** Floats, by number with the NaN last. */
-    val floats: Map<Float, Byte>
+    val floats: Map<Float, UByte>
 
     /** Dates, by number. */
-    val dates: Map<Date, Byte>
+    val dates: Map<Date, UByte>
 
     /** UUIDs, by bytes. */
-    val ids: Map<UUID, Byte>
+    val ids: Map<UUID, UByte>
 
     /** Lists, by the elements, with a list after the lists it extends. */
-    val lists: Map<ByteList, Byte>
+    val lists: Map<ByteList, UByte>
 
     /** Arrays, by the elements. */
-    val arrays: Map<out List<Short>, Byte>
+    val arrays: Map<out List<UShort>, UByte>
 
     /** Maps, by the entries, with a map after the maps it extends. */
-    val maps: Map<out Map<Byte, Byte>, Byte>
+    val maps: Map<out Map<UByte, UByte>, UByte>
 
     /** Structs with an optional field. */
-    val pairs: Map<out PairView, Byte>
+    val pairs: Map<out PairView, UByte>
 
     /** Structs with a message field. */
-    val labeled: Map<out LabeledView, Byte>
+    val labeled: Map<out LabeledView, UByte>
 }

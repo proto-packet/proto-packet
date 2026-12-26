@@ -13,7 +13,7 @@ import io.github.protopacket.types.UnknownField
  */
 interface TreeView : MessageView<Tree> {
     /** The value. */
-    val value: Int?
+    val value: UInt?
 
     /** The left branch. */
     val left: TreeView?

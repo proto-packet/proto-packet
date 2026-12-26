@@ -10,7 +10,7 @@ import io.github.protopacket.types.UnknownField
 /** A builder of a [A], which encodes its fields without creating the message. */
 class ABuilder(
     /** A field. */
-    val one: Byte? = null,
+    val one: UByte? = null,
     unknownFields: Collection<UnknownField> = emptyList(),
 ) : Source<A> {
     /**

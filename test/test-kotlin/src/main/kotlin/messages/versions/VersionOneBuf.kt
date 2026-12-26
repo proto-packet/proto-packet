@@ -18,7 +18,7 @@ import io.github.protopacket.types.UnknownField
  */
 class VersionOneBuf private constructor(private var bytes_: ByteArray) :
     VersionOneView, MutableMessage<VersionOne> {
-    override val id: Int?
+    override val id: UInt?
         get() = asRef().id
 
     override val name: String?
@@ -37,13 +37,13 @@ class VersionOneBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setId(id: Int?) {
+    fun setId(id: UInt?) {
         if (id == null) {
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            writer.writeInt(id)
+            writer.writeInt(id.toInt())
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
     }

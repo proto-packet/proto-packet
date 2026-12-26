@@ -19,6 +19,7 @@ import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 import java.util.SortedMap
 
 /**
@@ -44,7 +45,7 @@ private constructor(
     /** A list field. */
     override val two: ByteList?,
     /** A map field. */
-    override val three: SortedMap<String, Byte>?,
+    override val three: SortedMap<String, UByte>?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
@@ -57,7 +58,7 @@ private constructor(
     constructor(
         one: List<Byte>? = null,
         two: List<Byte>? = null,
-        three: Map<String, Byte>? = null,
+        three: Map<String, UByte>? = null,
         unknownFields: List<UnknownField> = emptyList(),
     ) : this(
         one?.let { Containers.checkArray(ByteList.copyOf(it), 3) },
@@ -72,7 +73,7 @@ private constructor(
     fun copy(
         one: List<Byte>? = this.one,
         two: List<Byte>? = this.two,
-        three: Map<String, Byte>? = this.three,
+        three: Map<String, UByte>? = this.three,
         unknownFields: List<UnknownField> = this.unknownFields,
     ): ListFields = ListFields(one, two, three, unknownFields)
 
@@ -214,8 +215,8 @@ private constructor(
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3)
         private val ONE_CODEC: Codec<ByteList> = Lists.u8List(3)
-        private val THREE_CODEC: Codec<SortedMap<String, Byte>> =
-            Containers.map(Scalars.STRING, Scalars.U8)
+        private val THREE_CODEC: Codec<SortedMap<String, UByte>> =
+            Containers.map(Scalars.STRING, Unsigned.U8)
 
         /**
          * Decodes a value from all of the `bytes`.
@@ -241,7 +242,7 @@ private constructor(
             val fields: MessageReader = MessageReader(bytes, start, end)
             var one: ByteList? = null
             var two: ByteList? = null
-            var three: SortedMap<String, Byte>? = null
+            var three: SortedMap<String, UByte>? = null
             var unknownFields: List<UnknownField>? = null
             while (fields.next()) {
                 when (fields.tagNumber()) {
@@ -295,7 +296,7 @@ private constructor(
             var seen0: Long = 0L
             var one: ByteList? = null
             var two: ByteList? = null
-            var three: SortedMap<String, Byte>? = null
+            var three: SortedMap<String, UByte>? = null
             var unknownFields: List<UnknownField>? = null
             while (reader.hasNext()) {
                 val name: String = reader.nextName()

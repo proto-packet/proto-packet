@@ -21,28 +21,28 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : IntegerFieldsView {
-    override val one: Byte?
+    override val one: UByte?
         get() =
             Messages.find(bytes_, start_, end_, 1).let {
-                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it)).toUByte()
             }
 
-    override val two: Short?
+    override val two: UShort?
         get() =
             Messages.find(bytes_, start_, end_, 2).let {
-                if (it < 0) null else Read.u16(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u16(bytes_, Read.rangeStart(it)).toUShort()
             }
 
-    override val three: Int?
+    override val three: UInt?
         get() =
             Messages.find(bytes_, start_, end_, 3).let {
-                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it)).toUInt()
             }
 
-    override val four: Long?
+    override val four: ULong?
         get() =
             Messages.find(bytes_, start_, end_, 4).let {
-                if (it < 0) null else Read.u64(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u64(bytes_, Read.rangeStart(it)).toULong()
             }
 
     override val five: Int128?

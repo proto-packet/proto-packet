@@ -17,11 +17,11 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : ClearNamesView {
-    override val name: Byte
-        get() = Read.u8(bytes_, start_)
+    override val name: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
-    override val clearName: Byte
-        get() = Read.u8(bytes_, start_ + 1)
+    override val clearName: UByte
+        get() = Read.u8(bytes_, start_ + 1).toUByte()
 
     /** Decodes the value. */
     fun decode(): ClearNames = Views.decode(ClearNames.CODEC, bytes_, start_, end_)

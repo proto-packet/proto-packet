@@ -18,7 +18,7 @@ class MessageFieldsBuf private constructor(private var bytes_: ByteArray) :
     override val two: LabelRef?
         get() = asRef().two
 
-    override val three: Int
+    override val three: UInt
         get() = asRef().three
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -51,8 +51,8 @@ class MessageFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `three` field. */
-    override fun setThree(three: Int) {
-        Structs.putInt(bytes_, 0, three)
+    override fun setThree(three: UInt) {
+        Structs.putInt(bytes_, 0, three.toInt())
     }
 
     /** Decodes the value. */

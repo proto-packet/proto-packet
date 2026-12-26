@@ -11,7 +11,7 @@ import io.github.protopacket.Source
  */
 interface TreeView : Source<Tree> {
     /** The value. */
-    val value: Int
+    val value: UInt
 
     /** The child trees. */
     val children: List<TreeView>

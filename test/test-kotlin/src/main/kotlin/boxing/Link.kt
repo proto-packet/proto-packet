@@ -28,16 +28,16 @@ import io.github.protopacket.json.JsonWriter
  */
 class Link(
     /** The value. */
-    override val value: Int,
+    override val value: UInt,
     /** The rest of the chain. */
     override val rest: Chain,
 ) : Packet, Comparable<Link>, LinkView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(value: Int = this.value, rest: Chain = this.rest): Link = Link(value, rest)
+    fun copy(value: UInt = this.value, rest: Chain = this.rest): Link = Link(value, rest)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.value)
+        writer.writeInt(this.value.toInt())
         this.rest.encodeTo(writer)
         writer.exit()
     }
@@ -45,14 +45,14 @@ class Link(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("value")
-        writer.value(this.value.toUInt().toLong())
+        writer.value(this.value.toLong())
         writer.name("rest")
         this.rest.writeJson(writer)
         writer.endObject()
     }
 
     override fun compareTo(other: Link): Int {
-        var order: Int = this.value.toUInt().compareTo(other.value.toUInt())
+        var order: Int = this.value.compareTo(other.value)
         if (order != 0) {
             return order
         }
@@ -76,7 +76,7 @@ class Link(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Link(")
         text.append("value=")
-        text.append(this.value.toUInt())
+        text.append(this.value)
         text.append(", rest=")
         text.append(this.rest)
         return text.append(')').toString()
@@ -114,7 +114,7 @@ class Link(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Link {
             Read.checkLevels(levels_)
             Read.checkMinSize(start, end, 4)
-            val value: Int = Read.u32(bytes, start)
+            val value: UInt = Read.u32(bytes, start).toUInt()
             val entryStart: Int = start + 4
             val entryEnd: Int = end
             val rest: Chain = Chain.decode(bytes, entryStart, entryEnd, levels_ - 1)
@@ -144,12 +144,12 @@ class Link(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Link {
             reader.enter()
-            var value: Int? = null
+            var value: UInt? = null
             var rest: Chain? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "value")
-                value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "rest")
                 rest = Chain.readJson(reader)
                 reader.endArray()
@@ -161,7 +161,7 @@ class Link(
                     when (name) {
                         "value" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "rest" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)

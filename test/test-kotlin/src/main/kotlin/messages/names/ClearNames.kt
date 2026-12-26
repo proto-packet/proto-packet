@@ -11,11 +11,11 @@ import io.github.protopacket.codec.MessageReader
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A message with a field named like the clear function another field doesn't have.
@@ -33,9 +33,9 @@ import io.github.protopacket.types.UnknownField
 class ClearNames
 private constructor(
     /** A field without a clear function, since a buf sets it from its value. */
-    override val name: Byte?,
+    override val name: UByte?,
     /** A field named like the clear function of `name`. */
-    override val clearName: Byte?,
+    override val clearName: UByte?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
@@ -46,8 +46,8 @@ private constructor(
 ) : Packet, Comparable<ClearNames>, ClearNamesView {
     /** Creates a new [ClearNames]. */
     constructor(
-        name: Byte? = null,
-        clearName: Byte? = null,
+        name: UByte? = null,
+        clearName: UByte? = null,
         unknownFields: List<UnknownField> = emptyList(),
     ) : this(
         name,
@@ -59,8 +59,8 @@ private constructor(
 
     /** Creates a copy of the message, with the given values in place of its own. */
     fun copy(
-        name: Byte? = this.name,
-        clearName: Byte? = this.clearName,
+        name: UByte? = this.name,
+        clearName: UByte? = this.clearName,
         unknownFields: List<UnknownField> = this.unknownFields,
     ): ClearNames = ClearNames(name, clearName, unknownFields)
 
@@ -118,11 +118,11 @@ private constructor(
         writer.beginObject()
         if (this.name != null) {
             writer.name("name")
-            writer.value(this.name.toUByte().toLong())
+            writer.value(this.name.toLong())
         }
         if (this.clearName != null) {
             writer.name("clear_name")
-            writer.value(this.clearName.toUByte().toLong())
+            writer.value(this.clearName.toLong())
         }
         Messages.writeUnknownJson(this.unknownFields, writer)
         writer.endObject()
@@ -151,13 +151,13 @@ private constructor(
         if (this.name == null) {
             text.append("null")
         } else {
-            text.append(this.name.toUByte())
+            text.append(this.name)
         }
         text.append(", clearName=")
         if (this.clearName == null) {
             text.append("null")
         } else {
-            text.append(this.clearName.toUByte())
+            text.append(this.clearName)
         }
         text.append(", unknownFields=")
         text.append(this.unknownFields)
@@ -200,18 +200,18 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): ClearNames {
             Read.checkLevels(levels_)
             val fields: MessageReader = MessageReader(bytes, start, end)
-            var name: Byte? = null
-            var clearName: Byte? = null
+            var name: UByte? = null
+            var clearName: UByte? = null
             var unknownFields: List<UnknownField>? = null
             while (fields.next()) {
                 when (fields.tagNumber()) {
                     1 -> {
                         Read.checkSize(fields.start(), fields.end(), 1)
-                        name = Read.u8(bytes, fields.start())
+                        name = Read.u8(bytes, fields.start()).toUByte()
                     }
                     2 -> {
                         Read.checkSize(fields.start(), fields.end(), 1)
-                        clearName = Read.u8(bytes, fields.start())
+                        clearName = Read.u8(bytes, fields.start()).toUByte()
                     }
                     else ->
                         unknownFields =
@@ -252,8 +252,8 @@ private constructor(
             reader.enter()
             reader.beginObject()
             var seen0: Long = 0L
-            var name_: Byte? = null
-            var clearName: Byte? = null
+            var name_: UByte? = null
+            var clearName: UByte? = null
             var unknownFields: List<UnknownField>? = null
             while (reader.hasNext()) {
                 val name: String = reader.nextName()
@@ -263,7 +263,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            name_ = Json.readInt(reader, 0, 0xFF).toByte()
+                            name_ = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                     }
                     "clear_name" -> {
@@ -271,16 +271,16 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            clearName = Json.readInt(reader, 0, 0xFF).toByte()
+                            clearName = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                     }
                     "1" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                        name_ = Json.decodeBytes(reader, Scalars.U8)
+                        name_ = Json.decodeBytes(reader, Unsigned.U8)
                     }
                     "2" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                        clearName = Json.decodeBytes(reader, Scalars.U8)
+                        clearName = Json.decodeBytes(reader, Unsigned.U8)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
                 }

@@ -20,16 +20,16 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : EdgeTagsView {
-    override val min: Int?
+    override val min: UInt?
         get() =
             Messages.find(bytes_, start_, end_, 1).let {
-                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it)).toUInt()
             }
 
-    override val max: Int?
+    override val max: UInt?
         get() =
             Messages.find(bytes_, start_, end_, 65535).let {
-                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it)).toUInt()
             }
 
     override val unknownFields: List<UnknownField>

@@ -20,8 +20,8 @@ private constructor(
     override val set: Boolean
         get() = Read.bit(bytes_, start_ + 1, 0)
 
-    override val count: Byte?
-        get() = if (Read.bit(bytes_, start_ + 1, 1)) Read.u8(bytes_, start_) else null
+    override val count: UByte?
+        get() = if (Read.bit(bytes_, start_ + 1, 1)) Read.u8(bytes_, start_).toUByte() else null
 
     /** Decodes the value. */
     fun decode(): Flags = Views.decode(Flags.CODEC, bytes_, start_, end_)

@@ -9,5 +9,5 @@ package levels.structs
  */
 interface LeafViewMut : LeafView {
     /** Sets the `value` field. */
-    fun setValue(value: Int)
+    fun setValue(value: UInt)
 }

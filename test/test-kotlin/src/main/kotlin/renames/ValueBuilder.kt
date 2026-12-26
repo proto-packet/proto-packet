@@ -28,11 +28,12 @@ private constructor(
     companion object {
         /** Creates a builder of the `Number` case. */
         @JvmStatic
-        fun number(value: Int): ValueBuilder = ValueBuilder(1) { writer -> writer.writeInt(value) }
+        fun number(value: UInt): ValueBuilder =
+            ValueBuilder(1) { writer -> writer.writeInt(value.toInt()) }
 
         /** Creates a builder of the `Unrecognized` case. */
         @JvmStatic
-        fun unrecognized_(value: Byte): ValueBuilder =
+        fun unrecognized_(value: UByte): ValueBuilder =
             ValueBuilder(2) { writer -> writer.writeByte(value.toInt()) }
 
         /**

@@ -10,11 +10,11 @@ import io.github.protopacket.codec.Json
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A variant with a case without a value, named like the generic param of a visitor.
@@ -35,7 +35,7 @@ sealed interface E : Packet, Comparable<E>, EView {
 
     override fun isNone(): Boolean = this is None
 
-    override fun asOne(): Byte? = (this as? One)?.value
+    override fun asOne(): UByte? = (this as? One)?.value
 
     override fun compareTo(other: E): Int = Messages.compareBytes(this.encode(), other.encode())
 
@@ -78,7 +78,7 @@ sealed interface E : Packet, Comparable<E>, EView {
                 }
                 2 -> {
                     Read.checkSize(valueStart, end, 1)
-                    One(Read.u8(bytes, valueStart))
+                    One(Read.u8(bytes, valueStart).toUByte())
                 }
                 else -> Unrecognized(tagNumber, ByteList.copyOf(bytes, valueStart, end))
             }
@@ -128,8 +128,8 @@ sealed interface E : Packet, Comparable<E>, EView {
                             Json.readEmptyBytes(reader)
                             None
                         }
-                        "One" -> One(Json.readInt(reader, 0, 0xFF).toByte())
-                        "2" -> One(Json.decodeBytes(reader, Scalars.U8))
+                        "One" -> One(Json.readInt(reader, 0, 0xFF).toUByte())
+                        "2" -> One(Json.decodeBytes(reader, Unsigned.U8))
                         else -> {
                             val tagNumber: Int = Json.unrecognizedTag(reader, name)
                             Unrecognized(tagNumber, ByteList.wrap(Json.readBase64(reader)))
@@ -160,7 +160,7 @@ sealed interface E : Packet, Comparable<E>, EView {
     /** A case. */
     class One(
         /** The value. */
-        val value: Byte
+        val value: UByte
     ) : E {
         override fun tagNumber(): Int = 2
 
@@ -174,7 +174,7 @@ sealed interface E : Packet, Comparable<E>, EView {
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("One")
-            writer.value(this.value.toUByte().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -185,7 +185,7 @@ sealed interface E : Packet, Comparable<E>, EView {
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("One(")
             text.append("value=")
-            text.append(this.value.toUByte())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }

@@ -14,6 +14,7 @@ import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.Int128
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Optional
 
 /**
@@ -23,16 +24,16 @@ import java.util.Optional
  */
 class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
     IntegerFieldsView, MutableMessage<IntegerFields> {
-    override val one: Optional<Byte>?
+    override val one: Optional<UByte>?
         get() = asRef().one
 
-    override val two: Optional<Short>?
+    override val two: Optional<UShort>?
         get() = asRef().two
 
-    override val three: Optional<Int>?
+    override val three: Optional<UInt>?
         get() = asRef().three
 
-    override val four: Optional<Long>?
+    override val four: Optional<ULong>?
         get() = asRef().four
 
     override val five: Optional<Int128>?
@@ -66,7 +67,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setOne(one: Optional<Byte>?) {
+    fun setOne(one: Optional<UByte>?) {
         if (one == null) {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
@@ -82,7 +83,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Optional<Short>?) {
+    fun setTwo(two: Optional<UShort>?) {
         if (two == null) {
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
@@ -98,7 +99,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setThree(three: Optional<Int>?) {
+    fun setThree(three: Optional<UInt>?) {
         if (three == null) {
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
@@ -114,7 +115,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setFour(four: Optional<Long>?) {
+    fun setFour(four: Optional<ULong>?) {
         if (four == null) {
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
@@ -256,10 +257,10 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
 
     companion object {
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
-        private val ONE_ENCODER: Codec<Optional<Byte>> = Containers.option(Scalars.U8)
-        private val TWO_ENCODER: Codec<Optional<Short>> = Containers.option(Scalars.U16)
-        private val THREE_ENCODER: Codec<Optional<Int>> = Containers.option(Scalars.U32)
-        private val FOUR_ENCODER: Codec<Optional<Long>> = Containers.option(Scalars.U64)
+        private val ONE_ENCODER: Codec<Optional<UByte>> = Containers.option(Unsigned.U8)
+        private val TWO_ENCODER: Codec<Optional<UShort>> = Containers.option(Unsigned.U16)
+        private val THREE_ENCODER: Codec<Optional<UInt>> = Containers.option(Unsigned.U32)
+        private val FOUR_ENCODER: Codec<Optional<ULong>> = Containers.option(Unsigned.U64)
         private val FIVE_ENCODER: Codec<Optional<Int128>> = Containers.option(Scalars.U128)
         private val SIX_ENCODER: Codec<Optional<Byte>> = Containers.option(Scalars.I8)
         private val SEVEN_ENCODER: Codec<Optional<Short>> = Containers.option(Scalars.I16)

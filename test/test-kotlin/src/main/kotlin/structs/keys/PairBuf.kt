@@ -11,10 +11,10 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Pair]: its bytes, which its setters rewrite. */
 class PairBuf private constructor(private var bytes_: ByteArray) : PairView, PairViewMut {
-    override val first: Byte?
+    override val first: UByte?
         get() = asRef().first
 
-    override val second: Short
+    override val second: UShort
         get() = asRef().second
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -25,7 +25,7 @@ class PairBuf private constructor(private var bytes_: ByteArray) : PairView, Pai
      *
      * A `null` clears it.
      */
-    override fun setFirst(first: Byte?) {
+    override fun setFirst(first: UByte?) {
         if (first == null) {
             Structs.clear(bytes_, 0, 1)
             Structs.setBit(bytes_, 3, 0, false)
@@ -36,7 +36,7 @@ class PairBuf private constructor(private var bytes_: ByteArray) : PairView, Pai
     }
 
     /** Sets the `second` field. */
-    override fun setSecond(second: Short) {
+    override fun setSecond(second: UShort) {
         Structs.putShort(bytes_, 1, second.toInt())
     }
 

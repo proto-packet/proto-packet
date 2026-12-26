@@ -12,6 +12,11 @@ pub(crate) trait JvmTypes: JvmGenerator {
     /// - It is a value stored as a primitive, a time or a `string`.
     fn scalar_type(&self, file: &JvmFile<'_>, type_tag: &TypeTag) -> Option<String>;
 
+    /// Gets the list type that stores elements of the `base` type without boxing.
+    fn primitive_list(&self, base: &TypeTag) -> Option<PrimitiveList> {
+        PrimitiveList::of(base)
+    }
+
     /// Gets the name of the collection with the `name`. (ex: `List`)
     fn collection(&self, file: &JvmFile<'_>, name: &str) -> String {
         file.name(format!("{}.{name}", Self::COLLECTIONS).as_str())
@@ -96,8 +101,8 @@ pub(crate) trait JvmTypes: JvmGenerator {
                 file.rt(format!("types.{}", probability_class(*probability)).as_str())
             }
             TypeTag::Named(name) => file.named(name),
-            TypeTag::List { base } | TypeTag::Array { base, .. } => match PrimitiveList::of(base) {
-                Some(list) => file.rt(format!("types.{}", list.class).as_str()),
+            TypeTag::List { base } | TypeTag::Array { base, .. } => match self.primitive_list(base) {
+                Some(list) => file.rt(list.class),
                 None => format!(
                     "{}<{}>",
                     self.collection(file, "List"),

@@ -3,11 +3,11 @@
 package deprecated
 
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.Service
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * An implementation of [Pinger] as a runtime service.
@@ -27,17 +27,17 @@ class PingerService<C>(
     override fun handle(context: C, call: String, format: Format, request: ByteArray): ByteArray {
         return when (call) {
             "ping" -> {
-                val response: Byte =
-                    this.service.ping(context, Payloads.decodeRequest(Scalars.U8, format, request))
-                Payloads.encodeResponse(Scalars.U8, format, response)
+                val response: UByte =
+                    this.service.ping(context, Payloads.decodeRequest(Unsigned.U8, format, request))
+                Payloads.encodeResponse(Unsigned.U8, format, response)
             }
             "old_ping" -> {
-                val response: Byte =
+                val response: UByte =
                     this.service.oldPing(
                         context,
-                        Payloads.decodeRequest(Scalars.U8, format, request),
+                        Payloads.decodeRequest(Unsigned.U8, format, request),
                     )
-                Payloads.encodeResponse(Scalars.U8, format, response)
+                Payloads.encodeResponse(Unsigned.U8, format, response)
             }
             else -> throw ServiceException(ServiceErrorReason.NOT_FOUND)
         }

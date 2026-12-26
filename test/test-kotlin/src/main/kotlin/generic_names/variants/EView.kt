@@ -17,5 +17,5 @@ interface EView : Source<E> {
     fun isNone(): Boolean
 
     /** A case. */
-    fun asOne(): Byte?
+    fun asOne(): UByte?
 }

@@ -10,11 +10,11 @@ import io.github.protopacket.codec.Json
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A value, with cases without values around a case with one.
@@ -38,7 +38,7 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
 
     override fun isNone(): Boolean = this is None
 
-    override fun asNumber(): Int? = (this as? Number)?.value
+    override fun asNumber(): UInt? = (this as? Number)?.value
 
     override fun isUnknown(): Boolean = this is Unknown
 
@@ -83,7 +83,7 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
                 }
                 2 -> {
                     Read.checkSize(valueStart, end, 4)
-                    Number(Read.u32(bytes, valueStart))
+                    Number(Read.u32(bytes, valueStart).toUInt())
                 }
                 3 -> {
                     Read.checkSize(valueStart, end, 0)
@@ -138,8 +138,8 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
                             Json.readEmptyBytes(reader)
                             None
                         }
-                        "Number" -> Number(Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt())
-                        "2" -> Number(Json.decodeBytes(reader, Scalars.U32))
+                        "Number" -> Number(Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt())
+                        "2" -> Number(Json.decodeBytes(reader, Unsigned.U32))
                         "Unknown" -> {
                             reader.nextNull()
                             Unknown
@@ -178,21 +178,21 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
     /** A number. */
     class Number(
         /** The value. */
-        val value: Int
+        val value: UInt
     ) : Value {
         override fun tagNumber(): Int = 2
 
         override fun encodeTo(writer: Writer) {
             writer.enter()
             writer.writeShort(2)
-            writer.writeInt(this.value)
+            writer.writeInt(this.value.toInt())
             writer.exit()
         }
 
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Number")
-            writer.value(this.value.toUInt().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -203,7 +203,7 @@ sealed interface Value : Packet, Comparable<Value>, ValueView {
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Number(")
             text.append("value=")
-            text.append(this.value.toUInt())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }

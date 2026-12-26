@@ -21,10 +21,10 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : ClearNamesView, ClearNamesViewMut {
-    override val name: Byte
+    override val name: UByte
         get() = asRef().name
 
-    override val clearName: Byte
+    override val clearName: UByte
         get() = asRef().clearName
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -44,12 +44,12 @@ private constructor(
     }
 
     /** Sets the `name` field. */
-    override fun setName(name: Byte) {
+    override fun setName(name: UByte) {
         Structs.putByte(bytes_, start_, name.toInt())
     }
 
     /** Sets the `clearName` field. */
-    override fun setClearName(clearName: Byte) {
+    override fun setClearName(clearName: UByte) {
         Structs.putByte(bytes_, start_ + 1, clearName.toInt())
     }
 

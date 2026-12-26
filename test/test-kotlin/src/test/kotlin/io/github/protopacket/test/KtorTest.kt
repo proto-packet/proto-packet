@@ -7,7 +7,7 @@ import io.github.protopacket.service.Format
 import io.github.protopacket.service.HttpTransport
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
-import io.github.protopacket.types.IntList
+import io.github.protopacket.unsigned.UIntList
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.cio.CIO
 import io.ktor.server.cio.CIOApplicationEngine
@@ -106,13 +106,13 @@ class KtorTest {
         val transport = HttpTransport(this.client, this.url)
         val client = GreeterClient(transport)
         assertEquals("Hello, Ada!", client.greet(GreetRequest(name = "Ada")).greeting)
-        assertEquals(Point(2, 3), client.step(Point(1, 2)))
-        assertEquals(6L, client.sum(IntList.of(1, 2, 3)))
+        assertEquals(Point(2u, 3u), client.step(Point(1u, 2u)))
+        assertEquals(6uL, client.sum(UIntList.copyOf(listOf(1u, 2u, 3u))))
 
         // a call in JSON
         val json = GreeterClient(transport.withFormat(Format.JSON))
-        assertEquals(Point(2, 3), json.step(Point(1, 2)))
-        assertEquals(6L, json.sum(IntList.of(1, 2, 3)))
+        assertEquals(Point(2u, 3u), json.step(Point(1u, 2u)))
+        assertEquals(6uL, json.sum(UIntList.copyOf(listOf(1u, 2u, 3u))))
         assertEquals(ServiceErrorReason.BAD_REQUEST, reason { json.greet(GreetRequest()) })
     }
 
@@ -121,12 +121,12 @@ class KtorTest {
         val transport = HttpTransport(this.client, this.url)
 
         // the context of a call is from its authorizer, which gets the call
-        assertEquals(11, NamesClient(transport.withHeader("Authorization", "10")).type(1))
-        assertEquals(101, NamesClient(transport.withHeader("Authorization", "100")).new(1))
+        assertEquals(11u, NamesClient(transport.withHeader("Authorization", "10")).type(1u))
+        assertEquals(101u, NamesClient(transport.withHeader("Authorization", "100")).new(1u))
         val keyed = NamesClient(transport.withHeader("Authorization", "10"))
-        assertEquals(ServiceErrorReason.FORBIDDEN, reason { keyed.new(1) })
+        assertEquals(ServiceErrorReason.FORBIDDEN, reason { keyed.new(1u) })
         val unkeyed = NamesClient(transport)
-        assertEquals(ServiceErrorReason.UNAUTHORIZED, reason { unkeyed.type(1) })
+        assertEquals(ServiceErrorReason.UNAUTHORIZED, reason { unkeyed.type(1u) })
 
         // a call is authorized before its request is read
         assertEquals(
@@ -177,7 +177,7 @@ class KtorTest {
         val encoded: HttpResponse<ByteArray> =
             this.client.send(
                 HttpRequest.newBuilder(URI.create("${this.url}/services.Greeter/st%65p"))
-                    .POST(HttpRequest.BodyPublishers.ofByteArray(Point(1, 2).encode()))
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(Point(1u, 2u).encode()))
                     .build(),
                 HttpResponse.BodyHandlers.ofByteArray(),
             )
@@ -195,7 +195,7 @@ class KtorTest {
         // an exception that isn't a service exception, without its message
         val failing = GreeterClient(HttpTransport(this.client, "${this.url}/failing"))
         error =
-            assertThrows(ClientException::class.java) { failing.step(Point(1, 2)) }
+            assertThrows(ClientException::class.java) { failing.step(Point(1u, 2u)) }
                 .serviceException()
                 .orElseThrow()
         assertEquals(ServiceErrorReason.INTERNAL_SERVER_ERROR, error.reason())

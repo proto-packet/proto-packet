@@ -9,5 +9,5 @@ package structs.keys
  */
 interface LabeledViewMut : LabeledView {
     /** Sets the `number` field. */
-    fun setNumber(number: Byte)
+    fun setNumber(number: UByte)
 }

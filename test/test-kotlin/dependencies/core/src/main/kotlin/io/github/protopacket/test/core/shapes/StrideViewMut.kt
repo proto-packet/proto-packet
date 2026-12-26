@@ -9,5 +9,5 @@ package io.github.protopacket.test.core.shapes
  */
 interface StrideViewMut : StrideView {
     /** Sets the `distance` field. */
-    fun setDistance(distance: Byte)
+    fun setDistance(distance: UByte)
 }

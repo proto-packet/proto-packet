@@ -10,9 +10,9 @@ import io.github.protopacket.types.UnknownField
 /** A builder of a [EdgeTags], which encodes its fields without creating the message. */
 class EdgeTagsBuilder(
     /** The field with the smallest tag number. */
-    val min: Int? = null,
+    val min: UInt? = null,
     /** The field with the largest tag number. */
-    val max: Int? = null,
+    val max: UInt? = null,
     unknownFields: Collection<UnknownField> = emptyList(),
 ) : Source<EdgeTags> {
     /**
@@ -47,12 +47,12 @@ class EdgeTagsBuilder(
             var index: Int = 0
             if (this.min != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.min)
+                writer.writeInt(this.min.toInt())
             }
             index = Messages.writeUnknownFields(writer, this.unknownFields, 1, 65535, ends, index)
             if (this.max != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.max)
+                writer.writeInt(this.max.toInt())
             }
             Messages.writeUnknownFields(writer, this.unknownFields, 65535, 65536, ends, index)
         }

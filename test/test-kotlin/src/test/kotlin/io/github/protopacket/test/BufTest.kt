@@ -1,8 +1,8 @@
 package io.github.protopacket.test
 
 import io.github.protopacket.types.Int128
-import io.github.protopacket.types.IntList
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.UShortList
 import messages.collections.Collections
 import messages.collections.CollectionsBuf
 import messages.fields.IntegerFields
@@ -47,22 +47,22 @@ class BufTest {
                 val bits: Long = if (isPresent) steps.nextBits() else 0
                 when (field.toInt()) {
                     0 -> {
-                        val one: Byte? = if (isPresent) bits.toByte() else null
+                        val one: UByte? = if (isPresent) bits.toUByte() else null
                         value = value.copy(one = one)
                         buf.setOne(one)
                     }
                     1 -> {
-                        val two: Short? = if (isPresent) bits.toShort() else null
+                        val two: UShort? = if (isPresent) bits.toUShort() else null
                         value = value.copy(two = two)
                         buf.setTwo(two)
                     }
                     2 -> {
-                        val three: Int? = if (isPresent) bits.toInt() else null
+                        val three: UInt? = if (isPresent) bits.toUInt() else null
                         value = value.copy(three = three)
                         buf.setThree(three)
                     }
                     3 -> {
-                        val four: Long? = if (isPresent) bits else null
+                        val four: ULong? = if (isPresent) bits.toULong() else null
                         value = value.copy(four = four)
                         buf.setFour(four)
                     }
@@ -118,8 +118,8 @@ class BufTest {
                 val length: Int = steps.next(4).toInt()
                 when (steps.next(3).toInt()) {
                     0 -> {
-                        val one: IntList? =
-                            if (isPresent) IntList.wrap(IntArray(length) { it }) else null
+                        val one: UIntList? =
+                            if (isPresent) UIntList.copyOf(List(length) { it.toUInt() }) else null
                         value = value.copy(one = one)
                         buf.setOne(one)
                     }
@@ -130,9 +130,9 @@ class BufTest {
                         buf.setTwo(two)
                     }
                     else -> {
-                        val number: Short = length.toShort()
-                        val four: ShortList? =
-                            if (isPresent) ShortList.of(number, number, number) else null
+                        val number: UShort = length.toUShort()
+                        val four: UShortList? =
+                            if (isPresent) UShortList.copyOf(List(3) { number }) else null
                         value = value.copy(four = four)
                         buf.setFour(four)
                     }

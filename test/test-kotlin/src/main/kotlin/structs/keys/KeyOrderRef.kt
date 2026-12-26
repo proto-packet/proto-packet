@@ -15,7 +15,8 @@ import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.Date
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import java.util.SortedMap
 import java.util.UUID
@@ -27,61 +28,61 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : KeyOrderView {
-    override val signed: Map<Int, Byte>
+    override val signed: Map<Int, UByte>
         get() =
             Structs.entry(bytes_, start_, 9, 0, end_).let {
                 SIGNED_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val chars: Map<Int, Byte>
+    override val chars: Map<Int, UByte>
         get() =
             Structs.entry(bytes_, start_, 9, 1, end_).let {
                 CHARS_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val floats: Map<Float, Byte>
+    override val floats: Map<Float, UByte>
         get() =
             Structs.entry(bytes_, start_, 9, 2, end_).let {
                 FLOATS_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val dates: Map<Date, Byte>
+    override val dates: Map<Date, UByte>
         get() =
             Structs.entry(bytes_, start_, 9, 3, end_).let {
                 DATES_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val ids: Map<UUID, Byte>
+    override val ids: Map<UUID, UByte>
         get() =
             Structs.entry(bytes_, start_, 9, 4, end_).let {
                 IDS_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val lists: Map<ByteList, Byte>
+    override val lists: Map<ByteList, UByte>
         get() =
             Structs.entry(bytes_, start_, 9, 5, end_).let {
                 LISTS_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val arrays: Map<List<Short>, Byte>
+    override val arrays: Map<List<UShort>, UByte>
         get() =
             Structs.entry(bytes_, start_, 9, 6, end_).let {
                 ARRAYS_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val maps: Map<Map<Byte, Byte>, Byte>
+    override val maps: Map<Map<UByte, UByte>, UByte>
         get() =
             Structs.entry(bytes_, start_, 9, 7, end_).let {
                 MAPS_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val pairs: Map<PairRef, Byte>
+    override val pairs: Map<PairRef, UByte>
         get() =
             Structs.entry(bytes_, start_, 9, 8, end_).let {
                 PAIRS_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val labeled: Map<LabeledRef, Byte>
+    override val labeled: Map<LabeledRef, UByte>
         get() =
             Structs.entry(bytes_, start_, 9, 9, end_).let {
                 LABELED_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
@@ -107,86 +108,86 @@ private constructor(
         /** Views checked bytes, for the getters of the refs that hold one. */
         @JvmField val VIEWER: Viewer<KeyOrderRef> = Viewer(::KeyOrderRef)
 
-        private val SIGNED_CODEC: Codec<SortedMap<Int, Byte>> =
-            Containers.map(Scalars.I32, Scalars.U8)
-        private val CHARS_CODEC: Codec<SortedMap<Int, Byte>> =
-            Containers.map(Scalars.CHAR, Scalars.U8)
-        private val FLOATS_CODEC: Codec<SortedMap<Float, Byte>> =
-            Containers.map(Scalars.F32, Scalars.U8)
-        private val DATES_CODEC: Codec<SortedMap<Date, Byte>> =
-            Containers.map(Scalars.DATE, Scalars.U8)
-        private val IDS_CODEC: Codec<SortedMap<UUID, Byte>> =
-            Containers.map(Scalars.UUID_CODEC, Scalars.U8)
-        private val LISTS_CODEC: Codec<SortedMap<ByteList, Byte>> =
-            Containers.map(Lists.U8_LIST, Scalars.U8)
-        private val ARRAYS_CODEC: Codec<SortedMap<ShortList, Byte>> =
-            Containers.map(Lists.u16List(2), Scalars.U8)
-        private val MAPS_CODEC: Codec<SortedMap<SortedMap<Byte, Byte>, Byte>> =
-            Containers.map(Containers.map(Scalars.U8, Scalars.U8), Scalars.U8)
-        private val PAIRS_CODEC: Codec<SortedMap<Pair, Byte>> =
-            Containers.map(Pair.CODEC, Scalars.U8)
-        private val LABELED_CODEC: Codec<SortedMap<Labeled, Byte>> =
-            Containers.map(Labeled.CODEC, Scalars.U8)
-        private val SIGNED_VIEWER: Viewer<Map<Int, Byte>> =
+        private val SIGNED_CODEC: Codec<SortedMap<Int, UByte>> =
+            Containers.map(Scalars.I32, Unsigned.U8)
+        private val CHARS_CODEC: Codec<SortedMap<Int, UByte>> =
+            Containers.map(Scalars.CHAR, Unsigned.U8)
+        private val FLOATS_CODEC: Codec<SortedMap<Float, UByte>> =
+            Containers.map(Scalars.F32, Unsigned.U8)
+        private val DATES_CODEC: Codec<SortedMap<Date, UByte>> =
+            Containers.map(Scalars.DATE, Unsigned.U8)
+        private val IDS_CODEC: Codec<SortedMap<UUID, UByte>> =
+            Containers.map(Scalars.UUID_CODEC, Unsigned.U8)
+        private val LISTS_CODEC: Codec<SortedMap<ByteList, UByte>> =
+            Containers.map(Lists.U8_LIST, Unsigned.U8)
+        private val ARRAYS_CODEC: Codec<SortedMap<UShortList, UByte>> =
+            Containers.map(Unsigned.u16List(2), Unsigned.U8)
+        private val MAPS_CODEC: Codec<SortedMap<SortedMap<UByte, UByte>, UByte>> =
+            Containers.map(Containers.map(Unsigned.U8, Unsigned.U8), Unsigned.U8)
+        private val PAIRS_CODEC: Codec<SortedMap<Pair, UByte>> =
+            Containers.map(Pair.CODEC, Unsigned.U8)
+        private val LABELED_CODEC: Codec<SortedMap<Labeled, UByte>> =
+            Containers.map(Labeled.CODEC, Unsigned.U8)
+        private val SIGNED_VIEWER: Viewer<Map<Int, UByte>> =
             Views.map(
                 Scalars.I32,
                 Views.decoded(Scalars.I32),
-                Scalars.U8,
-                Views.decoded(Scalars.U8),
+                Unsigned.U8,
+                Views.decoded(Unsigned.U8),
             )
-        private val CHARS_VIEWER: Viewer<Map<Int, Byte>> =
+        private val CHARS_VIEWER: Viewer<Map<Int, UByte>> =
             Views.map(
                 Scalars.CHAR,
                 Views.decoded(Scalars.CHAR),
-                Scalars.U8,
-                Views.decoded(Scalars.U8),
+                Unsigned.U8,
+                Views.decoded(Unsigned.U8),
             )
-        private val FLOATS_VIEWER: Viewer<Map<Float, Byte>> =
+        private val FLOATS_VIEWER: Viewer<Map<Float, UByte>> =
             Views.map(
                 Scalars.F32,
                 Views.decoded(Scalars.F32),
-                Scalars.U8,
-                Views.decoded(Scalars.U8),
+                Unsigned.U8,
+                Views.decoded(Unsigned.U8),
             )
-        private val DATES_VIEWER: Viewer<Map<Date, Byte>> =
+        private val DATES_VIEWER: Viewer<Map<Date, UByte>> =
             Views.map(
                 Scalars.DATE,
                 Views.decoded(Scalars.DATE),
-                Scalars.U8,
-                Views.decoded(Scalars.U8),
+                Unsigned.U8,
+                Views.decoded(Unsigned.U8),
             )
-        private val IDS_VIEWER: Viewer<Map<UUID, Byte>> =
+        private val IDS_VIEWER: Viewer<Map<UUID, UByte>> =
             Views.map(
                 Scalars.UUID_CODEC,
                 Views.decoded(Scalars.UUID_CODEC),
-                Scalars.U8,
-                Views.decoded(Scalars.U8),
+                Unsigned.U8,
+                Views.decoded(Unsigned.U8),
             )
-        private val LISTS_VIEWER: Viewer<Map<ByteList, Byte>> =
-            Views.map(Lists.U8_LIST, Views.BYTES, Scalars.U8, Views.decoded(Scalars.U8))
-        private val ARRAYS_VIEWER: Viewer<Map<List<Short>, Byte>> =
+        private val LISTS_VIEWER: Viewer<Map<ByteList, UByte>> =
+            Views.map(Lists.U8_LIST, Views.BYTES, Unsigned.U8, Views.decoded(Unsigned.U8))
+        private val ARRAYS_VIEWER: Viewer<Map<List<UShort>, UByte>> =
             Views.map(
-                Lists.u16List(2),
-                Views.array(Scalars.U16, Views.decoded(Scalars.U16), 2),
-                Scalars.U8,
-                Views.decoded(Scalars.U8),
+                Unsigned.u16List(2),
+                Views.array(Unsigned.U16, Views.decoded(Unsigned.U16), 2),
+                Unsigned.U8,
+                Views.decoded(Unsigned.U8),
             )
-        private val MAPS_VIEWER: Viewer<Map<Map<Byte, Byte>, Byte>> =
+        private val MAPS_VIEWER: Viewer<Map<Map<UByte, UByte>, UByte>> =
             Views.map(
-                Containers.map(Scalars.U8, Scalars.U8),
+                Containers.map(Unsigned.U8, Unsigned.U8),
                 Views.map(
-                    Scalars.U8,
-                    Views.decoded(Scalars.U8),
-                    Scalars.U8,
-                    Views.decoded(Scalars.U8),
+                    Unsigned.U8,
+                    Views.decoded(Unsigned.U8),
+                    Unsigned.U8,
+                    Views.decoded(Unsigned.U8),
                 ),
-                Scalars.U8,
-                Views.decoded(Scalars.U8),
+                Unsigned.U8,
+                Views.decoded(Unsigned.U8),
             )
-        private val PAIRS_VIEWER: Viewer<Map<PairRef, Byte>> =
-            Views.map(Pair.CODEC, PairRef.VIEWER, Scalars.U8, Views.decoded(Scalars.U8))
-        private val LABELED_VIEWER: Viewer<Map<LabeledRef, Byte>> =
-            Views.map(Labeled.CODEC, LabeledRef.VIEWER, Scalars.U8, Views.decoded(Scalars.U8))
+        private val PAIRS_VIEWER: Viewer<Map<PairRef, UByte>> =
+            Views.map(Pair.CODEC, PairRef.VIEWER, Unsigned.U8, Views.decoded(Unsigned.U8))
+        private val LABELED_VIEWER: Viewer<Map<LabeledRef, UByte>> =
+            Views.map(Labeled.CODEC, LabeledRef.VIEWER, Unsigned.U8, Views.decoded(Unsigned.U8))
 
         /**
          * Creates a ref of all of the encoded `bytes`, which it checks.

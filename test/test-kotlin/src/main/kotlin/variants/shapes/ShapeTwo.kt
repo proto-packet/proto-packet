@@ -7,7 +7,6 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Json
-import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
@@ -16,7 +15,8 @@ import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
-import io.github.protopacket.types.IntList
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.Unsigned
 import structs.nested.Point
 
 /**
@@ -45,7 +45,7 @@ sealed interface ShapeTwo : Packet, Comparable<ShapeTwo>, ShapeTwoView {
     /** Gets the tag number of the case. */
     override fun tagNumber(): Int
 
-    override fun asCircle(): Int? = (this as? Circle)?.value
+    override fun asCircle(): UInt? = (this as? Circle)?.value
 
     override fun asSquare(): Point? = (this as? Square)?.value
 
@@ -53,7 +53,7 @@ sealed interface ShapeTwo : Packet, Comparable<ShapeTwo>, ShapeTwoView {
 
     override fun asFlag(): Boolean? = (this as? Flag)?.value
 
-    override fun asPolygon(): IntList? = (this as? Polygon)?.value
+    override fun asPolygon(): UIntList? = (this as? Polygon)?.value
 
     override fun compareTo(other: ShapeTwo): Int =
         Messages.compareBytes(this.encode(), other.encode())
@@ -94,7 +94,7 @@ sealed interface ShapeTwo : Packet, Comparable<ShapeTwo>, ShapeTwoView {
             return when (tagNumber) {
                 1 -> {
                     Read.checkSize(valueStart, end, 4)
-                    Circle(Read.u32(bytes, valueStart))
+                    Circle(Read.u32(bytes, valueStart).toUInt())
                 }
                 2 -> {
                     Square(Point.decode(bytes, valueStart, end, levels_ - 1))
@@ -107,7 +107,7 @@ sealed interface ShapeTwo : Packet, Comparable<ShapeTwo>, ShapeTwoView {
                     Flag(Read.bool(bytes, valueStart))
                 }
                 5 -> {
-                    Polygon(Lists.U32_LIST.decode(bytes, valueStart, end, levels_ - 1), Unit)
+                    Polygon(Unsigned.U32_LIST.decode(bytes, valueStart, end, levels_ - 1), Unit)
                 }
                 else -> Unrecognized(tagNumber, ByteList.copyOf(bytes, valueStart, end))
             }
@@ -144,16 +144,16 @@ sealed interface ShapeTwo : Packet, Comparable<ShapeTwo>, ShapeTwoView {
                 val name: String = Json.caseName(reader)
                 value =
                     when (name) {
-                        "Circle" -> Circle(Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt())
-                        "1" -> Circle(Json.decodeBytes(reader, Scalars.U32))
+                        "Circle" -> Circle(Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt())
+                        "1" -> Circle(Json.decodeBytes(reader, Unsigned.U32))
                         "Square" -> Square(Point.readJson(reader))
                         "2" -> Square(Json.decodeBytes(reader, Point.CODEC))
                         "Text" -> Text(reader.nextString())
                         "3" -> Text(Json.decodeBytes(reader, Scalars.STRING))
                         "Flag" -> Flag(reader.nextBoolean())
                         "4" -> Flag(Json.decodeBytes(reader, Scalars.BOOL))
-                        "Polygon" -> Polygon(Lists.U32_LIST.readJson(reader), Unit)
-                        "5" -> Polygon(Json.decodeBytes(reader, Lists.U32_LIST), Unit)
+                        "Polygon" -> Polygon(Unsigned.U32_LIST.readJson(reader), Unit)
+                        "5" -> Polygon(Json.decodeBytes(reader, Unsigned.U32_LIST), Unit)
                         else -> {
                             val tagNumber: Int = Json.unrecognizedTag(reader, name)
                             Unrecognized(tagNumber, ByteList.wrap(Json.readBase64(reader)))
@@ -169,21 +169,21 @@ sealed interface ShapeTwo : Packet, Comparable<ShapeTwo>, ShapeTwoView {
     /** A circle with its radius. */
     class Circle(
         /** The value. */
-        val value: Int
+        val value: UInt
     ) : ShapeTwo {
         override fun tagNumber(): Int = 1
 
         override fun encodeTo(writer: Writer) {
             writer.enter()
             writer.writeShort(1)
-            writer.writeInt(this.value)
+            writer.writeInt(this.value.toInt())
             writer.exit()
         }
 
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Circle")
-            writer.value(this.value.toUInt().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -194,7 +194,7 @@ sealed interface ShapeTwo : Packet, Comparable<ShapeTwo>, ShapeTwoView {
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Circle(")
             text.append("value=")
-            text.append(this.value.toUInt())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }
@@ -302,37 +302,37 @@ sealed interface ShapeTwo : Packet, Comparable<ShapeTwo>, ShapeTwoView {
     class Polygon
     internal constructor(
         /** The value. */
-        val value: IntList,
+        val value: UIntList,
         unit: Unit,
     ) : ShapeTwo {
         /** Creates the case. */
-        constructor(value: List<Int>) : this(IntList.copyOf(value), Unit)
+        constructor(value: List<UInt>) : this(UIntList.copyOf(value), Unit)
 
         override fun tagNumber(): Int = 5
 
         override fun encodeTo(writer: Writer) {
             writer.enter()
             writer.writeShort(5)
-            Lists.U32_LIST.encode(this.value, writer)
+            Unsigned.U32_LIST.encode(this.value, writer)
             writer.exit()
         }
 
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Polygon")
-            Lists.U32_LIST.writeJson(this.value, writer)
+            Unsigned.U32_LIST.writeJson(this.value, writer)
             writer.endObject()
         }
 
         override fun equals(other: Any?): Boolean =
-            other is Polygon && Lists.U32_LIST.equal(this.value, other.value)
+            other is Polygon && Unsigned.U32_LIST.equal(this.value, other.value)
 
-        override fun hashCode(): Int = Lists.U32_LIST.hash(this.value)
+        override fun hashCode(): Int = Unsigned.U32_LIST.hash(this.value)
 
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Polygon(")
             text.append("value=")
-            Lists.U32_LIST.format(this.value, text)
+            Unsigned.U32_LIST.format(this.value, text)
             return text.append(')').toString()
         }
     }

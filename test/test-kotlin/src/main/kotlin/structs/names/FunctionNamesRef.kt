@@ -17,20 +17,20 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : FunctionNamesView {
-    override val new: Byte
-        get() = Read.u8(bytes_, start_)
+    override val new: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
-    override val decode: Byte
-        get() = Read.u8(bytes_, start_ + 1)
+    override val decode: UByte
+        get() = Read.u8(bytes_, start_ + 1).toUByte()
 
-    override val asBytes: Byte
-        get() = Read.u8(bytes_, start_ + 2)
+    override val asBytes: UByte
+        get() = Read.u8(bytes_, start_ + 2).toUByte()
 
-    override val min: Byte
-        get() = Read.u8(bytes_, start_ + 3)
+    override val min: UByte
+        get() = Read.u8(bytes_, start_ + 3).toUByte()
 
-    override val into: Byte
-        get() = Read.u8(bytes_, start_ + 4)
+    override val into: UByte
+        get() = Read.u8(bytes_, start_ + 4).toUByte()
 
     /** Decodes the value. */
     fun decode(): FunctionNames = Views.decode(FunctionNames.CODEC, bytes_, start_, end_)

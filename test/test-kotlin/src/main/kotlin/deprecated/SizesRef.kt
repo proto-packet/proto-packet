@@ -22,12 +22,12 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : SizesView {
-    override val width: Byte
-        get() = Read.u8(bytes_, start_)
+    override val width: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
     @Deprecated("Deprecated in the schema.")
-    override val oldWidth: Byte
-        get() = Read.u8(bytes_, start_ + 1)
+    override val oldWidth: UByte
+        get() = Read.u8(bytes_, start_ + 1).toUByte()
 
     @Deprecated("Deprecated in the schema.")
     override val oldNames: List<String>

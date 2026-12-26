@@ -21,7 +21,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : StrideView, StrideViewMut {
-    override val distance: Byte
+    override val distance: UByte
         get() = asRef().distance
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -41,7 +41,7 @@ private constructor(
     }
 
     /** Sets the `distance` field. */
-    override fun setDistance(distance: Byte) {
+    override fun setDistance(distance: UByte) {
         Structs.putByte(bytes_, start_, distance.toInt())
     }
 

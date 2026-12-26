@@ -11,11 +11,11 @@ import io.github.protopacket.codec.MessageReader
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A message with fields named like the functions of its forms.
@@ -51,21 +51,21 @@ import io.github.protopacket.types.UnknownField
 class FunctionNames
 private constructor(
     /** A field named like the function that creates a native message. */
-    override val default: Byte?,
+    override val default: UByte?,
     /** A field named like a constructor. */
-    override val new: Byte?,
+    override val new: UByte?,
     /** A field named like the function that validates an encoded message. */
-    override val validate: Byte?,
+    override val validate: UByte?,
     /** A field named like the function that gets the bytes of an encoded message. */
-    override val asBytes: Byte?,
+    override val asBytes: UByte?,
     /** A field named like the function that gets the unknown fields of a native message. */
-    override val unknownFields_: Byte?,
+    override val unknownFields_: UByte?,
     /** A field named like the function that encodes a value to new bytes. */
-    override val encodeToVec: Byte?,
+    override val encodeToVec: UByte?,
     /** A field named like the function that gets the smaller of two values. */
-    override val min: Byte?,
+    override val min: UByte?,
     /** A field named like the function that converts a value. */
-    override val into: Byte?,
+    override val into: UByte?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
@@ -76,14 +76,14 @@ private constructor(
 ) : Packet, Comparable<FunctionNames>, FunctionNamesView {
     /** Creates a new [FunctionNames]. */
     constructor(
-        default: Byte? = null,
-        new: Byte? = null,
-        validate: Byte? = null,
-        asBytes: Byte? = null,
-        unknownFields_: Byte? = null,
-        encodeToVec: Byte? = null,
-        min: Byte? = null,
-        into: Byte? = null,
+        default: UByte? = null,
+        new: UByte? = null,
+        validate: UByte? = null,
+        asBytes: UByte? = null,
+        unknownFields_: UByte? = null,
+        encodeToVec: UByte? = null,
+        min: UByte? = null,
+        into: UByte? = null,
         unknownFields: List<UnknownField> = emptyList(),
     ) : this(
         default,
@@ -101,14 +101,14 @@ private constructor(
 
     /** Creates a copy of the message, with the given values in place of its own. */
     fun copy(
-        default: Byte? = this.default,
-        new: Byte? = this.new,
-        validate: Byte? = this.validate,
-        asBytes: Byte? = this.asBytes,
-        unknownFields_: Byte? = this.unknownFields_,
-        encodeToVec: Byte? = this.encodeToVec,
-        min: Byte? = this.min,
-        into: Byte? = this.into,
+        default: UByte? = this.default,
+        new: UByte? = this.new,
+        validate: UByte? = this.validate,
+        asBytes: UByte? = this.asBytes,
+        unknownFields_: UByte? = this.unknownFields_,
+        encodeToVec: UByte? = this.encodeToVec,
+        min: UByte? = this.min,
+        into: UByte? = this.into,
         unknownFields: List<UnknownField> = this.unknownFields,
     ): FunctionNames =
         FunctionNames(
@@ -237,35 +237,35 @@ private constructor(
         writer.beginObject()
         if (this.default != null) {
             writer.name("default")
-            writer.value(this.default.toUByte().toLong())
+            writer.value(this.default.toLong())
         }
         if (this.new != null) {
             writer.name("new")
-            writer.value(this.new.toUByte().toLong())
+            writer.value(this.new.toLong())
         }
         if (this.validate != null) {
             writer.name("validate")
-            writer.value(this.validate.toUByte().toLong())
+            writer.value(this.validate.toLong())
         }
         if (this.asBytes != null) {
             writer.name("as_bytes")
-            writer.value(this.asBytes.toUByte().toLong())
+            writer.value(this.asBytes.toLong())
         }
         if (this.unknownFields_ != null) {
             writer.name("unknown_fields")
-            writer.value(this.unknownFields_.toUByte().toLong())
+            writer.value(this.unknownFields_.toLong())
         }
         if (this.encodeToVec != null) {
             writer.name("encode_to_vec")
-            writer.value(this.encodeToVec.toUByte().toLong())
+            writer.value(this.encodeToVec.toLong())
         }
         if (this.min != null) {
             writer.name("min")
-            writer.value(this.min.toUByte().toLong())
+            writer.value(this.min.toLong())
         }
         if (this.into != null) {
             writer.name("into")
-            writer.value(this.into.toUByte().toLong())
+            writer.value(this.into.toLong())
         }
         Messages.writeUnknownJson(this.unknownFields, writer)
         writer.endObject()
@@ -306,49 +306,49 @@ private constructor(
         if (this.default == null) {
             text.append("null")
         } else {
-            text.append(this.default.toUByte())
+            text.append(this.default)
         }
         text.append(", new=")
         if (this.new == null) {
             text.append("null")
         } else {
-            text.append(this.new.toUByte())
+            text.append(this.new)
         }
         text.append(", validate=")
         if (this.validate == null) {
             text.append("null")
         } else {
-            text.append(this.validate.toUByte())
+            text.append(this.validate)
         }
         text.append(", asBytes=")
         if (this.asBytes == null) {
             text.append("null")
         } else {
-            text.append(this.asBytes.toUByte())
+            text.append(this.asBytes)
         }
         text.append(", unknownFields_=")
         if (this.unknownFields_ == null) {
             text.append("null")
         } else {
-            text.append(this.unknownFields_.toUByte())
+            text.append(this.unknownFields_)
         }
         text.append(", encodeToVec=")
         if (this.encodeToVec == null) {
             text.append("null")
         } else {
-            text.append(this.encodeToVec.toUByte())
+            text.append(this.encodeToVec)
         }
         text.append(", min=")
         if (this.min == null) {
             text.append("null")
         } else {
-            text.append(this.min.toUByte())
+            text.append(this.min)
         }
         text.append(", into=")
         if (this.into == null) {
             text.append("null")
         } else {
-            text.append(this.into.toUByte())
+            text.append(this.into)
         }
         text.append(", unknownFields=")
         text.append(this.unknownFields)
@@ -391,48 +391,48 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): FunctionNames {
             Read.checkLevels(levels_)
             val fields: MessageReader = MessageReader(bytes, start, end)
-            var default: Byte? = null
-            var new: Byte? = null
-            var validate: Byte? = null
-            var asBytes: Byte? = null
-            var unknownFields_: Byte? = null
-            var encodeToVec: Byte? = null
-            var min: Byte? = null
-            var into: Byte? = null
+            var default: UByte? = null
+            var new: UByte? = null
+            var validate: UByte? = null
+            var asBytes: UByte? = null
+            var unknownFields_: UByte? = null
+            var encodeToVec: UByte? = null
+            var min: UByte? = null
+            var into: UByte? = null
             var unknownFields: List<UnknownField>? = null
             while (fields.next()) {
                 when (fields.tagNumber()) {
                     1 -> {
                         Read.checkSize(fields.start(), fields.end(), 1)
-                        default = Read.u8(bytes, fields.start())
+                        default = Read.u8(bytes, fields.start()).toUByte()
                     }
                     2 -> {
                         Read.checkSize(fields.start(), fields.end(), 1)
-                        new = Read.u8(bytes, fields.start())
+                        new = Read.u8(bytes, fields.start()).toUByte()
                     }
                     3 -> {
                         Read.checkSize(fields.start(), fields.end(), 1)
-                        validate = Read.u8(bytes, fields.start())
+                        validate = Read.u8(bytes, fields.start()).toUByte()
                     }
                     4 -> {
                         Read.checkSize(fields.start(), fields.end(), 1)
-                        asBytes = Read.u8(bytes, fields.start())
+                        asBytes = Read.u8(bytes, fields.start()).toUByte()
                     }
                     5 -> {
                         Read.checkSize(fields.start(), fields.end(), 1)
-                        unknownFields_ = Read.u8(bytes, fields.start())
+                        unknownFields_ = Read.u8(bytes, fields.start()).toUByte()
                     }
                     6 -> {
                         Read.checkSize(fields.start(), fields.end(), 1)
-                        encodeToVec = Read.u8(bytes, fields.start())
+                        encodeToVec = Read.u8(bytes, fields.start()).toUByte()
                     }
                     7 -> {
                         Read.checkSize(fields.start(), fields.end(), 1)
-                        min = Read.u8(bytes, fields.start())
+                        min = Read.u8(bytes, fields.start()).toUByte()
                     }
                     8 -> {
                         Read.checkSize(fields.start(), fields.end(), 1)
-                        into = Read.u8(bytes, fields.start())
+                        into = Read.u8(bytes, fields.start()).toUByte()
                     }
                     else ->
                         unknownFields =
@@ -484,14 +484,14 @@ private constructor(
             reader.enter()
             reader.beginObject()
             var seen0: Long = 0L
-            var default: Byte? = null
-            var new: Byte? = null
-            var validate: Byte? = null
-            var asBytes: Byte? = null
-            var unknownFields_: Byte? = null
-            var encodeToVec: Byte? = null
-            var min: Byte? = null
-            var into: Byte? = null
+            var default: UByte? = null
+            var new: UByte? = null
+            var validate: UByte? = null
+            var asBytes: UByte? = null
+            var unknownFields_: UByte? = null
+            var encodeToVec: UByte? = null
+            var min: UByte? = null
+            var into: UByte? = null
             var unknownFields: List<UnknownField>? = null
             while (reader.hasNext()) {
                 val name: String = reader.nextName()
@@ -501,7 +501,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            default = Json.readInt(reader, 0, 0xFF).toByte()
+                            default = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                     }
                     "new" -> {
@@ -509,7 +509,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            new = Json.readInt(reader, 0, 0xFF).toByte()
+                            new = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                     }
                     "validate" -> {
@@ -517,7 +517,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            validate = Json.readInt(reader, 0, 0xFF).toByte()
+                            validate = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                     }
                     "as_bytes" -> {
@@ -525,7 +525,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            asBytes = Json.readInt(reader, 0, 0xFF).toByte()
+                            asBytes = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                     }
                     "unknown_fields" -> {
@@ -533,7 +533,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            unknownFields_ = Json.readInt(reader, 0, 0xFF).toByte()
+                            unknownFields_ = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                     }
                     "encode_to_vec" -> {
@@ -541,7 +541,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            encodeToVec = Json.readInt(reader, 0, 0xFF).toByte()
+                            encodeToVec = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                     }
                     "min" -> {
@@ -549,7 +549,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            min = Json.readInt(reader, 0, 0xFF).toByte()
+                            min = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                     }
                     "into" -> {
@@ -557,40 +557,40 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            into = Json.readInt(reader, 0, 0xFF).toByte()
+                            into = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                     }
                     "1" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                        default = Json.decodeBytes(reader, Scalars.U8)
+                        default = Json.decodeBytes(reader, Unsigned.U8)
                     }
                     "2" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                        new = Json.decodeBytes(reader, Scalars.U8)
+                        new = Json.decodeBytes(reader, Unsigned.U8)
                     }
                     "3" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 2)
-                        validate = Json.decodeBytes(reader, Scalars.U8)
+                        validate = Json.decodeBytes(reader, Unsigned.U8)
                     }
                     "4" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 3)
-                        asBytes = Json.decodeBytes(reader, Scalars.U8)
+                        asBytes = Json.decodeBytes(reader, Unsigned.U8)
                     }
                     "5" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 4)
-                        unknownFields_ = Json.decodeBytes(reader, Scalars.U8)
+                        unknownFields_ = Json.decodeBytes(reader, Unsigned.U8)
                     }
                     "6" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 5)
-                        encodeToVec = Json.decodeBytes(reader, Scalars.U8)
+                        encodeToVec = Json.decodeBytes(reader, Unsigned.U8)
                     }
                     "7" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 6)
-                        min = Json.decodeBytes(reader, Scalars.U8)
+                        min = Json.decodeBytes(reader, Unsigned.U8)
                     }
                     "8" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 7)
-                        into = Json.decodeBytes(reader, Scalars.U8)
+                        into = Json.decodeBytes(reader, Unsigned.U8)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
                 }

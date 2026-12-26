@@ -3,10 +3,10 @@
 package sub_services
 
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.ClientException
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.Transport
+import io.github.protopacket.unsigned.Unsigned
 
 /** A client of [Items], which makes its calls through a transport. */
 class ItemsClient(
@@ -19,14 +19,14 @@ class ItemsClient(
      * @throws ClientException if the call fails
      */
     @Throws(ClientException::class)
-    fun price(request: Int): Long {
+    fun price(request: UInt): ULong {
         val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "sub_services.Items",
                 "price",
-                Payloads.encodeClientRequest(Scalars.U32, format, request),
+                Payloads.encodeClientRequest(Unsigned.U32, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U64, format, response)
+        return Payloads.decodeClientResponse(Unsigned.U64, format, response)
     }
 }

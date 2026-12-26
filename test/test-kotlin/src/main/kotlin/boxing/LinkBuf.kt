@@ -11,7 +11,7 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Link]: its bytes, which its setters rewrite. */
 class LinkBuf private constructor(private var bytes_: ByteArray) : LinkView, LinkViewMut {
-    override val value: Int
+    override val value: UInt
         get() = asRef().value
 
     override val rest: ChainRef
@@ -21,8 +21,8 @@ class LinkBuf private constructor(private var bytes_: ByteArray) : LinkView, Lin
     fun asRef(): LinkRef = LinkRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `value` field. */
-    override fun setValue(value: Int) {
-        Structs.putInt(bytes_, 0, value)
+    override fun setValue(value: UInt) {
+        Structs.putInt(bytes_, 0, value.toInt())
     }
 
     /** Sets the `rest` field. */

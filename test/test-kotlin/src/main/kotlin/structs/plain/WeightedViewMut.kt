@@ -9,7 +9,7 @@ package structs.plain
  */
 interface WeightedViewMut : WeightedView {
     /** Sets the `id` field. */
-    fun setId(id: Int)
+    fun setId(id: UInt)
 
     /** Sets the `weight` field. */
     fun setWeight(weight: Float)

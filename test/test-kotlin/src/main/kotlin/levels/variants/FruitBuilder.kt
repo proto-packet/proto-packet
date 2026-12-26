@@ -35,7 +35,8 @@ private constructor(
 
         /** Creates a builder of the `Seed` case. */
         @JvmStatic
-        fun seed(value: Int): FruitBuilder = FruitBuilder(1) { writer -> writer.writeInt(value) }
+        fun seed(value: UInt): FruitBuilder =
+            FruitBuilder(1) { writer -> writer.writeInt(value.toInt()) }
 
         /** Creates a builder of the `Leaf` case. */
         @JvmStatic

@@ -31,12 +31,12 @@ import io.github.protopacket.test.core.money.Amount
  */
 class Card(
     /** The rank. */
-    override val rank: Byte,
+    override val rank: UByte,
     /** The price. */
     override val price: Amount,
 ) : Packet, Comparable<Card>, CardView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(rank: Byte = this.rank, price: Amount = this.price): Card = Card(rank, price)
+    fun copy(rank: UByte = this.rank, price: Amount = this.price): Card = Card(rank, price)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
@@ -48,14 +48,14 @@ class Card(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("rank")
-        writer.value(this.rank.toUByte().toLong())
+        writer.value(this.rank.toLong())
         writer.name("price")
         this.price.writeJson(writer)
         writer.endObject()
     }
 
     override fun compareTo(other: Card): Int {
-        var order: Int = this.rank.toUByte().compareTo(other.rank.toUByte())
+        var order: Int = this.rank.compareTo(other.rank)
         if (order != 0) {
             return order
         }
@@ -79,7 +79,7 @@ class Card(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Card(")
         text.append("rank=")
-        text.append(this.rank.toUByte())
+        text.append(this.rank)
         text.append(", price=")
         text.append(this.price)
         return text.append(')').toString()
@@ -122,7 +122,7 @@ class Card(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels: Int): Card {
             Read.checkLevels(levels)
             Read.checkSize(start, end, 7)
-            val rank: Byte = Read.u8(bytes, start)
+            val rank: UByte = Read.u8(bytes, start).toUByte()
             val price: Amount = Amount.decode(bytes, start + 1, start + 7, levels - 1)
             return Card(rank, price)
         }
@@ -150,12 +150,12 @@ class Card(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Card {
             reader.enter()
-            var rank: Byte? = null
+            var rank: UByte? = null
             var price: Amount? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "rank")
-                rank = Json.readInt(reader, 0, 0xFF).toByte()
+                rank = Json.readInt(reader, 0, 0xFF).toUByte()
                 Json.element(reader, "price")
                 price = Amount.readJson(reader)
                 reader.endArray()
@@ -167,7 +167,7 @@ class Card(
                     when (name) {
                         "rank" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            rank = Json.readInt(reader, 0, 0xFF).toByte()
+                            rank = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         "price" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)

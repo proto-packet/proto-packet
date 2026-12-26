@@ -17,8 +17,8 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : FlagHolderView {
-    override val first: Byte
-        get() = Read.u8(bytes_, start_)
+    override val first: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
     override val flags: FlagsRef
         get() = FlagsRef.VIEWER.view(bytes_, start_ + 1, start_ + 3)

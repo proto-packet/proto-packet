@@ -11,13 +11,13 @@ import io.github.protopacket.Source
  */
 interface Vec3ViewMut : Vec3View {
     /** Sets the `first` field. */
-    fun setFirst(first: kotlin.Int)
+    fun setFirst(first: UInt)
 
     /** Sets the `when_` field. */
-    fun setWhen_(when_: kotlin.Int)
+    fun setWhen_(when_: UInt)
 
     /** Sets the `copy_` field. */
-    fun setCopy_(copy_: kotlin.Int)
+    fun setCopy_(copy_: UInt)
 
     /** Sets the `count` field. */
     fun setCount(count: Source<Int>)

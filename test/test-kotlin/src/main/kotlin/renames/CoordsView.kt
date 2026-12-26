@@ -11,11 +11,11 @@ import io.github.protopacket.Source
  */
 interface CoordsView : Source<Coords> {
     /** A field renamed in Rust. */
-    val x: Int
+    val x: UInt
 
     /** A field whose setter another field has the name of. */
-    val y: Int
+    val y: UInt
 
     /** A field named like the setter of `y`, renamed in Rust. */
-    val setY: Int
+    val setY: UInt
 }

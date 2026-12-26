@@ -11,13 +11,13 @@ import io.github.protopacket.Source
  */
 interface Vec3View : Source<Vec3> {
     /** A renamed field. */
-    val first: kotlin.Int
+    val first: UInt
 
     /** A field named like a keyword. */
-    val when_: kotlin.Int
+    val when_: UInt
 
     /** A field named like a function of the struct. */
-    val copy_: kotlin.Int
+    val copy_: UInt
 
     /** A field of a type named like a Kotlin type. */
     val count: IntView

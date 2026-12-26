@@ -20,7 +20,8 @@ private constructor(
 ) : ShapeView {
     override fun tagNumber(): Int = Views.enumTag(bytes_, start_)
 
-    override fun asCircle(): Int? = if (tagNumber() == 1) Read.u32(bytes_, start_ + 2) else null
+    override fun asCircle(): UInt? =
+        if (tagNumber() == 1) Read.u32(bytes_, start_ + 2).toUInt() else null
 
     override fun asSquare(): PointRef? =
         if (tagNumber() == 2) PointRef.VIEWER.view(bytes_, start_ + 2, end_) else null

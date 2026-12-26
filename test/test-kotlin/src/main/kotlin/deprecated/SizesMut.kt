@@ -22,11 +22,11 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : SizesView, SizesViewMut {
-    override val width: Byte
+    override val width: UByte
         get() = asRef().width
 
     @Deprecated("Deprecated in the schema.")
-    override val oldWidth: Byte
+    override val oldWidth: UByte
         get() = asRef().oldWidth
 
     @Deprecated("Deprecated in the schema.")
@@ -50,13 +50,13 @@ private constructor(
     }
 
     /** Sets the `width` field. */
-    override fun setWidth(width: Byte) {
+    override fun setWidth(width: UByte) {
         Structs.putByte(bytes_, start_, width.toInt())
     }
 
     /** Sets the `oldWidth` field. */
     @Deprecated("Deprecated in the schema.")
-    override fun setOldWidth(oldWidth: Byte) {
+    override fun setOldWidth(oldWidth: UByte) {
         Structs.putByte(bytes_, start_ + 1, oldWidth.toInt())
     }
 

@@ -15,6 +15,7 @@ import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.Int128
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import java.util.Optional
 
@@ -25,28 +26,28 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : IntegerFieldsView {
-    override val one: Optional<Byte>?
+    override val one: Optional<UByte>?
         get() =
             Messages.find(bytes_, start_, end_, 1).let {
                 if (it < 0) null
                 else ONE_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val two: Optional<Short>?
+    override val two: Optional<UShort>?
         get() =
             Messages.find(bytes_, start_, end_, 2).let {
                 if (it < 0) null
                 else TWO_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val three: Optional<Int>?
+    override val three: Optional<UInt>?
         get() =
             Messages.find(bytes_, start_, end_, 3).let {
                 if (it < 0) null
                 else THREE_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val four: Optional<Long>?
+    override val four: Optional<ULong>?
         get() =
             Messages.find(bytes_, start_, end_, 4).let {
                 if (it < 0) null
@@ -122,24 +123,24 @@ private constructor(
         /** Views checked bytes, for the getters of the refs that hold one. */
         @JvmField val VIEWER: Viewer<IntegerFieldsRef> = Viewer(::IntegerFieldsRef)
 
-        private val ONE_CODEC: Codec<Optional<Byte>> = Containers.option(Scalars.U8)
-        private val TWO_CODEC: Codec<Optional<Short>> = Containers.option(Scalars.U16)
-        private val THREE_CODEC: Codec<Optional<Int>> = Containers.option(Scalars.U32)
-        private val FOUR_CODEC: Codec<Optional<Long>> = Containers.option(Scalars.U64)
+        private val ONE_CODEC: Codec<Optional<UByte>> = Containers.option(Unsigned.U8)
+        private val TWO_CODEC: Codec<Optional<UShort>> = Containers.option(Unsigned.U16)
+        private val THREE_CODEC: Codec<Optional<UInt>> = Containers.option(Unsigned.U32)
+        private val FOUR_CODEC: Codec<Optional<ULong>> = Containers.option(Unsigned.U64)
         private val FIVE_CODEC: Codec<Optional<Int128>> = Containers.option(Scalars.U128)
         private val SIX_CODEC: Codec<Optional<Byte>> = Containers.option(Scalars.I8)
         private val SEVEN_CODEC: Codec<Optional<Short>> = Containers.option(Scalars.I16)
         private val EIGHT_CODEC: Codec<Optional<Int>> = Containers.option(Scalars.I32)
         private val NINE_CODEC: Codec<Optional<Long>> = Containers.option(Scalars.I64)
         private val TEN_CODEC: Codec<Optional<Int128>> = Containers.option(Scalars.I128)
-        private val ONE_VIEWER: Viewer<Optional<Byte>> =
-            Views.option(Scalars.U8, Views.decoded(Scalars.U8))
-        private val TWO_VIEWER: Viewer<Optional<Short>> =
-            Views.option(Scalars.U16, Views.decoded(Scalars.U16))
-        private val THREE_VIEWER: Viewer<Optional<Int>> =
-            Views.option(Scalars.U32, Views.decoded(Scalars.U32))
-        private val FOUR_VIEWER: Viewer<Optional<Long>> =
-            Views.option(Scalars.U64, Views.decoded(Scalars.U64))
+        private val ONE_VIEWER: Viewer<Optional<UByte>> =
+            Views.option(Unsigned.U8, Views.decoded(Unsigned.U8))
+        private val TWO_VIEWER: Viewer<Optional<UShort>> =
+            Views.option(Unsigned.U16, Views.decoded(Unsigned.U16))
+        private val THREE_VIEWER: Viewer<Optional<UInt>> =
+            Views.option(Unsigned.U32, Views.decoded(Unsigned.U32))
+        private val FOUR_VIEWER: Viewer<Optional<ULong>> =
+            Views.option(Unsigned.U64, Views.decoded(Unsigned.U64))
         private val FIVE_VIEWER: Viewer<Optional<Int128>> =
             Views.option(Scalars.U128, Views.decoded(Scalars.U128))
         private val SIX_VIEWER: Viewer<Optional<Byte>> =

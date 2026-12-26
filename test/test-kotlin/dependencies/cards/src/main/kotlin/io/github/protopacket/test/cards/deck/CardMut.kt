@@ -24,7 +24,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : CardView, CardViewMut {
-    override val rank: Byte
+    override val rank: UByte
         get() = asRef().rank
 
     override val price: AmountRef
@@ -47,7 +47,7 @@ private constructor(
     }
 
     /** Sets the `rank` field. */
-    override fun setRank(rank: Byte) {
+    override fun setRank(rank: UByte) {
         Structs.putByte(bytes_, start_, rank.toInt())
     }
 

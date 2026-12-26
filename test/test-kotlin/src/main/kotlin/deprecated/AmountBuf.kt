@@ -16,21 +16,21 @@ class AmountBuf private constructor(private var bytes_: ByteArray) : AmountView 
 
     override fun tagNumber(): Int = asRef().tagNumber()
 
-    override fun asNumber(): Int? = asRef().asNumber()
+    override fun asNumber(): UInt? = asRef().asNumber()
 
     @Deprecated("Deprecated in the schema.")
-    override fun asOldNumber(): Short? = asRef().asOldNumber()
+    override fun asOldNumber(): UShort? = asRef().asOldNumber()
 
     @Deprecated("Deprecated in the schema.") override fun isNothing(): Boolean = asRef().isNothing()
 
     /** Sets the value to the `Number` case. */
-    fun setNumber(value: Int) {
+    fun setNumber(value: UInt) {
         bytes_ = AmountBuilder.number(value).encode()
     }
 
     /** Sets the value to the `OldNumber` case. */
     @Deprecated("Deprecated in the schema.")
-    fun setOldNumber(value: Short) {
+    fun setOldNumber(value: UShort) {
         bytes_ = AmountBuilder.oldNumber(value).encode()
     }
 

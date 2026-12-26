@@ -18,6 +18,7 @@ import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.Int128
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Optional
 
 /**
@@ -60,13 +61,13 @@ import java.util.Optional
 class IntegerFields
 private constructor(
     /** An optional `u8` field. */
-    override val one: Optional<Byte>?,
+    override val one: Optional<UByte>?,
     /** An optional `u16` field. */
-    override val two: Optional<Short>?,
+    override val two: Optional<UShort>?,
     /** An optional `u32` field. */
-    override val three: Optional<Int>?,
+    override val three: Optional<UInt>?,
     /** An optional `u64` field. */
-    override val four: Optional<Long>?,
+    override val four: Optional<ULong>?,
     /** An optional `u128` field. */
     override val five: Optional<Int128>?,
     /** An optional `i8` field. */
@@ -89,10 +90,10 @@ private constructor(
 ) : Packet, Comparable<IntegerFields>, IntegerFieldsView {
     /** Creates a new [IntegerFields]. */
     constructor(
-        one: Optional<Byte>? = null,
-        two: Optional<Short>? = null,
-        three: Optional<Int>? = null,
-        four: Optional<Long>? = null,
+        one: Optional<UByte>? = null,
+        two: Optional<UShort>? = null,
+        three: Optional<UInt>? = null,
+        four: Optional<ULong>? = null,
         five: Optional<Int128>? = null,
         six: Optional<Byte>? = null,
         seven: Optional<Short>? = null,
@@ -118,10 +119,10 @@ private constructor(
 
     /** Creates a copy of the message, with the given values in place of its own. */
     fun copy(
-        one: Optional<Byte>? = this.one,
-        two: Optional<Short>? = this.two,
-        three: Optional<Int>? = this.three,
-        four: Optional<Long>? = this.four,
+        one: Optional<UByte>? = this.one,
+        two: Optional<UShort>? = this.two,
+        three: Optional<UInt>? = this.three,
+        four: Optional<ULong>? = this.four,
         five: Optional<Int128>? = this.five,
         six: Optional<Byte>? = this.six,
         seven: Optional<Short>? = this.seven,
@@ -429,10 +430,10 @@ private constructor(
             )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
-        private val ONE_CODEC: Codec<Optional<Byte>> = Containers.option(Scalars.U8)
-        private val TWO_CODEC: Codec<Optional<Short>> = Containers.option(Scalars.U16)
-        private val THREE_CODEC: Codec<Optional<Int>> = Containers.option(Scalars.U32)
-        private val FOUR_CODEC: Codec<Optional<Long>> = Containers.option(Scalars.U64)
+        private val ONE_CODEC: Codec<Optional<UByte>> = Containers.option(Unsigned.U8)
+        private val TWO_CODEC: Codec<Optional<UShort>> = Containers.option(Unsigned.U16)
+        private val THREE_CODEC: Codec<Optional<UInt>> = Containers.option(Unsigned.U32)
+        private val FOUR_CODEC: Codec<Optional<ULong>> = Containers.option(Unsigned.U64)
         private val FIVE_CODEC: Codec<Optional<Int128>> = Containers.option(Scalars.U128)
         private val SIX_CODEC: Codec<Optional<Byte>> = Containers.option(Scalars.I8)
         private val SEVEN_CODEC: Codec<Optional<Short>> = Containers.option(Scalars.I16)
@@ -462,10 +463,10 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): IntegerFields {
             Read.checkLevels(levels_)
             val fields: MessageReader = MessageReader(bytes, start, end)
-            var one: Optional<Byte>? = null
-            var two: Optional<Short>? = null
-            var three: Optional<Int>? = null
-            var four: Optional<Long>? = null
+            var one: Optional<UByte>? = null
+            var two: Optional<UShort>? = null
+            var three: Optional<UInt>? = null
+            var four: Optional<ULong>? = null
             var five: Optional<Int128>? = null
             var six: Optional<Byte>? = null
             var seven: Optional<Short>? = null
@@ -557,10 +558,10 @@ private constructor(
             reader.enter()
             reader.beginObject()
             var seen0: Long = 0L
-            var one: Optional<Byte>? = null
-            var two: Optional<Short>? = null
-            var three: Optional<Int>? = null
-            var four: Optional<Long>? = null
+            var one: Optional<UByte>? = null
+            var two: Optional<UShort>? = null
+            var three: Optional<UInt>? = null
+            var four: Optional<ULong>? = null
             var five: Optional<Int128>? = null
             var six: Optional<Byte>? = null
             var seven: Optional<Short>? = null

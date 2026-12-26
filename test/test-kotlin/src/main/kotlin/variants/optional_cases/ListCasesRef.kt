@@ -13,6 +13,7 @@ import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import java.util.Optional
 import java.util.SortedMap
@@ -32,7 +33,7 @@ private constructor(
     override fun asTwo(): Optional<ByteList>? =
         if (tagNumber() == 2) TWO_VIEWER.view(bytes_, start_ + 2, end_) else null
 
-    override fun asThree(): Optional<Map<String, Byte>>? =
+    override fun asThree(): Optional<Map<String, UByte>>? =
         if (tagNumber() == 3) THREE_VIEWER.view(bytes_, start_ + 2, end_) else null
 
     /** Decodes the value. */
@@ -57,16 +58,16 @@ private constructor(
 
         private val VALUE_CODEC: Codec<Optional<ByteList>> = Containers.option(Lists.u8List(3))
         private val VALUE_CODEC_1: Codec<Optional<ByteList>> = Containers.option(Lists.U8_LIST)
-        private val VALUE_CODEC_2: Codec<Optional<SortedMap<String, Byte>>> =
-            Containers.option(Containers.map(Scalars.STRING, Scalars.U8))
+        private val VALUE_CODEC_2: Codec<Optional<SortedMap<String, UByte>>> =
+            Containers.option(Containers.map(Scalars.STRING, Unsigned.U8))
         private val ONE_VIEWER: Viewer<Optional<ByteList>> =
             Views.option(Lists.u8List(3), Views.BYTES)
         private val TWO_VIEWER: Viewer<Optional<ByteList>> =
             Views.option(Lists.U8_LIST, Views.BYTES)
-        private val THREE_VIEWER: Viewer<Optional<Map<String, Byte>>> =
+        private val THREE_VIEWER: Viewer<Optional<Map<String, UByte>>> =
             Views.option(
-                Containers.map(Scalars.STRING, Scalars.U8),
-                Views.map(Scalars.STRING, Views.STRING, Scalars.U8, Views.decoded(Scalars.U8)),
+                Containers.map(Scalars.STRING, Unsigned.U8),
+                Views.map(Scalars.STRING, Views.STRING, Unsigned.U8, Views.decoded(Unsigned.U8)),
             )
 
         /**

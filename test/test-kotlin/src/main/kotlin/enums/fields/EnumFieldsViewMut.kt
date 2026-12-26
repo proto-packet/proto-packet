@@ -22,7 +22,7 @@ interface EnumFieldsViewMut : EnumFieldsView {
     fun setTwo(two: Color?)
 
     /** Sets the `three` field. */
-    fun setThree(three: Byte)
+    fun setThree(three: UByte)
 
     /** Sets the `four` field. */
     fun setFour(four: Level)

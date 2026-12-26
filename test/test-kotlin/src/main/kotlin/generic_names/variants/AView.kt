@@ -14,5 +14,5 @@ interface AView : Source<A> {
     fun tagNumber(): Int
 
     /** A case. */
-    fun asOne(): Byte?
+    fun asOne(): UByte?
 }

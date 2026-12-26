@@ -41,7 +41,7 @@ private constructor(
     override val buds: List<BudRef>
         get() = asRef().buds
 
-    override val labels: Map<Byte, BudRef>
+    override val labels: Map<UByte, BudRef>
         get() = asRef().labels
 
     override val next: BranchRef?

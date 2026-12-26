@@ -7,7 +7,7 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Views
-import io.github.protopacket.types.IntList
+import io.github.protopacket.unsigned.UIntList
 import structs.nested.Point
 import structs.nested.PointRef
 
@@ -18,7 +18,7 @@ class ShapeTwoBuf private constructor(private var bytes_: ByteArray) : ShapeTwoV
 
     override fun tagNumber(): Int = asRef().tagNumber()
 
-    override fun asCircle(): Int? = asRef().asCircle()
+    override fun asCircle(): UInt? = asRef().asCircle()
 
     override fun asSquare(): PointRef? = asRef().asSquare()
 
@@ -26,10 +26,10 @@ class ShapeTwoBuf private constructor(private var bytes_: ByteArray) : ShapeTwoV
 
     override fun asFlag(): Boolean? = asRef().asFlag()
 
-    override fun asPolygon(): List<Int>? = asRef().asPolygon()
+    override fun asPolygon(): List<UInt>? = asRef().asPolygon()
 
     /** Sets the value to the `Circle` case. */
-    fun setCircle(value: Int) {
+    fun setCircle(value: UInt) {
         bytes_ = ShapeTwoBuilder.circle(value).encode()
     }
 
@@ -49,7 +49,7 @@ class ShapeTwoBuf private constructor(private var bytes_: ByteArray) : ShapeTwoV
     }
 
     /** Sets the value to the `Polygon` case. */
-    fun setPolygon(value: IntList) {
+    fun setPolygon(value: UIntList) {
         bytes_ = ShapeTwoBuilder.polygon(value).encode()
     }
 

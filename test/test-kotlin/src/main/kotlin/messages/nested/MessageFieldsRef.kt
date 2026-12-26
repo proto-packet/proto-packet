@@ -32,8 +32,8 @@ private constructor(
                 }
             else null
 
-    override val three: Int
-        get() = Read.u32(bytes_, start_)
+    override val three: UInt
+        get() = Read.u32(bytes_, start_).toUInt()
 
     /** Decodes the value. */
     fun decode(): MessageFields = Views.decode(MessageFields.CODEC, bytes_, start_, end_)

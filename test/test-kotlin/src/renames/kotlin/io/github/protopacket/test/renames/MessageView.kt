@@ -12,19 +12,19 @@ import io.github.protopacket.types.UnknownField
  */
 interface MessageView : io.github.protopacket.MessageView<Message> {
     /** A field named like the function that gets a field. */
-    val getField_: kotlin.Int?
+    val getField_: UInt?
 
     /** A field named like the function that drops a field. */
-    val dropField_: kotlin.Int?
+    val dropField_: UInt?
 
     /** A field named like the function that drops the unknown fields. */
-    val dropUnknownFields_: kotlin.Int?
+    val dropUnknownFields_: UInt?
 
     /** A field named like the parameter of the functions. */
-    val tagNumber: kotlin.Int?
+    val tagNumber: UInt?
 
     /** A field with a getter in Java that is named like the function that gets a field. */
-    val field: kotlin.Int?
+    val field: UInt?
 
     /**
      * The fields the message doesn't know, which it writes back.

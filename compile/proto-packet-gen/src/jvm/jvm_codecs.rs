@@ -1,4 +1,4 @@
-use crate::jvm::{CodecConstants, Form, JvmFile, JvmNames, JvmTypes, PrimitiveList, scalar_codec};
+use crate::jvm::{CodecConstants, Form, JvmFile, JvmNames, JvmTypes, scalar_codec};
 use proto_packet_tree::{
     FloatType, GeneralType, IntegerType, ModPath, QualifiedName, TypeDec, TypeTag, WithTypeName,
 };
@@ -20,23 +20,28 @@ pub(crate) trait JvmCodecs: JvmNames + JvmTypes {
         offset: &str,
     ) -> Option<String>;
 
+    /// Gets the path of the runtime type that has the codec of a scalar of the `type_tag`.
+    fn scalar_codecs(&self, _type_tag: &TypeTag) -> &'static str {
+        "codec.Scalars"
+    }
+
     /// Gets the expression of the codec of the values of the `type_tag`.
     fn codec(&self, file: &JvmFile<'_>, type_tag: &TypeTag) -> String {
         if let Some(scalar) = scalar_codec(type_tag) {
-            return format!("{}.{scalar}", file.rt("codec.Scalars"));
+            return format!("{}.{scalar}", file.rt(self.scalar_codecs(type_tag)));
         }
         match type_tag {
             TypeTag::Named(name) => format!("{}.{}", file.named(name), Self::CODEC_FIELD),
-            TypeTag::List { base } => match PrimitiveList::of(base) {
-                Some(list) => format!("{}.{}", file.rt("codec.Lists"), list.list_codec),
+            TypeTag::List { base } => match self.primitive_list(base) {
+                Some(list) => format!("{}.{}", file.rt(list.codecs), list.list_codec),
                 None => format!(
                     "{}.list({})",
                     file.rt("codec.Containers"),
                     self.codec(file, base)
                 ),
             },
-            TypeTag::Array { len, base } => match PrimitiveList::of(base) {
-                Some(list) => format!("{}.{}({len})", file.rt("codec.Lists"), list.array_codec),
+            TypeTag::Array { len, base } => match self.primitive_list(base) {
+                Some(list) => format!("{}.{}({len})", file.rt(list.codecs), list.array_codec),
                 None => format!(
                     "{}.array({}, {len})",
                     file.rt("codec.Containers"),
@@ -69,7 +74,7 @@ pub(crate) trait JvmCodecs: JvmNames + JvmTypes {
     /// - Any other codec is created once, in a constant of the generated type.
     fn is_constant_codec(&self, type_tag: &TypeTag) -> bool {
         match type_tag {
-            TypeTag::List { base } => PrimitiveList::of(base).is_some(),
+            TypeTag::List { base } => self.primitive_list(base).is_some(),
             TypeTag::Array { .. } | TypeTag::Set { .. } | TypeTag::Map { .. } => false,
             TypeTag::Option { .. } => false,
             _ => true,

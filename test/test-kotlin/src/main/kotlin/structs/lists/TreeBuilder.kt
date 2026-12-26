@@ -10,13 +10,13 @@ import io.github.protopacket.codec.Encoders
 /** A builder of a [Tree], which encodes its fields without creating the struct. */
 class TreeBuilder(
     /** The value. */
-    val value: Int,
+    val value: UInt,
     /** The child trees. */
     val children: List<Source<Tree>>,
 ) : Source<Tree> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.value)
+        writer.writeInt(this.value.toInt())
         CHILDREN_ENCODER.encode(this.children, writer)
         writer.exit()
     }

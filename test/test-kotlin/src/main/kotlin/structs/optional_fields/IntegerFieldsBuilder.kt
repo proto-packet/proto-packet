@@ -9,13 +9,13 @@ import io.github.protopacket.types.Int128
 /** A builder of a [IntegerFields], which encodes its fields without creating the struct. */
 class IntegerFieldsBuilder(
     /** An optional `u8` field. */
-    val one: Byte? = null,
+    val one: UByte? = null,
     /** An optional `u16` field. */
-    val two: Short? = null,
+    val two: UShort? = null,
     /** An optional `u32` field. */
-    val three: Int? = null,
+    val three: UInt? = null,
     /** An optional `u64` field. */
-    val four: Long? = null,
+    val four: ULong? = null,
     /** An optional `u128` field. */
     val five: Int128? = null,
     /** An optional `i8` field. */
@@ -42,12 +42,12 @@ class IntegerFieldsBuilder(
             writer.writeZeros(2)
         }
         if (this.three != null) {
-            writer.writeInt(this.three)
+            writer.writeInt(this.three.toInt())
         } else {
             writer.writeZeros(4)
         }
         if (this.four != null) {
-            writer.writeLong(this.four)
+            writer.writeLong(this.four.toLong())
         } else {
             writer.writeZeros(8)
         }

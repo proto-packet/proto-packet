@@ -21,7 +21,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : CamelView, CamelViewMut {
-    override val fooBar: Byte
+    override val fooBar: UByte
         get() = asRef().fooBar
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -41,7 +41,7 @@ private constructor(
     }
 
     /** Sets the `fooBar` field. */
-    override fun setFooBar(fooBar: Byte) {
+    override fun setFooBar(fooBar: UByte) {
         Structs.putByte(bytes_, start_, fooBar.toInt())
     }
 

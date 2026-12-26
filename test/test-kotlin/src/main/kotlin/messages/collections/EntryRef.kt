@@ -26,10 +26,10 @@ private constructor(
                 if (it < 0) null else Views.string(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val value: Int?
+    override val value: UInt?
         get() =
             Messages.find(bytes_, start_, end_, 2).let {
-                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it)).toUInt()
             }
 
     override val unknownFields: List<UnknownField>

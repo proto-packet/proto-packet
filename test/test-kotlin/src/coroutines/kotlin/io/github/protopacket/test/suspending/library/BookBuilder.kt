@@ -8,13 +8,13 @@ import io.github.protopacket.Writer
 /** A builder of a [Book], which encodes its fields without creating the struct. */
 class BookBuilder(
     /** The `id` field. */
-    val id: Int,
+    val id: UInt,
     /** The `title` field. */
     val title: String,
 ) : Source<Book> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.id)
+        writer.writeInt(this.id.toInt())
         writer.writeString(this.title)
         writer.exit()
     }

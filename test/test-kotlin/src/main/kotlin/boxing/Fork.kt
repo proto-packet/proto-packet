@@ -30,24 +30,24 @@ import io.github.protopacket.json.JsonWriter
 class Fork
 private constructor(
     /** The value. */
-    override val value: Int,
+    override val value: UInt,
     /** The two branches. */
     override val branches: List<Fork>?,
     unit: Unit,
 ) : Packet, Comparable<Fork>, ForkView {
     /** Creates a new [Fork]. */
     constructor(
-        value: Int,
+        value: UInt,
         branches: List<Fork>? = null,
     ) : this(value, branches?.let { Containers.copyArray(it, 2) }, Unit)
 
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(value: Int = this.value, branches: List<Fork>? = this.branches): Fork =
+    fun copy(value: UInt = this.value, branches: List<Fork>? = this.branches): Fork =
         Fork(value, branches)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.value)
+        writer.writeInt(this.value.toInt())
         writer.writeByte(if (this.branches != null) 1 else 0)
         if (this.branches != null) {
             BRANCHES_CODEC.encode(this.branches, writer)
@@ -58,7 +58,7 @@ private constructor(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("value")
-        writer.value(this.value.toUInt().toLong())
+        writer.value(this.value.toLong())
         if (this.branches != null) {
             writer.name("branches")
             BRANCHES_CODEC.writeJson(this.branches, writer)
@@ -67,7 +67,7 @@ private constructor(
     }
 
     override fun compareTo(other: Fork): Int {
-        var order: Int = this.value.toUInt().compareTo(other.value.toUInt())
+        var order: Int = this.value.compareTo(other.value)
         if (order != 0) {
             return order
         }
@@ -97,7 +97,7 @@ private constructor(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Fork(")
         text.append("value=")
-        text.append(this.value.toUInt())
+        text.append(this.value)
         text.append(", branches=")
         if (this.branches == null) {
             text.append("null")
@@ -141,7 +141,7 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Fork {
             Read.checkLevels(levels_)
             Read.checkMinSize(start, end, 5)
-            val value: Int = Read.u32(bytes, start)
+            val value: UInt = Read.u32(bytes, start).toUInt()
             Read.checkBitPadding(bytes, start + 4, 1)
             val entryStart: Int = start + 5
             val entryEnd: Int = end
@@ -178,12 +178,12 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Fork {
             reader.enter()
-            var value: Int? = null
+            var value: UInt? = null
             var branches: List<Fork>? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "value")
-                value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "branches")
                 if (reader.peek() == JsonReader.Token.NULL) {
                     reader.nextNull()
@@ -199,7 +199,7 @@ private constructor(
                     when (name) {
                         "value" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "branches" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)

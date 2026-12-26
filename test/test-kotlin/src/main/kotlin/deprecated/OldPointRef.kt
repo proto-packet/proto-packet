@@ -19,8 +19,8 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : OldPointView {
-    override val x: Byte
-        get() = Read.u8(bytes_, start_)
+    override val x: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
     /** Decodes the value. */
     fun decode(): OldPoint = Views.decode(OldPoint.CODEC, bytes_, start_, end_)

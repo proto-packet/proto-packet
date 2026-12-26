@@ -11,6 +11,7 @@ import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.FloatList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.UUID
 import structs.empty.Empty
 import structs.nested.Point
@@ -19,7 +20,7 @@ import structs.types.SpecialTypes
 /** A builder of a [MapFields], which encodes its fields without creating the struct. */
 class MapFieldsBuilder(
     /** A map of fixed-size keys and values. */
-    val one: Map<out Int, Long>,
+    val one: Map<out UInt, ULong>,
     /** A map of variable-size keys and values. */
     val two: Map<out String, String>,
     /** A map of struct keys and values. */
@@ -27,11 +28,11 @@ class MapFieldsBuilder(
     /** A map of lists. */
     val four: Map<out ByteList, List<String>>,
     /** A map of maps. */
-    val five: Map<out Byte, Map<out Byte, Boolean>>,
+    val five: Map<out UByte, Map<out UByte, Boolean>>,
     /** An optional map. */
     val six: Map<out UUID, FloatList>? = null,
     /** A map of values of no size. */
-    val seven: Map<out Int, Source<Empty>>,
+    val seven: Map<out UInt, Source<Empty>>,
 ) : Source<MapFields> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
@@ -61,19 +62,19 @@ class MapFieldsBuilder(
     }
 
     companion object {
-        private val ONE_ENCODER: Encoder<Map<out Int, Long>> =
-            Encoders.map(Scalars.U32, Scalars.U64)
+        private val ONE_ENCODER: Encoder<Map<out UInt, ULong>> =
+            Encoders.map(Unsigned.U32, Unsigned.U64)
         private val TWO_ENCODER: Encoder<Map<out String, String>> =
             Encoders.map(Scalars.STRING, Scalars.STRING)
         private val THREE_ENCODER: Encoder<Map<out Point, Source<SpecialTypes>>> =
             Encoders.map(Point.CODEC, Encoders.source(SpecialTypes.CODEC))
         private val FOUR_ENCODER: Encoder<Map<out ByteList, List<String>>> =
             Encoders.map(Lists.U8_LIST, Containers.list(Scalars.STRING))
-        private val FIVE_ENCODER: Encoder<Map<out Byte, Map<out Byte, Boolean>>> =
-            Encoders.map(Scalars.U8, Encoders.map(Scalars.U8, Scalars.BOOL))
+        private val FIVE_ENCODER: Encoder<Map<out UByte, Map<out UByte, Boolean>>> =
+            Encoders.map(Unsigned.U8, Encoders.map(Unsigned.U8, Scalars.BOOL))
         private val SIX_ENCODER: Encoder<Map<out UUID, FloatList>> =
             Encoders.map(Scalars.UUID_CODEC, Lists.f32List(2))
-        private val SEVEN_ENCODER: Encoder<Map<out Int, Source<Empty>>> =
-            Encoders.map(Scalars.U32, Encoders.source(Empty.CODEC))
+        private val SEVEN_ENCODER: Encoder<Map<out UInt, Source<Empty>>> =
+            Encoders.map(Unsigned.U32, Encoders.source(Empty.CODEC))
     }
 }

@@ -155,7 +155,7 @@ class FormsTest {
         }
         for (setter in forms.buf.methods) {
             if (
-                !setter.name.startsWith("set") ||
+                !Forms.nameOf(setter).startsWith("set") ||
                     setter.parameterCount != 1 ||
                     Modifier.isStatic(setter.modifiers)
             ) {
@@ -183,7 +183,10 @@ class FormsTest {
 
     /** Copies the native [value], with the field with the property [name] set to the [field]. */
     private fun copy(value: Packet, name: String, field: Any?): Packet {
-        val copy: Method = value.javaClass.methods.single { it.name == "copy" && !it.isSynthetic }
+        val copy: Method =
+            value.javaClass.methods.single {
+                Forms.nameOf(it) == "copy" && !it.isSynthetic
+            }
         val args: Array<Any?> =
             copy.parameters
                 .map { param ->
@@ -199,7 +202,10 @@ class FormsTest {
         if (name == "Unrecognized") {
             return
         }
-        val setter: Method = forms.buf.methods.single { it.name == "set" + name.trimEnd('_') }
+        val setter: Method =
+            forms.buf.methods.single {
+                Forms.nameOf(it) == "set" + name.trimEnd('_')
+            }
         val buf: Any = forms.buf(first.bytes())
         if (setter.parameterCount == 0) {
             Forms.invoke(setter, buf)

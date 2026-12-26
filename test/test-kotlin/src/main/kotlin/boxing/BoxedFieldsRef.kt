@@ -7,13 +7,13 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
-import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 
 /** A ref of a [BoxedFields]: a view of its checked bytes, which reads a field when it is used. */
@@ -32,7 +32,7 @@ private constructor(
                 PointRef.VIEWER.view(bytes_, start_ + 8, start_ + 16)
             else null
 
-    override val three: List<Short>
+    override val three: List<UShort>
         get() = THREE_VIEWER.view(bytes_, start_ + 16, start_ + 22)
 
     override val four: List<String>?
@@ -66,10 +66,10 @@ private constructor(
         /** Views checked bytes, for the getters of the refs that hold one. */
         @JvmField val VIEWER: Viewer<BoxedFieldsRef> = Viewer(::BoxedFieldsRef)
 
-        private val THREE_CODEC: Codec<ShortList> = Lists.u16List(3)
+        private val THREE_CODEC: Codec<UShortList> = Unsigned.u16List(3)
         private val FOUR_CODEC: Codec<List<String>> = Containers.array(Scalars.STRING, 2)
-        private val THREE_VIEWER: Viewer<List<Short>> =
-            Views.array(Scalars.U16, Views.decoded(Scalars.U16), 3)
+        private val THREE_VIEWER: Viewer<List<UShort>> =
+            Views.array(Unsigned.U16, Views.decoded(Unsigned.U16), 3)
         private val FOUR_VIEWER: Viewer<List<String>> = Views.array(Scalars.STRING, Views.STRING, 2)
 
         /**

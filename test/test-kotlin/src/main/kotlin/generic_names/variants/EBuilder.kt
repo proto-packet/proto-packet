@@ -31,7 +31,7 @@ private constructor(
 
         /** Creates a builder of the `One` case. */
         @JvmStatic
-        fun one(value: Byte): EBuilder = EBuilder(2) { writer -> writer.writeByte(value.toInt()) }
+        fun one(value: UByte): EBuilder = EBuilder(2) { writer -> writer.writeByte(value.toInt()) }
 
         /**
          * Creates a builder of a case the variant doesn't know.

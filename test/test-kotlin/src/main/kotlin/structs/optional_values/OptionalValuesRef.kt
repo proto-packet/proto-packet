@@ -12,6 +12,7 @@ import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import java.util.Optional
 import java.util.SortedMap
@@ -25,7 +26,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : OptionalValuesView {
-    override val one: List<Optional<Int>>
+    override val one: List<Optional<UInt>>
         get() =
             Structs.entry(bytes_, start_ + 7, 5, 0, end_).let {
                 ONE_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
@@ -37,13 +38,13 @@ private constructor(
                 TWO_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val three: Map<Optional<Byte>, Optional<String>>
+    override val three: Map<Optional<UByte>, Optional<String>>
         get() =
             Structs.entry(bytes_, start_ + 7, 5, 2, end_).let {
                 THREE_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val four: Optional<Byte>?
+    override val four: Optional<UByte>?
         get() =
             if (Read.bit(bytes_, start_ + 6, 0)) FOUR_VIEWER.view(bytes_, start_, start_ + 2)
             else null
@@ -91,24 +92,24 @@ private constructor(
         /** Views checked bytes, for the getters of the refs that hold one. */
         @JvmField val VIEWER: Viewer<OptionalValuesRef> = Viewer(::OptionalValuesRef)
 
-        private val FOUR_CODEC: Codec<Optional<Byte>> = Containers.option(Scalars.U8)
+        private val FOUR_CODEC: Codec<Optional<UByte>> = Containers.option(Unsigned.U8)
         private val EIGHT_CODEC: Codec<List<Optional<Boolean>>> =
             Containers.array(Containers.option(Scalars.BOOL), 2)
-        private val ONE_CODEC: Codec<List<Optional<Int>>> =
-            Containers.list(Containers.option(Scalars.U32))
+        private val ONE_CODEC: Codec<List<Optional<UInt>>> =
+            Containers.list(Containers.option(Unsigned.U32))
         private val TWO_CODEC: Codec<List<Optional<String>>> =
             Containers.array(Containers.option(Scalars.STRING), 3)
-        private val THREE_CODEC: Codec<SortedMap<Optional<Byte>, Optional<String>>> =
-            Containers.map(Containers.option(Scalars.U8), Containers.option(Scalars.STRING))
+        private val THREE_CODEC: Codec<SortedMap<Optional<UByte>, Optional<String>>> =
+            Containers.map(Containers.option(Unsigned.U8), Containers.option(Scalars.STRING))
         private val FIVE_CODEC: Codec<Optional<String>> = Containers.option(Scalars.STRING)
         private val SIX_CODEC: Codec<List<Optional<Color>>> =
             Containers.list(Containers.option(Color.CODEC))
         private val SEVEN_CODEC: Codec<List<Optional<Shape>>> =
             Containers.list(Containers.option(Shape.CODEC))
-        private val ONE_VIEWER: Viewer<List<Optional<Int>>> =
+        private val ONE_VIEWER: Viewer<List<Optional<UInt>>> =
             Views.list(
-                Containers.option(Scalars.U32),
-                Views.option(Scalars.U32, Views.decoded(Scalars.U32)),
+                Containers.option(Unsigned.U32),
+                Views.option(Unsigned.U32, Views.decoded(Unsigned.U32)),
             )
         private val TWO_VIEWER: Viewer<List<Optional<String>>> =
             Views.array(
@@ -116,15 +117,15 @@ private constructor(
                 Views.option(Scalars.STRING, Views.STRING),
                 3,
             )
-        private val THREE_VIEWER: Viewer<Map<Optional<Byte>, Optional<String>>> =
+        private val THREE_VIEWER: Viewer<Map<Optional<UByte>, Optional<String>>> =
             Views.map(
-                Containers.option(Scalars.U8),
-                Views.option(Scalars.U8, Views.decoded(Scalars.U8)),
+                Containers.option(Unsigned.U8),
+                Views.option(Unsigned.U8, Views.decoded(Unsigned.U8)),
                 Containers.option(Scalars.STRING),
                 Views.option(Scalars.STRING, Views.STRING),
             )
-        private val FOUR_VIEWER: Viewer<Optional<Byte>> =
-            Views.option(Scalars.U8, Views.decoded(Scalars.U8))
+        private val FOUR_VIEWER: Viewer<Optional<UByte>> =
+            Views.option(Unsigned.U8, Views.decoded(Unsigned.U8))
         private val FIVE_VIEWER: Viewer<Optional<String>> =
             Views.option(Scalars.STRING, Views.STRING)
         private val SIX_VIEWER: Viewer<List<Optional<Color>>> =

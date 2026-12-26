@@ -28,7 +28,7 @@ private constructor(
     override val two: ShapeRef?
         get() = asRef().two
 
-    override val three: Byte
+    override val three: UByte
         get() = asRef().three
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -48,7 +48,7 @@ private constructor(
     }
 
     /** Sets the `three` field. */
-    override fun setThree(three: Byte) {
+    override fun setThree(three: UByte) {
         Structs.putByte(bytes_, start_, three.toInt())
     }
 

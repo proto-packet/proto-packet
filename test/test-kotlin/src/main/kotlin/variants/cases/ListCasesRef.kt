@@ -13,6 +13,7 @@ import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import java.util.SortedMap
 import java.util.SortedSet
@@ -32,7 +33,7 @@ private constructor(
     override fun asTwo(): ByteList? =
         if (tagNumber() == 2) ByteList.wrap(bytes_, start_ + 2, end_) else null
 
-    override fun asThree(): Map<String, Byte>? =
+    override fun asThree(): Map<String, UByte>? =
         if (tagNumber() == 3) THREE_VIEWER.view(bytes_, start_ + 2, end_) else null
 
     override fun asFour(): Set<String>? =
@@ -59,11 +60,11 @@ private constructor(
         @JvmField val VIEWER: Viewer<ListCasesRef> = Viewer(::ListCasesRef)
 
         private val VALUE_CODEC: Codec<ByteList> = Lists.u8List(3)
-        private val VALUE_CODEC_1: Codec<SortedMap<String, Byte>> =
-            Containers.map(Scalars.STRING, Scalars.U8)
+        private val VALUE_CODEC_1: Codec<SortedMap<String, UByte>> =
+            Containers.map(Scalars.STRING, Unsigned.U8)
         private val VALUE_CODEC_2: Codec<SortedSet<String>> = Containers.set(Scalars.STRING)
-        private val THREE_VIEWER: Viewer<Map<String, Byte>> =
-            Views.map(Scalars.STRING, Views.STRING, Scalars.U8, Views.decoded(Scalars.U8))
+        private val THREE_VIEWER: Viewer<Map<String, UByte>> =
+            Views.map(Scalars.STRING, Views.STRING, Unsigned.U8, Views.decoded(Unsigned.U8))
         private val FOUR_VIEWER: Viewer<Set<String>> = Views.set(Scalars.STRING, Views.STRING)
 
         /**

@@ -11,11 +11,11 @@ import io.github.protopacket.codec.MessageReader
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A message with the smallest and the largest tag numbers.
@@ -33,9 +33,9 @@ import io.github.protopacket.types.UnknownField
 class EdgeTags
 private constructor(
     /** The field with the smallest tag number. */
-    override val min: Int?,
+    override val min: UInt?,
     /** The field with the largest tag number. */
-    override val max: Int?,
+    override val max: UInt?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
@@ -46,8 +46,8 @@ private constructor(
 ) : Packet, Comparable<EdgeTags>, EdgeTagsView {
     /** Creates a new [EdgeTags]. */
     constructor(
-        min: Int? = null,
-        max: Int? = null,
+        min: UInt? = null,
+        max: UInt? = null,
         unknownFields: List<UnknownField> = emptyList(),
     ) : this(
         min,
@@ -59,8 +59,8 @@ private constructor(
 
     /** Creates a copy of the message, with the given values in place of its own. */
     fun copy(
-        min: Int? = this.min,
-        max: Int? = this.max,
+        min: UInt? = this.min,
+        max: UInt? = this.max,
         unknownFields: List<UnknownField> = this.unknownFields,
     ): EdgeTags = EdgeTags(min, max, unknownFields)
 
@@ -107,12 +107,12 @@ private constructor(
             var index: Int = 0
             if (this.min != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.min)
+                writer.writeInt(this.min.toInt())
             }
             index = Messages.writeUnknownFields(writer, this.unknownFields, 1, 65535, ends, index)
             if (this.max != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.max)
+                writer.writeInt(this.max.toInt())
             }
             Messages.writeUnknownFields(writer, this.unknownFields, 65535, 65536, ends, index)
         }
@@ -123,11 +123,11 @@ private constructor(
         writer.beginObject()
         if (this.min != null) {
             writer.name("min")
-            writer.value(this.min.toUInt().toLong())
+            writer.value(this.min.toLong())
         }
         if (this.max != null) {
             writer.name("max")
-            writer.value(this.max.toUInt().toLong())
+            writer.value(this.max.toLong())
         }
         Messages.writeUnknownJson(this.unknownFields, writer)
         writer.endObject()
@@ -156,13 +156,13 @@ private constructor(
         if (this.min == null) {
             text.append("null")
         } else {
-            text.append(this.min.toUInt())
+            text.append(this.min)
         }
         text.append(", max=")
         if (this.max == null) {
             text.append("null")
         } else {
-            text.append(this.max.toUInt())
+            text.append(this.max)
         }
         text.append(", unknownFields=")
         text.append(this.unknownFields)
@@ -203,18 +203,18 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): EdgeTags {
             Read.checkLevels(levels_)
             val fields: MessageReader = MessageReader(bytes, start, end)
-            var min: Int? = null
-            var max: Int? = null
+            var min: UInt? = null
+            var max: UInt? = null
             var unknownFields: List<UnknownField>? = null
             while (fields.next()) {
                 when (fields.tagNumber()) {
                     1 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
-                        min = Read.u32(bytes, fields.start())
+                        min = Read.u32(bytes, fields.start()).toUInt()
                     }
                     65535 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
-                        max = Read.u32(bytes, fields.start())
+                        max = Read.u32(bytes, fields.start()).toUInt()
                     }
                     else ->
                         unknownFields =
@@ -255,8 +255,8 @@ private constructor(
             reader.enter()
             reader.beginObject()
             var seen0: Long = 0L
-            var min: Int? = null
-            var max: Int? = null
+            var min: UInt? = null
+            var max: UInt? = null
             var unknownFields: List<UnknownField>? = null
             while (reader.hasNext()) {
                 val name: String = reader.nextName()
@@ -266,7 +266,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            min = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            min = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                     }
                     "max" -> {
@@ -274,16 +274,16 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            max = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            max = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                     }
                     "1" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                        min = Json.decodeBytes(reader, Scalars.U32)
+                        min = Json.decodeBytes(reader, Unsigned.U32)
                     }
                     "65535" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                        max = Json.decodeBytes(reader, Scalars.U32)
+                        max = Json.decodeBytes(reader, Unsigned.U32)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
                 }

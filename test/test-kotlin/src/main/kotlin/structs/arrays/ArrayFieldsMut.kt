@@ -18,7 +18,8 @@ import io.github.protopacket.codec.Views
 import io.github.protopacket.types.BooleanList
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.FloatList
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import structs.nested.Point
 import structs.nested.PointRef
@@ -47,10 +48,10 @@ private constructor(
     override val four: List<ByteList>
         get() = asRef().four
 
-    override val five: List<Short>?
+    override val five: List<UShort>?
         get() = asRef().five
 
-    override val six: List<List<Int>>
+    override val six: List<List<UInt>>
         get() = asRef().six
 
     override val seven: List<String>
@@ -152,7 +153,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    override fun setFive(five: ShortList?) {
+    override fun setFive(five: UShortList?) {
         if (five == null) {
             Structs.clear(bytes_, start_ + 35, 8)
             Structs.setBit(bytes_, start_ + 43, 0, false)
@@ -171,7 +172,7 @@ private constructor(
      * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
      *   absent
      */
-    override fun setFiveAt(index: Int, value: Short) {
+    override fun setFiveAt(index: Int, value: UShort) {
         Edits.checkIndex(Read.bit(bytes_, start_ + 43, 0), index, 4)
         Structs.putShort(bytes_, start_ + 35 + 2 * index, value.toInt())
     }
@@ -182,7 +183,7 @@ private constructor(
         private val THREE_ENCODER: Encoder<List<Source<Point>>> =
             Encoders.array(Encoders.source(Point.CODEC), 2)
         private val FOUR_ENCODER: Codec<List<ByteList>> = Containers.array(Lists.u8List(3), 2)
-        private val FIVE_ENCODER: Codec<ShortList> = Lists.u16List(4)
+        private val FIVE_ENCODER: Codec<UShortList> = Unsigned.u16List(4)
 
         /**
          * Creates a mut of all of the encoded `bytes`, which it checks.

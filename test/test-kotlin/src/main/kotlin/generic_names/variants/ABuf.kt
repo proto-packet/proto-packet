@@ -15,10 +15,10 @@ class ABuf private constructor(private var bytes_: ByteArray) : AView {
 
     override fun tagNumber(): Int = asRef().tagNumber()
 
-    override fun asOne(): Byte? = asRef().asOne()
+    override fun asOne(): UByte? = asRef().asOne()
 
     /** Sets the value to the `One` case. */
-    fun setOne(value: Byte) {
+    fun setOne(value: UByte) {
         bytes_ = ABuilder.one(value).encode()
     }
 

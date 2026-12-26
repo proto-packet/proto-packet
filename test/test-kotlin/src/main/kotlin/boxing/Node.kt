@@ -28,16 +28,16 @@ import io.github.protopacket.json.JsonWriter
  */
 class Node(
     /** The value. */
-    override val value: Int,
+    override val value: UInt,
     /** The next node. */
     override val next: Node? = null,
 ) : Packet, Comparable<Node>, NodeView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(value: Int = this.value, next: Node? = this.next): Node = Node(value, next)
+    fun copy(value: UInt = this.value, next: Node? = this.next): Node = Node(value, next)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.value)
+        writer.writeInt(this.value.toInt())
         writer.writeByte(if (this.next != null) 1 else 0)
         if (this.next != null) {
             this.next.encodeTo(writer)
@@ -48,7 +48,7 @@ class Node(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("value")
-        writer.value(this.value.toUInt().toLong())
+        writer.value(this.value.toLong())
         if (this.next != null) {
             writer.name("next")
             this.next.writeJson(writer)
@@ -57,7 +57,7 @@ class Node(
     }
 
     override fun compareTo(other: Node): Int {
-        var order: Int = this.value.toUInt().compareTo(other.value.toUInt())
+        var order: Int = this.value.compareTo(other.value)
         if (order != 0) {
             return order
         }
@@ -84,7 +84,7 @@ class Node(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Node(")
         text.append("value=")
-        text.append(this.value.toUInt())
+        text.append(this.value)
         text.append(", next=")
         if (this.next == null) {
             text.append("null")
@@ -126,7 +126,7 @@ class Node(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Node {
             Read.checkLevels(levels_)
             Read.checkMinSize(start, end, 5)
-            val value: Int = Read.u32(bytes, start)
+            val value: UInt = Read.u32(bytes, start).toUInt()
             Read.checkBitPadding(bytes, start + 4, 1)
             val entryStart: Int = start + 5
             val entryEnd: Int = end
@@ -163,12 +163,12 @@ class Node(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Node {
             reader.enter()
-            var value: Int? = null
+            var value: UInt? = null
             var next: Node? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "value")
-                value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "next")
                 if (reader.peek() == JsonReader.Token.NULL) {
                     reader.nextNull()
@@ -184,7 +184,7 @@ class Node(
                     when (name) {
                         "value" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "next" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)

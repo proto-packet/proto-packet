@@ -17,8 +17,8 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : AView {
-    override val one: Byte
-        get() = Read.u8(bytes_, start_)
+    override val one: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
     /** Decodes the value. */
     fun decode(): A = Views.decode(A.CODEC, bytes_, start_, end_)

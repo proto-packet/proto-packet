@@ -22,7 +22,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : FlagHolderView, FlagHolderViewMut {
-    override val first: Byte
+    override val first: UByte
         get() = asRef().first
 
     override val flags: FlagsRef
@@ -48,7 +48,7 @@ private constructor(
     }
 
     /** Sets the `first` field. */
-    override fun setFirst(first: Byte) {
+    override fun setFirst(first: UByte) {
         Structs.putByte(bytes_, start_, first.toInt())
     }
 

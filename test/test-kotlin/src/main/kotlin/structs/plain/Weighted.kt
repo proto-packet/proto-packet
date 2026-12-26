@@ -30,20 +30,20 @@ import io.github.protopacket.json.JsonWriter
 class Weighted
 private constructor(
     /** The id. */
-    override val id: Int,
+    override val id: UInt,
     /** The weight. */
     override val weight: Float,
     unit: Unit,
 ) : Packet, Comparable<Weighted>, WeightedView {
     /** Creates a new [Weighted]. */
-    constructor(id: Int, weight: Float) : this(id, Floats.normalize(weight), Unit)
+    constructor(id: UInt, weight: Float) : this(id, Floats.normalize(weight), Unit)
 
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(id: Int = this.id, weight: Float = this.weight): Weighted = Weighted(id, weight)
+    fun copy(id: UInt = this.id, weight: Float = this.weight): Weighted = Weighted(id, weight)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.id)
+        writer.writeInt(this.id.toInt())
         writer.writeFloat(this.weight)
         writer.exit()
     }
@@ -51,14 +51,14 @@ private constructor(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("id")
-        writer.value(this.id.toUInt().toLong())
+        writer.value(this.id.toLong())
         writer.name("weight")
         writer.value(this.weight)
         writer.endObject()
     }
 
     override fun compareTo(other: Weighted): Int {
-        var order: Int = this.id.toUInt().compareTo(other.id.toUInt())
+        var order: Int = this.id.compareTo(other.id)
         if (order != 0) {
             return order
         }
@@ -82,7 +82,7 @@ private constructor(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Weighted(")
         text.append("id=")
-        text.append(this.id.toUInt())
+        text.append(this.id)
         text.append(", weight=")
         text.append(this.weight)
         return text.append(')').toString()
@@ -121,7 +121,7 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Weighted {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 8)
-            val id: Int = Read.u32(bytes, start)
+            val id: UInt = Read.u32(bytes, start).toUInt()
             val weight: Float = Read.f32(bytes, start + 4)
             return Weighted(id, weight, Unit)
         }
@@ -149,12 +149,12 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Weighted {
             reader.enter()
-            var id: Int? = null
+            var id: UInt? = null
             var weight: Float? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "id")
-                id = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                id = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "weight")
                 weight = Floats.normalize(Json.readF32(reader))
                 reader.endArray()
@@ -166,7 +166,7 @@ private constructor(
                     when (name) {
                         "id" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            id = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            id = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "weight" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)

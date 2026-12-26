@@ -9,11 +9,11 @@ package renames
  */
 interface CoordsViewMut : CoordsView {
     /** Sets the `x` field. */
-    fun setX(x: Int)
+    fun setX(x: UInt)
 
     /** Sets the `y` field. */
-    fun setY(y: Int)
+    fun setY(y: UInt)
 
     /** Sets the `setY` field. */
-    fun setSetY(setY: Int)
+    fun setSetY(setY: UInt)
 }

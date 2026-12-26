@@ -13,16 +13,16 @@ import io.github.protopacket.types.Int128
 /** A buf of a [IntegerFields]: its bytes, which its setters rewrite. */
 class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
     IntegerFieldsView, IntegerFieldsViewMut {
-    override val one: Byte?
+    override val one: UByte?
         get() = asRef().one
 
-    override val two: Short?
+    override val two: UShort?
         get() = asRef().two
 
-    override val three: Int?
+    override val three: UInt?
         get() = asRef().three
 
-    override val four: Long?
+    override val four: ULong?
         get() = asRef().four
 
     override val five: Int128?
@@ -51,7 +51,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    override fun setOne(one: Byte?) {
+    override fun setOne(one: UByte?) {
         if (one == null) {
             Structs.clear(bytes_, 0, 1)
             Structs.setBit(bytes_, 62, 0, false)
@@ -66,7 +66,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    override fun setTwo(two: Short?) {
+    override fun setTwo(two: UShort?) {
         if (two == null) {
             Structs.clear(bytes_, 1, 2)
             Structs.setBit(bytes_, 62, 1, false)
@@ -81,12 +81,12 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    override fun setThree(three: Int?) {
+    override fun setThree(three: UInt?) {
         if (three == null) {
             Structs.clear(bytes_, 3, 4)
             Structs.setBit(bytes_, 62, 2, false)
         } else {
-            Structs.putInt(bytes_, 3, three)
+            Structs.putInt(bytes_, 3, three.toInt())
             Structs.setBit(bytes_, 62, 2, true)
         }
     }
@@ -96,12 +96,12 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    override fun setFour(four: Long?) {
+    override fun setFour(four: ULong?) {
         if (four == null) {
             Structs.clear(bytes_, 7, 8)
             Structs.setBit(bytes_, 62, 3, false)
         } else {
-            Structs.putLong(bytes_, 7, four)
+            Structs.putLong(bytes_, 7, four.toLong())
             Structs.setBit(bytes_, 62, 3, true)
         }
     }

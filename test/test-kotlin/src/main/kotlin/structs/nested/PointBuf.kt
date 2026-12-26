@@ -11,23 +11,23 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Point]: its bytes, which its setters rewrite. */
 class PointBuf private constructor(private var bytes_: ByteArray) : PointView, PointViewMut {
-    override val x: Int
+    override val x: UInt
         get() = asRef().x
 
-    override val y: Int
+    override val y: UInt
         get() = asRef().y
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): PointRef = PointRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `x` field. */
-    override fun setX(x: Int) {
-        Structs.putInt(bytes_, 0, x)
+    override fun setX(x: UInt) {
+        Structs.putInt(bytes_, 0, x.toInt())
     }
 
     /** Sets the `y` field. */
-    override fun setY(y: Int) {
-        Structs.putInt(bytes_, 4, y)
+    override fun setY(y: UInt) {
+        Structs.putInt(bytes_, 4, y.toInt())
     }
 
     /** Decodes the value. */

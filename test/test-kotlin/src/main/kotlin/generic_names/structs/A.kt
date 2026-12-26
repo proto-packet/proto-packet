@@ -25,10 +25,10 @@ import io.github.protopacket.json.JsonWriter
  */
 class A(
     /** A field. */
-    override val one: Byte
+    override val one: UByte
 ) : Packet, Comparable<A>, AView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(one: Byte = this.one): A = A(one)
+    fun copy(one: UByte = this.one): A = A(one)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
@@ -39,12 +39,12 @@ class A(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("one")
-        writer.value(this.one.toUByte().toLong())
+        writer.value(this.one.toLong())
         writer.endObject()
     }
 
     override fun compareTo(other: A): Int {
-        var order: Int = this.one.toUByte().compareTo(other.one.toUByte())
+        var order: Int = this.one.compareTo(other.one)
         if (order != 0) {
             return order
         }
@@ -62,7 +62,7 @@ class A(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("A(")
         text.append("one=")
-        text.append(this.one.toUByte())
+        text.append(this.one)
         return text.append(')').toString()
     }
 
@@ -98,7 +98,7 @@ class A(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): A {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 1)
-            val one: Byte = Read.u8(bytes, start)
+            val one: UByte = Read.u8(bytes, start).toUByte()
             return A(one)
         }
 
@@ -125,11 +125,11 @@ class A(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): A {
             reader.enter()
-            var one: Byte? = null
+            var one: UByte? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "one")
-                one = Json.readInt(reader, 0, 0xFF).toByte()
+                one = Json.readInt(reader, 0, 0xFF).toUByte()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -139,7 +139,7 @@ class A(
                     when (name) {
                         "one" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            one = Json.readInt(reader, 0, 0xFF).toByte()
+                            one = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         else -> reader.skipValue()
                     }

@@ -21,13 +21,13 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : CoordsView, CoordsViewMut {
-    override val x: Int
+    override val x: UInt
         get() = asRef().x
 
-    override val y: Int
+    override val y: UInt
         get() = asRef().y
 
-    override val setY: Int
+    override val setY: UInt
         get() = asRef().setY
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -47,18 +47,18 @@ private constructor(
     }
 
     /** Sets the `x` field. */
-    override fun setX(x: Int) {
-        Structs.putInt(bytes_, start_, x)
+    override fun setX(x: UInt) {
+        Structs.putInt(bytes_, start_, x.toInt())
     }
 
     /** Sets the `y` field. */
-    override fun setY(y: Int) {
-        Structs.putInt(bytes_, start_ + 4, y)
+    override fun setY(y: UInt) {
+        Structs.putInt(bytes_, start_ + 4, y.toInt())
     }
 
     /** Sets the `setY` field. */
-    override fun setSetY(setY: Int) {
-        Structs.putInt(bytes_, start_ + 8, setY)
+    override fun setSetY(setY: UInt) {
+        Structs.putInt(bytes_, start_ + 8, setY.toInt())
     }
 
     companion object {

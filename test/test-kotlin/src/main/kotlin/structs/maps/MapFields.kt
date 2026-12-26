@@ -17,6 +17,7 @@ import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.FloatList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.SortedMap
 import java.util.UUID
 import structs.empty.Empty
@@ -54,7 +55,7 @@ import structs.types.SpecialTypes
 class MapFields
 private constructor(
     /** A map of fixed-size keys and values. */
-    override val one: SortedMap<Int, Long>,
+    override val one: SortedMap<UInt, ULong>,
     /** A map of variable-size keys and values. */
     override val two: SortedMap<String, String>,
     /** A map of struct keys and values. */
@@ -62,42 +63,42 @@ private constructor(
     /** A map of lists. */
     override val four: SortedMap<ByteList, List<String>>,
     /** A map of maps. */
-    override val five: SortedMap<Byte, SortedMap<Byte, Boolean>>,
+    override val five: SortedMap<UByte, SortedMap<UByte, Boolean>>,
     /** An optional map. */
     override val six: SortedMap<UUID, FloatList>?,
     /** A map of values of no size. */
-    override val seven: SortedMap<Int, Empty>,
+    override val seven: SortedMap<UInt, Empty>,
     unit: Unit,
 ) : Packet, Comparable<MapFields>, MapFieldsView {
     /** Creates a new [MapFields]. */
     constructor(
-        one: Map<Int, Long>,
+        one: Map<UInt, ULong>,
         two: Map<String, String>,
         three: Map<Point, SpecialTypes>,
         four: Map<ByteList, List<String>>,
-        five: Map<Byte, SortedMap<Byte, Boolean>>,
+        five: Map<UByte, SortedMap<UByte, Boolean>>,
         six: Map<UUID, FloatList>? = null,
-        seven: Map<Int, Empty>,
+        seven: Map<UInt, Empty>,
     ) : this(
-        Containers.copyMap(one, Scalars.U32),
+        Containers.copyMap(one, Unsigned.U32),
         Containers.copyMap(two, Scalars.STRING),
         Containers.copyMap(three, Point.CODEC),
         Containers.copyMap(four, Lists.U8_LIST),
-        Containers.copyMap(five, Scalars.U8),
+        Containers.copyMap(five, Unsigned.U8),
         six?.let { Containers.copyMap(it, Scalars.UUID_CODEC) },
-        Containers.copyMap(seven, Scalars.U32),
+        Containers.copyMap(seven, Unsigned.U32),
         Unit,
     )
 
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
-        one: Map<Int, Long> = this.one,
+        one: Map<UInt, ULong> = this.one,
         two: Map<String, String> = this.two,
         three: Map<Point, SpecialTypes> = this.three,
         four: Map<ByteList, List<String>> = this.four,
-        five: Map<Byte, SortedMap<Byte, Boolean>> = this.five,
+        five: Map<UByte, SortedMap<UByte, Boolean>> = this.five,
         six: Map<UUID, FloatList>? = this.six,
-        seven: Map<Int, Empty> = this.seven,
+        seven: Map<UInt, Empty> = this.seven,
     ): MapFields = MapFields(one, two, three, four, five, six, seven)
 
     override fun encodeTo(writer: Writer) {
@@ -235,20 +236,20 @@ private constructor(
                 ::readJson,
             )
 
-        private val ONE_CODEC: Codec<SortedMap<Int, Long>> =
-            Containers.map(Scalars.U32, Scalars.U64)
+        private val ONE_CODEC: Codec<SortedMap<UInt, ULong>> =
+            Containers.map(Unsigned.U32, Unsigned.U64)
         private val TWO_CODEC: Codec<SortedMap<String, String>> =
             Containers.map(Scalars.STRING, Scalars.STRING)
         private val THREE_CODEC: Codec<SortedMap<Point, SpecialTypes>> =
             Containers.map(Point.CODEC, SpecialTypes.CODEC)
         private val FOUR_CODEC: Codec<SortedMap<ByteList, List<String>>> =
             Containers.map(Lists.U8_LIST, Containers.list(Scalars.STRING))
-        private val FIVE_CODEC: Codec<SortedMap<Byte, SortedMap<Byte, Boolean>>> =
-            Containers.map(Scalars.U8, Containers.map(Scalars.U8, Scalars.BOOL))
+        private val FIVE_CODEC: Codec<SortedMap<UByte, SortedMap<UByte, Boolean>>> =
+            Containers.map(Unsigned.U8, Containers.map(Unsigned.U8, Scalars.BOOL))
         private val SIX_CODEC: Codec<SortedMap<UUID, FloatList>> =
             Containers.map(Scalars.UUID_CODEC, Lists.f32List(2))
-        private val SEVEN_CODEC: Codec<SortedMap<Int, Empty>> =
-            Containers.map(Scalars.U32, Empty.CODEC)
+        private val SEVEN_CODEC: Codec<SortedMap<UInt, Empty>> =
+            Containers.map(Unsigned.U32, Empty.CODEC)
 
         /**
          * Decodes a value from all of the `bytes`.
@@ -276,7 +277,7 @@ private constructor(
             val ends: Int = start + 1
             var entryStart: Int = ends + 24
             var entryEnd: Int = Read.end(bytes, ends, 0, entryStart, end)
-            val one: SortedMap<Int, Long> =
+            val one: SortedMap<UInt, ULong> =
                 ONE_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 1, entryStart, end)
@@ -292,7 +293,7 @@ private constructor(
                 FOUR_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 4, entryStart, end)
-            val five: SortedMap<Byte, SortedMap<Byte, Boolean>> =
+            val five: SortedMap<UByte, SortedMap<UByte, Boolean>> =
                 FIVE_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 5, entryStart, end)
@@ -305,7 +306,7 @@ private constructor(
                 }
             entryStart = entryEnd
             entryEnd = end
-            val seven: SortedMap<Int, Empty> =
+            val seven: SortedMap<UInt, Empty> =
                 SEVEN_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             return MapFields(one, two, three, four, five, six, seven, Unit)
         }
@@ -333,13 +334,13 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): MapFields {
             reader.enter()
-            var one: SortedMap<Int, Long>? = null
+            var one: SortedMap<UInt, ULong>? = null
             var two: SortedMap<String, String>? = null
             var three: SortedMap<Point, SpecialTypes>? = null
             var four: SortedMap<ByteList, List<String>>? = null
-            var five: SortedMap<Byte, SortedMap<Byte, Boolean>>? = null
+            var five: SortedMap<UByte, SortedMap<UByte, Boolean>>? = null
             var six: SortedMap<UUID, FloatList>? = null
-            var seven: SortedMap<Int, Empty>? = null
+            var seven: SortedMap<UInt, Empty>? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "one")

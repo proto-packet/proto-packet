@@ -27,7 +27,7 @@ private constructor(
     override val two: LabelRef?
         get() = asRef().two
 
-    override val three: Int
+    override val three: UInt
         get() = asRef().three
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -47,8 +47,8 @@ private constructor(
     }
 
     /** Sets the `three` field. */
-    override fun setThree(three: Int) {
-        Structs.putInt(bytes_, start_, three)
+    override fun setThree(three: UInt) {
+        Structs.putInt(bytes_, start_, three.toInt())
     }
 
     companion object {

@@ -33,8 +33,8 @@ private constructor(
                 else null
             }
 
-    override val three: Byte
-        get() = Read.u8(bytes_, start_)
+    override val three: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
     /** Decodes the value. */
     fun decode(): VariantFields = Views.decode(VariantFields.CODEC, bytes_, start_, end_)

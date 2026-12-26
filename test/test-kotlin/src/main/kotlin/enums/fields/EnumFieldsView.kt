@@ -19,7 +19,7 @@ interface EnumFieldsView : Source<EnumFields> {
     val two: Color?
 
     /** A field after the enum fields. */
-    val three: Byte
+    val three: UByte
 
     /** A boxed enum field of a type named with its mod path. */
     val four: Level

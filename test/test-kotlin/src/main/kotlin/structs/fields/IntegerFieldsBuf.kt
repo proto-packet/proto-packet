@@ -13,16 +13,16 @@ import io.github.protopacket.types.Int128
 /** A buf of a [IntegerFields]: its bytes, which its setters rewrite. */
 class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
     IntegerFieldsView, IntegerFieldsViewMut {
-    override val one: Byte
+    override val one: UByte
         get() = asRef().one
 
-    override val two: Short
+    override val two: UShort
         get() = asRef().two
 
-    override val three: Int
+    override val three: UInt
         get() = asRef().three
 
-    override val four: Long
+    override val four: ULong
         get() = asRef().four
 
     override val five: Int128
@@ -47,23 +47,23 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
     fun asRef(): IntegerFieldsRef = IntegerFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    override fun setOne(one: Byte) {
+    override fun setOne(one: UByte) {
         Structs.putByte(bytes_, 0, one.toInt())
     }
 
     /** Sets the `two` field. */
-    override fun setTwo(two: Short) {
+    override fun setTwo(two: UShort) {
         Structs.putShort(bytes_, 1, two.toInt())
     }
 
     /** Sets the `three` field. */
-    override fun setThree(three: Int) {
-        Structs.putInt(bytes_, 3, three)
+    override fun setThree(three: UInt) {
+        Structs.putInt(bytes_, 3, three.toInt())
     }
 
     /** Sets the `four` field. */
-    override fun setFour(four: Long) {
-        Structs.putLong(bytes_, 7, four)
+    override fun setFour(four: ULong) {
+        Structs.putLong(bytes_, 7, four.toLong())
     }
 
     /** Sets the `five` field. */

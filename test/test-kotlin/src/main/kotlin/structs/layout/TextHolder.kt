@@ -32,14 +32,14 @@ import io.github.protopacket.json.JsonWriter
  */
 class TextHolder(
     /** A fixed-size field. */
-    override val id: Byte,
+    override val id: UByte,
     /** The struct, whose ends count from its own start. */
     override val texts: Texts,
     /** An entry after the struct. */
     override val note: String,
 ) : Packet, Comparable<TextHolder>, TextHolderView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(id: Byte = this.id, texts: Texts = this.texts, note: String = this.note): TextHolder =
+    fun copy(id: UByte = this.id, texts: Texts = this.texts, note: String = this.note): TextHolder =
         TextHolder(id, texts, note)
 
     override fun encodeTo(writer: Writer) {
@@ -55,7 +55,7 @@ class TextHolder(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("id")
-        writer.value(this.id.toUByte().toLong())
+        writer.value(this.id.toLong())
         writer.name("texts")
         this.texts.writeJson(writer)
         writer.name("note")
@@ -64,7 +64,7 @@ class TextHolder(
     }
 
     override fun compareTo(other: TextHolder): Int {
-        var order: Int = this.id.toUByte().compareTo(other.id.toUByte())
+        var order: Int = this.id.compareTo(other.id)
         if (order != 0) {
             return order
         }
@@ -96,7 +96,7 @@ class TextHolder(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("TextHolder(")
         text.append("id=")
-        text.append(this.id.toUByte())
+        text.append(this.id)
         text.append(", texts=")
         text.append(this.texts)
         text.append(", note=")
@@ -139,7 +139,7 @@ class TextHolder(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): TextHolder {
             Read.checkLevels(levels_)
             Read.checkMinSize(start, end, 5)
-            val id: Byte = Read.u8(bytes, start)
+            val id: UByte = Read.u8(bytes, start).toUByte()
             val ends: Int = start + 1
             var entryStart: Int = ends + 4
             var entryEnd: Int = Read.end(bytes, ends, 0, entryStart, end)
@@ -173,13 +173,13 @@ class TextHolder(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): TextHolder {
             reader.enter()
-            var id: Byte? = null
+            var id: UByte? = null
             var texts: Texts? = null
             var note: String? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "id")
-                id = Json.readInt(reader, 0, 0xFF).toByte()
+                id = Json.readInt(reader, 0, 0xFF).toUByte()
                 Json.element(reader, "texts")
                 texts = Texts.readJson(reader)
                 Json.element(reader, "note")
@@ -193,7 +193,7 @@ class TextHolder(
                     when (name) {
                         "id" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            id = Json.readInt(reader, 0, 0xFF).toByte()
+                            id = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         "texts" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)

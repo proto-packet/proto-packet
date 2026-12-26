@@ -18,19 +18,19 @@ import io.github.protopacket.types.UnknownField
  */
 class MessageBuf private constructor(private var bytes_: ByteArray) :
     MessageView, MutableMessage<Message> {
-    override val getField_: kotlin.Int?
+    override val getField_: UInt?
         get() = asRef().getField_
 
-    override val dropField_: kotlin.Int?
+    override val dropField_: UInt?
         get() = asRef().dropField_
 
-    override val dropUnknownFields_: kotlin.Int?
+    override val dropUnknownFields_: UInt?
         get() = asRef().dropUnknownFields_
 
-    override val tagNumber: kotlin.Int?
+    override val tagNumber: UInt?
         get() = asRef().tagNumber
 
-    override val field: kotlin.Int?
+    override val field: UInt?
         get() = asRef().field
 
     override val unknownFields: List<UnknownField>
@@ -46,13 +46,13 @@ class MessageBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setGetField_(getField_: kotlin.Int?) {
+    fun setGetField_(getField_: UInt?) {
         if (getField_ == null) {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            writer.writeInt(getField_)
+            writer.writeInt(getField_.toInt())
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
     }
@@ -62,13 +62,13 @@ class MessageBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setDropField_(dropField_: kotlin.Int?) {
+    fun setDropField_(dropField_: UInt?) {
         if (dropField_ == null) {
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            writer.writeInt(dropField_)
+            writer.writeInt(dropField_.toInt())
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
     }
@@ -78,13 +78,13 @@ class MessageBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setDropUnknownFields_(dropUnknownFields_: kotlin.Int?) {
+    fun setDropUnknownFields_(dropUnknownFields_: UInt?) {
         if (dropUnknownFields_ == null) {
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            writer.writeInt(dropUnknownFields_)
+            writer.writeInt(dropUnknownFields_.toInt())
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
     }
@@ -94,13 +94,13 @@ class MessageBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setTagNumber(tagNumber: kotlin.Int?) {
+    fun setTagNumber(tagNumber: UInt?) {
         if (tagNumber == null) {
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            writer.writeInt(tagNumber)
+            writer.writeInt(tagNumber.toInt())
             bytes_ = Messages.setField(bytes_, 4, writer)
         }
     }
@@ -110,13 +110,13 @@ class MessageBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setField(field: kotlin.Int?) {
+    fun setField(field: UInt?) {
         if (field == null) {
             bytes_ = Messages.setField(bytes_, 5, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            writer.writeInt(field)
+            writer.writeInt(field.toInt())
             bytes_ = Messages.setField(bytes_, 5, writer)
         }
     }

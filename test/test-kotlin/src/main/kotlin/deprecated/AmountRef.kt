@@ -20,11 +20,12 @@ private constructor(
 ) : AmountView {
     override fun tagNumber(): Int = Views.enumTag(bytes_, start_)
 
-    override fun asNumber(): Int? = if (tagNumber() == 1) Read.u32(bytes_, start_ + 2) else null
+    override fun asNumber(): UInt? =
+        if (tagNumber() == 1) Read.u32(bytes_, start_ + 2).toUInt() else null
 
     @Deprecated("Deprecated in the schema.")
-    override fun asOldNumber(): Short? =
-        if (tagNumber() == 2) Read.u16(bytes_, start_ + 2) else null
+    override fun asOldNumber(): UShort? =
+        if (tagNumber() == 2) Read.u16(bytes_, start_ + 2).toUShort() else null
 
     @Deprecated("Deprecated in the schema.") override fun isNothing(): Boolean = tagNumber() == 3
 

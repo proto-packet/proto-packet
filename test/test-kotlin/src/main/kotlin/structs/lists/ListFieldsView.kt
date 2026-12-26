@@ -15,7 +15,7 @@ import structs.types.SpecialTypesView
  */
 interface ListFieldsView : Source<ListFields> {
     /** A list of fixed-size elements. */
-    val one: List<Int>
+    val one: List<UInt>
 
     /** A list of `bool` elements. */
     val two: List<Boolean>
@@ -33,7 +33,7 @@ interface ListFieldsView : Source<ListFields> {
     val six: List<ByteList>
 
     /** An optional list. */
-    val seven: List<Short>?
+    val seven: List<UShort>?
 
     /** A list of elements of no size. */
     val eight: List<EmptyView>

@@ -17,14 +17,14 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : CoordsView {
-    override val x: Int
-        get() = Read.u32(bytes_, start_)
+    override val x: UInt
+        get() = Read.u32(bytes_, start_).toUInt()
 
-    override val y: Int
-        get() = Read.u32(bytes_, start_ + 4)
+    override val y: UInt
+        get() = Read.u32(bytes_, start_ + 4).toUInt()
 
-    override val setY: Int
-        get() = Read.u32(bytes_, start_ + 8)
+    override val setY: UInt
+        get() = Read.u32(bytes_, start_ + 8).toUInt()
 
     /** Decodes the value. */
     fun decode(): Coords = Views.decode(Coords.CODEC, bytes_, start_, end_)

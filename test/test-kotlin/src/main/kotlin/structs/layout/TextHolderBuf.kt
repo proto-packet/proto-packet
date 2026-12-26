@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views
 /** A buf of a [TextHolder]: its bytes, which its setters rewrite. */
 class TextHolderBuf private constructor(private var bytes_: ByteArray) :
     TextHolderView, TextHolderViewMut {
-    override val id: Byte
+    override val id: UByte
         get() = asRef().id
 
     override val texts: TextsRef
@@ -25,7 +25,7 @@ class TextHolderBuf private constructor(private var bytes_: ByteArray) :
     fun asRef(): TextHolderRef = TextHolderRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `id` field. */
-    override fun setId(id: Byte) {
+    override fun setId(id: UByte) {
         Structs.putByte(bytes_, 0, id.toInt())
     }
 

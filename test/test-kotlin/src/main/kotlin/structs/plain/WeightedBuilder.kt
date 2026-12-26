@@ -8,13 +8,13 @@ import io.github.protopacket.Writer
 /** A builder of a [Weighted], which encodes its fields without creating the struct. */
 class WeightedBuilder(
     /** The id. */
-    val id: Int,
+    val id: UInt,
     /** The weight. */
     val weight: Float,
 ) : Source<Weighted> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.id)
+        writer.writeInt(this.id.toInt())
         writer.writeFloat(this.weight)
         writer.exit()
     }

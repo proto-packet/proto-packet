@@ -11,7 +11,7 @@ import io.github.protopacket.Source
  */
 interface AmountView : Source<Amount> {
     /** The units of the currency. */
-    val units: Int
+    val units: UInt
 
     /** The currency. */
     val currency: Currency

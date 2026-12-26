@@ -12,7 +12,7 @@ import io.github.protopacket.test.core.money.Amount
  */
 interface CardViewMut : CardView {
     /** Sets the `rank` field. */
-    fun setRank(rank: Byte)
+    fun setRank(rank: UByte)
 
     /** Sets the `price` field. */
     fun setPrice(price: Source<Amount>)

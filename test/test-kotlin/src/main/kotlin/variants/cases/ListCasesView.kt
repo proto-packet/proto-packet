@@ -21,7 +21,7 @@ interface ListCasesView : Source<ListCases> {
     fun asTwo(): ByteList?
 
     /** A map case. */
-    fun asThree(): Map<String, Byte>?
+    fun asThree(): Map<String, UByte>?
 
     /** A set case. */
     fun asFour(): Set<String>?

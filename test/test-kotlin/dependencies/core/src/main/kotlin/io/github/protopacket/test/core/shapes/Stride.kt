@@ -36,10 +36,10 @@ import io.github.protopacket.json.JsonWriter
  */
 class Stride(
     /** The distance. */
-    override val distance: Byte
+    override val distance: UByte
 ) : Packet, Comparable<Stride>, StrideView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(distance: Byte = this.distance): Stride = Stride(distance)
+    fun copy(distance: UByte = this.distance): Stride = Stride(distance)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
@@ -50,12 +50,12 @@ class Stride(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("distance")
-        writer.value(this.distance.toUByte().toLong())
+        writer.value(this.distance.toLong())
         writer.endObject()
     }
 
     override fun compareTo(other: Stride): Int {
-        var order: Int = this.distance.toUByte().compareTo(other.distance.toUByte())
+        var order: Int = this.distance.compareTo(other.distance)
         if (order != 0) {
             return order
         }
@@ -73,7 +73,7 @@ class Stride(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Stride(")
         text.append("distance=")
-        text.append(this.distance.toUByte())
+        text.append(this.distance)
         return text.append(')').toString()
     }
 
@@ -110,7 +110,7 @@ class Stride(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels: Int): Stride {
             Read.checkLevels(levels)
             Read.checkSize(start, end, 1)
-            val distance: Byte = Read.u8(bytes, start)
+            val distance: UByte = Read.u8(bytes, start).toUByte()
             return Stride(distance)
         }
 
@@ -137,11 +137,11 @@ class Stride(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Stride {
             reader.enter()
-            var distance: Byte? = null
+            var distance: UByte? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "distance")
-                distance = Json.readInt(reader, 0, 0xFF).toByte()
+                distance = Json.readInt(reader, 0, 0xFF).toUByte()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -151,7 +151,7 @@ class Stride(
                     when (name) {
                         "distance" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            distance = Json.readInt(reader, 0, 0xFF).toByte()
+                            distance = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         else -> reader.skipValue()
                     }

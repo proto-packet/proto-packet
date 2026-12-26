@@ -17,8 +17,8 @@ private constructor(
     private val start_: kotlin.Int,
     private val end_: kotlin.Int,
 ) : CView {
-    override val value: Byte
-        get() = Read.u8(bytes_, start_)
+    override val value: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
     /** Decodes the value. */
     fun decode(): C = Views.decode(C.CODEC, bytes_, start_, end_)

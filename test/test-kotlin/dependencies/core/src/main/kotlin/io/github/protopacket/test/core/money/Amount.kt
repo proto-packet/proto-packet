@@ -28,17 +28,17 @@ import io.github.protopacket.json.JsonWriter
  */
 class Amount(
     /** The units of the currency. */
-    override val units: Int,
+    override val units: UInt,
     /** The currency. */
     override val currency: Currency,
 ) : Packet, Comparable<Amount>, AmountView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(units: Int = this.units, currency: Currency = this.currency): Amount =
+    fun copy(units: UInt = this.units, currency: Currency = this.currency): Amount =
         Amount(units, currency)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.units)
+        writer.writeInt(this.units.toInt())
         writer.writeShort(this.currency.tagNumber())
         writer.exit()
     }
@@ -46,14 +46,14 @@ class Amount(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("units")
-        writer.value(this.units.toUInt().toLong())
+        writer.value(this.units.toLong())
         writer.name("currency")
         this.currency.writeJson(writer)
         writer.endObject()
     }
 
     override fun compareTo(other: Amount): Int {
-        var order: Int = this.units.toUInt().compareTo(other.units.toUInt())
+        var order: Int = this.units.compareTo(other.units)
         if (order != 0) {
             return order
         }
@@ -77,7 +77,7 @@ class Amount(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Amount(")
         text.append("units=")
-        text.append(this.units.toUInt())
+        text.append(this.units)
         text.append(", currency=")
         text.append(this.currency)
         return text.append(')').toString()
@@ -116,7 +116,7 @@ class Amount(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels: Int): Amount {
             Read.checkLevels(levels)
             Read.checkSize(start, end, 6)
-            val units: Int = Read.u32(bytes, start)
+            val units: UInt = Read.u32(bytes, start).toUInt()
             val currency: Currency = Currency.fromTagNumber(Read.enumTag(bytes, start + 4))
             return Amount(units, currency)
         }
@@ -144,12 +144,12 @@ class Amount(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Amount {
             reader.enter()
-            var units: Int? = null
+            var units: UInt? = null
             var currency: Currency? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "units")
-                units = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                units = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "currency")
                 currency = Currency.readJson(reader)
                 reader.endArray()
@@ -161,7 +161,7 @@ class Amount(
                     when (name) {
                         "units" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            units = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            units = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "currency" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)

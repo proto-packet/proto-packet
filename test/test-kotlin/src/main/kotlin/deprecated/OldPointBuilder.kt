@@ -10,7 +10,7 @@ import io.github.protopacket.Writer
 @Suppress("DEPRECATION")
 class OldPointBuilder(
     /** The x coordinate. */
-    val x: Byte
+    val x: UByte
 ) : Source<OldPoint> {
     override fun encodeTo(writer: Writer) {
         writer.enter()

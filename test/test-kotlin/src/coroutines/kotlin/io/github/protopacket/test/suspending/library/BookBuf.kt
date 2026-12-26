@@ -11,7 +11,7 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Book]: its bytes, which its setters rewrite. */
 class BookBuf private constructor(private var bytes_: ByteArray) : BookView, BookViewMut {
-    override val id: Int
+    override val id: UInt
         get() = asRef().id
 
     override val title: String
@@ -21,8 +21,8 @@ class BookBuf private constructor(private var bytes_: ByteArray) : BookView, Boo
     fun asRef(): BookRef = BookRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `id` field. */
-    override fun setId(id: Int) {
-        Structs.putInt(bytes_, 0, id)
+    override fun setId(id: UInt) {
+        Structs.putInt(bytes_, 0, id.toInt())
     }
 
     /** Sets the `title` field. */

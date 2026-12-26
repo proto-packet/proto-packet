@@ -11,5 +11,5 @@ package deprecated
 @Suppress("DEPRECATION")
 interface OldPointViewMut : OldPointView {
     /** Sets the `x` field. */
-    fun setX(x: Byte)
+    fun setX(x: UByte)
 }

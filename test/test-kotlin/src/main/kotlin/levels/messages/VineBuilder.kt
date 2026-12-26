@@ -14,7 +14,7 @@ import levels.structs.Leaf
 /** A builder of a [Vine], which encodes its fields without creating the message. */
 class VineBuilder(
     /** A number, which has no levels. */
-    val length: Int? = null,
+    val length: UInt? = null,
     /** A struct of one level. */
     val leaf: Source<Leaf>? = null,
     /** A struct of one or two levels. */
@@ -62,7 +62,7 @@ class VineBuilder(
             var index: Int = 0
             if (this.length != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.length)
+                writer.writeInt(this.length.toInt())
             }
             if (this.leaf != null) {
                 index = Messages.startField(writer, ends, index)

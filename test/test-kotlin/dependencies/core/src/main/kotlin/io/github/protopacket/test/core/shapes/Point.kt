@@ -28,35 +28,35 @@ import io.github.protopacket.json.JsonWriter
  */
 class Point(
     /** The x coordinate. */
-    override val x: Int,
+    override val x: UInt,
     /** The y coordinate. */
-    override val y: Int,
+    override val y: UInt,
 ) : Packet, Comparable<Point>, PointView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(x: Int = this.x, y: Int = this.y): Point = Point(x, y)
+    fun copy(x: UInt = this.x, y: UInt = this.y): Point = Point(x, y)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.x)
-        writer.writeInt(this.y)
+        writer.writeInt(this.x.toInt())
+        writer.writeInt(this.y.toInt())
         writer.exit()
     }
 
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("x")
-        writer.value(this.x.toUInt().toLong())
+        writer.value(this.x.toLong())
         writer.name("y")
-        writer.value(this.y.toUInt().toLong())
+        writer.value(this.y.toLong())
         writer.endObject()
     }
 
     override fun compareTo(other: Point): Int {
-        var order: Int = this.x.toUInt().compareTo(other.x.toUInt())
+        var order: Int = this.x.compareTo(other.x)
         if (order != 0) {
             return order
         }
-        order = this.y.toUInt().compareTo(other.y.toUInt())
+        order = this.y.compareTo(other.y)
         if (order != 0) {
             return order
         }
@@ -76,9 +76,9 @@ class Point(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Point(")
         text.append("x=")
-        text.append(this.x.toUInt())
+        text.append(this.x)
         text.append(", y=")
-        text.append(this.y.toUInt())
+        text.append(this.y)
         return text.append(')').toString()
     }
 
@@ -114,8 +114,8 @@ class Point(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels: Int): Point {
             Read.checkLevels(levels)
             Read.checkSize(start, end, 8)
-            val x: Int = Read.u32(bytes, start)
-            val y: Int = Read.u32(bytes, start + 4)
+            val x: UInt = Read.u32(bytes, start).toUInt()
+            val y: UInt = Read.u32(bytes, start + 4).toUInt()
             return Point(x, y)
         }
 
@@ -142,14 +142,14 @@ class Point(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Point {
             reader.enter()
-            var x: Int? = null
-            var y: Int? = null
+            var x: UInt? = null
+            var y: UInt? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "x")
-                x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "y")
-                y = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                y = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -159,11 +159,11 @@ class Point(
                     when (name) {
                         "x" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "y" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                            y = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            y = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         else -> reader.skipValue()
                     }

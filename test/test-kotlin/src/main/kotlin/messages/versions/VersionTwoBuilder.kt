@@ -15,7 +15,7 @@ class VersionTwoBuilder(
     /** If the message is new. */
     val isNew: Boolean? = null,
     /** The id. */
-    val id: Int? = null,
+    val id: UInt? = null,
     /** The score. */
     val score: Float? = null,
     /** The name. */
@@ -65,7 +65,7 @@ class VersionTwoBuilder(
             }
             if (this.id != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.id)
+                writer.writeInt(this.id.toInt())
             }
             if (this.score != null) {
                 index = Messages.startField(writer, ends, index)

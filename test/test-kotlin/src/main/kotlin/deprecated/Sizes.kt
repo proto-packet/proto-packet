@@ -35,24 +35,24 @@ import io.github.protopacket.json.JsonWriter
 class Sizes
 private constructor(
     /** The width. */
-    override val width: Byte,
+    override val width: UByte,
     /** The old width. Use the width instead. */
-    @Deprecated("Deprecated in the schema.") override val oldWidth: Byte,
+    @Deprecated("Deprecated in the schema.") override val oldWidth: UByte,
     /** The old names, with element setters. */
     @Deprecated("Deprecated in the schema.") override val oldNames: List<String>,
     unit: Unit,
 ) : Packet, Comparable<Sizes>, SizesView {
     /** Creates a new [Sizes]. */
     constructor(
-        width: Byte,
-        oldWidth: Byte,
+        width: UByte,
+        oldWidth: UByte,
         oldNames: List<String>,
     ) : this(width, oldWidth, Containers.copyList(oldNames), Unit)
 
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
-        width: Byte = this.width,
-        oldWidth: Byte = this.oldWidth,
+        width: UByte = this.width,
+        oldWidth: UByte = this.oldWidth,
         oldNames: List<String> = this.oldNames,
     ): Sizes = Sizes(width, oldWidth, oldNames)
 
@@ -67,20 +67,20 @@ private constructor(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("width")
-        writer.value(this.width.toUByte().toLong())
+        writer.value(this.width.toLong())
         writer.name("old_width")
-        writer.value(this.oldWidth.toUByte().toLong())
+        writer.value(this.oldWidth.toLong())
         writer.name("old_names")
         OLD_NAMES_CODEC.writeJson(this.oldNames, writer)
         writer.endObject()
     }
 
     override fun compareTo(other: Sizes): Int {
-        var order: Int = this.width.toUByte().compareTo(other.width.toUByte())
+        var order: Int = this.width.compareTo(other.width)
         if (order != 0) {
             return order
         }
-        order = this.oldWidth.toUByte().compareTo(other.oldWidth.toUByte())
+        order = this.oldWidth.compareTo(other.oldWidth)
         if (order != 0) {
             return order
         }
@@ -108,9 +108,9 @@ private constructor(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Sizes(")
         text.append("width=")
-        text.append(this.width.toUByte())
+        text.append(this.width)
         text.append(", oldWidth=")
-        text.append(this.oldWidth.toUByte())
+        text.append(this.oldWidth)
         text.append(", oldNames=")
         OLD_NAMES_CODEC.format(this.oldNames, text)
         return text.append(')').toString()
@@ -150,8 +150,8 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Sizes {
             Read.checkLevels(levels_)
             Read.checkMinSize(start, end, 2)
-            val width: Byte = Read.u8(bytes, start)
-            val oldWidth: Byte = Read.u8(bytes, start + 1)
+            val width: UByte = Read.u8(bytes, start).toUByte()
+            val oldWidth: UByte = Read.u8(bytes, start + 1).toUByte()
             val entryStart: Int = start + 2
             val entryEnd: Int = end
             val oldNames: List<String> =
@@ -182,15 +182,15 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Sizes {
             reader.enter()
-            var width: Byte? = null
-            var oldWidth: Byte? = null
+            var width: UByte? = null
+            var oldWidth: UByte? = null
             var oldNames: List<String>? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "width")
-                width = Json.readInt(reader, 0, 0xFF).toByte()
+                width = Json.readInt(reader, 0, 0xFF).toUByte()
                 Json.element(reader, "old_width")
-                oldWidth = Json.readInt(reader, 0, 0xFF).toByte()
+                oldWidth = Json.readInt(reader, 0, 0xFF).toUByte()
                 Json.element(reader, "old_names")
                 oldNames = OLD_NAMES_CODEC.readJson(reader)
                 reader.endArray()
@@ -202,11 +202,11 @@ private constructor(
                     when (name) {
                         "width" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            width = Json.readInt(reader, 0, 0xFF).toByte()
+                            width = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         "old_width" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                            oldWidth = Json.readInt(reader, 0, 0xFF).toByte()
+                            oldWidth = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         "old_names" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 2)

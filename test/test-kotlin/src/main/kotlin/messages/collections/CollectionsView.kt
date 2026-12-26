@@ -13,7 +13,7 @@ import io.github.protopacket.types.UnknownField
  */
 interface CollectionsView : MessageView<Collections> {
     /** A list of fixed-size elements. */
-    val one: List<Int>?
+    val one: List<UInt>?
 
     /** A list of variable-size elements. */
     val two: List<String>?
@@ -22,7 +22,7 @@ interface CollectionsView : MessageView<Collections> {
     val three: List<EntryView>?
 
     /** An array of fixed-size elements. */
-    val four: List<Short>?
+    val four: List<UShort>?
 
     /** An array of `bool` elements. */
     val five: List<Boolean>?
@@ -31,7 +31,7 @@ interface CollectionsView : MessageView<Collections> {
     val six: List<String>?
 
     /** A map. */
-    val seven: Map<String, Int>?
+    val seven: Map<String, UInt>?
 
     /** A map of message keys and values. */
     val eight: Map<out EntryView, EntryView>?

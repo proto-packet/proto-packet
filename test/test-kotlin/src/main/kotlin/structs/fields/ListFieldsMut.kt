@@ -30,7 +30,7 @@ private constructor(
     override val two: ByteList
         get() = asRef().two
 
-    override val three: Map<String, Byte>
+    override val three: Map<String, UByte>
         get() = asRef().three
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
