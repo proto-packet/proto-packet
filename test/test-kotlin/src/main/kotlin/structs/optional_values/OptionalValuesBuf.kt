@@ -14,22 +14,23 @@ import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import java.util.Optional
 
 /** A buf of a [OptionalValues]: its bytes, which its setters rewrite. */
 class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
     OptionalValuesView, OptionalValuesViewMut {
-    override val one: List<Optional<Int>>
+    override val one: List<Optional<UInt>>
         get() = asRef().one
 
     override val two: List<Optional<String>>
         get() = asRef().two
 
-    override val three: Map<Optional<Byte>, Optional<String>>
+    override val three: Map<Optional<UByte>, Optional<String>>
         get() = asRef().three
 
-    override val four: Optional<Byte>?
+    override val four: Optional<UByte>?
         get() = asRef().four
 
     override val five: Optional<String>?
@@ -48,7 +49,7 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
     fun asRef(): OptionalValuesRef = OptionalValuesRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: List<Optional<Int>>) {
+    fun setOne(one: List<Optional<UInt>>) {
         val writer: Writer = Writer()
         writer.enter()
         ONE_ENCODER.encode(one, writer)
@@ -60,12 +61,12 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
      *
      * @throws IndexOutOfBoundsException if the `index` is past the last element
      */
-    fun setOneAt(index: Int, value: Optional<Int>) {
+    fun setOneAt(index: Int, value: Optional<UInt>) {
         val writer: Writer =
             Edits.listWithElement(
                 bytes_,
                 Structs.entry(bytes_, 7, 5, 0, bytes_.size),
-                Containers.option(Scalars.U32),
+                Containers.option(Unsigned.U32),
                 index,
                 value,
             )
@@ -99,7 +100,7 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Map<out Optional<Byte>, Optional<String>>) {
+    fun setThree(three: Map<out Optional<UByte>, Optional<String>>) {
         val writer: Writer = Writer()
         writer.enter()
         THREE_ENCODER.encode(three, writer)
@@ -107,12 +108,12 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `three` field. */
-    fun setThreeEntry(key: Optional<Byte>, value: Optional<String>) {
+    fun setThreeEntry(key: Optional<UByte>, value: Optional<String>) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 7, 5, 2, bytes_.size),
-                Containers.option(Scalars.U8),
+                Containers.option(Unsigned.U8),
                 Containers.option(Scalars.STRING),
                 key,
                 value,
@@ -121,12 +122,12 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Removes the `key` from the `three` field. Returns if it was in the map. */
-    fun removeThreeEntry(key: Optional<Byte>): Boolean {
+    fun removeThreeEntry(key: Optional<UByte>): Boolean {
         val writer: Writer =
             Edits.mapWithoutEntry(
                 bytes_,
                 Structs.entry(bytes_, 7, 5, 2, bytes_.size),
-                Containers.option(Scalars.U8),
+                Containers.option(Unsigned.U8),
                 Containers.option(Scalars.STRING),
                 key,
             ) ?: return false
@@ -139,7 +140,7 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    override fun setFour(four: Optional<Byte>?) {
+    override fun setFour(four: Optional<UByte>?) {
         if (four == null) {
             Structs.clear(bytes_, 0, 2)
             Structs.setBit(bytes_, 6, 0, false)
@@ -252,13 +253,13 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
     }
 
     companion object {
-        private val ONE_ENCODER: Codec<List<Optional<Int>>> =
-            Containers.list(Containers.option(Scalars.U32))
+        private val ONE_ENCODER: Codec<List<Optional<UInt>>> =
+            Containers.list(Containers.option(Unsigned.U32))
         private val TWO_ENCODER: Codec<List<Optional<String>>> =
             Containers.array(Containers.option(Scalars.STRING), 3)
-        private val THREE_ENCODER: Encoder<Map<out Optional<Byte>, Optional<String>>> =
-            Encoders.map(Containers.option(Scalars.U8), Containers.option(Scalars.STRING))
-        private val FOUR_ENCODER: Codec<Optional<Byte>> = Containers.option(Scalars.U8)
+        private val THREE_ENCODER: Encoder<Map<out Optional<UByte>, Optional<String>>> =
+            Encoders.map(Containers.option(Unsigned.U8), Containers.option(Scalars.STRING))
+        private val FOUR_ENCODER: Codec<Optional<UByte>> = Containers.option(Unsigned.U8)
         private val FIVE_ENCODER: Codec<Optional<String>> = Containers.option(Scalars.STRING)
         private val SIX_ENCODER: Codec<List<Optional<Color>>> =
             Containers.list(Containers.option(Color.CODEC))

@@ -16,6 +16,7 @@ import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import java.util.Optional
 import java.util.SortedMap
@@ -41,7 +42,7 @@ private constructor(
                 else TWO_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val three: Optional<Map<String, Byte>>?
+    override val three: Optional<Map<String, UByte>>?
         get() =
             Messages.find(bytes_, start_, end_, 3).let {
                 if (it < 0) null
@@ -77,16 +78,16 @@ private constructor(
 
         private val ONE_CODEC: Codec<Optional<ByteList>> = Containers.option(Lists.u8List(3))
         private val TWO_CODEC: Codec<Optional<ByteList>> = Containers.option(Lists.U8_LIST)
-        private val THREE_CODEC: Codec<Optional<SortedMap<String, Byte>>> =
-            Containers.option(Containers.map(Scalars.STRING, Scalars.U8))
+        private val THREE_CODEC: Codec<Optional<SortedMap<String, UByte>>> =
+            Containers.option(Containers.map(Scalars.STRING, Unsigned.U8))
         private val ONE_VIEWER: Viewer<Optional<ByteList>> =
             Views.option(Lists.u8List(3), Views.BYTES)
         private val TWO_VIEWER: Viewer<Optional<ByteList>> =
             Views.option(Lists.U8_LIST, Views.BYTES)
-        private val THREE_VIEWER: Viewer<Optional<Map<String, Byte>>> =
+        private val THREE_VIEWER: Viewer<Optional<Map<String, UByte>>> =
             Views.option(
-                Containers.map(Scalars.STRING, Scalars.U8),
-                Views.map(Scalars.STRING, Views.STRING, Scalars.U8, Views.decoded(Scalars.U8)),
+                Containers.map(Scalars.STRING, Unsigned.U8),
+                Views.map(Scalars.STRING, Views.STRING, Unsigned.U8, Views.decoded(Unsigned.U8)),
             )
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3)
 

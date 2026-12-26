@@ -19,7 +19,8 @@ private constructor(
 ) : AView {
     override fun tagNumber(): Int = Views.enumTag(bytes_, start_)
 
-    override fun asOne(): Byte? = if (tagNumber() == 1) Read.u8(bytes_, start_ + 2) else null
+    override fun asOne(): UByte? =
+        if (tagNumber() == 1) Read.u8(bytes_, start_ + 2).toUByte() else null
 
     /** Decodes the value. */
     fun decode(): A = Views.decode(A.CODEC, bytes_, start_, end_)

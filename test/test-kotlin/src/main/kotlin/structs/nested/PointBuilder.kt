@@ -8,14 +8,14 @@ import io.github.protopacket.Writer
 /** A builder of a [Point], which encodes its fields without creating the struct. */
 class PointBuilder(
     /** The `x` coordinate. */
-    val x: Int,
+    val x: UInt,
     /** The `y` coordinate. */
-    val y: Int,
+    val y: UInt,
 ) : Source<Point> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.x)
-        writer.writeInt(this.y)
+        writer.writeInt(this.x.toInt())
+        writer.writeInt(this.y.toInt())
         writer.exit()
     }
 

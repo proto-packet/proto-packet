@@ -25,7 +25,7 @@ interface Pinger<C> {
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun ping(context: C, request: Byte): Byte
+    @Throws(ServiceException::class) fun ping(context: C, request: UByte): UByte
 
     /**
      * An old ping. Use a ping instead.
@@ -34,5 +34,5 @@ interface Pinger<C> {
      */
     @Deprecated("Deprecated in the schema.")
     @Throws(ServiceException::class)
-    fun oldPing(context: C, request: Byte): Byte
+    fun oldPing(context: C, request: UByte): UByte
 }

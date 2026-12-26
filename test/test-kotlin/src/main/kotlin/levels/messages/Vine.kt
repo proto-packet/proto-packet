@@ -12,11 +12,11 @@ import io.github.protopacket.codec.MessageReader
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 import levels.structs.Bud
 import levels.structs.Leaf
 
@@ -45,7 +45,7 @@ import levels.structs.Leaf
 class Vine
 private constructor(
     /** A number, which has no levels. */
-    override val length: Int?,
+    override val length: UInt?,
     /** A struct of one level. */
     override val leaf: Leaf?,
     /** A struct of one or two levels. */
@@ -64,7 +64,7 @@ private constructor(
 ) : Packet, Comparable<Vine>, VineView {
     /** Creates a new [Vine]. */
     constructor(
-        length: Int? = null,
+        length: UInt? = null,
         leaf: Leaf? = null,
         bud: Bud? = null,
         buds: List<Bud>? = null,
@@ -83,7 +83,7 @@ private constructor(
 
     /** Creates a copy of the message, with the given values in place of its own. */
     fun copy(
-        length: Int? = this.length,
+        length: UInt? = this.length,
         leaf: Leaf? = this.leaf,
         bud: Bud? = this.bud,
         buds: List<Bud>? = this.buds,
@@ -143,7 +143,7 @@ private constructor(
             var index: Int = 0
             if (this.length != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.length)
+                writer.writeInt(this.length.toInt())
             }
             if (this.leaf != null) {
                 index = Messages.startField(writer, ends, index)
@@ -170,7 +170,7 @@ private constructor(
         writer.beginObject()
         if (this.length != null) {
             writer.name("length")
-            writer.value(this.length.toUInt().toLong())
+            writer.value(this.length.toLong())
         }
         if (this.leaf != null) {
             writer.name("leaf")
@@ -221,7 +221,7 @@ private constructor(
         if (this.length == null) {
             text.append("null")
         } else {
-            text.append(this.length.toUInt())
+            text.append(this.length)
         }
         text.append(", leaf=")
         if (this.leaf == null) {
@@ -286,7 +286,7 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Vine {
             Read.checkLevels(levels_)
             val fields: MessageReader = MessageReader(bytes, start, end)
-            var length: Int? = null
+            var length: UInt? = null
             var leaf: Leaf? = null
             var bud: Bud? = null
             var buds: List<Bud>? = null
@@ -296,7 +296,7 @@ private constructor(
                 when (fields.tagNumber()) {
                     1 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
-                        length = Read.u32(bytes, fields.start())
+                        length = Read.u32(bytes, fields.start()).toUInt()
                     }
                     2 -> {
                         leaf = Leaf.decode(bytes, fields.start(), fields.end(), levels_ - 1)
@@ -349,7 +349,7 @@ private constructor(
             reader.enter()
             reader.beginObject()
             var seen0: Long = 0L
-            var length: Int? = null
+            var length: UInt? = null
             var leaf: Leaf? = null
             var bud: Bud? = null
             var buds: List<Bud>? = null
@@ -363,7 +363,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            length = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            length = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                     }
                     "leaf" -> {
@@ -400,7 +400,7 @@ private constructor(
                     }
                     "1" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                        length = Json.decodeBytes(reader, Scalars.U32)
+                        length = Json.decodeBytes(reader, Unsigned.U32)
                     }
                     "2" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 1)

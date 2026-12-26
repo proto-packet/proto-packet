@@ -17,9 +17,10 @@ import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.BooleanList
-import io.github.protopacket.types.IntList
-import io.github.protopacket.types.ShortList
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A buf of a [Collections]: its bytes, which its setters rewrite.
@@ -28,7 +29,7 @@ import io.github.protopacket.types.UnknownField
  */
 class CollectionsBuf private constructor(private var bytes_: ByteArray) :
     CollectionsView, MutableMessage<Collections> {
-    override val one: List<Int>?
+    override val one: List<UInt>?
         get() = asRef().one
 
     override val two: List<String>?
@@ -37,7 +38,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) :
     override val three: List<EntryRef>?
         get() = asRef().three
 
-    override val four: List<Short>?
+    override val four: List<UShort>?
         get() = asRef().four
 
     override val five: List<Boolean>?
@@ -46,7 +47,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) :
     override val six: List<String>?
         get() = asRef().six
 
-    override val seven: Map<String, Int>?
+    override val seven: Map<String, UInt>?
         get() = asRef().seven
 
     override val eight: Map<EntryRef, EntryRef>?
@@ -71,13 +72,13 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setOne(one: IntList?) {
+    fun setOne(one: UIntList?) {
         if (one == null) {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            Lists.U32_LIST.encode(one, writer)
+            Unsigned.U32_LIST.encode(one, writer)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
     }
@@ -87,12 +88,12 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) :
      *
      * @throws IndexOutOfBoundsException if the `index` is past the last element
      */
-    fun setOneAt(index: Int, value: Int) {
+    fun setOneAt(index: Int, value: UInt) {
         val writer: Writer =
             Edits.listWithElement(
                 bytes_,
                 Messages.find(bytes_, 0, bytes_.size, 1),
-                Scalars.U32,
+                Unsigned.U32,
                 index,
                 value,
             )
@@ -170,7 +171,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setFour(four: ShortList?) {
+    fun setFour(four: UShortList?) {
         if (four == null) {
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
@@ -187,12 +188,12 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) :
      * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
      *   absent
      */
-    fun setFourAt(index: Int, value: Short) {
+    fun setFourAt(index: Int, value: UShort) {
         val writer: Writer =
             Edits.arrayWithElement(
                 bytes_,
                 Messages.find(bytes_, 0, bytes_.size, 4),
-                Scalars.U16,
+                Unsigned.U16,
                 3,
                 index,
                 value,
@@ -275,7 +276,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setSeven(seven: Map<out String, Int>?) {
+    fun setSeven(seven: Map<out String, UInt>?) {
         if (seven == null) {
             bytes_ = Messages.setField(bytes_, 7, null)
         } else {
@@ -287,13 +288,13 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `seven` field. */
-    fun setSevenEntry(key: String, value: Int) {
+    fun setSevenEntry(key: String, value: UInt) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Messages.find(bytes_, 0, bytes_.size, 7),
                 Scalars.STRING,
-                Scalars.U32,
+                Unsigned.U32,
                 key,
                 value,
             )
@@ -307,7 +308,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) :
                 bytes_,
                 Messages.find(bytes_, 0, bytes_.size, 7),
                 Scalars.STRING,
-                Scalars.U32,
+                Unsigned.U32,
                 key,
             ) ?: return false
         bytes_ = Messages.setField(bytes_, 7, writer)
@@ -473,11 +474,11 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) :
         private val TWO_ENCODER: Codec<List<String>> = Containers.list(Scalars.STRING)
         private val THREE_ENCODER: Encoder<List<Source<Entry>>> =
             Encoders.list(Encoders.source(Entry.CODEC))
-        private val FOUR_ENCODER: Codec<ShortList> = Lists.u16List(3)
+        private val FOUR_ENCODER: Codec<UShortList> = Unsigned.u16List(3)
         private val FIVE_ENCODER: Codec<BooleanList> = Lists.boolList(10)
         private val SIX_ENCODER: Codec<List<String>> = Containers.array(Scalars.STRING, 2)
-        private val SEVEN_ENCODER: Encoder<Map<out String, Int>> =
-            Encoders.map(Scalars.STRING, Scalars.U32)
+        private val SEVEN_ENCODER: Encoder<Map<out String, UInt>> =
+            Encoders.map(Scalars.STRING, Unsigned.U32)
         private val EIGHT_ENCODER: Encoder<Map<out Entry, Source<Entry>>> =
             Encoders.map(Entry.CODEC, Encoders.source(Entry.CODEC))
         private val NINE_ENCODER: Encoder<List<Source<Entry>>> =

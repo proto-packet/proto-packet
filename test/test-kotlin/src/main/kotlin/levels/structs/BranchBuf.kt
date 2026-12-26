@@ -10,9 +10,9 @@ import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
+import io.github.protopacket.unsigned.Unsigned
 
 /** A buf of a [Branch]: its bytes, which its setters rewrite. */
 class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView, BranchViewMut {
@@ -31,7 +31,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView,
     override val buds: List<BudRef>
         get() = asRef().buds
 
-    override val labels: Map<Byte, BudRef>
+    override val labels: Map<UByte, BudRef>
         get() = asRef().labels
 
     override val next: BranchRef?
@@ -149,7 +149,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView,
     }
 
     /** Sets the `labels` field. */
-    fun setLabels(labels: Map<out Byte, Source<Bud>>) {
+    fun setLabels(labels: Map<out UByte, Source<Bud>>) {
         val writer: Writer = Writer()
         writer.enter()
         LABELS_ENCODER.encode(labels, writer)
@@ -157,12 +157,12 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView,
     }
 
     /** Sets the value of the `key` of the `labels` field. */
-    fun setLabelsEntry(key: Byte, value: Bud) {
+    fun setLabelsEntry(key: UByte, value: Bud) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 24, 2, 1, bytes_.size),
-                Scalars.U8,
+                Unsigned.U8,
                 Bud.CODEC,
                 key,
                 value,
@@ -171,12 +171,12 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView,
     }
 
     /** Removes the `key` from the `labels` field. Returns if it was in the map. */
-    fun removeLabelsEntry(key: Byte): Boolean {
+    fun removeLabelsEntry(key: UByte): Boolean {
         val writer: Writer =
             Edits.mapWithoutEntry(
                 bytes_,
                 Structs.entry(bytes_, 24, 2, 1, bytes_.size),
-                Scalars.U8,
+                Unsigned.U8,
                 Bud.CODEC,
                 key,
             ) ?: return false
@@ -220,8 +220,8 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView,
             Encoders.array(Encoders.source(Bud.CODEC), 2)
         private val BUDS_ENCODER: Encoder<List<Source<Bud>>> =
             Encoders.list(Encoders.source(Bud.CODEC))
-        private val LABELS_ENCODER: Encoder<Map<out Byte, Source<Bud>>> =
-            Encoders.map(Scalars.U8, Encoders.source(Bud.CODEC))
+        private val LABELS_ENCODER: Encoder<Map<out UByte, Source<Bud>>> =
+            Encoders.map(Unsigned.U8, Encoders.source(Bud.CODEC))
 
         /**
          * Creates a buf of a copy of the encoded `bytes`, which it checks.

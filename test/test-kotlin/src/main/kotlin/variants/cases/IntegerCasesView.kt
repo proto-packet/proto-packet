@@ -15,16 +15,16 @@ interface IntegerCasesView : Source<IntegerCases> {
     fun tagNumber(): Int
 
     /** A `u8` case. */
-    fun asOne(): Byte?
+    fun asOne(): UByte?
 
     /** A `u16` case. */
-    fun asTwo(): Short?
+    fun asTwo(): UShort?
 
     /** A `u32` case. */
-    fun asThree(): Int?
+    fun asThree(): UInt?
 
     /** A `u64` case. */
-    fun asFour(): Long?
+    fun asFour(): ULong?
 
     /** A `u128` case. */
     fun asFive(): Int128?

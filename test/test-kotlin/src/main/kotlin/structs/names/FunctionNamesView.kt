@@ -11,17 +11,17 @@ import io.github.protopacket.Source
  */
 interface FunctionNamesView : Source<FunctionNames> {
     /** A field named like a constructor. */
-    val new: Byte
+    val new: UByte
 
     /** A field named like the function that decodes an encoded struct. */
-    val decode: Byte
+    val decode: UByte
 
     /** A field named like the function that gets the bytes of an encoded struct. */
-    val asBytes: Byte
+    val asBytes: UByte
 
     /** A field named like the function that gets the smaller of two values. */
-    val min: Byte
+    val min: UByte
 
     /** A field named like the function that converts a value. */
-    val into: Byte
+    val into: UByte
 }

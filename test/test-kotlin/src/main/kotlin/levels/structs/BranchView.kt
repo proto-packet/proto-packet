@@ -26,7 +26,7 @@ interface BranchView : Source<Branch> {
     val buds: List<BudView>
 
     /** A map of structs of one or two levels. */
-    val labels: Map<Byte, BudView>
+    val labels: Map<UByte, BudView>
 
     /** The next branch. */
     val next: BranchView?

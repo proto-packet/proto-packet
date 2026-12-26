@@ -14,7 +14,7 @@ class FlagsBuf private constructor(private var bytes_: ByteArray) : FlagsView, F
     override val set: Boolean
         get() = asRef().set
 
-    override val count: Byte?
+    override val count: UByte?
         get() = asRef().count
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -30,7 +30,7 @@ class FlagsBuf private constructor(private var bytes_: ByteArray) : FlagsView, F
      *
      * A `null` clears it.
      */
-    override fun setCount(count: Byte?) {
+    override fun setCount(count: UByte?) {
         if (count == null) {
             Structs.clear(bytes_, 0, 1)
             Structs.setBit(bytes_, 1, 1, false)

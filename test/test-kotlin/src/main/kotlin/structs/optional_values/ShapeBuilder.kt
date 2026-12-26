@@ -28,7 +28,8 @@ private constructor(
     companion object {
         /** Creates a builder of the `Circle` case. */
         @JvmStatic
-        fun circle(value: Int): ShapeBuilder = ShapeBuilder(1) { writer -> writer.writeInt(value) }
+        fun circle(value: UInt): ShapeBuilder =
+            ShapeBuilder(1) { writer -> writer.writeInt(value.toInt()) }
 
         /** Creates a builder of the `Name` case. */
         @JvmStatic

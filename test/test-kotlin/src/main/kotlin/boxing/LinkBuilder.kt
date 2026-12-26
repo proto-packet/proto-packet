@@ -8,13 +8,13 @@ import io.github.protopacket.Writer
 /** A builder of a [Link], which encodes its fields without creating the struct. */
 class LinkBuilder(
     /** The value. */
-    val value: Int,
+    val value: UInt,
     /** The rest of the chain. */
     val rest: Source<Chain>,
 ) : Source<Link> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.value)
+        writer.writeInt(this.value.toInt())
         this.rest.encodeTo(writer)
         writer.exit()
     }

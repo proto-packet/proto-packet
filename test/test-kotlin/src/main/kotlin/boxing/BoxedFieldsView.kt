@@ -17,7 +17,7 @@ interface BoxedFieldsView : Source<BoxedFields> {
     val two: PointView?
 
     /** A boxed array field. */
-    val three: List<Short>
+    val three: List<UShort>
 
     /** An optional boxed array field. */
     val four: List<String>?

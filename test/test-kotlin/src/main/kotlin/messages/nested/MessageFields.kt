@@ -35,18 +35,18 @@ class MessageFields(
     /** An optional message field. */
     override val two: Label? = null,
     /** A fixed-size field, after the message fields. */
-    override val three: Int,
+    override val three: UInt,
 ) : Packet, Comparable<MessageFields>, MessageFieldsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
         one: Label = this.one,
         two: Label? = this.two,
-        three: Int = this.three,
+        three: UInt = this.three,
     ): MessageFields = MessageFields(one, two, three)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.three)
+        writer.writeInt(this.three.toInt())
         writer.writeByte(if (this.two != null) 1 else 0)
         val ends: Int = writer.reserve(4)
         this.one.encodeTo(writer)
@@ -66,7 +66,7 @@ class MessageFields(
             this.two.writeJson(writer)
         }
         writer.name("three")
-        writer.value(this.three.toUInt().toLong())
+        writer.value(this.three.toLong())
         writer.endObject()
     }
 
@@ -82,7 +82,7 @@ class MessageFields(
         if (order != 0) {
             return order
         }
-        order = this.three.toUInt().compareTo(other.three.toUInt())
+        order = this.three.compareTo(other.three)
         if (order != 0) {
             return order
         }
@@ -114,7 +114,7 @@ class MessageFields(
             text.append(this.two)
         }
         text.append(", three=")
-        text.append(this.three.toUInt())
+        text.append(this.three)
         return text.append(')').toString()
     }
 
@@ -153,7 +153,7 @@ class MessageFields(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): MessageFields {
             Read.checkLevels(levels_)
             Read.checkMinSize(start, end, 9)
-            val three: Int = Read.u32(bytes, start)
+            val three: UInt = Read.u32(bytes, start).toUInt()
             Read.checkBitPadding(bytes, start + 4, 1)
             val ends: Int = start + 5
             var entryStart: Int = ends + 4
@@ -196,7 +196,7 @@ class MessageFields(
             reader.enter()
             var one: Label? = null
             var two: Label? = null
-            var three: Int? = null
+            var three: UInt? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "one")
@@ -208,7 +208,7 @@ class MessageFields(
                     two = Label.readJson(reader)
                 }
                 Json.element(reader, "three")
-                three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -230,7 +230,7 @@ class MessageFields(
                         }
                         "three" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 2)
-                            three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         else -> reader.skipValue()
                     }

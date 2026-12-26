@@ -16,7 +16,7 @@ interface FruitView : Source<Fruit> {
     fun tagNumber(): Int
 
     /** A number, which has no levels. */
-    fun asSeed(): Int?
+    fun asSeed(): UInt?
 
     /** A struct of one level. */
     fun asLeaf(): LeafView?

@@ -11,7 +11,7 @@ import io.github.protopacket.Source
  */
 interface NodeView : Source<Node> {
     /** The value. */
-    val value: Int
+    val value: UInt
 
     /** The next node. */
     val next: NodeView?

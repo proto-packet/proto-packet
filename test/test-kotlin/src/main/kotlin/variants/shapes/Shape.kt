@@ -15,6 +15,7 @@ import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 import structs.nested.Point
 
 /**
@@ -43,7 +44,7 @@ sealed interface Shape : Packet, Comparable<Shape>, ShapeView {
     /** Gets the tag number of the case. */
     override fun tagNumber(): Int
 
-    override fun asCircle(): Int? = (this as? Circle)?.value
+    override fun asCircle(): UInt? = (this as? Circle)?.value
 
     override fun asSquare(): Point? = (this as? Square)?.value
 
@@ -88,7 +89,7 @@ sealed interface Shape : Packet, Comparable<Shape>, ShapeView {
             return when (tagNumber) {
                 1 -> {
                     Read.checkSize(valueStart, end, 4)
-                    Circle(Read.u32(bytes, valueStart))
+                    Circle(Read.u32(bytes, valueStart).toUInt())
                 }
                 2 -> {
                     Square(Point.decode(bytes, valueStart, end, levels_ - 1))
@@ -135,8 +136,8 @@ sealed interface Shape : Packet, Comparable<Shape>, ShapeView {
                 val name: String = Json.caseName(reader)
                 value =
                     when (name) {
-                        "Circle" -> Circle(Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt())
-                        "1" -> Circle(Json.decodeBytes(reader, Scalars.U32))
+                        "Circle" -> Circle(Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt())
+                        "1" -> Circle(Json.decodeBytes(reader, Unsigned.U32))
                         "Square" -> Square(Point.readJson(reader))
                         "2" -> Square(Json.decodeBytes(reader, Point.CODEC))
                         "Text" -> Text(reader.nextString())
@@ -158,21 +159,21 @@ sealed interface Shape : Packet, Comparable<Shape>, ShapeView {
     /** A circle with its radius. */
     class Circle(
         /** The value. */
-        val value: Int
+        val value: UInt
     ) : Shape {
         override fun tagNumber(): Int = 1
 
         override fun encodeTo(writer: Writer) {
             writer.enter()
             writer.writeShort(1)
-            writer.writeInt(this.value)
+            writer.writeInt(this.value.toInt())
             writer.exit()
         }
 
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Circle")
-            writer.value(this.value.toUInt().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -183,7 +184,7 @@ sealed interface Shape : Packet, Comparable<Shape>, ShapeView {
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Circle(")
             text.append("value=")
-            text.append(this.value.toUInt())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }

@@ -28,12 +28,12 @@ import io.github.protopacket.json.JsonWriter
  */
 class ClearNames(
     /** A field without a clear function, since it isn't optional. */
-    override val name: Byte,
+    override val name: UByte,
     /** A field named like the clear function of `name`. */
-    override val clearName: Byte,
+    override val clearName: UByte,
 ) : Packet, Comparable<ClearNames>, ClearNamesView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(name: Byte = this.name, clearName: Byte = this.clearName): ClearNames =
+    fun copy(name: UByte = this.name, clearName: UByte = this.clearName): ClearNames =
         ClearNames(name, clearName)
 
     override fun encodeTo(writer: Writer) {
@@ -46,18 +46,18 @@ class ClearNames(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("name")
-        writer.value(this.name.toUByte().toLong())
+        writer.value(this.name.toLong())
         writer.name("clear_name")
-        writer.value(this.clearName.toUByte().toLong())
+        writer.value(this.clearName.toLong())
         writer.endObject()
     }
 
     override fun compareTo(other: ClearNames): Int {
-        var order: Int = this.name.toUByte().compareTo(other.name.toUByte())
+        var order: Int = this.name.compareTo(other.name)
         if (order != 0) {
             return order
         }
-        order = this.clearName.toUByte().compareTo(other.clearName.toUByte())
+        order = this.clearName.compareTo(other.clearName)
         if (order != 0) {
             return order
         }
@@ -77,9 +77,9 @@ class ClearNames(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("ClearNames(")
         text.append("name=")
-        text.append(this.name.toUByte())
+        text.append(this.name)
         text.append(", clearName=")
-        text.append(this.clearName.toUByte())
+        text.append(this.clearName)
         return text.append(')').toString()
     }
 
@@ -118,8 +118,8 @@ class ClearNames(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): ClearNames {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 2)
-            val name: Byte = Read.u8(bytes, start)
-            val clearName: Byte = Read.u8(bytes, start + 1)
+            val name: UByte = Read.u8(bytes, start).toUByte()
+            val clearName: UByte = Read.u8(bytes, start + 1).toUByte()
             return ClearNames(name, clearName)
         }
 
@@ -146,14 +146,14 @@ class ClearNames(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): ClearNames {
             reader.enter()
-            var name_: Byte? = null
-            var clearName: Byte? = null
+            var name_: UByte? = null
+            var clearName: UByte? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "name")
-                name_ = Json.readInt(reader, 0, 0xFF).toByte()
+                name_ = Json.readInt(reader, 0, 0xFF).toUByte()
                 Json.element(reader, "clear_name")
-                clearName = Json.readInt(reader, 0, 0xFF).toByte()
+                clearName = Json.readInt(reader, 0, 0xFF).toUByte()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -163,11 +163,11 @@ class ClearNames(
                     when (name) {
                         "name" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            name_ = Json.readInt(reader, 0, 0xFF).toByte()
+                            name_ = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         "clear_name" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                            clearName = Json.readInt(reader, 0, 0xFF).toByte()
+                            clearName = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         else -> reader.skipValue()
                     }

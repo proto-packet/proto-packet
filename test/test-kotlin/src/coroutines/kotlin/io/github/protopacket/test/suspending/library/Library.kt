@@ -25,5 +25,5 @@ interface Library<C> {
      *
      * @throws ServiceException if the call fails
      */
-    suspend fun count(context: C, request: Int): Long
+    suspend fun count(context: C, request: UInt): ULong
 }

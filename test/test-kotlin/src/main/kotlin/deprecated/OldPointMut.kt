@@ -23,7 +23,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : OldPointView, OldPointViewMut {
-    override val x: Byte
+    override val x: UByte
         get() = asRef().x
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -43,7 +43,7 @@ private constructor(
     }
 
     /** Sets the `x` field. */
-    override fun setX(x: Byte) {
+    override fun setX(x: UByte) {
         Structs.putByte(bytes_, start_, x.toInt())
     }
 

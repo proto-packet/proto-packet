@@ -38,27 +38,27 @@ import io.github.protopacket.json.JsonWriter
  */
 class Vec3(
     /** A renamed field. */
-    override val first: kotlin.Int,
+    override val first: UInt,
     /** A field named like a keyword. */
-    override val when_: kotlin.Int,
+    override val when_: UInt,
     /** A field named like a function of the struct. */
-    override val copy_: kotlin.Int,
+    override val copy_: UInt,
     /** A field of a type named like a Kotlin type. */
     override val count: Int,
 ) : Packet, Comparable<Vec3>, Vec3View {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
-        first: kotlin.Int = this.first,
-        when_: kotlin.Int = this.when_,
-        copy_: kotlin.Int = this.copy_,
+        first: UInt = this.first,
+        when_: UInt = this.when_,
+        copy_: UInt = this.copy_,
         count: Int = this.count,
     ): Vec3 = Vec3(first, when_, copy_, count)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.first)
-        writer.writeInt(this.when_)
-        writer.writeInt(this.copy_)
+        writer.writeInt(this.first.toInt())
+        writer.writeInt(this.when_.toInt())
+        writer.writeInt(this.copy_.toInt())
         this.count.encodeTo(writer)
         writer.exit()
     }
@@ -66,26 +66,26 @@ class Vec3(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("x")
-        writer.value(this.first.toUInt().toLong())
+        writer.value(this.first.toLong())
         writer.name("when")
-        writer.value(this.when_.toUInt().toLong())
+        writer.value(this.when_.toLong())
         writer.name("copy")
-        writer.value(this.copy_.toUInt().toLong())
+        writer.value(this.copy_.toLong())
         writer.name("count")
         this.count.writeJson(writer)
         writer.endObject()
     }
 
     override fun compareTo(other: Vec3): kotlin.Int {
-        var order: kotlin.Int = this.first.toUInt().compareTo(other.first.toUInt())
+        var order: kotlin.Int = this.first.compareTo(other.first)
         if (order != 0) {
             return order
         }
-        order = this.when_.toUInt().compareTo(other.when_.toUInt())
+        order = this.when_.compareTo(other.when_)
         if (order != 0) {
             return order
         }
-        order = this.copy_.toUInt().compareTo(other.copy_.toUInt())
+        order = this.copy_.compareTo(other.copy_)
         if (order != 0) {
             return order
         }
@@ -115,11 +115,11 @@ class Vec3(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Vec3(")
         text.append("first=")
-        text.append(this.first.toUInt())
+        text.append(this.first)
         text.append(", when_=")
-        text.append(this.when_.toUInt())
+        text.append(this.when_)
         text.append(", copy_=")
-        text.append(this.copy_.toUInt())
+        text.append(this.copy_)
         text.append(", count=")
         text.append(this.count)
         return text.append(')').toString()
@@ -157,9 +157,9 @@ class Vec3(
         fun decode(bytes: ByteArray, start: kotlin.Int, end: kotlin.Int, levels: kotlin.Int): Vec3 {
             Read.checkLevels(levels)
             Read.checkSize(start, end, 16)
-            val first: kotlin.Int = Read.u32(bytes, start)
-            val when_: kotlin.Int = Read.u32(bytes, start + 4)
-            val copy_: kotlin.Int = Read.u32(bytes, start + 8)
+            val first: UInt = Read.u32(bytes, start).toUInt()
+            val when_: UInt = Read.u32(bytes, start + 4).toUInt()
+            val copy_: UInt = Read.u32(bytes, start + 8).toUInt()
             val count: Int = Int.decode(bytes, start + 12, start + 16, levels - 1)
             return Vec3(first, when_, copy_, count)
         }
@@ -187,18 +187,18 @@ class Vec3(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Vec3 {
             reader.enter()
-            var first: kotlin.Int? = null
-            var when_: kotlin.Int? = null
-            var copy_: kotlin.Int? = null
+            var first: UInt? = null
+            var when_: UInt? = null
+            var copy_: UInt? = null
             var count: Int? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "x")
-                first = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                first = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "when")
-                when_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                when_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "copy")
-                copy_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                copy_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "count")
                 count = Int.readJson(reader)
                 reader.endArray()
@@ -210,15 +210,15 @@ class Vec3(
                     when (name) {
                         "x" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            first = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            first = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "when" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                            when_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            when_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "copy" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 2)
-                            copy_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            copy_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "count" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 3)

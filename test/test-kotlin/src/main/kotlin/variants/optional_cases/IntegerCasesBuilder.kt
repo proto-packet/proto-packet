@@ -10,6 +10,7 @@ import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.Int128
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Optional
 
 /** A builder of a [IntegerCases], which encodes a case without creating the variant. */
@@ -31,10 +32,10 @@ private constructor(
     }
 
     companion object {
-        private val ONE_ENCODER: Codec<Optional<Byte>> = Containers.option(Scalars.U8)
-        private val TWO_ENCODER: Codec<Optional<Short>> = Containers.option(Scalars.U16)
-        private val THREE_ENCODER: Codec<Optional<Int>> = Containers.option(Scalars.U32)
-        private val FOUR_ENCODER: Codec<Optional<Long>> = Containers.option(Scalars.U64)
+        private val ONE_ENCODER: Codec<Optional<UByte>> = Containers.option(Unsigned.U8)
+        private val TWO_ENCODER: Codec<Optional<UShort>> = Containers.option(Unsigned.U16)
+        private val THREE_ENCODER: Codec<Optional<UInt>> = Containers.option(Unsigned.U32)
+        private val FOUR_ENCODER: Codec<Optional<ULong>> = Containers.option(Unsigned.U64)
         private val FIVE_ENCODER: Codec<Optional<Int128>> = Containers.option(Scalars.U128)
         private val SIX_ENCODER: Codec<Optional<Byte>> = Containers.option(Scalars.I8)
         private val SEVEN_ENCODER: Codec<Optional<Short>> = Containers.option(Scalars.I16)
@@ -44,28 +45,28 @@ private constructor(
 
         /** Creates a builder of the `One` case. */
         @JvmStatic
-        fun one(value: Byte?): IntegerCasesBuilder =
+        fun one(value: UByte?): IntegerCasesBuilder =
             IntegerCasesBuilder(1) { writer ->
                 ONE_ENCODER.encode(Optional.ofNullable(value), writer)
             }
 
         /** Creates a builder of the `Two` case. */
         @JvmStatic
-        fun two(value: Short?): IntegerCasesBuilder =
+        fun two(value: UShort?): IntegerCasesBuilder =
             IntegerCasesBuilder(2) { writer ->
                 TWO_ENCODER.encode(Optional.ofNullable(value), writer)
             }
 
         /** Creates a builder of the `Three` case. */
         @JvmStatic
-        fun three(value: Int?): IntegerCasesBuilder =
+        fun three(value: UInt?): IntegerCasesBuilder =
             IntegerCasesBuilder(3) { writer ->
                 THREE_ENCODER.encode(Optional.ofNullable(value), writer)
             }
 
         /** Creates a builder of the `Four` case. */
         @JvmStatic
-        fun four(value: Long?): IntegerCasesBuilder =
+        fun four(value: ULong?): IntegerCasesBuilder =
             IntegerCasesBuilder(4) { writer ->
                 FOUR_ENCODER.encode(Optional.ofNullable(value), writer)
             }

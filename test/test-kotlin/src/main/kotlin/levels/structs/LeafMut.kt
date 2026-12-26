@@ -21,7 +21,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : LeafView, LeafViewMut {
-    override val value: Int
+    override val value: UInt
         get() = asRef().value
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -41,8 +41,8 @@ private constructor(
     }
 
     /** Sets the `value` field. */
-    override fun setValue(value: Int) {
-        Structs.putInt(bytes_, start_, value)
+    override fun setValue(value: UInt) {
+        Structs.putInt(bytes_, start_, value.toInt())
     }
 
     companion object {

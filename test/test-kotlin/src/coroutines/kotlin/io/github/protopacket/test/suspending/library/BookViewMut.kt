@@ -9,5 +9,5 @@ package io.github.protopacket.test.suspending.library
  */
 interface BookViewMut : BookView {
     /** Sets the `id` field. */
-    fun setId(id: Int)
+    fun setId(id: UInt)
 }

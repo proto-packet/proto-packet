@@ -21,7 +21,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : AmountView, AmountViewMut {
-    override val units: Int
+    override val units: UInt
         get() = asRef().units
 
     override val currency: Currency
@@ -44,8 +44,8 @@ private constructor(
     }
 
     /** Sets the `units` field. */
-    override fun setUnits(units: Int) {
-        Structs.putInt(bytes_, start_, units)
+    override fun setUnits(units: UInt) {
+        Structs.putInt(bytes_, start_, units.toInt())
     }
 
     /** Sets the `currency` field. */

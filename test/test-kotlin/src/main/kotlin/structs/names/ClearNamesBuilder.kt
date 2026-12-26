@@ -8,9 +8,9 @@ import io.github.protopacket.Writer
 /** A builder of a [ClearNames], which encodes its fields without creating the struct. */
 class ClearNamesBuilder(
     /** A field without a clear function, since it isn't optional. */
-    val name: Byte,
+    val name: UByte,
     /** A field named like the clear function of `name`. */
-    val clearName: Byte,
+    val clearName: UByte,
 ) : Source<ClearNames> {
     override fun encodeTo(writer: Writer) {
         writer.enter()

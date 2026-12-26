@@ -11,7 +11,7 @@ import io.github.protopacket.Source
  */
 interface BookView : Source<Book> {
     /** The `id` field. */
-    val id: Int
+    val id: UInt
 
     /** The `title` field. */
     val title: String

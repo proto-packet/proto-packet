@@ -14,5 +14,5 @@ interface FlagsView : Source<Flags> {
     val set: Boolean
 
     /** An optional field, which keeps the struct fixed-size. */
-    val count: Byte?
+    val count: UByte?
 }

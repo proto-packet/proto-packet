@@ -17,14 +17,14 @@ private constructor(
     private val start_: kotlin.Int,
     private val end_: kotlin.Int,
 ) : Vec3View {
-    override val first: kotlin.Int
-        get() = Read.u32(bytes_, start_)
+    override val first: UInt
+        get() = Read.u32(bytes_, start_).toUInt()
 
-    override val when_: kotlin.Int
-        get() = Read.u32(bytes_, start_ + 4)
+    override val when_: UInt
+        get() = Read.u32(bytes_, start_ + 4).toUInt()
 
-    override val copy_: kotlin.Int
-        get() = Read.u32(bytes_, start_ + 8)
+    override val copy_: UInt
+        get() = Read.u32(bytes_, start_ + 8).toUInt()
 
     override val count: IntRef
         get() = IntRef.VIEWER.view(bytes_, start_ + 12, start_ + 16)

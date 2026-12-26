@@ -9,5 +9,5 @@ package generic_names.structs
  */
 interface AViewMut : AView {
     /** Sets the `one` field. */
-    fun setOne(one: Byte)
+    fun setOne(one: UByte)
 }

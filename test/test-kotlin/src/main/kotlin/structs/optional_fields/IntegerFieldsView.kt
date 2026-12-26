@@ -12,16 +12,16 @@ import io.github.protopacket.types.Int128
  */
 interface IntegerFieldsView : Source<IntegerFields> {
     /** An optional `u8` field. */
-    val one: Byte?
+    val one: UByte?
 
     /** An optional `u16` field. */
-    val two: Short?
+    val two: UShort?
 
     /** An optional `u32` field. */
-    val three: Int?
+    val three: UInt?
 
     /** An optional `u64` field. */
-    val four: Long?
+    val four: ULong?
 
     /** An optional `u128` field. */
     val five: Int128?

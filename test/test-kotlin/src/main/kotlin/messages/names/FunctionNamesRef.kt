@@ -20,52 +20,52 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : FunctionNamesView {
-    override val default: Byte?
+    override val default: UByte?
         get() =
             Messages.find(bytes_, start_, end_, 1).let {
-                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it)).toUByte()
             }
 
-    override val new: Byte?
+    override val new: UByte?
         get() =
             Messages.find(bytes_, start_, end_, 2).let {
-                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it)).toUByte()
             }
 
-    override val validate: Byte?
+    override val validate: UByte?
         get() =
             Messages.find(bytes_, start_, end_, 3).let {
-                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it)).toUByte()
             }
 
-    override val asBytes: Byte?
+    override val asBytes: UByte?
         get() =
             Messages.find(bytes_, start_, end_, 4).let {
-                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it)).toUByte()
             }
 
-    override val unknownFields_: Byte?
+    override val unknownFields_: UByte?
         get() =
             Messages.find(bytes_, start_, end_, 5).let {
-                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it)).toUByte()
             }
 
-    override val encodeToVec: Byte?
+    override val encodeToVec: UByte?
         get() =
             Messages.find(bytes_, start_, end_, 6).let {
-                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it)).toUByte()
             }
 
-    override val min: Byte?
+    override val min: UByte?
         get() =
             Messages.find(bytes_, start_, end_, 7).let {
-                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it)).toUByte()
             }
 
-    override val into: Byte?
+    override val into: UByte?
         get() =
             Messages.find(bytes_, start_, end_, 8).let {
-                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it)).toUByte()
             }
 
     override val unknownFields: List<UnknownField>

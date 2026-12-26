@@ -15,12 +15,12 @@ class ShapeBuf private constructor(private var bytes_: ByteArray) : ShapeView {
 
     override fun tagNumber(): Int = asRef().tagNumber()
 
-    override fun asCircle(): Int? = asRef().asCircle()
+    override fun asCircle(): UInt? = asRef().asCircle()
 
     override fun asName(): String? = asRef().asName()
 
     /** Sets the value to the `Circle` case. */
-    fun setCircle(value: Int) {
+    fun setCircle(value: UInt) {
         bytes_ = ShapeBuilder.circle(value).encode()
     }
 

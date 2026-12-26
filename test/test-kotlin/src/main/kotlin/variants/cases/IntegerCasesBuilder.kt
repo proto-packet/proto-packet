@@ -29,23 +29,23 @@ private constructor(
     companion object {
         /** Creates a builder of the `One` case. */
         @JvmStatic
-        fun one(value: Byte): IntegerCasesBuilder =
+        fun one(value: UByte): IntegerCasesBuilder =
             IntegerCasesBuilder(1) { writer -> writer.writeByte(value.toInt()) }
 
         /** Creates a builder of the `Two` case. */
         @JvmStatic
-        fun two(value: Short): IntegerCasesBuilder =
+        fun two(value: UShort): IntegerCasesBuilder =
             IntegerCasesBuilder(2) { writer -> writer.writeShort(value.toInt()) }
 
         /** Creates a builder of the `Three` case. */
         @JvmStatic
-        fun three(value: Int): IntegerCasesBuilder =
-            IntegerCasesBuilder(3) { writer -> writer.writeInt(value) }
+        fun three(value: UInt): IntegerCasesBuilder =
+            IntegerCasesBuilder(3) { writer -> writer.writeInt(value.toInt()) }
 
         /** Creates a builder of the `Four` case. */
         @JvmStatic
-        fun four(value: Long): IntegerCasesBuilder =
-            IntegerCasesBuilder(4) { writer -> writer.writeLong(value) }
+        fun four(value: ULong): IntegerCasesBuilder =
+            IntegerCasesBuilder(4) { writer -> writer.writeLong(value.toLong()) }
 
         /** Creates a builder of the `Five` case. */
         @JvmStatic

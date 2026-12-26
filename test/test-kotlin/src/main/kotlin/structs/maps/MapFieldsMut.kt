@@ -25,7 +25,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : MapFieldsView, MapFieldsViewMut {
-    override val one: Map<Int, Long>
+    override val one: Map<UInt, ULong>
         get() = asRef().one
 
     override val two: Map<String, String>
@@ -37,13 +37,13 @@ private constructor(
     override val four: Map<ByteList, List<String>>
         get() = asRef().four
 
-    override val five: Map<Byte, Map<Byte, Boolean>>
+    override val five: Map<UByte, Map<UByte, Boolean>>
         get() = asRef().five
 
     override val six: Map<UUID, List<Float>>?
         get() = asRef().six
 
-    override val seven: Map<Int, EmptyRef>
+    override val seven: Map<UInt, EmptyRef>
         get() = asRef().seven
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */

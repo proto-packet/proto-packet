@@ -11,7 +11,7 @@ import io.github.protopacket.test.core.money.Amount
 /** A builder of a [Card], which encodes its fields without creating the struct. */
 class CardBuilder(
     /** The rank. */
-    val rank: Byte,
+    val rank: UByte,
     /** The price. */
     val price: Source<Amount>,
 ) : Source<Card> {

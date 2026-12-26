@@ -15,7 +15,7 @@ import levels.structs.LeafView
  */
 interface VineView : MessageView<Vine> {
     /** A number, which has no levels. */
-    val length: Int?
+    val length: UInt?
 
     /** A struct of one level. */
     val leaf: LeafView?

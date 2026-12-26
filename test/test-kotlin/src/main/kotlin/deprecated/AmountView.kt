@@ -15,10 +15,10 @@ interface AmountView : Source<Amount> {
     fun tagNumber(): Int
 
     /** A number. */
-    fun asNumber(): Int?
+    fun asNumber(): UInt?
 
     /** An old number. Use a number instead. */
-    @Deprecated("Deprecated in the schema.") fun asOldNumber(): Short?
+    @Deprecated("Deprecated in the schema.") fun asOldNumber(): UShort?
 
     /** No amount. Use a number of 0 instead. */
     @Deprecated("Deprecated in the schema.") fun isNothing(): Boolean

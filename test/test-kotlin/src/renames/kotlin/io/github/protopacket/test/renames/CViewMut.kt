@@ -9,5 +9,5 @@ package io.github.protopacket.test.renames
  */
 interface CViewMut : CView {
     /** Sets the `value` field. */
-    fun setValue(value: Byte)
+    fun setValue(value: UByte)
 }

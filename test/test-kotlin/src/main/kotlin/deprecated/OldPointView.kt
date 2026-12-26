@@ -13,5 +13,5 @@ import io.github.protopacket.Source
 @Suppress("DEPRECATION")
 interface OldPointView : Source<OldPoint> {
     /** The x coordinate. */
-    val x: Byte
+    val x: UByte
 }

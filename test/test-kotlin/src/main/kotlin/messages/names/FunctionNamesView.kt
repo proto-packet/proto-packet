@@ -13,28 +13,28 @@ import io.github.protopacket.types.UnknownField
  */
 interface FunctionNamesView : MessageView<FunctionNames> {
     /** A field named like the function that creates a native message. */
-    val default: Byte?
+    val default: UByte?
 
     /** A field named like a constructor. */
-    val new: Byte?
+    val new: UByte?
 
     /** A field named like the function that validates an encoded message. */
-    val validate: Byte?
+    val validate: UByte?
 
     /** A field named like the function that gets the bytes of an encoded message. */
-    val asBytes: Byte?
+    val asBytes: UByte?
 
     /** A field named like the function that gets the unknown fields of a native message. */
-    val unknownFields_: Byte?
+    val unknownFields_: UByte?
 
     /** A field named like the function that encodes a value to new bytes. */
-    val encodeToVec: Byte?
+    val encodeToVec: UByte?
 
     /** A field named like the function that gets the smaller of two values. */
-    val min: Byte?
+    val min: UByte?
 
     /** A field named like the function that converts a value. */
-    val into: Byte?
+    val into: UByte?
 
     /**
      * The fields the message doesn't know, which it writes back.

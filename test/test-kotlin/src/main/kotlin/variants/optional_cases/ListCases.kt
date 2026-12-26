@@ -17,6 +17,7 @@ import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Optional
 import java.util.SortedMap
 
@@ -46,7 +47,7 @@ sealed interface ListCases : Packet, Comparable<ListCases>, ListCasesView {
     override fun asTwo(): Optional<ByteList>? =
         (this as? Two)?.let { Optional.ofNullable(it.value) }
 
-    override fun asThree(): Optional<SortedMap<String, Byte>>? =
+    override fun asThree(): Optional<SortedMap<String, UByte>>? =
         (this as? Three)?.let { Optional.ofNullable(it.value) }
 
     override fun compareTo(other: ListCases): Int =
@@ -250,12 +251,12 @@ sealed interface ListCases : Packet, Comparable<ListCases>, ListCasesView {
     class Three
     internal constructor(
         /** The value. */
-        val value: SortedMap<String, Byte>?,
+        val value: SortedMap<String, UByte>?,
         unit: Unit,
     ) : ListCases {
         /** Creates the case. */
         constructor(
-            value: Map<String, Byte>?
+            value: Map<String, UByte>?
         ) : this(value?.let { Containers.copyMap(it, Scalars.STRING) }, Unit)
 
         override fun tagNumber(): Int = 3
@@ -340,7 +341,7 @@ sealed interface ListCases : Packet, Comparable<ListCases>, ListCasesView {
     private object Codecs {
         val ONE_CODEC: Codec<Optional<ByteList>> = Containers.option(Lists.u8List(3))
         val TWO_CODEC: Codec<Optional<ByteList>> = Containers.option(Lists.U8_LIST)
-        val THREE_CODEC: Codec<Optional<SortedMap<String, Byte>>> =
-            Containers.option(Containers.map(Scalars.STRING, Scalars.U8))
+        val THREE_CODEC: Codec<Optional<SortedMap<String, UByte>>> =
+            Containers.option(Containers.map(Scalars.STRING, Unsigned.U8))
     }
 }

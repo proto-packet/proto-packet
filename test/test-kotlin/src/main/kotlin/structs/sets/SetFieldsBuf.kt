@@ -16,6 +16,7 @@ import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.SortedSet
 import java.util.UUID
 import structs.empty.Empty
@@ -26,7 +27,7 @@ import structs.nested.PointRef
 /** A buf of a [SetFields]: its bytes, which its setters rewrite. */
 class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     SetFieldsView, SetFieldsViewMut {
-    override val one: Set<Int>
+    override val one: Set<UInt>
         get() = asRef().one
 
     override val two: Set<String>
@@ -38,7 +39,7 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     override val four: Set<ByteList>
         get() = asRef().four
 
-    override val five: Set<Set<Byte>>
+    override val five: Set<Set<UByte>>
         get() = asRef().five
 
     override val six: Set<UUID>?
@@ -54,7 +55,7 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     fun asRef(): SetFieldsRef = SetFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: Collection<Int>) {
+    fun setOne(one: Collection<UInt>) {
         val writer: Writer = Writer()
         writer.enter()
         ONE_ENCODER.encode(one, writer)
@@ -62,12 +63,12 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Adds the `value` to the `one` field. Returns if it wasn't in the set. */
-    fun addOneElement(value: Int): Boolean {
+    fun addOneElement(value: UInt): Boolean {
         val writer: Writer =
             Edits.setWithElement(
                 bytes_,
                 Structs.entry(bytes_, 1, 7, 0, bytes_.size),
-                Scalars.U32,
+                Unsigned.U32,
                 value,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 1, 7, 0, writer)
@@ -75,12 +76,12 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Removes the `value` from the `one` field. Returns if it was in the set. */
-    fun removeOneElement(value: Int): Boolean {
+    fun removeOneElement(value: UInt): Boolean {
         val writer: Writer =
             Edits.setWithoutElement(
                 bytes_,
                 Structs.entry(bytes_, 1, 7, 0, bytes_.size),
-                Scalars.U32,
+                Unsigned.U32,
                 value,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 1, 7, 0, writer)
@@ -190,7 +191,7 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `five` field. */
-    fun setFive(five: Collection<SortedSet<Byte>>) {
+    fun setFive(five: Collection<SortedSet<UByte>>) {
         val writer: Writer = Writer()
         writer.enter()
         FIVE_ENCODER.encode(five, writer)
@@ -198,12 +199,12 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Adds the `value` to the `five` field. Returns if it wasn't in the set. */
-    fun addFiveElement(value: SortedSet<Byte>): Boolean {
+    fun addFiveElement(value: SortedSet<UByte>): Boolean {
         val writer: Writer =
             Edits.setWithElement(
                 bytes_,
                 Structs.entry(bytes_, 1, 7, 4, bytes_.size),
-                Containers.set(Scalars.U8),
+                Containers.set(Unsigned.U8),
                 value,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 1, 7, 4, writer)
@@ -211,12 +212,12 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Removes the `value` from the `five` field. Returns if it was in the set. */
-    fun removeFiveElement(value: SortedSet<Byte>): Boolean {
+    fun removeFiveElement(value: SortedSet<UByte>): Boolean {
         val writer: Writer =
             Edits.setWithoutElement(
                 bytes_,
                 Structs.entry(bytes_, 1, 7, 4, bytes_.size),
-                Containers.set(Scalars.U8),
+                Containers.set(Unsigned.U8),
                 value,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 1, 7, 4, writer)
@@ -351,12 +352,12 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     companion object {
-        private val ONE_ENCODER: Encoder<Collection<Int>> = Encoders.set(Scalars.U32)
+        private val ONE_ENCODER: Encoder<Collection<UInt>> = Encoders.set(Unsigned.U32)
         private val TWO_ENCODER: Encoder<Collection<String>> = Encoders.set(Scalars.STRING)
         private val THREE_ENCODER: Encoder<Collection<Point>> = Encoders.set(Point.CODEC)
         private val FOUR_ENCODER: Encoder<Collection<ByteList>> = Encoders.set(Lists.U8_LIST)
-        private val FIVE_ENCODER: Encoder<Collection<SortedSet<Byte>>> =
-            Encoders.set(Containers.set(Scalars.U8))
+        private val FIVE_ENCODER: Encoder<Collection<SortedSet<UByte>>> =
+            Encoders.set(Containers.set(Unsigned.U8))
         private val SIX_ENCODER: Encoder<Collection<UUID>> = Encoders.set(Scalars.UUID_CODEC)
         private val SEVEN_ENCODER: Encoder<Collection<Empty>> = Encoders.set(Empty.CODEC)
         private val EIGHT_ENCODER: Encoder<Collection<Boolean>> = Encoders.set(Scalars.BOOL)

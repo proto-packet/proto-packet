@@ -15,8 +15,9 @@ import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.BooleanList
-import io.github.protopacket.types.ShortList
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import java.util.SortedMap
 import java.util.SortedSet
@@ -28,7 +29,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : CollectionsView {
-    override val one: List<Int>?
+    override val one: List<UInt>?
         get() =
             Messages.find(bytes_, start_, end_, 1).let {
                 if (it < 0) null
@@ -49,7 +50,7 @@ private constructor(
                 else THREE_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val four: List<Short>?
+    override val four: List<UShort>?
         get() =
             Messages.find(bytes_, start_, end_, 4).let {
                 if (it < 0) null
@@ -70,7 +71,7 @@ private constructor(
                 else SIX_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val seven: Map<String, Int>?
+    override val seven: Map<String, UInt>?
         get() =
             Messages.find(bytes_, start_, end_, 7).let {
                 if (it < 0) null
@@ -127,26 +128,26 @@ private constructor(
 
         private val TWO_CODEC: Codec<List<String>> = Containers.list(Scalars.STRING)
         private val THREE_CODEC: Codec<List<Entry>> = Containers.list(Entry.CODEC)
-        private val FOUR_CODEC: Codec<ShortList> = Lists.u16List(3)
+        private val FOUR_CODEC: Codec<UShortList> = Unsigned.u16List(3)
         private val FIVE_CODEC: Codec<BooleanList> = Lists.boolList(10)
         private val SIX_CODEC: Codec<List<String>> = Containers.array(Scalars.STRING, 2)
-        private val SEVEN_CODEC: Codec<SortedMap<String, Int>> =
-            Containers.map(Scalars.STRING, Scalars.U32)
+        private val SEVEN_CODEC: Codec<SortedMap<String, UInt>> =
+            Containers.map(Scalars.STRING, Unsigned.U32)
         private val EIGHT_CODEC: Codec<SortedMap<Entry, Entry>> =
             Containers.map(Entry.CODEC, Entry.CODEC)
         private val NINE_CODEC: Codec<List<Entry>> = Containers.array(Entry.CODEC, 2)
         private val TEN_CODEC: Codec<SortedSet<Entry>> = Containers.set(Entry.CODEC)
-        private val ONE_VIEWER: Viewer<List<Int>> =
-            Views.list(Scalars.U32, Views.decoded(Scalars.U32))
+        private val ONE_VIEWER: Viewer<List<UInt>> =
+            Views.list(Unsigned.U32, Views.decoded(Unsigned.U32))
         private val TWO_VIEWER: Viewer<List<String>> = Views.list(Scalars.STRING, Views.STRING)
         private val THREE_VIEWER: Viewer<List<EntryRef>> = Views.list(Entry.CODEC, EntryRef.VIEWER)
-        private val FOUR_VIEWER: Viewer<List<Short>> =
-            Views.array(Scalars.U16, Views.decoded(Scalars.U16), 3)
+        private val FOUR_VIEWER: Viewer<List<UShort>> =
+            Views.array(Unsigned.U16, Views.decoded(Unsigned.U16), 3)
         private val FIVE_VIEWER: Viewer<List<Boolean>> =
             Views.array(Scalars.BOOL, Views.decoded(Scalars.BOOL), 10)
         private val SIX_VIEWER: Viewer<List<String>> = Views.array(Scalars.STRING, Views.STRING, 2)
-        private val SEVEN_VIEWER: Viewer<Map<String, Int>> =
-            Views.map(Scalars.STRING, Views.STRING, Scalars.U32, Views.decoded(Scalars.U32))
+        private val SEVEN_VIEWER: Viewer<Map<String, UInt>> =
+            Views.map(Scalars.STRING, Views.STRING, Unsigned.U32, Views.decoded(Unsigned.U32))
         private val EIGHT_VIEWER: Viewer<Map<EntryRef, EntryRef>> =
             Views.map(Entry.CODEC, EntryRef.VIEWER, Entry.CODEC, EntryRef.VIEWER)
         private val NINE_VIEWER: Viewer<List<EntryRef>> =
@@ -193,7 +194,7 @@ private constructor(
             while (fields.next()) {
                 when (fields.tagNumber()) {
                     1 -> {
-                        Lists.U32_LIST.validate(bytes, fields.start(), fields.end(), levels_ - 1)
+                        Unsigned.U32_LIST.validate(bytes, fields.start(), fields.end(), levels_ - 1)
                     }
                     2 -> {
                         TWO_CODEC.validate(bytes, fields.start(), fields.end(), levels_ - 1)

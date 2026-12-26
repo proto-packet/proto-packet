@@ -13,8 +13,8 @@ interface PairViewMut : PairView {
      *
      * A `null` clears it.
      */
-    fun setFirst(first: Byte?)
+    fun setFirst(first: UByte?)
 
     /** Sets the `second` field. */
-    fun setSecond(second: Short)
+    fun setSecond(second: UShort)
 }

@@ -11,8 +11,8 @@ import io.github.protopacket.Source
  */
 interface PaddedView : Source<Padded> {
     /** The small field. */
-    val small: Byte
+    val small: UByte
 
     /** The large field. */
-    val large: Int
+    val large: UInt
 }

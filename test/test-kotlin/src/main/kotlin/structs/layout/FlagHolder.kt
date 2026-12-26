@@ -31,7 +31,7 @@ import io.github.protopacket.json.JsonWriter
  */
 class FlagHolder(
     /** A field before the struct. */
-    override val first: Byte,
+    override val first: UByte,
     /** The struct, with its own bits inside it. */
     override val flags: Flags,
     /** A `bool` field, in the bits of this struct. */
@@ -39,7 +39,7 @@ class FlagHolder(
 ) : Packet, Comparable<FlagHolder>, FlagHolderView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
-        first: Byte = this.first,
+        first: UByte = this.first,
         flags: Flags = this.flags,
         last: Boolean = this.last,
     ): FlagHolder = FlagHolder(first, flags, last)
@@ -55,7 +55,7 @@ class FlagHolder(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("first")
-        writer.value(this.first.toUByte().toLong())
+        writer.value(this.first.toLong())
         writer.name("flags")
         this.flags.writeJson(writer)
         writer.name("last")
@@ -64,7 +64,7 @@ class FlagHolder(
     }
 
     override fun compareTo(other: FlagHolder): Int {
-        var order: Int = this.first.toUByte().compareTo(other.first.toUByte())
+        var order: Int = this.first.compareTo(other.first)
         if (order != 0) {
             return order
         }
@@ -96,7 +96,7 @@ class FlagHolder(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("FlagHolder(")
         text.append("first=")
-        text.append(this.first.toUByte())
+        text.append(this.first)
         text.append(", flags=")
         text.append(this.flags)
         text.append(", last=")
@@ -139,7 +139,7 @@ class FlagHolder(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): FlagHolder {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 4)
-            val first: Byte = Read.u8(bytes, start)
+            val first: UByte = Read.u8(bytes, start).toUByte()
             val flags: Flags = Flags.decode(bytes, start + 1, start + 3, levels_ - 1)
             val last: Boolean = Read.bit(bytes, start + 3, 0)
             Read.checkBitPadding(bytes, start + 3, 1)
@@ -169,13 +169,13 @@ class FlagHolder(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): FlagHolder {
             reader.enter()
-            var first: Byte? = null
+            var first: UByte? = null
             var flags: Flags? = null
             var last: Boolean? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "first")
-                first = Json.readInt(reader, 0, 0xFF).toByte()
+                first = Json.readInt(reader, 0, 0xFF).toUByte()
                 Json.element(reader, "flags")
                 flags = Flags.readJson(reader)
                 Json.element(reader, "last")
@@ -189,7 +189,7 @@ class FlagHolder(
                     when (name) {
                         "first" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            first = Json.readInt(reader, 0, 0xFF).toByte()
+                            first = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         "flags" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)

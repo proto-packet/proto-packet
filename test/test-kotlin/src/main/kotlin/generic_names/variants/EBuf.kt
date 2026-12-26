@@ -17,7 +17,7 @@ class EBuf private constructor(private var bytes_: ByteArray) : EView {
 
     override fun isNone(): Boolean = asRef().isNone()
 
-    override fun asOne(): Byte? = asRef().asOne()
+    override fun asOne(): UByte? = asRef().asOne()
 
     /** Sets the value to the `None` case. */
     fun setNone() {
@@ -25,7 +25,7 @@ class EBuf private constructor(private var bytes_: ByteArray) : EView {
     }
 
     /** Sets the value to the `One` case. */
-    fun setOne(value: Byte) {
+    fun setOne(value: UByte) {
         bytes_ = EBuilder.one(value).encode()
     }
 

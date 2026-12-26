@@ -3,7 +3,7 @@
 package boxing
 
 import io.github.protopacket.Source
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UShortList
 
 /**
  * The setters of the fixed-size fields of a [BoxedFields], which its mut and its buf share.
@@ -22,14 +22,14 @@ interface BoxedFieldsViewMut : BoxedFieldsView {
     fun setTwo(two: Source<Point>?)
 
     /** Sets the `three` field. */
-    fun setThree(three: ShortList)
+    fun setThree(three: UShortList)
 
     /**
      * Sets the element at the `index` of the `three` field.
      *
      * @throws IndexOutOfBoundsException if the `index` is past the last element
      */
-    fun setThreeAt(index: Int, value: Short)
+    fun setThreeAt(index: Int, value: UShort)
 
     /** Sets the `five` field. */
     fun setFive(five: Color)

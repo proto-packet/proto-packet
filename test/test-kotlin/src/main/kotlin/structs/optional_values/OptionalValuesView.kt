@@ -12,16 +12,16 @@ import java.util.Optional
  */
 interface OptionalValuesView : Source<OptionalValues> {
     /** A list of optional fixed-size values. */
-    val one: List<Optional<Int>>
+    val one: List<Optional<UInt>>
 
     /** An array of optional variable-size values. */
     val two: List<Optional<String>>
 
     /** A map of optional keys to optional values. */
-    val three: Map<out Optional<Byte>, Optional<String>>
+    val three: Map<out Optional<UByte>, Optional<String>>
 
     /** An optional field of an optional fixed-size value. */
-    val four: Optional<Byte>?
+    val four: Optional<UByte>?
 
     /** An optional field of an optional variable-size value. */
     val five: Optional<String>?

@@ -24,7 +24,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : SetFieldsView, SetFieldsViewMut {
-    override val one: Set<Int>
+    override val one: Set<UInt>
         get() = asRef().one
 
     override val two: Set<String>
@@ -36,7 +36,7 @@ private constructor(
     override val four: Set<ByteList>
         get() = asRef().four
 
-    override val five: Set<Set<Byte>>
+    override val five: Set<Set<UByte>>
         get() = asRef().five
 
     override val six: Set<UUID>?

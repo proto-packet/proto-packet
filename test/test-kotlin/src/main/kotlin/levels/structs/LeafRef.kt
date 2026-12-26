@@ -17,8 +17,8 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : LeafView {
-    override val value: Int
-        get() = Read.u32(bytes_, start_)
+    override val value: UInt
+        get() = Read.u32(bytes_, start_).toUInt()
 
     /** Decodes the value. */
     fun decode(): Leaf = Views.decode(Leaf.CODEC, bytes_, start_, end_)

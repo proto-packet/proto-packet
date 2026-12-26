@@ -11,5 +11,5 @@ import io.github.protopacket.Source
  */
 interface NodeView : Source<Node> {
     /** The value. */
-    val value: Byte
+    val value: UByte
 }

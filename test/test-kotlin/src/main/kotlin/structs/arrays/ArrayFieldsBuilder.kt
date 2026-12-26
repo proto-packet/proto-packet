@@ -13,8 +13,9 @@ import io.github.protopacket.codec.Scalars
 import io.github.protopacket.types.BooleanList
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.FloatList
-import io.github.protopacket.types.IntList
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import structs.nested.Point
 
 /** A builder of a [ArrayFields], which encodes its fields without creating the struct. */
@@ -28,9 +29,9 @@ class ArrayFieldsBuilder(
     /** An array of arrays. */
     val four: List<ByteList>,
     /** An optional array. */
-    val five: ShortList? = null,
+    val five: UShortList? = null,
     /** A list of arrays. */
-    val six: List<IntList>,
+    val six: List<UIntList>,
     /** An array of variable-size elements. */
     val seven: List<String>,
     /** An optional array of variable-size elements. */
@@ -70,8 +71,8 @@ class ArrayFieldsBuilder(
         private val THREE_ENCODER: Encoder<List<Source<Point>>> =
             Encoders.array(Encoders.source(Point.CODEC), 2)
         private val FOUR_ENCODER: Codec<List<ByteList>> = Containers.array(Lists.u8List(3), 2)
-        private val FIVE_ENCODER: Codec<ShortList> = Lists.u16List(4)
-        private val SIX_ENCODER: Codec<List<IntList>> = Containers.list(Lists.u32List(2))
+        private val FIVE_ENCODER: Codec<UShortList> = Unsigned.u16List(4)
+        private val SIX_ENCODER: Codec<List<UIntList>> = Containers.list(Unsigned.u32List(2))
         private val SEVEN_ENCODER: Codec<List<String>> = Containers.array(Scalars.STRING, 2)
         private val EIGHT_ENCODER: Codec<List<ByteList>> = Containers.array(Lists.U8_LIST, 2)
     }

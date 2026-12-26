@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views
 /** A buf of a [FlagHolder]: its bytes, which its setters rewrite. */
 class FlagHolderBuf private constructor(private var bytes_: ByteArray) :
     FlagHolderView, FlagHolderViewMut {
-    override val first: Byte
+    override val first: UByte
         get() = asRef().first
 
     override val flags: FlagsRef
@@ -25,7 +25,7 @@ class FlagHolderBuf private constructor(private var bytes_: ByteArray) :
     fun asRef(): FlagHolderRef = FlagHolderRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `first` field. */
-    override fun setFirst(first: Byte) {
+    override fun setFirst(first: UByte) {
         Structs.putByte(bytes_, 0, first.toInt())
     }
 

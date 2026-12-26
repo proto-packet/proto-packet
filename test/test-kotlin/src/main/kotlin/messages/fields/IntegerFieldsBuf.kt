@@ -19,16 +19,16 @@ import io.github.protopacket.types.UnknownField
  */
 class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
     IntegerFieldsView, MutableMessage<IntegerFields> {
-    override val one: Byte?
+    override val one: UByte?
         get() = asRef().one
 
-    override val two: Short?
+    override val two: UShort?
         get() = asRef().two
 
-    override val three: Int?
+    override val three: UInt?
         get() = asRef().three
 
-    override val four: Long?
+    override val four: ULong?
         get() = asRef().four
 
     override val five: Int128?
@@ -62,7 +62,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setOne(one: Byte?) {
+    fun setOne(one: UByte?) {
         if (one == null) {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
@@ -78,7 +78,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Short?) {
+    fun setTwo(two: UShort?) {
         if (two == null) {
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
@@ -94,13 +94,13 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setThree(three: Int?) {
+    fun setThree(three: UInt?) {
         if (three == null) {
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            writer.writeInt(three)
+            writer.writeInt(three.toInt())
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
     }
@@ -110,13 +110,13 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setFour(four: Long?) {
+    fun setFour(four: ULong?) {
         if (four == null) {
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            writer.writeLong(four)
+            writer.writeLong(four.toLong())
             bytes_ = Messages.setField(bytes_, 4, writer)
         }
     }

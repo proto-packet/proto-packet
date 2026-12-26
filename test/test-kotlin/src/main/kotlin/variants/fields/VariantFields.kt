@@ -36,13 +36,13 @@ class VariantFields(
     /** An optional variant field. */
     override val two: Shape? = null,
     /** A field after the variant fields. */
-    override val three: Byte,
+    override val three: UByte,
 ) : Packet, Comparable<VariantFields>, VariantFieldsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
         one: Shape = this.one,
         two: Shape? = this.two,
-        three: Byte = this.three,
+        three: UByte = this.three,
     ): VariantFields = VariantFields(one, two, three)
 
     override fun encodeTo(writer: Writer) {
@@ -66,7 +66,7 @@ class VariantFields(
             this.two.writeJson(writer)
         }
         writer.name("three")
-        writer.value(this.three.toUByte().toLong())
+        writer.value(this.three.toLong())
         writer.endObject()
     }
 
@@ -82,7 +82,7 @@ class VariantFields(
         if (order != 0) {
             return order
         }
-        order = this.three.toUByte().compareTo(other.three.toUByte())
+        order = this.three.compareTo(other.three)
         if (order != 0) {
             return order
         }
@@ -114,7 +114,7 @@ class VariantFields(
             text.append(this.two)
         }
         text.append(", three=")
-        text.append(this.three.toUByte())
+        text.append(this.three)
         return text.append(')').toString()
     }
 
@@ -153,7 +153,7 @@ class VariantFields(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): VariantFields {
             Read.checkLevels(levels_)
             Read.checkMinSize(start, end, 5)
-            val three: Byte = Read.u8(bytes, start)
+            val three: UByte = Read.u8(bytes, start).toUByte()
             val ends: Int = start + 1
             var entryStart: Int = ends + 4
             var entryEnd: Int = Read.end(bytes, ends, 0, entryStart, end)
@@ -191,7 +191,7 @@ class VariantFields(
             reader.enter()
             var one: Shape? = null
             var two: Shape? = null
-            var three: Byte? = null
+            var three: UByte? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "one")
@@ -203,7 +203,7 @@ class VariantFields(
                     two = Shape.readJson(reader)
                 }
                 Json.element(reader, "three")
-                three = Json.readInt(reader, 0, 0xFF).toByte()
+                three = Json.readInt(reader, 0, 0xFF).toUByte()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -225,7 +225,7 @@ class VariantFields(
                         }
                         "three" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 2)
-                            three = Json.readInt(reader, 0, 0xFF).toByte()
+                            three = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         else -> reader.skipValue()
                     }

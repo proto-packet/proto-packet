@@ -22,5 +22,5 @@ interface ListCasesView : Source<ListCases> {
     fun asTwo(): Optional<ByteList>?
 
     /** An optional map case. */
-    fun asThree(): Optional<out Map<String, Byte>>?
+    fun asThree(): Optional<out Map<String, UByte>>?
 }

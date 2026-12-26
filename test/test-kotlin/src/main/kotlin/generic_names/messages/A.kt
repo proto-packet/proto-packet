@@ -11,11 +11,11 @@ import io.github.protopacket.codec.MessageReader
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A message named like the generic param of a visitor.
@@ -30,7 +30,7 @@ import io.github.protopacket.types.UnknownField
 class A
 private constructor(
     /** A field. */
-    override val one: Byte?,
+    override val one: UByte?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
@@ -41,7 +41,7 @@ private constructor(
 ) : Packet, Comparable<A>, AView {
     /** Creates a new [A]. */
     constructor(
-        one: Byte? = null,
+        one: UByte? = null,
         unknownFields: List<UnknownField> = emptyList(),
     ) : this(
         one,
@@ -51,7 +51,7 @@ private constructor(
     )
 
     /** Creates a copy of the message, with the given values in place of its own. */
-    fun copy(one: Byte? = this.one, unknownFields: List<UnknownField> = this.unknownFields): A =
+    fun copy(one: UByte? = this.one, unknownFields: List<UnknownField> = this.unknownFields): A =
         A(one, unknownFields)
 
     /**
@@ -100,7 +100,7 @@ private constructor(
         writer.beginObject()
         if (this.one != null) {
             writer.name("one")
-            writer.value(this.one.toUByte().toLong())
+            writer.value(this.one.toLong())
         }
         Messages.writeUnknownJson(this.unknownFields, writer)
         writer.endObject()
@@ -124,7 +124,7 @@ private constructor(
         if (this.one == null) {
             text.append("null")
         } else {
-            text.append(this.one.toUByte())
+            text.append(this.one)
         }
         text.append(", unknownFields=")
         text.append(this.unknownFields)
@@ -164,13 +164,13 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): A {
             Read.checkLevels(levels_)
             val fields: MessageReader = MessageReader(bytes, start, end)
-            var one: Byte? = null
+            var one: UByte? = null
             var unknownFields: List<UnknownField>? = null
             while (fields.next()) {
                 when (fields.tagNumber()) {
                     1 -> {
                         Read.checkSize(fields.start(), fields.end(), 1)
-                        one = Read.u8(bytes, fields.start())
+                        one = Read.u8(bytes, fields.start()).toUByte()
                     }
                     else ->
                         unknownFields =
@@ -211,7 +211,7 @@ private constructor(
             reader.enter()
             reader.beginObject()
             var seen0: Long = 0L
-            var one: Byte? = null
+            var one: UByte? = null
             var unknownFields: List<UnknownField>? = null
             while (reader.hasNext()) {
                 val name: String = reader.nextName()
@@ -221,12 +221,12 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            one = Json.readInt(reader, 0, 0xFF).toByte()
+                            one = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                     }
                     "1" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                        one = Json.decodeBytes(reader, Scalars.U8)
+                        one = Json.decodeBytes(reader, Unsigned.U8)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
                 }

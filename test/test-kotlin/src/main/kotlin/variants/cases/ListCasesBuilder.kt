@@ -11,6 +11,7 @@ import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 
 /** A builder of a [ListCases], which encodes a case without creating the variant. */
 class ListCasesBuilder
@@ -32,8 +33,8 @@ private constructor(
 
     companion object {
         private val ONE_ENCODER: Codec<ByteList> = Lists.u8List(3)
-        private val THREE_ENCODER: Encoder<Map<out String, Byte>> =
-            Encoders.map(Scalars.STRING, Scalars.U8)
+        private val THREE_ENCODER: Encoder<Map<out String, UByte>> =
+            Encoders.map(Scalars.STRING, Unsigned.U8)
         private val FOUR_ENCODER: Encoder<Collection<String>> = Encoders.set(Scalars.STRING)
 
         /** Creates a builder of the `One` case. */
@@ -48,7 +49,7 @@ private constructor(
 
         /** Creates a builder of the `Three` case. */
         @JvmStatic
-        fun three(value: Map<out String, Byte>): ListCasesBuilder =
+        fun three(value: Map<out String, UByte>): ListCasesBuilder =
             ListCasesBuilder(3) { writer -> THREE_ENCODER.encode(value, writer) }
 
         /** Creates a builder of the `Four` case. */

@@ -27,10 +27,10 @@ import io.github.protopacket.json.JsonWriter
 @Suppress("DEPRECATION")
 class OldPoint(
     /** The x coordinate. */
-    override val x: Byte
+    override val x: UByte
 ) : Packet, Comparable<OldPoint>, OldPointView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(x: Byte = this.x): OldPoint = OldPoint(x)
+    fun copy(x: UByte = this.x): OldPoint = OldPoint(x)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
@@ -41,12 +41,12 @@ class OldPoint(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("x")
-        writer.value(this.x.toUByte().toLong())
+        writer.value(this.x.toLong())
         writer.endObject()
     }
 
     override fun compareTo(other: OldPoint): Int {
-        var order: Int = this.x.toUByte().compareTo(other.x.toUByte())
+        var order: Int = this.x.compareTo(other.x)
         if (order != 0) {
             return order
         }
@@ -64,7 +64,7 @@ class OldPoint(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("OldPoint(")
         text.append("x=")
-        text.append(this.x.toUByte())
+        text.append(this.x)
         return text.append(')').toString()
     }
 
@@ -101,7 +101,7 @@ class OldPoint(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): OldPoint {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 1)
-            val x: Byte = Read.u8(bytes, start)
+            val x: UByte = Read.u8(bytes, start).toUByte()
             return OldPoint(x)
         }
 
@@ -128,11 +128,11 @@ class OldPoint(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): OldPoint {
             reader.enter()
-            var x: Byte? = null
+            var x: UByte? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "x")
-                x = Json.readInt(reader, 0, 0xFF).toByte()
+                x = Json.readInt(reader, 0, 0xFF).toUByte()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -142,7 +142,7 @@ class OldPoint(
                     when (name) {
                         "x" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            x = Json.readInt(reader, 0, 0xFF).toByte()
+                            x = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         else -> reader.skipValue()
                     }

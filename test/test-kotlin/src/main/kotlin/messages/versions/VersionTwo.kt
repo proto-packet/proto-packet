@@ -18,6 +18,7 @@ import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A later version of the message, with fields before, between and after the first ones.
@@ -46,7 +47,7 @@ private constructor(
     /** If the message is new. */
     override val isNew: Boolean?,
     /** The id. */
-    override val id: Int?,
+    override val id: UInt?,
     /** The score. */
     override val score: Float?,
     /** The name. */
@@ -64,7 +65,7 @@ private constructor(
     /** Creates a new [VersionTwo]. */
     constructor(
         isNew: Boolean? = null,
-        id: Int? = null,
+        id: UInt? = null,
         score: Float? = null,
         name: String? = null,
         notes: List<String>? = null,
@@ -83,7 +84,7 @@ private constructor(
     /** Creates a copy of the message, with the given values in place of its own. */
     fun copy(
         isNew: Boolean? = this.isNew,
-        id: Int? = this.id,
+        id: UInt? = this.id,
         score: Float? = this.score,
         name: String? = this.name,
         notes: List<String>? = this.notes,
@@ -146,7 +147,7 @@ private constructor(
             }
             if (this.id != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.id)
+                writer.writeInt(this.id.toInt())
             }
             if (this.score != null) {
                 index = Messages.startField(writer, ends, index)
@@ -173,7 +174,7 @@ private constructor(
         }
         if (this.id != null) {
             writer.name("id")
-            writer.value(this.id.toUInt().toLong())
+            writer.value(this.id.toLong())
         }
         if (this.score != null) {
             writer.name("score")
@@ -228,7 +229,7 @@ private constructor(
         if (this.id == null) {
             text.append("null")
         } else {
-            text.append(this.id.toUInt())
+            text.append(this.id)
         }
         text.append(", score=")
         if (this.score == null) {
@@ -291,7 +292,7 @@ private constructor(
             Read.checkLevels(levels_)
             val fields: MessageReader = MessageReader(bytes, start, end)
             var isNew: Boolean? = null
-            var id: Int? = null
+            var id: UInt? = null
             var score: Float? = null
             var name: String? = null
             var notes: List<String>? = null
@@ -304,7 +305,7 @@ private constructor(
                     }
                     2 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
-                        id = Read.u32(bytes, fields.start())
+                        id = Read.u32(bytes, fields.start()).toUInt()
                     }
                     3 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
@@ -356,7 +357,7 @@ private constructor(
             reader.beginObject()
             var seen0: Long = 0L
             var isNew: Boolean? = null
-            var id: Int? = null
+            var id: UInt? = null
             var score: Float? = null
             var name_: String? = null
             var notes: List<String>? = null
@@ -377,7 +378,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            id = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            id = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                     }
                     "score" -> {
@@ -410,7 +411,7 @@ private constructor(
                     }
                     "2" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                        id = Json.decodeBytes(reader, Scalars.U32)
+                        id = Json.decodeBytes(reader, Unsigned.U32)
                     }
                     "3" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 2)

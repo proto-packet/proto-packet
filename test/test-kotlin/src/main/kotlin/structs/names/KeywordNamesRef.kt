@@ -17,8 +17,8 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : KeywordNamesView {
-    override val option: Byte
-        get() = Read.u8(bytes_, start_)
+    override val option: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
     /** Decodes the value. */
     fun decode(): KeywordNames = Views.decode(KeywordNames.CODEC, bytes_, start_, end_)

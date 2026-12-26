@@ -13,7 +13,7 @@ import io.github.protopacket.types.UnknownField
  */
 interface VersionOneView : MessageView<VersionOne> {
     /** The id. */
-    val id: Int?
+    val id: UInt?
 
     /** The name. */
     val name: String?

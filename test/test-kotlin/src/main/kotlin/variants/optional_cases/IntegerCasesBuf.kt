@@ -17,13 +17,13 @@ class IntegerCasesBuf private constructor(private var bytes_: ByteArray) : Integ
 
     override fun tagNumber(): Int = asRef().tagNumber()
 
-    override fun asOne(): Optional<Byte>? = asRef().asOne()
+    override fun asOne(): Optional<UByte>? = asRef().asOne()
 
-    override fun asTwo(): Optional<Short>? = asRef().asTwo()
+    override fun asTwo(): Optional<UShort>? = asRef().asTwo()
 
-    override fun asThree(): Optional<Int>? = asRef().asThree()
+    override fun asThree(): Optional<UInt>? = asRef().asThree()
 
-    override fun asFour(): Optional<Long>? = asRef().asFour()
+    override fun asFour(): Optional<ULong>? = asRef().asFour()
 
     override fun asFive(): Optional<Int128>? = asRef().asFive()
 
@@ -38,22 +38,22 @@ class IntegerCasesBuf private constructor(private var bytes_: ByteArray) : Integ
     override fun asTen(): Optional<Int128>? = asRef().asTen()
 
     /** Sets the value to the `One` case. */
-    fun setOne(value: Byte?) {
+    fun setOne(value: UByte?) {
         bytes_ = IntegerCasesBuilder.one(value).encode()
     }
 
     /** Sets the value to the `Two` case. */
-    fun setTwo(value: Short?) {
+    fun setTwo(value: UShort?) {
         bytes_ = IntegerCasesBuilder.two(value).encode()
     }
 
     /** Sets the value to the `Three` case. */
-    fun setThree(value: Int?) {
+    fun setThree(value: UInt?) {
         bytes_ = IntegerCasesBuilder.three(value).encode()
     }
 
     /** Sets the value to the `Four` case. */
-    fun setFour(value: Long?) {
+    fun setFour(value: ULong?) {
         bytes_ = IntegerCasesBuilder.four(value).encode()
     }
 

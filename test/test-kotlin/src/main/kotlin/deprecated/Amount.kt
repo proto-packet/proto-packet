@@ -10,11 +10,11 @@ import io.github.protopacket.codec.Json
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A variant with deprecated cases, with a value and without one.
@@ -37,10 +37,10 @@ sealed interface Amount : Packet, Comparable<Amount>, AmountView {
     /** Gets the tag number of the case. */
     override fun tagNumber(): Int
 
-    override fun asNumber(): Int? = (this as? Number)?.value
+    override fun asNumber(): UInt? = (this as? Number)?.value
 
     @Deprecated("Deprecated in the schema.")
-    override fun asOldNumber(): Short? = (this as? OldNumber)?.value
+    override fun asOldNumber(): UShort? = (this as? OldNumber)?.value
 
     @Deprecated("Deprecated in the schema.") override fun isNothing(): Boolean = this is Nothing
 
@@ -83,11 +83,11 @@ sealed interface Amount : Packet, Comparable<Amount>, AmountView {
             return when (tagNumber) {
                 1 -> {
                     Read.checkSize(valueStart, end, 4)
-                    Number(Read.u32(bytes, valueStart))
+                    Number(Read.u32(bytes, valueStart).toUInt())
                 }
                 2 -> {
                     Read.checkSize(valueStart, end, 2)
-                    OldNumber(Read.u16(bytes, valueStart))
+                    OldNumber(Read.u16(bytes, valueStart).toUShort())
                 }
                 3 -> {
                     Read.checkSize(valueStart, end, 0)
@@ -133,10 +133,10 @@ sealed interface Amount : Packet, Comparable<Amount>, AmountView {
                 val name: String = Json.caseName(reader)
                 value =
                     when (name) {
-                        "Number" -> Number(Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt())
-                        "1" -> Number(Json.decodeBytes(reader, Scalars.U32))
-                        "OldNumber" -> OldNumber(Json.readInt(reader, 0, 0xFFFF).toShort())
-                        "2" -> OldNumber(Json.decodeBytes(reader, Scalars.U16))
+                        "Number" -> Number(Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt())
+                        "1" -> Number(Json.decodeBytes(reader, Unsigned.U32))
+                        "OldNumber" -> OldNumber(Json.readInt(reader, 0, 0xFFFF).toUShort())
+                        "2" -> OldNumber(Json.decodeBytes(reader, Unsigned.U16))
                         "Nothing" -> {
                             reader.nextNull()
                             Nothing
@@ -160,21 +160,21 @@ sealed interface Amount : Packet, Comparable<Amount>, AmountView {
     /** A number. */
     class Number(
         /** The value. */
-        val value: Int
+        val value: UInt
     ) : Amount {
         override fun tagNumber(): Int = 1
 
         override fun encodeTo(writer: Writer) {
             writer.enter()
             writer.writeShort(1)
-            writer.writeInt(this.value)
+            writer.writeInt(this.value.toInt())
             writer.exit()
         }
 
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Number")
-            writer.value(this.value.toUInt().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -185,7 +185,7 @@ sealed interface Amount : Packet, Comparable<Amount>, AmountView {
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Number(")
             text.append("value=")
-            text.append(this.value.toUInt())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }
@@ -194,7 +194,7 @@ sealed interface Amount : Packet, Comparable<Amount>, AmountView {
     @Deprecated("Deprecated in the schema.")
     class OldNumber(
         /** The value. */
-        val value: Short
+        val value: UShort
     ) : Amount {
         override fun tagNumber(): Int = 2
 
@@ -208,7 +208,7 @@ sealed interface Amount : Packet, Comparable<Amount>, AmountView {
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("OldNumber")
-            writer.value(this.value.toUShort().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -219,7 +219,7 @@ sealed interface Amount : Packet, Comparable<Amount>, AmountView {
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("OldNumber(")
             text.append("value=")
-            text.append(this.value.toUShort())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }

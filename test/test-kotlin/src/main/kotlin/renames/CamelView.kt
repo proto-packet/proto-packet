@@ -11,5 +11,5 @@ import io.github.protopacket.Source
  */
 interface CamelView : Source<Camel> {
     /** A field renamed to snake case. */
-    val fooBar: Byte
+    val fooBar: UByte
 }

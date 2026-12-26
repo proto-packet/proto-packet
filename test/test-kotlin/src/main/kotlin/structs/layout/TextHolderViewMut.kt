@@ -9,5 +9,5 @@ package structs.layout
  */
 interface TextHolderViewMut : TextHolderView {
     /** Sets the `id` field. */
-    fun setId(id: Byte)
+    fun setId(id: UByte)
 }

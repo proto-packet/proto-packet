@@ -15,6 +15,7 @@ import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.FloatList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import java.util.SortedMap
 import java.util.UUID
@@ -32,7 +33,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : MapFieldsView {
-    override val one: Map<Int, Long>
+    override val one: Map<UInt, ULong>
         get() =
             Structs.entry(bytes_, start_ + 1, 6, 0, end_).let {
                 ONE_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
@@ -56,7 +57,7 @@ private constructor(
                 FOUR_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val five: Map<Byte, Map<Byte, Boolean>>
+    override val five: Map<UByte, Map<UByte, Boolean>>
         get() =
             Structs.entry(bytes_, start_ + 1, 6, 4, end_).let {
                 FIVE_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
@@ -70,7 +71,7 @@ private constructor(
                 }
             else null
 
-    override val seven: Map<Int, EmptyRef>
+    override val seven: Map<UInt, EmptyRef>
         get() =
             Structs.entry(bytes_, start_ + 1, 6, 6, end_).let {
                 SEVEN_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
@@ -96,26 +97,26 @@ private constructor(
         /** Views checked bytes, for the getters of the refs that hold one. */
         @JvmField val VIEWER: Viewer<MapFieldsRef> = Viewer(::MapFieldsRef)
 
-        private val ONE_CODEC: Codec<SortedMap<Int, Long>> =
-            Containers.map(Scalars.U32, Scalars.U64)
+        private val ONE_CODEC: Codec<SortedMap<UInt, ULong>> =
+            Containers.map(Unsigned.U32, Unsigned.U64)
         private val TWO_CODEC: Codec<SortedMap<String, String>> =
             Containers.map(Scalars.STRING, Scalars.STRING)
         private val THREE_CODEC: Codec<SortedMap<Point, SpecialTypes>> =
             Containers.map(Point.CODEC, SpecialTypes.CODEC)
         private val FOUR_CODEC: Codec<SortedMap<ByteList, List<String>>> =
             Containers.map(Lists.U8_LIST, Containers.list(Scalars.STRING))
-        private val FIVE_CODEC: Codec<SortedMap<Byte, SortedMap<Byte, Boolean>>> =
-            Containers.map(Scalars.U8, Containers.map(Scalars.U8, Scalars.BOOL))
+        private val FIVE_CODEC: Codec<SortedMap<UByte, SortedMap<UByte, Boolean>>> =
+            Containers.map(Unsigned.U8, Containers.map(Unsigned.U8, Scalars.BOOL))
         private val SIX_CODEC: Codec<SortedMap<UUID, FloatList>> =
             Containers.map(Scalars.UUID_CODEC, Lists.f32List(2))
-        private val SEVEN_CODEC: Codec<SortedMap<Int, Empty>> =
-            Containers.map(Scalars.U32, Empty.CODEC)
-        private val ONE_VIEWER: Viewer<Map<Int, Long>> =
+        private val SEVEN_CODEC: Codec<SortedMap<UInt, Empty>> =
+            Containers.map(Unsigned.U32, Empty.CODEC)
+        private val ONE_VIEWER: Viewer<Map<UInt, ULong>> =
             Views.map(
-                Scalars.U32,
-                Views.decoded(Scalars.U32),
-                Scalars.U64,
-                Views.decoded(Scalars.U64),
+                Unsigned.U32,
+                Views.decoded(Unsigned.U32),
+                Unsigned.U64,
+                Views.decoded(Unsigned.U64),
             )
         private val TWO_VIEWER: Viewer<Map<String, String>> =
             Views.map(Scalars.STRING, Views.STRING, Scalars.STRING, Views.STRING)
@@ -128,14 +129,14 @@ private constructor(
                 Containers.list(Scalars.STRING),
                 Views.list(Scalars.STRING, Views.STRING),
             )
-        private val FIVE_VIEWER: Viewer<Map<Byte, Map<Byte, Boolean>>> =
+        private val FIVE_VIEWER: Viewer<Map<UByte, Map<UByte, Boolean>>> =
             Views.map(
-                Scalars.U8,
-                Views.decoded(Scalars.U8),
-                Containers.map(Scalars.U8, Scalars.BOOL),
+                Unsigned.U8,
+                Views.decoded(Unsigned.U8),
+                Containers.map(Unsigned.U8, Scalars.BOOL),
                 Views.map(
-                    Scalars.U8,
-                    Views.decoded(Scalars.U8),
+                    Unsigned.U8,
+                    Views.decoded(Unsigned.U8),
                     Scalars.BOOL,
                     Views.decoded(Scalars.BOOL),
                 ),
@@ -147,8 +148,8 @@ private constructor(
                 Lists.f32List(2),
                 Views.array(Scalars.F32, Views.decoded(Scalars.F32), 2),
             )
-        private val SEVEN_VIEWER: Viewer<Map<Int, EmptyRef>> =
-            Views.map(Scalars.U32, Views.decoded(Scalars.U32), Empty.CODEC, EmptyRef.VIEWER)
+        private val SEVEN_VIEWER: Viewer<Map<UInt, EmptyRef>> =
+            Views.map(Unsigned.U32, Views.decoded(Unsigned.U32), Empty.CODEC, EmptyRef.VIEWER)
 
         /**
          * Creates a ref of all of the encoded `bytes`, which it checks.

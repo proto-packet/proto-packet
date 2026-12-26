@@ -16,7 +16,7 @@ interface EntryView : MessageView<Entry> {
     val key: String?
 
     /** The value. */
-    val value: Int?
+    val value: UInt?
 
     /**
      * The fields the message doesn't know, which it writes back.

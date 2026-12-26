@@ -489,8 +489,10 @@ impl KotlinGenerator {
             Primitive::Bool => ("putByte", format!("if ({value}) 1 else 0")),
             Primitive::U8 | Primitive::I8 => ("putByte", format!("{value}.toInt()")),
             Primitive::U16 | Primitive::I16 => ("putShort", format!("{value}.toInt()")),
-            Primitive::U32 | Primitive::I32 => ("putInt", value.to_string()),
-            Primitive::U64 | Primitive::I64 => ("putLong", value.to_string()),
+            Primitive::U32 => ("putInt", format!("{value}.toInt()")),
+            Primitive::I32 => ("putInt", value.to_string()),
+            Primitive::U64 => ("putLong", format!("{value}.toLong()")),
+            Primitive::I64 => ("putLong", value.to_string()),
             Primitive::F32 => ("putFloat", value.to_string()),
             Primitive::F64 => ("putDouble", value.to_string()),
             Primitive::Char => ("putChar", value.to_string()),
@@ -580,6 +582,7 @@ impl KotlinGenerator {
         let TypeTag::Array { len, base } = field.stored.type_tag() else {
             unreachable!("the field is an array");
         };
+        let base: &TypeTag = self.element_type(base);
         let index: String = file.local("index");
         let value: String = Locals::new(file).value;
         let data: &str = bytes.bytes();
@@ -648,7 +651,7 @@ impl KotlinGenerator {
             }
             if let TypeTag::Array { base, .. } = stored.type_tag() {
                 let (signature, comments): (Signature, Vec<String>) =
-                    self.at_setter_signature(file, stored, base);
+                    self.at_setter_signature(file, stored, self.element_type(base));
                 let mut signature: SignatureDec = SignatureDec::from(signature);
                 for comment in comments {
                     signature.add_comment(comment);

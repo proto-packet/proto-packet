@@ -37,44 +37,45 @@ import io.github.protopacket.json.JsonWriter
  */
 class Coords(
     /** A field renamed in Rust. */
-    override val x: Int,
+    override val x: UInt,
     /** A field whose setter another field has the name of. */
-    override val y: Int,
+    override val y: UInt,
     /** A field named like the setter of `y`, renamed in Rust. */
-    override val setY: Int,
+    override val setY: UInt,
 ) : Packet, Comparable<Coords>, CoordsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(x: Int = this.x, y: Int = this.y, setY: Int = this.setY): Coords = Coords(x, y, setY)
+    fun copy(x: UInt = this.x, y: UInt = this.y, setY: UInt = this.setY): Coords =
+        Coords(x, y, setY)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.x)
-        writer.writeInt(this.y)
-        writer.writeInt(this.setY)
+        writer.writeInt(this.x.toInt())
+        writer.writeInt(this.y.toInt())
+        writer.writeInt(this.setY.toInt())
         writer.exit()
     }
 
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("x")
-        writer.value(this.x.toUInt().toLong())
+        writer.value(this.x.toLong())
         writer.name("y")
-        writer.value(this.y.toUInt().toLong())
+        writer.value(this.y.toLong())
         writer.name("set_y")
-        writer.value(this.setY.toUInt().toLong())
+        writer.value(this.setY.toLong())
         writer.endObject()
     }
 
     override fun compareTo(other: Coords): Int {
-        var order: Int = this.x.toUInt().compareTo(other.x.toUInt())
+        var order: Int = this.x.compareTo(other.x)
         if (order != 0) {
             return order
         }
-        order = this.y.toUInt().compareTo(other.y.toUInt())
+        order = this.y.compareTo(other.y)
         if (order != 0) {
             return order
         }
-        order = this.setY.toUInt().compareTo(other.setY.toUInt())
+        order = this.setY.compareTo(other.setY)
         if (order != 0) {
             return order
         }
@@ -95,11 +96,11 @@ class Coords(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Coords(")
         text.append("x=")
-        text.append(this.x.toUInt())
+        text.append(this.x)
         text.append(", y=")
-        text.append(this.y.toUInt())
+        text.append(this.y)
         text.append(", setY=")
-        text.append(this.setY.toUInt())
+        text.append(this.setY)
         return text.append(')').toString()
     }
 
@@ -136,9 +137,9 @@ class Coords(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Coords {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 12)
-            val x: Int = Read.u32(bytes, start)
-            val y: Int = Read.u32(bytes, start + 4)
-            val setY: Int = Read.u32(bytes, start + 8)
+            val x: UInt = Read.u32(bytes, start).toUInt()
+            val y: UInt = Read.u32(bytes, start + 4).toUInt()
+            val setY: UInt = Read.u32(bytes, start + 8).toUInt()
             return Coords(x, y, setY)
         }
 
@@ -165,17 +166,17 @@ class Coords(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Coords {
             reader.enter()
-            var x: Int? = null
-            var y: Int? = null
-            var setY: Int? = null
+            var x: UInt? = null
+            var y: UInt? = null
+            var setY: UInt? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "x")
-                x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "y")
-                y = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                y = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "set_y")
-                setY = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                setY = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -185,15 +186,15 @@ class Coords(
                     when (name) {
                         "x" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "y" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                            y = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            y = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "set_y" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 2)
-                            setY = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            setY = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         else -> reader.skipValue()
                     }

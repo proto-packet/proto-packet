@@ -15,5 +15,5 @@ interface LabeledView : Source<Labeled> {
     val label: LabelView
 
     /** The field in the header, which comes first in the bytes. */
-    val number: Byte
+    val number: UByte
 }

@@ -10,6 +10,7 @@ import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.SortedSet
 import java.util.UUID
 import structs.empty.Empty
@@ -18,7 +19,7 @@ import structs.nested.Point
 /** A builder of a [SetFields], which encodes its fields without creating the struct. */
 class SetFieldsBuilder(
     /** A set of fixed-size elements. */
-    val one: Collection<Int>,
+    val one: Collection<UInt>,
     /** A set of variable-size elements. */
     val two: Collection<String>,
     /** A set of structs. */
@@ -26,7 +27,7 @@ class SetFieldsBuilder(
     /** A set of lists. */
     val four: Collection<ByteList>,
     /** A set of sets. */
-    val five: Collection<SortedSet<Byte>>,
+    val five: Collection<SortedSet<UByte>>,
     /** An optional set. */
     val six: Collection<UUID>? = null,
     /** A set of elements of no size. */
@@ -64,12 +65,12 @@ class SetFieldsBuilder(
     }
 
     companion object {
-        private val ONE_ENCODER: Encoder<Collection<Int>> = Encoders.set(Scalars.U32)
+        private val ONE_ENCODER: Encoder<Collection<UInt>> = Encoders.set(Unsigned.U32)
         private val TWO_ENCODER: Encoder<Collection<String>> = Encoders.set(Scalars.STRING)
         private val THREE_ENCODER: Encoder<Collection<Point>> = Encoders.set(Point.CODEC)
         private val FOUR_ENCODER: Encoder<Collection<ByteList>> = Encoders.set(Lists.U8_LIST)
-        private val FIVE_ENCODER: Encoder<Collection<SortedSet<Byte>>> =
-            Encoders.set(Containers.set(Scalars.U8))
+        private val FIVE_ENCODER: Encoder<Collection<SortedSet<UByte>>> =
+            Encoders.set(Containers.set(Unsigned.U8))
         private val SIX_ENCODER: Encoder<Collection<UUID>> = Encoders.set(Scalars.UUID_CODEC)
         private val SEVEN_ENCODER: Encoder<Collection<Empty>> = Encoders.set(Empty.CODEC)
         private val EIGHT_ENCODER: Encoder<Collection<Boolean>> = Encoders.set(Scalars.BOOL)

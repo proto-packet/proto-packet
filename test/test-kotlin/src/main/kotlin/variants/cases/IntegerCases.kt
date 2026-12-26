@@ -16,6 +16,7 @@ import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.Int128
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A variant with integer cases.
@@ -58,13 +59,13 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
     /** Gets the tag number of the case. */
     override fun tagNumber(): Int
 
-    override fun asOne(): Byte? = (this as? One)?.value
+    override fun asOne(): UByte? = (this as? One)?.value
 
-    override fun asTwo(): Short? = (this as? Two)?.value
+    override fun asTwo(): UShort? = (this as? Two)?.value
 
-    override fun asThree(): Int? = (this as? Three)?.value
+    override fun asThree(): UInt? = (this as? Three)?.value
 
-    override fun asFour(): Long? = (this as? Four)?.value
+    override fun asFour(): ULong? = (this as? Four)?.value
 
     override fun asFive(): Int128? = (this as? Five)?.value
 
@@ -119,19 +120,19 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
             return when (tagNumber) {
                 1 -> {
                     Read.checkSize(valueStart, end, 1)
-                    One(Read.u8(bytes, valueStart))
+                    One(Read.u8(bytes, valueStart).toUByte())
                 }
                 2 -> {
                     Read.checkSize(valueStart, end, 2)
-                    Two(Read.u16(bytes, valueStart))
+                    Two(Read.u16(bytes, valueStart).toUShort())
                 }
                 3 -> {
                     Read.checkSize(valueStart, end, 4)
-                    Three(Read.u32(bytes, valueStart))
+                    Three(Read.u32(bytes, valueStart).toUInt())
                 }
                 4 -> {
                     Read.checkSize(valueStart, end, 8)
-                    Four(Read.u64(bytes, valueStart))
+                    Four(Read.u64(bytes, valueStart).toULong())
                 }
                 5 -> {
                     Read.checkSize(valueStart, end, 16)
@@ -192,14 +193,14 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
                 val name: String = Json.caseName(reader)
                 value =
                     when (name) {
-                        "One" -> One(Json.readInt(reader, 0, 0xFF).toByte())
-                        "1" -> One(Json.decodeBytes(reader, Scalars.U8))
-                        "Two" -> Two(Json.readInt(reader, 0, 0xFFFF).toShort())
-                        "2" -> Two(Json.decodeBytes(reader, Scalars.U16))
-                        "Three" -> Three(Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt())
-                        "3" -> Three(Json.decodeBytes(reader, Scalars.U32))
-                        "Four" -> Four(Json.readU64(reader))
-                        "4" -> Four(Json.decodeBytes(reader, Scalars.U64))
+                        "One" -> One(Json.readInt(reader, 0, 0xFF).toUByte())
+                        "1" -> One(Json.decodeBytes(reader, Unsigned.U8))
+                        "Two" -> Two(Json.readInt(reader, 0, 0xFFFF).toUShort())
+                        "2" -> Two(Json.decodeBytes(reader, Unsigned.U16))
+                        "Three" -> Three(Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt())
+                        "3" -> Three(Json.decodeBytes(reader, Unsigned.U32))
+                        "Four" -> Four(Json.readU64(reader).toULong())
+                        "4" -> Four(Json.decodeBytes(reader, Unsigned.U64))
                         "Five" -> Five(Scalars.U128.readJson(reader))
                         "5" -> Five(Json.decodeBytes(reader, Scalars.U128))
                         "Six" -> Six(Json.readInt(reader, -0x80, 0x7F).toByte())
@@ -227,7 +228,7 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
     /** A `u8` case. */
     class One(
         /** The value. */
-        val value: Byte
+        val value: UByte
     ) : IntegerCases {
         override fun tagNumber(): Int = 1
 
@@ -241,7 +242,7 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("One")
-            writer.value(this.value.toUByte().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -252,7 +253,7 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("One(")
             text.append("value=")
-            text.append(this.value.toUByte())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }
@@ -260,7 +261,7 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
     /** A `u16` case. */
     class Two(
         /** The value. */
-        val value: Short
+        val value: UShort
     ) : IntegerCases {
         override fun tagNumber(): Int = 2
 
@@ -274,7 +275,7 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Two")
-            writer.value(this.value.toUShort().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -285,7 +286,7 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Two(")
             text.append("value=")
-            text.append(this.value.toUShort())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }
@@ -293,21 +294,21 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
     /** A `u32` case. */
     class Three(
         /** The value. */
-        val value: Int
+        val value: UInt
     ) : IntegerCases {
         override fun tagNumber(): Int = 3
 
         override fun encodeTo(writer: Writer) {
             writer.enter()
             writer.writeShort(3)
-            writer.writeInt(this.value)
+            writer.writeInt(this.value.toInt())
             writer.exit()
         }
 
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Three")
-            writer.value(this.value.toUInt().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -318,7 +319,7 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Three(")
             text.append("value=")
-            text.append(this.value.toUInt())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }
@@ -326,21 +327,21 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
     /** A `u64` case. */
     class Four(
         /** The value. */
-        val value: Long
+        val value: ULong
     ) : IntegerCases {
         override fun tagNumber(): Int = 4
 
         override fun encodeTo(writer: Writer) {
             writer.enter()
             writer.writeShort(4)
-            writer.writeLong(this.value)
+            writer.writeLong(this.value.toLong())
             writer.exit()
         }
 
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Four")
-            writer.value(this.value.toULong().toString())
+            writer.value(this.value.toString())
             writer.endObject()
         }
 
@@ -351,7 +352,7 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Four(")
             text.append("value=")
-            text.append(this.value.toULong())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }

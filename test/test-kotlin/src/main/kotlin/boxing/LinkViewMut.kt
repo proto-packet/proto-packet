@@ -9,5 +9,5 @@ package boxing
  */
 interface LinkViewMut : LinkView {
     /** Sets the `value` field. */
-    fun setValue(value: Int)
+    fun setValue(value: UInt)
 }

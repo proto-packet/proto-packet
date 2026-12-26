@@ -8,7 +8,7 @@ import io.github.protopacket.Writer
 /** A builder of a [FlagHolder], which encodes its fields without creating the struct. */
 class FlagHolderBuilder(
     /** A field before the struct. */
-    val first: Byte,
+    val first: UByte,
     /** The struct, with its own bits inside it. */
     val flags: Source<Flags>,
     /** A `bool` field, in the bits of this struct. */

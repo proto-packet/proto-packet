@@ -3,11 +3,11 @@
 package io.github.protopacket.test.suspending.library
 
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.coroutines.SuspendCalls
 import io.github.protopacket.service.ClientException
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.Transport
+import io.github.protopacket.unsigned.Unsigned
 
 /** A client of [Library], which makes its calls through a transport. */
 class LibraryClient(
@@ -24,15 +24,15 @@ class LibraryClient(
      *
      * @throws ClientException if the call fails
      */
-    suspend fun count(request: Int): Long {
+    suspend fun count(request: UInt): ULong {
         val format: Format = this.transport.format()
         val response: ByteArray =
             SuspendCalls.call(
                 this.transport,
                 "library.Library",
                 "count",
-                Payloads.encodeClientRequest(Scalars.U32, format, request),
+                Payloads.encodeClientRequest(Unsigned.U32, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U64, format, response)
+        return Payloads.decodeClientResponse(Unsigned.U64, format, response)
     }
 }

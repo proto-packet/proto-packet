@@ -9,5 +9,5 @@ package variants.fields
  */
 interface VariantFieldsViewMut : VariantFieldsView {
     /** Sets the `three` field. */
-    fun setThree(three: Byte)
+    fun setThree(three: UByte)
 }

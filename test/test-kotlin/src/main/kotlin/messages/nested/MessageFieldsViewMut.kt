@@ -9,5 +9,5 @@ package messages.nested
  */
 interface MessageFieldsViewMut : MessageFieldsView {
     /** Sets the `three` field. */
-    fun setThree(three: Int)
+    fun setThree(three: UInt)
 }

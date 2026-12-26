@@ -16,11 +16,11 @@ import io.github.protopacket.codec.Views
 /** A buf of a [Sizes]: its bytes, which its setters rewrite. */
 @Suppress("DEPRECATION")
 class SizesBuf private constructor(private var bytes_: ByteArray) : SizesView, SizesViewMut {
-    override val width: Byte
+    override val width: UByte
         get() = asRef().width
 
     @Deprecated("Deprecated in the schema.")
-    override val oldWidth: Byte
+    override val oldWidth: UByte
         get() = asRef().oldWidth
 
     @Deprecated("Deprecated in the schema.")
@@ -31,13 +31,13 @@ class SizesBuf private constructor(private var bytes_: ByteArray) : SizesView, S
     fun asRef(): SizesRef = SizesRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `width` field. */
-    override fun setWidth(width: Byte) {
+    override fun setWidth(width: UByte) {
         Structs.putByte(bytes_, 0, width.toInt())
     }
 
     /** Sets the `oldWidth` field. */
     @Deprecated("Deprecated in the schema.")
-    override fun setOldWidth(oldWidth: Byte) {
+    override fun setOldWidth(oldWidth: UByte) {
         Structs.putByte(bytes_, 1, oldWidth.toInt())
     }
 

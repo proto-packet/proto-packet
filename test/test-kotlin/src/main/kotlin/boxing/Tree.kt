@@ -11,11 +11,11 @@ import io.github.protopacket.codec.MessageReader
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A message that holds itself.
@@ -36,7 +36,7 @@ import io.github.protopacket.types.UnknownField
 class Tree
 private constructor(
     /** The value. */
-    override val value: Int?,
+    override val value: UInt?,
     /** The left branch. */
     override val left: Tree?,
     /** The right branch. */
@@ -51,7 +51,7 @@ private constructor(
 ) : Packet, Comparable<Tree>, TreeView {
     /** Creates a new [Tree]. */
     constructor(
-        value: Int? = null,
+        value: UInt? = null,
         left: Tree? = null,
         right: Tree? = null,
         unknownFields: List<UnknownField> = emptyList(),
@@ -66,7 +66,7 @@ private constructor(
 
     /** Creates a copy of the message, with the given values in place of its own. */
     fun copy(
-        value: Int? = this.value,
+        value: UInt? = this.value,
         left: Tree? = this.left,
         right: Tree? = this.right,
         unknownFields: List<UnknownField> = this.unknownFields,
@@ -115,7 +115,7 @@ private constructor(
             var index: Int = 0
             if (this.value != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.value)
+                writer.writeInt(this.value.toInt())
             }
             if (this.left != null) {
                 index = Messages.startField(writer, ends, index)
@@ -134,7 +134,7 @@ private constructor(
         writer.beginObject()
         if (this.value != null) {
             writer.name("value")
-            writer.value(this.value.toUInt().toLong())
+            writer.value(this.value.toLong())
         }
         if (this.left != null) {
             writer.name("left")
@@ -172,7 +172,7 @@ private constructor(
         if (this.value == null) {
             text.append("null")
         } else {
-            text.append(this.value.toUInt())
+            text.append(this.value)
         }
         text.append(", left=")
         if (this.left == null) {
@@ -224,7 +224,7 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Tree {
             Read.checkLevels(levels_)
             val fields: MessageReader = MessageReader(bytes, start, end)
-            var value: Int? = null
+            var value: UInt? = null
             var left: Tree? = null
             var right: Tree? = null
             var unknownFields: List<UnknownField>? = null
@@ -232,7 +232,7 @@ private constructor(
                 when (fields.tagNumber()) {
                     1 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
-                        value = Read.u32(bytes, fields.start())
+                        value = Read.u32(bytes, fields.start()).toUInt()
                     }
                     2 -> {
                         left = Tree.decode(bytes, fields.start(), fields.end(), levels_ - 1)
@@ -279,7 +279,7 @@ private constructor(
             reader.enter()
             reader.beginObject()
             var seen0: Long = 0L
-            var value: Int? = null
+            var value: UInt? = null
             var left: Tree? = null
             var right: Tree? = null
             var unknownFields: List<UnknownField>? = null
@@ -291,7 +291,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                     }
                     "left" -> {
@@ -312,7 +312,7 @@ private constructor(
                     }
                     "1" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                        value = Json.decodeBytes(reader, Scalars.U32)
+                        value = Json.decodeBytes(reader, Unsigned.U32)
                     }
                     "2" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 1)

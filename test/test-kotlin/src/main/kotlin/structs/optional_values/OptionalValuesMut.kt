@@ -11,6 +11,7 @@ import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import java.util.Optional
 
@@ -26,16 +27,16 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : OptionalValuesView, OptionalValuesViewMut {
-    override val one: List<Optional<Int>>
+    override val one: List<Optional<UInt>>
         get() = asRef().one
 
     override val two: List<Optional<String>>
         get() = asRef().two
 
-    override val three: Map<Optional<Byte>, Optional<String>>
+    override val three: Map<Optional<UByte>, Optional<String>>
         get() = asRef().three
 
-    override val four: Optional<Byte>?
+    override val four: Optional<UByte>?
         get() = asRef().four
 
     override val five: Optional<String>?
@@ -71,7 +72,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    override fun setFour(four: Optional<Byte>?) {
+    override fun setFour(four: Optional<UByte>?) {
         if (four == null) {
             Structs.clear(bytes_, start_, 2)
             Structs.setBit(bytes_, start_ + 6, 0, false)
@@ -103,7 +104,7 @@ private constructor(
     }
 
     companion object {
-        private val FOUR_ENCODER: Codec<Optional<Byte>> = Containers.option(Scalars.U8)
+        private val FOUR_ENCODER: Codec<Optional<UByte>> = Containers.option(Unsigned.U8)
         private val EIGHT_ENCODER: Codec<List<Optional<Boolean>>> =
             Containers.array(Containers.option(Scalars.BOOL), 2)
 

@@ -21,10 +21,10 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : PaddedView, PaddedViewMut {
-    override val small: Byte
+    override val small: UByte
         get() = asRef().small
 
-    override val large: Int
+    override val large: UInt
         get() = asRef().large
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -44,13 +44,13 @@ private constructor(
     }
 
     /** Sets the `small` field. */
-    override fun setSmall(small: Byte) {
+    override fun setSmall(small: UByte) {
         Structs.putByte(bytes_, start_, small.toInt())
     }
 
     /** Sets the `large` field. */
-    override fun setLarge(large: Int) {
-        Structs.putInt(bytes_, start_ + 1, large)
+    override fun setLarge(large: UInt) {
+        Structs.putInt(bytes_, start_ + 1, large.toInt())
     }
 
     companion object {

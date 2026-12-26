@@ -24,5 +24,5 @@ interface OldGreeter<C> {
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun greet(context: C, request: Byte): Byte
+    @Throws(ServiceException::class) fun greet(context: C, request: UByte): UByte
 }

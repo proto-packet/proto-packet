@@ -16,7 +16,7 @@ allprojects {
     }
 
     dependencies {
-        "api"("io.github.protopacket:proto-packet:0.4.0")
+        "api"("io.github.protopacket:proto-packet-kotlin:0.4.0")
         "testImplementation"(platform("org.junit:junit-bom:6.1.3"))
         "testImplementation"("org.junit.jupiter:junit-jupiter")
         "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")

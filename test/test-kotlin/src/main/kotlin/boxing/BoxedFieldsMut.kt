@@ -7,10 +7,10 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
-import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 
 /**
@@ -31,7 +31,7 @@ private constructor(
     override val two: PointRef?
         get() = asRef().two
 
-    override val three: List<Short>
+    override val three: List<UShort>
         get() = asRef().three
 
     override val four: List<String>?
@@ -83,7 +83,7 @@ private constructor(
     }
 
     /** Sets the `three` field. */
-    override fun setThree(three: ShortList) {
+    override fun setThree(three: UShortList) {
         val writer: Writer = Writer()
         writer.enter()
         THREE_ENCODER.encode(three, writer)
@@ -95,7 +95,7 @@ private constructor(
      *
      * @throws IndexOutOfBoundsException if the `index` is past the last element
      */
-    override fun setThreeAt(index: Int, value: Short) {
+    override fun setThreeAt(index: Int, value: UShort) {
         Objects.checkIndex(index, 3)
         Structs.putShort(bytes_, start_ + 16 + 2 * index, value.toInt())
     }
@@ -109,7 +109,7 @@ private constructor(
     }
 
     companion object {
-        private val THREE_ENCODER: Codec<ShortList> = Lists.u16List(3)
+        private val THREE_ENCODER: Codec<UShortList> = Unsigned.u16List(3)
 
         /**
          * Creates a mut of all of the encoded `bytes`, which it checks.

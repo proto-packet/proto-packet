@@ -8,11 +8,11 @@ import io.github.protopacket.Writer
 /** A builder of a [Leaf], which encodes its fields without creating the struct. */
 class LeafBuilder(
     /** The value. */
-    val value: Int
+    val value: UInt
 ) : Source<Leaf> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.value)
+        writer.writeInt(this.value.toInt())
         writer.exit()
     }
 

@@ -18,5 +18,5 @@ interface VariantFieldsView : Source<VariantFields> {
     val two: ShapeView?
 
     /** A field after the variant fields. */
-    val three: Byte
+    val three: UByte
 }

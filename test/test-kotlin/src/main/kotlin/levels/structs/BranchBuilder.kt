@@ -6,7 +6,7 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
-import io.github.protopacket.codec.Scalars
+import io.github.protopacket.unsigned.Unsigned
 
 /** A builder of a [Branch], which encodes its fields without creating the struct. */
 class BranchBuilder(
@@ -21,7 +21,7 @@ class BranchBuilder(
     /** A list of structs of one or two levels. */
     val buds: List<Source<Bud>>,
     /** A map of structs of one or two levels. */
-    val labels: Map<out Byte, Source<Bud>>,
+    val labels: Map<out UByte, Source<Bud>>,
     /** The next branch. */
     val next: Source<Branch>? = null,
 ) : Source<Branch> {
@@ -75,7 +75,7 @@ class BranchBuilder(
             Encoders.array(Encoders.source(Bud.CODEC), 2)
         private val BUDS_ENCODER: Encoder<List<Source<Bud>>> =
             Encoders.list(Encoders.source(Bud.CODEC))
-        private val LABELS_ENCODER: Encoder<Map<out Byte, Source<Bud>>> =
-            Encoders.map(Scalars.U8, Encoders.source(Bud.CODEC))
+        private val LABELS_ENCODER: Encoder<Map<out UByte, Source<Bud>>> =
+            Encoders.map(Unsigned.U8, Encoders.source(Bud.CODEC))
     }
 }

@@ -17,11 +17,11 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : PaddedView {
-    override val small: Byte
-        get() = Read.u8(bytes_, start_)
+    override val small: UByte
+        get() = Read.u8(bytes_, start_).toUByte()
 
-    override val large: Int
-        get() = Read.u32(bytes_, start_ + 1)
+    override val large: UInt
+        get() = Read.u32(bytes_, start_ + 1).toUInt()
 
     /** Decodes the value. */
     fun decode(): Padded = Views.decode(Padded.CODEC, bytes_, start_, end_)

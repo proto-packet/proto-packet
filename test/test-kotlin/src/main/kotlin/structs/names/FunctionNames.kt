@@ -37,23 +37,23 @@ import io.github.protopacket.json.JsonWriter
  */
 class FunctionNames(
     /** A field named like a constructor. */
-    override val new: Byte,
+    override val new: UByte,
     /** A field named like the function that decodes an encoded struct. */
-    override val decode: Byte,
+    override val decode: UByte,
     /** A field named like the function that gets the bytes of an encoded struct. */
-    override val asBytes: Byte,
+    override val asBytes: UByte,
     /** A field named like the function that gets the smaller of two values. */
-    override val min: Byte,
+    override val min: UByte,
     /** A field named like the function that converts a value. */
-    override val into: Byte,
+    override val into: UByte,
 ) : Packet, Comparable<FunctionNames>, FunctionNamesView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
-        new: Byte = this.new,
-        decode: Byte = this.decode,
-        asBytes: Byte = this.asBytes,
-        min: Byte = this.min,
-        into: Byte = this.into,
+        new: UByte = this.new,
+        decode: UByte = this.decode,
+        asBytes: UByte = this.asBytes,
+        min: UByte = this.min,
+        into: UByte = this.into,
     ): FunctionNames = FunctionNames(new, decode, asBytes, min, into)
 
     override fun encodeTo(writer: Writer) {
@@ -69,36 +69,36 @@ class FunctionNames(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("new")
-        writer.value(this.new.toUByte().toLong())
+        writer.value(this.new.toLong())
         writer.name("decode")
-        writer.value(this.decode.toUByte().toLong())
+        writer.value(this.decode.toLong())
         writer.name("as_bytes")
-        writer.value(this.asBytes.toUByte().toLong())
+        writer.value(this.asBytes.toLong())
         writer.name("min")
-        writer.value(this.min.toUByte().toLong())
+        writer.value(this.min.toLong())
         writer.name("into")
-        writer.value(this.into.toUByte().toLong())
+        writer.value(this.into.toLong())
         writer.endObject()
     }
 
     override fun compareTo(other: FunctionNames): Int {
-        var order: Int = this.new.toUByte().compareTo(other.new.toUByte())
+        var order: Int = this.new.compareTo(other.new)
         if (order != 0) {
             return order
         }
-        order = this.decode.toUByte().compareTo(other.decode.toUByte())
+        order = this.decode.compareTo(other.decode)
         if (order != 0) {
             return order
         }
-        order = this.asBytes.toUByte().compareTo(other.asBytes.toUByte())
+        order = this.asBytes.compareTo(other.asBytes)
         if (order != 0) {
             return order
         }
-        order = this.min.toUByte().compareTo(other.min.toUByte())
+        order = this.min.compareTo(other.min)
         if (order != 0) {
             return order
         }
-        order = this.into.toUByte().compareTo(other.into.toUByte())
+        order = this.into.compareTo(other.into)
         if (order != 0) {
             return order
         }
@@ -126,15 +126,15 @@ class FunctionNames(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("FunctionNames(")
         text.append("new=")
-        text.append(this.new.toUByte())
+        text.append(this.new)
         text.append(", decode=")
-        text.append(this.decode.toUByte())
+        text.append(this.decode)
         text.append(", asBytes=")
-        text.append(this.asBytes.toUByte())
+        text.append(this.asBytes)
         text.append(", min=")
-        text.append(this.min.toUByte())
+        text.append(this.min)
         text.append(", into=")
-        text.append(this.into.toUByte())
+        text.append(this.into)
         return text.append(')').toString()
     }
 
@@ -173,11 +173,11 @@ class FunctionNames(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): FunctionNames {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 5)
-            val new: Byte = Read.u8(bytes, start)
-            val decode: Byte = Read.u8(bytes, start + 1)
-            val asBytes: Byte = Read.u8(bytes, start + 2)
-            val min: Byte = Read.u8(bytes, start + 3)
-            val into: Byte = Read.u8(bytes, start + 4)
+            val new: UByte = Read.u8(bytes, start).toUByte()
+            val decode: UByte = Read.u8(bytes, start + 1).toUByte()
+            val asBytes: UByte = Read.u8(bytes, start + 2).toUByte()
+            val min: UByte = Read.u8(bytes, start + 3).toUByte()
+            val into: UByte = Read.u8(bytes, start + 4).toUByte()
             return FunctionNames(new, decode, asBytes, min, into)
         }
 
@@ -204,23 +204,23 @@ class FunctionNames(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): FunctionNames {
             reader.enter()
-            var new: Byte? = null
-            var decode: Byte? = null
-            var asBytes: Byte? = null
-            var min: Byte? = null
-            var into: Byte? = null
+            var new: UByte? = null
+            var decode: UByte? = null
+            var asBytes: UByte? = null
+            var min: UByte? = null
+            var into: UByte? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "new")
-                new = Json.readInt(reader, 0, 0xFF).toByte()
+                new = Json.readInt(reader, 0, 0xFF).toUByte()
                 Json.element(reader, "decode")
-                decode = Json.readInt(reader, 0, 0xFF).toByte()
+                decode = Json.readInt(reader, 0, 0xFF).toUByte()
                 Json.element(reader, "as_bytes")
-                asBytes = Json.readInt(reader, 0, 0xFF).toByte()
+                asBytes = Json.readInt(reader, 0, 0xFF).toUByte()
                 Json.element(reader, "min")
-                min = Json.readInt(reader, 0, 0xFF).toByte()
+                min = Json.readInt(reader, 0, 0xFF).toUByte()
                 Json.element(reader, "into")
-                into = Json.readInt(reader, 0, 0xFF).toByte()
+                into = Json.readInt(reader, 0, 0xFF).toUByte()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -230,23 +230,23 @@ class FunctionNames(
                     when (name) {
                         "new" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            new = Json.readInt(reader, 0, 0xFF).toByte()
+                            new = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         "decode" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                            decode = Json.readInt(reader, 0, 0xFF).toByte()
+                            decode = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         "as_bytes" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 2)
-                            asBytes = Json.readInt(reader, 0, 0xFF).toByte()
+                            asBytes = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         "min" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 3)
-                            min = Json.readInt(reader, 0, 0xFF).toByte()
+                            min = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         "into" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 4)
-                            into = Json.readInt(reader, 0, 0xFF).toByte()
+                            into = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         else -> reader.skipValue()
                     }

@@ -11,5 +11,5 @@ import io.github.protopacket.Source
  */
 interface StrideView : Source<Stride> {
     /** The distance. */
-    val distance: Byte
+    val distance: UByte
 }

@@ -18,28 +18,28 @@ import io.github.protopacket.types.UnknownField
  */
 class FunctionNamesBuf private constructor(private var bytes_: ByteArray) :
     FunctionNamesView, MutableMessage<FunctionNames> {
-    override val default: Byte?
+    override val default: UByte?
         get() = asRef().default
 
-    override val new: Byte?
+    override val new: UByte?
         get() = asRef().new
 
-    override val validate: Byte?
+    override val validate: UByte?
         get() = asRef().validate
 
-    override val asBytes: Byte?
+    override val asBytes: UByte?
         get() = asRef().asBytes
 
-    override val unknownFields_: Byte?
+    override val unknownFields_: UByte?
         get() = asRef().unknownFields_
 
-    override val encodeToVec: Byte?
+    override val encodeToVec: UByte?
         get() = asRef().encodeToVec
 
-    override val min: Byte?
+    override val min: UByte?
         get() = asRef().min
 
-    override val into: Byte?
+    override val into: UByte?
         get() = asRef().into
 
     override val unknownFields: List<UnknownField>
@@ -55,7 +55,7 @@ class FunctionNamesBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setDefault(default: Byte?) {
+    fun setDefault(default: UByte?) {
         if (default == null) {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
@@ -71,7 +71,7 @@ class FunctionNamesBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setNew(new: Byte?) {
+    fun setNew(new: UByte?) {
         if (new == null) {
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
@@ -87,7 +87,7 @@ class FunctionNamesBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setValidate(validate: Byte?) {
+    fun setValidate(validate: UByte?) {
         if (validate == null) {
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
@@ -103,7 +103,7 @@ class FunctionNamesBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setAsBytes(asBytes: Byte?) {
+    fun setAsBytes(asBytes: UByte?) {
         if (asBytes == null) {
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
@@ -119,7 +119,7 @@ class FunctionNamesBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setUnknownFields_(unknownFields_: Byte?) {
+    fun setUnknownFields_(unknownFields_: UByte?) {
         if (unknownFields_ == null) {
             bytes_ = Messages.setField(bytes_, 5, null)
         } else {
@@ -135,7 +135,7 @@ class FunctionNamesBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setEncodeToVec(encodeToVec: Byte?) {
+    fun setEncodeToVec(encodeToVec: UByte?) {
         if (encodeToVec == null) {
             bytes_ = Messages.setField(bytes_, 6, null)
         } else {
@@ -151,7 +151,7 @@ class FunctionNamesBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setMin(min: Byte?) {
+    fun setMin(min: UByte?) {
         if (min == null) {
             bytes_ = Messages.setField(bytes_, 7, null)
         } else {
@@ -167,7 +167,7 @@ class FunctionNamesBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setInto(into: Byte?) {
+    fun setInto(into: UByte?) {
         if (into == null) {
             bytes_ = Messages.setField(bytes_, 8, null)
         } else {

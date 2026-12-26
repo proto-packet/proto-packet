@@ -9,8 +9,8 @@ package structs.nested
  */
 interface PointViewMut : PointView {
     /** Sets the `x` field. */
-    fun setX(x: Int)
+    fun setX(x: UInt)
 
     /** Sets the `y` field. */
-    fun setY(y: Int)
+    fun setY(y: UInt)
 }

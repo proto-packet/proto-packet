@@ -9,8 +9,8 @@ package structs.names
  */
 interface ClearNamesViewMut : ClearNamesView {
     /** Sets the `name` field. */
-    fun setName(name: Byte)
+    fun setName(name: UByte)
 
     /** Sets the `clearName` field. */
-    fun setClearName(clearName: Byte)
+    fun setClearName(clearName: UByte)
 }

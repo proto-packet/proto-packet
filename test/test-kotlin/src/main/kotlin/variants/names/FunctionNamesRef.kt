@@ -21,13 +21,17 @@ private constructor(
 ) : FunctionNamesView {
     override fun tagNumber(): Int = Views.enumTag(bytes_, start_)
 
-    override fun asBytes(): Byte? = if (tagNumber() == 1) Read.u8(bytes_, start_ + 2) else null
+    override fun asBytes(): UByte? =
+        if (tagNumber() == 1) Read.u8(bytes_, start_ + 2).toUByte() else null
 
-    override fun asRef_(): Byte? = if (tagNumber() == 2) Read.u8(bytes_, start_ + 2) else null
+    override fun asRef_(): UByte? =
+        if (tagNumber() == 2) Read.u8(bytes_, start_ + 2).toUByte() else null
 
-    override fun asVariant(): Byte? = if (tagNumber() == 3) Read.u8(bytes_, start_ + 2) else null
+    override fun asVariant(): UByte? =
+        if (tagNumber() == 3) Read.u8(bytes_, start_ + 2).toUByte() else null
 
-    override fun asView(): Byte? = if (tagNumber() == 4) Read.u8(bytes_, start_ + 2) else null
+    override fun asView(): UByte? =
+        if (tagNumber() == 4) Read.u8(bytes_, start_ + 2).toUByte() else null
 
     /** Decodes the value. */
     fun decode(): FunctionNames = Views.decode(FunctionNames.CODEC, bytes_, start_, end_)

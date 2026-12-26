@@ -3,11 +3,11 @@
 package deprecated
 
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.Service
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * An implementation of [OldGreeter] as a runtime service.
@@ -28,9 +28,12 @@ class OldGreeterService<C>(
     override fun handle(context: C, call: String, format: Format, request: ByteArray): ByteArray {
         return when (call) {
             "greet" -> {
-                val response: Byte =
-                    this.service.greet(context, Payloads.decodeRequest(Scalars.U8, format, request))
-                Payloads.encodeResponse(Scalars.U8, format, response)
+                val response: UByte =
+                    this.service.greet(
+                        context,
+                        Payloads.decodeRequest(Unsigned.U8, format, request),
+                    )
+                Payloads.encodeResponse(Unsigned.U8, format, response)
             }
             else -> throw ServiceException(ServiceErrorReason.NOT_FOUND)
         }

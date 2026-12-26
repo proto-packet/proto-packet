@@ -10,11 +10,11 @@ import io.github.protopacket.codec.Json
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A variant named like the generic param of a visitor.
@@ -30,7 +30,7 @@ sealed interface A : Packet, Comparable<A>, AView {
     /** Gets the tag number of the case. */
     override fun tagNumber(): Int
 
-    override fun asOne(): Byte? = (this as? One)?.value
+    override fun asOne(): UByte? = (this as? One)?.value
 
     override fun compareTo(other: A): Int = Messages.compareBytes(this.encode(), other.encode())
 
@@ -69,7 +69,7 @@ sealed interface A : Packet, Comparable<A>, AView {
             return when (tagNumber) {
                 1 -> {
                     Read.checkSize(valueStart, end, 1)
-                    One(Read.u8(bytes, valueStart))
+                    One(Read.u8(bytes, valueStart).toUByte())
                 }
                 else -> Unrecognized(tagNumber, ByteList.copyOf(bytes, valueStart, end))
             }
@@ -106,8 +106,8 @@ sealed interface A : Packet, Comparable<A>, AView {
                 val name: String = Json.caseName(reader)
                 value =
                     when (name) {
-                        "One" -> One(Json.readInt(reader, 0, 0xFF).toByte())
-                        "1" -> One(Json.decodeBytes(reader, Scalars.U8))
+                        "One" -> One(Json.readInt(reader, 0, 0xFF).toUByte())
+                        "1" -> One(Json.decodeBytes(reader, Unsigned.U8))
                         else -> {
                             val tagNumber: Int = Json.unrecognizedTag(reader, name)
                             Unrecognized(tagNumber, ByteList.wrap(Json.readBase64(reader)))
@@ -123,7 +123,7 @@ sealed interface A : Packet, Comparable<A>, AView {
     /** A case. */
     class One(
         /** The value. */
-        val value: Byte
+        val value: UByte
     ) : A {
         override fun tagNumber(): Int = 1
 
@@ -137,7 +137,7 @@ sealed interface A : Packet, Comparable<A>, AView {
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("One")
-            writer.value(this.value.toUByte().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -148,7 +148,7 @@ sealed interface A : Packet, Comparable<A>, AView {
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("One(")
             text.append("value=")
-            text.append(this.value.toUByte())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }

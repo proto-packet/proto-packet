@@ -14,17 +14,17 @@ interface FunctionNamesView : Source<FunctionNames> {
     fun tagNumber(): Int
 
     /** A case whose getter is named like the function that gets the bytes of an encoded variant. */
-    fun asBytes(): Byte?
+    fun asBytes(): UByte?
 
     /**
      * A case named like the ref of a type, whose getter is named like the function that borrows an
      * owned encoded variant.
      */
-    fun asRef_(): Byte?
+    fun asRef_(): UByte?
 
     /** A case whose getter is named like the function that gets the variant of a ref. */
-    fun asVariant(): Byte?
+    fun asVariant(): UByte?
 
     /** A case named like the view of a type. */
-    fun asView(): Byte?
+    fun asView(): UByte?
 }

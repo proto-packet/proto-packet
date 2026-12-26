@@ -16,6 +16,7 @@ import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.SortedMap
 
 /**
@@ -41,14 +42,14 @@ private constructor(
     /** A list field. */
     override val two: ByteList,
     /** A map field. */
-    override val three: SortedMap<String, Byte>,
+    override val three: SortedMap<String, UByte>,
     unit: Unit,
 ) : Packet, Comparable<ListFields>, ListFieldsView {
     /** Creates a new [ListFields]. */
     constructor(
         one: List<Byte>,
         two: List<Byte>,
-        three: Map<String, Byte>,
+        three: Map<String, UByte>,
     ) : this(
         Containers.checkArray(ByteList.copyOf(one), 3),
         ByteList.copyOf(two),
@@ -60,7 +61,7 @@ private constructor(
     fun copy(
         one: List<Byte> = this.one,
         two: List<Byte> = this.two,
-        three: Map<String, Byte> = this.three,
+        three: Map<String, UByte> = this.three,
     ): ListFields = ListFields(one, two, three)
 
     override fun encodeTo(writer: Writer) {
@@ -139,8 +140,8 @@ private constructor(
             )
 
         private val ONE_CODEC: Codec<ByteList> = Lists.u8List(3)
-        private val THREE_CODEC: Codec<SortedMap<String, Byte>> =
-            Containers.map(Scalars.STRING, Scalars.U8)
+        private val THREE_CODEC: Codec<SortedMap<String, UByte>> =
+            Containers.map(Scalars.STRING, Unsigned.U8)
 
         /**
          * Decodes a value from all of the `bytes`.
@@ -171,7 +172,7 @@ private constructor(
             val two: ByteList = Lists.U8_LIST.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = end
-            val three: SortedMap<String, Byte> =
+            val three: SortedMap<String, UByte> =
                 THREE_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             return ListFields(one, two, three, Unit)
         }
@@ -201,7 +202,7 @@ private constructor(
             reader.enter()
             var one: ByteList? = null
             var two: ByteList? = null
-            var three: SortedMap<String, Byte>? = null
+            var three: SortedMap<String, UByte>? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "one")

@@ -26,16 +26,16 @@ import io.github.protopacket.json.JsonWriter
  */
 class Book(
     /** The `id` field. */
-    override val id: Int,
+    override val id: UInt,
     /** The `title` field. */
     override val title: String,
 ) : Packet, Comparable<Book>, BookView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(id: Int = this.id, title: String = this.title): Book = Book(id, title)
+    fun copy(id: UInt = this.id, title: String = this.title): Book = Book(id, title)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.id)
+        writer.writeInt(this.id.toInt())
         writer.writeString(this.title)
         writer.exit()
     }
@@ -43,14 +43,14 @@ class Book(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("id")
-        writer.value(this.id.toUInt().toLong())
+        writer.value(this.id.toLong())
         writer.name("title")
         writer.value(this.title)
         writer.endObject()
     }
 
     override fun compareTo(other: Book): Int {
-        var order: Int = this.id.toUInt().compareTo(other.id.toUInt())
+        var order: Int = this.id.compareTo(other.id)
         if (order != 0) {
             return order
         }
@@ -74,7 +74,7 @@ class Book(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Book(")
         text.append("id=")
-        text.append(this.id.toUInt())
+        text.append(this.id)
         text.append(", title=")
         text.append(this.title)
         return text.append(')').toString()
@@ -112,7 +112,7 @@ class Book(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels: Int): Book {
             Read.checkLevels(levels)
             Read.checkMinSize(start, end, 4)
-            val id: Int = Read.u32(bytes, start)
+            val id: UInt = Read.u32(bytes, start).toUInt()
             val entryStart: Int = start + 4
             val entryEnd: Int = end
             val title: String = Read.string(bytes, entryStart, entryEnd)
@@ -142,12 +142,12 @@ class Book(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Book {
             reader.enter()
-            var id: Int? = null
+            var id: UInt? = null
             var title: String? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "id")
-                id = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                id = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "title")
                 title = reader.nextString()
                 reader.endArray()
@@ -159,7 +159,7 @@ class Book(
                     when (name) {
                         "id" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            id = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            id = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "title" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)
