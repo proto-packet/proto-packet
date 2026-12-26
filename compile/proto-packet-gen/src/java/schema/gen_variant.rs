@@ -264,6 +264,10 @@ impl JavaGenerator {
     }
 
     /// Generates the `equals`, `hashCode` and `toString` functions of the record of the `case`.
+    ///
+    /// # Note
+    /// - A record has an `equals` of its own, but Android's build tools compare its floats with `==`,
+    ///   where a NaN isn't equal to itself.
     fn gen_case_object_functions(
         &self,
         file: &JvmFile<'_>,
@@ -278,7 +282,10 @@ impl JavaGenerator {
         let this_value: String = format!("this.{value}");
         let that_value: String = format!("{that}.{value}");
         let mut functions: Vec<Function> = Vec::default();
-        if let ValueKind::Codec(_) = kind {
+        if matches!(
+            kind,
+            ValueKind::Codec(_) | ValueKind::Primitive(Primitive::F32 | Primitive::F64)
+        ) {
             functions.push(
                 Function::from(
                     Signature::from("equals")
