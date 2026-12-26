@@ -24,6 +24,7 @@ impl TargetWriter {
     /// - The files replace the files of an earlier compile.
     /// - The `target` folder must not exist, or must hold only generated files.
     /// - A top-level file or folder in the `target` folder starting with `.` is kept.
+    /// - The files that Python and macOS write to the `target` folder are allowed, but not kept.
     /// - The files are written to a unique staging folder next to the `target` folder first.
     /// - The staging folder then takes the place of the `target` folder.
     /// - So a failed write leaves the `target` folder as it was.

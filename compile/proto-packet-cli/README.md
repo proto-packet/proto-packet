@@ -42,6 +42,7 @@ cargo install proto-packet-cli
 
 - The target folder holds only generated files, so `compile` removes a file whose schema is gone and fails on a file it didn't write.
 - A file or a folder in it whose name starts with a `.` is kept.
+- It can have the `__pycache__` folders of Python and the `.DS_Store` files of macOS, which a change removes.
 - A file that didn't change keeps its modified time, and `compile` writes nothing if none changed.
 
 ## Packages

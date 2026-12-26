@@ -2,6 +2,7 @@ use crate::{CompileError, TargetWriter};
 use proto_packet_gen::GeneratedFile;
 use rayon::prelude::{IntoParallelRefIterator, ParallelIterator};
 use std::collections::BTreeSet;
+use std::ffi::OsStr;
 use std::fs::{DirEntry, File, FileType};
 use std::io::{Error, ErrorKind, Read};
 use std::path::{Path, PathBuf};
@@ -11,6 +12,15 @@ impl TargetWriter {
 
     /// The most bytes of a file read to find the marker of a generated file on its first line.
     const MARKER_READ_LEN: u64 = 256;
+
+    /// The name of the folder where Python keeps the compiled code of the files beside it.
+    const PYTHON_CACHE: &'static str = "__pycache__";
+
+    /// The extension of the files in a [Self::PYTHON_CACHE] folder.
+    const PYTHON_CACHE_EXTENSION: &'static str = "pyc";
+
+    /// The name of the file where macOS keeps how it shows a folder.
+    const MACOS_FOLDER_FILE: &'static str = ".DS_Store";
 }
 
 impl TargetWriter {
@@ -23,6 +33,7 @@ impl TargetWriter {
     /// # Note
     /// - So a wrong target path doesn't lose files the compiler didn't write.
     /// - A top-level file or folder with a name that starts with a `.` is left out.
+    /// - So are the files that Python and macOS write to the folders they use.
     pub(crate) fn check_target(
         &self,
         target: &Path,
@@ -46,7 +57,7 @@ impl TargetWriter {
     /// # Note
     /// - The paths of the files and the sub-folders are added to the `paths`.
     /// - A symbolic link is not a generated file.
-    /// - A dot entry is only allowed directly inside the target folder.
+    /// - A dot entry is only allowed directly inside the target folder, except for a `.DS_Store`.
     fn check_folder(
         &self,
         folder: &Path,
@@ -60,19 +71,44 @@ impl TargetWriter {
         for entry in std::fs::read_dir(folder).map_err(read_folder)? {
             let entry: DirEntry = entry.map_err(read_folder)?;
             let path: PathBuf = entry.path();
+            let file_type: FileType = entry.file_type().map_err(read_folder)?;
             if entry.file_name().to_string_lossy().starts_with('.') {
-                if is_root {
+                if is_root || (file_type.is_file() && entry.file_name() == Self::MACOS_FOLDER_FILE)
+                {
                     continue;
                 }
                 return Err(CompileError::TargetNotGenerated { path });
             }
-            let file_type: FileType = entry.file_type().map_err(read_folder)?;
+            if file_type.is_dir() && entry.file_name() == Self::PYTHON_CACHE {
+                self.check_python_cache(path.as_path())?;
+                continue;
+            }
             if file_type.is_dir() {
                 self.check_folder(path.as_path(), false, paths)?;
             } else if !file_type.is_file() || !self.is_generated(path.as_path())? {
                 return Err(CompileError::TargetNotGenerated { path });
             }
             paths.insert(path);
+        }
+        Ok(())
+    }
+
+    /// Checks that every file in the `folder` is compiled Python code.
+    fn check_python_cache(&self, folder: &Path) -> Result<(), CompileError> {
+        let read_folder = |error: Error| CompileError::ReadFolder {
+            path: folder.to_path_buf(),
+            error,
+        };
+        for entry in std::fs::read_dir(folder).map_err(read_folder)? {
+            let entry: DirEntry = entry.map_err(read_folder)?;
+            let path: PathBuf = entry.path();
+            let is_compiled: bool = entry.file_type().map_err(read_folder)?.is_file()
+                && path
+                    .extension()
+                    .is_some_and(|extension: &OsStr| extension == Self::PYTHON_CACHE_EXTENSION);
+            if !is_compiled {
+                return Err(CompileError::TargetNotGenerated { path });
+            }
         }
         Ok(())
     }
