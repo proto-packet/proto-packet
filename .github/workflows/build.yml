@@ -179,7 +179,7 @@ jobs:
         run: cargo test --manifest-path test/test-codec/Cargo.toml
       - name: Test the Language Server
         if: ${{ !cancelled() }}
-        run: cargo test --manifest-path test/test-lsp/Cargo.toml
+        run: cargo test --no-fail-fast --manifest-path test/test-lsp/Cargo.toml
       - name: Check Changed Files
         if: ${{ !cancelled() }}
         run: |
