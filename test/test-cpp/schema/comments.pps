@@ -1,0 +1,11 @@
+// A folder of Windows, whose root is C:\
+struct Folder {
+    // The path of the folder, which ends in a \
+    path: string;
+
+    // The path of the folder on the network, which starts with \\
+    network_path: string;
+
+    // The number of files.
+    files: u32;
+}
