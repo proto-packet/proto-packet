@@ -55,7 +55,7 @@ impl ParseError {
     pub fn message(self, source: &str) -> String {
         match self.found {
             None if self.reason == ParseErrorReason::UnrecognizedCharacter => {
-                format!("{} `{}`", self.reason.message(), self.span.text(source))
+                format!("{} `{}`", self.reason.message(), self.character(source))
             }
             None => self.reason.message().to_string(),
             Some(found) if found.kind() == Kind::EndOfFile => {
@@ -88,6 +88,24 @@ impl ParseError {
             file_name,
             source,
         )
+    }
+
+    /// Gets the text of the unrecognized character, or its code if it can't be seen. (ex: `U+FEFF`)
+    ///
+    /// # Note
+    /// - The debug escape of a character that can be seen ends in the character.
+    fn character(self, source: &str) -> String {
+        self.span
+            .text(source)
+            .chars()
+            .map(|c: char| {
+                if c.escape_debug().last() == Some(c) {
+                    c.to_string()
+                } else {
+                    format!("U+{:04X}", u32::from(c))
+                }
+            })
+            .collect()
     }
 }
 

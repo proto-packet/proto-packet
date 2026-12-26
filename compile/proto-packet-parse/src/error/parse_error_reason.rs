@@ -107,7 +107,7 @@ pub enum ParseErrorReason {
     /// An import is after a type declaration.
     ImportAfterTypeDeclaration,
 
-    /// A character isn't part of any token.
+    /// A character isn't part of any token, or is rejected even in a comment.
     UnrecognizedCharacter,
 
     /// A type tag is nested deeper than the parser allows.

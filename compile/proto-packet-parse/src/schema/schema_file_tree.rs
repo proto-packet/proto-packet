@@ -1,7 +1,7 @@
 use crate::{
     ConfigTree, EnumTree, ImportTree, Kind, MessageTree, ParseError, ParseErrorReason,
     ReservedItemTree, ReservedTree, ServiceCallTree, ServiceTree, StructTree, TypeDecTree,
-    TypeTagTree, VariantTree, parser,
+    TypeTagTree, VariantTree, find_rejected_character, parser,
 };
 use lex::parser::Parser;
 
@@ -97,10 +97,16 @@ impl SchemaFileTree {
     ///
     /// # Note
     /// - After an error the parser goes on after the import, the member or the type declaration.
+    /// - The first character that is rejected even in a comment is an error, before the others.
     pub fn parse_partial(p: &mut Parser<'_, Kind>) -> (Self, Vec<ParseError>) {
         let mut errors: Vec<ParseError> = Vec::default();
         let imports: Vec<ImportTree> = Self::parse_imports(p, &mut errors);
         let type_decs: Vec<TypeDecTree> = Self::parse_type_decs(p, &mut errors);
+        if let Some(error) = find_rejected_character(p.source())
+            && !errors.contains(&error)
+        {
+            errors.insert(0, error);
+        }
         (Self { imports, type_decs }, errors)
     }
 
