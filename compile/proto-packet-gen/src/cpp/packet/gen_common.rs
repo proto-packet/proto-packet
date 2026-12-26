@@ -27,10 +27,24 @@ impl CppGenerator {
                 if line.is_empty() {
                     line
                 } else {
-                    format!(" {line}")
+                    format!(" {}", self.doc_text(line.as_str()))
                 }
             })
             .collect()
+    }
+
+    /// Gets the text of the doc `line`, with the backslashes at its end in backticks.
+    ///
+    /// # Note
+    /// - C++ joins a line that ends in a `\` to the next one, even if the line is a comment.
+    fn doc_text(&self, line: &str) -> String {
+        let text: &str = line.trim_end_matches('\\');
+        let backslashes: &str = &line[text.len()..];
+        if backslashes.is_empty() {
+            line.to_string()
+        } else {
+            format!("{text}`{backslashes}`")
+        }
     }
 }
 
