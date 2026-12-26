@@ -257,7 +257,7 @@ impl JavaGenerator {
             .with_modifier(Modifier::Final)
             .with_implements(self.form_name(file, type_dec, Form::View));
         class.add_field(
-            Field::from(("VIEWER", format!("{viewer}<{name}>")))
+            Field::from((Self::VIEWER_FIELD, format!("{viewer}<{name}>")))
                 .with_comment(" Views checked bytes, for the getters of the refs that hold one.")
                 .with_access(Access::Public)
                 .with_modifier(Modifier::Static)

@@ -439,7 +439,7 @@ impl KotlinGenerator {
         if is_ref {
             companion.add_property(
                 Property::from(Var::from((
-                    "VIEWER",
+                    Self::VIEWER_FIELD,
                     format!("{}<{name}>", file.rt("codec.Viewer")),
                 )))
                 .with_comment(" Views checked bytes, for the getters of the refs that hold one.")

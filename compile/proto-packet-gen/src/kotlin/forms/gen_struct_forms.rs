@@ -65,7 +65,7 @@ impl KotlinGenerator {
         let layout: StructLayout = StructLayout::new(file.context().layout(), structure);
         let native: String = self.native_name(file, type_dec);
         let constants: CodecConstants = CodecConstants::default();
-        let viewers: CodecConstants = CodecConstants::with_suffix("VIEWER");
+        let viewers: CodecConstants = CodecConstants::with_suffix(Self::VIEWER_FIELD);
         let encoders: CodecConstants = CodecConstants::with_suffix("ENCODER");
         let kotlin_fields: Vec<JvmField<'_>> =
             self.struct_fields(file.context(), mod_path, structure)?;
