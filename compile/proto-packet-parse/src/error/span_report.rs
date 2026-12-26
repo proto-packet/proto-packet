@@ -1,3 +1,4 @@
+use crate::is_rejected;
 use clerr::{Code, Report, Severity, TokenInfo};
 use lex::lexer::Span;
 use std::ops::Range;
@@ -5,6 +6,9 @@ use std::ops::Range;
 /// The reports of the errors at a span.
 pub trait SpanReport {
     /// Converts the span to the report of an error, with the `message` and the `label` under it.
+    ///
+    /// # Note
+    /// - A character that a schema file can't have is shown as `\u{FFFD}` in its line.
     ///
     /// # Panics
     /// Panics if the span is not valid in the `source`.
@@ -40,7 +44,9 @@ impl SpanReport for Span {
         source: &str,
     ) -> Report {
         let info: TokenInfo<'_> = self.to_token_info(Severity::Error, label, file_name, source);
-        Report::from(Code::error(code, message)).with_entry(info)
+        let line_text: String = info.line_text.replace(is_rejected, "\u{FFFD}");
+        let line_text: &str = line_text.as_str();
+        Report::from(Code::error(code, message)).with_entry(TokenInfo { line_text, ..info })
     }
 
     fn to_token_info<'a>(

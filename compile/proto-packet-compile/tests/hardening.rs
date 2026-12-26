@@ -103,6 +103,42 @@ fn type_tag_recursion_cap() {
 }
 
 #[test]
+fn rejected_characters() {
+    // a character that some compilers reject is an error anywhere, and its report has its code
+    for (c, code) in [
+        ('\0', "U+0000"),
+        ('\r', "U+000D"),
+        ('\u{1B}', "U+001B"),
+        ('\u{7F}', "U+007F"),
+        ('\u{85}', "U+0085"),
+        ('\u{2028}', "U+2028"),
+        ('\u{202E}', "U+202E"),
+        ('\u{2066}', "U+2066"),
+        ('\u{FEFF}', "U+FEFF"),
+        ('\u{FFFF}', "U+FFFF"),
+    ] {
+        for source in [
+            format!("// A{c}comment.\nstruct A {{}}\n"),
+            format!("struct A{c}{{}}\n"),
+            format!("{c}struct A {{}}\n"),
+        ] {
+            let errors = SchemaFileTree::parse_source(source.as_str()).unwrap_err();
+            assert_eq!(
+                errors[0].message(source.as_str()),
+                format!("unrecognized character `{code}`")
+            );
+            let report: String = errors[0].report("a.pps", source.as_str()).to_string();
+            assert!(report.contains('\u{FFFD}') && !report.contains(c));
+        }
+    }
+
+    // a comment can have a text in any language, tabs and emoji, and lines can end in `\r\n`
+    let source: &str =
+        "// é\t你好 \u{645}\u{631}\u{200F} \u{1F468}\u{200D}\u{1F469}\r\nstruct A {}\r\n";
+    assert!(SchemaFileTree::parse_source(source).is_ok());
+}
+
+#[test]
 fn struct_layout_handles_saturated_sizes_without_panic() {
     let source: &str = "\
         struct Huge1 { a: [4294967295]u128; }\n\
