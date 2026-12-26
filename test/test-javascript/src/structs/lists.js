@@ -348,7 +348,7 @@ export const Tree = pp.struct({
     listTree.check(r, start + 4, end, levels - 1);
   },
   compare(a, b) {
-    let c = pp.u32.compare(a.value, b.value);
+    const c = pp.u32.compare(a.value, b.value);
     if (c !== 0) return c;
     return listTree.compare(a.children, b.children);
   },

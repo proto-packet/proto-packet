@@ -54,7 +54,7 @@ export const Point = pp.struct({
     pp.checkLevels(levels);
   },
   compare(a, b) {
-    let c = pp.i32.compare(a.x, b.x);
+    const c = pp.i32.compare(a.x, b.x);
     if (c !== 0) return c;
     return pp.i32.compare(a.y, b.y);
   },
@@ -500,7 +500,7 @@ export const Node = pp.struct({
     }
   },
   compare(a, b) {
-    let c = pp.u32.compare(a.value, b.value);
+    const c = pp.u32.compare(a.value, b.value);
     if (c !== 0) return c;
     return pp.compareOptional(Node, a.next, b.next);
   },
@@ -606,7 +606,7 @@ export const Fork = pp.struct({
     }
   },
   compare(a, b) {
-    let c = pp.u32.compare(a.value, b.value);
+    const c = pp.u32.compare(a.value, b.value);
     if (c !== 0) return c;
     return pp.compareOptional(array2Fork, a.branches, b.branches);
   },
@@ -1556,7 +1556,7 @@ export const Link = pp.struct({
     Chain.check(r, start + 4, end, levels - 1);
   },
   compare(a, b) {
-    let c = pp.u32.compare(a.value, b.value);
+    const c = pp.u32.compare(a.value, b.value);
     if (c !== 0) return c;
     return Chain.compare(a.rest, b.rest);
   },

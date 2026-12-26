@@ -65,7 +65,7 @@ export const Amount: pp.Struct<Amount, AmountRef> = pp.struct({
     Currency.check(r, start + 4, start + 6, levels - 1);
   },
   compare(a, b) {
-    let c = pp.u32.compare(a.units, b.units);
+    const c = pp.u32.compare(a.units, b.units);
     if (c !== 0) return c;
     return Currency.compare(a.currency, b.currency);
   },

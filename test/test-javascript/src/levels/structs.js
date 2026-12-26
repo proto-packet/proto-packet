@@ -261,7 +261,7 @@ export const Pot = pp.struct({
     listBud.check(r, start + 5, end, levels - 1);
   },
   compare(a, b) {
-    let c = Bud.compare(a.bud, b.bud);
+    const c = Bud.compare(a.bud, b.bud);
     if (c !== 0) return c;
     return listBud.compare(a.buds, b.buds);
   },

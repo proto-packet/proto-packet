@@ -770,7 +770,7 @@ export const FloatFields: pp.Struct<FloatFields, FloatFieldsRef> = pp.struct({
     }
   },
   compare(a, b) {
-    let c = pp.compareOptional(pp.f32, a.one, b.one);
+    const c = pp.compareOptional(pp.f32, a.one, b.one);
     if (c !== 0) return c;
     return pp.compareOptional(pp.f64, a.two, b.two);
   },
@@ -1390,7 +1390,7 @@ export interface NamedFieldsView {
 }
 
 /** The fields of {@link NamedFields}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface NamedFieldsViewMut extends NamedFieldsView {}
+export type NamedFieldsViewMut = NamedFieldsView;
 
 /** A ref of an encoded {@link NamedFields}, which reads each field when it is got. */
 export class NamedFieldsRef extends pp.PacketRef<NamedFields> implements NamedFieldsView {

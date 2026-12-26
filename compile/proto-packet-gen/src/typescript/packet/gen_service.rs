@@ -80,7 +80,7 @@ impl FileContext<'_> {
         service: &Service,
     ) {
         if service.calls().is_empty() {
-            code.line(format!("export interface {name} {{}}"));
+            code.line(format!("export type {name} = object;"));
             return;
         }
         code.open(format!("export interface {name}<{context} = void> {{"));
@@ -252,11 +252,11 @@ impl FileContext<'_> {
     /// # Note
     /// - A call that the service doesn't have is `NotFound`.
     fn gen_service_handle(&mut self, code: &mut ScriptCode, context: &str, service: &Service) {
-        let is_used: bool = !service.calls().is_empty();
-        let signature: String = self.handle_signature(context, is_used);
+        let has_calls: bool = !service.calls().is_empty();
+        let signature: String = self.handle_signature(context, has_calls);
         code.open(format!("async {signature} {{"));
         let not_found: &str = "throw new pp.ServiceError('NotFound');";
-        if is_used {
+        if has_calls {
             code.open("switch (call) {");
             for call in service.calls() {
                 self.gen_call_case(code, call);
@@ -271,12 +271,16 @@ impl FileContext<'_> {
         code.close("}");
     }
 
-    /// Gets the signature of the method that handles a call, whose parameters are `used`.
+    /// Gets the signature of the method that handles a call.
     ///
     /// # Note
     /// - The type of the context is the `context` type parameter.
-    /// - A service without calls doesn't use the parameters.
-    fn handle_signature(&self, context: &str, is_used: bool) -> String {
+    /// - The method of a service without calls has no parameters, since it wouldn't use them.
+    fn handle_signature(&self, context: &str, has_calls: bool) -> String {
+        let result: String = self.annotation(": Promise<Uint8Array>");
+        if !has_calls {
+            return format!("handle(){result}");
+        }
         let context: String = format!(": {context}");
         let params: Vec<String> = [
             ("context", context.as_str()),
@@ -285,15 +289,8 @@ impl FileContext<'_> {
             ("request", ": Uint8Array"),
         ]
         .iter()
-        .map(|(param, annotation): &(&str, &str)| {
-            format!(
-                "{}{}",
-                Self::param(param, is_used),
-                self.annotation(annotation)
-            )
-        })
+        .map(|(param, annotation): &(&str, &str)| format!("{param}{}", self.annotation(annotation)))
         .collect();
-        let result: String = self.annotation(": Promise<Uint8Array>");
         format!("handle({}){result}", params.join(", "))
     }
 

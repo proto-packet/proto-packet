@@ -9,16 +9,16 @@ import type * as pp from 'proto-packet';
  * struct Empty {}
  * ```
  */
-export interface Empty {}
+export type Empty = object;
 
 /** The codec of {@link Empty}, with its binary and JSON functions. */
 export declare const Empty: pp.Struct<Empty, EmptyRef>;
 
 /** The read-only fields of {@link Empty}, which its native value and its forms have. */
-export interface EmptyView {}
+export type EmptyView = object;
 
 /** The fields of {@link Empty}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface EmptyViewMut extends EmptyView {}
+export type EmptyViewMut = EmptyView;
 
 /** A ref of an encoded {@link Empty}, which reads each field when it is got. */
 export declare class EmptyRef extends pp.PacketRef<Empty> implements EmptyView {

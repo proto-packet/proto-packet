@@ -383,7 +383,7 @@ export class SilentService {
     this.service = service;
   }
 
-  async handle(_context, _call, _format, _request) {
+  async handle() {
     throw new pp.ServiceError('NotFound');
   }
 }

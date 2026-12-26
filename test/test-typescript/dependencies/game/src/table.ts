@@ -446,7 +446,7 @@ export const Segment: pp.Struct<Segment, SegmentRef> = pp.struct({
     Point.check(r, start + 8, start + 16, levels - 1);
   },
   compare(a, b) {
-    let c = Point.compare(a.start, b.start);
+    const c = Point.compare(a.start, b.start);
     if (c !== 0) return c;
     return Point.compare(a.end, b.end);
   },
@@ -594,7 +594,7 @@ export const Chain: pp.Struct<Chain, ChainRef> = pp.struct({
     }
   },
   compare(a, b) {
-    let c = pp.compareOptional(Chain, a.next, b.next);
+    const c = pp.compareOptional(Chain, a.next, b.next);
     if (c !== 0) return c;
     return pp.compareOptional(Trail, a.trail, b.trail);
   },
@@ -623,7 +623,7 @@ export interface ChainView {
 }
 
 /** The fields of {@link Chain}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface ChainViewMut extends ChainView {}
+export type ChainViewMut = ChainView;
 
 /** A ref of an encoded {@link Chain}, which reads each field when it is got. */
 export class ChainRef extends pp.PacketRef<Chain> implements ChainView {
@@ -1550,7 +1550,7 @@ export class DealerClient {
  * }
  * ```
  */
-export interface Casino {}
+export type Casino = object;
 
 /** An implementation of {@link Casino} as a runtime service. */
 export class CasinoService<C = void> implements pp.Service<C> {
@@ -1566,7 +1566,7 @@ export class CasinoService<C = void> implements pp.Service<C> {
     this.service = service;
   }
 
-  async handle(_context: C, _call: string, _format: pp.Format, _request: Uint8Array): Promise<Uint8Array> {
+  async handle(): Promise<Uint8Array> {
     throw new pp.ServiceError('NotFound');
   }
 }

@@ -30,7 +30,7 @@ export const Empty = pp.message({
   check(r, start, end, levels) {
     pp.checkLevels(levels);
     const m = new pp.MessageReader(r, start, end);
-    while (m.next()) {}
+    while (m.next());
   },
   toJson(value) {
     return pp.messageJson('', value.$unknown, Empty.tags);

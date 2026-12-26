@@ -256,7 +256,7 @@ export const ClearNames = pp.struct({
     pp.checkLevels(levels);
   },
   compare(a, b) {
-    let c = pp.u8.compare(a.name, b.name);
+    const c = pp.u8.compare(a.name, b.name);
     if (c !== 0) return c;
     return pp.u8.compare(a.clearName, b.clearName);
   },

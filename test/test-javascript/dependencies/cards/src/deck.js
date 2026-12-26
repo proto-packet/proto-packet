@@ -43,7 +43,7 @@ export const Card = pp.struct({
     Amount.check(r, start + 1, start + 7, levels - 1);
   },
   compare(a, b) {
-    let c = pp.u8.compare(a.rank, b.rank);
+    const c = pp.u8.compare(a.rank, b.rank);
     if (c !== 0) return c;
     return Amount.compare(a.price, b.price);
   },

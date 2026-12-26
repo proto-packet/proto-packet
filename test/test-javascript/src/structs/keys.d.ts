@@ -242,7 +242,7 @@ export interface KeyOrderView {
 }
 
 /** The fields of {@link KeyOrder}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface KeyOrderViewMut extends KeyOrderView {}
+export type KeyOrderViewMut = KeyOrderView;
 
 /** A ref of an encoded {@link KeyOrder}, which reads each field when it is got. */
 export declare class KeyOrderRef extends pp.PacketRef<KeyOrder> implements KeyOrderView {

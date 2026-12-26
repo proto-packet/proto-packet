@@ -219,7 +219,7 @@ export interface SetFieldsView {
 }
 
 /** The fields of {@link SetFields}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface SetFieldsViewMut extends SetFieldsView {}
+export type SetFieldsViewMut = SetFieldsView;
 
 /** A ref of an encoded {@link SetFields}, which reads each field when it is got. */
 export class SetFieldsRef extends pp.PacketRef<SetFields> implements SetFieldsView {

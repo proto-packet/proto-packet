@@ -227,7 +227,7 @@ impl FileContext<'_> {
         code.line("pp.checkLevels(levels);");
         code.line("const m = new pp.MessageReader(r, start, end);");
         if cases.is_empty() {
-            code.line("while (m.next()) {}");
+            code.line("while (m.next());");
         } else {
             code.open("while (m.next()) {");
             code.open("switch (m.tag) {");

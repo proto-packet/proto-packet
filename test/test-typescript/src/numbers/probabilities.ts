@@ -46,7 +46,7 @@ export const Odds: pp.Struct<Odds, OddsRef> = pp.struct({
     pp.checkLevels(levels);
   },
   compare(a, b) {
-    let c = pp.p16.compare(a.win, b.win);
+    const c = pp.p16.compare(a.win, b.win);
     if (c !== 0) return c;
     return pp.p16.compare(a.loss, b.loss);
   },

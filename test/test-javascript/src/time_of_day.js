@@ -38,7 +38,7 @@ export const Hours = pp.struct({
     r.timeOfDay(start + 8);
   },
   compare(a, b) {
-    let c = pp.timeOfDay.compare(a.opens, b.opens);
+    const c = pp.timeOfDay.compare(a.opens, b.opens);
     if (c !== 0) return c;
     return pp.timeOfDay.compare(a.closes, b.closes);
   },

@@ -72,6 +72,11 @@ npx tsc -p .
 npx tsc -p json
 node --test
 
+# Generated Code: no reports of the recommended rules of ESLint, which needs an earlier TypeScript
+npm --prefix lint ci --no-audit --no-fund --loglevel=error
+lint/node_modules/.bin/eslint --config lint/eslint.config.js --max-warnings 0 \
+    src renames dependencies/core/src dependencies/cards/src dependencies/game/src json/src json/renames
+
 # Changed Dependency: a dependency compiled from another version of its schema fails at load
 CHANGED_DIR="$(mktemp -d)"
 trap 'rm -rf "$CHANGED_DIR"' EXIT

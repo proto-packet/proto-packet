@@ -205,7 +205,7 @@ export interface MapFieldsView {
 }
 
 /** The fields of {@link MapFields}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface MapFieldsViewMut extends MapFieldsView {}
+export type MapFieldsViewMut = MapFieldsView;
 
 /** A ref of an encoded {@link MapFields}, which reads each field when it is got. */
 export class MapFieldsRef extends pp.PacketRef<MapFields> implements MapFieldsView {
