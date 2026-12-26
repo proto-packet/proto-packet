@@ -135,6 +135,57 @@ jobs:
       - name: Test
         run: test/test-cpp/build/msvc/Release/${{ matrix.target }}.exe
 
+  # The compiler on Windows: its tests, the tests of the `packet` commands, and the Rust code they
+  # compile
+  windows:
+    name: Build (packet, windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      # The files keep their line endings, since `packet fmt` writes `\n`
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: windows
+          workspaces: |
+            compile
+            test/test-rust
+            test/test-codec
+            test/test-lsp
+      - name: Build
+        run: cargo build --manifest-path compile/Cargo.toml -p proto-packet-cli
+      - name: Test the Commands
+        if: ${{ !cancelled() }}
+        run: test/commands.sh
+      - name: Test the Compiler
+        if: ${{ !cancelled() }}
+        run: cargo test --manifest-path compile/Cargo.toml --workspace
+      - name: Test the Rust Code
+        if: ${{ !cancelled() }}
+        run: |
+          cargo fmt --manifest-path test/test-rust/Cargo.toml --all
+          cargo test --manifest-path test/test-rust/Cargo.toml
+      - name: Test the Codec
+        if: ${{ !cancelled() }}
+        run: cargo test --manifest-path test/test-codec/Cargo.toml
+      - name: Test the Language Server
+        if: ${{ !cancelled() }}
+        run: cargo test --manifest-path test/test-lsp/Cargo.toml
+      - name: Check Changed Files
+        if: ${{ !cancelled() }}
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+
   # The JetBrains plugin, built and verified against a downloaded RustRover, whose platform is Java
   # 25
   jetbrains:
