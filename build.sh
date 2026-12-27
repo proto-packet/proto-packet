@@ -33,6 +33,10 @@ build_rust() {
     # Compiler: Format, Lint, Document and Test
     cargo fmt --manifest-path "$COMPILE_DIR/Cargo.toml" --all
     cargo clippy --manifest-path "$COMPILE_DIR/Cargo.toml" --workspace --all-targets -- -D warnings
+    for language in rust "${LANGUAGES[@]}"; do
+        cargo clippy --manifest-path "$COMPILE_DIR/Cargo.toml" -p proto-packet-gen \
+            --no-default-features --features "$language" -- -D warnings
+    done
     RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$COMPILE_DIR/Cargo.toml" \
         --workspace --no-deps
     cargo test --manifest-path "$COMPILE_DIR/Cargo.toml" --workspace

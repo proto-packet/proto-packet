@@ -1,11 +1,20 @@
+#[cfg(feature = "c")]
 use crate::c::CGenerator;
+#[cfg(feature = "cpp")]
 use crate::cpp::CppGenerator;
+#[cfg(feature = "csharp")]
 use crate::csharp::CSharpGenerator;
+#[cfg(feature = "go")]
 use crate::go::GoGenerator;
+#[cfg(feature = "java")]
 use crate::java::JavaGenerator;
+#[cfg(feature = "javascript")]
 use crate::javascript::JavaScriptGenerator;
+#[cfg(feature = "kotlin")]
 use crate::kotlin::KotlinGenerator;
+#[cfg(feature = "python")]
 use crate::python::PythonGenerator;
+#[cfg(feature = "typescript")]
 use crate::typescript::TypeScriptGenerator;
 use proto_packet_tree::{
     ConfigValue, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName,
@@ -147,45 +156,59 @@ impl Language {
     }
 
     /// Checks that the `package` is valid. Returns the rule it breaks otherwise.
+    ///
+    /// # Note
+    /// - The package of a language whose feature is off only can't be empty.
     pub fn check_package(self, package: &str) -> Result<(), &'static str> {
         let (is_valid, rule): (bool, &'static str) = match self {
+            #[cfg(feature = "c")]
             Self::C => (
                 CGenerator::is_package(package),
                 "it isn't a valid C identifier prefix",
             ),
+            #[cfg(feature = "cpp")]
             Self::Cpp => (
                 CppGenerator::is_namespace(package),
                 "it isn't a namespace of identifiers C++ doesn't reserve",
             ),
+            #[cfg(feature = "csharp")]
             Self::CSharp => (
                 CSharpGenerator::is_namespace(package),
                 "it isn't a valid C# namespace",
             ),
+            #[cfg(feature = "go")]
             Self::Go => (
                 GoGenerator::is_import_path(package),
                 "it isn't a valid Go import path",
             ),
+            #[cfg(feature = "java")]
             Self::Java => (
                 JavaGenerator::is_package(package),
                 "it isn't a valid Java package",
             ),
+            #[cfg(feature = "javascript")]
             Self::JavaScript => (
                 JavaScriptGenerator::is_package(package),
                 "it isn't a valid npm package name",
             ),
+            #[cfg(feature = "kotlin")]
             Self::Kotlin => (
                 KotlinGenerator::is_package(package),
                 "it isn't a valid Kotlin package",
             ),
+            #[cfg(feature = "python")]
             Self::Python => (
                 PythonGenerator::is_package(package),
                 "it isn't a valid Python package",
             ),
+            #[cfg(feature = "typescript")]
             Self::TypeScript => (
                 TypeScriptGenerator::is_package(package),
                 "it isn't a valid npm package name",
             ),
             Self::Rust => (false, "the language has no packages"),
+            #[cfg(not(feature = "default"))]
+            _ => (!package.is_empty(), "it is empty"),
         };
         if is_valid { Ok(()) } else { Err(rule) }
     }

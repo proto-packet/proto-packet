@@ -27,7 +27,7 @@ proto-packet = { path = "../dep/dep-rust", version = "0.4.0" }
 proto-packet-breaking = { path = "proto-packet-breaking", version = "0.4.0" }
 proto-packet-codec = { path = "proto-packet-codec", version = "0.4.0" }
 proto-packet-compile = { path = "proto-packet-compile", version = "0.4.0" }
-proto-packet-gen = { path = "proto-packet-gen", version = "0.4.0" }
+proto-packet-gen = { path = "proto-packet-gen", version = "0.4.0", default-features = false }
 proto-packet-link = { path = "proto-packet-link", version = "0.4.0" }
 proto-packet-lsp = { path = "proto-packet-lsp", version = "0.4.0" }
 proto-packet-parse = { path = "proto-packet-parse", version = "0.4.0" }

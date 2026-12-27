@@ -25,3 +25,6 @@ lex = { workspace = true }
 rayon = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_norway = { workspace = true }
+
+[dev-dependencies]
+proto-packet-gen = { workspace = true, features = ["default"] }
