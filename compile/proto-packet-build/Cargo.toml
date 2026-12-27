@@ -1,0 +1,17 @@
+[package]
+name = "proto-packet-build"
+description = "This library compiles ProtoPacket schemas in the build script of a crate."
+homepage = "https://github.com/proto-packet/proto-packet/tree/master/compile/proto-packet-build"
+readme = "README.md"
+version.workspace = true
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+proto-packet-compile = { workspace = true }
+
+clerr = { workspace = true }

@@ -24,6 +24,9 @@ packet compile --lang java --package com.example.model schema model/src/main/jav
   says how to install it from this repository.
 - The version of a runtime must be the compiler's.
 
+In Rust, a build script can compile the schemas instead, so the generated code isn't checked in. (see
+the README of `proto-packet-build`)
+
 ## Dependencies
 
 A project can use the types of another project. The `packet.yml` file in its root folder lists each

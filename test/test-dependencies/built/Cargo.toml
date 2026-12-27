@@ -1,0 +1,19 @@
+[package]
+name = "proto-packet-test-built"
+description = "This library tests the code of a project that its build script compiles."
+version.workspace = true
+repository.workspace = true
+homepage.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+money = { package = "proto-packet-test-core", path = "../core" }
+proto-packet = { workspace = true }
+
+[dev-dependencies]
+serde_json = "1.0.154"
+
+[build-dependencies]
+proto-packet-build = { path = "../../../compile/proto-packet-build" }

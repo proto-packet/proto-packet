@@ -1,5 +1,5 @@
 [workspace]
-members = ["cards", "core", "game"]
+members = ["built", "cards", "core", "game"]
 resolver = "3"
 
 [workspace.package]

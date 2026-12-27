@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "proto-packet-breaking",
+    "proto-packet-build",
     "proto-packet-cli",
     "proto-packet-codec",
     "proto-packet-compile",

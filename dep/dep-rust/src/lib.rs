@@ -14,6 +14,8 @@ pub use error::*;
 
 mod error;
 
+mod include_schema;
+
 pub mod build;
 pub mod io;
 pub mod message;
