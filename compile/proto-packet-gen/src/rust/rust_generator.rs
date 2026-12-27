@@ -12,10 +12,11 @@ use std::thread::Scope;
 
 /// A generator of Rust code.
 #[must_use]
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct RustGenerator {
     serde: bool,
     serde_feature: Option<String>,
+    writers: bool,
 }
 
 impl RustGenerator {
@@ -23,6 +24,16 @@ impl RustGenerator {
 
     /// The language of the generator.
     pub(crate) const LANGUAGE: Language = Language::Rust;
+}
+
+impl Default for RustGenerator {
+    fn default() -> Self {
+        Self {
+            serde: false,
+            serde_feature: None,
+            writers: true,
+        }
+    }
 }
 
 impl RustGenerator {
@@ -73,6 +84,28 @@ impl RustGenerator {
     /// Sets the Cargo feature that gates the generated serde impls. Returns the generator itself.
     pub fn with_serde_feature(mut self, feature: Option<String>) -> Self {
         self.serde_feature = feature;
+        self
+    }
+}
+
+impl RustGenerator {
+    //! Writers
+
+    /// Checks if the types that write encoded data without the native type are generated.
+    ///
+    /// # Note
+    /// - They are the `Buf`, `Mut`, `ViewMut` and `Builder` of a type.
+    #[must_use]
+    pub const fn has_writers(&self) -> bool {
+        self.writers
+    }
+
+    /// Sets if the writers are generated. Returns the generator itself.
+    ///
+    /// # Note
+    /// - The code of a project with writers needs the writers of its dependencies.
+    pub const fn with_writers(mut self, writers: bool) -> Self {
+        self.writers = writers;
         self
     }
 }

@@ -93,16 +93,18 @@ impl RustGenerator {
                 self.view_case_expression(encoded, "value"),
             ),
         ];
-        if context.forms().contains(&Form::Mut) {
+        if self.has_writers() && context.forms().contains(&Form::Mut) {
             froms.push((
                 format!("&'a super::{}<'_>", self.form_ident(context, Form::Mut)),
                 self.view_case_expression(encoded, "value.as_ref()"),
             ));
         }
-        froms.push((
-            format!("&'a super::{}", self.form_ident(context, Form::Buf)),
-            self.view_case_expression(encoded, "value.as_ref()"),
-        ));
+        if self.has_writers() {
+            froms.push((
+                format!("&'a super::{}", self.form_ident(context, Form::Buf)),
+                self.view_case_expression(encoded, "value.as_ref()"),
+            ));
+        }
         froms
             .into_iter()
             .map(|(source, expression): (String, String)| {

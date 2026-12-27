@@ -21,8 +21,10 @@ impl RustGenerator {
         block.add_statement(self.gen_ref_construction(context));
         block.add_empty_line();
         block.add_statement(self.gen_ref_eq_native(context));
-        block.add_empty_line();
-        block.add_statement(self.gen_ref_eq_buf(context));
+        if self.has_writers() {
+            block.add_empty_line();
+            block.add_statement(self.gen_ref_eq_buf(context));
+        }
         block.add_empty_line();
         block.add_statement(
             self.gen_ref_conversions(context)

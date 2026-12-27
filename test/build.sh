@@ -480,10 +480,10 @@ PACKET_VECTORS="$vectors" cargo test --manifest-path "$RUST_DIR/Cargo.toml"
 LC_ALL=C sort -u "$vectors" > "$TEST_DIR/vectors/encodings.jsonl"
 rm "$vectors"
 
-# Rust Non-Serde and Feature-Gated Serde Codegen Checks
+# Rust Non-Serde, Writerless and Feature-Gated Serde Codegen Checks
 check_rust_codegen_modes() {
     local work="$1"
-    mkdir -p "$work/no-serde/src" "$work/cfg-serde/src"
+    mkdir -p "$work/no-serde/src" "$work/no-writers/src" "$work/cfg-serde/src"
     "$PACKET" compile "$TEST_DIR/schema" "$work/no-serde/src"
     cat >"$work/no-serde/Cargo.toml" <<EOF
 [package]
@@ -498,6 +498,28 @@ EOF
     cp "$RUST_DIR/Cargo.lock" "$work/no-serde/Cargo.lock"
     CARGO_TARGET_DIR="$RUST_DIR/target" cargo clippy --offline \
         --manifest-path "$work/no-serde/Cargo.toml" -- -D warnings
+
+    # The writers are left out by the config file of the project, which also turns on serde
+    cp -R "$TEST_DIR/schema" "$work/schema"
+    printf 'rust:\n  serde: true\n  writers: false\n' >"$work/schema/packet.yml"
+    "$PACKET" compile "$work/schema" "$work/no-writers/src"
+    if [[ -n "$(find "$work/no-writers/src" -name '*_buf.rs' -o -name '*_builder.rs')" ]]; then
+        echo "expected no writers: $work/no-writers/src" >&2
+        exit 1
+    fi
+    cat >"$work/no-writers/Cargo.toml" <<EOF
+[package]
+name = "proto-packet-test-no-writers"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+proto-packet = { path = "$ROOT_DIR/dep/dep-rust", features = ["serde"] }
+EOF
+    cp "$RUST_DIR/Cargo.lock" "$work/no-writers/Cargo.lock"
+    CARGO_TARGET_DIR="$RUST_DIR/target" cargo clippy --offline \
+        --manifest-path "$work/no-writers/Cargo.toml" -- -D warnings
 
     "$PACKET" compile --serde-feature serde "$TEST_DIR/schema" "$work/cfg-serde/src"
     cat >"$work/cfg-serde/Cargo.toml" <<EOF

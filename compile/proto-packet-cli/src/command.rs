@@ -369,6 +369,7 @@ impl Command {
     ///
     /// # Note
     /// - Without a `--package`, the package is the one in the config file of the `root` folder.
+    /// - The Rust options add to the ones in the config file.
     ///
     /// # Errors
     /// - A `--package`, `--serde`, `--serde-feature`, `--json-types`, or `--coroutines` the language
@@ -378,9 +379,10 @@ impl Command {
     pub(crate) fn generator(&self, root: Option<&Path>) -> Result<Box<dyn Generator>, Vec<Report>> {
         let options: GeneratorOptions<'_> = self.generator_options();
         let language: Language = options.language;
+        let config: ProjectConfig = self.config(root)?;
         let package: Option<String> = match options.package {
             Some(package) => Some(package.to_string()),
-            None => self.config_package(language, root)?,
+            None => config.packages().package(language).map(str::to_string),
         };
         self.check_generator_options(GeneratorOptions {
             package: package.as_deref(),
@@ -404,11 +406,16 @@ impl Command {
                     .with_coroutines(options.coroutines),
             ),
             Language::Python => Box::new(PythonGenerator::default().with_package(package)),
-            Language::Rust => Box::new(
-                RustGenerator::default()
-                    .with_serde(options.serde)
-                    .with_serde_feature(options.serde_feature.map(str::to_string)),
-            ),
+            Language::Rust => {
+                let mut generator: RustGenerator = config.rust().generator();
+                if options.serde {
+                    generator.set_serde(true);
+                }
+                if let Some(feature) = options.serde_feature {
+                    generator.set_serde_feature(Some(feature.to_string()));
+                }
+                Box::new(generator)
+            }
             Language::TypeScript => Box::new(
                 TypeScriptGenerator::default()
                     .with_package(package)
@@ -417,21 +424,17 @@ impl Command {
         })
     }
 
-    /// Gets the package of the `language` in the config file of the `root` folder, if it has one.
-    fn config_package(
-        &self,
-        language: Language,
-        root: Option<&Path>,
-    ) -> Result<Option<String>, Vec<Report>> {
-        let Some(root) = root.filter(|_| language.has_package()) else {
-            return Ok(None);
+    /// Gets the config of the project in the `root` folder, which is the default without one.
+    fn config(&self, root: Option<&Path>) -> Result<ProjectConfig, Vec<Report>> {
+        let Some(root) = root else {
+            return Ok(ProjectConfig::default());
         };
         let config: Option<(PathBuf, ProjectConfig)> = ProjectReader::new(Vec::default())
             .read_config(root)
             .map_err(|error: CompileError| error.reports())?;
-        Ok(config.and_then(|(_, config): (PathBuf, ProjectConfig)| {
-            config.packages().package(language).map(str::to_string)
-        }))
+        Ok(config
+            .map(|(_, config): (PathBuf, ProjectConfig)| config)
+            .unwrap_or_default())
     }
 
     /// Checks that the language of the `options` uses them and that their values are valid.

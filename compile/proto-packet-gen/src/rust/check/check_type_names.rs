@@ -41,8 +41,7 @@ impl RustGenerator {
         let type_name: &str = Self::LANGUAGE.type_name(type_dec);
         let mut names: Vec<String> = self
             .type_dec_forms(type_dec)
-            .iter()
-            .map(|form: &Form| self.form_type_ident(type_name, *form))
+            .map(|form: Form| self.form_type_ident(type_name, form))
             .collect();
         match type_dec {
             TypeDec::Variant(_) => {

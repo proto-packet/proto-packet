@@ -21,9 +21,8 @@ impl RustGenerator {
         let context: StructContext = self
             .struct_context(project_context, name, structure)
             .with_plain(project_context.plain_struct(name));
-        Form::STRUCT
-            .iter()
-            .map(|form: &Form| (*form, self.gen_struct_form(&context, *form)))
+        self.generated_forms(&Form::STRUCT)
+            .map(|form: Form| (form, self.gen_struct_form(&context, form)))
             .collect()
     }
 
