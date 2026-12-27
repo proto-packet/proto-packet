@@ -192,11 +192,14 @@ impl RustGenerator {
             .with_access(Access::Public)
             .with_const(true)
             .with_literal("self.bytes");
-        ImplBlock::from(self.ref_type(context, "'a"))
+        let mut conversions: ImplBlock = ImplBlock::from(self.ref_type(context, "'a"))
             .with_generic("'a")
             .with_comment(" Conversions")
-            .with_function(as_bytes)
-            .with_function(self.gen_ref_to_buf(context))
+            .with_function(as_bytes);
+        if self.has_writers() {
+            conversions.add_function(self.gen_ref_to_buf(context));
+        }
+        conversions
     }
 
     /// Generates the function that copies the bytes of a ref into an owned buf.

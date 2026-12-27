@@ -57,6 +57,25 @@ packages:
 - The languages are `c`, `cpp`, `csharp`, `go`, `java`, `javascript`, `kotlin`, `python`, and `typescript`.
 - `--package` replaces the package of one command, which the projects that depend on this one don't see.
 
+## Rust
+
+The `packet.yml` file also sets the options of the generated Rust code.
+
+```yaml
+rust:
+  serde: true
+  writers: false
+```
+
+| Option          | Default | Use                                                                          |
+|-----------------|---------|------------------------------------------------------------------------------|
+| `serde`         | `false` | Implements serde, like `--serde`.                                            |
+| `serde_feature` | none    | Gates the serde impls behind a Cargo feature, like `--serde-feature`.        |
+| `writers`       | `true`  | Generates the `Buf`, `Mut`, `ViewMut` and `Builder` of each type.            |
+
+- The writers write encoded data without the native type. A program that only encodes and decodes native types can leave them out, which compiles faster.
+- The code of a project with writers needs the writers of its dependencies.
+
 ## Dependencies
 
 A `packet.yml` file in the root folder of a project lists the projects it depends on.

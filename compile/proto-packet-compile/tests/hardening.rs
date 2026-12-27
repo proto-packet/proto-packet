@@ -1,5 +1,5 @@
 use proto_packet_breaking::{BreakingChange, BreakingChecker};
-use proto_packet_compile::{CompileError, Compiler, Finding, TargetWriter};
+use proto_packet_compile::{CompileError, Compiler, Finding, ProjectConfig, TargetWriter};
 use proto_packet_gen::c::CGenerator;
 use proto_packet_gen::csharp::CSharpGenerator;
 use proto_packet_gen::go::GoGenerator;
@@ -566,4 +566,35 @@ service Ops {
             search += pos + needle.len();
         }
     }
+}
+
+#[test]
+fn rust_config() {
+    let config: ProjectConfig = ProjectConfig::from_yaml("").expect("empty config");
+    assert!(config.rust().generator().has_writers());
+    assert!(!config.rust().generator().is_serde());
+
+    let yaml: &str = "rust:\n  serde: true\n  serde_feature: json\n  writers: false\n";
+    let config: ProjectConfig = ProjectConfig::from_yaml(yaml).expect("rust config");
+    let generator: RustGenerator = config.rust().generator();
+    assert!(generator.is_serde());
+    assert_eq!(generator.serde_feature(), Some("json"));
+    assert!(!generator.has_writers());
+    let text: String = config.to_yaml().expect("config text");
+    assert_eq!(ProjectConfig::from_yaml(text.as_str()).ok(), Some(config));
+
+    for yaml in [
+        "rust:\n  serde_feature: bad\"quote\n",
+        "rust:\n  unknown: true\n",
+    ] {
+        assert!(ProjectConfig::from_yaml(yaml).is_err(), "{yaml}");
+    }
+}
+
+#[test]
+fn rust_writer_names() {
+    let project: LinkedProject = link_single("struct Point {}\n\nstruct PointBuf {}\n");
+    let generator: RustGenerator = RustGenerator::default();
+    assert!(generator.check(&project).is_err());
+    assert!(generator.with_writers(false).check(&project).is_ok());
 }

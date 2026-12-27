@@ -78,6 +78,11 @@ impl Form {
 impl Form {
     //! Properties
 
+    /// Checks if the form writes encoded data without the native type.
+    pub(crate) const fn is_writer(self) -> bool {
+        matches!(self, Self::Mut | Self::Buf | Self::ViewMut | Self::Builder)
+    }
+
     /// Gets the suffix of the name of the form's type.
     pub(crate) const fn type_suffix(self) -> &'static str {
         match self {

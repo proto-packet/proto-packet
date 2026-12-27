@@ -1,5 +1,6 @@
 use proto_packet_compile::{
-    CompileError, Compiler, FileWarnings, Linked, ProjectReader, ProjectSource, SchemaSource,
+    CompileError, Compiler, FileWarnings, Linked, ProjectConfig, ProjectReader, ProjectSource,
+    SchemaSource,
 };
 use proto_packet_gen::rust::RustGenerator;
 use proto_packet_tree::LinkedProject;
@@ -38,7 +39,13 @@ impl ProjectChecker {
 
     /// Checks the project in the `root` folder. Returns the warnings of each file with warnings.
     pub(crate) fn check_root(&self, root: &Path) -> Result<Vec<FileWarnings>, CompileError> {
-        self.compiler.check(root)
+        let project: ProjectSource = self.reader().read_project(root)?;
+        let generator: RustGenerator = self
+            .reader()
+            .read_config(root)?
+            .map(|(_, config): (PathBuf, ProjectConfig)| config.rust().generator())
+            .unwrap_or_default();
+        Compiler::new(Box::new(generator)).check_project(project)
     }
 
     /// Links the project in the `root` folder.

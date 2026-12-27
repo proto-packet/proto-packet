@@ -25,8 +25,10 @@ impl RustGenerator {
         block.add_statement(self.gen_partial_ord(type_ident.clone()));
         block.add_empty_line();
         block.add_statement(self.gen_variant_eq_ref(context));
-        block.add_empty_line();
-        block.add_statement(self.gen_native_eq_buf(context));
+        if self.has_writers() {
+            block.add_empty_line();
+            block.add_statement(self.gen_native_eq_buf(context));
+        }
         block.add_empty_line();
         block.add_statement(self.gen_variant_native_cases(context));
         block.add_empty_line();

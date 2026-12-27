@@ -5,15 +5,24 @@ use proto_packet_tree::{QualifiedNameRef, TypeDec};
 impl RustGenerator {
     //! Forms
 
-    /// Gets the forms of the `type_dec`.
-    pub(crate) fn type_dec_forms(&self, type_dec: &TypeDec) -> &'static [Form] {
-        match type_dec {
+    /// Gets the forms of the `type_dec` that are generated.
+    pub(crate) fn type_dec_forms(&self, type_dec: &TypeDec) -> impl Iterator<Item = Form> {
+        self.generated_forms(match type_dec {
             TypeDec::Struct(_) => &Form::STRUCT,
             TypeDec::Message(_) => &Form::MESSAGE,
             TypeDec::Enum(_) => &Form::ENUM,
             TypeDec::Variant(_) => &Form::VARIANT,
             TypeDec::Service(_) => &Form::SERVICE,
-        }
+        })
+    }
+
+    /// Gets the ones of the `forms` that are generated, which leaves out the writers if they're off.
+    pub(crate) fn generated_forms(&self, forms: &'static [Form]) -> impl Iterator<Item = Form> {
+        let has_writers: bool = self.has_writers();
+        forms
+            .iter()
+            .copied()
+            .filter(move |form: &Form| has_writers || !form.is_writer())
     }
 }
 

@@ -58,8 +58,7 @@ impl RustGenerator {
         message: &Message,
     ) -> Vec<(Form, Block)> {
         let context: MessageContext = self.message_context(project_context, name, message);
-        Form::MESSAGE
-            .into_iter()
+        self.generated_forms(&Form::MESSAGE)
             .map(|form: Form| (form, self.gen_message_form(&context, form)))
             .collect()
     }

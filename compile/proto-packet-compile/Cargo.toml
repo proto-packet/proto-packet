@@ -13,7 +13,7 @@ workspace = true
 
 [dependencies]
 proto-packet-breaking = { workspace = true }
-proto-packet-gen = { workspace = true }
+proto-packet-gen = { workspace = true, features = ["rust"] }
 proto-packet-link = { workspace = true }
 proto-packet-parse = { workspace = true }
 proto-packet-tree = { workspace = true }

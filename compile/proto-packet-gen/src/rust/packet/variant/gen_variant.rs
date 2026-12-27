@@ -19,8 +19,7 @@ impl RustGenerator {
         variant: &Variant,
     ) -> Vec<(Form, Block)> {
         let context: VariantContext = self.variant_context(project_context, name, variant);
-        Form::VARIANT
-            .into_iter()
+        self.generated_forms(&Form::VARIANT)
             .map(|form: Form| (form, self.gen_variant_form(&context, form)))
             .collect()
     }

@@ -1,4 +1,4 @@
-use crate::{DependencyConfig, PackagesConfig};
+use crate::{DependencyConfig, PackagesConfig, RustConfig};
 use serde::{Deserialize, Serialize};
 use serde_norway::Error;
 use std::path::{Path, PathBuf};
@@ -13,6 +13,8 @@ use std::path::{Path, PathBuf};
 pub struct ProjectConfig {
     #[serde(default)]
     packages: PackagesConfig,
+    #[serde(default)]
+    rust: RustConfig,
     #[serde(default)]
     dependencies: Vec<DependencyConfig>,
 }
@@ -40,6 +42,11 @@ impl ProjectConfig {
     /// Gets the package of the generated code in each language that has one.
     pub const fn packages(&self) -> &PackagesConfig {
         &self.packages
+    }
+
+    /// Gets the config of the generated Rust code.
+    pub const fn rust(&self) -> &RustConfig {
+        &self.rust
     }
 
     /// Gets the dependencies.

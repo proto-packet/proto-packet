@@ -43,8 +43,10 @@ impl RustGenerator {
         block.add_statement(self.gen_native_construction(context));
         block.add_empty_line();
         block.add_statement(self.gen_native_eq_ref(context));
-        block.add_empty_line();
-        block.add_statement(self.gen_native_eq_buf(context));
+        if self.has_writers() {
+            block.add_empty_line();
+            block.add_statement(self.gen_native_eq_buf(context));
+        }
         for field in context.fields() {
             block.add_empty_line();
             block.add_statement(self.gen_native_field(context, field));
