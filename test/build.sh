@@ -354,7 +354,7 @@ cargo test --manifest-path "$LINKED_DIR/Cargo.toml" --workspace
 work="$(mktemp -d)"
 cp -R "$LINKED_DIR/Cargo.toml" "$LINKED_DIR/Cargo.lock" "$LINKED_DIR/core" "$LINKED_DIR/cards" \
     "$LINKED_DIR/game" "$work"
-sed -i.bak "s|path = \"../../dep|path = \"$ROOT_DIR/dep|" "$work/Cargo.toml"
+sed -i.bak "s|path = \"../../dep|path = \"$ROOT_DIR/dep|; s|\"built\", ||" "$work/Cargo.toml"
 sed -i.bak "s|    units: u32;|    units: u64;|" "$work/core/schema/money.pps"
 "$PACKET" compile --serde "$work/core/schema" "$work/core/src"
 if output="$(CARGO_TARGET_DIR="$LINKED_DIR/target" cargo check --offline \
@@ -370,7 +370,7 @@ rm -r "$work"
 work="$(mktemp -d)"
 cp -R "$LINKED_DIR/Cargo.toml" "$LINKED_DIR/Cargo.lock" "$LINKED_DIR/core" "$LINKED_DIR/cards" \
     "$LINKED_DIR/game" "$work"
-sed -i.bak "s|path = \"../../dep|path = \"$ROOT_DIR/dep|" "$work/Cargo.toml"
+sed -i.bak "s|path = \"../../dep|path = \"$ROOT_DIR/dep|; s|\"built\", ||" "$work/Cargo.toml"
 printf 'import money.Currency;\n\n' >"$work/core/schema/shapes.pps.tmp"
 sed 's|    y: u32;|    c: Currency;\n    y: u16;|' "$work/core/schema/shapes.pps" \
     >>"$work/core/schema/shapes.pps.tmp"
@@ -380,6 +380,40 @@ if output="$(CARGO_TARGET_DIR="$LINKED_DIR/target" cargo check --offline \
     --manifest-path "$work/Cargo.toml" -p proto-packet-test-game 2>&1)" ||
     [[ "$output" != *'`core.shapes.Point` is from another version of its schema'* ]]; then
     echo "expected the crate to reject a non-plain replacement of Point: $work" >&2
+    echo "$output" >&2
+    exit 1
+fi
+rm -r "$work"
+
+# Build Script: a build with no changes compiles nothing, and a change of the schema of a dependency
+# compiles the crate again, which then needs the same version of the dependency
+work="$(mktemp -d)"
+cp -R "$LINKED_DIR/Cargo.toml" "$LINKED_DIR/Cargo.lock" "$LINKED_DIR/core" "$LINKED_DIR/built" "$work"
+sed -i.bak "s|path = \"../../dep|path = \"$ROOT_DIR/dep|; s|\"cards\", ||; s|, \"game\"||" \
+    "$work/Cargo.toml"
+sed -i.bak "s|path = \"../../../compile|path = \"$ROOT_DIR/compile|" "$work/built/Cargo.toml"
+check_built() {
+    CARGO_TARGET_DIR="$LINKED_DIR/target" cargo check --offline \
+        --manifest-path "$work/Cargo.toml" -p proto-packet-test-built 2>&1
+}
+check_built
+if output="$(check_built)" && [[ "$output" == *"Compiling"* || "$output" == *"Checking"* ]]; then
+    echo "expected nothing to be compiled: $work" >&2
+    echo "$output" >&2
+    exit 1
+fi
+sed -i.bak "s|    units: u32;|    units: u64;|" "$work/core/schema/money.pps"
+if output="$(check_built)" ||
+    [[ "$output" != *'`money.money.Amount` is from another version of its schema'* ]]; then
+    echo "expected the changed dependency to compile the crate again: $work" >&2
+    echo "$output" >&2
+    exit 1
+fi
+
+# Build Script: an error in a schema file fails the build with its report
+echo "struct Coupon { a: Missing; }" >"$work/built/schema/coupon.pps"
+if output="$(check_built)" || [[ "$output" != *"error[L_UNRESOLVED_TYPE]"* ]]; then
+    echo "expected L_UNRESOLVED_TYPE: $work" >&2
     echo "$output" >&2
     exit 1
 fi

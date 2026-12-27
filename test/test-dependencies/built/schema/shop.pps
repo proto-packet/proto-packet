@@ -1,0 +1,18 @@
+import money.money.Amount;
+
+// An item of a shop.
+struct Item {
+
+    // The name.
+    name: string;
+
+    // The price.
+    price: Amount;
+}
+
+// A shop.
+message Shop {
+
+    // The items.
+    items: []Item = 1;
+}

@@ -1,0 +1,7 @@
+rust:
+  serde: true
+  writers: false
+dependencies:
+  - mod: money
+    from:
+      path: ../../core/schema
