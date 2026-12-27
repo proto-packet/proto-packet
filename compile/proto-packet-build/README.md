@@ -9,10 +9,10 @@ checked in and is never out of date.
 
 ```toml
 [dependencies]
-proto-packet = "0.4.0"
+proto-packet = "0.5.0"
 
 [build-dependencies]
-proto-packet-build = "0.4.0"
+proto-packet-build = "0.5.0"
 ```
 
 The `build.rs` file compiles the project in the `schema/` folder of the crate.

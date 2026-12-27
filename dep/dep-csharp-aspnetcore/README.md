@@ -5,7 +5,7 @@
 This library serves the services of generated ProtoPacket code in C# with ASP.NET Core.
 
 It isn't on NuGet yet. Reference its project in a checkout of the [repository][repository] at the tag
-`v0.4.0`.
+`v0.5.0`.
 
 ```xml
 <ProjectReference Include="path/to/proto-packet/dep/dep-csharp-aspnetcore/ProtoPacket.AspNetCore.csproj" />

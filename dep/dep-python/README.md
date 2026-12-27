@@ -6,7 +6,7 @@ It isn't on PyPI yet. Both `pip` and `uv` install it from the repository.
 
 ```toml
 dependencies = [
-    "proto-packet @ git+https://github.com/proto-packet/proto-packet@v0.4.0#subdirectory=dep/dep-python",
+    "proto-packet @ git+https://github.com/proto-packet/proto-packet@v0.5.0#subdirectory=dep/dep-python",
 ]
 ```
 
