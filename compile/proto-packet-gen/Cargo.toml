@@ -14,15 +14,29 @@ workspace = true
 [dependencies]
 proto-packet-tree = { workspace = true }
 
-code-gen = { workspace = true, features = [
+code-gen = { workspace = true }
+custom-string = { workspace = true }
+
+[features]
+default = [
     "c",
     "cpp",
     "csharp",
     "go",
     "java",
+    "javascript",
     "kotlin",
     "python",
     "rust",
     "typescript",
-] }
-custom-string = { workspace = true }
+]
+c = ["code-gen/c"]
+cpp = ["code-gen/cpp"]
+csharp = ["code-gen/csharp"]
+go = ["code-gen/go"]
+java = ["code-gen/java"]
+javascript = ["typescript"]
+kotlin = ["code-gen/kotlin"]
+python = ["code-gen/python"]
+rust = ["code-gen/rust"]
+typescript = ["code-gen/typescript"]
