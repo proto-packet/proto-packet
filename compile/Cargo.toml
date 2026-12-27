@@ -15,7 +15,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.4.0"
+version = "0.5.0"
 repository = "https://github.com/proto-packet/proto-packet"
 edition = "2024"
 license = "MIT"
@@ -24,16 +24,16 @@ license = "MIT"
 module_inception = "allow"
 
 [workspace.dependencies]
-proto-packet = { path = "../dep/dep-rust", version = "0.4.0" }
-proto-packet-breaking = { path = "proto-packet-breaking", version = "0.4.0" }
-proto-packet-codec = { path = "proto-packet-codec", version = "0.4.0" }
-proto-packet-compile = { path = "proto-packet-compile", version = "0.4.0" }
-proto-packet-gen = { path = "proto-packet-gen", version = "0.4.0", default-features = false }
-proto-packet-link = { path = "proto-packet-link", version = "0.4.0" }
-proto-packet-lsp = { path = "proto-packet-lsp", version = "0.4.0" }
-proto-packet-parse = { path = "proto-packet-parse", version = "0.4.0" }
-proto-packet-tree = { path = "proto-packet-tree", version = "0.4.0" }
-proto-packet-validate = { path = "proto-packet-validate", version = "0.4.0" }
+proto-packet = { path = "../dep/dep-rust", version = "0.5.0" }
+proto-packet-breaking = { path = "proto-packet-breaking", version = "0.5.0" }
+proto-packet-codec = { path = "proto-packet-codec", version = "0.5.0" }
+proto-packet-compile = { path = "proto-packet-compile", version = "0.5.0" }
+proto-packet-gen = { path = "proto-packet-gen", version = "0.5.0", default-features = false }
+proto-packet-link = { path = "proto-packet-link", version = "0.5.0" }
+proto-packet-lsp = { path = "proto-packet-lsp", version = "0.5.0" }
+proto-packet-parse = { path = "proto-packet-parse", version = "0.5.0" }
+proto-packet-tree = { path = "proto-packet-tree", version = "0.5.0" }
+proto-packet-validate = { path = "proto-packet-validate", version = "0.5.0" }
 
 clap = "4.6.9"
 clerr = "0.12.0"

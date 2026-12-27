@@ -8,7 +8,7 @@ It isn't on npm yet. Build it in a checkout of the [repository](https://github.c
 install its folder.
 
 ```sh
-git clone --branch v0.4.0 https://github.com/proto-packet/proto-packet
+git clone --branch v0.5.0 https://github.com/proto-packet/proto-packet
 (cd proto-packet/dep/dep-typescript && npm ci && npm run build)
 npm install ./proto-packet/dep/dep-typescript
 ```
