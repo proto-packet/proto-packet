@@ -1,13 +1,21 @@
 use crate::{
-    CaseName, CaseNameRef, Config, TaggedMember, TreeError, TypeName, TypeTag, WithCaseName,
+    CaseName, CaseNameRef, Config, TaggedMember, TreeError, TypeName, TypeNameRef, TypeTag,
+    WithCaseName,
 };
 use std::num::NonZeroU16;
+
+/// The value of a [VariantCase].
+#[derive(Clone, Eq, PartialEq, Hash, Debug)]
+struct CaseValue {
+    type_tag: TypeTag,
+    is_boxed: bool,
+}
 
 /// A case of a variant.
 ///
 /// # Note
-/// - A case without a type has no value, so it is only its tag. (ex: `None = 1;`)
-/// - A case without a type isn't boxed.
+/// - A case without a type has no value. It is only its tag.
+/// - Only a case with a value can be boxed.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub struct VariantCase {
@@ -15,8 +23,7 @@ pub struct VariantCase {
     pub(crate) config: Config,
     pub(crate) is_deprecated: bool,
     case_name: CaseName,
-    pub(crate) type_tag: Option<TypeTag>,
-    pub(crate) is_boxed: bool,
+    value: Option<CaseValue>,
     tag_number: NonZeroU16,
 }
 
@@ -25,13 +32,30 @@ impl VariantCase {
 
     /// Creates a new [VariantCase].
     pub fn new(case_name: CaseName, type_tag: Option<TypeTag>, tag_number: NonZeroU16) -> Self {
+        let value: Option<CaseValue> = type_tag.map(|type_tag: TypeTag| CaseValue {
+            type_tag,
+            is_boxed: false,
+        });
+        Self::with_value(case_name, value, tag_number)
+    }
+
+    /// Creates a new boxed [VariantCase].
+    pub fn new_boxed(case_name: CaseName, type_tag: TypeTag, tag_number: NonZeroU16) -> Self {
+        let value: Option<CaseValue> = Some(CaseValue {
+            type_tag,
+            is_boxed: true,
+        });
+        Self::with_value(case_name, value, tag_number)
+    }
+
+    /// Creates a new [VariantCase] with the `value`.
+    fn with_value(case_name: CaseName, value: Option<CaseValue>, tag_number: NonZeroU16) -> Self {
         Self {
             comments: Vec::default(),
             config: Config::default(),
             is_deprecated: false,
             case_name,
-            type_tag,
-            is_boxed: false,
+            value,
             tag_number,
         }
     }
@@ -43,28 +67,34 @@ impl VariantCase {
     /// Gets the type tag, or `None` when the case has no value.
     #[must_use]
     pub const fn type_tag(&self) -> Option<&TypeTag> {
-        self.type_tag.as_ref()
+        match &self.value {
+            Some(value) => Some(&value.type_tag),
+            None => None,
+        }
     }
 
     /// Checks if the value is boxed.
     #[must_use]
     pub const fn is_boxed(&self) -> bool {
-        self.is_boxed
+        match &self.value {
+            Some(value) => value.is_boxed,
+            None => false,
+        }
     }
 
-    /// Sets if the value `is_boxed`.
-    ///
-    /// # Note
-    /// - A case without a value isn't boxed.
-    pub fn set_boxed(&mut self, is_boxed: bool) {
-        debug_assert!(!is_boxed || self.type_tag.is_some());
-        self.is_boxed = is_boxed;
-    }
-
-    /// Sets if the value `is_boxed`. Returns the case itself.
-    pub fn with_boxed(mut self, is_boxed: bool) -> Self {
-        self.set_boxed(is_boxed);
-        self
+    /// Maps the type tag with the `map` function when the case has a value.
+    pub(crate) fn try_map_type_tag<E, F>(
+        &mut self,
+        type_name: TypeNameRef<'_>,
+        map: &mut F,
+    ) -> Result<(), E>
+    where
+        F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
+    {
+        if let Some(value) = &mut self.value {
+            value.type_tag = map(type_name, self.case_name.value(), &value.type_tag)?;
+        }
+        Ok(())
     }
 }
 
@@ -98,5 +128,39 @@ impl TaggedMember for VariantCase {
             type_name,
             case_name: self.case_name.clone(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::GeneralType;
+
+    #[test]
+    fn empty_and_valued_cases() {
+        let tag: NonZeroU16 = NonZeroU16::new(1).unwrap();
+        let empty: VariantCase = VariantCase::new(CaseName::new("None").unwrap(), None, tag);
+        assert_eq!(empty.type_tag(), None);
+        assert!(!empty.is_boxed());
+
+        let unboxed: VariantCase = VariantCase::new(
+            CaseName::new("Text").unwrap(),
+            Some(TypeTag::from(GeneralType::String)),
+            tag,
+        );
+        assert_eq!(
+            unboxed.type_tag(),
+            Some(&TypeTag::from(GeneralType::String))
+        );
+        assert!(!unboxed.is_boxed());
+
+        let boxed: VariantCase = VariantCase::new_boxed(
+            CaseName::new("Text").unwrap(),
+            TypeTag::from(GeneralType::String),
+            tag,
+        );
+        assert_eq!(boxed.type_tag(), Some(&TypeTag::from(GeneralType::String)));
+        assert!(boxed.is_boxed());
+        assert_ne!(unboxed, boxed);
     }
 }
