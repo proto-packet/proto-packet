@@ -23,11 +23,40 @@ impl ConfigName {
     /// Gets the name of the mod. (ex: `rust` for `rust.name`)
     #[must_use]
     pub fn mod_name(&self) -> Option<ModNameRef<'_>> {
+        self.to_ref().mod_name()
+    }
+}
+
+impl<'a> ConfigNameRef<'a> {
+    //! Properties
+
+    /// Gets the name of the mod. (ex: `rust` for `rust.name`)
+    #[must_use]
+    pub fn mod_name(self) -> Option<ModNameRef<'a>> {
         self.value
             .split_once('.')
             .map(|(mod_name, _): (&str, &str)| {
                 // SAFETY: Each dot-separated part of a `ConfigName` is validated as a `ModName`.
                 unsafe { ModNameRef::new_unchecked(mod_name) }
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mod_name_matches_owned_and_ref() {
+        let qualified: ConfigName = ConfigName::new("rust.name").unwrap();
+        assert_eq!(qualified.mod_name(), Some(ModNameRef::new("rust").unwrap()));
+        assert_eq!(
+            qualified.to_ref().mod_name(),
+            Some(ModNameRef::new("rust").unwrap())
+        );
+
+        let plain: ConfigName = ConfigName::new("plain").unwrap();
+        assert_eq!(plain.mod_name(), None);
+        assert_eq!(plain.to_ref().mod_name(), None);
     }
 }

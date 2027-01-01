@@ -36,6 +36,29 @@ impl QualifiedName {
     }
 }
 
+impl From<TypeName> for QualifiedName {
+    fn from(type_name: TypeName) -> Self {
+        Self {
+            value: String::from(type_name),
+        }
+    }
+}
+
+impl From<TypeNameRef<'_>> for QualifiedName {
+    fn from(type_name: TypeNameRef<'_>) -> Self {
+        Self {
+            value: type_name.value().to_string(),
+        }
+    }
+}
+
+impl<'a> From<TypeNameRef<'a>> for QualifiedNameRef<'a> {
+    fn from(type_name: TypeNameRef<'a>) -> Self {
+        // SAFETY: Every valid `TypeName` is an unqualified `QualifiedName`.
+        unsafe { Self::new_unchecked(type_name.value()) }
+    }
+}
+
 impl QualifiedName {
     //! Mounts
 
@@ -108,5 +131,19 @@ mod tests {
             Some(QualifiedName::new("core.money.Amount").unwrap())
         );
         assert_eq!(unqualified.to_mounted(mount.to_ref()), None);
+    }
+
+    #[test]
+    fn from_type_name_conversions() {
+        let name: TypeName = TypeName::new("Amount").unwrap();
+        let qualified_ref: QualifiedNameRef<'_> = QualifiedNameRef::from(name.to_ref());
+        assert_eq!(qualified_ref, "Amount");
+        assert_eq!(qualified_ref.mod_path(), None);
+        assert_eq!(qualified_ref.type_name(), "Amount");
+
+        let from_ref: QualifiedName = QualifiedName::from(name.to_ref());
+        let from_owned: QualifiedName = QualifiedName::from(name);
+        assert_eq!(from_ref, from_owned);
+        assert_eq!(from_owned, "Amount");
     }
 }

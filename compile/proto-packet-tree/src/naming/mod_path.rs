@@ -1,5 +1,5 @@
-use crate::ModNameRef;
 use crate::naming::validate_dotted_name;
+use crate::{ModName, ModNameRef};
 use custom_string::custom_string;
 
 custom_string!(
@@ -17,11 +17,26 @@ fn validate_mod_path(mod_path: &str) -> Result<(), &'static str> {
     )
 }
 
+impl From<ModName> for ModPath {
+    fn from(mod_name: ModName) -> Self {
+        Self {
+            value: String::from(mod_name),
+        }
+    }
+}
+
 impl From<ModNameRef<'_>> for ModPath {
     fn from(mod_name: ModNameRef<'_>) -> Self {
         Self {
             value: mod_name.value().to_string(),
         }
+    }
+}
+
+impl<'a> From<ModNameRef<'a>> for ModPathRef<'a> {
+    fn from(mod_name: ModNameRef<'a>) -> Self {
+        // SAFETY: Every valid `ModName` is a single-part `ModPath`.
+        unsafe { Self::new_unchecked(mod_name.value()) }
     }
 }
 
@@ -121,5 +136,17 @@ mod tests {
             .map(|name: ModNameRef<'_>| name.value())
             .collect();
         assert_eq!(reversed, vec!["usd", "money", "core"]);
+    }
+
+    #[test]
+    fn from_mod_name_conversions() {
+        let name: ModName = ModName::new("core").unwrap();
+        let path_ref: ModPathRef<'_> = ModPathRef::from(name.to_ref());
+        assert_eq!(path_ref, "core");
+
+        let from_ref: ModPath = ModPath::from(name.to_ref());
+        let from_owned: ModPath = ModPath::from(name);
+        assert_eq!(from_ref, from_owned);
+        assert_eq!(from_owned, "core");
     }
 }
