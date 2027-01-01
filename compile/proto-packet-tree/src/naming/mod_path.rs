@@ -50,8 +50,9 @@ impl<'a> ModPathRef<'a> {
 
     /// Gets the mod names.
     pub fn mod_names(self) -> impl Iterator<Item = ModNameRef<'a>> {
-        self.value
-            .split('.')
-            .map(|mod_name: &str| unsafe { ModNameRef::new_unchecked(mod_name) })
+        self.value.split('.').map(|mod_name: &str| {
+            // SAFETY: Each dot-separated part of a `ModPath` is validated as a `ModName`.
+            unsafe { ModNameRef::new_unchecked(mod_name) }
+        })
     }
 }

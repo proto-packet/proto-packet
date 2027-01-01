@@ -9,6 +9,7 @@ use std::convert::Infallible;
 ///
 /// # Contract
 /// - No two schema files have the same mod path.
+/// - No two dependencies are mounted on the same mod.
 /// - No schema file is in the mod a dependency is mounted on.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug, Default)]

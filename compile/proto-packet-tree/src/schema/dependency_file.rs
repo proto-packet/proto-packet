@@ -3,8 +3,9 @@ use crate::{ModPath, SchemaFile};
 /// A schema file of a dependency of a project.
 ///
 /// # Contract
-/// - The mount is the first of the mod path of the schema file.
-/// - Every named type has its mod path from the root of the project with the dependency.
+/// - The mount is a prefix of the mod path of the schema file.
+/// - Every named type and sub-service has its mod path from the root of the project with the
+///   dependency.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub struct DependencyFile {
