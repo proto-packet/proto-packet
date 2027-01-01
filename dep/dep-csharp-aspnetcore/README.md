@@ -27,8 +27,6 @@ app.MapGroup("/api").MapProtoPacket(router).RequireAuthorization();
 - An exception that the router answers with a `500` is logged as an error.
 - Its logger is `ProtoPacket.AspNetCore.ProtoPacketEndpointRouteBuilderExtensions`.
 
-The guide to the runtime is at [protopacket.com](https://protopacket.com/csharp/runtime).
-
 [license-badge]: https://img.shields.io/badge/License-MIT-blue.svg
 [license]: https://opensource.org/licenses/MIT
 [repository]: https://github.com/proto-packet/proto-packet

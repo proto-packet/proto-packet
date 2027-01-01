@@ -242,7 +242,7 @@ GreetResponse response = await client.GreetAsync(request, cancellationToken);
 - An `HttpTransport` sends the media type of its format as the `Content-Type`.
 - An HTTP status that isn't a `ServiceErrorReason` is a `Transport` error.
 
-The guide to the runtime is at [protopacket.com](https://protopacket.com/csharp/runtime).
+The binary format and JSON are on [protopacket.com](https://protopacket.com).
 
 [repository]: https://github.com/proto-packet/proto-packet
 [license-badge]: https://img.shields.io/badge/License-MIT-blue.svg
