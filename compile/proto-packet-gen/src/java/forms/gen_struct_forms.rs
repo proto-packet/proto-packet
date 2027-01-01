@@ -1,7 +1,7 @@
 use crate::java::{
     FieldGetters, Getter, JavaGenerator, LaidField, Locals, Primitive, Rewrite, ValueKind,
 };
-use crate::jvm::{CodecConstants, Form, JvmCodecs, JvmField, JvmFile};
+use crate::jvm::{CodecConstants, Form, JvmCodecs, JvmField, JvmFile, JvmNames};
 use crate::{FieldLayout, FieldPresence, GenError, StructLayout};
 use code_gen::WithStatements;
 use code_gen::java::{
@@ -57,7 +57,7 @@ impl JavaGenerator {
         let layout: StructLayout = StructLayout::new(file.context().layout(), structure);
         let native: String = self.native_name(file, type_dec);
         let constants: CodecConstants = CodecConstants::default();
-        let viewers: CodecConstants = CodecConstants::with_suffix("VIEWER");
+        let viewers: CodecConstants = CodecConstants::with_suffix(Self::VIEWER_FIELD);
         let encoders: CodecConstants = CodecConstants::with_suffix("ENCODER");
         let fields: Vec<LaidField<'_>> = self.laid_fields(
             file,
@@ -278,11 +278,11 @@ impl JavaGenerator {
         field: &LaidField,
         bytes: Bytes,
     ) -> Vec<Function> {
-        let locals: Locals = Locals::new(file);
         let structs: String = file.rt("codec.Structs");
-        let writer: &str = locals.writer.as_str();
         let java_field: &JvmField<'_> = &field.stored.field;
         let name: &str = java_field.name.as_str();
+        let writer: String = Locals::new(file).writer_beside(name);
+        let writer: &str = writer.as_str();
         let hint: String = self.field_hint(&field.stored);
         let kind: ValueKind = self.builder_kind(file, encoders, hint.as_str(), java_field.type_tag);
         let set_bit = |offset: usize, bit: u8, value: &str| -> String {

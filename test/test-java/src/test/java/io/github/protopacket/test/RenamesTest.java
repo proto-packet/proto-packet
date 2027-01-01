@@ -13,6 +13,13 @@ import io.github.protopacket.MutableMessage;
 import io.github.protopacket.service.Format;
 import io.github.protopacket.service.ServiceErrorReason;
 import io.github.protopacket.service.ServiceException;
+import io.github.protopacket.test.hidden.CODEC_;
+import io.github.protopacket.test.hidden.CODEC_Buf;
+import io.github.protopacket.test.hidden.Holder;
+import io.github.protopacket.test.hidden.HolderBuf;
+import io.github.protopacket.test.hidden.Known_;
+import io.github.protopacket.test.hidden.Unrecognized_;
+import io.github.protopacket.test.hidden.VIEWER_;
 import io.github.protopacket.test.renames.C;
 import io.github.protopacket.test.renames.Finder;
 import io.github.protopacket.test.renames.FinderService;
@@ -25,6 +32,7 @@ import io.github.protopacket.test.renames.Vec3;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 /** Tests the {@code java.name} renames and the escaped names, whose JSON keeps the schema names. */
 class RenamesTest {
@@ -74,6 +82,38 @@ class RenamesTest {
                 assertNull(form.getField(tagNumber));
             }
         }
+    }
+
+    @Test
+    void typesNamedLikeTheMembersOfATypeAreEscaped() throws Exception {
+        CODEC_ codec = new CODEC_(1, "a");
+        VIEWER_ viewer = new VIEWER_().withX(2);
+        Holder holder =
+                new Holder()
+                        .withCodec(codec)
+                        .withViewer(viewer)
+                        .withKnown(Known_.ONE)
+                        .withUnrecognized(new Unrecognized_.CODEC_(codec))
+                        .withCodecs(List.of(codec))
+                        .withViewers(Map.of("b", viewer));
+        assertEquals(holder, Holder.decode(holder.encode()));
+        assertEquals(holder, Holder.fromJson(holder.toJson()));
+        assertEquals(
+                "{\"codec\":{\"x\":1,\"writer\":\"a\"},\"viewer\":{\"x\":2},\"known\":\"One\","
+                        + "\"unrecognized\":{\"CODEC\":{\"x\":1,\"writer\":\"a\"}},"
+                        + "\"codecs\":[{\"x\":1,\"writer\":\"a\"}],\"viewers\":{\"b\":{\"x\":2}}}",
+                holder.toJson());
+    }
+
+    @Test
+    void aBufSetsAFieldNamedWriter() throws Exception {
+        CODEC_Buf struct = CODEC_Buf.from(new CODEC_(1, "a"));
+        struct.setWriter("bcd");
+        assertEquals(new CODEC_(1, "bcd"), CODEC_.decode(struct.encode()));
+
+        HolderBuf message = HolderBuf.from(new Holder());
+        message.setWriter("bcd");
+        assertEquals(new Holder().withWriter("bcd"), Holder.decode(message.encode()));
     }
 
     @Test

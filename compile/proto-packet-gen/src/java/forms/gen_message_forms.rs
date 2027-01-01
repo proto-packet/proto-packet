@@ -52,7 +52,7 @@ impl JavaGenerator {
             Form::Ref => {
                 let locals: Locals = Locals::new(file);
                 let constants: CodecConstants = CodecConstants::default();
-                let viewers: CodecConstants = CodecConstants::with_suffix("VIEWER");
+                let viewers: CodecConstants = CodecConstants::with_suffix(Self::VIEWER_FIELD);
                 let mut getters: Vec<Getter> = self.message_ref_getters(file, &viewers, &fields);
                 getters.push(self.unknown_fields_getter(file).with_semi(format!(
                     "return {}.unknownFields(this.bytes, this.start, this.end, TAG_NUMBERS)",
@@ -277,11 +277,11 @@ impl JavaGenerator {
         encoders: &CodecConstants,
         field: &StoredField,
     ) -> Vec<Function> {
-        let locals: Locals = Locals::new(file);
-        let writer: &str = locals.writer.as_str();
         let messages: String = file.rt("codec.Messages");
         let java_field: &JvmField<'_> = &field.field;
         let name: &str = java_field.name.as_str();
+        let writer: String = Locals::new(file).writer_beside(name);
+        let writer: &str = writer.as_str();
         let tag_number: u16 = java_field.tag_number.expect("a message field");
         let hint: String = self.field_hint(field);
         let kind: ValueKind = self.builder_kind(file, encoders, hint.as_str(), java_field.type_tag);

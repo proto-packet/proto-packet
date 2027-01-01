@@ -1,0 +1,39 @@
+// The types that the members of the generated Java code would hide, which get other names.
+
+// A struct named like the codec of a type.
+struct CODEC {
+    x: u32;
+
+    // A field named like the writer of a buf.
+    writer: string;
+}
+
+// A message named like the viewer of a ref.
+message VIEWER {
+    x: u32 = 1;
+}
+
+// An enum named like the enum of its cases.
+enum Known {
+    One = 1;
+}
+
+// A variant named like the case it doesn't know.
+variant Unrecognized {
+
+    // A case named like the codec.
+    CODEC: CODEC = 1;
+}
+
+// A message with a field of each type.
+message Holder {
+    codec: CODEC = 1;
+    viewer: VIEWER = 2;
+    known: Known = 3;
+    unrecognized: Unrecognized = 4;
+    codecs: []CODEC = 5;
+    viewers: map<string, VIEWER> = 6;
+
+    // A field named like the writer of a buf.
+    writer: string = 9;
+}

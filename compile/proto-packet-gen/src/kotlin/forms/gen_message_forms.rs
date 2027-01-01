@@ -26,7 +26,7 @@ impl KotlinGenerator {
     ) -> Result<String, GenError> {
         let native: String = self.native_name(file, type_dec);
         let constants: CodecConstants = CodecConstants::default();
-        let viewers: CodecConstants = CodecConstants::with_suffix("VIEWER");
+        let viewers: CodecConstants = CodecConstants::with_suffix(Self::VIEWER_FIELD);
         let encoders: CodecConstants = CodecConstants::with_suffix("ENCODER");
         let kotlin_fields: Vec<JvmField<'_>> =
             self.message_fields(file.context(), mod_path, message)?;

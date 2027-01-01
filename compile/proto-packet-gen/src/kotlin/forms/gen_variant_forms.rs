@@ -163,7 +163,7 @@ impl KotlinGenerator {
         let native: String = self.native_name(file, type_dec);
         let cases: Vec<FormCase> = self.form_cases(mod_path, type_dec, variant)?;
         let constants: CodecConstants = CodecConstants::default();
-        let viewers: CodecConstants = CodecConstants::with_suffix("VIEWER");
+        let viewers: CodecConstants = CodecConstants::with_suffix(Self::VIEWER_FIELD);
         let encoders: CodecConstants = CodecConstants::with_suffix("ENCODER");
         let names: FormNames = FormNames::new(self, []);
         let getters: Vec<Getter> = self.variant_getters(file, &viewers, &names, &cases, form);
