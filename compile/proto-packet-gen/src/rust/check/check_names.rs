@@ -82,8 +82,7 @@ impl RustGenerator {
 
     /// Checks that the first module of the `mod_path` isn't reserved.
     fn check_mod_path(&self, mod_path: &ModPath) -> Result<(), GenError> {
-        let first: Option<ModNameRef<'_>> = mod_path.mod_names().next();
-        if first.is_some_and(|first: ModNameRef<'_>| Self::RESERVED_MODS.contains(&first.value())) {
+        if Self::RESERVED_MODS.contains(&mod_path.first().value()) {
             Err(GenError::ReservedModName {
                 language: Self::LANGUAGE,
                 mod_path: mod_path.clone(),

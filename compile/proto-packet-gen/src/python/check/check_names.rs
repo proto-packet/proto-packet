@@ -93,12 +93,11 @@ impl PythonGenerator {
         project: &LinkedProject,
         mod_path: &ModPath,
     ) -> Result<String, GenError> {
-        let mut mod_names = mod_path.mod_names();
-        let mount: ModNameRef<'_> = mod_names
-            .next()
-            .expect("the schema file of a dependency is in the mod it is mounted on");
+        let (mount, rest) = mod_path.split_first();
         let root: &str = self.dependency_package(project, mount)?;
-        let parts: Vec<String> = mod_names
+        let parts: Vec<String> = rest
+            .into_iter()
+            .flat_map(|rest| rest.mod_names())
             .map(|name: ModNameRef<'_>| self.mod_file_name(name))
             .collect();
         Ok(format!("{root}.{}", parts.join(".")))

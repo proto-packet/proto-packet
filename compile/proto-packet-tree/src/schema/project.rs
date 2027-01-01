@@ -57,7 +57,7 @@ impl Project {
 
     /// Gets the mount of the dependency whose schema files the `mod_path` is in.
     fn mount_of(&self, mod_path: ModPathRef<'_>) -> Option<&ModName> {
-        let first: ModNameRef<'_> = mod_path.mod_names().next()?;
+        let first: ModNameRef<'_> = mod_path.first();
         self.mounts
             .get_key_value(first.value())
             .map(|(mount, _): (&ModName, &BTreeMap<String, String>)| mount)
@@ -156,7 +156,7 @@ impl Project {
         match self
             .schema_files
             .keys()
-            .find(|mod_path: &&ModPath| mod_path.mod_names().next() == Some(mount.to_ref()))
+            .find(|mod_path: &&ModPath| mod_path.first() == mount.to_ref())
         {
             Some(mod_path) => Err(TreeError::MountConflict {
                 mount: mount.clone(),

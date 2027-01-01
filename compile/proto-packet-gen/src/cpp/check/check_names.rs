@@ -34,12 +34,10 @@ impl CppGenerator {
             if !file.is_direct() {
                 continue;
             }
-            let mut mod_names = mod_path.mod_names();
-            let mount: ModNameRef<'_> = mod_names
-                .next()
-                .expect("the schema file of a dependency is in the mod it is mounted on");
+            let (mount, rest) = mod_path.split_first();
             let root: &str = self.dependency_package(project, mount)?;
-            let namespace: String = self.namespace_of_mods(Some(root), mod_names);
+            let namespace: String =
+                self.namespace_of_mods(Some(root), rest.into_iter().flat_map(|r| r.mod_names()));
             for type_dec in file.schema_file().type_decs() {
                 let qualified: QualifiedName =
                     QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());

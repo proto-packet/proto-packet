@@ -5,9 +5,8 @@ use crate::{
 };
 use proto_packet_tree::{
     DependencyFile, EnumCase, FloatType, GeneralType, IntegerType, LinkedProject, MessageField,
-    ModNameRef, ModPath, ProbabilityType, QualifiedName, ServiceCall, StructField, SubService,
-    TimeType, TypeDec, TypeTag, VariantCase, WithCallName, WithCaseName, WithFieldName,
-    WithTypeTag,
+    ModPath, ProbabilityType, QualifiedName, ServiceCall, StructField, SubService, TimeType,
+    TypeDec, TypeTag, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeTag,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -142,15 +141,11 @@ impl<'a> CContext<'a> {
             })
             .collect();
         for type_dec in &self.dependency_type_decs {
-            let mut mod_names = type_dec.mod_path.mod_names();
-            let mount: ModNameRef<'_> = mod_names
-                .next()
-                .expect("the schema file of a dependency is in the mod it is mounted on");
+            let (mount, rest) = type_dec.mod_path.split_first();
             let package: &str = mount_packages[mount.value()];
-            let mods: String = mod_names
-                .map(|name: ModNameRef<'_>| name.value())
-                .collect::<Vec<&str>>()
-                .join("_");
+            let mods: String = rest
+                .map(|rest| rest.value().replace('.', "_"))
+                .unwrap_or_default();
             let name: &str = Language::C.type_name(type_dec.type_dec);
             let c_name: String = format!("{package}_{mods}_{name}");
             names.insert(type_dec.schema_name(), c_name);
@@ -167,7 +162,7 @@ impl<'a> CContext<'a> {
             for sub_service in self.sub_services(service.type_dec) {
                 let name: &QualifiedName = sub_service.service_name();
                 if self.dependency_names.contains(name.value())
-                    && let Some(mount) = name.mod_path().and_then(|m| m.mod_names().next())
+                    && let Some(mount) = name.mod_path().map(|m| m.first())
                 {
                     let header: String = format!("{}.h", mount_packages[mount.value()]);
                     self.dependency_headers.insert(header);
@@ -183,7 +178,7 @@ impl<'a> CContext<'a> {
                             .type_dec_with_name(name.to_ref())
                             .expect("the project must be linked");
                         self.used_dependencies.insert(name.clone(), dep);
-                        if let Some(mount) = name.mod_path().and_then(|m| m.mod_names().next()) {
+                        if let Some(mount) = name.mod_path().map(|m| m.first()) {
                             let header: String = format!("{}.h", mount_packages[mount.value()]);
                             self.dependency_headers.insert(header);
                         }

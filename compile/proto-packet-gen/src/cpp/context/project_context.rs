@@ -143,8 +143,9 @@ impl ProjectContext {
 
     /// Gets the C++ root namespace of the direct dependency that owns `mod_path`, if any.
     pub(crate) fn dependency_package(&self, mod_path: ModPathRef<'_>) -> Option<&str> {
-        let first: &str = mod_path.mod_names().next()?.value();
-        self.dependency_packages.get(first).map(String::as_str)
+        self.dependency_packages
+            .get(mod_path.first().value())
+            .map(String::as_str)
     }
 
     /// Checks if the type with the `name` is declared by a direct dependency.
