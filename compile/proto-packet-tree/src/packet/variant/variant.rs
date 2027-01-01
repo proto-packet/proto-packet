@@ -72,10 +72,7 @@ impl Variant {
         F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
     {
         for case in &mut self.cases {
-            if let Some(type_tag) = &case.type_tag {
-                let type_tag: TypeTag = map(self.type_name.to_ref(), &case.case_name(), type_tag)?;
-                case.type_tag = Some(type_tag);
-            }
+            case.try_map_type_tag(self.type_name.to_ref(), &mut map)?;
         }
         Ok(())
     }

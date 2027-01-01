@@ -12,29 +12,32 @@ impl SchemaFileValidator<'_> {
         tree: &VariantCaseTree,
     ) -> Result<VariantCase, ValidateError> {
         let case_name: CaseName = self.validate_name(tree.case_name)?;
-        let (type_tag, is_boxed): (Option<TypeTag>, bool) = self.validate_case_value(tree)?;
+        let value: Option<(TypeTag, bool)> = self.validate_case_value(tree)?;
         let tag_number: NonZeroU16 = self.validate_tag_number(tree.tag_number)?;
-        let mut case: VariantCase = VariantCase::new(case_name, type_tag, tag_number)
-            .with_boxed(is_boxed)
-            .with_config(self.validate_config(&tree.config)?)
-            .with_deprecated(tree.deprecated.is_some());
+        let mut case: VariantCase = match value {
+            Some((type_tag, true)) => VariantCase::new_boxed(case_name, type_tag, tag_number),
+            Some((type_tag, false)) => VariantCase::new(case_name, Some(type_tag), tag_number),
+            None => VariantCase::new(case_name, None, tag_number),
+        }
+        .with_config(self.validate_config(&tree.config)?)
+        .with_deprecated(tree.deprecated.is_some());
         self.add_comments(&mut case, &tree.comments);
         Ok(case)
     }
 
-    /// Validates the type tag and the `box` of the value of a variant case.
+    /// Validates the type tag and `box` of a variant case.
     ///
     /// # Note
-    /// - A case without a type has no value, so it isn't boxed.
+    /// - A case without a type has no value and isn't boxed.
     fn validate_case_value(
         &self,
         tree: &VariantCaseTree,
-    ) -> Result<(Option<TypeTag>, bool), ValidateError> {
+    ) -> Result<Option<(TypeTag, bool)>, ValidateError> {
         let Some(type_tag) = &tree.type_tag else {
-            return Ok((None, false));
+            return Ok(None);
         };
         let type_tag: TypeTag = self.validate_type_tag(type_tag)?;
         let is_boxed: bool = self.validate_box(tree.boxed, &type_tag)?;
-        Ok((Some(type_tag), is_boxed))
+        Ok(Some((type_tag, is_boxed)))
     }
 }
