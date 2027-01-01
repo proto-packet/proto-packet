@@ -166,7 +166,7 @@ export class CartsClient {
  * }
  * ```
  */
-export interface Shop {}
+export type Shop = object;
 
 /** An implementation of {@link Shop} as a runtime service. */
 export class ShopService<C = void> implements pp.Service<C> {
@@ -182,7 +182,7 @@ export class ShopService<C = void> implements pp.Service<C> {
     this.service = service;
   }
 
-  async handle(_context: C, _call: string, _format: pp.Format, _request: Uint8Array): Promise<Uint8Array> {
+  async handle(): Promise<Uint8Array> {
     throw new pp.ServiceError('NotFound');
   }
 }
@@ -262,7 +262,7 @@ export class ShopClient {
  * }
  * ```
  */
-export interface SubNames {}
+export type SubNames = object;
 
 /** An implementation of {@link SubNames} as a runtime service. */
 export class SubNamesService<C = void> implements pp.Service<C> {
@@ -278,7 +278,7 @@ export class SubNamesService<C = void> implements pp.Service<C> {
     this.service = service;
   }
 
-  async handle(_context: C, _call: string, _format: pp.Format, _request: Uint8Array): Promise<Uint8Array> {
+  async handle(): Promise<Uint8Array> {
     throw new pp.ServiceError('NotFound');
   }
 }

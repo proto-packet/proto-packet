@@ -168,7 +168,7 @@ export interface TrailView {
 }
 
 /** The fields of {@link Trail}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface TrailViewMut extends TrailView {}
+export type TrailViewMut = TrailView;
 
 /** A ref of an encoded {@link Trail}, which reads each field when it is got. */
 export declare class TrailRef extends pp.PacketRef<Trail> implements TrailView {

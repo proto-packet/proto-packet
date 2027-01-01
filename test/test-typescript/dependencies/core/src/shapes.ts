@@ -44,7 +44,7 @@ export const Point: pp.Struct<Point, PointRef> = pp.struct({
     pp.checkLevels(levels);
   },
   compare(a, b) {
-    let c = pp.u32.compare(a.x, b.x);
+    const c = pp.u32.compare(a.x, b.x);
     if (c !== 0) return c;
     return pp.u32.compare(a.y, b.y);
   },
@@ -169,7 +169,7 @@ export const Tree: pp.Struct<Tree, TreeRef> = pp.struct({
     listTree.check(r, start + 8, end, levels - 1);
   },
   compare(a, b) {
-    let c = Point.compare(a.point, b.point);
+    const c = Point.compare(a.point, b.point);
     if (c !== 0) return c;
     return listTree.compare(a.branches, b.branches);
   },
@@ -309,7 +309,7 @@ export interface TrailView {
 }
 
 /** The fields of {@link Trail}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface TrailViewMut extends TrailView {}
+export type TrailViewMut = TrailView;
 
 /** A ref of an encoded {@link Trail}, which reads each field when it is got. */
 export class TrailRef extends pp.PacketRef<Trail> implements TrailView {

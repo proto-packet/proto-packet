@@ -65,7 +65,7 @@ export const Pair: pp.Struct<Pair, PairRef> = pp.struct({
     }
   },
   compare(a, b) {
-    let c = pp.compareOptional(pp.u8, a.first, b.first);
+    const c = pp.compareOptional(pp.u8, a.first, b.first);
     if (c !== 0) return c;
     return pp.u16.compare(a.second, b.second);
   },
@@ -188,7 +188,7 @@ export const Labeled: pp.Struct<Labeled, LabeledRef> = pp.struct({
     Label.check(r, start + 1, end, levels - 1);
   },
   compare(a, b) {
-    let c = Label.compare(a.label, b.label);
+    const c = Label.compare(a.label, b.label);
     if (c !== 0) return c;
     return pp.u8.compare(a.number, b.number);
   },
@@ -494,7 +494,7 @@ export interface KeyOrderView {
 }
 
 /** The fields of {@link KeyOrder}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface KeyOrderViewMut extends KeyOrderView {}
+export type KeyOrderViewMut = KeyOrderView;
 
 /** A ref of an encoded {@link KeyOrder}, which reads each field when it is got. */
 export class KeyOrderRef extends pp.PacketRef<KeyOrder> implements KeyOrderView {

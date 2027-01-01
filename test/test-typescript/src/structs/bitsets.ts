@@ -134,7 +134,7 @@ export interface BitsetFieldsView {
 }
 
 /** The fields of {@link BitsetFields}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface BitsetFieldsViewMut extends BitsetFieldsView {}
+export type BitsetFieldsViewMut = BitsetFieldsView;
 
 /** A ref of an encoded {@link BitsetFields}, which reads each field when it is got. */
 export class BitsetFieldsRef extends pp.PacketRef<BitsetFields> implements BitsetFieldsView {

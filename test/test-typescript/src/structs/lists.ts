@@ -220,7 +220,7 @@ export interface ListFieldsView {
 }
 
 /** The fields of {@link ListFields}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface ListFieldsViewMut extends ListFieldsView {}
+export type ListFieldsViewMut = ListFieldsView;
 
 /** A ref of an encoded {@link ListFields}, which reads each field when it is got. */
 export class ListFieldsRef extends pp.PacketRef<ListFields> implements ListFieldsView {
@@ -463,7 +463,7 @@ export const Tree: pp.Struct<Tree, TreeRef> = pp.struct({
     listTree.check(r, start + 4, end, levels - 1);
   },
   compare(a, b) {
-    let c = pp.u32.compare(a.value, b.value);
+    const c = pp.u32.compare(a.value, b.value);
     if (c !== 0) return c;
     return listTree.compare(a.children, b.children);
   },

@@ -36,6 +36,7 @@ impl FileContext<'_> {
     ///
     /// # Note
     /// - An optional field is an optional property, which is `undefined` when absent.
+    /// - A struct without fields is an `object`, since an empty interface is any value.
     pub(crate) fn gen_struct_type(
         &mut self,
         code: &mut ScriptCode,
@@ -43,7 +44,7 @@ impl FileContext<'_> {
         structure: &Struct,
     ) {
         if structure.fields().is_empty() {
-            code.line(format!("export interface {name} {{}}"));
+            code.line(format!("export type {name} = object;"));
             return;
         }
         code.open(format!("export interface {name} {{"));
@@ -577,6 +578,7 @@ impl FileContext<'_> {
             };
             match index {
                 index if index == last => code.expr("return ", &compare, ";"),
+                0 if last == 1 => code.assign("const c = ", &compare, ";"),
                 0 => code.assign("let c = ", &compare, ";"),
                 _ => code.assign("c = ", &compare, ";"),
             }

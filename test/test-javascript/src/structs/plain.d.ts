@@ -612,7 +612,7 @@ export interface PlainListsView {
 }
 
 /** The fields of {@link PlainLists}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface PlainListsViewMut extends PlainListsView {}
+export type PlainListsViewMut = PlainListsView;
 
 /** A ref of an encoded {@link PlainLists}, which reads each field when it is got. */
 export declare class PlainListsRef extends pp.PacketRef<PlainLists> implements PlainListsView {

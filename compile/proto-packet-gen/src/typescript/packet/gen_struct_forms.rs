@@ -98,16 +98,18 @@ impl FileContext<'_> {
             "The fields of {{@link {}}}, whose fixed-size fields its native value, its mut and its buf set.",
             forms.name
         )]);
-        let head: String = format!("export interface {} extends {}", forms.view_mut, forms.view);
         let fixed: Vec<&Member> = members
             .iter()
             .filter(|member: &&Member| !matches!(member.layout, FieldLayout::Tail { .. }))
             .collect();
         if fixed.is_empty() {
-            code.line(format!("{head} {{}}"));
+            code.line(format!("export type {} = {};", forms.view_mut, forms.view));
             return code.into();
         }
-        code.open(format!("{head} {{"));
+        code.open(format!(
+            "export interface {} extends {} {{",
+            forms.view_mut, forms.view
+        ));
         for (index, member) in fixed.iter().enumerate() {
             let doc: Vec<String> = ScriptCode::doc_lines(&Docs::of_member(member.field));
             Self::gen_member_doc(&mut code, index, doc.as_slice());
@@ -190,7 +192,7 @@ impl FileContext<'_> {
         code.doc(&Self::view_doc(forms.name.as_str(), "fields"));
         let view: &str = forms.view.as_str();
         if members.is_empty() {
-            code.line(format!("export interface {view} {{}}"));
+            code.line(format!("export type {view} = object;"));
             return code.into();
         }
         code.open(format!("export interface {view} {{"));

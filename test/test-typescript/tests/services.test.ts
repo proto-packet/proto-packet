@@ -453,7 +453,9 @@ test('a call fails with a service error', async (): Promise<void> => {
   // an error of the call itself
   await rejectsReason(service.handle(undefined, 'greet', 'binary', GreetRequest.encode({})), 'BadRequest');
 
-  await rejectsReason(new SilentService(silent).handle(undefined, 'anything', 'binary', new Uint8Array()), 'NotFound');
+  // a service without calls
+  const silentService: Service = new SilentService(silent);
+  await rejectsReason(silentService.handle(undefined, 'anything', 'binary', new Uint8Array()), 'NotFound');
 });
 
 test('a call can be JSON', async (): Promise<void> => {

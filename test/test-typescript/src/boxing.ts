@@ -68,7 +68,7 @@ export const Point: pp.Struct<Point, PointRef> = pp.struct({
     pp.checkLevels(levels);
   },
   compare(a, b) {
-    let c = pp.i32.compare(a.x, b.x);
+    const c = pp.i32.compare(a.x, b.x);
     if (c !== 0) return c;
     return pp.i32.compare(a.y, b.y);
   },
@@ -555,7 +555,7 @@ export interface BoxedPointsView {
 }
 
 /** The fields of {@link BoxedPoints}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface BoxedPointsViewMut extends BoxedPointsView {}
+export type BoxedPointsViewMut = BoxedPointsView;
 
 /** A ref of an encoded {@link BoxedPoints}, which reads each field when it is got. */
 export class BoxedPointsRef extends pp.PacketRef<BoxedPoints> implements BoxedPointsView {
@@ -653,7 +653,7 @@ export const Node: pp.Struct<Node, NodeRef> = pp.struct({
     }
   },
   compare(a, b) {
-    let c = pp.u32.compare(a.value, b.value);
+    const c = pp.u32.compare(a.value, b.value);
     if (c !== 0) return c;
     return pp.compareOptional(Node, a.next, b.next);
   },
@@ -785,7 +785,7 @@ export const Fork: pp.Struct<Fork, ForkRef> = pp.struct({
     }
   },
   compare(a, b) {
-    let c = pp.u32.compare(a.value, b.value);
+    const c = pp.u32.compare(a.value, b.value);
     if (c !== 0) return c;
     return pp.compareOptional(array2Fork, a.branches, b.branches);
   },
@@ -2039,7 +2039,7 @@ export const Link: pp.Struct<Link, LinkRef> = pp.struct({
     Chain.check(r, start + 4, end, levels - 1);
   },
   compare(a, b) {
-    let c = pp.u32.compare(a.value, b.value);
+    const c = pp.u32.compare(a.value, b.value);
     if (c !== 0) return c;
     return Chain.compare(a.rest, b.rest);
   },

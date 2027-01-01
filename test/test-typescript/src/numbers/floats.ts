@@ -51,7 +51,7 @@ export const Halves: pp.Struct<Halves, HalvesRef> = pp.struct({
     r.f16(start + 2);
   },
   compare(a, b) {
-    let c = pp.f16.compare(a.a, b.a);
+    const c = pp.f16.compare(a.a, b.a);
     if (c !== 0) return c;
     return pp.f16.compare(a.b, b.b);
   },
@@ -169,7 +169,7 @@ export const Quads: pp.Struct<Quads, QuadsRef> = pp.struct({
     r.f128(start + 16);
   },
   compare(a, b) {
-    let c = pp.f128.compare(a.a, b.a);
+    const c = pp.f128.compare(a.a, b.a);
     if (c !== 0) return c;
     return pp.f128.compare(a.b, b.b);
   },

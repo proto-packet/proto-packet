@@ -46,7 +46,7 @@ export const SpecialTypes: pp.Struct<SpecialTypes, SpecialTypesRef> = pp.struct(
     r.utf8(start + 16, end);
   },
   compare(a, b) {
-    let c = pp.uuid.compare(a.one, b.one);
+    const c = pp.uuid.compare(a.one, b.one);
     if (c !== 0) return c;
     return pp.string.compare(a.two, b.two);
   },

@@ -413,7 +413,7 @@ export interface TextsView {
 }
 
 /** The fields of {@link Texts}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface TextsViewMut extends TextsView {}
+export type TextsViewMut = TextsView;
 
 /** A ref of an encoded {@link Texts}, which reads each field when it is got. */
 export declare class TextsRef extends pp.PacketRef<Texts> implements TextsView {

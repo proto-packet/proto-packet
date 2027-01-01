@@ -105,7 +105,7 @@ export interface WideTypesView {
 }
 
 /** The fields of {@link WideTypes}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface WideTypesViewMut extends WideTypesView {}
+export type WideTypesViewMut = WideTypesView;
 
 /** A ref of an encoded {@link WideTypes}, which reads each field when it is got. */
 export declare class WideTypesRef extends pp.PacketRef<WideTypes> implements WideTypesView {

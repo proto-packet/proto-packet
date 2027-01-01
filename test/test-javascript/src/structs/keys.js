@@ -56,7 +56,7 @@ export const Pair = pp.struct({
     }
   },
   compare(a, b) {
-    let c = pp.compareOptional(pp.u8, a.first, b.first);
+    const c = pp.compareOptional(pp.u8, a.first, b.first);
     if (c !== 0) return c;
     return pp.u16.compare(a.second, b.second);
   },
@@ -150,7 +150,7 @@ export const Labeled = pp.struct({
     Label.check(r, start + 1, end, levels - 1);
   },
   compare(a, b) {
-    let c = Label.compare(a.label, b.label);
+    const c = Label.compare(a.label, b.label);
     if (c !== 0) return c;
     return pp.u8.compare(a.number, b.number);
   },

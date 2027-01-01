@@ -33,7 +33,7 @@ export const Point = pp.struct({
     pp.checkLevels(levels);
   },
   compare(a, b) {
-    let c = pp.u32.compare(a.x, b.x);
+    const c = pp.u32.compare(a.x, b.x);
     if (c !== 0) return c;
     return pp.u32.compare(a.y, b.y);
   },

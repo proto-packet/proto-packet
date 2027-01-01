@@ -36,7 +36,7 @@ export const Vec3 = pp.struct({
     pp.checkLevels(levels);
   },
   compare(a, b) {
-    let c = pp.u32.compare(a.first, b.first);
+    const c = pp.u32.compare(a.first, b.first);
     if (c !== 0) return c;
     return pp.u32.compare(a.setY, b.setY);
   },
@@ -123,7 +123,7 @@ export const Map_ = pp.struct({
     pp.checkLevels(levels);
   },
   compare(a, b) {
-    let c = pp.u8.compare(a.toString_, b.toString_);
+    const c = pp.u8.compare(a.toString_, b.toString_);
     if (c !== 0) return c;
     return pp.u8.compare(a.constructor_, b.constructor_);
   },

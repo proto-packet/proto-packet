@@ -299,7 +299,7 @@ export interface BoxedPointsView {
 }
 
 /** The fields of {@link BoxedPoints}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface BoxedPointsViewMut extends BoxedPointsView {}
+export type BoxedPointsViewMut = BoxedPointsView;
 
 /** A ref of an encoded {@link BoxedPoints}, which reads each field when it is got. */
 export declare class BoxedPointsRef extends pp.PacketRef<BoxedPoints> implements BoxedPointsView {

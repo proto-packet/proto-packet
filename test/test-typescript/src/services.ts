@@ -486,7 +486,7 @@ export class NamesClient {
  * service Silent {}
  * ```
  */
-export interface Silent {}
+export type Silent = object;
 
 /** An implementation of {@link Silent} as a runtime service. */
 export class SilentService<C = void> implements pp.Service<C> {
@@ -502,7 +502,7 @@ export class SilentService<C = void> implements pp.Service<C> {
     this.service = service;
   }
 
-  async handle(_context: C, _call: string, _format: pp.Format, _request: Uint8Array): Promise<Uint8Array> {
+  async handle(): Promise<Uint8Array> {
     throw new pp.ServiceError('NotFound');
   }
 }

@@ -319,7 +319,7 @@ export const Flags = pp.struct({
     }
   },
   compare(a, b) {
-    let c = pp.bool.compare(a.set, b.set);
+    const c = pp.bool.compare(a.set, b.set);
     if (c !== 0) return c;
     return pp.compareOptional(pp.u8, a.count, b.count);
   },

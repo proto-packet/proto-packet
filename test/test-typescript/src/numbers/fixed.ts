@@ -63,7 +63,7 @@ export const Prices: pp.Struct<Prices, PricesRef> = pp.struct({
     fixed10_2.check(r, start + 8, start + 16, levels - 1);
   },
   compare(a, b) {
-    let c = fixed10_2.compare(a.low, b.low);
+    const c = fixed10_2.compare(a.low, b.low);
     if (c !== 0) return c;
     return fixed10_2.compare(a.high, b.high);
   },

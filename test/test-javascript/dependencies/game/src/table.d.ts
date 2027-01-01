@@ -315,7 +315,7 @@ export interface ChainView {
 }
 
 /** The fields of {@link Chain}, whose fixed-size fields its native value, its mut and its buf set. */
-export interface ChainViewMut extends ChainView {}
+export type ChainViewMut = ChainView;
 
 /** A ref of an encoded {@link Chain}, which reads each field when it is got. */
 export declare class ChainRef extends pp.PacketRef<Chain> implements ChainView {
@@ -783,7 +783,7 @@ export declare class DealerClient {
  * }
  * ```
  */
-export interface Casino {}
+export type Casino = object;
 
 /** An implementation of {@link Casino} as a runtime service. */
 export declare class CasinoService<C = void> implements pp.Service<C> {
