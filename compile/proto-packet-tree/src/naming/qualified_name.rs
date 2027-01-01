@@ -66,12 +66,16 @@ impl<'a> QualifiedNameRef<'a> {
     /// Gets the mod path.
     pub fn mod_path(self) -> Option<ModPathRef<'a>> {
         let (mod_path, _): (Option<&str>, &str) = split(self.value);
-        mod_path.map(|mod_path: &str| unsafe { ModPathRef::new_unchecked(mod_path) })
+        mod_path.map(|mod_path: &str| {
+            // SAFETY: `QualifiedName` validates its prefix before the last `.` as a `ModPath`.
+            unsafe { ModPathRef::new_unchecked(mod_path) }
+        })
     }
 
     /// Gets the type name.
     pub fn type_name(self) -> TypeNameRef<'a> {
         let (_, type_name): (Option<&str>, &str) = split(self.value);
+        // SAFETY: `QualifiedName` validates its suffix after the last `.` as a `TypeName`.
         unsafe { TypeNameRef::new_unchecked(type_name) }
     }
 }

@@ -25,6 +25,9 @@ impl ConfigName {
     pub fn mod_name(&self) -> Option<ModNameRef<'_>> {
         self.value
             .split_once('.')
-            .map(|(mod_name, _): (&str, &str)| unsafe { ModNameRef::new_unchecked(mod_name) })
+            .map(|(mod_name, _): (&str, &str)| {
+                // SAFETY: Each dot-separated part of a `ConfigName` is validated as a `ModName`.
+                unsafe { ModNameRef::new_unchecked(mod_name) }
+            })
     }
 }
