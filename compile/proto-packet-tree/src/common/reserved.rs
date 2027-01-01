@@ -1,3 +1,4 @@
+use crate::naming::{validate_letter_start, validate_name};
 use crate::{TagRange, TreeError, TypeName};
 use std::num::NonZeroU16;
 
@@ -40,13 +41,20 @@ impl Reserved {
 
     /// Adds the `tag_range`.
     pub fn add_tag_range(&mut self, tag_range: TagRange) -> Result<(), TreeError> {
-        if self
+        if let Some(existing) = self
             .tag_ranges
             .iter()
-            .any(|other: &TagRange| other.overlaps(tag_range))
+            .copied()
+            .find(|other: &TagRange| other.overlaps(tag_range))
         {
-            let item: String = tag_range.to_string();
-            return Err(TreeError::DuplicateReserved { item });
+            if existing.start() <= tag_range.start() && tag_range.end() <= existing.end() {
+                let item: String = tag_range.to_string();
+                return Err(TreeError::DuplicateReserved { item });
+            }
+            return Err(TreeError::OverlappingReserved {
+                tag_range,
+                existing,
+            });
         }
         self.tag_ranges.push(tag_range);
         Ok(())
@@ -69,6 +77,11 @@ impl Reserved {
 
     /// Adds the `name`.
     pub fn add_name(&mut self, name: String) -> Result<(), TreeError> {
+        if let Err(message) =
+            validate_name(name.as_str()).and_then(|()| validate_letter_start(name.as_str()))
+        {
+            return Err(TreeError::InvalidReservedName { name, message });
+        }
         if self.is_name_reserved(name.as_str()) {
             return Err(TreeError::DuplicateReserved { item: name });
         }
@@ -105,5 +118,61 @@ impl Reserved {
             });
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tag(value: u16) -> NonZeroU16 {
+        NonZeroU16::new(value).unwrap()
+    }
+
+    #[test]
+    fn add_name_validates_names() {
+        let mut reserved: Reserved = Reserved::default();
+        assert!(reserved.add_name("old_field".to_string()).is_ok());
+        assert!(reserved.add_name("OldCase".to_string()).is_ok());
+        assert!(matches!(
+            reserved.add_name(String::new()),
+            Err(TreeError::InvalidReservedName { .. })
+        ));
+        assert!(matches!(
+            reserved.add_name("1invalid".to_string()),
+            Err(TreeError::InvalidReservedName { .. })
+        ));
+        assert!(matches!(
+            reserved.add_name("bad-name".to_string()),
+            Err(TreeError::InvalidReservedName { .. })
+        ));
+        assert!(matches!(
+            reserved.add_name("old_field".to_string()),
+            Err(TreeError::DuplicateReserved { .. })
+        ));
+    }
+
+    #[test]
+    fn add_tag_range_distinguishes_duplicate_and_partial_overlap() {
+        let mut reserved: Reserved = Reserved::default();
+        let range: TagRange = TagRange::new(tag(2), tag(4)).unwrap();
+        reserved.add_tag_range(range).unwrap();
+
+        assert_eq!(
+            reserved.add_tag_range(TagRange::from(tag(3))),
+            Err(TreeError::DuplicateReserved {
+                item: "3".to_string()
+            })
+        );
+        let partial: TagRange = TagRange::new(tag(4), tag(6)).unwrap();
+        let error: TreeError = reserved.add_tag_range(partial).unwrap_err();
+        assert_eq!(
+            error,
+            TreeError::OverlappingReserved {
+                tag_range: partial,
+                existing: range,
+            }
+        );
+        assert_eq!(error.to_string(), "`4 to 6` overlaps the reserved `2 to 4`");
     }
 }

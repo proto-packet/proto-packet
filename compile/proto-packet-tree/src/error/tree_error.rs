@@ -93,6 +93,24 @@ pub enum TreeError {
         item: String,
     },
 
+    /// A reserved tag range overlapped an earlier reserved range.
+    OverlappingReserved {
+        /// The overlapping range.
+        tag_range: TagRange,
+
+        /// The earlier reserved range.
+        existing: TagRange,
+    },
+
+    /// A reserved name broke a naming rule.
+    InvalidReservedName {
+        /// The invalid name.
+        name: String,
+
+        /// The rule the name broke.
+        message: &'static str,
+    },
+
     /// A range of tag numbers ended before it started.
     InvalidTagRange {
         /// The first tag number.
@@ -174,6 +192,13 @@ impl Display for TreeError {
                 "the mod `{mount}` is a dependency, but the project has the schema file `{mod_path}`"
             ),
             Self::DuplicateReserved { item } => write!(f, "`{item}` is already reserved"),
+            Self::OverlappingReserved {
+                tag_range,
+                existing,
+            } => write!(f, "`{tag_range}` overlaps the reserved `{existing}`"),
+            Self::InvalidReservedName { name, message } => {
+                write!(f, "invalid reserved name `{name}` ({message})")
+            }
             Self::InvalidTagRange { start, end } => {
                 write!(f, "the tag range `{start} to {end}` ends before it starts")
             }
