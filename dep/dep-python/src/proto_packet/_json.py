@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from json.encoder import encode_basestring
 from typing import Any, NoReturn
 
@@ -13,6 +14,11 @@ MAX_NESTED_LEVELS: int = 64
 
 MAX_JSON_DEPTH: int = 128
 """The most nested JSON objects or arrays accepted while parsing."""
+
+_STRING: re.Pattern[str] = re.compile(r'"(?:[^"\\]+|\\.)*+(?:"|\\?\Z)', re.DOTALL)
+"""A JSON string, or the start of one that doesn't end."""
+
+_NOT_BRACKETS: re.Pattern[str] = re.compile(r"[^{}\[\]]+")
 
 
 class JsonObject(list[tuple[str, Any]]):
@@ -37,25 +43,19 @@ def _parse_json_int(text: str) -> int | float:
 
 
 def _check_json_depth(text: str) -> None:
-    """Checks that JSON container nesting depth does not exceed `MAX_JSON_DEPTH`."""
+    """Checks that JSON container nesting depth does not exceed `MAX_JSON_DEPTH`.
+
+    - A text with no more opening brackets than that can't nest deeper.
+    """
+    if text.count("{") + text.count("[") <= MAX_JSON_DEPTH:
+        return
     depth: int = 0
-    in_string: bool = False
-    escaped: bool = False
-    for ch in text:
-        if in_string:
-            if escaped:
-                escaped = False
-            elif ch == "\\":
-                escaped = True
-            elif ch == '"':
-                in_string = False
-        elif ch == '"':
-            in_string = True
-        elif ch in "{[":
+    for ch in _NOT_BRACKETS.sub("", _STRING.sub("", text)):
+        if ch in "{[":
             depth += 1
             if depth > MAX_JSON_DEPTH:
                 raise JsonError("too many nested JSON values")
-        elif ch in "}]" and depth > 0:
+        elif depth > 0:
             depth -= 1
 
 

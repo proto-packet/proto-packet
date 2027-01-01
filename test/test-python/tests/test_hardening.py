@@ -189,6 +189,12 @@ class TestHardening(unittest.TestCase):
         with self.assertRaises(pp.JsonError):
             Point.from_json(deep)
 
+        # Accepts many brackets that don't nest, and counts none in a string.
+        flat = r'{"x":1,"y":2,"skip":["\"' + "[" * 150 + r'\\"' + ",{}" * 150 + "]}"
+        self.assertEqual(Point.from_json(flat), Point(1, 2))
+        with self.assertRaises(pp.JsonError):
+            Point.from_json(flat[:-2] + "," + "[" * 150 + "]" * 150 + "]}")
+
         # Catches >4300-digit unquoted integer literal as JsonError.
         huge_int = '{"x":' + "9" * 5000 + ',"y":0}'
         with self.assertRaises(pp.JsonError):
