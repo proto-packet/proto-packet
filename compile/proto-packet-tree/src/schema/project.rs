@@ -116,6 +116,11 @@ impl Project {
     /// - A type the project declares has none.
     pub fn type_mount(&self, name: QualifiedNameRef<'_>) -> Option<&ModPath> {
         self.dependency_file_with_mod_path(name.mod_path()?.value())
+            .filter(|file: &&DependencyFile| {
+                file.schema_file()
+                    .type_dec_with_name(name.type_name().value())
+                    .is_some()
+            })
             .map(DependencyFile::mount)
     }
 
@@ -234,5 +239,49 @@ impl Project {
                     .map(DependencyFile::schema_file)
             })?
             .type_dec_with_name(name.type_name().value())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Struct, TypeName};
+
+    #[test]
+    fn type_mount_requires_declared_type() {
+        let mut dependency: Project = Project::default();
+        let mut dep_file: SchemaFile = SchemaFile::default();
+        dep_file
+            .add_type_dec(TypeDec::from(Struct::new(TypeName::new("Amount").unwrap())))
+            .unwrap();
+        dependency
+            .add_schema_file(ModPath::new("money").unwrap(), dep_file)
+            .unwrap();
+        let dependency: LinkedProject = unsafe { LinkedProject::new_unchecked(dependency) };
+
+        let mut project: Project = Project::default();
+        let mut own_file: SchemaFile = SchemaFile::default();
+        own_file
+            .add_type_dec(TypeDec::from(Struct::new(TypeName::new("Order").unwrap())))
+            .unwrap();
+        project
+            .add_schema_file(ModPath::new("shop").unwrap(), own_file)
+            .unwrap();
+        project
+            .add_dependency(ModName::new("core").unwrap(), dependency)
+            .unwrap();
+
+        let declared: QualifiedName = QualifiedName::new("core.money.Amount").unwrap();
+        let missing: QualifiedName = QualifiedName::new("core.money.Missing").unwrap();
+        let own: QualifiedName = QualifiedName::new("shop.Order").unwrap();
+        let unqualified: QualifiedName = QualifiedName::new("Amount").unwrap();
+
+        assert_eq!(
+            project.type_mount(declared.to_ref()),
+            Some(&ModPath::new("core").unwrap())
+        );
+        assert_eq!(project.type_mount(missing.to_ref()), None);
+        assert_eq!(project.type_mount(own.to_ref()), None);
+        assert_eq!(project.type_mount(unqualified.to_ref()), None);
     }
 }
