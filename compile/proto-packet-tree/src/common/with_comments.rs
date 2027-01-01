@@ -1,17 +1,19 @@
 /// An element with comment lines.
-pub trait WithComments: Sized {
+pub trait WithComments {
     /// Gets the comment lines.
     fn comments(&self) -> &[String];
 
     /// Adds the `comment` line.
     fn add_comment<S>(&mut self, comment: S)
     where
+        Self: Sized,
         S: Into<String>;
 
     /// Adds the `comment` line. Returns the element itself.
     #[must_use]
     fn with_comment<S>(mut self, comment: S) -> Self
     where
+        Self: Sized,
         S: Into<String>,
     {
         self.add_comment(comment);

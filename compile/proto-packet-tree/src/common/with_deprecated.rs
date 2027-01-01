@@ -1,5 +1,5 @@
 /// An element that can be deprecated. (ex: a type declaration or a field)
-pub trait WithDeprecated: Sized {
+pub trait WithDeprecated {
     /// Checks if the element is deprecated.
     fn is_deprecated(&self) -> bool;
 
@@ -8,7 +8,10 @@ pub trait WithDeprecated: Sized {
 
     /// Sets if the element `is_deprecated`. Returns the element itself.
     #[must_use]
-    fn with_deprecated(mut self, is_deprecated: bool) -> Self {
+    fn with_deprecated(mut self, is_deprecated: bool) -> Self
+    where
+        Self: Sized,
+    {
         self.set_deprecated(is_deprecated);
         self
     }

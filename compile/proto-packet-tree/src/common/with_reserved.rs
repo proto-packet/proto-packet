@@ -1,7 +1,7 @@
 use crate::{Reserved, TreeError};
 
 /// An element with reserved tag numbers and names.
-pub trait WithReserved: Sized {
+pub trait WithReserved {
     /// Gets the tag numbers and the names that the members can't use.
     fn reserved(&self) -> &Reserved;
 
@@ -9,7 +9,10 @@ pub trait WithReserved: Sized {
     fn set_reserved(&mut self, reserved: Reserved) -> Result<(), TreeError>;
 
     /// Sets the `reserved` tag numbers and names. Returns the element itself.
-    fn with_reserved(mut self, reserved: Reserved) -> Result<Self, TreeError> {
+    fn with_reserved(mut self, reserved: Reserved) -> Result<Self, TreeError>
+    where
+        Self: Sized,
+    {
         self.set_reserved(reserved)?;
         Ok(self)
     }
