@@ -1,6 +1,5 @@
 use crate::{
-    CaseName, CaseNameRef, Config, TaggedMember, TreeError, TypeName, TypeNameRef, TypeTag,
-    WithCaseName,
+    CaseName, CaseNameRef, Config, TaggedMember, TreeError, TypeName, TypeTag, WithCaseName,
 };
 use std::num::NonZeroU16;
 
@@ -82,19 +81,11 @@ impl VariantCase {
         }
     }
 
-    /// Maps the type tag with the `map` function when the case has a value.
-    pub(crate) fn try_map_type_tag<E, F>(
-        &mut self,
-        type_name: TypeNameRef<'_>,
-        map: &mut F,
-    ) -> Result<(), E>
-    where
-        F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
-    {
+    /// Sets the type tag when the case has a value.
+    pub(crate) fn set_value_type_tag(&mut self, type_tag: TypeTag) {
         if let Some(value) = &mut self.value {
-            value.type_tag = map(type_name, self.case_name.value(), &value.type_tag)?;
+            value.type_tag = type_tag;
         }
-        Ok(())
     }
 }
 

@@ -59,19 +59,51 @@ impl Service {
     /// - The `map` function gets the name of the service, the name of the call and a type tag.
     ///
     /// # Errors
-    /// Returns the first error of the `map` function.
+    /// Returns the first error of the `map` function without changing the service.
     pub fn try_map_type_tags<E, F>(&mut self, mut map: F) -> Result<(), E>
     where
         F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
     {
-        for call in &mut self.calls {
-            let request: TypeTag = map(self.type_name.to_ref(), &call.call_name(), &call.request)?;
-            let response: TypeTag =
-                map(self.type_name.to_ref(), &call.call_name(), &call.response)?;
-            call.request = request;
-            call.response = response;
+        let mut mapped: Vec<TypeTag> = Vec::with_capacity(self.calls.len() * 2);
+        self.collect_type_tags(&mut map, &mut mapped)?;
+        self.apply_type_tags(&mut mapped.into_iter());
+        Ok(())
+    }
+
+    /// Collects the mapped request and response type tags of each call into `mapped`.
+    pub(crate) fn collect_type_tags<E, F>(
+        &self,
+        map: &mut F,
+        mapped: &mut Vec<TypeTag>,
+    ) -> Result<(), E>
+    where
+        F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
+    {
+        for call in &self.calls {
+            mapped.push(map(
+                self.type_name.to_ref(),
+                &call.call_name(),
+                &call.request,
+            )?);
+            mapped.push(map(
+                self.type_name.to_ref(),
+                &call.call_name(),
+                &call.response,
+            )?);
         }
         Ok(())
+    }
+
+    /// Sets the request and response type tags of each call from `mapped`.
+    pub(crate) fn apply_type_tags(&mut self, mapped: &mut impl Iterator<Item = TypeTag>) {
+        for call in &mut self.calls {
+            if let Some(request) = mapped.next() {
+                call.request = request;
+            }
+            if let Some(response) = mapped.next() {
+                call.response = response;
+            }
+        }
     }
 
     /// Adds the `call`.
@@ -104,19 +136,43 @@ impl Service {
     ///   of its service.
     ///
     /// # Errors
-    /// Returns the first error of the `map` function.
+    /// Returns the first error of the `map` function without changing the service.
     pub fn try_map_sub_services<E, F>(&mut self, mut map: F) -> Result<(), E>
     where
         F: FnMut(TypeNameRef<'_>, &str, &QualifiedName) -> Result<QualifiedName, E>,
     {
-        for sub_service in &mut self.sub_services {
-            sub_service.service_name = map(
+        let mut mapped: Vec<QualifiedName> = Vec::with_capacity(self.sub_services.len());
+        self.collect_sub_services(&mut map, &mut mapped)?;
+        self.apply_sub_services(&mut mapped.into_iter());
+        Ok(())
+    }
+
+    /// Collects the mapped service name of each sub-service into `mapped`.
+    pub(crate) fn collect_sub_services<E, F>(
+        &self,
+        map: &mut F,
+        mapped: &mut Vec<QualifiedName>,
+    ) -> Result<(), E>
+    where
+        F: FnMut(TypeNameRef<'_>, &str, &QualifiedName) -> Result<QualifiedName, E>,
+    {
+        for sub_service in &self.sub_services {
+            mapped.push(map(
                 self.type_name.to_ref(),
                 &sub_service.call_name(),
                 &sub_service.service_name,
-            )?;
+            )?);
         }
         Ok(())
+    }
+
+    /// Sets the service name of each sub-service from `mapped`.
+    pub(crate) fn apply_sub_services(&mut self, mapped: &mut impl Iterator<Item = QualifiedName>) {
+        for sub_service in &mut self.sub_services {
+            if let Some(service_name) = mapped.next() {
+                sub_service.service_name = service_name;
+            }
+        }
     }
 
     /// Adds the `sub_service`.

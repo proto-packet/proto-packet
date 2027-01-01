@@ -66,15 +66,43 @@ impl Variant {
     /// - A case without a value has no type tag to map.
     ///
     /// # Errors
-    /// Returns the first error of the `map` function.
+    /// Returns the first error of the `map` function without changing the variant.
     pub fn try_map_type_tags<E, F>(&mut self, mut map: F) -> Result<(), E>
     where
         F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
     {
-        for case in &mut self.cases {
-            case.try_map_type_tag(self.type_name.to_ref(), &mut map)?;
+        let mut mapped: Vec<TypeTag> = Vec::with_capacity(self.cases.len());
+        self.collect_type_tags(&mut map, &mut mapped)?;
+        self.apply_type_tags(&mut mapped.into_iter());
+        Ok(())
+    }
+
+    /// Collects the mapped type tag of each valued case into `mapped`.
+    pub(crate) fn collect_type_tags<E, F>(
+        &self,
+        map: &mut F,
+        mapped: &mut Vec<TypeTag>,
+    ) -> Result<(), E>
+    where
+        F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
+    {
+        for case in &self.cases {
+            if let Some(type_tag) = case.type_tag() {
+                mapped.push(map(self.type_name.to_ref(), &case.case_name(), type_tag)?);
+            }
         }
         Ok(())
+    }
+
+    /// Sets the type tag of each valued case from `mapped`.
+    pub(crate) fn apply_type_tags(&mut self, mapped: &mut impl Iterator<Item = TypeTag>) {
+        for case in &mut self.cases {
+            if case.type_tag().is_some()
+                && let Some(type_tag) = mapped.next()
+            {
+                case.set_value_type_tag(type_tag);
+            }
+        }
     }
 
     /// Adds the `case`.
