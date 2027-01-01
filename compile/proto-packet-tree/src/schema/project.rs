@@ -178,10 +178,18 @@ impl Project {
         mut schema_file: SchemaFile,
     ) {
         let to_mounted = |_: TypeNameRef<'_>, _: &str, type_tag: &TypeTag| {
-            Ok::<TypeTag, Infallible>(type_tag.to_mounted(mount))
+            Ok::<TypeTag, Infallible>(
+                type_tag
+                    .to_mounted(mount)
+                    .expect("a linked dependency has a mod path on every named type"),
+            )
         };
         let to_mounted_service = |_: TypeNameRef<'_>, _: &str, service_name: &QualifiedName| {
-            Ok::<QualifiedName, Infallible>(service_name.to_mounted(mount))
+            Ok::<QualifiedName, Infallible>(
+                service_name
+                    .to_mounted(mount)
+                    .expect("a linked dependency has a mod path on every sub-service"),
+            )
         };
         match schema_file
             .try_map_type_tags(to_mounted)

@@ -125,22 +125,24 @@ impl TypeTag {
 
     /// Gets the type tag in a dependency that is mounted on the `mount`.
     ///
-    /// # Note
-    /// - Every named type of the type tag must have its mod path.
-    pub fn to_mounted(&self, mount: ModNameRef<'_>) -> Self {
+    /// Returns `None` when a named type has no mod path.
+    #[must_use]
+    pub fn to_mounted(&self, mount: ModNameRef<'_>) -> Option<Self> {
         match self {
-            Self::Named(name) => Self::Named(name.to_mounted(mount)),
-            Self::List { base } => base.to_mounted(mount).to_list(),
-            Self::Array { len, base } => base.to_mounted(mount).to_array(*len),
-            Self::Set { base } => base.to_mounted(mount).to_set(),
-            Self::Map { key, value } => Self::map(key.to_mounted(mount), value.to_mounted(mount)),
-            Self::Option { base } => base.to_mounted(mount).to_option(),
+            Self::Named(name) => Some(Self::Named(name.to_mounted(mount)?)),
+            Self::List { base } => Some(base.to_mounted(mount)?.to_list()),
+            Self::Array { len, base } => Some(base.to_mounted(mount)?.to_array(*len)),
+            Self::Set { base } => Some(base.to_mounted(mount)?.to_set()),
+            Self::Map { key, value } => {
+                Some(Self::map(key.to_mounted(mount)?, value.to_mounted(mount)?))
+            }
+            Self::Option { base } => Some(base.to_mounted(mount)?.to_option()),
             Self::General(_)
             | Self::Integer(_)
             | Self::Float(_)
             | Self::Fixed(_)
             | Self::Probability(_)
-            | Self::Time(_) => self.clone(),
+            | Self::Time(_) => Some(self.clone()),
         }
     }
 }
@@ -175,5 +177,27 @@ impl TypeTag {
         Self::Option {
             base: Box::new(self),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ModName;
+
+    #[test]
+    fn to_mounted_requires_mod_path() {
+        let mount: ModName = ModName::new("core").unwrap();
+        let qualified: TypeTag =
+            TypeTag::from(QualifiedName::new("money.Amount").unwrap()).to_list();
+        let unqualified: TypeTag = TypeTag::from(QualifiedName::new("Amount").unwrap()).to_list();
+        let primitive: TypeTag = TypeTag::from(GeneralType::Boolean);
+
+        assert_eq!(
+            qualified.to_mounted(mount.to_ref()),
+            Some(TypeTag::from(QualifiedName::new("core.money.Amount").unwrap()).to_list())
+        );
+        assert_eq!(unqualified.to_mounted(mount.to_ref()), None);
+        assert_eq!(primitive.to_mounted(mount.to_ref()), Some(primitive));
     }
 }

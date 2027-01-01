@@ -39,11 +39,15 @@ impl QualifiedName {
 impl QualifiedName {
     //! Mounts
 
-    /// Gets the name in a dependency that is mounted on the `mount`. (ex: `core.money.Amount`)
-    pub fn to_mounted(&self, mount: ModNameRef<'_>) -> Self {
-        Self {
+    /// Gets the name in a dependency that is mounted on the `mount`.
+    ///
+    /// Returns `None` when the name has no mod path.
+    #[must_use]
+    pub fn to_mounted(&self, mount: ModNameRef<'_>) -> Option<Self> {
+        self.mod_path()?;
+        Some(Self {
             value: format!("{mount}.{self}"),
-        }
+        })
     }
 }
 
@@ -81,5 +85,24 @@ impl WithTypeName for QualifiedName {
 impl WithTypeName for QualifiedNameRef<'_> {
     fn type_name(&self) -> TypeNameRef<'_> {
         QualifiedNameRef::type_name(*self)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ModName;
+
+    #[test]
+    fn to_mounted_requires_mod_path() {
+        let mount: ModName = ModName::new("core").unwrap();
+        let qualified: QualifiedName = QualifiedName::new("money.Amount").unwrap();
+        let unqualified: QualifiedName = QualifiedName::new("Amount").unwrap();
+
+        assert_eq!(
+            qualified.to_mounted(mount.to_ref()),
+            Some(QualifiedName::new("core.money.Amount").unwrap())
+        );
+        assert_eq!(unqualified.to_mounted(mount.to_ref()), None);
     }
 }
