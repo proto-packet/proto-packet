@@ -8,7 +8,7 @@ import io.github.protopacket.Writer
 /** A builder of a [TextHolder], which encodes its fields without creating the struct. */
 class TextHolderBuilder(
     /** A fixed-size field. */
-    val id: Byte,
+    val id: UByte,
     /** The struct, whose ends count from its own start. */
     val texts: Source<Texts>,
     /** An entry after the struct. */

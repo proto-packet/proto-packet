@@ -19,8 +19,9 @@ import io.github.protopacket.codec.Views
 import io.github.protopacket.types.BooleanList
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.FloatList
-import io.github.protopacket.types.IntList
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import structs.nested.Point
 import structs.nested.PointRef
@@ -40,10 +41,10 @@ class ArrayFieldsBuf private constructor(private var bytes_: ByteArray) :
     override val four: List<ByteList>
         get() = asRef().four
 
-    override val five: List<Short>?
+    override val five: List<UShort>?
         get() = asRef().five
 
-    override val six: List<List<Int>>
+    override val six: List<List<UInt>>
         get() = asRef().six
 
     override val seven: List<String>
@@ -132,7 +133,7 @@ class ArrayFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    override fun setFive(five: ShortList?) {
+    override fun setFive(five: UShortList?) {
         if (five == null) {
             Structs.clear(bytes_, 35, 8)
             Structs.setBit(bytes_, 43, 0, false)
@@ -151,13 +152,13 @@ class ArrayFieldsBuf private constructor(private var bytes_: ByteArray) :
      * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
      *   absent
      */
-    override fun setFiveAt(index: Int, value: Short) {
+    override fun setFiveAt(index: Int, value: UShort) {
         Edits.checkIndex(Read.bit(bytes_, 43, 0), index, 4)
         Structs.putShort(bytes_, 35 + 2 * index, value.toInt())
     }
 
     /** Sets the `six` field. */
-    fun setSix(six: List<IntList>) {
+    fun setSix(six: List<UIntList>) {
         val writer: Writer = Writer()
         writer.enter()
         SIX_ENCODER.encode(six, writer)
@@ -169,12 +170,12 @@ class ArrayFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * @throws IndexOutOfBoundsException if the `index` is past the last element
      */
-    fun setSixAt(index: Int, value: IntList) {
+    fun setSixAt(index: Int, value: UIntList) {
         val writer: Writer =
             Edits.listWithElement(
                 bytes_,
                 Structs.entry(bytes_, 44, 2, 0, bytes_.size),
-                Lists.u32List(2),
+                Unsigned.u32List(2),
                 index,
                 value,
             )
@@ -264,8 +265,8 @@ class ArrayFieldsBuf private constructor(private var bytes_: ByteArray) :
         private val THREE_ENCODER: Encoder<List<Source<Point>>> =
             Encoders.array(Encoders.source(Point.CODEC), 2)
         private val FOUR_ENCODER: Codec<List<ByteList>> = Containers.array(Lists.u8List(3), 2)
-        private val FIVE_ENCODER: Codec<ShortList> = Lists.u16List(4)
-        private val SIX_ENCODER: Codec<List<IntList>> = Containers.list(Lists.u32List(2))
+        private val FIVE_ENCODER: Codec<UShortList> = Unsigned.u16List(4)
+        private val SIX_ENCODER: Codec<List<UIntList>> = Containers.list(Unsigned.u32List(2))
         private val SEVEN_ENCODER: Codec<List<String>> = Containers.array(Scalars.STRING, 2)
         private val EIGHT_ENCODER: Codec<List<ByteList>> = Containers.array(Lists.U8_LIST, 2)
 

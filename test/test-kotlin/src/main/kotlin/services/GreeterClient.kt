@@ -5,13 +5,12 @@ package services
 import enums.colors.Color
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
-import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.ClientException
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.Transport
-import io.github.protopacket.types.IntList
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Optional
 import structs.nested.Point
 
@@ -60,13 +59,13 @@ class GreeterClient(
      * @throws ClientException if the call fails
      */
     @Throws(ClientException::class)
-    fun color(request: Short): Optional<Color> {
+    fun color(request: UShort): Optional<Color> {
         val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "services.Greeter",
                 "color",
-                Payloads.encodeClientRequest(Scalars.U16, format, request),
+                Payloads.encodeClientRequest(Unsigned.U16, format, request),
             )
         return Payloads.decodeClientResponse(COLOR_RESPONSE_CODEC, format, response)
     }
@@ -77,15 +76,15 @@ class GreeterClient(
      * @throws ClientException if the call fails
      */
     @Throws(ClientException::class)
-    fun sum(request: IntList): Long {
+    fun sum(request: UIntList): ULong {
         val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "services.Greeter",
                 "sum",
-                Payloads.encodeClientRequest(Lists.U32_LIST, format, request),
+                Payloads.encodeClientRequest(Unsigned.U32_LIST, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U64, format, response)
+        return Payloads.decodeClientResponse(Unsigned.U64, format, response)
     }
 
     companion object {

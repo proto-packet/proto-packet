@@ -12,14 +12,14 @@ import io.github.protopacket.codec.Views
 /** A buf of a [KeywordNames]: its bytes, which its setters rewrite. */
 class KeywordNamesBuf private constructor(private var bytes_: ByteArray) :
     KeywordNamesView, KeywordNamesViewMut {
-    override val option: Byte
+    override val option: UByte
         get() = asRef().option
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): KeywordNamesRef = KeywordNamesRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `option` field. */
-    override fun setOption(option: Byte) {
+    override fun setOption(option: UByte) {
         Structs.putByte(bytes_, 0, option.toInt())
     }
 

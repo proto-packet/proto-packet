@@ -44,17 +44,17 @@ import org.junit.jupiter.api.Test
 /** Tests the types of a project with the types of its dependencies. */
 class LinkedTest {
 
-    private fun dollars(units: Int): Amount = Amount(units, Currency.DOLLAR)
+    private fun dollars(units: UInt): Amount = Amount(units, Currency.DOLLAR)
 
-    private fun bill(units: Int): Bill = Bill(amount = dollars(units), note = "bill $units")
+    private fun bill(units: UInt): Bill = Bill(amount = dollars(units), note = "bill $units")
 
     private fun seat(): Seat =
         Seat(
-            place = Point(1, 2),
-            path = listOf(Point(3, 4), Point(5, 6)),
-            tip = dollars(7),
+            place = Point(1u, 2u),
+            path = listOf(Point(3u, 4u), Point(5u, 6u)),
+            tip = dollars(7u),
             currency = Currency.EURO,
-            hand = listOf(Card(8.toByte(), dollars(9))),
+            hand = listOf(Card(8.toUByte(), dollars(9u))),
         )
 
     private fun table(): Table =
@@ -62,18 +62,18 @@ class LinkedTest {
             seats = listOf(seat(), seat()),
             deck =
                 Deck(
-                    cards = listOf(Card(1.toByte(), dollars(2))),
-                    prices = mapOf(Currency.DOLLAR to dollars(3)),
+                    cards = listOf(Card(1.toUByte(), dollars(2u))),
+                    prices = mapOf(Currency.DOLLAR to dollars(3u)),
                 ),
-            bills = listOf(bill(2), bill(1)),
+            bills = listOf(bill(2u), bill(1u)),
             payments =
                 mapOf(
-                    Currency.DOLLAR to Payment.Cash(dollars(4)),
+                    Currency.DOLLAR to Payment.Cash(dollars(4u)),
                     Currency.EURO to Payment.Later,
                 ),
-            paid = setOf(bill(3), bill(4)),
-            tree = Tree(Point(1, 1), listOf(Tree(Point(2, 2), emptyList()))),
-            boxed = Card(5.toByte(), dollars(6)),
+            paid = setOf(bill(3u), bill(4u)),
+            tree = Tree(Point(1u, 1u), listOf(Tree(Point(2u, 2u), emptyList()))),
+            boxed = Card(5.toUByte(), dollars(6u)),
         )
 
     @Test
@@ -136,11 +136,11 @@ class LinkedTest {
 
     @Test
     fun optionals() {
-        val steps: List<Stride> = listOf(Stride(1.toByte()), Stride(2.toByte()))
+        val steps: List<Stride> = listOf(Stride(1.toUByte()), Stride(2.toUByte()))
         val empty = Round(steps = steps)
         val full =
             Round(
-                stake = Stake(dollars(3)),
+                stake = Stake(dollars(3u)),
                 steps = steps,
                 currency = Currency.EURO,
                 payment = Payment.Later,
@@ -172,8 +172,8 @@ class LinkedTest {
     fun variants() {
         val moves: List<Move> =
             listOf(
-                Move.Play(Card(1.toByte(), dollars(2))),
-                Move.Pay(Payment.Cash(dollars(3))),
+                Move.Play(Card(1.toUByte(), dollars(2u))),
+                Move.Pay(Payment.Cash(dollars(3u))),
                 Move.Pay(Payment.Later),
                 Move.Leave,
             )
@@ -193,26 +193,26 @@ class LinkedTest {
             SeatBuilder(
                 place = seat.place,
                 path = seat.path,
-                tip = dollars(7),
+                tip = dollars(7u),
                 currency = seat.currency,
                 hand = seat.hand,
             )
         assertArrayEquals(seat.encode(), builder.encode())
 
-        val bill = BillBuilder(amount = dollars(1), note = "bill 1")
+        val bill = BillBuilder(amount = dollars(1u), note = "bill 1")
         val bytes: ByteArray = TableBuilder(bills = listOf(bill)).encode()
-        assertEquals(Table(bills = listOf(bill(1))), Table.decode(bytes))
+        assertEquals(Table(bills = listOf(bill(1u))), Table.decode(bytes))
     }
 
     @Test
     fun editsInPlace() {
         val bytes: ByteArray = seat().encode()
         val mut: SeatMut = SeatMut.of(bytes)
-        mut.setPlace(Point(10, 20))
+        mut.setPlace(Point(10u, 20u))
         mut.setCurrency(Currency.DOLLAR)
         mut.setTip(null)
         val expected: Seat =
-            seat().copy(place = Point(10, 20), currency = Currency.DOLLAR, tip = null)
+            seat().copy(place = Point(10u, 20u), currency = Currency.DOLLAR, tip = null)
         assertEquals(expected, Seat.decode(bytes))
     }
 
@@ -248,11 +248,11 @@ class LinkedTest {
     @Test
     fun subServices() {
         val dealer = LocalTransport(DealerService(TestDealer()), null)
-        assertEquals(Payment.Cash(dollars(5)), CasinoClient(dealer).dealer().pay(bill(5)))
+        assertEquals(Payment.Cash(dollars(5u)), CasinoClient(dealer).dealer().pay(bill(5u)))
 
         // a sub-service of a dependency
         val shuffler = LocalTransport(ShufflerService(TestShuffler()), null)
-        val deck = Deck(cards = listOf(Card(1.toByte(), dollars(2))))
+        val deck = Deck(cards = listOf(Card(1.toUByte(), dollars(2u))))
         assertEquals(deck, CasinoClient(shuffler).shuffler().shuffle(deck))
     }
 
@@ -261,9 +261,9 @@ class LinkedTest {
         val transport: LocalTransport<Void?> = LocalTransport(DealerService(TestDealer()), null)
         for (format in Format.entries) {
             val client = DealerClient(transport.withFormat(format))
-            val card = Card(1.toByte(), dollars(2))
+            val card = Card(1.toUByte(), dollars(2u))
             assertEquals(card, client.deal(Deck(cards = listOf(card))))
-            assertEquals(Payment.Cash(dollars(5)), client.pay(bill(5)))
+            assertEquals(Payment.Cash(dollars(5u)), client.pay(bill(5u)))
         }
     }
 }

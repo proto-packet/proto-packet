@@ -14,7 +14,7 @@ class OptionalTest {
     fun optionalsInsideOptionalsAreOptional() {
         val values: OptionalValues =
             empty().copy(four = Optional.empty(), five = Optional.of("five"))
-        assertEquals(Optional.empty<Byte>(), values.four)
+        assertEquals(Optional.empty<UByte>(), values.four)
         assertEquals(values, OptionalValues.decode(values.encode()))
         assertEquals(values, OptionalValues.fromJson(values.toJson()))
         assertEquals(null, empty().four)
@@ -25,16 +25,16 @@ class OptionalTest {
         val values: OptionalValues =
             empty()
                 .copy(
-                    one = listOf(Optional.of(1), Optional.empty()),
+                    one = listOf(Optional.of(1u), Optional.empty()),
                     three =
                         mapOf(
-                            Optional.of(2.toByte()) to Optional.empty(),
-                            Optional.empty<Byte>() to Optional.of("a"),
+                            Optional.of(2.toUByte()) to Optional.empty(),
+                            Optional.empty<UByte>() to Optional.of("a"),
                         ),
                     six = listOf(Optional.of(Color.RED), Optional.empty()),
-                    seven = listOf(Optional.empty(), Optional.of(Shape.Circle(1))),
+                    seven = listOf(Optional.empty(), Optional.of(Shape.Circle(1u))),
                 )
-        assertEquals(listOf(Optional.empty(), Optional.of(2.toByte())), values.three.keys.toList())
+        assertEquals(listOf(Optional.empty(), Optional.of(2.toUByte())), values.three.keys.toList())
         assertEquals(values, OptionalValues.decode(values.encode()))
         assertEquals(values, OptionalValues.fromJson(values.toJson()))
     }

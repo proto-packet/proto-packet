@@ -16,5 +16,5 @@ interface FlagsViewMut : FlagsView {
      *
      * A `null` clears it.
      */
-    fun setCount(count: Byte?)
+    fun setCount(count: UByte?)
 }

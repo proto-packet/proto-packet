@@ -17,7 +17,7 @@ interface ValueView : Source<Value> {
     fun isNone(): Boolean
 
     /** A number. */
-    fun asNumber(): Int?
+    fun asNumber(): UInt?
 
     /** A value that isn't known. */
     fun isUnknown(): Boolean

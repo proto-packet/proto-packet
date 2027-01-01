@@ -15,28 +15,28 @@ interface IntegerFieldsViewMut : IntegerFieldsView {
      *
      * A `null` clears it.
      */
-    fun setOne(one: Byte?)
+    fun setOne(one: UByte?)
 
     /**
      * Sets the `two` field.
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Short?)
+    fun setTwo(two: UShort?)
 
     /**
      * Sets the `three` field.
      *
      * A `null` clears it.
      */
-    fun setThree(three: Int?)
+    fun setThree(three: UInt?)
 
     /**
      * Sets the `four` field.
      *
      * A `null` clears it.
      */
-    fun setFour(four: Long?)
+    fun setFour(four: ULong?)
 
     /**
      * Sets the `five` field.

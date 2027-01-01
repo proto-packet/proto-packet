@@ -3,11 +3,11 @@
 package io.github.protopacket.test.renames
 
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.Service
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * An implementation of [Finder] as a runtime service.
@@ -39,12 +39,12 @@ class FinderService<C>(
                 Payloads.encodeResponse(Int.CODEC, format, response)
             }
             "wait" -> {
-                val response: Long =
+                val response: ULong =
                     this.service.wait_(
                         context,
-                        Payloads.decodeRequest(Scalars.U64, format, request),
+                        Payloads.decodeRequest(Unsigned.U64, format, request),
                     )
-                Payloads.encodeResponse(Scalars.U64, format, response)
+                Payloads.encodeResponse(Unsigned.U64, format, response)
             }
             "mark" -> {
                 val response: io.github.protopacket.test.renames.C =

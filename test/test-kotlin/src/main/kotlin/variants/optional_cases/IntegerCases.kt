@@ -17,6 +17,7 @@ import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.Int128
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Optional
 
 /**
@@ -60,13 +61,14 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
     /** Gets the tag number of the case. */
     override fun tagNumber(): Int
 
-    override fun asOne(): Optional<Byte>? = (this as? One)?.let { Optional.ofNullable(it.value) }
+    override fun asOne(): Optional<UByte>? = (this as? One)?.let { Optional.ofNullable(it.value) }
 
-    override fun asTwo(): Optional<Short>? = (this as? Two)?.let { Optional.ofNullable(it.value) }
+    override fun asTwo(): Optional<UShort>? = (this as? Two)?.let { Optional.ofNullable(it.value) }
 
-    override fun asThree(): Optional<Int>? = (this as? Three)?.let { Optional.ofNullable(it.value) }
+    override fun asThree(): Optional<UInt>? =
+        (this as? Three)?.let { Optional.ofNullable(it.value) }
 
-    override fun asFour(): Optional<Long>? = (this as? Four)?.let { Optional.ofNullable(it.value) }
+    override fun asFour(): Optional<ULong>? = (this as? Four)?.let { Optional.ofNullable(it.value) }
 
     override fun asFive(): Optional<Int128>? =
         (this as? Five)?.let { Optional.ofNullable(it.value) }
@@ -227,7 +229,7 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
     /** An optional `u8` case. */
     class One(
         /** The value. */
-        val value: Byte?
+        val value: UByte?
     ) : IntegerCases {
         override fun tagNumber(): Int = 1
 
@@ -265,7 +267,7 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
     /** An optional `u16` case. */
     class Two(
         /** The value. */
-        val value: Short?
+        val value: UShort?
     ) : IntegerCases {
         override fun tagNumber(): Int = 2
 
@@ -303,7 +305,7 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
     /** An optional `u32` case. */
     class Three(
         /** The value. */
-        val value: Int?
+        val value: UInt?
     ) : IntegerCases {
         override fun tagNumber(): Int = 3
 
@@ -341,7 +343,7 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
     /** An optional `u64` case. */
     class Four(
         /** The value. */
-        val value: Long?
+        val value: ULong?
     ) : IntegerCases {
         override fun tagNumber(): Int = 4
 
@@ -651,10 +653,10 @@ sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesVi
 
     /** The codecs of the values of the cases. */
     private object Codecs {
-        val ONE_CODEC: Codec<Optional<Byte>> = Containers.option(Scalars.U8)
-        val TWO_CODEC: Codec<Optional<Short>> = Containers.option(Scalars.U16)
-        val THREE_CODEC: Codec<Optional<Int>> = Containers.option(Scalars.U32)
-        val FOUR_CODEC: Codec<Optional<Long>> = Containers.option(Scalars.U64)
+        val ONE_CODEC: Codec<Optional<UByte>> = Containers.option(Unsigned.U8)
+        val TWO_CODEC: Codec<Optional<UShort>> = Containers.option(Unsigned.U16)
+        val THREE_CODEC: Codec<Optional<UInt>> = Containers.option(Unsigned.U32)
+        val FOUR_CODEC: Codec<Optional<ULong>> = Containers.option(Unsigned.U64)
         val FIVE_CODEC: Codec<Optional<Int128>> = Containers.option(Scalars.U128)
         val SIX_CODEC: Codec<Optional<Byte>> = Containers.option(Scalars.I8)
         val SEVEN_CODEC: Codec<Optional<Short>> = Containers.option(Scalars.I16)

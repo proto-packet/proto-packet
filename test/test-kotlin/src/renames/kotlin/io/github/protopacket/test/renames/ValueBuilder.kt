@@ -28,8 +28,8 @@ private constructor(
     companion object {
         /** Creates a builder of the `Number` case. */
         @JvmStatic
-        fun count(value: kotlin.Int): ValueBuilder =
-            ValueBuilder(1) { writer -> writer.writeInt(value) }
+        fun count(value: UInt): ValueBuilder =
+            ValueBuilder(1) { writer -> writer.writeInt(value.toInt()) }
 
         /** Creates a builder of the `String` case. */
         @JvmStatic
@@ -38,7 +38,7 @@ private constructor(
 
         /** Creates a builder of the `Companion` case. */
         @JvmStatic
-        fun companion(value: Byte): ValueBuilder =
+        fun companion(value: UByte): ValueBuilder =
             ValueBuilder(3) { writer -> writer.writeByte(value.toInt()) }
 
         /** Creates a builder of the `Unrecognized` case. */

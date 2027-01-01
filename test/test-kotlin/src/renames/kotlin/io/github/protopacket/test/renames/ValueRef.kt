@@ -19,13 +19,14 @@ private constructor(
 ) : ValueView {
     override fun tagNumber(): kotlin.Int = Views.enumTag(bytes_, start_)
 
-    override fun asCount(): kotlin.Int? =
-        if (tagNumber() == 1) Read.u32(bytes_, start_ + 2) else null
+    override fun asCount(): UInt? =
+        if (tagNumber() == 1) Read.u32(bytes_, start_ + 2).toUInt() else null
 
     override fun asString(): String? =
         if (tagNumber() == 2) Views.string(bytes_, start_ + 2, end_) else null
 
-    override fun asCompanion(): Byte? = if (tagNumber() == 3) Read.u8(bytes_, start_ + 2) else null
+    override fun asCompanion(): UByte? =
+        if (tagNumber() == 3) Read.u8(bytes_, start_ + 2).toUByte() else null
 
     override fun isUnrecognized(): Boolean = tagNumber() == 4
 

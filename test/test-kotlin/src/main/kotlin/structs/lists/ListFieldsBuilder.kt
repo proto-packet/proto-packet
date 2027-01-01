@@ -12,8 +12,9 @@ import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.types.BooleanList
 import io.github.protopacket.types.ByteList
-import io.github.protopacket.types.IntList
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import structs.empty.Empty
 import structs.nested.Point
 import structs.types.SpecialTypes
@@ -21,7 +22,7 @@ import structs.types.SpecialTypes
 /** A builder of a [ListFields], which encodes its fields without creating the struct. */
 class ListFieldsBuilder(
     /** A list of fixed-size elements. */
-    val one: IntList,
+    val one: UIntList,
     /** A list of `bool` elements. */
     val two: BooleanList,
     /** A list of variable-size elements. */
@@ -33,7 +34,7 @@ class ListFieldsBuilder(
     /** A list of lists. */
     val six: List<ByteList>,
     /** An optional list. */
-    val seven: ShortList? = null,
+    val seven: UShortList? = null,
     /** A list of elements of no size. */
     val eight: List<Source<Empty>>,
 ) : Source<ListFields> {
@@ -41,7 +42,7 @@ class ListFieldsBuilder(
         writer.enter()
         writer.writeByte(if (this.seven != null) 1 else 0)
         val ends: Int = writer.reserve(28)
-        Lists.U32_LIST.encode(this.one, writer)
+        Unsigned.U32_LIST.encode(this.one, writer)
         writer.setEnd(ends, 0)
         Lists.BOOL_LIST.encode(this.two, writer)
         writer.setEnd(ends, 1)
@@ -54,7 +55,7 @@ class ListFieldsBuilder(
         SIX_ENCODER.encode(this.six, writer)
         writer.setEnd(ends, 5)
         if (this.seven != null) {
-            Lists.U16_LIST.encode(this.seven, writer)
+            Unsigned.U16_LIST.encode(this.seven, writer)
         }
         writer.setEnd(ends, 6)
         EIGHT_ENCODER.encode(this.eight, writer)

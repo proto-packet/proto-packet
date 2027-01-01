@@ -55,15 +55,15 @@ class TestBooks : Books<Int> {
     /** Completes once a call that waits is cancelled. */
     val cancelled: CompletableDeferred<Unit> = CompletableDeferred()
 
-    override suspend fun find(context: Int, request: Int): Book {
+    override suspend fun find(context: Int, request: UInt): Book {
         delay(1.milliseconds)
-        if (request == 0) {
+        if (request == 0u) {
             throw ServiceException(ServiceErrorReason.NOT_FOUND, "no book")
         }
-        return Book(request + context, "Book $request")
+        return Book(request + context.toUInt(), "Book $request")
     }
 
-    override suspend fun wait_(context: Int, request: Int): Int {
+    override suspend fun wait_(context: Int, request: UInt): UInt {
         this.waiting.complete(Unit)
         try {
             awaitCancellation()
@@ -73,21 +73,21 @@ class TestBooks : Books<Int> {
     }
 
     /** Fails with an exception of its own for 0, and with a timeout of its own otherwise. */
-    override suspend fun handle(context: Int, request: Int): Int {
-        if (request == 0) {
+    override suspend fun handle(context: Int, request: UInt): UInt {
+        if (request == 0u) {
             throw IllegalStateException("a secret")
         }
         return withTimeout(1.milliseconds) { awaitCancellation() }
     }
 
     @Deprecated("Deprecated in the schema.")
-    override suspend fun old(context: Int, request: Int): Int = request
+    override suspend fun old(context: Int, request: UInt): UInt = request
 }
 
 /** The library of the tests, which has twice as many books as asked for. */
 class TestLibrary : Library<Void?> {
 
-    override suspend fun count(context: Void?, request: Int): Long = request.toLong() * 2
+    override suspend fun count(context: Void?, request: UInt): ULong = request * 2uL
 }
 
 /** The service without calls of the tests. */
@@ -111,17 +111,17 @@ class CoroutinesTest {
         for (format in Format.entries) {
             val books = BooksService(TestBooks()).toBlocking()
             val client = BooksClient(LocalTransport(books, 10).withFormat(format))
-            assertEquals(Book(11, "Book 1"), runBlocking { client.find(1) })
-            assertEquals(ServiceErrorReason.NOT_FOUND, reason { client.find(0) })
+            assertEquals(Book(11u, "Book 1"), runBlocking { client.find(1u) })
+            assertEquals(ServiceErrorReason.NOT_FOUND, reason { client.find(0u) })
         }
 
         // a client of a sub-service
         val library = LocalTransport(LibraryService(TestLibrary()).toBlocking(), null)
-        assertEquals(6, runBlocking { LibraryClient(library).count(3) })
+        assertEquals(6uL, runBlocking { LibraryClient(library).count(3u) })
         val books = LocalTransport(BooksService(TestBooks()).toBlocking(), 0)
         assertEquals(
-            Book(2, "Book 2"),
-            runBlocking { LibraryClient(books).books().find(2) },
+            Book(2u, "Book 2"),
+            runBlocking { LibraryClient(books).books().find(2u) },
         )
 
         val empty = LocalTransport(EmptyService(TestEmpty()).toBlocking(), null)
@@ -135,7 +135,7 @@ class CoroutinesTest {
     fun localCancellation() = runBlocking {
         val books = TestBooks()
         val client = BooksClient(LocalTransport(BooksService(books).toBlocking(), 0))
-        val call: Job = launch { client.wait_(1) }
+        val call: Job = launch { client.wait_(1u) }
         withTimeout(10.seconds) {
             books.waiting.await()
             call.cancelAndJoin()
@@ -159,7 +159,7 @@ class CoroutinesTest {
 
         val found: HttpRouter.Response = route("POST", "/library.Books/find")
         assertEquals(200, found.status())
-        assertEquals(Book(6, "Book 1"), Book.decode(found.body()))
+        assertEquals(Book(6u, "Book 1"), Book.decode(found.body()))
         assertEquals(404, route("POST", "/library.Books/missing").status())
         assertEquals(404, route("POST", "/library.Library/find").status())
         assertEquals("POST", route("GET", "/library.Books/find").allow())
@@ -233,26 +233,26 @@ class CoroutinesTest {
                     val client = BooksClient(keyed.withFormat(format))
                     val found: List<Book> = runBlocking {
                         val calls: List<Deferred<Book>> =
-                            (1..32).map { id: Int -> async { client.find(id) } }
+                            (1u..32u).map { id: UInt -> async { client.find(id) } }
                         calls.awaitAll()
                     }
-                    assertEquals((1..32).map { id: Int -> Book(id + 10, "Book $id") }, found)
-                    assertEquals(ServiceErrorReason.NOT_FOUND, reason { client.find(0) })
-                    assertEquals(ServiceErrorReason.FORBIDDEN, reason { client.handle(0) })
+                    assertEquals((1u..32u).map { id: UInt -> Book(id + 10u, "Book $id") }, found)
+                    assertEquals(ServiceErrorReason.NOT_FOUND, reason { client.find(0u) })
+                    assertEquals(ServiceErrorReason.FORBIDDEN, reason { client.handle(0u) })
                 }
                 val unkeyed = BooksClient(transport)
-                assertEquals(ServiceErrorReason.UNAUTHORIZED, reason { unkeyed.find(1) })
+                assertEquals(ServiceErrorReason.UNAUTHORIZED, reason { unkeyed.find(1u) })
 
                 // an exception of the service has no message
                 val admin = BooksClient(transport.withHeader("Authorization", "100"))
                 val failed: ClientException =
-                    assertThrows(ClientException::class.java) { runBlocking { admin.handle(0) } }
+                    assertThrows(ClientException::class.java) { runBlocking { admin.handle(0u) } }
                 val error: ServiceException = failed.serviceException().orElseThrow()
                 assertEquals(ServiceErrorReason.INTERNAL_SERVER_ERROR, error.reason())
                 assertNull(error.message)
 
                 // a body past the limit, with its length and without it
-                assertEquals(6, runBlocking { LibraryClient(transport).count(3) })
+                assertEquals(6uL, runBlocking { LibraryClient(transport).count(3u) })
                 val large = ByteArray(5)
                 for (body in
                     listOf(

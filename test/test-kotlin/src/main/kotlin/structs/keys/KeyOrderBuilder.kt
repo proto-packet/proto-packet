@@ -11,32 +11,33 @@ import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.Date
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.SortedMap
 import java.util.UUID
 
 /** A builder of a [KeyOrder], which encodes its fields without creating the struct. */
 class KeyOrderBuilder(
     /** Signed integers, by number. */
-    val signed: Map<out Int, Byte>,
+    val signed: Map<out Int, UByte>,
     /** Chars, by number. */
-    val chars: Map<out Int, Byte>,
+    val chars: Map<out Int, UByte>,
     /** Floats, by number with the NaN last. */
-    val floats: Map<out Float, Byte>,
+    val floats: Map<out Float, UByte>,
     /** Dates, by number. */
-    val dates: Map<out Date, Byte>,
+    val dates: Map<out Date, UByte>,
     /** UUIDs, by bytes. */
-    val ids: Map<out UUID, Byte>,
+    val ids: Map<out UUID, UByte>,
     /** Lists, by the elements, with a list after the lists it extends. */
-    val lists: Map<out ByteList, Byte>,
+    val lists: Map<out ByteList, UByte>,
     /** Arrays, by the elements. */
-    val arrays: Map<out ShortList, Byte>,
+    val arrays: Map<out UShortList, UByte>,
     /** Maps, by the entries, with a map after the maps it extends. */
-    val maps: Map<out SortedMap<Byte, Byte>, Byte>,
+    val maps: Map<out SortedMap<UByte, UByte>, UByte>,
     /** Structs with an optional field. */
-    val pairs: Map<out Pair, Byte>,
+    val pairs: Map<out Pair, UByte>,
     /** Structs with a message field. */
-    val labeled: Map<out Labeled, Byte>,
+    val labeled: Map<out Labeled, UByte>,
 ) : Source<KeyOrder> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
@@ -69,25 +70,25 @@ class KeyOrderBuilder(
     }
 
     companion object {
-        private val SIGNED_ENCODER: Encoder<Map<out Int, Byte>> =
-            Encoders.map(Scalars.I32, Scalars.U8)
-        private val CHARS_ENCODER: Encoder<Map<out Int, Byte>> =
-            Encoders.map(Scalars.CHAR, Scalars.U8)
-        private val FLOATS_ENCODER: Encoder<Map<out Float, Byte>> =
-            Encoders.map(Scalars.F32, Scalars.U8)
-        private val DATES_ENCODER: Encoder<Map<out Date, Byte>> =
-            Encoders.map(Scalars.DATE, Scalars.U8)
-        private val IDS_ENCODER: Encoder<Map<out UUID, Byte>> =
-            Encoders.map(Scalars.UUID_CODEC, Scalars.U8)
-        private val LISTS_ENCODER: Encoder<Map<out ByteList, Byte>> =
-            Encoders.map(Lists.U8_LIST, Scalars.U8)
-        private val ARRAYS_ENCODER: Encoder<Map<out ShortList, Byte>> =
-            Encoders.map(Lists.u16List(2), Scalars.U8)
-        private val MAPS_ENCODER: Encoder<Map<out SortedMap<Byte, Byte>, Byte>> =
-            Encoders.map(Containers.map(Scalars.U8, Scalars.U8), Scalars.U8)
-        private val PAIRS_ENCODER: Encoder<Map<out Pair, Byte>> =
-            Encoders.map(Pair.CODEC, Scalars.U8)
-        private val LABELED_ENCODER: Encoder<Map<out Labeled, Byte>> =
-            Encoders.map(Labeled.CODEC, Scalars.U8)
+        private val SIGNED_ENCODER: Encoder<Map<out Int, UByte>> =
+            Encoders.map(Scalars.I32, Unsigned.U8)
+        private val CHARS_ENCODER: Encoder<Map<out Int, UByte>> =
+            Encoders.map(Scalars.CHAR, Unsigned.U8)
+        private val FLOATS_ENCODER: Encoder<Map<out Float, UByte>> =
+            Encoders.map(Scalars.F32, Unsigned.U8)
+        private val DATES_ENCODER: Encoder<Map<out Date, UByte>> =
+            Encoders.map(Scalars.DATE, Unsigned.U8)
+        private val IDS_ENCODER: Encoder<Map<out UUID, UByte>> =
+            Encoders.map(Scalars.UUID_CODEC, Unsigned.U8)
+        private val LISTS_ENCODER: Encoder<Map<out ByteList, UByte>> =
+            Encoders.map(Lists.U8_LIST, Unsigned.U8)
+        private val ARRAYS_ENCODER: Encoder<Map<out UShortList, UByte>> =
+            Encoders.map(Unsigned.u16List(2), Unsigned.U8)
+        private val MAPS_ENCODER: Encoder<Map<out SortedMap<UByte, UByte>, UByte>> =
+            Encoders.map(Containers.map(Unsigned.U8, Unsigned.U8), Unsigned.U8)
+        private val PAIRS_ENCODER: Encoder<Map<out Pair, UByte>> =
+            Encoders.map(Pair.CODEC, Unsigned.U8)
+        private val LABELED_ENCODER: Encoder<Map<out Labeled, UByte>> =
+            Encoders.map(Labeled.CODEC, Unsigned.U8)
     }
 }

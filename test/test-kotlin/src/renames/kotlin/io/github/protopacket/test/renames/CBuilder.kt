@@ -8,7 +8,7 @@ import io.github.protopacket.Writer
 /** A builder of a [C], which encodes its fields without creating the struct. */
 class CBuilder(
     /** The `value` field. */
-    val value: Byte
+    val value: UByte
 ) : Source<C> {
     override fun encodeTo(writer: Writer) {
         writer.enter()

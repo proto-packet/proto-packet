@@ -10,11 +10,11 @@ import io.github.protopacket.codec.Json
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A variant with cases named like the forms of a type, or with getters named like their functions.
@@ -40,13 +40,13 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
     /** Gets the tag number of the case. */
     override fun tagNumber(): Int
 
-    override fun asBytes(): Byte? = (this as? Bytes)?.value
+    override fun asBytes(): UByte? = (this as? Bytes)?.value
 
-    override fun asRef_(): Byte? = (this as? Ref)?.value
+    override fun asRef_(): UByte? = (this as? Ref)?.value
 
-    override fun asVariant(): Byte? = (this as? Variant)?.value
+    override fun asVariant(): UByte? = (this as? Variant)?.value
 
-    override fun asView(): Byte? = (this as? View)?.value
+    override fun asView(): UByte? = (this as? View)?.value
 
     override fun compareTo(other: FunctionNames): Int =
         Messages.compareBytes(this.encode(), other.encode())
@@ -89,19 +89,19 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
             return when (tagNumber) {
                 1 -> {
                     Read.checkSize(valueStart, end, 1)
-                    Bytes(Read.u8(bytes, valueStart))
+                    Bytes(Read.u8(bytes, valueStart).toUByte())
                 }
                 2 -> {
                     Read.checkSize(valueStart, end, 1)
-                    Ref(Read.u8(bytes, valueStart))
+                    Ref(Read.u8(bytes, valueStart).toUByte())
                 }
                 3 -> {
                     Read.checkSize(valueStart, end, 1)
-                    Variant(Read.u8(bytes, valueStart))
+                    Variant(Read.u8(bytes, valueStart).toUByte())
                 }
                 4 -> {
                     Read.checkSize(valueStart, end, 1)
-                    View(Read.u8(bytes, valueStart))
+                    View(Read.u8(bytes, valueStart).toUByte())
                 }
                 else -> Unrecognized(tagNumber, ByteList.copyOf(bytes, valueStart, end))
             }
@@ -138,14 +138,14 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
                 val name: String = Json.caseName(reader)
                 value =
                     when (name) {
-                        "Bytes" -> Bytes(Json.readInt(reader, 0, 0xFF).toByte())
-                        "1" -> Bytes(Json.decodeBytes(reader, Scalars.U8))
-                        "Ref" -> Ref(Json.readInt(reader, 0, 0xFF).toByte())
-                        "2" -> Ref(Json.decodeBytes(reader, Scalars.U8))
-                        "Variant" -> Variant(Json.readInt(reader, 0, 0xFF).toByte())
-                        "3" -> Variant(Json.decodeBytes(reader, Scalars.U8))
-                        "View" -> View(Json.readInt(reader, 0, 0xFF).toByte())
-                        "4" -> View(Json.decodeBytes(reader, Scalars.U8))
+                        "Bytes" -> Bytes(Json.readInt(reader, 0, 0xFF).toUByte())
+                        "1" -> Bytes(Json.decodeBytes(reader, Unsigned.U8))
+                        "Ref" -> Ref(Json.readInt(reader, 0, 0xFF).toUByte())
+                        "2" -> Ref(Json.decodeBytes(reader, Unsigned.U8))
+                        "Variant" -> Variant(Json.readInt(reader, 0, 0xFF).toUByte())
+                        "3" -> Variant(Json.decodeBytes(reader, Unsigned.U8))
+                        "View" -> View(Json.readInt(reader, 0, 0xFF).toUByte())
+                        "4" -> View(Json.decodeBytes(reader, Unsigned.U8))
                         else -> {
                             val tagNumber: Int = Json.unrecognizedTag(reader, name)
                             Unrecognized(tagNumber, ByteList.wrap(Json.readBase64(reader)))
@@ -161,7 +161,7 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
     /** A case whose getter is named like the function that gets the bytes of an encoded variant. */
     class Bytes(
         /** The value. */
-        val value: Byte
+        val value: UByte
     ) : FunctionNames {
         override fun tagNumber(): Int = 1
 
@@ -175,7 +175,7 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Bytes")
-            writer.value(this.value.toUByte().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -186,7 +186,7 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Bytes(")
             text.append("value=")
-            text.append(this.value.toUByte())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }
@@ -197,7 +197,7 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
      */
     class Ref(
         /** The value. */
-        val value: Byte
+        val value: UByte
     ) : FunctionNames {
         override fun tagNumber(): Int = 2
 
@@ -211,7 +211,7 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Ref")
-            writer.value(this.value.toUByte().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -222,7 +222,7 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Ref(")
             text.append("value=")
-            text.append(this.value.toUByte())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }
@@ -230,7 +230,7 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
     /** A case whose getter is named like the function that gets the variant of a ref. */
     class Variant(
         /** The value. */
-        val value: Byte
+        val value: UByte
     ) : FunctionNames {
         override fun tagNumber(): Int = 3
 
@@ -244,7 +244,7 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("Variant")
-            writer.value(this.value.toUByte().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -255,7 +255,7 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("Variant(")
             text.append("value=")
-            text.append(this.value.toUByte())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }
@@ -263,7 +263,7 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
     /** A case named like the view of a type. */
     class View(
         /** The value. */
-        val value: Byte
+        val value: UByte
     ) : FunctionNames {
         override fun tagNumber(): Int = 4
 
@@ -277,7 +277,7 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
         override fun writeJson(writer: JsonWriter) {
             writer.beginObject()
             writer.name("View")
-            writer.value(this.value.toUByte().toLong())
+            writer.value(this.value.toLong())
             writer.endObject()
         }
 
@@ -288,7 +288,7 @@ sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionName
         override fun toString(): String {
             val text: StringBuilder = StringBuilder("View(")
             text.append("value=")
-            text.append(this.value.toUByte())
+            text.append(this.value)
             return text.append(')').toString()
         }
     }

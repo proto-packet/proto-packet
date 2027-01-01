@@ -18,10 +18,10 @@ import io.github.protopacket.types.UnknownField
  */
 class EdgeTagsBuf private constructor(private var bytes_: ByteArray) :
     EdgeTagsView, MutableMessage<EdgeTags> {
-    override val min: Int?
+    override val min: UInt?
         get() = asRef().min
 
-    override val max: Int?
+    override val max: UInt?
         get() = asRef().max
 
     override val unknownFields: List<UnknownField>
@@ -37,13 +37,13 @@ class EdgeTagsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setMin(min: Int?) {
+    fun setMin(min: UInt?) {
         if (min == null) {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            writer.writeInt(min)
+            writer.writeInt(min.toInt())
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
     }
@@ -53,13 +53,13 @@ class EdgeTagsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setMax(max: Int?) {
+    fun setMax(max: UInt?) {
         if (max == null) {
             bytes_ = Messages.setField(bytes_, 65535, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            writer.writeInt(max)
+            writer.writeInt(max.toInt())
             bytes_ = Messages.setField(bytes_, 65535, writer)
         }
     }

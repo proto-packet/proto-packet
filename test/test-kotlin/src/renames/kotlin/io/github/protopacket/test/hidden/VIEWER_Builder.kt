@@ -10,7 +10,7 @@ import io.github.protopacket.types.UnknownField
 /** A builder of a [VIEWER_], which encodes its fields without creating the message. */
 class VIEWER_Builder(
     /** The `x` field. */
-    val x: Int? = null,
+    val x: UInt? = null,
     unknownFields: Collection<UnknownField> = emptyList(),
 ) : Source<VIEWER_> {
     /**
@@ -38,7 +38,7 @@ class VIEWER_Builder(
             var index: Int = 0
             if (this.x != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.x)
+                writer.writeInt(this.x.toInt())
             }
             Messages.writeUnknownFields(writer, this.unknownFields, 1, 65536, ends, index)
         }

@@ -11,7 +11,7 @@ import io.github.protopacket.Source
  */
 interface CODEC_View : Source<CODEC_> {
     /** The `x` field. */
-    val x: Int
+    val x: UInt
 
     /** A field named like the writer of a buf. */
     val writer: String

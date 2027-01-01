@@ -18,7 +18,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
  * The forms of a generated type, which the tests find by their names: its view, ref, buf, mut and
  * builder.
  *
- * They are found the way Java finds them, so the tests also check the forms work from Java.
+ * They are found the way Java finds them. Kotlin adds a `-` and a hash to the name of a function
+ * that takes or returns an unsigned number, which [Forms.nameOf] removes.
  */
 class Forms private constructor(val type: Class<*>) {
 
@@ -92,6 +93,9 @@ class Forms private constructor(val type: Class<*>) {
                 null
             }
 
+        /** Gets the name of the [method] in Kotlin. */
+        fun nameOf(method: Method): String = method.name.substringBefore('-')
+
         /** Gets the getters of the [view] interface. */
         fun getters(view: Class<*>): List<Method> =
             view.declaredMethods.filter { method: Method ->
@@ -106,7 +110,7 @@ class Forms private constructor(val type: Class<*>) {
             for (candidate in listOf("get$upper", name)) {
                 val getter: Method? =
                     target.javaClass.methods.find { method: Method ->
-                        method.name == candidate && method.parameterCount == 0
+                        nameOf(method) == candidate && method.parameterCount == 0
                     }
                 if (getter != null) {
                     return invoke(getter, target)
@@ -126,7 +130,7 @@ class Forms private constructor(val type: Class<*>) {
                 return caseBuilder(forms, value)
             }
             val constructor: Constructor<*> =
-                forms.builder.constructors
+                forms.builder.declaredConstructors
                     .filter { constructor: Constructor<*> ->
                         !constructor.isSynthetic &&
                             constructor.parameterTypes.none {
@@ -152,11 +156,11 @@ class Forms private constructor(val type: Class<*>) {
                     property(value, "value") as ByteList,
                 )
             }
-            val hasValue: Boolean = value.javaClass.methods.any { it.name == "getValue" }
+            val hasValue: Boolean = value.javaClass.methods.any { nameOf(it) == "getValue" }
             for (factory in forms.builder.methods) {
                 if (
                     Modifier.isStatic(factory.modifiers) &&
-                        factory.name.trimEnd('_').equals(name.trimEnd('_'), ignoreCase = true) &&
+                        nameOf(factory).trimEnd('_').equals(name.trimEnd('_'), ignoreCase = true) &&
                         factory.parameterCount == (if (hasValue) 1 else 0)
                 ) {
                     return if (hasValue) {
@@ -250,9 +254,19 @@ class Forms private constructor(val type: Class<*>) {
                         assertSameValue(value, other[key], "$path.get")
                     }
                 }
-                else -> assertEquals(expected, actual, path)
+                else -> assertEquals(boxed(expected), boxed(actual), path)
             }
         }
+
+        /** Gets the [value] as Java has it, which is the bits of an unsigned number. */
+        private fun boxed(value: Any?): Any? =
+            when (value) {
+                is UByte -> value.toByte()
+                is UShort -> value.toShort()
+                is UInt -> value.toInt()
+                is ULong -> value.toLong()
+                else -> value
+            }
 
         /**
          * Checks that the [source] encodes to the [bytes], after the bytes a writer already has, in
@@ -309,7 +323,7 @@ class Forms private constructor(val type: Class<*>) {
                 val params: Array<Class<*>> = method.parameterTypes
                 val isBytes: Boolean = params.size == 1 && params[0] == ByteArray::class.java
                 if (
-                    method.name == name &&
+                    nameOf(method) == name &&
                         method.parameterCount == count &&
                         Modifier.isStatic(method.modifiers) == isStatic &&
                         (!isStatic || count != 1 || isBytes || name == "from")
@@ -331,6 +345,8 @@ class Forms private constructor(val type: Class<*>) {
         /** Calls the [constructor] with the [args], with the error it throws. */
         private fun construct(constructor: Constructor<*>, args: Array<Any?>): Any =
             try {
+                // Kotlin hides a constructor that takes an unsigned number
+                constructor.isAccessible = true
                 constructor.newInstance(*args)
             } catch (error: InvocationTargetException) {
                 throw error.cause ?: error

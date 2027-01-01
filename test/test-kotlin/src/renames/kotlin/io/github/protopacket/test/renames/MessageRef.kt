@@ -20,34 +20,34 @@ private constructor(
     private val start_: kotlin.Int,
     private val end_: kotlin.Int,
 ) : MessageView {
-    override val getField_: kotlin.Int?
+    override val getField_: UInt?
         get() =
             Messages.find(bytes_, start_, end_, 1).let {
-                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it)).toUInt()
             }
 
-    override val dropField_: kotlin.Int?
+    override val dropField_: UInt?
         get() =
             Messages.find(bytes_, start_, end_, 2).let {
-                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it)).toUInt()
             }
 
-    override val dropUnknownFields_: kotlin.Int?
+    override val dropUnknownFields_: UInt?
         get() =
             Messages.find(bytes_, start_, end_, 3).let {
-                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it)).toUInt()
             }
 
-    override val tagNumber: kotlin.Int?
+    override val tagNumber: UInt?
         get() =
             Messages.find(bytes_, start_, end_, 4).let {
-                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it)).toUInt()
             }
 
-    override val field: kotlin.Int?
+    override val field: UInt?
         get() =
             Messages.find(bytes_, start_, end_, 5).let {
-                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it)).toUInt()
             }
 
     override val unknownFields: List<UnknownField>

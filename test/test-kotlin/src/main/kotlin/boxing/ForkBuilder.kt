@@ -10,13 +10,13 @@ import io.github.protopacket.codec.Encoders
 /** A builder of a [Fork], which encodes its fields without creating the struct. */
 class ForkBuilder(
     /** The value. */
-    val value: Int,
+    val value: UInt,
     /** The two branches. */
     val branches: List<Source<Fork>>? = null,
 ) : Source<Fork> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.value)
+        writer.writeInt(this.value.toInt())
         writer.writeByte(if (this.branches != null) 1 else 0)
         if (this.branches != null) {
             BRANCHES_ENCODER.encode(this.branches, writer)

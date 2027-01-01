@@ -12,10 +12,10 @@ import io.github.protopacket.Source
 @Suppress("DEPRECATION")
 interface SizesView : Source<Sizes> {
     /** The width. */
-    val width: Byte
+    val width: UByte
 
     /** The old width. Use the width instead. */
-    @Deprecated("Deprecated in the schema.") val oldWidth: Byte
+    @Deprecated("Deprecated in the schema.") val oldWidth: UByte
 
     /** The old names, with element setters. */
     @Deprecated("Deprecated in the schema.") val oldNames: List<String>

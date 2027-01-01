@@ -9,5 +9,5 @@ package boxing
  */
 interface NodeViewMut : NodeView {
     /** Sets the `value` field. */
-    fun setValue(value: Int)
+    fun setValue(value: UInt)
 }

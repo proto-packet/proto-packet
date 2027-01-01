@@ -11,8 +11,8 @@ import io.github.protopacket.Source
  */
 interface PointView : Source<Point> {
     /** The x coordinate. */
-    val x: Int
+    val x: UInt
 
     /** The y coordinate. */
-    val y: Int
+    val y: UInt
 }

@@ -14,7 +14,7 @@ class EnumFieldsBuilder(
     /** An optional enum field. */
     val two: Color? = null,
     /** A field after the enum fields. */
-    val three: Byte,
+    val three: UByte,
     /** A boxed enum field of a type named with its mod path. */
     val four: Level,
 ) : Source<EnumFields> {

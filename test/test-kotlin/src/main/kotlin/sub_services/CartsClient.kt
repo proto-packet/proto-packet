@@ -3,10 +3,10 @@
 package sub_services
 
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.ClientException
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.Transport
+import io.github.protopacket.unsigned.Unsigned
 
 /** A client of [Carts], which makes its calls through a transport. */
 class CartsClient(
@@ -24,14 +24,14 @@ class CartsClient(
      * @throws ClientException if the call fails
      */
     @Throws(ClientException::class)
-    fun count(request: Int): Int {
+    fun count(request: UInt): UInt {
         val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "sub_services.Carts",
                 "count",
-                Payloads.encodeClientRequest(Scalars.U32, format, request),
+                Payloads.encodeClientRequest(Unsigned.U32, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U32, format, response)
+        return Payloads.decodeClientResponse(Unsigned.U32, format, response)
     }
 }

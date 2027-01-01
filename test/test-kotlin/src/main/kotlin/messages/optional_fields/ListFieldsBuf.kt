@@ -17,6 +17,7 @@ import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Optional
 
 /**
@@ -32,7 +33,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     override val two: Optional<ByteList>?
         get() = asRef().two
 
-    override val three: Optional<Map<String, Byte>>?
+    override val three: Optional<Map<String, UByte>>?
         get() = asRef().three
 
     override val unknownFields: List<UnknownField>
@@ -80,7 +81,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setThree(three: Optional<out Map<out String, Byte>>?) {
+    fun setThree(three: Optional<out Map<out String, UByte>>?) {
         if (three == null) {
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
@@ -128,8 +129,8 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3)
         private val ONE_ENCODER: Codec<Optional<ByteList>> = Containers.option(Lists.u8List(3))
         private val TWO_ENCODER: Codec<Optional<ByteList>> = Containers.option(Lists.U8_LIST)
-        private val THREE_ENCODER: Encoder<Optional<out Map<out String, Byte>>> =
-            Encoders.option(Encoders.map(Scalars.STRING, Scalars.U8))
+        private val THREE_ENCODER: Encoder<Optional<out Map<out String, UByte>>> =
+            Encoders.option(Encoders.map(Scalars.STRING, Unsigned.U8))
 
         /**
          * Creates a buf of a copy of the encoded `bytes`, which it checks.

@@ -25,10 +25,10 @@ import io.github.protopacket.json.JsonWriter
  */
 class KeywordNames(
     /** A field named like the keyword of an option. */
-    override val option: Byte
+    override val option: UByte
 ) : Packet, Comparable<KeywordNames>, KeywordNamesView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(option: Byte = this.option): KeywordNames = KeywordNames(option)
+    fun copy(option: UByte = this.option): KeywordNames = KeywordNames(option)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
@@ -39,12 +39,12 @@ class KeywordNames(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("option")
-        writer.value(this.option.toUByte().toLong())
+        writer.value(this.option.toLong())
         writer.endObject()
     }
 
     override fun compareTo(other: KeywordNames): Int {
-        var order: Int = this.option.toUByte().compareTo(other.option.toUByte())
+        var order: Int = this.option.compareTo(other.option)
         if (order != 0) {
             return order
         }
@@ -62,7 +62,7 @@ class KeywordNames(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("KeywordNames(")
         text.append("option=")
-        text.append(this.option.toUByte())
+        text.append(this.option)
         return text.append(')').toString()
     }
 
@@ -101,7 +101,7 @@ class KeywordNames(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): KeywordNames {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 1)
-            val option: Byte = Read.u8(bytes, start)
+            val option: UByte = Read.u8(bytes, start).toUByte()
             return KeywordNames(option)
         }
 
@@ -128,11 +128,11 @@ class KeywordNames(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): KeywordNames {
             reader.enter()
-            var option: Byte? = null
+            var option: UByte? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "option")
-                option = Json.readInt(reader, 0, 0xFF).toByte()
+                option = Json.readInt(reader, 0, 0xFF).toUByte()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -142,7 +142,7 @@ class KeywordNames(
                     when (name) {
                         "option" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            option = Json.readInt(reader, 0, 0xFF).toByte()
+                            option = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         else -> reader.skipValue()
                     }

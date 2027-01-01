@@ -28,7 +28,7 @@ private constructor(
     companion object {
         /** Creates a builder of the `One` case. */
         @JvmStatic
-        fun one(value: Byte): ABuilder = ABuilder(1) { writer -> writer.writeByte(value.toInt()) }
+        fun one(value: UByte): ABuilder = ABuilder(1) { writer -> writer.writeByte(value.toInt()) }
 
         /**
          * Creates a builder of a case the variant doesn't know.

@@ -9,18 +9,19 @@ import io.github.protopacket.codec.Containers
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Scalars
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Optional
 
 /** A builder of a [OptionalValues], which encodes its fields without creating the struct. */
 class OptionalValuesBuilder(
     /** A list of optional fixed-size values. */
-    val one: List<Optional<Int>>,
+    val one: List<Optional<UInt>>,
     /** An array of optional variable-size values. */
     val two: List<Optional<String>>,
     /** A map of optional keys to optional values. */
-    val three: Map<out Optional<Byte>, Optional<String>>,
+    val three: Map<out Optional<UByte>, Optional<String>>,
     /** An optional field of an optional fixed-size value. */
-    val four: Optional<Byte>? = null,
+    val four: Optional<UByte>? = null,
     /** An optional field of an optional variable-size value. */
     val five: Optional<String>? = null,
     /** A list of optional enums. */
@@ -62,13 +63,13 @@ class OptionalValuesBuilder(
     }
 
     companion object {
-        private val ONE_ENCODER: Codec<List<Optional<Int>>> =
-            Containers.list(Containers.option(Scalars.U32))
+        private val ONE_ENCODER: Codec<List<Optional<UInt>>> =
+            Containers.list(Containers.option(Unsigned.U32))
         private val TWO_ENCODER: Codec<List<Optional<String>>> =
             Containers.array(Containers.option(Scalars.STRING), 3)
-        private val THREE_ENCODER: Encoder<Map<out Optional<Byte>, Optional<String>>> =
-            Encoders.map(Containers.option(Scalars.U8), Containers.option(Scalars.STRING))
-        private val FOUR_ENCODER: Codec<Optional<Byte>> = Containers.option(Scalars.U8)
+        private val THREE_ENCODER: Encoder<Map<out Optional<UByte>, Optional<String>>> =
+            Encoders.map(Containers.option(Unsigned.U8), Containers.option(Scalars.STRING))
+        private val FOUR_ENCODER: Codec<Optional<UByte>> = Containers.option(Unsigned.U8)
         private val FIVE_ENCODER: Codec<Optional<String>> = Containers.option(Scalars.STRING)
         private val SIX_ENCODER: Codec<List<Optional<Color>>> =
             Containers.list(Containers.option(Color.CODEC))

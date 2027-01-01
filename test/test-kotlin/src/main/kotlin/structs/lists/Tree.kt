@@ -30,21 +30,24 @@ import io.github.protopacket.json.JsonWriter
 class Tree
 private constructor(
     /** The value. */
-    override val value: Int,
+    override val value: UInt,
     /** The child trees. */
     override val children: List<Tree>,
     unit: Unit,
 ) : Packet, Comparable<Tree>, TreeView {
     /** Creates a new [Tree]. */
-    constructor(value: Int, children: List<Tree>) : this(value, Containers.copyList(children), Unit)
+    constructor(
+        value: UInt,
+        children: List<Tree>,
+    ) : this(value, Containers.copyList(children), Unit)
 
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(value: Int = this.value, children: List<Tree> = this.children): Tree =
+    fun copy(value: UInt = this.value, children: List<Tree> = this.children): Tree =
         Tree(value, children)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.value)
+        writer.writeInt(this.value.toInt())
         CHILDREN_CODEC.encode(this.children, writer)
         writer.exit()
     }
@@ -52,14 +55,14 @@ private constructor(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("value")
-        writer.value(this.value.toUInt().toLong())
+        writer.value(this.value.toLong())
         writer.name("children")
         CHILDREN_CODEC.writeJson(this.children, writer)
         writer.endObject()
     }
 
     override fun compareTo(other: Tree): Int {
-        var order: Int = this.value.toUInt().compareTo(other.value.toUInt())
+        var order: Int = this.value.compareTo(other.value)
         if (order != 0) {
             return order
         }
@@ -85,7 +88,7 @@ private constructor(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Tree(")
         text.append("value=")
-        text.append(this.value.toUInt())
+        text.append(this.value)
         text.append(", children=")
         CHILDREN_CODEC.format(this.children, text)
         return text.append(')').toString()
@@ -125,7 +128,7 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Tree {
             Read.checkLevels(levels_)
             Read.checkMinSize(start, end, 4)
-            val value: Int = Read.u32(bytes, start)
+            val value: UInt = Read.u32(bytes, start).toUInt()
             val entryStart: Int = start + 4
             val entryEnd: Int = end
             val children: List<Tree> =
@@ -156,12 +159,12 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Tree {
             reader.enter()
-            var value: Int? = null
+            var value: UInt? = null
             var children: List<Tree>? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "value")
-                value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "children")
                 children = CHILDREN_CODEC.readJson(reader)
                 reader.endArray()
@@ -173,7 +176,7 @@ private constructor(
                     when (name) {
                         "value" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "children" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)

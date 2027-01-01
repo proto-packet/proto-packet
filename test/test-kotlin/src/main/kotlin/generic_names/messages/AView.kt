@@ -13,7 +13,7 @@ import io.github.protopacket.types.UnknownField
  */
 interface AView : MessageView<A> {
     /** A field. */
-    val one: Byte?
+    val one: UByte?
 
     /**
      * The fields the message doesn't know, which it writes back.

@@ -11,7 +11,7 @@ import io.github.protopacket.Source
  */
 interface TextHolderView : Source<TextHolder> {
     /** A fixed-size field. */
-    val id: Byte
+    val id: UByte
 
     /** The struct, whose ends count from its own start. */
     val texts: TextsView

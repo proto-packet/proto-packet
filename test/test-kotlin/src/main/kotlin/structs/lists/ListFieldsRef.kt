@@ -14,6 +14,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import structs.empty.Empty
 import structs.empty.EmptyRef
@@ -29,7 +30,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : ListFieldsView {
-    override val one: List<Int>
+    override val one: List<UInt>
         get() =
             Structs.entry(bytes_, start_ + 1, 7, 0, end_).let {
                 ONE_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
@@ -65,7 +66,7 @@ private constructor(
                 SIX_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val seven: List<Short>?
+    override val seven: List<UShort>?
         get() =
             if (Read.bit(bytes_, start_, 0))
                 Structs.entry(bytes_, start_ + 1, 7, 6, end_).let {
@@ -104,8 +105,8 @@ private constructor(
         private val FIVE_CODEC: Codec<List<SpecialTypes>> = Containers.list(SpecialTypes.CODEC)
         private val SIX_CODEC: Codec<List<ByteList>> = Containers.list(Lists.U8_LIST)
         private val EIGHT_CODEC: Codec<List<Empty>> = Containers.list(Empty.CODEC)
-        private val ONE_VIEWER: Viewer<List<Int>> =
-            Views.list(Scalars.U32, Views.decoded(Scalars.U32))
+        private val ONE_VIEWER: Viewer<List<UInt>> =
+            Views.list(Unsigned.U32, Views.decoded(Unsigned.U32))
         private val TWO_VIEWER: Viewer<List<Boolean>> =
             Views.list(Scalars.BOOL, Views.decoded(Scalars.BOOL))
         private val THREE_VIEWER: Viewer<List<String>> = Views.list(Scalars.STRING, Views.STRING)
@@ -113,8 +114,8 @@ private constructor(
         private val FIVE_VIEWER: Viewer<List<SpecialTypesRef>> =
             Views.list(SpecialTypes.CODEC, SpecialTypesRef.VIEWER)
         private val SIX_VIEWER: Viewer<List<ByteList>> = Views.list(Lists.U8_LIST, Views.BYTES)
-        private val SEVEN_VIEWER: Viewer<List<Short>> =
-            Views.list(Scalars.U16, Views.decoded(Scalars.U16))
+        private val SEVEN_VIEWER: Viewer<List<UShort>> =
+            Views.list(Unsigned.U16, Views.decoded(Unsigned.U16))
         private val EIGHT_VIEWER: Viewer<List<EmptyRef>> = Views.list(Empty.CODEC, EmptyRef.VIEWER)
 
         /**
@@ -157,7 +158,7 @@ private constructor(
             val ends: Int = start + 1
             var entryStart: Int = ends + 28
             var entryEnd: Int = Read.end(bytes, ends, 0, entryStart, end)
-            Lists.U32_LIST.validate(bytes, entryStart, entryEnd, levels_ - 1)
+            Unsigned.U32_LIST.validate(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 1, entryStart, end)
             Lists.BOOL_LIST.validate(bytes, entryStart, entryEnd, levels_ - 1)
@@ -176,7 +177,7 @@ private constructor(
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 6, entryStart, end)
             if (Read.bit(bytes, start, 0)) {
-                Lists.U16_LIST.validate(bytes, entryStart, entryEnd, levels_ - 1)
+                Unsigned.U16_LIST.validate(bytes, entryStart, entryEnd, levels_ - 1)
             } else {
                 Read.checkAbsentEntry(entryStart, entryEnd)
             }

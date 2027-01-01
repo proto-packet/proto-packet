@@ -21,7 +21,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : KeywordNamesView, KeywordNamesViewMut {
-    override val option: Byte
+    override val option: UByte
         get() = asRef().option
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -41,7 +41,7 @@ private constructor(
     }
 
     /** Sets the `option` field. */
-    override fun setOption(option: Byte) {
+    override fun setOption(option: UByte) {
         Structs.putByte(bytes_, start_, option.toInt())
     }
 

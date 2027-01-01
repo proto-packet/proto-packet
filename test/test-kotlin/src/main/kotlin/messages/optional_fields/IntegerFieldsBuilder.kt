@@ -10,18 +10,19 @@ import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.types.Int128
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Optional
 
 /** A builder of a [IntegerFields], which encodes its fields without creating the message. */
 class IntegerFieldsBuilder(
     /** An optional `u8` field. */
-    val one: Optional<Byte>? = null,
+    val one: Optional<UByte>? = null,
     /** An optional `u16` field. */
-    val two: Optional<Short>? = null,
+    val two: Optional<UShort>? = null,
     /** An optional `u32` field. */
-    val three: Optional<Int>? = null,
+    val three: Optional<UInt>? = null,
     /** An optional `u64` field. */
-    val four: Optional<Long>? = null,
+    val four: Optional<ULong>? = null,
     /** An optional `u128` field. */
     val five: Optional<Int128>? = null,
     /** An optional `i8` field. */
@@ -138,10 +139,10 @@ class IntegerFieldsBuilder(
 
     companion object {
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
-        private val ONE_ENCODER: Codec<Optional<Byte>> = Containers.option(Scalars.U8)
-        private val TWO_ENCODER: Codec<Optional<Short>> = Containers.option(Scalars.U16)
-        private val THREE_ENCODER: Codec<Optional<Int>> = Containers.option(Scalars.U32)
-        private val FOUR_ENCODER: Codec<Optional<Long>> = Containers.option(Scalars.U64)
+        private val ONE_ENCODER: Codec<Optional<UByte>> = Containers.option(Unsigned.U8)
+        private val TWO_ENCODER: Codec<Optional<UShort>> = Containers.option(Unsigned.U16)
+        private val THREE_ENCODER: Codec<Optional<UInt>> = Containers.option(Unsigned.U32)
+        private val FOUR_ENCODER: Codec<Optional<ULong>> = Containers.option(Unsigned.U64)
         private val FIVE_ENCODER: Codec<Optional<Int128>> = Containers.option(Scalars.U128)
         private val SIX_ENCODER: Codec<Optional<Byte>> = Containers.option(Scalars.I8)
         private val SEVEN_ENCODER: Codec<Optional<Short>> = Containers.option(Scalars.I16)

@@ -49,7 +49,7 @@ interface Finder<C> {
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun wait_(context: C, request: Long): Long
+    @Throws(ServiceException::class) fun wait_(context: C, request: ULong): ULong
 
     /**
      * A call of the type named like the type of the context.

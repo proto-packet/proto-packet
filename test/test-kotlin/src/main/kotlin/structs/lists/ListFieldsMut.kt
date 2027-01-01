@@ -24,7 +24,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : ListFieldsView, ListFieldsViewMut {
-    override val one: List<Int>
+    override val one: List<UInt>
         get() = asRef().one
 
     override val two: List<Boolean>
@@ -42,7 +42,7 @@ private constructor(
     override val six: List<ByteList>
         get() = asRef().six
 
-    override val seven: List<Short>?
+    override val seven: List<UShort>?
         get() = asRef().seven
 
     override val eight: List<EmptyRef>

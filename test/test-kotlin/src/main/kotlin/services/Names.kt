@@ -31,26 +31,26 @@ interface Names<C> {
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun type(context: C, request: Int): Int
+    @Throws(ServiceException::class) fun type(context: C, request: UInt): UInt
 
     /**
      * A call named like a keyword that can't be raw.
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun self(context: C, request: Int): Int
+    @Throws(ServiceException::class) fun self(context: C, request: UInt): UInt
 
     /**
      * A call named like the function of the wrapper that handles a call.
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun handle(context: C, request: Int): Int
+    @Throws(ServiceException::class) fun handle(context: C, request: UInt): UInt
 
     /**
      * A call named like the constructor of the wrapper.
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun new(context: C, request: Int): Int
+    @Throws(ServiceException::class) fun new(context: C, request: UInt): UInt
 }

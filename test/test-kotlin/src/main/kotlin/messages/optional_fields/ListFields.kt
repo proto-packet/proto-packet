@@ -19,6 +19,7 @@ import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Optional
 import java.util.SortedMap
 
@@ -45,7 +46,7 @@ private constructor(
     /** An optional list field. */
     override val two: Optional<ByteList>?,
     /** An optional map field. */
-    override val three: Optional<SortedMap<String, Byte>>?,
+    override val three: Optional<SortedMap<String, UByte>>?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
@@ -58,7 +59,7 @@ private constructor(
     constructor(
         one: Optional<ByteList>? = null,
         two: Optional<ByteList>? = null,
-        three: Optional<SortedMap<String, Byte>>? = null,
+        three: Optional<SortedMap<String, UByte>>? = null,
         unknownFields: List<UnknownField> = emptyList(),
     ) : this(
         one,
@@ -73,7 +74,7 @@ private constructor(
     fun copy(
         one: Optional<ByteList>? = this.one,
         two: Optional<ByteList>? = this.two,
-        three: Optional<SortedMap<String, Byte>>? = this.three,
+        three: Optional<SortedMap<String, UByte>>? = this.three,
         unknownFields: List<UnknownField> = this.unknownFields,
     ): ListFields = ListFields(one, two, three, unknownFields)
 
@@ -216,8 +217,8 @@ private constructor(
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3)
         private val ONE_CODEC: Codec<Optional<ByteList>> = Containers.option(Lists.u8List(3))
         private val TWO_CODEC: Codec<Optional<ByteList>> = Containers.option(Lists.U8_LIST)
-        private val THREE_CODEC: Codec<Optional<SortedMap<String, Byte>>> =
-            Containers.option(Containers.map(Scalars.STRING, Scalars.U8))
+        private val THREE_CODEC: Codec<Optional<SortedMap<String, UByte>>> =
+            Containers.option(Containers.map(Scalars.STRING, Unsigned.U8))
 
         /**
          * Decodes a value from all of the `bytes`.
@@ -243,7 +244,7 @@ private constructor(
             val fields: MessageReader = MessageReader(bytes, start, end)
             var one: Optional<ByteList>? = null
             var two: Optional<ByteList>? = null
-            var three: Optional<SortedMap<String, Byte>>? = null
+            var three: Optional<SortedMap<String, UByte>>? = null
             var unknownFields: List<UnknownField>? = null
             while (fields.next()) {
                 when (fields.tagNumber()) {
@@ -297,7 +298,7 @@ private constructor(
             var seen0: Long = 0L
             var one: Optional<ByteList>? = null
             var two: Optional<ByteList>? = null
-            var three: Optional<SortedMap<String, Byte>>? = null
+            var three: Optional<SortedMap<String, UByte>>? = null
             var unknownFields: List<UnknownField>? = null
             while (reader.hasNext()) {
                 val name: String = reader.nextName()

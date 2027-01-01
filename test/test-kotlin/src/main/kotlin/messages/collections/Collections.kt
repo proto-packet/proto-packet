@@ -18,9 +18,10 @@ import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.BooleanList
-import io.github.protopacket.types.IntList
-import io.github.protopacket.types.ShortList
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.SortedMap
 import java.util.SortedSet
 
@@ -64,19 +65,19 @@ import java.util.SortedSet
 class Collections
 private constructor(
     /** A list of fixed-size elements. */
-    override val one: IntList?,
+    override val one: UIntList?,
     /** A list of variable-size elements. */
     override val two: List<String>?,
     /** A list of messages. */
     override val three: List<Entry>?,
     /** An array of fixed-size elements. */
-    override val four: ShortList?,
+    override val four: UShortList?,
     /** An array of `bool` elements. */
     override val five: BooleanList?,
     /** An array of variable-size elements. */
     override val six: List<String>?,
     /** A map. */
-    override val seven: SortedMap<String, Int>?,
+    override val seven: SortedMap<String, UInt>?,
     /** A map of message keys and values. */
     override val eight: SortedMap<Entry, Entry>?,
     /** A boxed array of messages. */
@@ -93,22 +94,22 @@ private constructor(
 ) : Packet, Comparable<Collections>, CollectionsView {
     /** Creates a new [Collections]. */
     constructor(
-        one: List<Int>? = null,
+        one: List<UInt>? = null,
         two: List<String>? = null,
         three: List<Entry>? = null,
-        four: List<Short>? = null,
+        four: List<UShort>? = null,
         five: List<Boolean>? = null,
         six: List<String>? = null,
-        seven: Map<String, Int>? = null,
+        seven: Map<String, UInt>? = null,
         eight: Map<Entry, Entry>? = null,
         nine: List<Entry>? = null,
         ten: Set<Entry>? = null,
         unknownFields: List<UnknownField> = emptyList(),
     ) : this(
-        one?.let { IntList.copyOf(it) },
+        one?.let { UIntList.copyOf(it) },
         two?.let { Containers.copyList(it) },
         three?.let { Containers.copyList(it) },
-        four?.let { Containers.checkArray(ShortList.copyOf(it), 3) },
+        four?.let { Containers.checkArray(UShortList.copyOf(it), 3) },
         five?.let { Containers.checkArray(BooleanList.copyOf(it), 10) },
         six?.let { Containers.copyArray(it, 2) },
         seven?.let { Containers.copyMap(it, Scalars.STRING) },
@@ -122,13 +123,13 @@ private constructor(
 
     /** Creates a copy of the message, with the given values in place of its own. */
     fun copy(
-        one: List<Int>? = this.one,
+        one: List<UInt>? = this.one,
         two: List<String>? = this.two,
         three: List<Entry>? = this.three,
-        four: List<Short>? = this.four,
+        four: List<UShort>? = this.four,
         five: List<Boolean>? = this.five,
         six: List<String>? = this.six,
-        seven: Map<String, Int>? = this.seven,
+        seven: Map<String, UInt>? = this.seven,
         eight: Map<Entry, Entry>? = this.eight,
         nine: List<Entry>? = this.nine,
         ten: Set<Entry>? = this.ten,
@@ -221,7 +222,7 @@ private constructor(
             var index: Int = 0
             if (this.one != null) {
                 index = Messages.startField(writer, ends, index)
-                Lists.U32_LIST.encode(this.one, writer)
+                Unsigned.U32_LIST.encode(this.one, writer)
             }
             if (this.two != null) {
                 index = Messages.startField(writer, ends, index)
@@ -268,7 +269,7 @@ private constructor(
         writer.beginObject()
         if (this.one != null) {
             writer.name("one")
-            Lists.U32_LIST.writeJson(this.one, writer)
+            Unsigned.U32_LIST.writeJson(this.one, writer)
         }
         if (this.two != null) {
             writer.name("two")
@@ -316,7 +317,7 @@ private constructor(
     override fun equals(other: Any?): Boolean =
         other is Collections &&
             (if (this.one == null) other.one == null
-            else other.one != null && Lists.U32_LIST.equal(this.one, other.one)) &&
+            else other.one != null && Unsigned.U32_LIST.equal(this.one, other.one)) &&
             (if (this.two == null) other.two == null
             else other.two != null && TWO_CODEC.equal(this.two, other.two)) &&
             (if (this.three == null) other.three == null
@@ -339,7 +340,7 @@ private constructor(
 
     override fun hashCode(): Int {
         var hash: Int = 1
-        hash = 31 * hash + (if (this.one == null) 0 else Lists.U32_LIST.hash(this.one))
+        hash = 31 * hash + (if (this.one == null) 0 else Unsigned.U32_LIST.hash(this.one))
         hash = 31 * hash + (if (this.two == null) 0 else TWO_CODEC.hash(this.two))
         hash = 31 * hash + (if (this.three == null) 0 else THREE_CODEC.hash(this.three))
         hash = 31 * hash + (if (this.four == null) 0 else FOUR_CODEC.hash(this.four))
@@ -359,7 +360,7 @@ private constructor(
         if (this.one == null) {
             text.append("null")
         } else {
-            Lists.U32_LIST.format(this.one, text)
+            Unsigned.U32_LIST.format(this.one, text)
         }
         text.append(", two=")
         if (this.two == null) {
@@ -435,11 +436,11 @@ private constructor(
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
         private val TWO_CODEC: Codec<List<String>> = Containers.list(Scalars.STRING)
         private val THREE_CODEC: Codec<List<Entry>> = Containers.list(Entry.CODEC)
-        private val FOUR_CODEC: Codec<ShortList> = Lists.u16List(3)
+        private val FOUR_CODEC: Codec<UShortList> = Unsigned.u16List(3)
         private val FIVE_CODEC: Codec<BooleanList> = Lists.boolList(10)
         private val SIX_CODEC: Codec<List<String>> = Containers.array(Scalars.STRING, 2)
-        private val SEVEN_CODEC: Codec<SortedMap<String, Int>> =
-            Containers.map(Scalars.STRING, Scalars.U32)
+        private val SEVEN_CODEC: Codec<SortedMap<String, UInt>> =
+            Containers.map(Scalars.STRING, Unsigned.U32)
         private val EIGHT_CODEC: Codec<SortedMap<Entry, Entry>> =
             Containers.map(Entry.CODEC, Entry.CODEC)
         private val NINE_CODEC: Codec<List<Entry>> = Containers.array(Entry.CODEC, 2)
@@ -467,13 +468,13 @@ private constructor(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Collections {
             Read.checkLevels(levels_)
             val fields: MessageReader = MessageReader(bytes, start, end)
-            var one: IntList? = null
+            var one: UIntList? = null
             var two: List<String>? = null
             var three: List<Entry>? = null
-            var four: ShortList? = null
+            var four: UShortList? = null
             var five: BooleanList? = null
             var six: List<String>? = null
-            var seven: SortedMap<String, Int>? = null
+            var seven: SortedMap<String, UInt>? = null
             var eight: SortedMap<Entry, Entry>? = null
             var nine: List<Entry>? = null
             var ten: SortedSet<Entry>? = null
@@ -482,7 +483,12 @@ private constructor(
                 when (fields.tagNumber()) {
                     1 -> {
                         one =
-                            Lists.U32_LIST.decode(bytes, fields.start(), fields.end(), levels_ - 1)
+                            Unsigned.U32_LIST.decode(
+                                bytes,
+                                fields.start(),
+                                fields.end(),
+                                levels_ - 1,
+                            )
                     }
                     2 -> {
                         two = TWO_CODEC.decode(bytes, fields.start(), fields.end(), levels_ - 1)
@@ -563,13 +569,13 @@ private constructor(
             reader.enter()
             reader.beginObject()
             var seen0: Long = 0L
-            var one: IntList? = null
+            var one: UIntList? = null
             var two: List<String>? = null
             var three: List<Entry>? = null
-            var four: ShortList? = null
+            var four: UShortList? = null
             var five: BooleanList? = null
             var six: List<String>? = null
-            var seven: SortedMap<String, Int>? = null
+            var seven: SortedMap<String, UInt>? = null
             var eight: SortedMap<Entry, Entry>? = null
             var nine: List<Entry>? = null
             var ten: SortedSet<Entry>? = null
@@ -582,7 +588,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            one = Lists.U32_LIST.readJson(reader)
+                            one = Unsigned.U32_LIST.readJson(reader)
                         }
                     }
                     "two" -> {
@@ -659,7 +665,7 @@ private constructor(
                     }
                     "1" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                        one = Json.decodeBytes(reader, Lists.U32_LIST)
+                        one = Json.decodeBytes(reader, Unsigned.U32_LIST)
                     }
                     "2" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 1)

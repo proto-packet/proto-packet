@@ -16,48 +16,49 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.Date
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.SortedMap
 import java.util.UUID
 
 /** A buf of a [KeyOrder]: its bytes, which its setters rewrite. */
 class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     KeyOrderView, KeyOrderViewMut {
-    override val signed: Map<Int, Byte>
+    override val signed: Map<Int, UByte>
         get() = asRef().signed
 
-    override val chars: Map<Int, Byte>
+    override val chars: Map<Int, UByte>
         get() = asRef().chars
 
-    override val floats: Map<Float, Byte>
+    override val floats: Map<Float, UByte>
         get() = asRef().floats
 
-    override val dates: Map<Date, Byte>
+    override val dates: Map<Date, UByte>
         get() = asRef().dates
 
-    override val ids: Map<UUID, Byte>
+    override val ids: Map<UUID, UByte>
         get() = asRef().ids
 
-    override val lists: Map<ByteList, Byte>
+    override val lists: Map<ByteList, UByte>
         get() = asRef().lists
 
-    override val arrays: Map<List<Short>, Byte>
+    override val arrays: Map<List<UShort>, UByte>
         get() = asRef().arrays
 
-    override val maps: Map<Map<Byte, Byte>, Byte>
+    override val maps: Map<Map<UByte, UByte>, UByte>
         get() = asRef().maps
 
-    override val pairs: Map<PairRef, Byte>
+    override val pairs: Map<PairRef, UByte>
         get() = asRef().pairs
 
-    override val labeled: Map<LabeledRef, Byte>
+    override val labeled: Map<LabeledRef, UByte>
         get() = asRef().labeled
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): KeyOrderRef = KeyOrderRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `signed` field. */
-    fun setSigned(signed: Map<out Int, Byte>) {
+    fun setSigned(signed: Map<out Int, UByte>) {
         val writer: Writer = Writer()
         writer.enter()
         SIGNED_ENCODER.encode(signed, writer)
@@ -65,13 +66,13 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `signed` field. */
-    fun setSignedEntry(key: Int, value: Byte) {
+    fun setSignedEntry(key: Int, value: UByte) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 0, bytes_.size),
                 Scalars.I32,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
                 value,
             )
@@ -85,7 +86,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 0, bytes_.size),
                 Scalars.I32,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 0, 9, 0, writer)
@@ -93,7 +94,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `chars` field. */
-    fun setChars(chars: Map<out Int, Byte>) {
+    fun setChars(chars: Map<out Int, UByte>) {
         val writer: Writer = Writer()
         writer.enter()
         CHARS_ENCODER.encode(chars, writer)
@@ -101,13 +102,13 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `chars` field. */
-    fun setCharsEntry(key: Int, value: Byte) {
+    fun setCharsEntry(key: Int, value: UByte) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 1, bytes_.size),
                 Scalars.CHAR,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
                 value,
             )
@@ -121,7 +122,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 1, bytes_.size),
                 Scalars.CHAR,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 0, 9, 1, writer)
@@ -129,7 +130,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `floats` field. */
-    fun setFloats(floats: Map<out Float, Byte>) {
+    fun setFloats(floats: Map<out Float, UByte>) {
         val writer: Writer = Writer()
         writer.enter()
         FLOATS_ENCODER.encode(floats, writer)
@@ -137,13 +138,13 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `floats` field. */
-    fun setFloatsEntry(key: Float, value: Byte) {
+    fun setFloatsEntry(key: Float, value: UByte) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 2, bytes_.size),
                 Scalars.F32,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
                 value,
             )
@@ -157,7 +158,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 2, bytes_.size),
                 Scalars.F32,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 0, 9, 2, writer)
@@ -165,7 +166,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `dates` field. */
-    fun setDates(dates: Map<out Date, Byte>) {
+    fun setDates(dates: Map<out Date, UByte>) {
         val writer: Writer = Writer()
         writer.enter()
         DATES_ENCODER.encode(dates, writer)
@@ -173,13 +174,13 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `dates` field. */
-    fun setDatesEntry(key: Date, value: Byte) {
+    fun setDatesEntry(key: Date, value: UByte) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 3, bytes_.size),
                 Scalars.DATE,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
                 value,
             )
@@ -193,7 +194,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 3, bytes_.size),
                 Scalars.DATE,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 0, 9, 3, writer)
@@ -201,7 +202,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `ids` field. */
-    fun setIds(ids: Map<out UUID, Byte>) {
+    fun setIds(ids: Map<out UUID, UByte>) {
         val writer: Writer = Writer()
         writer.enter()
         IDS_ENCODER.encode(ids, writer)
@@ -209,13 +210,13 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `ids` field. */
-    fun setIdsEntry(key: UUID, value: Byte) {
+    fun setIdsEntry(key: UUID, value: UByte) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 4, bytes_.size),
                 Scalars.UUID_CODEC,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
                 value,
             )
@@ -229,7 +230,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 4, bytes_.size),
                 Scalars.UUID_CODEC,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 0, 9, 4, writer)
@@ -237,7 +238,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `lists` field. */
-    fun setLists(lists: Map<out ByteList, Byte>) {
+    fun setLists(lists: Map<out ByteList, UByte>) {
         val writer: Writer = Writer()
         writer.enter()
         LISTS_ENCODER.encode(lists, writer)
@@ -245,13 +246,13 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `lists` field. */
-    fun setListsEntry(key: ByteList, value: Byte) {
+    fun setListsEntry(key: ByteList, value: UByte) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 5, bytes_.size),
                 Lists.U8_LIST,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
                 value,
             )
@@ -265,7 +266,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 5, bytes_.size),
                 Lists.U8_LIST,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 0, 9, 5, writer)
@@ -273,7 +274,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `arrays` field. */
-    fun setArrays(arrays: Map<out ShortList, Byte>) {
+    fun setArrays(arrays: Map<out UShortList, UByte>) {
         val writer: Writer = Writer()
         writer.enter()
         ARRAYS_ENCODER.encode(arrays, writer)
@@ -281,13 +282,13 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `arrays` field. */
-    fun setArraysEntry(key: ShortList, value: Byte) {
+    fun setArraysEntry(key: UShortList, value: UByte) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 6, bytes_.size),
-                Lists.u16List(2),
-                Scalars.U8,
+                Unsigned.u16List(2),
+                Unsigned.U8,
                 key,
                 value,
             )
@@ -295,13 +296,13 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Removes the `key` from the `arrays` field. Returns if it was in the map. */
-    fun removeArraysEntry(key: ShortList): Boolean {
+    fun removeArraysEntry(key: UShortList): Boolean {
         val writer: Writer =
             Edits.mapWithoutEntry(
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 6, bytes_.size),
-                Lists.u16List(2),
-                Scalars.U8,
+                Unsigned.u16List(2),
+                Unsigned.U8,
                 key,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 0, 9, 6, writer)
@@ -309,7 +310,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `maps` field. */
-    fun setMaps(maps: Map<out SortedMap<Byte, Byte>, Byte>) {
+    fun setMaps(maps: Map<out SortedMap<UByte, UByte>, UByte>) {
         val writer: Writer = Writer()
         writer.enter()
         MAPS_ENCODER.encode(maps, writer)
@@ -317,13 +318,13 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `maps` field. */
-    fun setMapsEntry(key: SortedMap<Byte, Byte>, value: Byte) {
+    fun setMapsEntry(key: SortedMap<UByte, UByte>, value: UByte) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 7, bytes_.size),
-                Containers.map(Scalars.U8, Scalars.U8),
-                Scalars.U8,
+                Containers.map(Unsigned.U8, Unsigned.U8),
+                Unsigned.U8,
                 key,
                 value,
             )
@@ -331,13 +332,13 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Removes the `key` from the `maps` field. Returns if it was in the map. */
-    fun removeMapsEntry(key: SortedMap<Byte, Byte>): Boolean {
+    fun removeMapsEntry(key: SortedMap<UByte, UByte>): Boolean {
         val writer: Writer =
             Edits.mapWithoutEntry(
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 7, bytes_.size),
-                Containers.map(Scalars.U8, Scalars.U8),
-                Scalars.U8,
+                Containers.map(Unsigned.U8, Unsigned.U8),
+                Unsigned.U8,
                 key,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 0, 9, 7, writer)
@@ -345,7 +346,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `pairs` field. */
-    fun setPairs(pairs: Map<out Pair, Byte>) {
+    fun setPairs(pairs: Map<out Pair, UByte>) {
         val writer: Writer = Writer()
         writer.enter()
         PAIRS_ENCODER.encode(pairs, writer)
@@ -353,13 +354,13 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `pairs` field. */
-    fun setPairsEntry(key: Pair, value: Byte) {
+    fun setPairsEntry(key: Pair, value: UByte) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 8, bytes_.size),
                 Pair.CODEC,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
                 value,
             )
@@ -373,7 +374,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 8, bytes_.size),
                 Pair.CODEC,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 0, 9, 8, writer)
@@ -381,7 +382,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `labeled` field. */
-    fun setLabeled(labeled: Map<out Labeled, Byte>) {
+    fun setLabeled(labeled: Map<out Labeled, UByte>) {
         val writer: Writer = Writer()
         writer.enter()
         LABELED_ENCODER.encode(labeled, writer)
@@ -389,13 +390,13 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the value of the `key` of the `labeled` field. */
-    fun setLabeledEntry(key: Labeled, value: Byte) {
+    fun setLabeledEntry(key: Labeled, value: UByte) {
         val writer: Writer =
             Edits.mapWithEntry(
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 9, bytes_.size),
                 Labeled.CODEC,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
                 value,
             )
@@ -409,7 +410,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
                 bytes_,
                 Structs.entry(bytes_, 0, 9, 9, bytes_.size),
                 Labeled.CODEC,
-                Scalars.U8,
+                Unsigned.U8,
                 key,
             ) ?: return false
         bytes_ = Structs.setEntry(bytes_, 0, 9, 9, writer)
@@ -430,26 +431,26 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     }
 
     companion object {
-        private val SIGNED_ENCODER: Encoder<Map<out Int, Byte>> =
-            Encoders.map(Scalars.I32, Scalars.U8)
-        private val CHARS_ENCODER: Encoder<Map<out Int, Byte>> =
-            Encoders.map(Scalars.CHAR, Scalars.U8)
-        private val FLOATS_ENCODER: Encoder<Map<out Float, Byte>> =
-            Encoders.map(Scalars.F32, Scalars.U8)
-        private val DATES_ENCODER: Encoder<Map<out Date, Byte>> =
-            Encoders.map(Scalars.DATE, Scalars.U8)
-        private val IDS_ENCODER: Encoder<Map<out UUID, Byte>> =
-            Encoders.map(Scalars.UUID_CODEC, Scalars.U8)
-        private val LISTS_ENCODER: Encoder<Map<out ByteList, Byte>> =
-            Encoders.map(Lists.U8_LIST, Scalars.U8)
-        private val ARRAYS_ENCODER: Encoder<Map<out ShortList, Byte>> =
-            Encoders.map(Lists.u16List(2), Scalars.U8)
-        private val MAPS_ENCODER: Encoder<Map<out SortedMap<Byte, Byte>, Byte>> =
-            Encoders.map(Containers.map(Scalars.U8, Scalars.U8), Scalars.U8)
-        private val PAIRS_ENCODER: Encoder<Map<out Pair, Byte>> =
-            Encoders.map(Pair.CODEC, Scalars.U8)
-        private val LABELED_ENCODER: Encoder<Map<out Labeled, Byte>> =
-            Encoders.map(Labeled.CODEC, Scalars.U8)
+        private val SIGNED_ENCODER: Encoder<Map<out Int, UByte>> =
+            Encoders.map(Scalars.I32, Unsigned.U8)
+        private val CHARS_ENCODER: Encoder<Map<out Int, UByte>> =
+            Encoders.map(Scalars.CHAR, Unsigned.U8)
+        private val FLOATS_ENCODER: Encoder<Map<out Float, UByte>> =
+            Encoders.map(Scalars.F32, Unsigned.U8)
+        private val DATES_ENCODER: Encoder<Map<out Date, UByte>> =
+            Encoders.map(Scalars.DATE, Unsigned.U8)
+        private val IDS_ENCODER: Encoder<Map<out UUID, UByte>> =
+            Encoders.map(Scalars.UUID_CODEC, Unsigned.U8)
+        private val LISTS_ENCODER: Encoder<Map<out ByteList, UByte>> =
+            Encoders.map(Lists.U8_LIST, Unsigned.U8)
+        private val ARRAYS_ENCODER: Encoder<Map<out UShortList, UByte>> =
+            Encoders.map(Unsigned.u16List(2), Unsigned.U8)
+        private val MAPS_ENCODER: Encoder<Map<out SortedMap<UByte, UByte>, UByte>> =
+            Encoders.map(Containers.map(Unsigned.U8, Unsigned.U8), Unsigned.U8)
+        private val PAIRS_ENCODER: Encoder<Map<out Pair, UByte>> =
+            Encoders.map(Pair.CODEC, Unsigned.U8)
+        private val LABELED_ENCODER: Encoder<Map<out Labeled, UByte>> =
+            Encoders.map(Labeled.CODEC, Unsigned.U8)
 
         /**
          * Creates a buf of a copy of the encoded `bytes`, which it checks.

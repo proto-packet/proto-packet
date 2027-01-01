@@ -14,8 +14,8 @@ interface ValueView : Source<Value> {
     fun tagNumber(): Int
 
     /** A case renamed in Rust. */
-    fun asNumber(): Int?
+    fun asNumber(): UInt?
 
     /** A case named like the case of unrecognized tag numbers, renamed in Rust. */
-    fun asUnrecognized(): Byte?
+    fun asUnrecognized(): UByte?
 }

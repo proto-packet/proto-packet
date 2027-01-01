@@ -14,13 +14,13 @@ interface ValueView : Source<Value> {
     fun tagNumber(): kotlin.Int
 
     /** A renamed case. */
-    fun asCount(): kotlin.Int?
+    fun asCount(): UInt?
 
     /** A case named like a type the code uses. */
     fun asString(): String?
 
     /** A case named like the companion object. */
-    fun asCompanion(): Byte?
+    fun asCompanion(): UByte?
 
     /** A case named like the class of the cases it doesn't know. */
     fun isUnrecognized(): Boolean

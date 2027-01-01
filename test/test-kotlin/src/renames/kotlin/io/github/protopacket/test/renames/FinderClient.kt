@@ -3,10 +3,10 @@
 package io.github.protopacket.test.renames
 
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.ClientException
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.Transport
+import io.github.protopacket.unsigned.Unsigned
 
 /** A client of [Finder], which makes its calls through a transport. */
 class FinderClient(
@@ -53,15 +53,15 @@ class FinderClient(
      * @throws ClientException if the call fails
      */
     @Throws(ClientException::class)
-    fun wait_(request: Long): Long {
+    fun wait_(request: ULong): ULong {
         val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "renames.Locator",
                 "wait",
-                Payloads.encodeClientRequest(Scalars.U64, format, request),
+                Payloads.encodeClientRequest(Unsigned.U64, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U64, format, response)
+        return Payloads.decodeClientResponse(Unsigned.U64, format, response)
     }
 
     /**

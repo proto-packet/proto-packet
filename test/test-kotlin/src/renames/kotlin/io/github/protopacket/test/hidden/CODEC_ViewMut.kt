@@ -9,5 +9,5 @@ package io.github.protopacket.test.hidden
  */
 interface CODEC_ViewMut : CODEC_View {
     /** Sets the `x` field. */
-    fun setX(x: Int)
+    fun setX(x: UInt)
 }

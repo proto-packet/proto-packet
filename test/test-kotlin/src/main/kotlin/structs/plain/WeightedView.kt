@@ -11,7 +11,7 @@ import io.github.protopacket.Source
  */
 interface WeightedView : Source<Weighted> {
     /** The id. */
-    val id: Int
+    val id: UInt
 
     /** The weight. */
     val weight: Float

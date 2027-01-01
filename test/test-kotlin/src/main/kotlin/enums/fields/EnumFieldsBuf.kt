@@ -20,7 +20,7 @@ class EnumFieldsBuf private constructor(private var bytes_: ByteArray) :
     override val two: Color?
         get() = asRef().two
 
-    override val three: Byte
+    override val three: UByte
         get() = asRef().three
 
     override val four: Level
@@ -54,7 +54,7 @@ class EnumFieldsBuf private constructor(private var bytes_: ByteArray) :
     }
 
     /** Sets the `three` field. */
-    override fun setThree(three: Byte) {
+    override fun setThree(three: UByte) {
         Structs.putByte(bytes_, 4, three.toInt())
     }
 

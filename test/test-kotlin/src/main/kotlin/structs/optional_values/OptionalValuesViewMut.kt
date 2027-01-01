@@ -15,7 +15,7 @@ interface OptionalValuesViewMut : OptionalValuesView {
      *
      * A `null` clears it.
      */
-    fun setFour(four: Optional<Byte>?)
+    fun setFour(four: Optional<UByte>?)
 
     /** Sets the `eight` field. */
     fun setEight(eight: List<Optional<Boolean>>)

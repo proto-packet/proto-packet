@@ -8,13 +8,13 @@ import io.github.protopacket.Writer
 /** A builder of a [Amount], which encodes its fields without creating the struct. */
 class AmountBuilder(
     /** The units of the currency. */
-    val units: Int,
+    val units: UInt,
     /** The currency. */
     val currency: Currency,
 ) : Source<Amount> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.units)
+        writer.writeInt(this.units.toInt())
         writer.writeShort(this.currency.tagNumber())
         writer.exit()
     }

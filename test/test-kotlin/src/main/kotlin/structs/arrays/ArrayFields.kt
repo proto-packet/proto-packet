@@ -18,8 +18,9 @@ import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.BooleanList
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.FloatList
-import io.github.protopacket.types.IntList
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import structs.nested.Point
 
 /**
@@ -64,9 +65,9 @@ private constructor(
     /** An array of arrays. */
     override val four: List<ByteList>,
     /** An optional array. */
-    override val five: ShortList?,
+    override val five: UShortList?,
     /** A list of arrays. */
-    override val six: List<IntList>,
+    override val six: List<UIntList>,
     /** An array of variable-size elements. */
     override val seven: List<String>,
     /** An optional array of variable-size elements. */
@@ -79,8 +80,8 @@ private constructor(
         two: List<Boolean>,
         three: List<Point>,
         four: List<ByteList>,
-        five: List<Short>? = null,
-        six: List<IntList>,
+        five: List<UShort>? = null,
+        six: List<UIntList>,
         seven: List<String>,
         eight: List<ByteList>? = null,
     ) : this(
@@ -88,7 +89,7 @@ private constructor(
         Containers.checkArray(BooleanList.copyOf(two), 2),
         Containers.copyArray(three, 2),
         Containers.copyArray(four, 2),
-        five?.let { Containers.checkArray(ShortList.copyOf(it), 4) },
+        five?.let { Containers.checkArray(UShortList.copyOf(it), 4) },
         Containers.copyList(six),
         Containers.copyArray(seven, 2),
         eight?.let { Containers.copyArray(it, 2) },
@@ -101,8 +102,8 @@ private constructor(
         two: List<Boolean> = this.two,
         three: List<Point> = this.three,
         four: List<ByteList> = this.four,
-        five: List<Short>? = this.five,
-        six: List<IntList> = this.six,
+        five: List<UShort>? = this.five,
+        six: List<UIntList> = this.six,
         seven: List<String> = this.seven,
         eight: List<ByteList>? = this.eight,
     ): ArrayFields = ArrayFields(one, two, three, four, five, six, seven, eight)
@@ -269,8 +270,8 @@ private constructor(
         private val TWO_CODEC: Codec<BooleanList> = Lists.boolList(2)
         private val THREE_CODEC: Codec<List<Point>> = Containers.array(Point.CODEC, 2)
         private val FOUR_CODEC: Codec<List<ByteList>> = Containers.array(Lists.u8List(3), 2)
-        private val FIVE_CODEC: Codec<ShortList> = Lists.u16List(4)
-        private val SIX_CODEC: Codec<List<IntList>> = Containers.list(Lists.u32List(2))
+        private val FIVE_CODEC: Codec<UShortList> = Unsigned.u16List(4)
+        private val SIX_CODEC: Codec<List<UIntList>> = Containers.list(Unsigned.u32List(2))
         private val SEVEN_CODEC: Codec<List<String>> = Containers.array(Scalars.STRING, 2)
         private val EIGHT_CODEC: Codec<List<ByteList>> = Containers.array(Lists.U8_LIST, 2)
 
@@ -300,7 +301,7 @@ private constructor(
             val two: BooleanList = TWO_CODEC.decode(bytes, start + 12, start + 13, levels_ - 1)
             val three: List<Point> = THREE_CODEC.decode(bytes, start + 13, start + 29, levels_ - 1)
             val four: List<ByteList> = FOUR_CODEC.decode(bytes, start + 29, start + 35, levels_ - 1)
-            val five: ShortList? =
+            val five: UShortList? =
                 if (Read.bit(bytes, start + 43, 0))
                     FIVE_CODEC.decode(bytes, start + 35, start + 43, levels_ - 1)
                 else {
@@ -311,7 +312,7 @@ private constructor(
             val ends: Int = start + 44
             var entryStart: Int = ends + 8
             var entryEnd: Int = Read.end(bytes, ends, 0, entryStart, end)
-            val six: List<IntList> = SIX_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
+            val six: List<UIntList> = SIX_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 1, entryStart, end)
             val seven: List<String> = SEVEN_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
@@ -354,8 +355,8 @@ private constructor(
             var two: BooleanList? = null
             var three: List<Point>? = null
             var four: List<ByteList>? = null
-            var five: ShortList? = null
-            var six: List<IntList>? = null
+            var five: UShortList? = null
+            var six: List<UIntList>? = null
             var seven: List<String>? = null
             var eight: List<ByteList>? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {

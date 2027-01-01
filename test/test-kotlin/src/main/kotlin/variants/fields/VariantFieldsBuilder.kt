@@ -13,7 +13,7 @@ class VariantFieldsBuilder(
     /** An optional variant field. */
     val two: Source<Shape>? = null,
     /** A field after the variant fields. */
-    val three: Byte,
+    val three: UByte,
 ) : Source<VariantFields> {
     override fun encodeTo(writer: Writer) {
         writer.enter()

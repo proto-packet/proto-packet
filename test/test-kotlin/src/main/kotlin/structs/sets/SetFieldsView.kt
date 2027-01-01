@@ -15,7 +15,7 @@ import structs.nested.PointView
  */
 interface SetFieldsView : Source<SetFields> {
     /** A set of fixed-size elements. */
-    val one: Set<Int>
+    val one: Set<UInt>
 
     /** A set of variable-size elements. */
     val two: Set<String>
@@ -27,7 +27,7 @@ interface SetFieldsView : Source<SetFields> {
     val four: Set<ByteList>
 
     /** A set of sets. */
-    val five: Set<Set<Byte>>
+    val five: Set<Set<UByte>>
 
     /** An optional set. */
     val six: Set<UUID>?

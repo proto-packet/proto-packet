@@ -25,26 +25,26 @@ import io.github.protopacket.json.JsonWriter
  */
 class Leaf(
     /** The value. */
-    override val value: Int
+    override val value: UInt
 ) : Packet, Comparable<Leaf>, LeafView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(value: Int = this.value): Leaf = Leaf(value)
+    fun copy(value: UInt = this.value): Leaf = Leaf(value)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.value)
+        writer.writeInt(this.value.toInt())
         writer.exit()
     }
 
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("value")
-        writer.value(this.value.toUInt().toLong())
+        writer.value(this.value.toLong())
         writer.endObject()
     }
 
     override fun compareTo(other: Leaf): Int {
-        var order: Int = this.value.toUInt().compareTo(other.value.toUInt())
+        var order: Int = this.value.compareTo(other.value)
         if (order != 0) {
             return order
         }
@@ -62,7 +62,7 @@ class Leaf(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Leaf(")
         text.append("value=")
-        text.append(this.value.toUInt())
+        text.append(this.value)
         return text.append(')').toString()
     }
 
@@ -98,7 +98,7 @@ class Leaf(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Leaf {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 4)
-            val value: Int = Read.u32(bytes, start)
+            val value: UInt = Read.u32(bytes, start).toUInt()
             return Leaf(value)
         }
 
@@ -125,11 +125,11 @@ class Leaf(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Leaf {
             reader.enter()
-            var value: Int? = null
+            var value: UInt? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "value")
-                value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -139,7 +139,7 @@ class Leaf(
                     when (name) {
                         "value" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         else -> reader.skipValue()
                     }

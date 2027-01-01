@@ -9,5 +9,5 @@ package io.github.protopacket.test.hidden
  */
 interface Companion_ViewMut : Companion_View {
     /** Sets the `x` field. */
-    fun setX(x: Int)
+    fun setX(x: UInt)
 }

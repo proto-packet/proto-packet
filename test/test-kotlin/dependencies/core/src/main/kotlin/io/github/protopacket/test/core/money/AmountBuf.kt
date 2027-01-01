@@ -11,7 +11,7 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Amount]: its bytes, which its setters rewrite. */
 class AmountBuf private constructor(private var bytes_: ByteArray) : AmountView, AmountViewMut {
-    override val units: Int
+    override val units: UInt
         get() = asRef().units
 
     override val currency: Currency
@@ -21,8 +21,8 @@ class AmountBuf private constructor(private var bytes_: ByteArray) : AmountView,
     fun asRef(): AmountRef = AmountRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `units` field. */
-    override fun setUnits(units: Int) {
-        Structs.putInt(bytes_, 0, units)
+    override fun setUnits(units: UInt) {
+        Structs.putInt(bytes_, 0, units.toInt())
     }
 
     /** Sets the `currency` field. */

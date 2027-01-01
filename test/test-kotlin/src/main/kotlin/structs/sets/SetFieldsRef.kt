@@ -14,6 +14,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import java.util.SortedSet
 import java.util.UUID
@@ -29,7 +30,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : SetFieldsView {
-    override val one: Set<Int>
+    override val one: Set<UInt>
         get() =
             Structs.entry(bytes_, start_ + 1, 7, 0, end_).let {
                 ONE_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
@@ -53,7 +54,7 @@ private constructor(
                 FOUR_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val five: Set<Set<Byte>>
+    override val five: Set<Set<UByte>>
         get() =
             Structs.entry(bytes_, start_ + 1, 7, 4, end_).let {
                 FIVE_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
@@ -99,22 +100,25 @@ private constructor(
         /** Views checked bytes, for the getters of the refs that hold one. */
         @JvmField val VIEWER: Viewer<SetFieldsRef> = Viewer(::SetFieldsRef)
 
-        private val ONE_CODEC: Codec<SortedSet<Int>> = Containers.set(Scalars.U32)
+        private val ONE_CODEC: Codec<SortedSet<UInt>> = Containers.set(Unsigned.U32)
         private val TWO_CODEC: Codec<SortedSet<String>> = Containers.set(Scalars.STRING)
         private val THREE_CODEC: Codec<SortedSet<Point>> = Containers.set(Point.CODEC)
         private val FOUR_CODEC: Codec<SortedSet<ByteList>> = Containers.set(Lists.U8_LIST)
-        private val FIVE_CODEC: Codec<SortedSet<SortedSet<Byte>>> =
-            Containers.set(Containers.set(Scalars.U8))
+        private val FIVE_CODEC: Codec<SortedSet<SortedSet<UByte>>> =
+            Containers.set(Containers.set(Unsigned.U8))
         private val SIX_CODEC: Codec<SortedSet<UUID>> = Containers.set(Scalars.UUID_CODEC)
         private val SEVEN_CODEC: Codec<SortedSet<Empty>> = Containers.set(Empty.CODEC)
         private val EIGHT_CODEC: Codec<SortedSet<Boolean>> = Containers.set(Scalars.BOOL)
-        private val ONE_VIEWER: Viewer<Set<Int>> =
-            Views.set(Scalars.U32, Views.decoded(Scalars.U32))
+        private val ONE_VIEWER: Viewer<Set<UInt>> =
+            Views.set(Unsigned.U32, Views.decoded(Unsigned.U32))
         private val TWO_VIEWER: Viewer<Set<String>> = Views.set(Scalars.STRING, Views.STRING)
         private val THREE_VIEWER: Viewer<Set<PointRef>> = Views.set(Point.CODEC, PointRef.VIEWER)
         private val FOUR_VIEWER: Viewer<Set<ByteList>> = Views.set(Lists.U8_LIST, Views.BYTES)
-        private val FIVE_VIEWER: Viewer<Set<Set<Byte>>> =
-            Views.set(Containers.set(Scalars.U8), Views.set(Scalars.U8, Views.decoded(Scalars.U8)))
+        private val FIVE_VIEWER: Viewer<Set<Set<UByte>>> =
+            Views.set(
+                Containers.set(Unsigned.U8),
+                Views.set(Unsigned.U8, Views.decoded(Unsigned.U8)),
+            )
         private val SIX_VIEWER: Viewer<Set<UUID>> =
             Views.set(Scalars.UUID_CODEC, Views.decoded(Scalars.UUID_CODEC))
         private val SEVEN_VIEWER: Viewer<Set<EmptyRef>> = Views.set(Empty.CODEC, EmptyRef.VIEWER)

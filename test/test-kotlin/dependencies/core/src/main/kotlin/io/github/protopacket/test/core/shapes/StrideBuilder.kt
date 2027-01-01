@@ -8,7 +8,7 @@ import io.github.protopacket.Writer
 /** A builder of a [Stride], which encodes its fields without creating the struct. */
 class StrideBuilder(
     /** The distance. */
-    val distance: Byte
+    val distance: UByte
 ) : Source<Stride> {
     override fun encodeTo(writer: Writer) {
         writer.enter()

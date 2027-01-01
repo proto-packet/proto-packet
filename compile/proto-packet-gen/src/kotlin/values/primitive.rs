@@ -4,7 +4,7 @@ use proto_packet_tree::{FloatType, GeneralType, IntegerType, TypeTag};
 /// A scalar type that is stored as a Kotlin primitive.
 ///
 /// # Note
-/// - An unsigned integer is the signed type of its size, with the same bits.
+/// - An unsigned integer is the unsigned type of its size, which is stored as its bits.
 /// - A `char` is its code point, as an `Int`.
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
 pub(crate) enum Primitive {
@@ -55,10 +55,14 @@ impl Primitive {
     pub(crate) const fn type_name(self) -> &'static str {
         match self {
             Self::Bool => "Boolean",
-            Self::U8 | Self::I8 => "Byte",
-            Self::U16 | Self::I16 => "Short",
-            Self::U32 | Self::I32 | Self::Char => "Int",
-            Self::U64 | Self::I64 => "Long",
+            Self::U8 => "UByte",
+            Self::U16 => "UShort",
+            Self::U32 => "UInt",
+            Self::U64 => "ULong",
+            Self::I8 => "Byte",
+            Self::I16 => "Short",
+            Self::I32 | Self::Char => "Int",
+            Self::I64 => "Long",
             Self::F32 => "Float",
             Self::F64 => "Double",
         }
@@ -94,8 +98,10 @@ impl Primitive {
             Self::Bool => format!("{writer}.writeByte(if ({value}) 1 else 0)"),
             Self::U8 | Self::I8 => format!("{writer}.writeByte({value}.toInt())"),
             Self::U16 | Self::I16 => format!("{writer}.writeShort({value}.toInt())"),
-            Self::U32 | Self::I32 => format!("{writer}.writeInt({value})"),
-            Self::U64 | Self::I64 => format!("{writer}.writeLong({value})"),
+            Self::U32 => format!("{writer}.writeInt({value}.toInt())"),
+            Self::I32 => format!("{writer}.writeInt({value})"),
+            Self::U64 => format!("{writer}.writeLong({value}.toLong())"),
+            Self::I64 => format!("{writer}.writeLong({value})"),
             Self::F32 => format!("{writer}.writeFloat({value})"),
             Self::F64 => format!("{writer}.writeDouble({value})"),
             Self::Char => format!("{writer}.writeChar({value})"),
@@ -114,7 +120,17 @@ impl Primitive {
             Self::F64 => "f64",
             Self::Char => "character",
         };
-        format!("{}.{read}({bytes}, {offset})", file.rt("codec.Read"))
+        let convert: &str = match self {
+            Self::U8 => ".toUByte()",
+            Self::U16 => ".toUShort()",
+            Self::U32 => ".toUInt()",
+            Self::U64 => ".toULong()",
+            _ => "",
+        };
+        format!(
+            "{}.{read}({bytes}, {offset}){convert}",
+            file.rt("codec.Read")
+        )
     }
 }
 
@@ -124,10 +140,6 @@ impl Primitive {
     /// Gets the expression that compares the values `a` and `b`.
     pub(crate) fn compare(self, file: &JvmFile<'_>, a: &str, b: &str) -> String {
         match self {
-            Self::U8 => format!("{a}.toUByte().compareTo({b}.toUByte())"),
-            Self::U16 => format!("{a}.toUShort().compareTo({b}.toUShort())"),
-            Self::U32 => format!("{a}.toUInt().compareTo({b}.toUInt())"),
-            Self::U64 => format!("{a}.toULong().compareTo({b}.toULong())"),
             Self::F32 | Self::F64 => format!("{}.compare({a}, {b})", file.rt("codec.Floats")),
             _ => format!("{a}.compareTo({b})"),
         }
@@ -148,10 +160,6 @@ impl Primitive {
     /// Gets the expression of the text of the `value`, for a `toString`.
     pub(crate) fn text(self, file: &JvmFile<'_>, value: &str) -> String {
         match self {
-            Self::U8 => format!("{value}.toUByte()"),
-            Self::U16 => format!("{value}.toUShort()"),
-            Self::U32 => format!("{value}.toUInt()"),
-            Self::U64 => format!("{value}.toULong()"),
             Self::Char => format!("{}.toString({value})", file.name("java.lang.Character")),
             _ => value.to_string(),
         }
@@ -167,12 +175,10 @@ impl Primitive {
     /// - A 64-bit integer is text, so no JSON reader loses its precision.
     pub(crate) fn write_json(self, file: &JvmFile<'_>, writer: &str, value: &str) -> String {
         let json: String = match self {
-            Self::U8 => format!("{value}.toUByte().toLong()"),
-            Self::U16 => format!("{value}.toUShort().toLong()"),
-            Self::U32 => format!("{value}.toUInt().toLong()"),
-            Self::U64 => format!("{value}.toULong().toString()"),
-            Self::I8 | Self::I16 | Self::I32 => format!("{value}.toLong()"),
-            Self::I64 => format!("{value}.toString()"),
+            Self::U8 | Self::U16 | Self::U32 | Self::I8 | Self::I16 | Self::I32 => {
+                format!("{value}.toLong()")
+            }
+            Self::U64 | Self::I64 => format!("{value}.toString()"),
             Self::Char => format!("{}.toString({value})", file.name("java.lang.Character")),
             Self::Bool | Self::F32 | Self::F64 => value.to_string(),
         };
@@ -184,10 +190,10 @@ impl Primitive {
         let json: String = file.rt("codec.Json");
         match self {
             Self::Bool => format!("{reader}.nextBoolean()"),
-            Self::U8 => format!("{json}.readInt({reader}, 0, 0xFF).toByte()"),
-            Self::U16 => format!("{json}.readInt({reader}, 0, 0xFFFF).toShort()"),
-            Self::U32 => format!("{json}.readInt({reader}, 0, 0xFFFF_FFFFL).toInt()"),
-            Self::U64 => format!("{json}.readU64({reader})"),
+            Self::U8 => format!("{json}.readInt({reader}, 0, 0xFF).toUByte()"),
+            Self::U16 => format!("{json}.readInt({reader}, 0, 0xFFFF).toUShort()"),
+            Self::U32 => format!("{json}.readInt({reader}, 0, 0xFFFF_FFFFL).toUInt()"),
+            Self::U64 => format!("{json}.readU64({reader}).toULong()"),
             Self::I8 => format!("{json}.readInt({reader}, -0x80, 0x7F).toByte()"),
             Self::I16 => format!("{json}.readInt({reader}, -0x8000, 0x7FFF).toShort()"),
             Self::I32 => format!("{json}.readInt({reader}, -0x8000_0000L, 0x7FFF_FFFF).toInt()"),

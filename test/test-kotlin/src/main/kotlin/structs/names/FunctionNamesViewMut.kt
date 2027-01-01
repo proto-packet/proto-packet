@@ -9,17 +9,17 @@ package structs.names
  */
 interface FunctionNamesViewMut : FunctionNamesView {
     /** Sets the `new` field. */
-    fun setNew(new: Byte)
+    fun setNew(new: UByte)
 
     /** Sets the `decode` field. */
-    fun setDecode(decode: Byte)
+    fun setDecode(decode: UByte)
 
     /** Sets the `asBytes` field. */
-    fun setAsBytes(asBytes: Byte)
+    fun setAsBytes(asBytes: UByte)
 
     /** Sets the `min` field. */
-    fun setMin(min: Byte)
+    fun setMin(min: UByte)
 
     /** Sets the `into` field. */
-    fun setInto(into: Byte)
+    fun setInto(into: UByte)
 }

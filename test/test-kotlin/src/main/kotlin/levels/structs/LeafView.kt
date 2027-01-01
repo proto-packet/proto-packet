@@ -11,5 +11,5 @@ import io.github.protopacket.Source
  */
 interface LeafView : Source<Leaf> {
     /** The value. */
-    val value: Int
+    val value: UInt
 }

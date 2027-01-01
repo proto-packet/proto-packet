@@ -17,8 +17,9 @@ import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.BooleanList
 import io.github.protopacket.types.ByteList
-import io.github.protopacket.types.IntList
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import structs.empty.Empty
 import structs.nested.Point
 import structs.types.SpecialTypes
@@ -57,7 +58,7 @@ import structs.types.SpecialTypes
 class ListFields
 private constructor(
     /** A list of fixed-size elements. */
-    override val one: IntList,
+    override val one: UIntList,
     /** A list of `bool` elements. */
     override val two: BooleanList,
     /** A list of variable-size elements. */
@@ -69,42 +70,42 @@ private constructor(
     /** A list of lists. */
     override val six: List<ByteList>,
     /** An optional list. */
-    override val seven: ShortList?,
+    override val seven: UShortList?,
     /** A list of elements of no size. */
     override val eight: List<Empty>,
     unit: Unit,
 ) : Packet, Comparable<ListFields>, ListFieldsView {
     /** Creates a new [ListFields]. */
     constructor(
-        one: List<Int>,
+        one: List<UInt>,
         two: List<Boolean>,
         three: List<String>,
         four: List<Point>,
         five: List<SpecialTypes>,
         six: List<ByteList>,
-        seven: List<Short>? = null,
+        seven: List<UShort>? = null,
         eight: List<Empty>,
     ) : this(
-        IntList.copyOf(one),
+        UIntList.copyOf(one),
         BooleanList.copyOf(two),
         Containers.copyList(three),
         Containers.copyList(four),
         Containers.copyList(five),
         Containers.copyList(six),
-        seven?.let { ShortList.copyOf(it) },
+        seven?.let { UShortList.copyOf(it) },
         Containers.copyList(eight),
         Unit,
     )
 
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
-        one: List<Int> = this.one,
+        one: List<UInt> = this.one,
         two: List<Boolean> = this.two,
         three: List<String> = this.three,
         four: List<Point> = this.four,
         five: List<SpecialTypes> = this.five,
         six: List<ByteList> = this.six,
-        seven: List<Short>? = this.seven,
+        seven: List<UShort>? = this.seven,
         eight: List<Empty> = this.eight,
     ): ListFields = ListFields(one, two, three, four, five, six, seven, eight)
 
@@ -112,7 +113,7 @@ private constructor(
         writer.enter()
         writer.writeByte(if (this.seven != null) 1 else 0)
         val ends: Int = writer.reserve(28)
-        Lists.U32_LIST.encode(this.one, writer)
+        Unsigned.U32_LIST.encode(this.one, writer)
         writer.setEnd(ends, 0)
         Lists.BOOL_LIST.encode(this.two, writer)
         writer.setEnd(ends, 1)
@@ -125,7 +126,7 @@ private constructor(
         SIX_CODEC.encode(this.six, writer)
         writer.setEnd(ends, 5)
         if (this.seven != null) {
-            Lists.U16_LIST.encode(this.seven, writer)
+            Unsigned.U16_LIST.encode(this.seven, writer)
         }
         writer.setEnd(ends, 6)
         EIGHT_CODEC.encode(this.eight, writer)
@@ -135,7 +136,7 @@ private constructor(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("one")
-        Lists.U32_LIST.writeJson(this.one, writer)
+        Unsigned.U32_LIST.writeJson(this.one, writer)
         writer.name("two")
         Lists.BOOL_LIST.writeJson(this.two, writer)
         writer.name("three")
@@ -148,7 +149,7 @@ private constructor(
         SIX_CODEC.writeJson(this.six, writer)
         if (this.seven != null) {
             writer.name("seven")
-            Lists.U16_LIST.writeJson(this.seven, writer)
+            Unsigned.U16_LIST.writeJson(this.seven, writer)
         }
         writer.name("eight")
         EIGHT_CODEC.writeJson(this.eight, writer)
@@ -156,7 +157,7 @@ private constructor(
     }
 
     override fun compareTo(other: ListFields): Int {
-        var order: Int = Lists.U32_LIST.compare(this.one, other.one)
+        var order: Int = Unsigned.U32_LIST.compare(this.one, other.one)
         if (order != 0) {
             return order
         }
@@ -183,7 +184,7 @@ private constructor(
         order =
             if (this.seven == null || other.seven == null)
                 (this.seven != null).compareTo(other.seven != null)
-            else Lists.U16_LIST.compare(this.seven, other.seven)
+            else Unsigned.U16_LIST.compare(this.seven, other.seven)
         if (order != 0) {
             return order
         }
@@ -196,25 +197,25 @@ private constructor(
 
     override fun equals(other: Any?): Boolean =
         other is ListFields &&
-            Lists.U32_LIST.equal(this.one, other.one) &&
+            Unsigned.U32_LIST.equal(this.one, other.one) &&
             Lists.BOOL_LIST.equal(this.two, other.two) &&
             THREE_CODEC.equal(this.three, other.three) &&
             FOUR_CODEC.equal(this.four, other.four) &&
             FIVE_CODEC.equal(this.five, other.five) &&
             SIX_CODEC.equal(this.six, other.six) &&
             (if (this.seven == null) other.seven == null
-            else other.seven != null && Lists.U16_LIST.equal(this.seven, other.seven)) &&
+            else other.seven != null && Unsigned.U16_LIST.equal(this.seven, other.seven)) &&
             EIGHT_CODEC.equal(this.eight, other.eight)
 
     override fun hashCode(): Int {
         var hash: Int = 1
-        hash = 31 * hash + Lists.U32_LIST.hash(this.one)
+        hash = 31 * hash + Unsigned.U32_LIST.hash(this.one)
         hash = 31 * hash + Lists.BOOL_LIST.hash(this.two)
         hash = 31 * hash + THREE_CODEC.hash(this.three)
         hash = 31 * hash + FOUR_CODEC.hash(this.four)
         hash = 31 * hash + FIVE_CODEC.hash(this.five)
         hash = 31 * hash + SIX_CODEC.hash(this.six)
-        hash = 31 * hash + (if (this.seven == null) 0 else Lists.U16_LIST.hash(this.seven))
+        hash = 31 * hash + (if (this.seven == null) 0 else Unsigned.U16_LIST.hash(this.seven))
         hash = 31 * hash + EIGHT_CODEC.hash(this.eight)
         return hash
     }
@@ -222,7 +223,7 @@ private constructor(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("ListFields(")
         text.append("one=")
-        Lists.U32_LIST.format(this.one, text)
+        Unsigned.U32_LIST.format(this.one, text)
         text.append(", two=")
         Lists.BOOL_LIST.format(this.two, text)
         text.append(", three=")
@@ -237,7 +238,7 @@ private constructor(
         if (this.seven == null) {
             text.append("null")
         } else {
-            Lists.U16_LIST.format(this.seven, text)
+            Unsigned.U16_LIST.format(this.seven, text)
         }
         text.append(", eight=")
         EIGHT_CODEC.format(this.eight, text)
@@ -289,7 +290,7 @@ private constructor(
             val ends: Int = start + 1
             var entryStart: Int = ends + 28
             var entryEnd: Int = Read.end(bytes, ends, 0, entryStart, end)
-            val one: IntList = Lists.U32_LIST.decode(bytes, entryStart, entryEnd, levels_ - 1)
+            val one: UIntList = Unsigned.U32_LIST.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 1, entryStart, end)
             val two: BooleanList = Lists.BOOL_LIST.decode(bytes, entryStart, entryEnd, levels_ - 1)
@@ -308,9 +309,9 @@ private constructor(
             val six: List<ByteList> = SIX_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 6, entryStart, end)
-            val seven: ShortList? =
+            val seven: UShortList? =
                 if (Read.bit(bytes, start, 0))
-                    Lists.U16_LIST.decode(bytes, entryStart, entryEnd, levels_ - 1)
+                    Unsigned.U16_LIST.decode(bytes, entryStart, entryEnd, levels_ - 1)
                 else {
                     Read.checkAbsentEntry(entryStart, entryEnd)
                     null
@@ -344,18 +345,18 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): ListFields {
             reader.enter()
-            var one: IntList? = null
+            var one: UIntList? = null
             var two: BooleanList? = null
             var three: List<String>? = null
             var four: List<Point>? = null
             var five: List<SpecialTypes>? = null
             var six: List<ByteList>? = null
-            var seven: ShortList? = null
+            var seven: UShortList? = null
             var eight: List<Empty>? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "one")
-                one = Lists.U32_LIST.readJson(reader)
+                one = Unsigned.U32_LIST.readJson(reader)
                 Json.element(reader, "two")
                 two = Lists.BOOL_LIST.readJson(reader)
                 Json.element(reader, "three")
@@ -370,7 +371,7 @@ private constructor(
                 if (reader.peek() == JsonReader.Token.NULL) {
                     reader.nextNull()
                 } else {
-                    seven = Lists.U16_LIST.readJson(reader)
+                    seven = Unsigned.U16_LIST.readJson(reader)
                 }
                 Json.element(reader, "eight")
                 eight = EIGHT_CODEC.readJson(reader)
@@ -383,7 +384,7 @@ private constructor(
                     when (name) {
                         "one" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            one = Lists.U32_LIST.readJson(reader)
+                            one = Unsigned.U32_LIST.readJson(reader)
                         }
                         "two" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)
@@ -410,7 +411,7 @@ private constructor(
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                seven = Lists.U16_LIST.readJson(reader)
+                                seven = Unsigned.U16_LIST.readJson(reader)
                             }
                         }
                         "eight" -> {

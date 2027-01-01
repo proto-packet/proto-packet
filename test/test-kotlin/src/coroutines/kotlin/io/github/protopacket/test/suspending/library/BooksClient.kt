@@ -3,11 +3,11 @@
 package io.github.protopacket.test.suspending.library
 
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.coroutines.SuspendCalls
 import io.github.protopacket.service.ClientException
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.Transport
+import io.github.protopacket.unsigned.Unsigned
 
 /** A client of [Books], which makes its calls through a transport. */
 class BooksClient(
@@ -19,14 +19,14 @@ class BooksClient(
      *
      * @throws ClientException if the call fails
      */
-    suspend fun find(request: Int): Book {
+    suspend fun find(request: UInt): Book {
         val format: Format = this.transport.format()
         val response: ByteArray =
             SuspendCalls.call(
                 this.transport,
                 "library.Books",
                 "find",
-                Payloads.encodeClientRequest(Scalars.U32, format, request),
+                Payloads.encodeClientRequest(Unsigned.U32, format, request),
             )
         return Payloads.decodeClientResponse(Book.CODEC, format, response)
     }
@@ -36,16 +36,16 @@ class BooksClient(
      *
      * @throws ClientException if the call fails
      */
-    suspend fun wait_(request: Int): Int {
+    suspend fun wait_(request: UInt): UInt {
         val format: Format = this.transport.format()
         val response: ByteArray =
             SuspendCalls.call(
                 this.transport,
                 "library.Books",
                 "wait",
-                Payloads.encodeClientRequest(Scalars.U32, format, request),
+                Payloads.encodeClientRequest(Unsigned.U32, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U32, format, response)
+        return Payloads.decodeClientResponse(Unsigned.U32, format, response)
     }
 
     /**
@@ -53,16 +53,16 @@ class BooksClient(
      *
      * @throws ClientException if the call fails
      */
-    suspend fun handle(request: Int): Int {
+    suspend fun handle(request: UInt): UInt {
         val format: Format = this.transport.format()
         val response: ByteArray =
             SuspendCalls.call(
                 this.transport,
                 "library.Books",
                 "handle",
-                Payloads.encodeClientRequest(Scalars.U32, format, request),
+                Payloads.encodeClientRequest(Unsigned.U32, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U32, format, response)
+        return Payloads.decodeClientResponse(Unsigned.U32, format, response)
     }
 
     /**
@@ -71,15 +71,15 @@ class BooksClient(
      * @throws ClientException if the call fails
      */
     @Deprecated("Deprecated in the schema.")
-    suspend fun old(request: Int): Int {
+    suspend fun old(request: UInt): UInt {
         val format: Format = this.transport.format()
         val response: ByteArray =
             SuspendCalls.call(
                 this.transport,
                 "library.Books",
                 "old",
-                Payloads.encodeClientRequest(Scalars.U32, format, request),
+                Payloads.encodeClientRequest(Unsigned.U32, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U32, format, response)
+        return Payloads.decodeClientResponse(Unsigned.U32, format, response)
     }
 }

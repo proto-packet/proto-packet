@@ -11,14 +11,14 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Node]: its bytes, which its setters rewrite. */
 class NodeBuf private constructor(private var bytes_: ByteArray) : NodeView, NodeViewMut {
-    override val value: Byte
+    override val value: UByte
         get() = asRef().value
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): NodeRef = NodeRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `value` field. */
-    override fun setValue(value: Byte) {
+    override fun setValue(value: UByte) {
         Structs.putByte(bytes_, 0, value.toInt())
     }
 

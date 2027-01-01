@@ -6,7 +6,7 @@ import io.github.protopacket.Source
 import io.github.protopacket.types.BooleanList
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.FloatList
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UShortList
 import structs.nested.Point
 
 /**
@@ -60,7 +60,7 @@ interface ArrayFieldsViewMut : ArrayFieldsView {
      *
      * A `null` clears it.
      */
-    fun setFive(five: ShortList?)
+    fun setFive(five: UShortList?)
 
     /**
      * Sets the element at the `index` of the `five` field.
@@ -68,5 +68,5 @@ interface ArrayFieldsViewMut : ArrayFieldsView {
      * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
      *   absent
      */
-    fun setFiveAt(index: Int, value: Short)
+    fun setFiveAt(index: Int, value: UShort)
 }

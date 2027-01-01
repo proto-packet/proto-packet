@@ -29,13 +29,13 @@ private constructor(
     companion object {
         /** Creates a builder of the `Number` case. */
         @JvmStatic
-        fun number(value: Int): AmountBuilder =
-            AmountBuilder(1) { writer -> writer.writeInt(value) }
+        fun number(value: UInt): AmountBuilder =
+            AmountBuilder(1) { writer -> writer.writeInt(value.toInt()) }
 
         /** Creates a builder of the `OldNumber` case. */
         @JvmStatic
         @Deprecated("Deprecated in the schema.")
-        fun oldNumber(value: Short): AmountBuilder =
+        fun oldNumber(value: UShort): AmountBuilder =
             AmountBuilder(2) { writer -> writer.writeShort(value.toInt()) }
 
         /** Creates a builder of the `Nothing` case. */

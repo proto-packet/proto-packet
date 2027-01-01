@@ -8,10 +8,10 @@ import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import java.util.SortedMap
 
@@ -50,7 +50,7 @@ private constructor(
                 BUDS_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
             }
 
-    override val labels: Map<Byte, BudRef>
+    override val labels: Map<UByte, BudRef>
         get() =
             Structs.entry(bytes_, start_ + 24, 2, 1, end_).let {
                 LABELS_VIEWER.view(bytes_, Read.rangeStart(it), Read.rangeEnd(it))
@@ -86,12 +86,12 @@ private constructor(
 
         private val PAIR_CODEC: Codec<List<Bud>> = Containers.array(Bud.CODEC, 2)
         private val BUDS_CODEC: Codec<List<Bud>> = Containers.list(Bud.CODEC)
-        private val LABELS_CODEC: Codec<SortedMap<Byte, Bud>> =
-            Containers.map(Scalars.U8, Bud.CODEC)
+        private val LABELS_CODEC: Codec<SortedMap<UByte, Bud>> =
+            Containers.map(Unsigned.U8, Bud.CODEC)
         private val PAIR_VIEWER: Viewer<List<BudRef>> = Views.array(Bud.CODEC, BudRef.VIEWER, 2)
         private val BUDS_VIEWER: Viewer<List<BudRef>> = Views.list(Bud.CODEC, BudRef.VIEWER)
-        private val LABELS_VIEWER: Viewer<Map<Byte, BudRef>> =
-            Views.map(Scalars.U8, Views.decoded(Scalars.U8), Bud.CODEC, BudRef.VIEWER)
+        private val LABELS_VIEWER: Viewer<Map<UByte, BudRef>> =
+            Views.map(Unsigned.U8, Views.decoded(Unsigned.U8), Bud.CODEC, BudRef.VIEWER)
 
         /**
          * Creates a ref of all of the encoded `bytes`, which it checks.

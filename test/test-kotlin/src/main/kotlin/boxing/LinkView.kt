@@ -11,7 +11,7 @@ import io.github.protopacket.Source
  */
 interface LinkView : Source<Link> {
     /** The value. */
-    val value: Int
+    val value: UInt
 
     /** The rest of the chain. */
     val rest: ChainView

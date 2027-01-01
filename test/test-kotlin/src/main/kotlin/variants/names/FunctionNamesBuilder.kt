@@ -28,22 +28,22 @@ private constructor(
     companion object {
         /** Creates a builder of the `Bytes` case. */
         @JvmStatic
-        fun bytes(value: Byte): FunctionNamesBuilder =
+        fun bytes(value: UByte): FunctionNamesBuilder =
             FunctionNamesBuilder(1) { writer -> writer.writeByte(value.toInt()) }
 
         /** Creates a builder of the `Ref` case. */
         @JvmStatic
-        fun ref(value: Byte): FunctionNamesBuilder =
+        fun ref(value: UByte): FunctionNamesBuilder =
             FunctionNamesBuilder(2) { writer -> writer.writeByte(value.toInt()) }
 
         /** Creates a builder of the `Variant` case. */
         @JvmStatic
-        fun variant(value: Byte): FunctionNamesBuilder =
+        fun variant(value: UByte): FunctionNamesBuilder =
             FunctionNamesBuilder(3) { writer -> writer.writeByte(value.toInt()) }
 
         /** Creates a builder of the `View` case. */
         @JvmStatic
-        fun view(value: Byte): FunctionNamesBuilder =
+        fun view(value: UByte): FunctionNamesBuilder =
             FunctionNamesBuilder(4) { writer -> writer.writeByte(value.toInt()) }
 
         /**

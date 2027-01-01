@@ -4,10 +4,10 @@ package variants.shapes
 
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
-import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Named
 import io.github.protopacket.types.ByteList
-import io.github.protopacket.types.IntList
+import io.github.protopacket.unsigned.UIntList
+import io.github.protopacket.unsigned.Unsigned
 import structs.nested.Point
 
 /** A builder of a [ShapeTwo], which encodes a case without creating the variant. */
@@ -31,8 +31,8 @@ private constructor(
     companion object {
         /** Creates a builder of the `Circle` case. */
         @JvmStatic
-        fun circle(value: Int): ShapeTwoBuilder =
-            ShapeTwoBuilder(1) { writer -> writer.writeInt(value) }
+        fun circle(value: UInt): ShapeTwoBuilder =
+            ShapeTwoBuilder(1) { writer -> writer.writeInt(value.toInt()) }
 
         /** Creates a builder of the `Square` case. */
         @JvmStatic
@@ -51,8 +51,8 @@ private constructor(
 
         /** Creates a builder of the `Polygon` case. */
         @JvmStatic
-        fun polygon(value: IntList): ShapeTwoBuilder =
-            ShapeTwoBuilder(5) { writer -> Lists.U32_LIST.encode(value, writer) }
+        fun polygon(value: UIntList): ShapeTwoBuilder =
+            ShapeTwoBuilder(5) { writer -> Unsigned.U32_LIST.encode(value, writer) }
 
         /**
          * Creates a builder of a case the variant doesn't know.

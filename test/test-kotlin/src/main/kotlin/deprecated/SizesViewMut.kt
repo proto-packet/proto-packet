@@ -10,8 +10,8 @@ package deprecated
 @Suppress("DEPRECATION")
 interface SizesViewMut : SizesView {
     /** Sets the `width` field. */
-    fun setWidth(width: Byte)
+    fun setWidth(width: UByte)
 
     /** Sets the `oldWidth` field. */
-    @Deprecated("Deprecated in the schema.") fun setOldWidth(oldWidth: Byte)
+    @Deprecated("Deprecated in the schema.") fun setOldWidth(oldWidth: UByte)
 }

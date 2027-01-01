@@ -17,7 +17,7 @@ import io.github.protopacket.types.UnknownField
  * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
 class ABuf private constructor(private var bytes_: ByteArray) : AView, MutableMessage<A> {
-    override val one: Byte?
+    override val one: UByte?
         get() = asRef().one
 
     override val unknownFields: List<UnknownField>
@@ -33,7 +33,7 @@ class ABuf private constructor(private var bytes_: ByteArray) : AView, MutableMe
      *
      * A `null` clears it.
      */
-    fun setOne(one: Byte?) {
+    fun setOne(one: UByte?) {
         if (one == null) {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {

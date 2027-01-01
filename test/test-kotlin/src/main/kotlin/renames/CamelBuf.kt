@@ -11,14 +11,14 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Camel]: its bytes, which its setters rewrite. */
 class CamelBuf private constructor(private var bytes_: ByteArray) : CamelView, CamelViewMut {
-    override val fooBar: Byte
+    override val fooBar: UByte
         get() = asRef().fooBar
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): CamelRef = CamelRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `fooBar` field. */
-    override fun setFooBar(fooBar: Byte) {
+    override fun setFooBar(fooBar: UByte) {
         Structs.putByte(bytes_, 0, fooBar.toInt())
     }
 

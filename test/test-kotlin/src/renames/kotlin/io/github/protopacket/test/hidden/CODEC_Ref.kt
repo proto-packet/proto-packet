@@ -18,8 +18,8 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : CODEC_View {
-    override val x: Int
-        get() = Read.u32(bytes_, start_)
+    override val x: UInt
+        get() = Read.u32(bytes_, start_).toUInt()
 
     override val writer: String
         get() =

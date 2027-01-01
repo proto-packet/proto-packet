@@ -23,34 +23,34 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : KeyOrderView, KeyOrderViewMut {
-    override val signed: Map<Int, Byte>
+    override val signed: Map<Int, UByte>
         get() = asRef().signed
 
-    override val chars: Map<Int, Byte>
+    override val chars: Map<Int, UByte>
         get() = asRef().chars
 
-    override val floats: Map<Float, Byte>
+    override val floats: Map<Float, UByte>
         get() = asRef().floats
 
-    override val dates: Map<Date, Byte>
+    override val dates: Map<Date, UByte>
         get() = asRef().dates
 
-    override val ids: Map<UUID, Byte>
+    override val ids: Map<UUID, UByte>
         get() = asRef().ids
 
-    override val lists: Map<ByteList, Byte>
+    override val lists: Map<ByteList, UByte>
         get() = asRef().lists
 
-    override val arrays: Map<List<Short>, Byte>
+    override val arrays: Map<List<UShort>, UByte>
         get() = asRef().arrays
 
-    override val maps: Map<Map<Byte, Byte>, Byte>
+    override val maps: Map<Map<UByte, UByte>, UByte>
         get() = asRef().maps
 
-    override val pairs: Map<PairRef, Byte>
+    override val pairs: Map<PairRef, UByte>
         get() = asRef().pairs
 
-    override val labeled: Map<LabeledRef, Byte>
+    override val labeled: Map<LabeledRef, UByte>
         get() = asRef().labeled
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */

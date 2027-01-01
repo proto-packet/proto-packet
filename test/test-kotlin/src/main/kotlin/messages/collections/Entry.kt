@@ -16,6 +16,7 @@ import io.github.protopacket.json.JsonException
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.UnknownField
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * A message with two fields.
@@ -35,7 +36,7 @@ private constructor(
     /** The key. */
     override val key: String?,
     /** The value. */
-    override val value: Int?,
+    override val value: UInt?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
@@ -47,7 +48,7 @@ private constructor(
     /** Creates a new [Entry]. */
     constructor(
         key: String? = null,
-        value: Int? = null,
+        value: UInt? = null,
         unknownFields: List<UnknownField> = emptyList(),
     ) : this(
         key,
@@ -60,7 +61,7 @@ private constructor(
     /** Creates a copy of the message, with the given values in place of its own. */
     fun copy(
         key: String? = this.key,
-        value: Int? = this.value,
+        value: UInt? = this.value,
         unknownFields: List<UnknownField> = this.unknownFields,
     ): Entry = Entry(key, value, unknownFields)
 
@@ -107,7 +108,7 @@ private constructor(
             }
             if (this.value != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.value)
+                writer.writeInt(this.value.toInt())
             }
             Messages.writeUnknownFields(writer, this.unknownFields, 2, 65536, ends, index)
         }
@@ -122,7 +123,7 @@ private constructor(
         }
         if (this.value != null) {
             writer.name("value")
-            writer.value(this.value.toUInt().toLong())
+            writer.value(this.value.toLong())
         }
         Messages.writeUnknownJson(this.unknownFields, writer)
         writer.endObject()
@@ -156,7 +157,7 @@ private constructor(
         if (this.value == null) {
             text.append("null")
         } else {
-            text.append(this.value.toUInt())
+            text.append(this.value)
         }
         text.append(", unknownFields=")
         text.append(this.unknownFields)
@@ -197,7 +198,7 @@ private constructor(
             Read.checkLevels(levels_)
             val fields: MessageReader = MessageReader(bytes, start, end)
             var key: String? = null
-            var value: Int? = null
+            var value: UInt? = null
             var unknownFields: List<UnknownField>? = null
             while (fields.next()) {
                 when (fields.tagNumber()) {
@@ -206,7 +207,7 @@ private constructor(
                     }
                     2 -> {
                         Read.checkSize(fields.start(), fields.end(), 4)
-                        value = Read.u32(bytes, fields.start())
+                        value = Read.u32(bytes, fields.start()).toUInt()
                     }
                     else ->
                         unknownFields =
@@ -248,7 +249,7 @@ private constructor(
             reader.beginObject()
             var seen0: Long = 0L
             var key: String? = null
-            var value: Int? = null
+            var value: UInt? = null
             var unknownFields: List<UnknownField>? = null
             while (reader.hasNext()) {
                 val name: String = reader.nextName()
@@ -266,7 +267,7 @@ private constructor(
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                     }
                     "1" -> {
@@ -275,7 +276,7 @@ private constructor(
                     }
                     "2" -> {
                         seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                        value = Json.decodeBytes(reader, Scalars.U32)
+                        value = Json.decodeBytes(reader, Unsigned.U32)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
                 }

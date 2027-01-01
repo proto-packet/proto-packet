@@ -12,46 +12,46 @@ import io.github.protopacket.codec.Views
 /** A buf of a [FunctionNames]: its bytes, which its setters rewrite. */
 class FunctionNamesBuf private constructor(private var bytes_: ByteArray) :
     FunctionNamesView, FunctionNamesViewMut {
-    override val new: Byte
+    override val new: UByte
         get() = asRef().new
 
-    override val decode: Byte
+    override val decode: UByte
         get() = asRef().decode
 
-    override val asBytes: Byte
+    override val asBytes: UByte
         get() = asRef().asBytes
 
-    override val min: Byte
+    override val min: UByte
         get() = asRef().min
 
-    override val into: Byte
+    override val into: UByte
         get() = asRef().into
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): FunctionNamesRef = FunctionNamesRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `new` field. */
-    override fun setNew(new: Byte) {
+    override fun setNew(new: UByte) {
         Structs.putByte(bytes_, 0, new.toInt())
     }
 
     /** Sets the `decode` field. */
-    override fun setDecode(decode: Byte) {
+    override fun setDecode(decode: UByte) {
         Structs.putByte(bytes_, 1, decode.toInt())
     }
 
     /** Sets the `asBytes` field. */
-    override fun setAsBytes(asBytes: Byte) {
+    override fun setAsBytes(asBytes: UByte) {
         Structs.putByte(bytes_, 2, asBytes.toInt())
     }
 
     /** Sets the `min` field. */
-    override fun setMin(min: Byte) {
+    override fun setMin(min: UByte) {
         Structs.putByte(bytes_, 3, min.toInt())
     }
 
     /** Sets the `into` field. */
-    override fun setInto(into: Byte) {
+    override fun setInto(into: UByte) {
         Structs.putByte(bytes_, 4, into.toInt())
     }
 

@@ -8,17 +8,17 @@ import io.github.protopacket.Writer
 /** A builder of a [Coords], which encodes its fields without creating the struct. */
 class CoordsBuilder(
     /** A field renamed in Rust. */
-    val x: Int,
+    val x: UInt,
     /** A field whose setter another field has the name of. */
-    val y: Int,
+    val y: UInt,
     /** A field named like the setter of `y`, renamed in Rust. */
-    val setY: Int,
+    val setY: UInt,
 ) : Source<Coords> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.x)
-        writer.writeInt(this.y)
-        writer.writeInt(this.setY)
+        writer.writeInt(this.x.toInt())
+        writer.writeInt(this.y.toInt())
+        writer.writeInt(this.setY.toInt())
         writer.exit()
     }
 

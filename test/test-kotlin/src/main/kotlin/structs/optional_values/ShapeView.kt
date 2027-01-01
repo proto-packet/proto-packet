@@ -14,7 +14,7 @@ interface ShapeView : Source<Shape> {
     fun tagNumber(): Int
 
     /** A circle of a radius. */
-    fun asCircle(): Int?
+    fun asCircle(): UInt?
 
     /** A named shape. */
     fun asName(): String?

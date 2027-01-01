@@ -5,11 +5,10 @@ package variants.shapes
 import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Writer
-import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Read
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Viewer
 import io.github.protopacket.codec.Views
+import io.github.protopacket.unsigned.Unsigned
 import java.util.Objects
 import structs.nested.PointRef
 
@@ -22,7 +21,8 @@ private constructor(
 ) : ShapeTwoView {
     override fun tagNumber(): Int = Views.enumTag(bytes_, start_)
 
-    override fun asCircle(): Int? = if (tagNumber() == 1) Read.u32(bytes_, start_ + 2) else null
+    override fun asCircle(): UInt? =
+        if (tagNumber() == 1) Read.u32(bytes_, start_ + 2).toUInt() else null
 
     override fun asSquare(): PointRef? =
         if (tagNumber() == 2) PointRef.VIEWER.view(bytes_, start_ + 2, end_) else null
@@ -32,7 +32,7 @@ private constructor(
 
     override fun asFlag(): Boolean? = if (tagNumber() == 4) Read.bool(bytes_, start_ + 2) else null
 
-    override fun asPolygon(): List<Int>? =
+    override fun asPolygon(): List<UInt>? =
         if (tagNumber() == 5) POLYGON_VIEWER.view(bytes_, start_ + 2, end_) else null
 
     /** Decodes the value. */
@@ -55,8 +55,8 @@ private constructor(
         /** Views checked bytes, for the getters of the refs that hold one. */
         @JvmField val VIEWER: Viewer<ShapeTwoRef> = Viewer(::ShapeTwoRef)
 
-        private val POLYGON_VIEWER: Viewer<List<Int>> =
-            Views.list(Scalars.U32, Views.decoded(Scalars.U32))
+        private val POLYGON_VIEWER: Viewer<List<UInt>> =
+            Views.list(Unsigned.U32, Views.decoded(Unsigned.U32))
 
         /**
          * Creates a ref of all of the encoded `bytes`, which it checks.
@@ -110,7 +110,7 @@ private constructor(
                     Read.bool(bytes, valueStart)
                 }
                 5 -> {
-                    Lists.U32_LIST.validate(bytes, valueStart, end, levels_ - 1)
+                    Unsigned.U32_LIST.validate(bytes, valueStart, end, levels_ - 1)
                 }
                 else -> Unit
             }

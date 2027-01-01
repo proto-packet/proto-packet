@@ -11,15 +11,15 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Leaf]: its bytes, which its setters rewrite. */
 class LeafBuf private constructor(private var bytes_: ByteArray) : LeafView, LeafViewMut {
-    override val value: Int
+    override val value: UInt
         get() = asRef().value
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): LeafRef = LeafRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `value` field. */
-    override fun setValue(value: Int) {
-        Structs.putInt(bytes_, 0, value)
+    override fun setValue(value: UInt) {
+        Structs.putInt(bytes_, 0, value.toInt())
     }
 
     /** Decodes the value. */

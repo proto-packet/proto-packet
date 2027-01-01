@@ -15,7 +15,7 @@ import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
 import io.github.protopacket.service.ServiceHttpHandler
 import io.github.protopacket.service.Transport
-import io.github.protopacket.types.IntList
+import io.github.protopacket.unsigned.UIntList
 import java.net.InetSocketAddress
 import java.net.URI
 import java.net.http.HttpClient
@@ -56,39 +56,39 @@ open class TestGreeter : Greeter<Void?> {
         return GreetResponse(greeting = "Hello, $name!")
     }
 
-    override fun step(context: Void?, request: Point): Point = Point(request.x + 1, request.y + 1)
+    override fun step(context: Void?, request: Point): Point = Point(request.x + 1u, request.y + 1u)
 
-    override fun color(context: Void?, request: Short): Optional<Color> {
-        val tagNumber: Int = request.toInt() and 0xFFFF
+    override fun color(context: Void?, request: UShort): Optional<Color> {
+        val tagNumber: Int = request.toInt()
         return if (tagNumber == 0) Optional.empty() else Optional.of(Color.fromTagNumber(tagNumber))
     }
 
-    override fun sum(context: Void?, request: IntList): Long =
-        (0 until request.size).sumOf { index: Int -> request.getInt(index).toUInt().toLong() }
+    override fun sum(context: Void?, request: UIntList): ULong =
+        request.fold(0uL) { sum: ULong, number: UInt -> sum + number }
 }
 
 /** The service with calls named like keywords and like functions of the tests. */
 class TestNames : Names<Void?> {
 
-    override fun type(context: Void?, request: Int): Int = request + 1
+    override fun type(context: Void?, request: UInt): UInt = request + 1u
 
-    override fun self(context: Void?, request: Int): Int = request + 2
+    override fun self(context: Void?, request: UInt): UInt = request + 2u
 
-    override fun handle(context: Void?, request: Int): Int = request + 3
+    override fun handle(context: Void?, request: UInt): UInt = request + 3u
 
-    override fun new(context: Void?, request: Int): Int = request + 4
+    override fun new(context: Void?, request: UInt): UInt = request + 4u
 }
 
 /** The items of the tests, whose prices are 100 times their numbers. */
 class TestItems : Items<Void?> {
 
-    override fun price(context: Void?, request: Int): Long = request.toUInt().toLong() * 100
+    override fun price(context: Void?, request: UInt): ULong = request * 100uL
 }
 
 /** The carts of the tests, which have one more item than their numbers. */
 class TestCarts : Carts<Void?> {
 
-    override fun count(context: Void?, request: Int): Int = request + 1
+    override fun count(context: Void?, request: UInt): UInt = request + 1u
 }
 
 /** The service without calls of the tests. */
@@ -104,13 +104,13 @@ class FailingGreeter : TestGreeter() {
 /** The service of the tests with a context, which is the number its calls add to a request. */
 class AddingNames : Names<Int> {
 
-    override fun type(context: Int, request: Int): Int = request + context
+    override fun type(context: Int, request: UInt): UInt = request + context.toUInt()
 
-    override fun self(context: Int, request: Int): Int = request + context
+    override fun self(context: Int, request: UInt): UInt = request + context.toUInt()
 
-    override fun handle(context: Int, request: Int): Int = request + context
+    override fun handle(context: Int, request: UInt): UInt = request + context.toUInt()
 
-    override fun new(context: Int, request: Int): Int = request + context
+    override fun new(context: Int, request: UInt): UInt = request + context.toUInt()
 }
 
 /**
@@ -208,7 +208,7 @@ class ServiceTest {
         val response: ByteArray = handle(service, "greet", *GreetRequest(name = "Ada").encode())
         assertEquals("Hello, Ada!", GreetResponse.decode(response).greeting)
 
-        assertEquals(Point(2, 3), Point.decode(handle(service, "step", 1, 0, 0, 0, 2, 0, 0, 0)))
+        assertEquals(Point(2u, 3u), Point.decode(handle(service, "step", 1, 0, 0, 0, 2, 0, 0, 0)))
 
         // a response is any type, like a request: an optional enum is its tag number, or zero
         assertArrayEquals(byteArrayOf(2, 0), handle(service, "color", 2, 0))
@@ -408,10 +408,10 @@ class ServiceTest {
 
     @Test
     fun routes() {
-        var response: HttpRouter.Response = post("/services.Greeter/step", Point(5, 6).encode())
+        var response: HttpRouter.Response = post("/services.Greeter/step", Point(5u, 6u).encode())
         assertEquals(200, response.status())
         assertEquals("application/octet-stream", response.contentType())
-        assertEquals(Point(6, 7), Point.decode(response.body()))
+        assertEquals(Point(6u, 7u), Point.decode(response.body()))
 
         // an error is its status, with its reason phrase and its message as the body
         response = post("/services.Greeter/step", byteArrayOf(1))
@@ -443,14 +443,15 @@ class ServiceTest {
 
         // an exception that isn't a service exception, without its message
         val failing = HttpRouter(GreeterService(FailingGreeter()))
-        response = failing.route("POST", "/services.Greeter/step", null, null, Point(5, 6).encode())
+        response =
+            failing.route("POST", "/services.Greeter/step", null, null, Point(5u, 6u).encode())
         assertEquals(500, response.status())
         assertEquals("Internal Server Error", text(response))
     }
 
     @Test
     fun routeFormats() {
-        val point: ByteArray = Point(5, 6).encode()
+        val point: ByteArray = Point(5u, 6u).encode()
         val stepped: ByteArray = byteArrayOf(6, 0, 0, 0, 7, 0, 0, 0)
         val json: ByteArray = """{"x":5,"y":6}""".toByteArray()
         val jsonStepped: ByteArray = """{"x":6,"y":7}""".toByteArray()
@@ -613,46 +614,46 @@ class ServiceTest {
 
         val response: GreetResponse = client.greet(GreetRequest(name = "Ada"))
         assertEquals("Hello, Ada!", response.greeting)
-        assertEquals(Point(2, 3), client.step(Point(1, 2)))
-        assertEquals(Optional.of(Color.GREEN), client.color(2))
-        assertEquals(Optional.empty<Color>(), client.color(0))
-        assertEquals(6L, client.sum(IntList.of(1, 2, 3)))
+        assertEquals(Point(2u, 3u), client.step(Point(1u, 2u)))
+        assertEquals(Optional.of(Color.GREEN), client.color(2u))
+        assertEquals(Optional.empty<Color>(), client.color(0u))
+        assertEquals(6uL, client.sum(UIntList.copyOf(listOf(1u, 2u, 3u))))
 
         // an error of the call
         assertEquals(ServiceErrorReason.BAD_REQUEST, clientReason { client.greet(GreetRequest()) })
 
         // the calls of a client are named like the functions of the interface
         val names = NamesClient(LocalTransport(NamesService(TestNames()), null))
-        assertEquals(2, names.type(1))
-        assertEquals(3, names.self(1))
-        assertEquals(4, names.handle(1))
-        assertEquals(5, names.new(1))
+        assertEquals(2u, names.type(1u))
+        assertEquals(3u, names.self(1u))
+        assertEquals(4u, names.handle(1u))
+        assertEquals(5u, names.new(1u))
     }
 
     @Test
     fun subServiceClients() {
         val items = LocalTransport(ItemsService(TestItems()), null)
         val shop = ShopClient(items)
-        assertEquals(300L, shop.items().price(3))
-        assertEquals(400L, shop.carts().items().price(4))
-        assertEquals(ServiceErrorReason.NOT_FOUND, clientReason { shop.carts().count(5) })
+        assertEquals(300uL, shop.items().price(3u))
+        assertEquals(400uL, shop.carts().items().price(4u))
+        assertEquals(ServiceErrorReason.NOT_FOUND, clientReason { shop.carts().count(5u) })
 
         // a service with calls and a sub-service
         val carts = ShopClient(LocalTransport(CartsService(TestCarts()), null))
-        assertEquals(6, carts.carts().count(5))
+        assertEquals(6u, carts.carts().count(5u))
 
         // a sub-service of another schema file
         val greeters = ShopClient(LocalTransport(GreeterService(TestGreeter()), null))
-        assertEquals(6L, greeters.greeter().sum(IntList.of(1, 2, 3)))
+        assertEquals(6uL, greeters.greeter().sum(UIntList.copyOf(listOf(1u, 2u, 3u))))
 
         // sub-services named like the members of a client and like keywords
         val names = SubNamesClient(items)
-        assertEquals(100L, names.transport().price(1))
-        assertEquals(200L, names.new().price(2))
-        assertEquals(300L, names.type().price(3))
-        assertEquals(400L, names.self().price(4))
-        assertEquals(500L, names.property().price(5))
-        assertEquals(600L, names.goods().price(6))
+        assertEquals(100uL, names.transport().price(1u))
+        assertEquals(200uL, names.new().price(2u))
+        assertEquals(300uL, names.type().price(3u))
+        assertEquals(400uL, names.self().price(4u))
+        assertEquals(500uL, names.property().price(5u))
+        assertEquals(600uL, names.goods().price(6u))
     }
 
     @Test
@@ -665,9 +666,9 @@ class ServiceTest {
         // a call is in the format of the transport
         val response: GreetResponse = client.greet(GreetRequest(name = "Ada"))
         assertEquals("Hello, Ada!", response.greeting)
-        assertEquals(Point(2, 3), client.step(Point(1, 2)))
-        assertEquals(Optional.of(Color.GREEN), client.color(2))
-        assertEquals(6L, client.sum(IntList.of(1, 2, 3)))
+        assertEquals(Point(2u, 3u), client.step(Point(1u, 2u)))
+        assertEquals(Optional.of(Color.GREEN), client.color(2u))
+        assertEquals(6uL, client.sum(UIntList.copyOf(listOf(1u, 2u, 3u))))
         assertEquals(ServiceErrorReason.BAD_REQUEST, clientReason { client.greet(GreetRequest()) })
 
         // a response that isn't JSON of the type
@@ -683,14 +684,14 @@ class ServiceTest {
                     ): ByteArray = """{"x":1}""".toByteArray()
                 }
             )
-        clientError(ClientException.Kind.INVALID_RESPONSE) { fixed.step(Point(1, 2)) }
+        clientError(ClientException.Kind.INVALID_RESPONSE) { fixed.step(Point(1u, 2u)) }
     }
 
     @Test
     fun clientErrors() {
         // a local transport gives every call the same context
         val transport: LocalTransport<Int> = LocalTransport(NamesService(AddingNames()), 10)
-        assertEquals(11, NamesClient(transport).type(1))
+        assertEquals(11u, NamesClient(transport).type(1u))
 
         // a local transport only has its own service
         val notFound: ServiceErrorReason = ServiceErrorReason.NOT_FOUND
@@ -701,7 +702,7 @@ class ServiceTest {
         // a response that isn't a value of the type
         val client = GreeterClient(Transport { _, _, _ -> byteArrayOf(1, 2, 3) })
         val error: ClientException =
-            clientError(ClientException.Kind.INVALID_RESPONSE) { client.step(Point(1, 2)) }
+            clientError(ClientException.Kind.INVALID_RESPONSE) { client.step(Point(1u, 2u)) }
         assertEquals("invalid response: not enough bytes", error.toString())
     }
 
@@ -727,15 +728,15 @@ class ServiceTest {
                 // a call goes to the router, and its headers go with it
                 val transport = HttpTransport(httpClient, url)
                 val client = GreeterClient(transport)
-                assertEquals(Point(2, 3), client.step(Point(1, 2)))
-                assertEquals(6L, client.sum(IntList.of(1, 2, 3)))
+                assertEquals(Point(2u, 3u), client.step(Point(1u, 2u)))
+                assertEquals(6uL, client.sum(UIntList.copyOf(listOf(1u, 2u, 3u))))
                 val names = NamesClient(transport.withHeader("Authorization", "10"))
-                assertEquals(11, names.type(1))
+                assertEquals(11u, names.type(1u))
 
                 // an error is the reason of its status, with its message from the body
-                assertEquals(ServiceErrorReason.FORBIDDEN, clientReason { names.new(1) })
+                assertEquals(ServiceErrorReason.FORBIDDEN, clientReason { names.new(1u) })
                 val unkeyed = NamesClient(transport)
-                assertEquals(ServiceErrorReason.UNAUTHORIZED, clientReason { unkeyed.type(1) })
+                assertEquals(ServiceErrorReason.UNAUTHORIZED, clientReason { unkeyed.type(1u) })
                 val error: ServiceException =
                     clientError(ClientException.Kind.SERVICE) {
                             transport.call("services.Greeter", "step", byteArrayOf(1))
@@ -752,8 +753,8 @@ class ServiceTest {
                 // a call in JSON, and its error
                 val json: HttpTransport = transport.withFormat(Format.JSON)
                 val jsonClient = GreeterClient(json)
-                assertEquals(Point(2, 3), jsonClient.step(Point(1, 2)))
-                assertEquals(6L, jsonClient.sum(IntList.of(1, 2, 3)))
+                assertEquals(Point(2u, 3u), jsonClient.step(Point(1u, 2u)))
+                assertEquals(6uL, jsonClient.sum(UIntList.copyOf(listOf(1u, 2u, 3u))))
                 assertEquals(
                     ServiceErrorReason.BAD_REQUEST,
                     clientReason { jsonClient.greet(GreetRequest()) },

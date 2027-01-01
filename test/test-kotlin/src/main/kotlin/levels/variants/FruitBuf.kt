@@ -19,7 +19,7 @@ class FruitBuf private constructor(private var bytes_: ByteArray) : FruitView {
 
     override fun tagNumber(): Int = asRef().tagNumber()
 
-    override fun asSeed(): Int? = asRef().asSeed()
+    override fun asSeed(): UInt? = asRef().asSeed()
 
     override fun asLeaf(): LeafRef? = asRef().asLeaf()
 
@@ -30,7 +30,7 @@ class FruitBuf private constructor(private var bytes_: ByteArray) : FruitView {
     override fun asInner(): FruitRef? = asRef().asInner()
 
     /** Sets the value to the `Seed` case. */
-    fun setSeed(value: Int) {
+    fun setSeed(value: UInt) {
         bytes_ = FruitBuilder.seed(value).encode()
     }
 

@@ -25,10 +25,10 @@ import io.github.protopacket.json.JsonWriter
  */
 class Node(
     /** The value. */
-    override val value: Byte
+    override val value: UByte
 ) : Packet, Comparable<Node>, NodeView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(value: Byte = this.value): Node = Node(value)
+    fun copy(value: UByte = this.value): Node = Node(value)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
@@ -39,12 +39,12 @@ class Node(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("value")
-        writer.value(this.value.toUByte().toLong())
+        writer.value(this.value.toLong())
         writer.endObject()
     }
 
     override fun compareTo(other: Node): Int {
-        var order: Int = this.value.toUByte().compareTo(other.value.toUByte())
+        var order: Int = this.value.compareTo(other.value)
         if (order != 0) {
             return order
         }
@@ -62,7 +62,7 @@ class Node(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Node(")
         text.append("value=")
-        text.append(this.value.toUByte())
+        text.append(this.value)
         return text.append(')').toString()
     }
 
@@ -98,7 +98,7 @@ class Node(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Node {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 1)
-            val value: Byte = Read.u8(bytes, start)
+            val value: UByte = Read.u8(bytes, start).toUByte()
             return Node(value)
         }
 
@@ -125,11 +125,11 @@ class Node(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Node {
             reader.enter()
-            var value: Byte? = null
+            var value: UByte? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "value")
-                value = Json.readInt(reader, 0, 0xFF).toByte()
+                value = Json.readInt(reader, 0, 0xFF).toUByte()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -139,7 +139,7 @@ class Node(
                     when (name) {
                         "value" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            value = Json.readInt(reader, 0, 0xFF).toByte()
+                            value = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         else -> reader.skipValue()
                     }

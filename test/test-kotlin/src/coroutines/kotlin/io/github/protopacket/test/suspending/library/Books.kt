@@ -31,26 +31,26 @@ interface Books<C> {
      *
      * @throws ServiceException if the call fails
      */
-    suspend fun find(context: C, request: Int): Book
+    suspend fun find(context: C, request: UInt): Book
 
     /**
      * Waits until the call is cancelled.
      *
      * @throws ServiceException if the call fails
      */
-    suspend fun wait_(context: C, request: Int): Int
+    suspend fun wait_(context: C, request: UInt): UInt
 
     /**
      * A call named like the function of the wrapper that handles a call.
      *
      * @throws ServiceException if the call fails
      */
-    suspend fun handle(context: C, request: Int): Int
+    suspend fun handle(context: C, request: UInt): UInt
 
     /**
      * An old call.
      *
      * @throws ServiceException if the call fails
      */
-    @Deprecated("Deprecated in the schema.") suspend fun old(context: C, request: Int): Int
+    @Deprecated("Deprecated in the schema.") suspend fun old(context: C, request: UInt): UInt
 }

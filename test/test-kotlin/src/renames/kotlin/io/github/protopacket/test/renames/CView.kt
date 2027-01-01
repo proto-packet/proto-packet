@@ -11,5 +11,5 @@ import io.github.protopacket.Source
  */
 interface CView : Source<C> {
     /** The `value` field. */
-    val value: Byte
+    val value: UByte
 }

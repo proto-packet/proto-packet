@@ -13,7 +13,7 @@ import io.github.protopacket.types.UnknownField
  */
 interface VIEWER_View : MessageView<VIEWER_> {
     /** The `x` field. */
-    val x: Int?
+    val x: UInt?
 
     /**
      * The fields the message doesn't know, which it writes back.

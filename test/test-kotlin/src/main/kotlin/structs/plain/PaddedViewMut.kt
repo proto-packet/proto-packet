@@ -9,8 +9,8 @@ package structs.plain
  */
 interface PaddedViewMut : PaddedView {
     /** Sets the `small` field. */
-    fun setSmall(small: Byte)
+    fun setSmall(small: UByte)
 
     /** Sets the `large` field. */
-    fun setLarge(large: Int)
+    fun setLarge(large: UInt)
 }

@@ -21,7 +21,7 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : CODEC_View, CODEC_ViewMut {
-    override val x: Int
+    override val x: UInt
         get() = asRef().x
 
     override val writer: String
@@ -44,8 +44,8 @@ private constructor(
     }
 
     /** Sets the `x` field. */
-    override fun setX(x: Int) {
-        Structs.putInt(bytes_, start_, x)
+    override fun setX(x: UInt) {
+        Structs.putInt(bytes_, start_, x.toInt())
     }
 
     companion object {

@@ -30,10 +30,10 @@ class Flags(
     /** A `bool` field. */
     override val set: Boolean,
     /** An optional field, which keeps the struct fixed-size. */
-    override val count: Byte? = null,
+    override val count: UByte? = null,
 ) : Packet, Comparable<Flags>, FlagsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(set: Boolean = this.set, count: Byte? = this.count): Flags = Flags(set, count)
+    fun copy(set: Boolean = this.set, count: UByte? = this.count): Flags = Flags(set, count)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
@@ -52,7 +52,7 @@ class Flags(
         writer.value(this.set)
         if (this.count != null) {
             writer.name("count")
-            writer.value(this.count.toUByte().toLong())
+            writer.value(this.count.toLong())
         }
         writer.endObject()
     }
@@ -65,7 +65,7 @@ class Flags(
         order =
             if (this.count == null || other.count == null)
                 (this.count != null).compareTo(other.count != null)
-            else this.count.toUByte().compareTo(other.count.toUByte())
+            else this.count.compareTo(other.count)
         if (order != 0) {
             return order
         }
@@ -90,7 +90,7 @@ class Flags(
         if (this.count == null) {
             text.append("null")
         } else {
-            text.append(this.count.toUByte())
+            text.append(this.count)
         }
         return text.append(')').toString()
     }
@@ -128,8 +128,8 @@ class Flags(
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 2)
             val set: Boolean = Read.bit(bytes, start + 1, 0)
-            val count: Byte? =
-                if (Read.bit(bytes, start + 1, 1)) Read.u8(bytes, start)
+            val count: UByte? =
+                if (Read.bit(bytes, start + 1, 1)) Read.u8(bytes, start).toUByte()
                 else {
                     Read.checkAbsent(bytes, start, 1)
                     null
@@ -162,7 +162,7 @@ class Flags(
         fun readJson(reader: JsonReader): Flags {
             reader.enter()
             var set: Boolean? = null
-            var count: Byte? = null
+            var count: UByte? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "set")
@@ -171,7 +171,7 @@ class Flags(
                 if (reader.peek() == JsonReader.Token.NULL) {
                     reader.nextNull()
                 } else {
-                    count = Json.readInt(reader, 0, 0xFF).toByte()
+                    count = Json.readInt(reader, 0, 0xFF).toUByte()
                 }
                 reader.endArray()
             } else {
@@ -189,7 +189,7 @@ class Flags(
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                count = Json.readInt(reader, 0, 0xFF).toByte()
+                                count = Json.readInt(reader, 0, 0xFF).toUByte()
                             }
                         }
                         else -> reader.skipValue()

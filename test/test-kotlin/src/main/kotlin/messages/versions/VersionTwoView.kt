@@ -16,7 +16,7 @@ interface VersionTwoView : MessageView<VersionTwo> {
     val isNew: Boolean?
 
     /** The id. */
-    val id: Int?
+    val id: UInt?
 
     /** The score. */
     val score: Float?

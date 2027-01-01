@@ -8,14 +8,14 @@ import io.github.protopacket.Writer
 /** A builder of a [Padded], which encodes its fields without creating the struct. */
 class PaddedBuilder(
     /** The small field. */
-    val small: Byte,
+    val small: UByte,
     /** The large field. */
-    val large: Int,
+    val large: UInt,
 ) : Source<Padded> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
         writer.writeByte(this.small.toInt())
-        writer.writeInt(this.large)
+        writer.writeInt(this.large.toInt())
         writer.exit()
     }
 

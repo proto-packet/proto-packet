@@ -28,16 +28,16 @@ import io.github.protopacket.json.JsonWriter
  */
 class CODEC_(
     /** The `x` field. */
-    override val x: Int,
+    override val x: UInt,
     /** A field named like the writer of a buf. */
     override val writer: String,
 ) : Packet, Comparable<CODEC_>, CODEC_View {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(x: Int = this.x, writer: String = this.writer): CODEC_ = CODEC_(x, writer)
+    fun copy(x: UInt = this.x, writer: String = this.writer): CODEC_ = CODEC_(x, writer)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.x)
+        writer.writeInt(this.x.toInt())
         writer.writeString(this.writer)
         writer.exit()
     }
@@ -45,14 +45,14 @@ class CODEC_(
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("x")
-        writer.value(this.x.toUInt().toLong())
+        writer.value(this.x.toLong())
         writer.name("writer")
         writer.value(this.writer)
         writer.endObject()
     }
 
     override fun compareTo(other: CODEC_): Int {
-        var order: Int = this.x.toUInt().compareTo(other.x.toUInt())
+        var order: Int = this.x.compareTo(other.x)
         if (order != 0) {
             return order
         }
@@ -76,7 +76,7 @@ class CODEC_(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("CODEC_(")
         text.append("x=")
-        text.append(this.x.toUInt())
+        text.append(this.x)
         text.append(", writer=")
         text.append(this.writer)
         return text.append(')').toString()
@@ -115,7 +115,7 @@ class CODEC_(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels: Int): CODEC_ {
             Read.checkLevels(levels)
             Read.checkMinSize(start, end, 4)
-            val x: Int = Read.u32(bytes, start)
+            val x: UInt = Read.u32(bytes, start).toUInt()
             val entryStart: Int = start + 4
             val entryEnd: Int = end
             val writer: String = Read.string(bytes, entryStart, entryEnd)
@@ -145,12 +145,12 @@ class CODEC_(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): CODEC_ {
             reader.enter()
-            var x: Int? = null
+            var x: UInt? = null
             var writer: String? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "x")
-                x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 Json.element(reader, "writer")
                 writer = reader.nextString()
                 reader.endArray()
@@ -162,7 +162,7 @@ class CODEC_(
                     when (name) {
                         "x" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         "writer" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)

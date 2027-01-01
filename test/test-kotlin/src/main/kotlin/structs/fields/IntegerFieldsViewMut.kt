@@ -11,16 +11,16 @@ import io.github.protopacket.types.Int128
  */
 interface IntegerFieldsViewMut : IntegerFieldsView {
     /** Sets the `one` field. */
-    fun setOne(one: Byte)
+    fun setOne(one: UByte)
 
     /** Sets the `two` field. */
-    fun setTwo(two: Short)
+    fun setTwo(two: UShort)
 
     /** Sets the `three` field. */
-    fun setThree(three: Int)
+    fun setThree(three: UInt)
 
     /** Sets the `four` field. */
-    fun setFour(four: Long)
+    fun setFour(four: ULong)
 
     /** Sets the `five` field. */
     fun setFive(five: Int128)

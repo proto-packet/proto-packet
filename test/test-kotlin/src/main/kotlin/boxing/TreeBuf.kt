@@ -17,7 +17,7 @@ import io.github.protopacket.types.UnknownField
  * A setter writes a present field of a fixed size in place, and moves the other fields otherwise.
  */
 class TreeBuf private constructor(private var bytes_: ByteArray) : TreeView, MutableMessage<Tree> {
-    override val value: Int?
+    override val value: UInt?
         get() = asRef().value
 
     override val left: TreeRef?
@@ -39,13 +39,13 @@ class TreeBuf private constructor(private var bytes_: ByteArray) : TreeView, Mut
      *
      * A `null` clears it.
      */
-    fun setValue(value: Int?) {
+    fun setValue(value: UInt?) {
         if (value == null) {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            writer.writeInt(value)
+            writer.writeInt(value.toInt())
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
     }

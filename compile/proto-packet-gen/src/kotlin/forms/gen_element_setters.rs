@@ -31,6 +31,7 @@ impl KotlinGenerator {
     ) -> Vec<Function> {
         let functions: Vec<Function> = match field.type_tag() {
             TypeTag::List { base } | TypeTag::Array { base, .. } => {
+                let base: &TypeTag = self.element_type(base);
                 vec![self.gen_list_element_setter(file, field, base, rewrite)]
             }
             TypeTag::Set { base } => vec![

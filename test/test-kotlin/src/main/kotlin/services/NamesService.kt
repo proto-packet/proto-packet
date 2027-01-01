@@ -3,11 +3,11 @@
 package services
 
 import io.github.protopacket.codec.Payloads
-import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.Service
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
+import io.github.protopacket.unsigned.Unsigned
 
 /**
  * An implementation of [Names] as a runtime service.
@@ -26,27 +26,33 @@ class NamesService<C>(
     override fun handle(context: C, call: String, format: Format, request: ByteArray): ByteArray {
         return when (call) {
             "type" -> {
-                val response: Int =
-                    this.service.type(context, Payloads.decodeRequest(Scalars.U32, format, request))
-                Payloads.encodeResponse(Scalars.U32, format, response)
+                val response: UInt =
+                    this.service.type(
+                        context,
+                        Payloads.decodeRequest(Unsigned.U32, format, request),
+                    )
+                Payloads.encodeResponse(Unsigned.U32, format, response)
             }
             "self" -> {
-                val response: Int =
-                    this.service.self(context, Payloads.decodeRequest(Scalars.U32, format, request))
-                Payloads.encodeResponse(Scalars.U32, format, response)
+                val response: UInt =
+                    this.service.self(
+                        context,
+                        Payloads.decodeRequest(Unsigned.U32, format, request),
+                    )
+                Payloads.encodeResponse(Unsigned.U32, format, response)
             }
             "handle" -> {
-                val response: Int =
+                val response: UInt =
                     this.service.handle(
                         context,
-                        Payloads.decodeRequest(Scalars.U32, format, request),
+                        Payloads.decodeRequest(Unsigned.U32, format, request),
                     )
-                Payloads.encodeResponse(Scalars.U32, format, response)
+                Payloads.encodeResponse(Unsigned.U32, format, response)
             }
             "new" -> {
-                val response: Int =
-                    this.service.new(context, Payloads.decodeRequest(Scalars.U32, format, request))
-                Payloads.encodeResponse(Scalars.U32, format, response)
+                val response: UInt =
+                    this.service.new(context, Payloads.decodeRequest(Unsigned.U32, format, request))
+                Payloads.encodeResponse(Unsigned.U32, format, response)
             }
             else -> throw ServiceException(ServiceErrorReason.NOT_FOUND)
         }

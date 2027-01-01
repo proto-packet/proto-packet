@@ -40,7 +40,7 @@ class EnumFields(
     /** An optional enum field. */
     override val two: Color? = null,
     /** A field after the enum fields. */
-    override val three: Byte,
+    override val three: UByte,
     /** A boxed enum field of a type named with its mod path. */
     override val four: Level,
 ) : Packet, Comparable<EnumFields>, EnumFieldsView {
@@ -48,7 +48,7 @@ class EnumFields(
     fun copy(
         one: Color = this.one,
         two: Color? = this.two,
-        three: Byte = this.three,
+        three: UByte = this.three,
         four: Level = this.four,
     ): EnumFields = EnumFields(one, two, three, four)
 
@@ -70,7 +70,7 @@ class EnumFields(
             this.two.writeJson(writer)
         }
         writer.name("three")
-        writer.value(this.three.toUByte().toLong())
+        writer.value(this.three.toLong())
         writer.name("four")
         this.four.writeJson(writer)
         writer.endObject()
@@ -88,7 +88,7 @@ class EnumFields(
         if (order != 0) {
             return order
         }
-        order = this.three.toUByte().compareTo(other.three.toUByte())
+        order = this.three.compareTo(other.three)
         if (order != 0) {
             return order
         }
@@ -126,7 +126,7 @@ class EnumFields(
             text.append(this.two)
         }
         text.append(", three=")
-        text.append(this.three.toUByte())
+        text.append(this.three)
         text.append(", four=")
         text.append(this.four)
         return text.append(')').toString()
@@ -172,7 +172,7 @@ class EnumFields(
                 if (Read.u16(bytes, start + 2).toInt() != 0)
                     Color.fromTagNumber(Read.enumTag(bytes, start + 2))
                 else null
-            val three: Byte = Read.u8(bytes, start + 4)
+            val three: UByte = Read.u8(bytes, start + 4).toUByte()
             val four: Level = Level.fromTagNumber(Read.enumTag(bytes, start + 5))
             return EnumFields(one, two, three, four)
         }
@@ -202,7 +202,7 @@ class EnumFields(
             reader.enter()
             var one: Color? = null
             var two: Color? = null
-            var three: Byte? = null
+            var three: UByte? = null
             var four: Level? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
@@ -215,7 +215,7 @@ class EnumFields(
                     two = Color.readJson(reader)
                 }
                 Json.element(reader, "three")
-                three = Json.readInt(reader, 0, 0xFF).toByte()
+                three = Json.readInt(reader, 0, 0xFF).toUByte()
                 Json.element(reader, "four")
                 four = Level.readJson(reader)
                 reader.endArray()
@@ -239,7 +239,7 @@ class EnumFields(
                         }
                         "three" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 2)
-                            three = Json.readInt(reader, 0, 0xFF).toByte()
+                            three = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         "four" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 3)

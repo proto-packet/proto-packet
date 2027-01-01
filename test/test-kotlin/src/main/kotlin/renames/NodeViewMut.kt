@@ -9,5 +9,5 @@ package renames
  */
 interface NodeViewMut : NodeView {
     /** Sets the `value` field. */
-    fun setValue(value: Byte)
+    fun setValue(value: UByte)
 }

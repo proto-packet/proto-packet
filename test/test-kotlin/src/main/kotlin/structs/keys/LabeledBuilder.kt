@@ -11,7 +11,7 @@ class LabeledBuilder(
     /** The message field, which is in the tail. */
     val label: Source<Label>,
     /** The field in the header, which comes first in the bytes. */
-    val number: Byte,
+    val number: UByte,
 ) : Source<Labeled> {
     override fun encodeTo(writer: Writer) {
         writer.enter()

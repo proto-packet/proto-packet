@@ -11,7 +11,7 @@ import io.github.protopacket.Source
  */
 interface ForkView : Source<Fork> {
     /** The value. */
-    val value: Int
+    val value: UInt
 
     /** The two branches. */
     val branches: List<ForkView>?

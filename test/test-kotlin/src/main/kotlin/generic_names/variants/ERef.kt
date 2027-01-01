@@ -21,7 +21,8 @@ private constructor(
 
     override fun isNone(): Boolean = tagNumber() == 1
 
-    override fun asOne(): Byte? = if (tagNumber() == 2) Read.u8(bytes_, start_ + 2) else null
+    override fun asOne(): UByte? =
+        if (tagNumber() == 2) Read.u8(bytes_, start_ + 2).toUByte() else null
 
     /** Decodes the value. */
     fun decode(): E = Views.decode(E.CODEC, bytes_, start_, end_)

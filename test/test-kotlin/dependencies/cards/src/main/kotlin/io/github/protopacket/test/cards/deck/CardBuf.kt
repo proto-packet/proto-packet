@@ -13,7 +13,7 @@ import io.github.protopacket.test.core.money.AmountRef
 
 /** A buf of a [Card]: its bytes, which its setters rewrite. */
 class CardBuf private constructor(private var bytes_: ByteArray) : CardView, CardViewMut {
-    override val rank: Byte
+    override val rank: UByte
         get() = asRef().rank
 
     override val price: AmountRef
@@ -23,7 +23,7 @@ class CardBuf private constructor(private var bytes_: ByteArray) : CardView, Car
     fun asRef(): CardRef = CardRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `rank` field. */
-    override fun setRank(rank: Byte) {
+    override fun setRank(rank: UByte) {
         Structs.putByte(bytes_, 0, rank.toInt())
     }
 

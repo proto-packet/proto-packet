@@ -8,19 +8,19 @@ import io.github.protopacket.Writer
 /** A builder of a [Vec3], which encodes its fields without creating the struct. */
 class Vec3Builder(
     /** A renamed field. */
-    val first: kotlin.Int,
+    val first: UInt,
     /** A field named like a keyword. */
-    val when_: kotlin.Int,
+    val when_: UInt,
     /** A field named like a function of the struct. */
-    val copy_: kotlin.Int,
+    val copy_: UInt,
     /** A field of a type named like a Kotlin type. */
     val count: Source<Int>,
 ) : Source<Vec3> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.first)
-        writer.writeInt(this.when_)
-        writer.writeInt(this.copy_)
+        writer.writeInt(this.first.toInt())
+        writer.writeInt(this.when_.toInt())
+        writer.writeInt(this.copy_.toInt())
         this.count.encodeTo(writer)
         writer.exit()
     }

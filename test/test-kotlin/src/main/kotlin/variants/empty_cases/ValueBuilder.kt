@@ -31,7 +31,8 @@ private constructor(
 
         /** Creates a builder of the `Number` case. */
         @JvmStatic
-        fun number(value: Int): ValueBuilder = ValueBuilder(2) { writer -> writer.writeInt(value) }
+        fun number(value: UInt): ValueBuilder =
+            ValueBuilder(2) { writer -> writer.writeInt(value.toInt()) }
 
         /** Creates a builder of the `Unknown` case. */
         @JvmStatic fun unknown(): ValueBuilder = ValueBuilder(3, null)

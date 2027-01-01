@@ -20,16 +20,16 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : ClearNamesView {
-    override val name: Byte?
+    override val name: UByte?
         get() =
             Messages.find(bytes_, start_, end_, 1).let {
-                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it)).toUByte()
             }
 
-    override val clearName: Byte?
+    override val clearName: UByte?
         get() =
             Messages.find(bytes_, start_, end_, 2).let {
-                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u8(bytes_, Read.rangeStart(it)).toUByte()
             }
 
     override val unknownFields: List<UnknownField>

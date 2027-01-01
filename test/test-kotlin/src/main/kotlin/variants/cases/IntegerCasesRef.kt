@@ -20,13 +20,17 @@ private constructor(
 ) : IntegerCasesView {
     override fun tagNumber(): Int = Views.enumTag(bytes_, start_)
 
-    override fun asOne(): Byte? = if (tagNumber() == 1) Read.u8(bytes_, start_ + 2) else null
+    override fun asOne(): UByte? =
+        if (tagNumber() == 1) Read.u8(bytes_, start_ + 2).toUByte() else null
 
-    override fun asTwo(): Short? = if (tagNumber() == 2) Read.u16(bytes_, start_ + 2) else null
+    override fun asTwo(): UShort? =
+        if (tagNumber() == 2) Read.u16(bytes_, start_ + 2).toUShort() else null
 
-    override fun asThree(): Int? = if (tagNumber() == 3) Read.u32(bytes_, start_ + 2) else null
+    override fun asThree(): UInt? =
+        if (tagNumber() == 3) Read.u32(bytes_, start_ + 2).toUInt() else null
 
-    override fun asFour(): Long? = if (tagNumber() == 4) Read.u64(bytes_, start_ + 2) else null
+    override fun asFour(): ULong? =
+        if (tagNumber() == 4) Read.u64(bytes_, start_ + 2).toULong() else null
 
     override fun asFive(): Int128? = if (tagNumber() == 5) Read.u128(bytes_, start_ + 2) else null
 

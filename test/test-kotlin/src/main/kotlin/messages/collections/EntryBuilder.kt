@@ -12,7 +12,7 @@ class EntryBuilder(
     /** The key. */
     val key: String? = null,
     /** The value. */
-    val value: Int? = null,
+    val value: UInt? = null,
     unknownFields: Collection<UnknownField> = emptyList(),
 ) : Source<Entry> {
     /**
@@ -47,7 +47,7 @@ class EntryBuilder(
             }
             if (this.value != null) {
                 index = Messages.startField(writer, ends, index)
-                writer.writeInt(this.value)
+                writer.writeInt(this.value.toInt())
             }
             Messages.writeUnknownFields(writer, this.unknownFields, 2, 65536, ends, index)
         }

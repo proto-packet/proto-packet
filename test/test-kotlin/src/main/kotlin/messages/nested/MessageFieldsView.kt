@@ -17,5 +17,5 @@ interface MessageFieldsView : Source<MessageFields> {
     val two: LabelView?
 
     /** A fixed-size field, after the message fields. */
-    val three: Int
+    val three: UInt
 }

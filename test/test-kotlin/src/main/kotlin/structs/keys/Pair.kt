@@ -28,12 +28,12 @@ import io.github.protopacket.json.JsonWriter
  */
 class Pair(
     /** The optional field. */
-    override val first: Byte? = null,
+    override val first: UByte? = null,
     /** The field after it. */
-    override val second: Short,
+    override val second: UShort,
 ) : Packet, Comparable<Pair>, PairView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(first: Byte? = this.first, second: Short = this.second): Pair = Pair(first, second)
+    fun copy(first: UByte? = this.first, second: UShort = this.second): Pair = Pair(first, second)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
@@ -51,10 +51,10 @@ class Pair(
         writer.beginObject()
         if (this.first != null) {
             writer.name("first")
-            writer.value(this.first.toUByte().toLong())
+            writer.value(this.first.toLong())
         }
         writer.name("second")
-        writer.value(this.second.toUShort().toLong())
+        writer.value(this.second.toLong())
         writer.endObject()
     }
 
@@ -62,11 +62,11 @@ class Pair(
         var order: Int =
             if (this.first == null || other.first == null)
                 (this.first != null).compareTo(other.first != null)
-            else this.first.toUByte().compareTo(other.first.toUByte())
+            else this.first.compareTo(other.first)
         if (order != 0) {
             return order
         }
-        order = this.second.toUShort().compareTo(other.second.toUShort())
+        order = this.second.compareTo(other.second)
         if (order != 0) {
             return order
         }
@@ -89,10 +89,10 @@ class Pair(
         if (this.first == null) {
             text.append("null")
         } else {
-            text.append(this.first.toUByte())
+            text.append(this.first)
         }
         text.append(", second=")
-        text.append(this.second.toUShort())
+        text.append(this.second)
         return text.append(')').toString()
     }
 
@@ -128,13 +128,13 @@ class Pair(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Pair {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 4)
-            val first: Byte? =
-                if (Read.bit(bytes, start + 3, 0)) Read.u8(bytes, start)
+            val first: UByte? =
+                if (Read.bit(bytes, start + 3, 0)) Read.u8(bytes, start).toUByte()
                 else {
                     Read.checkAbsent(bytes, start, 1)
                     null
                 }
-            val second: Short = Read.u16(bytes, start + 1)
+            val second: UShort = Read.u16(bytes, start + 1).toUShort()
             Read.checkBitPadding(bytes, start + 3, 1)
             return Pair(first, second)
         }
@@ -162,18 +162,18 @@ class Pair(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Pair {
             reader.enter()
-            var first: Byte? = null
-            var second: Short? = null
+            var first: UByte? = null
+            var second: UShort? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "first")
                 if (reader.peek() == JsonReader.Token.NULL) {
                     reader.nextNull()
                 } else {
-                    first = Json.readInt(reader, 0, 0xFF).toByte()
+                    first = Json.readInt(reader, 0, 0xFF).toUByte()
                 }
                 Json.element(reader, "second")
-                second = Json.readInt(reader, 0, 0xFFFF).toShort()
+                second = Json.readInt(reader, 0, 0xFFFF).toUShort()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -186,12 +186,12 @@ class Pair(
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                first = Json.readInt(reader, 0, 0xFF).toByte()
+                                first = Json.readInt(reader, 0, 0xFF).toUByte()
                             }
                         }
                         "second" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                            second = Json.readInt(reader, 0, 0xFFFF).toShort()
+                            second = Json.readInt(reader, 0, 0xFFFF).toUShort()
                         }
                         else -> reader.skipValue()
                     }

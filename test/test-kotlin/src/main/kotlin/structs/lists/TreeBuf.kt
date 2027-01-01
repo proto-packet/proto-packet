@@ -14,7 +14,7 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Tree]: its bytes, which its setters rewrite. */
 class TreeBuf private constructor(private var bytes_: ByteArray) : TreeView, TreeViewMut {
-    override val value: Int
+    override val value: UInt
         get() = asRef().value
 
     override val children: List<TreeRef>
@@ -24,8 +24,8 @@ class TreeBuf private constructor(private var bytes_: ByteArray) : TreeView, Tre
     fun asRef(): TreeRef = TreeRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `value` field. */
-    override fun setValue(value: Int) {
-        Structs.putInt(bytes_, 0, value)
+    override fun setValue(value: UInt) {
+        Structs.putInt(bytes_, 0, value.toInt())
     }
 
     /** Sets the `children` field. */

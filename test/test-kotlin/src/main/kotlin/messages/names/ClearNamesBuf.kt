@@ -18,10 +18,10 @@ import io.github.protopacket.types.UnknownField
  */
 class ClearNamesBuf private constructor(private var bytes_: ByteArray) :
     ClearNamesView, MutableMessage<ClearNames> {
-    override val name: Byte?
+    override val name: UByte?
         get() = asRef().name
 
-    override val clearName: Byte?
+    override val clearName: UByte?
         get() = asRef().clearName
 
     override val unknownFields: List<UnknownField>
@@ -37,7 +37,7 @@ class ClearNamesBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setName(name: Byte?) {
+    fun setName(name: UByte?) {
         if (name == null) {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
@@ -53,7 +53,7 @@ class ClearNamesBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setClearName(clearName: Byte?) {
+    fun setClearName(clearName: UByte?) {
         if (clearName == null) {
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {

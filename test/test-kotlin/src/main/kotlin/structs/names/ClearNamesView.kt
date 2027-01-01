@@ -11,8 +11,8 @@ import io.github.protopacket.Source
  */
 interface ClearNamesView : Source<ClearNames> {
     /** A field without a clear function, since it isn't optional. */
-    val name: Byte
+    val name: UByte
 
     /** A field named like the clear function of `name`. */
-    val clearName: Byte
+    val clearName: UByte
 }

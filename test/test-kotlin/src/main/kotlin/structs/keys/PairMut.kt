@@ -21,10 +21,10 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : PairView, PairViewMut {
-    override val first: Byte?
+    override val first: UByte?
         get() = asRef().first
 
-    override val second: Short
+    override val second: UShort
         get() = asRef().second
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
@@ -48,7 +48,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    override fun setFirst(first: Byte?) {
+    override fun setFirst(first: UByte?) {
         if (first == null) {
             Structs.clear(bytes_, start_, 1)
             Structs.setBit(bytes_, start_ + 3, 0, false)
@@ -59,7 +59,7 @@ private constructor(
     }
 
     /** Sets the `second` field. */
-    override fun setSecond(second: Short) {
+    override fun setSecond(second: UShort) {
         Structs.putShort(bytes_, start_ + 1, second.toInt())
     }
 

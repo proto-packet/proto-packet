@@ -10,9 +10,9 @@ import io.github.protopacket.types.UnknownField
 /** A builder of a [ClearNames], which encodes its fields without creating the message. */
 class ClearNamesBuilder(
     /** A field without a clear function, since a buf sets it from its value. */
-    val name: Byte? = null,
+    val name: UByte? = null,
     /** A field named like the clear function of `name`. */
-    val clearName: Byte? = null,
+    val clearName: UByte? = null,
     unknownFields: Collection<UnknownField> = emptyList(),
 ) : Source<ClearNames> {
     /**

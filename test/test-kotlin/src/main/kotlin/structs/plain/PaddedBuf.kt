@@ -11,23 +11,23 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Padded]: its bytes, which its setters rewrite. */
 class PaddedBuf private constructor(private var bytes_: ByteArray) : PaddedView, PaddedViewMut {
-    override val small: Byte
+    override val small: UByte
         get() = asRef().small
 
-    override val large: Int
+    override val large: UInt
         get() = asRef().large
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): PaddedRef = PaddedRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `small` field. */
-    override fun setSmall(small: Byte) {
+    override fun setSmall(small: UByte) {
         Structs.putByte(bytes_, 0, small.toInt())
     }
 
     /** Sets the `large` field. */
-    override fun setLarge(large: Int) {
-        Structs.putInt(bytes_, 1, large)
+    override fun setLarge(large: UInt) {
+        Structs.putInt(bytes_, 1, large.toInt())
     }
 
     /** Decodes the value. */

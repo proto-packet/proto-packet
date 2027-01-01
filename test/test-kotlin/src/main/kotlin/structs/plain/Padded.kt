@@ -28,35 +28,35 @@ import io.github.protopacket.json.JsonWriter
  */
 class Padded(
     /** The small field. */
-    override val small: Byte,
+    override val small: UByte,
     /** The large field. */
-    override val large: Int,
+    override val large: UInt,
 ) : Packet, Comparable<Padded>, PaddedView {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(small: Byte = this.small, large: Int = this.large): Padded = Padded(small, large)
+    fun copy(small: UByte = this.small, large: UInt = this.large): Padded = Padded(small, large)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
         writer.writeByte(this.small.toInt())
-        writer.writeInt(this.large)
+        writer.writeInt(this.large.toInt())
         writer.exit()
     }
 
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("small")
-        writer.value(this.small.toUByte().toLong())
+        writer.value(this.small.toLong())
         writer.name("large")
-        writer.value(this.large.toUInt().toLong())
+        writer.value(this.large.toLong())
         writer.endObject()
     }
 
     override fun compareTo(other: Padded): Int {
-        var order: Int = this.small.toUByte().compareTo(other.small.toUByte())
+        var order: Int = this.small.compareTo(other.small)
         if (order != 0) {
             return order
         }
-        order = this.large.toUInt().compareTo(other.large.toUInt())
+        order = this.large.compareTo(other.large)
         if (order != 0) {
             return order
         }
@@ -76,9 +76,9 @@ class Padded(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Padded(")
         text.append("small=")
-        text.append(this.small.toUByte())
+        text.append(this.small)
         text.append(", large=")
-        text.append(this.large.toUInt())
+        text.append(this.large)
         return text.append(')').toString()
     }
 
@@ -115,8 +115,8 @@ class Padded(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): Padded {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 5)
-            val small: Byte = Read.u8(bytes, start)
-            val large: Int = Read.u32(bytes, start + 1)
+            val small: UByte = Read.u8(bytes, start).toUByte()
+            val large: UInt = Read.u32(bytes, start + 1).toUInt()
             return Padded(small, large)
         }
 
@@ -143,14 +143,14 @@ class Padded(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Padded {
             reader.enter()
-            var small: Byte? = null
-            var large: Int? = null
+            var small: UByte? = null
+            var large: UInt? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "small")
-                small = Json.readInt(reader, 0, 0xFF).toByte()
+                small = Json.readInt(reader, 0, 0xFF).toUByte()
                 Json.element(reader, "large")
-                large = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                large = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -160,11 +160,11 @@ class Padded(
                     when (name) {
                         "small" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            small = Json.readInt(reader, 0, 0xFF).toByte()
+                            small = Json.readInt(reader, 0, 0xFF).toUByte()
                         }
                         "large" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 1)
-                            large = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            large = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         else -> reader.skipValue()
                     }

@@ -9,5 +9,5 @@ package renames
  */
 interface CamelViewMut : CamelView {
     /** Sets the `fooBar` field. */
-    fun setFooBar(fooBar: Byte)
+    fun setFooBar(fooBar: UByte)
 }

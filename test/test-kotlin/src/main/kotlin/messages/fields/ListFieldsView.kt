@@ -20,7 +20,7 @@ interface ListFieldsView : MessageView<ListFields> {
     val two: ByteList?
 
     /** A map field. */
-    val three: Map<String, Byte>?
+    val three: Map<String, UByte>?
 
     /**
      * The fields the message doesn't know, which it writes back.

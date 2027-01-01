@@ -17,7 +17,8 @@ import io.github.protopacket.json.JsonReader
 import io.github.protopacket.json.JsonWriter
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.Date
-import io.github.protopacket.types.ShortList
+import io.github.protopacket.unsigned.UShortList
+import io.github.protopacket.unsigned.Unsigned
 import java.util.SortedMap
 import java.util.UUID
 
@@ -61,39 +62,39 @@ import java.util.UUID
 class KeyOrder
 private constructor(
     /** Signed integers, by number. */
-    override val signed: SortedMap<Int, Byte>,
+    override val signed: SortedMap<Int, UByte>,
     /** Chars, by number. */
-    override val chars: SortedMap<Int, Byte>,
+    override val chars: SortedMap<Int, UByte>,
     /** Floats, by number with the NaN last. */
-    override val floats: SortedMap<Float, Byte>,
+    override val floats: SortedMap<Float, UByte>,
     /** Dates, by number. */
-    override val dates: SortedMap<Date, Byte>,
+    override val dates: SortedMap<Date, UByte>,
     /** UUIDs, by bytes. */
-    override val ids: SortedMap<UUID, Byte>,
+    override val ids: SortedMap<UUID, UByte>,
     /** Lists, by the elements, with a list after the lists it extends. */
-    override val lists: SortedMap<ByteList, Byte>,
+    override val lists: SortedMap<ByteList, UByte>,
     /** Arrays, by the elements. */
-    override val arrays: SortedMap<ShortList, Byte>,
+    override val arrays: SortedMap<UShortList, UByte>,
     /** Maps, by the entries, with a map after the maps it extends. */
-    override val maps: SortedMap<SortedMap<Byte, Byte>, Byte>,
+    override val maps: SortedMap<SortedMap<UByte, UByte>, UByte>,
     /** Structs with an optional field. */
-    override val pairs: SortedMap<Pair, Byte>,
+    override val pairs: SortedMap<Pair, UByte>,
     /** Structs with a message field. */
-    override val labeled: SortedMap<Labeled, Byte>,
+    override val labeled: SortedMap<Labeled, UByte>,
     unit: Unit,
 ) : Packet, Comparable<KeyOrder>, KeyOrderView {
     /** Creates a new [KeyOrder]. */
     constructor(
-        signed: Map<Int, Byte>,
-        chars: Map<Int, Byte>,
-        floats: Map<Float, Byte>,
-        dates: Map<Date, Byte>,
-        ids: Map<UUID, Byte>,
-        lists: Map<ByteList, Byte>,
-        arrays: Map<ShortList, Byte>,
-        maps: Map<SortedMap<Byte, Byte>, Byte>,
-        pairs: Map<Pair, Byte>,
-        labeled: Map<Labeled, Byte>,
+        signed: Map<Int, UByte>,
+        chars: Map<Int, UByte>,
+        floats: Map<Float, UByte>,
+        dates: Map<Date, UByte>,
+        ids: Map<UUID, UByte>,
+        lists: Map<ByteList, UByte>,
+        arrays: Map<UShortList, UByte>,
+        maps: Map<SortedMap<UByte, UByte>, UByte>,
+        pairs: Map<Pair, UByte>,
+        labeled: Map<Labeled, UByte>,
     ) : this(
         Containers.copyMap(signed, Scalars.I32),
         Containers.copyMap(chars, Scalars.CHAR),
@@ -110,16 +111,16 @@ private constructor(
 
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
-        signed: Map<Int, Byte> = this.signed,
-        chars: Map<Int, Byte> = this.chars,
-        floats: Map<Float, Byte> = this.floats,
-        dates: Map<Date, Byte> = this.dates,
-        ids: Map<UUID, Byte> = this.ids,
-        lists: Map<ByteList, Byte> = this.lists,
-        arrays: Map<ShortList, Byte> = this.arrays,
-        maps: Map<SortedMap<Byte, Byte>, Byte> = this.maps,
-        pairs: Map<Pair, Byte> = this.pairs,
-        labeled: Map<Labeled, Byte> = this.labeled,
+        signed: Map<Int, UByte> = this.signed,
+        chars: Map<Int, UByte> = this.chars,
+        floats: Map<Float, UByte> = this.floats,
+        dates: Map<Date, UByte> = this.dates,
+        ids: Map<UUID, UByte> = this.ids,
+        lists: Map<ByteList, UByte> = this.lists,
+        arrays: Map<UShortList, UByte> = this.arrays,
+        maps: Map<SortedMap<UByte, UByte>, UByte> = this.maps,
+        pairs: Map<Pair, UByte> = this.pairs,
+        labeled: Map<Labeled, UByte> = this.labeled,
     ): KeyOrder = KeyOrder(signed, chars, floats, dates, ids, lists, arrays, maps, pairs, labeled)
 
     override fun encodeTo(writer: Writer) {
@@ -280,29 +281,29 @@ private constructor(
                 ::readJson,
             )
 
-        private val SIGNED_CODEC: Codec<SortedMap<Int, Byte>> =
-            Containers.map(Scalars.I32, Scalars.U8)
-        private val CHARS_CODEC: Codec<SortedMap<Int, Byte>> =
-            Containers.map(Scalars.CHAR, Scalars.U8)
-        private val FLOATS_CODEC: Codec<SortedMap<Float, Byte>> =
-            Containers.map(Scalars.F32, Scalars.U8)
-        private val DATES_CODEC: Codec<SortedMap<Date, Byte>> =
-            Containers.map(Scalars.DATE, Scalars.U8)
-        private val IDS_CODEC: Codec<SortedMap<UUID, Byte>> =
-            Containers.map(Scalars.UUID_CODEC, Scalars.U8)
-        private val LISTS_CODEC: Codec<SortedMap<ByteList, Byte>> =
-            Containers.map(Lists.U8_LIST, Scalars.U8)
-        private val ARRAYS_CODEC: Codec<SortedMap<ShortList, Byte>> =
-            Containers.map(Lists.u16List(2), Scalars.U8)
-        private val MAPS_CODEC: Codec<SortedMap<SortedMap<Byte, Byte>, Byte>> =
-            Containers.map(Containers.map(Scalars.U8, Scalars.U8), Scalars.U8)
-        private val PAIRS_CODEC: Codec<SortedMap<Pair, Byte>> =
-            Containers.map(Pair.CODEC, Scalars.U8)
-        private val LABELED_CODEC: Codec<SortedMap<Labeled, Byte>> =
-            Containers.map(Labeled.CODEC, Scalars.U8)
-        private val ARRAYS_ELEMENT_CODEC: Codec<ShortList> = Lists.u16List(2)
-        private val MAPS_ELEMENT_CODEC: Codec<SortedMap<Byte, Byte>> =
-            Containers.map(Scalars.U8, Scalars.U8)
+        private val SIGNED_CODEC: Codec<SortedMap<Int, UByte>> =
+            Containers.map(Scalars.I32, Unsigned.U8)
+        private val CHARS_CODEC: Codec<SortedMap<Int, UByte>> =
+            Containers.map(Scalars.CHAR, Unsigned.U8)
+        private val FLOATS_CODEC: Codec<SortedMap<Float, UByte>> =
+            Containers.map(Scalars.F32, Unsigned.U8)
+        private val DATES_CODEC: Codec<SortedMap<Date, UByte>> =
+            Containers.map(Scalars.DATE, Unsigned.U8)
+        private val IDS_CODEC: Codec<SortedMap<UUID, UByte>> =
+            Containers.map(Scalars.UUID_CODEC, Unsigned.U8)
+        private val LISTS_CODEC: Codec<SortedMap<ByteList, UByte>> =
+            Containers.map(Lists.U8_LIST, Unsigned.U8)
+        private val ARRAYS_CODEC: Codec<SortedMap<UShortList, UByte>> =
+            Containers.map(Unsigned.u16List(2), Unsigned.U8)
+        private val MAPS_CODEC: Codec<SortedMap<SortedMap<UByte, UByte>, UByte>> =
+            Containers.map(Containers.map(Unsigned.U8, Unsigned.U8), Unsigned.U8)
+        private val PAIRS_CODEC: Codec<SortedMap<Pair, UByte>> =
+            Containers.map(Pair.CODEC, Unsigned.U8)
+        private val LABELED_CODEC: Codec<SortedMap<Labeled, UByte>> =
+            Containers.map(Labeled.CODEC, Unsigned.U8)
+        private val ARRAYS_ELEMENT_CODEC: Codec<UShortList> = Unsigned.u16List(2)
+        private val MAPS_ELEMENT_CODEC: Codec<SortedMap<UByte, UByte>> =
+            Containers.map(Unsigned.U8, Unsigned.U8)
 
         /**
          * Decodes a value from all of the `bytes`.
@@ -329,43 +330,43 @@ private constructor(
             val ends: Int = start
             var entryStart: Int = ends + 36
             var entryEnd: Int = Read.end(bytes, ends, 0, entryStart, end)
-            val signed: SortedMap<Int, Byte> =
+            val signed: SortedMap<Int, UByte> =
                 SIGNED_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 1, entryStart, end)
-            val chars: SortedMap<Int, Byte> =
+            val chars: SortedMap<Int, UByte> =
                 CHARS_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 2, entryStart, end)
-            val floats: SortedMap<Float, Byte> =
+            val floats: SortedMap<Float, UByte> =
                 FLOATS_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 3, entryStart, end)
-            val dates: SortedMap<Date, Byte> =
+            val dates: SortedMap<Date, UByte> =
                 DATES_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 4, entryStart, end)
-            val ids: SortedMap<UUID, Byte> =
+            val ids: SortedMap<UUID, UByte> =
                 IDS_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 5, entryStart, end)
-            val lists: SortedMap<ByteList, Byte> =
+            val lists: SortedMap<ByteList, UByte> =
                 LISTS_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 6, entryStart, end)
-            val arrays: SortedMap<ShortList, Byte> =
+            val arrays: SortedMap<UShortList, UByte> =
                 ARRAYS_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 7, entryStart, end)
-            val maps: SortedMap<SortedMap<Byte, Byte>, Byte> =
+            val maps: SortedMap<SortedMap<UByte, UByte>, UByte> =
                 MAPS_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = Read.end(bytes, ends, 8, entryStart, end)
-            val pairs: SortedMap<Pair, Byte> =
+            val pairs: SortedMap<Pair, UByte> =
                 PAIRS_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             entryStart = entryEnd
             entryEnd = end
-            val labeled: SortedMap<Labeled, Byte> =
+            val labeled: SortedMap<Labeled, UByte> =
                 LABELED_CODEC.decode(bytes, entryStart, entryEnd, levels_ - 1)
             return KeyOrder(
                 signed,
@@ -405,16 +406,16 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): KeyOrder {
             reader.enter()
-            var signed: SortedMap<Int, Byte>? = null
-            var chars: SortedMap<Int, Byte>? = null
-            var floats: SortedMap<Float, Byte>? = null
-            var dates: SortedMap<Date, Byte>? = null
-            var ids: SortedMap<UUID, Byte>? = null
-            var lists: SortedMap<ByteList, Byte>? = null
-            var arrays: SortedMap<ShortList, Byte>? = null
-            var maps: SortedMap<SortedMap<Byte, Byte>, Byte>? = null
-            var pairs: SortedMap<Pair, Byte>? = null
-            var labeled: SortedMap<Labeled, Byte>? = null
+            var signed: SortedMap<Int, UByte>? = null
+            var chars: SortedMap<Int, UByte>? = null
+            var floats: SortedMap<Float, UByte>? = null
+            var dates: SortedMap<Date, UByte>? = null
+            var ids: SortedMap<UUID, UByte>? = null
+            var lists: SortedMap<ByteList, UByte>? = null
+            var arrays: SortedMap<UShortList, UByte>? = null
+            var maps: SortedMap<SortedMap<UByte, UByte>, UByte>? = null
+            var pairs: SortedMap<Pair, UByte>? = null
+            var labeled: SortedMap<Labeled, UByte>? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "signed")

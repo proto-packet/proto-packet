@@ -20,21 +20,21 @@ class VariantTest {
 
     @Test
     fun cases() {
-        val shape: Shape = Shape.Square(Point(1, 2))
+        val shape: Shape = Shape.Square(Point(1u, 2u))
         assertEquals(2, shape.tagNumber())
         assertEquals(shape, Shape.decode(shape.encode()))
         assertEquals("""{"Square":{"x":1,"y":2}}""", shape.toJson())
         assertEquals(shape, Shape.fromJson(shape.toJson()))
         assertEquals("Square(value=Point(x=1, y=2))", shape.toString())
-        val area: Int =
+        val area: UInt =
             when (shape) {
-                is Shape.Circle -> 3 * shape.value * shape.value
-                is Shape.Square -> 1
-                is Shape.Text -> 0
-                is Shape.Flag -> 0
-                is Shape.Unrecognized -> -1
+                is Shape.Circle -> 3u * shape.value * shape.value
+                is Shape.Square -> 1u
+                is Shape.Text -> 0u
+                is Shape.Flag -> 0u
+                is Shape.Unrecognized -> 0u
             }
-        assertEquals(1, area)
+        assertEquals(1u, area)
     }
 
     @Test
@@ -67,7 +67,7 @@ class VariantTest {
         assertEquals(absent, IntegerCases.decode(absent.encode()))
         assertEquals("""{"One":null}""", absent.toJson())
         assertEquals(absent, IntegerCases.fromJson(absent.toJson()))
-        val present = IntegerCases.One(0xFF.toByte())
+        val present = IntegerCases.One(0xFF.toUByte())
         assertEquals("""{"One":255}""", present.toJson())
         assertEquals(present, IntegerCases.decode(present.encode()))
         assertEquals(FloatCases.One(0f), FloatCases.One(-0.0f))
@@ -76,7 +76,7 @@ class VariantTest {
 
     @Test
     fun orderIsTheOrderOfTheBytes() {
-        assertTrue(Shape.Circle(2) < Shape.Circle(1).let { Shape.Text("a") })
-        assertTrue(Shape.Circle(1) < Shape.Circle(2))
+        assertTrue(Shape.Circle(2u) < Shape.Circle(1u).let { Shape.Text("a") })
+        assertTrue(Shape.Circle(1u) < Shape.Circle(2u))
     }
 }

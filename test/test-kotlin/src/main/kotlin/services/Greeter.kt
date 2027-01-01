@@ -4,7 +4,7 @@ package services
 
 import enums.colors.Color
 import io.github.protopacket.service.ServiceException
-import io.github.protopacket.types.IntList
+import io.github.protopacket.unsigned.UIntList
 import java.util.Optional
 import structs.nested.Point
 
@@ -51,12 +51,12 @@ interface Greeter<C> {
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun color(context: C, request: Short): Optional<Color>
+    @Throws(ServiceException::class) fun color(context: C, request: UShort): Optional<Color>
 
     /**
      * Adds the numbers. (a list request)
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun sum(context: C, request: IntList): Long
+    @Throws(ServiceException::class) fun sum(context: C, request: UIntList): ULong
 }

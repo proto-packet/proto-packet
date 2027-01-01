@@ -25,5 +25,5 @@ interface Carts<C> {
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun count(context: C, request: Int): Int
+    @Throws(ServiceException::class) fun count(context: C, request: UInt): UInt
 }
