@@ -390,9 +390,9 @@ impl CppGenerator {
         let root: &str = cx
             .dependency_package(mod_path)
             .expect("the dependency has a package");
-        let mut mod_names = mod_path.mod_names();
-        let _mount = mod_names.next();
-        let folder: PathBuf = self.folder_of_mods(Some(root), mod_names);
+        let (_, rest) = mod_path.split_first();
+        let folder: PathBuf =
+            self.folder_of_mods(Some(root), rest.into_iter().flat_map(|r| r.mod_names()));
         let stem: String = snake_case(cx.type_cpp_name(to));
         let path: PathBuf = folder.join(format!("{stem}.{extension}"));
         self.path_parts(path.as_path()).join("/")

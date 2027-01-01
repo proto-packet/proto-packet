@@ -61,14 +61,13 @@ impl<'a> ModuleContext<'a> {
                 .dependency_file_with_mod_path(mod_path.value())
                 .is_some()
             {
-                let mut mod_names = mod_path.mod_names();
-                let mount: ModNameRef<'_> = mod_names
-                    .next()
-                    .expect("the schema file of a dependency is in the mod it is mounted on");
+                let (mount, rest) = mod_path.split_first();
                 let root: &str = project
                     .mount_package(mount, Language::Python.config_mod())
                     .expect("checked in check_names");
-                let stripped: Vec<String> = mod_names
+                let stripped: Vec<String> = rest
+                    .into_iter()
+                    .flat_map(|rest| rest.mod_names())
                     .map(|name: ModNameRef<'_>| generator.mod_file_name(name))
                     .collect();
                 (Some(root.to_string()), stripped)

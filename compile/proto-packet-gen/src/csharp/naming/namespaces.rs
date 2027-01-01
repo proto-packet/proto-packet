@@ -99,11 +99,10 @@ impl CSharpGenerator {
             if !file.is_direct() {
                 continue;
             }
-            let mut mod_names = mod_path.mod_names();
-            let mount: ModNameRef<'_> = mod_names
-                .next()
-                .expect("the schema file of a dependency is in the mod it is mounted on");
-            let stripped: Vec<&str> = mod_names
+            let (mount, rest) = mod_path.split_first();
+            let stripped: Vec<&str> = rest
+                .into_iter()
+                .flat_map(|rest| rest.mod_names())
                 .map(|mod_name: ModNameRef<'_>| mod_name.value())
                 .collect();
             by_mount.entry(mount.value()).or_default().push((

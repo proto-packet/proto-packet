@@ -198,9 +198,11 @@ impl CppGenerator {
         mod_path: ModPathRef<'_>,
     ) -> String {
         if let Some(dep_package) = cx.dependency_package(mod_path) {
-            let mut mod_names = mod_path.mod_names();
-            let _mount = mod_names.next();
-            self.namespace_of_mods(Some(dep_package), mod_names)
+            let (_, rest) = mod_path.split_first();
+            self.namespace_of_mods(
+                Some(dep_package),
+                rest.into_iter().flat_map(|r| r.mod_names()),
+            )
         } else {
             self.namespace(mod_path)
         }
