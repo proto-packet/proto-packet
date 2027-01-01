@@ -65,20 +65,43 @@ impl Message {
     /// - The `map` function gets the name of the type, the name of the field and its type tag.
     ///
     /// # Errors
-    /// Returns the first error of the `map` function.
+    /// Returns the first error of the `map` function without changing the message.
     pub fn try_map_type_tags<E, F>(&mut self, mut map: F) -> Result<(), E>
     where
         F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
     {
-        for field in &mut self.fields {
-            let type_tag: TypeTag = map(
+        let mut mapped: Vec<TypeTag> = Vec::with_capacity(self.fields.len());
+        self.collect_type_tags(&mut map, &mut mapped)?;
+        self.apply_type_tags(&mut mapped.into_iter());
+        Ok(())
+    }
+
+    /// Collects the mapped type tag of each field into `mapped`.
+    pub(crate) fn collect_type_tags<E, F>(
+        &self,
+        map: &mut F,
+        mapped: &mut Vec<TypeTag>,
+    ) -> Result<(), E>
+    where
+        F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
+    {
+        for field in &self.fields {
+            mapped.push(map(
                 self.type_name.to_ref(),
                 &field.field_name(),
                 &field.type_tag,
-            )?;
-            field.type_tag = type_tag;
+            )?);
         }
         Ok(())
+    }
+
+    /// Sets the type tag of each field from `mapped`.
+    pub(crate) fn apply_type_tags(&mut self, mapped: &mut impl Iterator<Item = TypeTag>) {
+        for field in &mut self.fields {
+            if let Some(type_tag) = mapped.next() {
+                field.type_tag = type_tag;
+            }
+        }
     }
 
     /// Adds the `field`.
