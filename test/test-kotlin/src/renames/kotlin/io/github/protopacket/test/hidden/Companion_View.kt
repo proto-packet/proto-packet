@@ -11,5 +11,5 @@ import io.github.protopacket.Source
  */
 interface Companion_View : Source<Companion_> {
     /** The `x` field. */
-    val x: Int
+    val x: UInt
 }

@@ -8,13 +8,13 @@ import io.github.protopacket.Writer
 /** A builder of a [CODEC_], which encodes its fields without creating the struct. */
 class CODEC_Builder(
     /** The `x` field. */
-    val x: Int,
+    val x: UInt,
     /** A field named like the writer of a buf. */
     val writer: String,
 ) : Source<CODEC_> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.x)
+        writer.writeInt(this.x.toInt())
         writer.writeString(this.writer)
         writer.exit()
     }

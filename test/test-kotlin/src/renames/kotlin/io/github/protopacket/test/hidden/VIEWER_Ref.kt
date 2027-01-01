@@ -20,10 +20,10 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : VIEWER_View {
-    override val x: Int?
+    override val x: UInt?
         get() =
             Messages.find(bytes_, start_, end_, 1).let {
-                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it))
+                if (it < 0) null else Read.u32(bytes_, Read.rangeStart(it)).toUInt()
             }
 
     override val unknownFields: List<UnknownField>

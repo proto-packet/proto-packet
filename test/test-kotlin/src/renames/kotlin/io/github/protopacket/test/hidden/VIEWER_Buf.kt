@@ -18,7 +18,7 @@ import io.github.protopacket.types.UnknownField
  */
 class VIEWER_Buf private constructor(private var bytes_: ByteArray) :
     VIEWER_View, MutableMessage<VIEWER_> {
-    override val x: Int?
+    override val x: UInt?
         get() = asRef().x
 
     override val unknownFields: List<UnknownField>
@@ -34,13 +34,13 @@ class VIEWER_Buf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setX(x: Int?) {
+    fun setX(x: UInt?) {
         if (x == null) {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
             writer.enter()
-            writer.writeInt(x)
+            writer.writeInt(x.toInt())
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
     }

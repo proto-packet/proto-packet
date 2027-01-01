@@ -24,26 +24,26 @@ import io.github.protopacket.json.JsonWriter
  */
 class Companion_(
     /** The `x` field. */
-    override val x: Int
+    override val x: UInt
 ) : Packet, Comparable<Companion_>, Companion_View {
     /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(x: Int = this.x): Companion_ = Companion_(x)
+    fun copy(x: UInt = this.x): Companion_ = Companion_(x)
 
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.x)
+        writer.writeInt(this.x.toInt())
         writer.exit()
     }
 
     override fun writeJson(writer: JsonWriter) {
         writer.beginObject()
         writer.name("x")
-        writer.value(this.x.toUInt().toLong())
+        writer.value(this.x.toLong())
         writer.endObject()
     }
 
     override fun compareTo(other: Companion_): Int {
-        var order: Int = this.x.toUInt().compareTo(other.x.toUInt())
+        var order: Int = this.x.compareTo(other.x)
         if (order != 0) {
             return order
         }
@@ -61,7 +61,7 @@ class Companion_(
     override fun toString(): String {
         val text: StringBuilder = StringBuilder("Companion_(")
         text.append("x=")
-        text.append(this.x.toUInt())
+        text.append(this.x)
         return text.append(')').toString()
     }
 
@@ -98,7 +98,7 @@ class Companion_(
         fun decode(bytes: ByteArray, start: Int, end: Int, levels: Int): Companion_ {
             Read.checkLevels(levels)
             Read.checkSize(start, end, 4)
-            val x: Int = Read.u32(bytes, start)
+            val x: UInt = Read.u32(bytes, start).toUInt()
             return Companion_(x)
         }
 
@@ -125,11 +125,11 @@ class Companion_(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Companion_ {
             reader.enter()
-            var x: Int? = null
+            var x: UInt? = null
             if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
                 reader.beginArray()
                 Json.element(reader, "x")
-                x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                 reader.endArray()
             } else {
                 reader.beginObject()
@@ -139,7 +139,7 @@ class Companion_(
                     when (name) {
                         "x" -> {
                             seen0 = Json.seen(reader, name, seen0, 1L shl 0)
-                            x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                            x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toUInt()
                         }
                         else -> reader.skipValue()
                     }

@@ -8,11 +8,11 @@ import io.github.protopacket.Writer
 /** A builder of a [Companion_], which encodes its fields without creating the struct. */
 class Companion_Builder(
     /** The `x` field. */
-    val x: Int
+    val x: UInt
 ) : Source<Companion_> {
     override fun encodeTo(writer: Writer) {
         writer.enter()
-        writer.writeInt(this.x)
+        writer.writeInt(this.x.toInt())
         writer.exit()
     }
 

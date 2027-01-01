@@ -12,15 +12,15 @@ import io.github.protopacket.codec.Views
 /** A buf of a [Companion_]: its bytes, which its setters rewrite. */
 class Companion_Buf private constructor(private var bytes_: ByteArray) :
     Companion_View, Companion_ViewMut {
-    override val x: Int
+    override val x: UInt
         get() = asRef().x
 
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): Companion_Ref = Companion_Ref.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `x` field. */
-    override fun setX(x: Int) {
-        Structs.putInt(bytes_, 0, x)
+    override fun setX(x: UInt) {
+        Structs.putInt(bytes_, 0, x.toInt())
     }
 
     /** Decodes the value. */

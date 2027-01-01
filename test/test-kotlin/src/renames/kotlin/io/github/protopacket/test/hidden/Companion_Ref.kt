@@ -17,8 +17,8 @@ private constructor(
     private val start_: Int,
     private val end_: Int,
 ) : Companion_View {
-    override val x: Int
-        get() = Read.u32(bytes_, start_)
+    override val x: UInt
+        get() = Read.u32(bytes_, start_).toUInt()
 
     /** Decodes the value. */
     fun decode(): Companion_ = Views.decode(Companion_.CODEC, bytes_, start_, end_)

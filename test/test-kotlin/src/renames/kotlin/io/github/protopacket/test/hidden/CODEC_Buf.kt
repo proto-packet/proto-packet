@@ -11,7 +11,7 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [CODEC_]: its bytes, which its setters rewrite. */
 class CODEC_Buf private constructor(private var bytes_: ByteArray) : CODEC_View, CODEC_ViewMut {
-    override val x: Int
+    override val x: UInt
         get() = asRef().x
 
     override val writer: String
@@ -21,8 +21,8 @@ class CODEC_Buf private constructor(private var bytes_: ByteArray) : CODEC_View,
     fun asRef(): CODEC_Ref = CODEC_Ref.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `x` field. */
-    override fun setX(x: Int) {
-        Structs.putInt(bytes_, 0, x)
+    override fun setX(x: UInt) {
+        Structs.putInt(bytes_, 0, x.toInt())
     }
 
     /** Sets the `writer` field. */
