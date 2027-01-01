@@ -620,7 +620,7 @@ public final class Float128 implements Comparable<Float128> {
         if (asymmetric) {
             valNum = significand.shiftLeft(2);
             dLoNum = BigInteger.ONE;
-            dHiNum = BigInteger.TWO;
+            dHiNum = BigInteger.valueOf(2);
             commonExp = bitExp - 2;
         } else {
             valNum = significand.shiftLeft(1);

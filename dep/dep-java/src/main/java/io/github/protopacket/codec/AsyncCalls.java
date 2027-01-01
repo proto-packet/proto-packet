@@ -33,7 +33,7 @@ public final class AsyncCalls {
     }
 
     /**
-     * Runs a call on a virtual thread, which is interrupted once the future fails or is cancelled.
+     * Runs a call on a thread of its own, which is interrupted once the future fails or is cancelled.
      *
      * @param call the call
      * @param <T> the type of the result
@@ -41,9 +41,7 @@ public final class AsyncCalls {
      */
     public static <T> CompletableFuture<T> run(Callable<T> call) {
         CompletableFuture<T> result = new CompletableFuture<>();
-        Thread thread =
-                Thread.ofVirtual()
-                        .unstarted(() -> complete(result, null, (Void none) -> call.call()));
+        Thread thread = Threads.create(() -> complete(result, null, (Void none) -> call.call()));
         result.whenComplete(
                 (T value, Throwable error) -> {
                     if (error != null) {
@@ -51,6 +49,19 @@ public final class AsyncCalls {
                     }
                 });
         thread.start();
+        return result;
+    }
+
+    /**
+     * Gets a future that failed.
+     *
+     * @param error the exception it failed with
+     * @param <T> the type of the result
+     * @return the future
+     */
+    public static <T> CompletableFuture<T> failed(Throwable error) {
+        CompletableFuture<T> result = new CompletableFuture<>();
+        result.completeExceptionally(error);
         return result;
     }
 

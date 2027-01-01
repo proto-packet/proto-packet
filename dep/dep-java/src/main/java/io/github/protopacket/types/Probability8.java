@@ -1,5 +1,7 @@
 package io.github.protopacket.types;
 
+import io.github.protopacket.codec.FloatText;
+
 /**
  * A probability of 8 bits, the value of a {@code p8}.
  *
@@ -54,6 +56,6 @@ public record Probability8(byte bits) implements Comparable<Probability8> {
      */
     @Override
     public String toString() {
-        return Double.toString(toDouble());
+        return FloatText.of(toDouble());
     }
 }

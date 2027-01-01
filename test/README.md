@@ -22,6 +22,8 @@ This folder holds the ProtoPacket end-to-end tests.
   `json.jsonl` is written by hand too, with a line for each JSON text that every reader reads to
   the same bytes, or that every reader rejects if the line has no bytes. A line without a text has
   the bytes of a value that has no JSON.
+- `test-android/`: a program that tests the Java runtime and the generated code of the Java project on
+  Android. Its `build.sh` runs it on the device or the emulator of `adb`, which the CI has one of.
 - `test-codec/`: the tests of the codec, which decodes and encodes the test vectors without
   generated code. (see its `README.md`)
 - `test-lsp/`: the tests of the language server, which open and edit the schema project in its

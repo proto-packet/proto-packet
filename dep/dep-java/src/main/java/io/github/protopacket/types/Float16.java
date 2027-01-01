@@ -1,5 +1,7 @@
 package io.github.protopacket.types;
 
+import io.github.protopacket.codec.FloatText;
+
 /**
  * A 16-bit float, the value of an {@code f16}, kept as its IEEE 754 bits.
  *
@@ -398,6 +400,6 @@ public final class Float16 implements Comparable<Float16> {
      */
     @Override
     public String toString() {
-        return Double.toString(toShortestDouble());
+        return FloatText.of(toShortestDouble());
     }
 }

@@ -206,6 +206,16 @@ public sealed interface FloatCases extends Packet, Comparable<FloatCases>, Float
         }
 
         @Override
+        public boolean equals(Object other) {
+            return other instanceof One that && Float.compare(this.value, that.value) == 0;
+        }
+
+        @Override
+        public int hashCode() {
+            return Float.hashCode(this.value);
+        }
+
+        @Override
         public String toString() {
             StringBuilder text = new StringBuilder("One[value=");
             text.append(this.value);
@@ -247,6 +257,16 @@ public sealed interface FloatCases extends Packet, Comparable<FloatCases>, Float
             writer.name("Two");
             writer.value(this.value);
             writer.endObject();
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Two that && Double.compare(this.value, that.value) == 0;
+        }
+
+        @Override
+        public int hashCode() {
+            return Double.hashCode(this.value);
         }
 
         @Override

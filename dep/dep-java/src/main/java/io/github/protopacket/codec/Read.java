@@ -5,30 +5,11 @@ import io.github.protopacket.DecodeException.Reason;
 import io.github.protopacket.types.Int128;
 import io.github.protopacket.types.TimeOfDay;
 
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.VarHandle;
-import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 /** The functions that read and check the parts of encoded values. */
 public final class Read {
-
-    /** The little-endian view of 2 bytes. */
-    private static final VarHandle SHORT =
-            MethodHandles.byteArrayViewVarHandle(short[].class, ByteOrder.LITTLE_ENDIAN);
-
-    /** The little-endian view of 4 bytes. */
-    private static final VarHandle INT =
-            MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.LITTLE_ENDIAN);
-
-    /** The little-endian view of 8 bytes. */
-    private static final VarHandle LONG =
-            MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
-
-    /** The big-endian view of 8 bytes. */
-    private static final VarHandle BIG_LONG =
-            MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.BIG_ENDIAN);
 
     /** The bits of the one {@code float} NaN. */
     private static final int FLOAT_NAN = 0x7FC0_0000;
@@ -95,7 +76,7 @@ public final class Read {
      */
     public static int end(byte[] bytes, int ends, int index, int start, int limit)
             throws DecodeException {
-        long end = ends + Integer.toUnsignedLong((int) INT.get(bytes, ends + 4 * index));
+        long end = ends + Integer.toUnsignedLong(Bytes.getInt(bytes, ends + 4 * index));
         if (end < start || end > limit) {
             throw new DecodeException(Reason.INVALID_END);
         }
@@ -156,7 +137,7 @@ public final class Read {
      * @return the value
      */
     public static short u16(byte[] bytes, int offset) {
-        return (short) SHORT.get(bytes, offset);
+        return Bytes.getShort(bytes, offset);
     }
 
     /**
@@ -167,7 +148,7 @@ public final class Read {
      * @return the value
      */
     public static int u32(byte[] bytes, int offset) {
-        return (int) INT.get(bytes, offset);
+        return Bytes.getInt(bytes, offset);
     }
 
     /**
@@ -178,7 +159,7 @@ public final class Read {
      * @return the value
      */
     public static long u64(byte[] bytes, int offset) {
-        return (long) LONG.get(bytes, offset);
+        return Bytes.getLong(bytes, offset);
     }
 
     /**
@@ -189,7 +170,7 @@ public final class Read {
      * @return the value
      */
     public static Int128 u128(byte[] bytes, int offset) {
-        return new Int128((long) LONG.get(bytes, offset + 8), (long) LONG.get(bytes, offset));
+        return new Int128(Bytes.getLong(bytes, offset + 8), Bytes.getLong(bytes, offset));
     }
 
     //
@@ -290,7 +271,7 @@ public final class Read {
      * @throws DecodeException if it is {@code -0.0} or a NaN with other bits than the one NaN
      */
     public static float f32(byte[] bytes, int offset) throws DecodeException {
-        int bits = (int) INT.get(bytes, offset);
+        int bits = Bytes.getInt(bytes, offset);
         if (bits == 0x8000_0000
                 || ((bits & 0x7F80_0000) == 0x7F80_0000
                         && (bits & 0x007F_FFFF) != 0
@@ -309,7 +290,7 @@ public final class Read {
      * @throws DecodeException if it is {@code -0.0} or a NaN with other bits than the one NaN
      */
     public static double f64(byte[] bytes, int offset) throws DecodeException {
-        long bits = (long) LONG.get(bytes, offset);
+        long bits = Bytes.getLong(bytes, offset);
         if (bits == 0x8000_0000_0000_0000L
                 || ((bits & 0x7FF0_0000_0000_0000L) == 0x7FF0_0000_0000_0000L
                         && (bits & 0x000F_FFFF_FFFF_FFFFL) != 0
@@ -328,7 +309,7 @@ public final class Read {
      * @throws DecodeException if it is not a Unicode scalar value
      */
     public static int character(byte[] bytes, int offset) throws DecodeException {
-        int value = (int) INT.get(bytes, offset);
+        int value = Bytes.getInt(bytes, offset);
         if (Integer.compareUnsigned(value, 0x10FFFF) > 0 || (value >= 0xD800 && value <= 0xDFFF)) {
             throw new DecodeException(Reason.INVALID_CHAR);
         }
@@ -343,7 +324,7 @@ public final class Read {
      * @return the value
      */
     public static UUID uuid(byte[] bytes, int offset) {
-        return new UUID((long) BIG_LONG.get(bytes, offset), (long) BIG_LONG.get(bytes, offset + 8));
+        return new UUID(Bytes.getBigLong(bytes, offset), Bytes.getBigLong(bytes, offset + 8));
     }
 
     /**
@@ -355,7 +336,7 @@ public final class Read {
      * @throws DecodeException if it is not less than a day
      */
     public static long timeOfDay(byte[] bytes, int offset) throws DecodeException {
-        long value = (long) LONG.get(bytes, offset);
+        long value = Bytes.getLong(bytes, offset);
         if (!TimeOfDay.isValid(value)) {
             throw new DecodeException(Reason.INVALID_TIME_OF_DAY);
         }
@@ -371,7 +352,7 @@ public final class Read {
      * @throws DecodeException if it is 0
      */
     public static int enumTag(byte[] bytes, int offset) throws DecodeException {
-        int tag = Short.toUnsignedInt((short) SHORT.get(bytes, offset));
+        int tag = Short.toUnsignedInt(Bytes.getShort(bytes, offset));
         if (tag == 0) {
             throw new DecodeException(Reason.INVALID_ENUM);
         }
@@ -389,7 +370,7 @@ public final class Read {
      */
     public static int variantTag(byte[] bytes, int start, int end) throws DecodeException {
         checkMinSize(start, end, 2);
-        int tag = Short.toUnsignedInt((short) SHORT.get(bytes, start));
+        int tag = Short.toUnsignedInt(Bytes.getShort(bytes, start));
         if (tag == 0) {
             throw new DecodeException(Reason.INVALID_VARIANT);
         }

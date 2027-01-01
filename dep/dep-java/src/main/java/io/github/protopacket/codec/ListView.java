@@ -131,7 +131,7 @@ final class ListView<T, V> extends AbstractList<V> implements RandomAccess {
     @SuppressWarnings("unchecked")
     public V get(int index) {
         if (index < 0 || index >= this.size) {
-            throw new IndexOutOfBoundsException(index);
+            throw new IndexOutOfBoundsException("index out of range: " + index);
         }
         if (this.elementSize == 0 && this.codec.isBit()) {
             return (V) this.codec.ofBit(isSet(index));
