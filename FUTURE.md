@@ -44,5 +44,4 @@
 
 - Add YAML and the other text forms that Rust has through serde.
 - Fuzz the generated code with its coverage too, which Jazzer.js only instruments in JavaScript.
-- Write `f32` values to JSON faster, which takes about 2 µs a value. (ex: the `mesh` benchmark)
 - Publish the runtime to npm with each release.

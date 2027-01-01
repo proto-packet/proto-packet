@@ -15,6 +15,9 @@ const F32_BITS: Uint32Array = new Uint32Array(1);
 /** The `f32` view of {@link F32_BITS}. */
 const F32_VALUE: Float32Array = new Float32Array(F32_BITS.buffer);
 
+/** The powers of ten whose product with an `f32` is exact in an `f64`. */
+const F32_POWERS: readonly number[] = Array.from({ length: 12 }, (_: unknown, places: number): number => 10 ** places);
+
 /**
  * Gets the JSON text of the finite `f64` `value`. (ex: `1.0`, `0.1` or `1e+16`)
  *
@@ -23,6 +26,10 @@ const F32_VALUE: Float32Array = new Float32Array(F32_BITS.buffer);
 export function f64Text(value: number): string {
   if (value === 0) {
     return '0.0';
+  }
+  const size: number = Math.abs(value);
+  if (size >= 1e-5 && size < 1e16) {
+    return Number.isInteger(value) ? value + '.0' : String(value);
   }
   const [digits, exponent]: [string, number] = splitDigits(String(value));
   return layout(value < 0, digits, exponent, -5, 15);
@@ -37,8 +44,44 @@ export function f32Text(value: number): string {
   if (value === 0) {
     return '0.0';
   }
-  const [digits, exponent]: [string, number] = f32Digits(Math.abs(value));
+  const size: number = Math.abs(value);
+  if (size >= 1e-3 && size < 1e7) {
+    return value < 0 ? '-' + f32Fixed(size) : f32Fixed(size);
+  }
+  const [digits, exponent]: [string, number] = f32Digits(size);
   return layout(value < 0, digits, exponent, -6, 12);
+}
+
+/**
+ * Gets the text of the `f32` `value` from 0.001 to 10,000,000, with the fewest decimal places.
+ *
+ * - The decimals between the half-way points to the next `f32` values read back to the value.
+ * - A half-way point has too many decimal places to be the text itself.
+ * - The value and the half-way points times 10^11 have at most 52 bits, so they are exact.
+ */
+function f32Fixed(value: number): string {
+  F32_VALUE[0] = value;
+  const bits: number = F32_BITS[0]!;
+  const half: number = 2 ** ((bits >>> 23) - 151);
+  const low: number = value - ((bits & 0x7fffff) === 0 ? half / 2 : half);
+  const high: number = value + half;
+  for (let places: number = 0; places < F32_POWERS.length; places++) {
+    const power: number = F32_POWERS[places]!;
+    const decimal: number = roundToEven(value * power);
+    if (decimal > low * power && decimal < high * power) {
+      const digits: string = String(decimal).padStart(places + 1, '0');
+      const point: number = digits.length - places;
+      return digits.slice(0, point) + '.' + (places === 0 ? '0' : digits.slice(point));
+    }
+  }
+  throw new Error('an f32 always has 9 digits that read back to it');
+}
+
+/** Rounds the positive `value` to the nearest integer, and a tie to the even one. */
+function roundToEven(value: number): number {
+  const floor: number = Math.floor(value);
+  const rest: number = value - floor;
+  return rest > 0.5 || (rest === 0.5 && floor % 2 === 1) ? floor + 1 : floor;
 }
 
 /**
