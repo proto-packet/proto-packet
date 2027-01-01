@@ -67,6 +67,21 @@ impl Project {
 impl Project {
     //! Packages
 
+    /// Gets the package of the generated code in each language that has one.
+    #[must_use]
+    pub const fn packages(&self) -> &BTreeMap<String, String> {
+        &self.packages
+    }
+
+    /// Gets the package of the generated code in the `language`.
+    ///
+    /// # Note
+    /// - The `language` is the name of its config mod. (ex: `java`)
+    #[must_use]
+    pub fn package(&self, language: &str) -> Option<&str> {
+        self.packages.get(language).map(String::as_str)
+    }
+
     /// Sets the package of the generated code in each language that has one.
     ///
     /// # Note
@@ -292,5 +307,19 @@ mod tests {
         assert_eq!(project.type_mount(missing.to_ref()), None);
         assert_eq!(project.type_mount(own.to_ref()), None);
         assert_eq!(project.type_mount(unqualified.to_ref()), None);
+    }
+
+    #[test]
+    fn packages_getters_return_set_packages() {
+        let mut project: Project = Project::default();
+        assert!(project.packages().is_empty());
+        assert_eq!(project.package("java"), None);
+
+        let packages: BTreeMap<String, String> =
+            BTreeMap::from([("java".to_string(), "com.example".to_string())]);
+        project.set_packages(packages.clone());
+        assert_eq!(project.packages(), &packages);
+        assert_eq!(project.package("java"), Some("com.example"));
+        assert_eq!(project.package("go"), None);
     }
 }
