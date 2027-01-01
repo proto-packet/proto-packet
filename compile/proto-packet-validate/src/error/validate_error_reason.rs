@@ -88,7 +88,10 @@ impl ValidateErrorReason {
             TreeError::DuplicateModPath { .. } => "V_DUPLICATE_MOD_PATH",
             TreeError::DuplicateMount { .. } => "V_DUPLICATE_MOUNT",
             TreeError::MountConflict { .. } => "V_MOUNT_CONFLICT",
-            TreeError::DuplicateReserved { .. } => "V_DUPLICATE_RESERVED",
+            TreeError::DuplicateReserved { .. } | TreeError::OverlappingReserved { .. } => {
+                "V_DUPLICATE_RESERVED"
+            }
+            TreeError::InvalidReservedName { .. } => "V_INVALID_NAME",
             TreeError::InvalidTagRange { .. } => "V_INVALID_TAG_RANGE",
             TreeError::ReservedTagNumber { .. } => "V_RESERVED_TAG_NUMBER",
             TreeError::ReservedName { .. } => "V_RESERVED_NAME",

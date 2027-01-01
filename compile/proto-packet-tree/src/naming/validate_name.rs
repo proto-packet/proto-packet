@@ -16,6 +16,15 @@ pub(crate) fn validate_name(name: &str) -> Result<(), &'static str> {
     }
 }
 
+/// Validates that the `name` starts with an ASCII letter.
+pub(crate) fn validate_letter_start(name: &str) -> Result<(), &'static str> {
+    if name.starts_with(|c: char| c.is_ascii_alphabetic()) {
+        Ok(())
+    } else {
+        Err("names must start with a letter")
+    }
+}
+
 /// Validates that the `name` starts with a lowercase letter, or fails with the `message`.
 pub(crate) fn validate_lowercase_start(
     name: &str,

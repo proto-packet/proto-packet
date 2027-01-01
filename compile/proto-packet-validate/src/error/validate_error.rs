@@ -83,7 +83,9 @@ impl ValidateError {
             ValidateErrorReason::Tree(
                 TreeError::ReservedTagNumber { .. } | TreeError::ReservedName { .. },
             ) => "reserved here",
-            ValidateErrorReason::Tree(TreeError::DuplicateReserved { .. }) => "first reserved here",
+            ValidateErrorReason::Tree(
+                TreeError::DuplicateReserved { .. } | TreeError::OverlappingReserved { .. },
+            ) => "first reserved here",
             _ => "first used here",
         }
     }
