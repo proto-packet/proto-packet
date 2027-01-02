@@ -20,8 +20,14 @@ repository = "https://github.com/proto-packet/proto-packet"
 edition = "2024"
 license = "MIT"
 
+[workspace.lints.rust]
+unreachable_pub = "warn"
+
 [workspace.lints.clippy]
 module_inception = "allow"
+partial_pub_fields = "warn"
+self_named_module_files = "warn"
+unwrap_used = "warn"
 
 [workspace.dependencies]
 proto-packet = { path = "../dep/dep-rust", version = "0.5.0" }

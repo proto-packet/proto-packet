@@ -37,26 +37,37 @@ impl QualifiedName {
     }
 }
 
-impl From<TypeName> for QualifiedName {
-    fn from(type_name: TypeName) -> Self {
-        Self {
-            value: String::from(type_name),
-        }
+impl QualifiedName {
+    //! Properties
+
+    /// Gets the mod path.
+    #[must_use]
+    pub fn mod_path(&self) -> Option<ModPathRef<'_>> {
+        self.to_ref().mod_path()
     }
 }
 
-impl From<TypeNameRef<'_>> for QualifiedName {
-    fn from(type_name: TypeNameRef<'_>) -> Self {
-        Self {
-            value: type_name.value().to_string(),
-        }
+impl<'a> QualifiedNameRef<'a> {
+    //! Properties
+
+    /// Gets the mod path.
+    #[must_use]
+    pub fn mod_path(self) -> Option<ModPathRef<'a>> {
+        let (mod_path, _): (Option<&str>, &str) = split(self.value);
+        mod_path.map(|mod_path: &str| unsafe { ModPathRef::new_unchecked(mod_path) })
+    }
+
+    /// Gets the type name.
+    #[must_use]
+    pub fn type_name(self) -> TypeNameRef<'a> {
+        let (_, type_name): (Option<&str>, &str) = split(self.value);
+        unsafe { TypeNameRef::new_unchecked(type_name) }
     }
 }
 
-impl<'a> From<TypeNameRef<'a>> for QualifiedNameRef<'a> {
-    fn from(type_name: TypeNameRef<'a>) -> Self {
-        // SAFETY: Every valid `TypeName` is an unqualified `QualifiedName`.
-        unsafe { Self::new_unchecked(type_name.value()) }
+impl WithTypeName for QualifiedName {
+    fn type_name(&self) -> TypeNameRef<'_> {
+        self.to_ref().type_name()
     }
 }
 
@@ -75,99 +86,32 @@ impl QualifiedName {
     }
 }
 
-impl QualifiedName {
-    //! Properties
-
-    /// Gets the mod path.
-    #[must_use]
-    pub fn mod_path(&self) -> Option<ModPathRef<'_>> {
-        self.to_ref().mod_path()
-    }
-}
-
-impl<'a> QualifiedNameRef<'a> {
-    //! Properties
-
-    /// Gets the mod path.
-    #[must_use]
-    pub fn mod_path(self) -> Option<ModPathRef<'a>> {
-        let (mod_path, _): (Option<&str>, &str) = split(self.value);
-        mod_path.map(|mod_path: &str| {
-            // SAFETY: `QualifiedName` validates its prefix before the last `.` as a `ModPath`.
-            unsafe { ModPathRef::new_unchecked(mod_path) }
-        })
-    }
-
-    /// Gets the type name.
-    #[must_use]
-    pub fn type_name(self) -> TypeNameRef<'a> {
-        let (_, type_name): (Option<&str>, &str) = split(self.value);
-        // SAFETY: `QualifiedName` validates its suffix after the last `.` as a `TypeName`.
-        unsafe { TypeNameRef::new_unchecked(type_name) }
-    }
-}
-
-impl WithTypeName for QualifiedName {
-    fn type_name(&self) -> TypeNameRef<'_> {
-        self.to_ref().type_name()
-    }
-}
-
-impl WithTypeName for QualifiedNameRef<'_> {
-    fn type_name(&self) -> TypeNameRef<'_> {
-        QualifiedNameRef::type_name(*self)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ModName;
+    use crate::{ModName, mod_name, mod_path, qualified_name, type_name};
 
     #[test]
     fn to_mounted_requires_mod_path() {
-        let mount: ModName = ModName::new("core").unwrap();
-        let qualified: QualifiedName = QualifiedName::new("money.Amount").unwrap();
-        let unqualified: QualifiedName = QualifiedName::new("Amount").unwrap();
-
+        let mount: ModName = mod_name("core");
         assert_eq!(
-            qualified.to_mounted(mount.to_ref()),
-            Some(QualifiedName::new("core.money.Amount").unwrap())
+            qualified_name("money.Amount").to_mounted(mount.to_ref()),
+            Some(qualified_name("core.money.Amount"))
         );
-        assert_eq!(unqualified.to_mounted(mount.to_ref()), None);
+        assert_eq!(qualified_name("Amount").to_mounted(mount.to_ref()), None);
     }
 
     #[test]
-    fn from_type_name_conversions() {
-        let name: TypeName = TypeName::new("Amount").unwrap();
-        let qualified_ref: QualifiedNameRef<'_> = QualifiedNameRef::from(name.to_ref());
-        assert_eq!(qualified_ref, "Amount");
-        assert_eq!(qualified_ref.mod_path(), None);
-        assert_eq!(qualified_ref.type_name(), "Amount");
-
-        let from_ref: QualifiedName = QualifiedName::from(name.to_ref());
-        let from_owned: QualifiedName = QualifiedName::from(name);
-        assert_eq!(from_ref, from_owned);
-        assert_eq!(from_owned, "Amount");
-    }
-
-    #[test]
-    fn from_parts_mod_path_and_type_name() {
-        let mod_path: ModPath = ModPath::new("core.money").unwrap();
-        let type_name: TypeName = TypeName::new("Amount").unwrap();
+    fn splits_into_a_mod_path_and_a_type_name() {
+        let mod_path: ModPath = mod_path("core.money");
+        let type_name: TypeName = type_name("Amount");
         let qualified: QualifiedName =
             QualifiedName::from_parts(mod_path.to_ref(), type_name.to_ref());
         assert_eq!(qualified, "core.money.Amount");
         assert_eq!(qualified.mod_path(), Some(mod_path.to_ref()));
         assert_eq!(qualified.type_name(), type_name.to_ref());
-        assert_eq!(qualified.to_ref().mod_path(), Some(mod_path.to_ref()));
-        assert_eq!(qualified.to_ref().type_name(), type_name.to_ref());
-        assert_eq!(
-            WithTypeName::type_name(&qualified.to_ref()),
-            type_name.to_ref()
-        );
 
-        let unqualified: QualifiedName = QualifiedName::new("Amount").unwrap();
+        let unqualified: QualifiedName = qualified_name("Amount");
         assert_eq!(unqualified.mod_path(), None);
         assert_eq!(unqualified.type_name(), type_name.to_ref());
     }

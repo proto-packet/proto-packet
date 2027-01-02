@@ -34,3 +34,16 @@ macro_rules! impl_with_config {
     };
 }
 pub(crate) use impl_with_config;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Message, type_name};
+
+    #[test]
+    fn works_as_a_trait_object() {
+        let message: Message = Message::new(type_name("Note"));
+        let element: &dyn WithConfig = &message;
+        assert!(element.config().is_empty());
+    }
+}

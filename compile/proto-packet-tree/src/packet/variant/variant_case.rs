@@ -3,13 +3,6 @@ use crate::{
 };
 use std::num::NonZeroU16;
 
-/// The value of a [VariantCase].
-#[derive(Clone, Eq, PartialEq, Hash, Debug)]
-struct CaseValue {
-    type_tag: TypeTag,
-    is_boxed: bool,
-}
-
 /// A case of a variant.
 ///
 /// # Note
@@ -24,6 +17,13 @@ pub struct VariantCase {
     case_name: CaseName,
     value: Option<CaseValue>,
     tag_number: NonZeroU16,
+}
+
+/// The value of a [VariantCase].
+#[derive(Clone, Eq, PartialEq, Hash, Debug)]
+struct CaseValue {
+    type_tag: TypeTag,
+    is_boxed: bool,
 }
 
 impl VariantCase {
@@ -125,17 +125,17 @@ impl TaggedMember for VariantCase {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::GeneralType;
+    use crate::{GeneralType, case_name, tag};
 
     #[test]
-    fn empty_and_valued_cases() {
-        let tag: NonZeroU16 = NonZeroU16::new(1).unwrap();
-        let empty: VariantCase = VariantCase::new(CaseName::new("None").unwrap(), None, tag);
+    fn only_a_value_has_a_type_and_a_box() {
+        let tag: NonZeroU16 = tag(1);
+        let empty: VariantCase = VariantCase::new(case_name("None"), None, tag);
         assert_eq!(empty.type_tag(), None);
         assert!(!empty.is_boxed());
 
         let unboxed: VariantCase = VariantCase::new(
-            CaseName::new("Text").unwrap(),
+            case_name("Text"),
             Some(TypeTag::from(GeneralType::String)),
             tag,
         );
@@ -145,11 +145,8 @@ mod tests {
         );
         assert!(!unboxed.is_boxed());
 
-        let boxed: VariantCase = VariantCase::new_boxed(
-            CaseName::new("Text").unwrap(),
-            TypeTag::from(GeneralType::String),
-            tag,
-        );
+        let boxed: VariantCase =
+            VariantCase::new_boxed(case_name("Text"), TypeTag::from(GeneralType::String), tag);
         assert_eq!(boxed.type_tag(), Some(&TypeTag::from(GeneralType::String)));
         assert!(boxed.is_boxed());
         assert_ne!(unboxed, boxed);

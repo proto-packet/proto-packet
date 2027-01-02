@@ -8,17 +8,6 @@ pub trait WithComments {
     where
         Self: Sized,
         S: Into<String>;
-
-    /// Adds the `comment` line. Returns the element itself.
-    #[must_use]
-    fn with_comment<S>(mut self, comment: S) -> Self
-    where
-        Self: Sized,
-        S: Into<String>,
-    {
-        self.add_comment(comment);
-        self
-    }
 }
 
 /// Implements [WithComments] for a type with a `comments: Vec<String>` field.
@@ -39,3 +28,17 @@ macro_rules! impl_with_comments {
     };
 }
 pub(crate) use impl_with_comments;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Message, type_name};
+
+    #[test]
+    fn works_as_a_trait_object() {
+        let mut message: Message = Message::new(type_name("Note"));
+        message.add_comment("A note.");
+        let element: &dyn WithComments = &message;
+        assert_eq!(element.comments(), ["A note."]);
+    }
+}

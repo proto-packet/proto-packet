@@ -32,3 +32,17 @@ macro_rules! impl_with_deprecated {
     };
 }
 pub(crate) use impl_with_deprecated;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Message, type_name};
+
+    #[test]
+    fn works_as_a_trait_object() {
+        let mut message: Message = Message::new(type_name("Note"));
+        let element: &mut dyn WithDeprecated = &mut message;
+        element.set_deprecated(true);
+        assert!(element.is_deprecated());
+    }
+}

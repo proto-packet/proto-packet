@@ -76,29 +76,28 @@ impl Display for TagRange {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tag;
 
     #[test]
-    fn const_construction_and_predicates() {
-        const VALID: Result<TagRange, TreeError> =
-            TagRange::new(NonZeroU16::new(2).unwrap(), NonZeroU16::new(5).unwrap());
-        const INVALID: Result<TagRange, TreeError> =
-            TagRange::new(NonZeroU16::new(5).unwrap(), NonZeroU16::new(2).unwrap());
+    fn works_in_constants() {
+        const VALID: Result<TagRange, TreeError> = TagRange::new(tag(2), tag(5));
+        const INVALID: Result<TagRange, TreeError> = TagRange::new(tag(5), tag(2));
         const RANGE: TagRange = TagRange {
-            start: NonZeroU16::new(2).unwrap(),
-            end: NonZeroU16::new(5).unwrap(),
+            start: tag(2),
+            end: tag(5),
         };
         const OTHER: TagRange = TagRange {
-            start: NonZeroU16::new(5).unwrap(),
-            end: NonZeroU16::new(7).unwrap(),
+            start: tag(5),
+            end: tag(7),
         };
         const DISJOINT: TagRange = TagRange {
-            start: NonZeroU16::new(6).unwrap(),
-            end: NonZeroU16::new(8).unwrap(),
+            start: tag(6),
+            end: tag(8),
         };
         const START: NonZeroU16 = RANGE.start();
         const END: NonZeroU16 = RANGE.end();
-        const CONTAINS_THREE: bool = RANGE.contains(NonZeroU16::new(3).unwrap());
-        const CONTAINS_SIX: bool = RANGE.contains(NonZeroU16::new(6).unwrap());
+        const CONTAINS_THREE: bool = RANGE.contains(tag(3));
+        const CONTAINS_SIX: bool = RANGE.contains(tag(6));
         const OVERLAPS_OTHER: bool = RANGE.overlaps(OTHER);
         const OVERLAPS_DISJOINT: bool = RANGE.overlaps(DISJOINT);
 
@@ -116,11 +115,12 @@ mod tests {
     }
 
     #[test]
-    fn boundaries_overlaps_and_display() {
-        let tag = |value: u16| NonZeroU16::new(value).unwrap();
-
+    fn contains_and_overlaps_up_to_its_ends() {
         let single: TagRange = TagRange::from(tag(5));
-        assert_eq!(single, TagRange::new(tag(5), tag(5)).unwrap());
+        assert_eq!(
+            single,
+            TagRange::new(tag(5), tag(5)).expect("the range is valid")
+        );
         assert_eq!(single.start(), tag(5));
         assert_eq!(single.end(), tag(5));
         assert!(!single.contains(tag(4)));
@@ -128,7 +128,7 @@ mod tests {
         assert!(!single.contains(tag(6)));
         assert_eq!(single.to_string(), "5");
 
-        let range: TagRange = TagRange::new(tag(2), tag(4)).unwrap();
+        let range: TagRange = TagRange::new(tag(2), tag(4)).expect("the range is valid");
         assert!(!range.contains(tag(1)));
         assert!(range.contains(tag(2)));
         assert!(range.contains(tag(3)));
@@ -136,25 +136,24 @@ mod tests {
         assert!(!range.contains(tag(5)));
         assert_eq!(range.to_string(), "2 to 4");
 
-        let adjacent: TagRange = TagRange::new(tag(5), tag(7)).unwrap();
+        let adjacent: TagRange = TagRange::new(tag(5), tag(7)).expect("the range is valid");
         assert!(!range.overlaps(adjacent));
         assert!(!adjacent.overlaps(range));
 
-        let touching: TagRange = TagRange::new(tag(4), tag(6)).unwrap();
+        let touching: TagRange = TagRange::new(tag(4), tag(6)).expect("the range is valid");
         assert!(range.overlaps(touching));
         assert!(touching.overlaps(range));
 
-        let inner: TagRange = TagRange::new(tag(3), tag(3)).unwrap();
+        let inner: TagRange = TagRange::new(tag(3), tag(3)).expect("the range is valid");
         assert!(range.overlaps(inner));
         assert!(inner.overlaps(range));
 
-        let invalid: TreeError = TagRange::new(tag(5), tag(4)).unwrap_err();
         assert_eq!(
-            invalid,
-            TreeError::InvalidTagRange {
+            TagRange::new(tag(5), tag(4)),
+            Err(TreeError::InvalidTagRange {
                 start: tag(5),
                 end: tag(4),
-            }
+            })
         );
     }
 }

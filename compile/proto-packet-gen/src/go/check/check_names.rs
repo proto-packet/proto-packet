@@ -95,13 +95,13 @@ impl GoGenerator {
         project: &LinkedProject,
         mod_path: &ModPath,
     ) -> Result<String, GenError> {
-        let (mount, rest) = mod_path.split_first();
+        let mount: ModNameRef<'_> = mod_path.first();
         let root: &str = self
             .dependency_package(project, mount)?
             .trim_end_matches('/');
-        let folders: String = rest
-            .into_iter()
-            .flat_map(|rest| rest.mod_names())
+        let folders: String = mod_path
+            .mod_names()
+            .skip(1)
             .map(|name: ModNameRef<'_>| GoNames.package_name(name))
             .collect::<Vec<String>>()
             .join("/");

@@ -35,35 +35,28 @@ impl<'a> ConfigNameRef<'a> {
     pub fn mod_name(self) -> Option<ModNameRef<'a>> {
         self.value
             .split_once('.')
-            .map(|(mod_name, _): (&str, &str)| {
-                // SAFETY: Each dot-separated part of a `ConfigName` is validated as a `ModName`.
-                unsafe { ModNameRef::new_unchecked(mod_name) }
-            })
+            .map(|(mod_name, _): (&str, &str)| unsafe { ModNameRef::new_unchecked(mod_name) })
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config_name;
 
     #[test]
-    fn mod_name_matches_owned_and_ref() {
-        let qualified: ConfigName = ConfigName::new("rust.name").unwrap();
-        assert_eq!(qualified.mod_name(), Some(ModNameRef::new("rust").unwrap()));
-        assert_eq!(
-            qualified.to_ref().mod_name(),
-            Some(ModNameRef::new("rust").unwrap())
-        );
-
-        let plain: ConfigName = ConfigName::new("plain").unwrap();
-        assert_eq!(plain.mod_name(), None);
-        assert_eq!(plain.to_ref().mod_name(), None);
-
-        let nested: ConfigName = ConfigName::new("rust.extra.key").unwrap();
-        assert_eq!(nested.mod_name(), Some(ModNameRef::new("rust").unwrap()));
-        assert_eq!(
-            nested.to_ref().mod_name(),
-            Some(ModNameRef::new("rust").unwrap())
-        );
+    fn gets_the_mod_before_the_first_dot() {
+        let test_cases: [(&str, Option<&str>); 3] = [
+            ("rust.name", Some("rust")),
+            ("rust.extra.key", Some("rust")),
+            ("plain", None),
+        ];
+        for (name, expected) in test_cases {
+            let name: ConfigName = config_name(name);
+            let mod_name: Option<&str> = name
+                .mod_name()
+                .map(|mod_name: ModNameRef<'_>| mod_name.value());
+            assert_eq!(mod_name, expected, "{name}");
+        }
     }
 }

@@ -120,14 +120,15 @@ mod tests {
         let path: PathBuf = uri_path(&uri).expect("a path");
         assert_eq!(path, PathBuf::from("C:/Users/Alice/my schemas/a.pps"));
 
-        let encoded: Uri = Uri::from_str("file:///c%3A/Users/Alice/my%20schemas/a.pps").unwrap();
+        let encoded: Uri =
+            Uri::from_str("file:///c%3A/Users/Alice/my%20schemas/a.pps").expect("the URI is valid");
         assert_eq!(uri_key(&uri), uri_key(&encoded));
     }
 
     #[test]
     fn unix_uri_normalization() {
-        let plain: Uri = Uri::from_str("file:///tmp/a%20b/test.pps").unwrap();
-        let alt: Uri = Uri::from_str("file:///tmp/a%20b/test%2Epps").unwrap();
+        let plain: Uri = Uri::from_str("file:///tmp/a%20b/test.pps").expect("the URI is valid");
+        let alt: Uri = Uri::from_str("file:///tmp/a%20b/test%2Epps").expect("the URI is valid");
         assert_eq!(uri_key(&plain), uri_key(&alt));
         assert!(path_str_uri("relative/a.pps", false).is_none());
     }

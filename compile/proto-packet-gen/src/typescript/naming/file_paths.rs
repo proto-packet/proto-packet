@@ -61,12 +61,12 @@ impl ScriptGenerator {
         to: ModPathRef<'_>,
     ) -> Option<String> {
         project.dependency_file_with_mod_path(to.value())?;
-        let (mount, rest) = to.split_first();
+        let mount: ModNameRef<'_> = to.first();
         let package: &str = project
             .mount_package(mount, self.language().config_mod())
             .expect("checked in check_names");
         let mut path: String = package.to_string();
-        for mod_name in rest.into_iter().flat_map(|rest| rest.mod_names()) {
+        for mod_name in to.mod_names().skip(1) {
             path.push('/');
             path.push_str(mod_name.value());
         }
