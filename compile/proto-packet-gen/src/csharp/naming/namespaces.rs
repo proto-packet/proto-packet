@@ -99,10 +99,10 @@ impl CSharpGenerator {
             if !file.is_direct() {
                 continue;
             }
-            let (mount, rest) = mod_path.split_first();
-            let stripped: Vec<&str> = rest
-                .into_iter()
-                .flat_map(|rest| rest.mod_names())
+            let mount: ModNameRef<'_> = mod_path.first();
+            let stripped: Vec<&str> = mod_path
+                .mod_names()
+                .skip(1)
                 .map(|mod_name: ModNameRef<'_>| mod_name.value())
                 .collect();
             by_mount.entry(mount.value()).or_default().push((

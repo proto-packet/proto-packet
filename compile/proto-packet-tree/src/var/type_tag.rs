@@ -7,7 +7,7 @@ use std::num::NonZeroU32;
 
 /// The type of a value.
 #[must_use]
-#[derive(Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
+#[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub enum TypeTag {
     /// A general type.
     General(GeneralType),
@@ -203,38 +203,37 @@ impl Display for TypeTag {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ModName;
+    use crate::{ModName, mod_name, qualified_name};
 
     #[test]
     fn to_mounted_requires_mod_path() {
-        let mount: ModName = ModName::new("core").unwrap();
-        let qualified: TypeTag =
-            TypeTag::from(QualifiedName::new("money.Amount").unwrap()).to_list();
-        let unqualified: TypeTag = TypeTag::from(QualifiedName::new("Amount").unwrap()).to_list();
+        let mount: ModName = mod_name("core");
+        let qualified: TypeTag = TypeTag::from(qualified_name("money.Amount")).to_list();
+        let unqualified: TypeTag = TypeTag::from(qualified_name("Amount")).to_list();
         let primitive: TypeTag = TypeTag::from(GeneralType::Boolean);
 
         assert_eq!(
             qualified.to_mounted(mount.to_ref()),
-            Some(TypeTag::from(QualifiedName::new("core.money.Amount").unwrap()).to_list())
+            Some(TypeTag::from(qualified_name("core.money.Amount")).to_list())
         );
         assert_eq!(unqualified.to_mounted(mount.to_ref()), None);
         assert_eq!(primitive.to_mounted(mount.to_ref()), Some(primitive));
     }
 
     #[test]
-    fn display_and_ord_cover_primitives_and_containers() {
+    fn displays_as_in_a_schema() {
         assert_eq!(GeneralType::Boolean.to_string(), "bool");
         assert_eq!(IntegerType::UnsignedInt8.to_string(), "u8");
         assert_eq!(FloatType::Float64.to_string(), "f64");
         assert_eq!(ProbabilityType::Probability16.to_string(), "p16");
         assert_eq!(TimeType::Duration.to_string(), "duration");
 
-        let fixed: FixedType = FixedType::new(10, 2).unwrap();
-        let named: TypeTag = TypeTag::from(QualifiedName::new("money.Amount").unwrap());
+        let fixed: FixedType = FixedType::new(10, 2).expect("the type is valid");
+        let named: TypeTag = TypeTag::from(qualified_name("money.Amount"));
         let nested: TypeTag = TypeTag::map(
             TypeTag::from(GeneralType::String),
             TypeTag::from(fixed)
-                .to_array(NonZeroU32::new(3).unwrap())
+                .to_array(NonZeroU32::new(3).expect("the length isn't 0"))
                 .to_list()
                 .to_set()
                 .to_option(),
@@ -244,62 +243,54 @@ mod tests {
             nested.to_string(),
             "map<string, option<set<[][3]fixed<10, 2>>>>"
         );
-
-        let mut tags: Vec<TypeTag> = vec![
-            TypeTag::from(TimeType::Date),
-            TypeTag::from(GeneralType::Boolean),
-            TypeTag::from(IntegerType::SignedInt8),
-            TypeTag::from(IntegerType::UnsignedInt8),
-        ];
-        tags.sort();
-        assert_eq!(
-            tags,
-            vec![
-                TypeTag::from(GeneralType::Boolean),
-                TypeTag::from(IntegerType::UnsignedInt8),
-                TypeTag::from(IntegerType::SignedInt8),
-                TypeTag::from(TimeType::Date),
-            ]
-        );
     }
 
     #[test]
-    fn primitive_type_enums_round_trip() {
+    fn finds_each_built_in_type_by_name() {
         for general in GeneralType::ALL {
-            assert_eq!(GeneralType::from_name(general.name()), Some(*general));
-            assert_eq!(general.to_string(), general.name());
-            assert!(!general.description().is_empty());
+            assert_eq!(
+                GeneralType::from_name(general.name()),
+                Some(*general),
+                "{general}"
+            );
+            assert_eq!(general.to_string(), general.name(), "{general}");
+            assert!(!general.description().is_empty(), "{general}");
         }
         assert_eq!(GeneralType::from_name("unknown"), None);
 
         for integer in IntegerType::ALL {
-            assert_eq!(IntegerType::from_name(integer.name()), Some(*integer));
-            assert_eq!(integer.to_string(), integer.name());
-            assert!(!integer.description().is_empty());
+            assert_eq!(
+                IntegerType::from_name(integer.name()),
+                Some(*integer),
+                "{integer}"
+            );
+            assert_eq!(integer.to_string(), integer.name(), "{integer}");
+            assert!(!integer.description().is_empty(), "{integer}");
         }
         assert_eq!(IntegerType::from_name("u256"), None);
 
         for float in FloatType::ALL {
-            assert_eq!(FloatType::from_name(float.name()), Some(*float));
-            assert_eq!(float.to_string(), float.name());
-            assert!(!float.description().is_empty());
+            assert_eq!(FloatType::from_name(float.name()), Some(*float), "{float}");
+            assert_eq!(float.to_string(), float.name(), "{float}");
+            assert!(!float.description().is_empty(), "{float}");
         }
         assert_eq!(FloatType::from_name("f8"), None);
 
         for probability in ProbabilityType::ALL {
             assert_eq!(
                 ProbabilityType::from_name(probability.name()),
-                Some(*probability)
+                Some(*probability),
+                "{probability}"
             );
-            assert_eq!(probability.to_string(), probability.name());
-            assert!(!probability.description().is_empty());
+            assert_eq!(probability.to_string(), probability.name(), "{probability}");
+            assert!(!probability.description().is_empty(), "{probability}");
         }
         assert_eq!(ProbabilityType::from_name("p64"), None);
 
         for time in TimeType::ALL {
-            assert_eq!(TimeType::from_name(time.name()), Some(*time));
-            assert_eq!(time.to_string(), time.name());
-            assert!(!time.description().is_empty());
+            assert_eq!(TimeType::from_name(time.name()), Some(*time), "{time}");
+            assert_eq!(time.to_string(), time.name(), "{time}");
+            assert!(!time.description().is_empty(), "{time}");
         }
         assert_eq!(TimeType::from_name("year"), None);
     }

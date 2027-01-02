@@ -12,15 +12,6 @@ pub enum ConfigValue {
 impl ConfigValue {
     //! Properties
 
-    /// Gets the `Bool` value.
-    #[must_use]
-    pub const fn as_bool(&self) -> Option<bool> {
-        match self {
-            Self::Bool(value) => Some(*value),
-            Self::String(_) => None,
-        }
-    }
-
     /// Gets the `String` value.
     #[must_use]
     pub fn as_str(&self) -> Option<&str> {

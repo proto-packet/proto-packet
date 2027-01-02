@@ -85,14 +85,11 @@ impl SchemaFile {
     where
         F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
     {
-        let mut mapped: Vec<TypeTag> = Vec::default();
-        for type_dec in &self.type_decs {
-            type_dec.collect_type_tags(&mut map, &mut mapped)?;
+        let mut type_decs: Vec<TypeDec> = self.type_decs.clone();
+        for type_dec in &mut type_decs {
+            type_dec.try_map_type_tags(&mut map)?;
         }
-        let mut iter = mapped.into_iter();
-        for type_dec in &mut self.type_decs {
-            type_dec.apply_type_tags(&mut iter);
-        }
+        self.type_decs = type_decs;
         Ok(())
     }
 
@@ -109,14 +106,11 @@ impl SchemaFile {
     where
         F: FnMut(TypeNameRef<'_>, &str, &QualifiedName) -> Result<QualifiedName, E>,
     {
-        let mut mapped: Vec<QualifiedName> = Vec::default();
-        for type_dec in &self.type_decs {
-            type_dec.collect_sub_services(&mut map, &mut mapped)?;
+        let mut type_decs: Vec<TypeDec> = self.type_decs.clone();
+        for type_dec in &mut type_decs {
+            type_dec.try_map_sub_services(&mut map)?;
         }
-        let mut iter = mapped.into_iter();
-        for type_dec in &mut self.type_decs {
-            type_dec.apply_sub_services(&mut iter);
-        }
+        self.type_decs = type_decs;
         Ok(())
     }
 
@@ -147,117 +141,127 @@ impl SchemaFile {
 mod tests {
     use super::*;
     use crate::{
-        CallName, CaseName, FieldName, GeneralType, IntegerType, Message, MessageField, Service,
-        ServiceCall, Struct, StructField, SubService, TypeName, Variant, VariantCase,
+        Config, ConfigValue, Enum, Message, MessageField, ModPath, Service, ServiceCall, Struct,
+        StructField, SubService, TypeName, Variant, VariantCase, WithComments, WithConfig,
+        WithDeprecated, call_name, case_name, config_name, field_name, mod_path, qualified_name,
+        tag, type_name,
     };
-    use std::num::NonZeroU16;
+    use std::convert::Infallible;
 
-    #[test]
-    fn try_map_type_tags_is_atomic_on_error() {
-        let mut file: SchemaFile = SchemaFile::default();
-        let mut structure: Struct = Struct::new(TypeName::new("First").unwrap());
+    /// Creates a schema file with each kind of member. Its named types start with the `prefix`.
+    fn schema_file(prefix: &str) -> SchemaFile {
+        let name = |name: &str| qualified_name(&format!("{prefix}{name}"));
+        let mut structure: Struct = Struct::new(type_name("Point"));
         structure
-            .add_field(StructField::new(
-                FieldName::new("a").unwrap(),
-                TypeTag::from(IntegerType::UnsignedInt8),
-            ))
-            .unwrap();
-        file.add_type_dec(TypeDec::from(structure)).unwrap();
-
-        let mut message: Message = Message::new(TypeName::new("Second").unwrap());
+            .add_field(StructField::new(field_name("x"), TypeTag::from(name("A"))))
+            .expect("the field is new");
+        let mut message: Message = Message::new(type_name("Note"));
         message
             .add_field(MessageField::new(
-                FieldName::new("b").unwrap(),
-                TypeTag::from(IntegerType::UnsignedInt16),
-                NonZeroU16::new(1).unwrap(),
+                field_name("text"),
+                TypeTag::from(name("B")),
+                tag(1),
             ))
-            .unwrap();
-        file.add_type_dec(TypeDec::from(message)).unwrap();
-
-        let mut variant: Variant = Variant::new(TypeName::new("Third").unwrap());
+            .expect("the field is new");
+        let mut variant: Variant = Variant::new(type_name("Shape"));
         variant
-            .add_case(VariantCase::new(
-                CaseName::new("Empty").unwrap(),
-                None,
-                NonZeroU16::new(1).unwrap(),
-            ))
-            .unwrap();
+            .add_case(VariantCase::new(case_name("Empty"), None, tag(1)))
+            .expect("the case is new");
         variant
             .add_case(VariantCase::new_boxed(
-                CaseName::new("Value").unwrap(),
-                TypeTag::from(IntegerType::UnsignedInt32),
-                NonZeroU16::new(2).unwrap(),
+                case_name("Circle"),
+                TypeTag::from(name("C")),
+                tag(2),
             ))
-            .unwrap();
-        file.add_type_dec(TypeDec::from(variant)).unwrap();
-
-        let mut service: Service = Service::new(TypeName::new("Api").unwrap());
+            .expect("the case is new");
+        let mut service: Service = Service::new(type_name("Api"));
         service
             .add_call(ServiceCall::new(
-                CallName::new("ping").unwrap(),
-                TypeTag::from(GeneralType::Boolean),
-                TypeTag::from(GeneralType::String),
+                call_name("ping"),
+                TypeTag::from(name("D")),
+                TypeTag::from(name("E")),
             ))
-            .unwrap();
-        file.add_type_dec(TypeDec::from(service)).unwrap();
+            .expect("the call is new");
+        for (call, service_name) in [("admin", "F"), ("users", "G")] {
+            service
+                .add_sub_service(SubService::new(call_name(call), name(service_name)))
+                .expect("the sub-service is new");
+        }
+        let mut file: SchemaFile = SchemaFile::default();
+        for type_dec in [
+            TypeDec::from(structure),
+            TypeDec::from(message),
+            TypeDec::from(variant),
+            TypeDec::from(service),
+        ] {
+            file.add_type_dec(type_dec).expect("the type is new");
+        }
+        file
+    }
 
-        let original: SchemaFile = file.clone();
-        let result: Result<(), &str> = file.try_map_type_tags(|_, member, type_tag| {
-            if member == "ping" && *type_tag == TypeTag::from(GeneralType::String) {
-                Err("boom")
-            } else {
-                Ok(TypeTag::from(GeneralType::Uuid))
-            }
-        });
-        assert_eq!(result, Err("boom"));
+    #[test]
+    fn maps_every_type_and_sub_service() {
+        let mut file: SchemaFile = schema_file("");
+        let mut seen: Vec<String> = Vec::default();
+        let result: Result<(), Infallible> = file.try_map_type_tags(
+            |type_name: TypeNameRef<'_>, member: &str, type_tag: &TypeTag| {
+                seen.push(format!("{type_name}.{member} {type_tag}"));
+                Ok(TypeTag::from(qualified_name(&format!("shop.{type_tag}"))))
+            },
+        );
+        assert_eq!(result, Ok(()));
+        let result: Result<(), Infallible> = file.try_map_sub_services(
+            |type_name: TypeNameRef<'_>, call: &str, service_name: &QualifiedName| {
+                seen.push(format!("{type_name}.{call} {service_name}"));
+                Ok(qualified_name(&format!("shop.{service_name}")))
+            },
+        );
+        assert_eq!(result, Ok(()));
+        assert_eq!(
+            seen,
+            [
+                "Point.x A",
+                "Note.text B",
+                "Shape.Circle C",
+                "Api.ping D",
+                "Api.ping E",
+                "Api.admin F",
+                "Api.users G",
+            ]
+        );
+        assert_eq!(file, schema_file("shop."));
+    }
+
+    #[test]
+    fn stays_the_same_when_a_map_fails() {
+        let original: SchemaFile = schema_file("");
+        let mut file: SchemaFile = original.clone();
+        let result: Result<(), String> = file.try_map_type_tags(
+            |_: TypeNameRef<'_>, _: &str, type_tag: &TypeTag| match type_tag.to_string() {
+                name if name == "E" => Err(name),
+                _ => Ok(type_tag.clone().to_option()),
+            },
+        );
+        assert_eq!(result, Err("E".to_string()));
+        assert_eq!(file, original);
+
+        let result: Result<(), String> = file.try_map_sub_services(
+            |_: TypeNameRef<'_>, _: &str, name: &QualifiedName| match name.value() {
+                "G" => Err(name.to_string()),
+                _ => Ok(qualified_name("shop.Other")),
+            },
+        );
+        assert_eq!(result, Err("G".to_string()));
         assert_eq!(file, original);
     }
 
     #[test]
-    fn try_map_sub_services_is_atomic_on_error() {
+    fn rejects_names_that_are_taken() {
         let mut file: SchemaFile = SchemaFile::default();
-        let mut first: Service = Service::new(TypeName::new("First").unwrap());
-        first
-            .add_sub_service(SubService::new(
-                CallName::new("a").unwrap(),
-                QualifiedName::new("A").unwrap(),
-            ))
-            .unwrap();
-        file.add_type_dec(TypeDec::from(first)).unwrap();
-
-        let mut second: Service = Service::new(TypeName::new("Second").unwrap());
-        second
-            .add_sub_service(SubService::new(
-                CallName::new("b").unwrap(),
-                QualifiedName::new("B").unwrap(),
-            ))
-            .unwrap();
-        file.add_type_dec(TypeDec::from(second)).unwrap();
-
-        let original: SchemaFile = file.clone();
-        let result: Result<(), &str> = file.try_map_sub_services(|_, member, _| {
-            if member == "b" {
-                Err("boom")
-            } else {
-                Ok(QualifiedName::new("mod_a.A").unwrap())
-            }
-        });
-        assert_eq!(result, Err("boom"));
-        assert_eq!(file, original);
-    }
-
-    #[test]
-    fn imports_type_decs_and_conflict_orders() {
-        use crate::{
-            Config, ConfigName, ConfigValue, Enum, ModPath, WithComments, WithConfig,
-            WithDeprecated,
-        };
-
-        let mut file: SchemaFile = SchemaFile::default();
-        let mod_path: ModPath = ModPath::new("core.money").unwrap();
-        let amount: TypeName = TypeName::new("Amount").unwrap();
+        let mod_path: ModPath = mod_path("core.money");
+        let amount: TypeName = type_name("Amount");
         let import: Import = Import::new(mod_path.to_ref(), amount.to_ref());
-        file.add_import(import.clone()).unwrap();
+        file.add_import(import.clone()).expect("the import is new");
         assert_eq!(file.imports(), std::slice::from_ref(&import));
         assert_eq!(file.import_with_name("Amount"), Some(&import));
         assert_eq!(file.import_with_name("Missing"), None);
@@ -275,15 +279,12 @@ mod tests {
             })
         );
 
-        let mut order: TypeDec = TypeDec::from(Struct::new(TypeName::new("Order").unwrap()));
+        let mut order: TypeDec = TypeDec::from(Struct::new(type_name("Order")));
         order.add_comment("An order.");
         let mut config: Config = Config::default();
         config
-            .add_value(
-                ConfigName::new("rust.copy").unwrap(),
-                ConfigValue::Bool(true),
-            )
-            .unwrap();
+            .add_value(config_name("rust.copy"), ConfigValue::Bool(true))
+            .expect("the config is new");
         order.set_config(config.clone());
         order.set_deprecated(true);
         assert_eq!(order.keyword(), "struct");
@@ -291,24 +292,23 @@ mod tests {
         assert_eq!(order.config(), &config);
         assert!(order.is_deprecated());
 
-        file.add_type_dec(order.clone()).unwrap();
+        file.add_type_dec(order.clone()).expect("the type is new");
         assert_eq!(file.type_decs(), std::slice::from_ref(&order));
         assert_eq!(file.type_dec_with_name("Order"), Some(&order));
         assert_eq!(file.type_dec_with_name("Missing"), None);
         assert_eq!(
-            file.add_type_dec(TypeDec::from(Enum::new(TypeName::new("Order").unwrap()))),
+            file.add_type_dec(TypeDec::from(Enum::new(type_name("Order")))),
             Err(TreeError::DuplicateTypeName {
-                type_name: TypeName::new("Order").unwrap(),
+                type_name: type_name("Order"),
             })
         );
 
-        let aliased_conflict: Import =
-            Import::new(mod_path.to_ref(), TypeNameRef::new("Other").unwrap())
-                .with_alias(TypeName::new("Order").unwrap());
+        let aliased_conflict: Import = Import::new(mod_path.to_ref(), type_name("Other").to_ref())
+            .with_alias(type_name("Order"));
         assert_eq!(
             file.add_import(aliased_conflict),
             Err(TreeError::ImportNameConflict {
-                type_name: TypeName::new("Order").unwrap(),
+                type_name: type_name("Order"),
             })
         );
 
@@ -317,19 +317,16 @@ mod tests {
         assert!(file.imports().is_empty());
 
         assert_eq!(
-            TypeDec::from(Message::new(TypeName::new("M").unwrap())).keyword(),
+            TypeDec::from(Message::new(type_name("M"))).keyword(),
             "message"
         );
+        assert_eq!(TypeDec::from(Enum::new(type_name("E"))).keyword(), "enum");
         assert_eq!(
-            TypeDec::from(Enum::new(TypeName::new("E").unwrap())).keyword(),
-            "enum"
-        );
-        assert_eq!(
-            TypeDec::from(Variant::new(TypeName::new("V").unwrap())).keyword(),
+            TypeDec::from(Variant::new(type_name("V"))).keyword(),
             "variant"
         );
         assert_eq!(
-            TypeDec::from(Service::new(TypeName::new("S").unwrap())).keyword(),
+            TypeDec::from(Service::new(type_name("S"))).keyword(),
             "service"
         );
     }

@@ -26,12 +26,6 @@ impl Import {
 impl Import {
     //! Alias
 
-    /// Gets the alias.
-    #[must_use]
-    pub fn alias(&self) -> Option<TypeNameRef<'_>> {
-        self.alias.as_ref().map(TypeName::to_ref)
-    }
-
     /// Sets the `alias`.
     pub fn set_alias(&mut self, alias: TypeName) {
         self.alias = Some(alias);
@@ -62,20 +56,19 @@ impl WithTypeName for Import {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ModPath;
+    use crate::{mod_path, type_name};
 
     #[test]
-    fn import_type_name_and_alias() {
-        let mod_path: ModPath = ModPath::new("core.money").unwrap();
-        let amount: TypeName = TypeName::new("Amount").unwrap();
-        let import: Import = Import::new(mod_path.to_ref(), amount.to_ref());
+    fn takes_the_name_of_its_alias() {
+        let import: Import = Import::new(
+            mod_path("core.money").to_ref(),
+            type_name("Amount").to_ref(),
+        );
         assert_eq!(import.qualified_name(), "core.money.Amount");
-        assert_eq!(import.alias(), None);
         assert_eq!(import.type_name(), "Amount");
 
-        let aliased: Import = import.with_alias(TypeName::new("Price").unwrap());
+        let aliased: Import = import.with_alias(type_name("Price"));
         assert_eq!(aliased.qualified_name(), "core.money.Amount");
-        assert_eq!(aliased.alias(), Some(TypeNameRef::new("Price").unwrap()));
         assert_eq!(aliased.type_name(), "Price");
     }
 }

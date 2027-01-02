@@ -9,7 +9,7 @@ use proto_packet_tree::{TypeDec, WithComments, WithDeprecated};
 /// - Each language writes the parts in its own syntax, with its own form of the deprecated note.
 #[must_use]
 #[derive(Clone, Debug)]
-pub struct Docs {
+pub(crate) struct Docs {
     comments: Vec<String>,
     is_deprecated: bool,
     schema: Option<String>,
@@ -19,14 +19,14 @@ impl Docs {
     //! Construction
 
     /// Creates the docs of the `type_dec`, with its schema text.
-    pub fn of_type(type_dec: &TypeDec) -> Self {
+    pub(crate) fn of_type(type_dec: &TypeDec) -> Self {
         let mut docs: Self = Self::of_member(type_dec);
         docs.schema = Some(SchemaWriter.text_without_comments(type_dec));
         docs
     }
 
     /// Creates the docs of the `member`.
-    pub fn of_member<M>(member: &M) -> Self
+    pub(crate) fn of_member<M>(member: &M) -> Self
     where
         M: WithComments + WithDeprecated,
     {
@@ -52,17 +52,17 @@ impl Docs {
     //! Properties
 
     /// Gets the lines of the comments.
-    pub fn comments(&self) -> &[String] {
+    pub(crate) fn comments(&self) -> &[String] {
         self.comments.as_slice()
     }
 
     /// Checks if the element is deprecated.
-    pub const fn is_deprecated(&self) -> bool {
+    pub(crate) const fn is_deprecated(&self) -> bool {
         self.is_deprecated
     }
 
     /// Gets the schema text of a type, without the comments of the type.
-    pub fn schema(&self) -> Option<&str> {
+    pub(crate) fn schema(&self) -> Option<&str> {
         self.schema.as_deref()
     }
 }
@@ -74,7 +74,7 @@ impl Docs {
     ///
     /// # Note
     /// - The `note` is a paragraph, after a blank line when the comments are before it.
-    pub fn prose(&self, note: &str) -> Vec<String> {
+    pub(crate) fn prose(&self, note: &str) -> Vec<String> {
         let mut lines: Vec<String> = self.comments.clone();
         if self.is_deprecated {
             if !lines.is_empty() {
@@ -89,7 +89,7 @@ impl Docs {
     ///
     /// # Note
     /// - The schema text of a type is a `pps` code block, after a blank line if prose is before it.
-    pub fn markdown_lines(&self, note: &str) -> Vec<String> {
+    pub(crate) fn markdown_lines(&self, note: &str) -> Vec<String> {
         let mut lines: Vec<String> = self.prose(note);
         if let Some(schema) = self.schema.as_deref() {
             if !lines.is_empty() {

@@ -14,7 +14,7 @@ macro_rules! impl_type {
     ) => {
         $(#[$type_meta])*
         #[must_use]
-        #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
+        #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
         pub enum $type {
             $(
                 #[doc = $doc]
@@ -73,6 +73,7 @@ macro_rules! impl_type {
 pub(crate) use impl_type;
 
 #[cfg(test)]
+#[expect(unreachable_pub, reason = "the macro declares a public type")]
 mod tests {
     impl_type! {
         /// A test type enum.

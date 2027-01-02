@@ -5,8 +5,9 @@ use crate::{
 };
 use proto_packet_tree::{
     DependencyFile, EnumCase, FloatType, GeneralType, IntegerType, LinkedProject, MessageField,
-    ModPath, ProbabilityType, QualifiedName, ServiceCall, StructField, SubService, TimeType,
-    TypeDec, TypeTag, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeTag,
+    ModNameRef, ModPath, ProbabilityType, QualifiedName, ServiceCall, StructField, SubService,
+    TimeType, TypeDec, TypeTag, VariantCase, WithCallName, WithCaseName, WithFieldName,
+    WithTypeTag,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -141,11 +142,14 @@ impl<'a> CContext<'a> {
             })
             .collect();
         for type_dec in &self.dependency_type_decs {
-            let (mount, rest) = type_dec.mod_path.split_first();
-            let package: &str = mount_packages[mount.value()];
-            let mods: String = rest
-                .map(|rest| rest.value().replace('.', "_"))
-                .unwrap_or_default();
+            let package: &str = mount_packages[type_dec.mod_path.first().value()];
+            let mods: String = type_dec
+                .mod_path
+                .mod_names()
+                .skip(1)
+                .map(|mod_name: ModNameRef<'_>| mod_name.value())
+                .collect::<Vec<&str>>()
+                .join("_");
             let name: &str = Language::C.type_name(type_dec.type_dec);
             let c_name: String = format!("{package}_{mods}_{name}");
             names.insert(type_dec.schema_name(), c_name);

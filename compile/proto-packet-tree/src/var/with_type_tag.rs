@@ -5,19 +5,6 @@ pub trait WithTypeTag {
     /// Gets the type tag.
     fn type_tag(&self) -> &TypeTag;
 
-    /// Sets the `type_tag`.
-    fn set_type_tag(&mut self, type_tag: TypeTag);
-
-    /// Sets the `type_tag`. Returns the element itself.
-    #[must_use]
-    fn with_type_tag(mut self, type_tag: TypeTag) -> Self
-    where
-        Self: Sized,
-    {
-        self.set_type_tag(type_tag);
-        self
-    }
-
     /// Checks if the element is boxed.
     fn is_boxed(&self) -> bool;
 
@@ -43,10 +30,6 @@ macro_rules! impl_with_type_tag {
                 &self.type_tag
             }
 
-            fn set_type_tag(&mut self, type_tag: $crate::TypeTag) {
-                self.type_tag = type_tag;
-            }
-
             fn is_boxed(&self) -> bool {
                 self.is_boxed
             }
@@ -58,3 +41,19 @@ macro_rules! impl_with_type_tag {
     };
 }
 pub(crate) use impl_with_type_tag;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{GeneralType, StructField, field_name};
+
+    #[test]
+    fn works_as_a_trait_object() {
+        let type_tag: TypeTag = TypeTag::from(GeneralType::Boolean);
+        let mut field: StructField = StructField::new(field_name("value"), type_tag.clone());
+        let element: &mut dyn WithTypeTag = &mut field;
+        element.set_boxed(true);
+        assert!(element.is_boxed());
+        assert_eq!(element.type_tag(), &type_tag);
+    }
+}

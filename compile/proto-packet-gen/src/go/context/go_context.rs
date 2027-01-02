@@ -183,15 +183,15 @@ impl GoContext<'_> {
             .dependency_file_with_mod_path(mod_path.value())
             .is_some()
         {
-            let (mount, rest) = mod_path.split_first();
+            let mount: ModNameRef<'_> = mod_path.first();
             let root: &str = self
                 .project
                 .mount_package(mount, Language::Go.config_mod())
                 .expect("checked in check_names")
                 .trim_end_matches('/');
-            let folders: String = rest
-                .into_iter()
-                .flat_map(|rest| rest.mod_names())
+            let folders: String = mod_path
+                .mod_names()
+                .skip(1)
                 .map(|name: ModNameRef<'_>| GoNames.package_name(name))
                 .collect::<Vec<String>>()
                 .join("/");

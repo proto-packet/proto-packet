@@ -61,55 +61,31 @@ impl Message {
             .find(|field: &&MessageField| field.tag_number() == tag_number)
     }
 
+    /// Adds the `field`.
+    pub fn add_field(&mut self, field: MessageField) -> Result<(), TreeError> {
+        field.can_add_to(&self.type_name, &self.reserved, &self.fields)?;
+        self.fields.push(field);
+        Ok(())
+    }
+
     /// Maps the type tag of each field with the `map` function.
     ///
     /// # Note
     /// - The `map` function gets the name of the type, the name of the field and its type tag.
     ///
     /// # Errors
-    /// Returns the first error of the `map` function without changing the message.
-    pub fn try_map_type_tags<E, F>(&mut self, mut map: F) -> Result<(), E>
+    /// Returns the first error of the `map` function. The fields before it stay mapped.
+    pub(crate) fn try_map_type_tags<E, F>(&mut self, mut map: F) -> Result<(), E>
     where
         F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
     {
-        let mut mapped: Vec<TypeTag> = Vec::with_capacity(self.fields.len());
-        self.collect_type_tags(&mut map, &mut mapped)?;
-        self.apply_type_tags(&mut mapped.into_iter());
-        Ok(())
-    }
-
-    /// Collects the mapped type tag of each field into `mapped`.
-    pub(crate) fn collect_type_tags<E, F>(
-        &self,
-        map: &mut F,
-        mapped: &mut Vec<TypeTag>,
-    ) -> Result<(), E>
-    where
-        F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
-    {
-        for field in &self.fields {
-            mapped.push(map(
+        for field in &mut self.fields {
+            field.type_tag = map(
                 self.type_name.to_ref(),
                 &field.field_name(),
                 &field.type_tag,
-            )?);
+            )?;
         }
-        Ok(())
-    }
-
-    /// Sets the type tag of each field from `mapped`.
-    pub(crate) fn apply_type_tags(&mut self, mapped: &mut impl Iterator<Item = TypeTag>) {
-        for field in &mut self.fields {
-            if let Some(type_tag) = mapped.next() {
-                field.type_tag = type_tag;
-            }
-        }
-    }
-
-    /// Adds the `field`.
-    pub fn add_field(&mut self, field: MessageField) -> Result<(), TreeError> {
-        field.can_add_to(&self.type_name, &self.reserved, &self.fields)?;
-        self.fields.push(field);
         Ok(())
     }
 }
@@ -123,26 +99,28 @@ impl WithTypeName for Message {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{FieldName, GeneralType, TagRange, WithReserved};
-
-    fn tag(value: u16) -> NonZeroU16 {
-        NonZeroU16::new(value).unwrap()
-    }
+    use crate::{GeneralType, TagRange, WithReserved, field_name, tag, type_name};
 
     #[test]
-    fn fields_duplicates_and_reserved_checks() {
-        let mut message: Message = Message::new(TypeName::new("Note").unwrap());
+    fn rejects_duplicate_and_reserved_fields() {
+        let mut message: Message = Message::new(type_name("Note"));
         let mut reserved: Reserved = Reserved::default();
-        reserved.add_tag_range(TagRange::from(tag(5))).unwrap();
-        reserved.add_name("old_text".to_string()).unwrap();
-        message.set_reserved(reserved.clone()).unwrap();
+        reserved
+            .add_tag_range(TagRange::from(tag(5)))
+            .expect("the tags are new");
+        reserved
+            .add_name("old_text".to_string())
+            .expect("the name is new");
+        message
+            .set_reserved(reserved.clone())
+            .expect("no member is reserved");
 
         let text: MessageField = MessageField::new(
-            FieldName::new("text").unwrap(),
+            field_name("text"),
             TypeTag::from(GeneralType::String),
             tag(1),
         );
-        message.add_field(text.clone()).unwrap();
+        message.add_field(text.clone()).expect("the field is new");
         assert_eq!(message.fields(), std::slice::from_ref(&text));
         assert_eq!(message.field_with_name("text"), Some(&text));
         assert_eq!(message.field_with_tag_number(tag(1)), Some(&text));
@@ -150,7 +128,7 @@ mod tests {
 
         assert!(matches!(
             message.add_field(MessageField::new(
-                FieldName::new("text").unwrap(),
+                field_name("text"),
                 TypeTag::from(GeneralType::Boolean),
                 tag(2),
             )),
@@ -158,7 +136,7 @@ mod tests {
         ));
         assert!(matches!(
             message.add_field(MessageField::new(
-                FieldName::new("other").unwrap(),
+                field_name("other"),
                 TypeTag::from(GeneralType::Boolean),
                 tag(1),
             )),
@@ -166,7 +144,7 @@ mod tests {
         ));
         assert!(matches!(
             message.add_field(MessageField::new(
-                FieldName::new("other").unwrap(),
+                field_name("other"),
                 TypeTag::from(GeneralType::Boolean),
                 tag(5),
             )),
@@ -174,7 +152,7 @@ mod tests {
         ));
         assert!(matches!(
             message.add_field(MessageField::new(
-                FieldName::new("old_text").unwrap(),
+                field_name("old_text"),
                 TypeTag::from(GeneralType::Boolean),
                 tag(2),
             )),
@@ -182,7 +160,9 @@ mod tests {
         ));
 
         let mut conflicting: Reserved = Reserved::default();
-        conflicting.add_tag_range(TagRange::from(tag(1))).unwrap();
+        conflicting
+            .add_tag_range(TagRange::from(tag(1)))
+            .expect("the tags are new");
         assert!(matches!(
             message.set_reserved(conflicting),
             Err(TreeError::ReservedTagNumber { .. })

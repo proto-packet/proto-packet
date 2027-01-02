@@ -54,63 +54,28 @@ impl Service {
             .find(|call: &&ServiceCall| call.call_name() == name)
     }
 
+    /// Adds the `call`.
+    pub fn add_call(&mut self, call: ServiceCall) -> Result<(), TreeError> {
+        self.can_add_name(call.call_name())?;
+        self.calls.push(call);
+        Ok(())
+    }
+
     /// Maps the type tags of the request and the response of each call with the `map` function.
     ///
     /// # Note
     /// - The `map` function gets the name of the service, the name of the call and a type tag.
     ///
     /// # Errors
-    /// Returns the first error of the `map` function without changing the service.
-    pub fn try_map_type_tags<E, F>(&mut self, mut map: F) -> Result<(), E>
+    /// Returns the first error of the `map` function. The type tags before it stay mapped.
+    pub(crate) fn try_map_type_tags<E, F>(&mut self, mut map: F) -> Result<(), E>
     where
         F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
     {
-        let mut mapped: Vec<TypeTag> = Vec::with_capacity(self.calls.len() * 2);
-        self.collect_type_tags(&mut map, &mut mapped)?;
-        self.apply_type_tags(&mut mapped.into_iter());
-        Ok(())
-    }
-
-    /// Collects the mapped request and response type tags of each call into `mapped`.
-    pub(crate) fn collect_type_tags<E, F>(
-        &self,
-        map: &mut F,
-        mapped: &mut Vec<TypeTag>,
-    ) -> Result<(), E>
-    where
-        F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
-    {
-        for call in &self.calls {
-            mapped.push(map(
-                self.type_name.to_ref(),
-                &call.call_name(),
-                &call.request,
-            )?);
-            mapped.push(map(
-                self.type_name.to_ref(),
-                &call.call_name(),
-                &call.response,
-            )?);
-        }
-        Ok(())
-    }
-
-    /// Sets the request and response type tags of each call from `mapped`.
-    pub(crate) fn apply_type_tags(&mut self, mapped: &mut impl Iterator<Item = TypeTag>) {
         for call in &mut self.calls {
-            if let Some(request) = mapped.next() {
-                call.request = request;
-            }
-            if let Some(response) = mapped.next() {
-                call.response = response;
-            }
+            call.request = map(self.type_name.to_ref(), &call.call_name(), &call.request)?;
+            call.response = map(self.type_name.to_ref(), &call.call_name(), &call.response)?;
         }
-    }
-
-    /// Adds the `call`.
-    pub fn add_call(&mut self, call: ServiceCall) -> Result<(), TreeError> {
-        self.can_add_name(call.call_name())?;
-        self.calls.push(call);
         Ok(())
     }
 }
@@ -131,6 +96,13 @@ impl Service {
             .find(|sub_service: &&SubService| sub_service.call_name() == name)
     }
 
+    /// Adds the `sub_service`.
+    pub fn add_sub_service(&mut self, sub_service: SubService) -> Result<(), TreeError> {
+        self.can_add_name(sub_service.call_name())?;
+        self.sub_services.push(sub_service);
+        Ok(())
+    }
+
     /// Maps the name of the service of each sub-service with the `map` function.
     ///
     /// # Note
@@ -138,49 +110,18 @@ impl Service {
     ///   of its service.
     ///
     /// # Errors
-    /// Returns the first error of the `map` function without changing the service.
-    pub fn try_map_sub_services<E, F>(&mut self, mut map: F) -> Result<(), E>
+    /// Returns the first error of the `map` function. The names before it stay mapped.
+    pub(crate) fn try_map_sub_services<E, F>(&mut self, mut map: F) -> Result<(), E>
     where
         F: FnMut(TypeNameRef<'_>, &str, &QualifiedName) -> Result<QualifiedName, E>,
     {
-        let mut mapped: Vec<QualifiedName> = Vec::with_capacity(self.sub_services.len());
-        self.collect_sub_services(&mut map, &mut mapped)?;
-        self.apply_sub_services(&mut mapped.into_iter());
-        Ok(())
-    }
-
-    /// Collects the mapped service name of each sub-service into `mapped`.
-    pub(crate) fn collect_sub_services<E, F>(
-        &self,
-        map: &mut F,
-        mapped: &mut Vec<QualifiedName>,
-    ) -> Result<(), E>
-    where
-        F: FnMut(TypeNameRef<'_>, &str, &QualifiedName) -> Result<QualifiedName, E>,
-    {
-        for sub_service in &self.sub_services {
-            mapped.push(map(
+        for sub_service in &mut self.sub_services {
+            sub_service.service_name = map(
                 self.type_name.to_ref(),
                 &sub_service.call_name(),
                 &sub_service.service_name,
-            )?);
+            )?;
         }
-        Ok(())
-    }
-
-    /// Sets the service name of each sub-service from `mapped`.
-    pub(crate) fn apply_sub_services(&mut self, mapped: &mut impl Iterator<Item = QualifiedName>) {
-        for sub_service in &mut self.sub_services {
-            if let Some(service_name) = mapped.next() {
-                sub_service.service_name = service_name;
-            }
-        }
-    }
-
-    /// Adds the `sub_service`.
-    pub fn add_sub_service(&mut self, sub_service: SubService) -> Result<(), TreeError> {
-        self.can_add_name(sub_service.call_name())?;
-        self.sub_services.push(sub_service);
         Ok(())
     }
 }
@@ -237,27 +178,29 @@ impl WithReserved for Service {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{CallName, GeneralType, TagRange};
-    use std::num::NonZeroU16;
+    use crate::{GeneralType, TagRange, call_name, qualified_name, tag, type_name};
 
     #[test]
-    fn calls_sub_services_and_reserved_checks() {
-        let mut service: Service = Service::new(TypeName::new("Api").unwrap());
+    fn rejects_duplicate_and_reserved_names() {
+        let mut service: Service = Service::new(type_name("Api"));
         let mut reserved: Reserved = Reserved::default();
-        reserved.add_name("legacy".to_string()).unwrap();
-        service.set_reserved(reserved.clone()).unwrap();
+        reserved
+            .add_name("legacy".to_string())
+            .expect("the name is new");
+        service
+            .set_reserved(reserved.clone())
+            .expect("no member is reserved");
 
         let ping: ServiceCall = ServiceCall::new(
-            CallName::new("ping").unwrap(),
+            call_name("ping"),
             TypeTag::from(GeneralType::Boolean),
             TypeTag::from(GeneralType::String),
         );
-        let admin: SubService = SubService::new(
-            CallName::new("admin").unwrap(),
-            QualifiedName::new("ops.Admin").unwrap(),
-        );
-        service.add_call(ping.clone()).unwrap();
-        service.add_sub_service(admin.clone()).unwrap();
+        let admin: SubService = SubService::new(call_name("admin"), qualified_name("ops.Admin"));
+        service.add_call(ping.clone()).expect("the call is new");
+        service
+            .add_sub_service(admin.clone())
+            .expect("the sub-service is new");
 
         assert_eq!(service.calls(), std::slice::from_ref(&ping));
         assert_eq!(service.call_with_name("ping"), Some(&ping));
@@ -268,7 +211,7 @@ mod tests {
 
         assert!(matches!(
             service.add_call(ServiceCall::new(
-                CallName::new("ping").unwrap(),
+                call_name("ping"),
                 TypeTag::from(GeneralType::Boolean),
                 TypeTag::from(GeneralType::Boolean),
             )),
@@ -276,7 +219,7 @@ mod tests {
         ));
         assert!(matches!(
             service.add_call(ServiceCall::new(
-                CallName::new("admin").unwrap(),
+                call_name("admin"),
                 TypeTag::from(GeneralType::Boolean),
                 TypeTag::from(GeneralType::Boolean),
             )),
@@ -284,21 +227,21 @@ mod tests {
         ));
         assert!(matches!(
             service.add_sub_service(SubService::new(
-                CallName::new("ping").unwrap(),
-                QualifiedName::new("ops.Other").unwrap(),
+                call_name("ping"),
+                qualified_name("ops.Other"),
             )),
             Err(TreeError::DuplicateCallName { .. })
         ));
         assert!(matches!(
             service.add_sub_service(SubService::new(
-                CallName::new("admin").unwrap(),
-                QualifiedName::new("ops.Other").unwrap(),
+                call_name("admin"),
+                qualified_name("ops.Other"),
             )),
             Err(TreeError::DuplicateCallName { .. })
         ));
         assert!(matches!(
             service.add_call(ServiceCall::new(
-                CallName::new("legacy").unwrap(),
+                call_name("legacy"),
                 TypeTag::from(GeneralType::Boolean),
                 TypeTag::from(GeneralType::Boolean),
             )),
@@ -306,16 +249,16 @@ mod tests {
         ));
         assert!(matches!(
             service.add_sub_service(SubService::new(
-                CallName::new("legacy").unwrap(),
-                QualifiedName::new("ops.Legacy").unwrap(),
+                call_name("legacy"),
+                qualified_name("ops.Legacy"),
             )),
             Err(TreeError::ReservedName { .. })
         ));
 
         let mut with_tag: Reserved = Reserved::default();
         with_tag
-            .add_tag_range(TagRange::from(NonZeroU16::new(1).unwrap()))
-            .unwrap();
+            .add_tag_range(TagRange::from(tag(1)))
+            .expect("the tags are new");
         assert!(matches!(
             service.set_reserved(with_tag),
             Err(TreeError::ReservedTagInService { .. })
@@ -323,7 +266,9 @@ mod tests {
         assert_eq!(service.reserved(), &reserved);
 
         let mut conflicting_call: Reserved = Reserved::default();
-        conflicting_call.add_name("ping".to_string()).unwrap();
+        conflicting_call
+            .add_name("ping".to_string())
+            .expect("the name is new");
         assert!(matches!(
             service.set_reserved(conflicting_call),
             Err(TreeError::ReservedName { .. })
@@ -331,7 +276,9 @@ mod tests {
         assert_eq!(service.reserved(), &reserved);
 
         let mut conflicting_sub: Reserved = Reserved::default();
-        conflicting_sub.add_name("admin".to_string()).unwrap();
+        conflicting_sub
+            .add_name("admin".to_string())
+            .expect("the name is new");
         assert!(matches!(
             service.set_reserved(conflicting_sub),
             Err(TreeError::ReservedName { .. })

@@ -54,3 +54,26 @@ impl WithFieldName for StructField {
         self.field_name.to_ref()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{IntegerType, field_name};
+
+    #[test]
+    fn only_the_outer_option_is_optional() {
+        let required: TypeTag = TypeTag::from(IntegerType::UnsignedInt8);
+        let optional: TypeTag = required.clone().to_option();
+        let nested: TypeTag = optional.clone().to_option();
+        let test_cases: [(&TypeTag, bool, &TypeTag); 3] = [
+            (&required, false, &required),
+            (&optional, true, &required),
+            (&nested, true, &optional),
+        ];
+        for (type_tag, is_optional, base) in test_cases {
+            let field: StructField = StructField::new(field_name("x"), type_tag.clone());
+            assert_eq!(field.is_optional(), is_optional, "{type_tag}");
+            assert_eq!(field.base_type_tag(), base, "{type_tag}");
+        }
+    }
+}

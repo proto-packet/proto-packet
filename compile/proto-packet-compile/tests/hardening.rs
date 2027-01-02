@@ -27,7 +27,7 @@ fn link_single(source: &str) -> LinkedProject {
         .expect("validate schema");
     let mut project: Project = Project::default();
     project
-        .add_schema_file(ModPath::new("test").unwrap(), schema)
+        .add_schema_file(ModPath::new("test").expect("the mod path is valid"), schema)
         .expect("add schema");
     let (linked, _): (LinkedProject, _) = ProjectLinker::default()
         .link(project)
@@ -74,7 +74,8 @@ fn type_tag_recursion_cap() {
         "struct Bad {{ a: {}u8; }}",
         "[]".repeat(TypeTagTree::MAX_DEPTH + 1)
     );
-    let errors = SchemaFileTree::parse_source(deep_lists.as_str()).unwrap_err();
+    let errors =
+        SchemaFileTree::parse_source(deep_lists.as_str()).expect_err("the type is too deep");
     assert_eq!(errors[0].reason(), ParseErrorReason::TypeTagTooDeep);
 
     let deep_options: String = format!(
@@ -82,7 +83,8 @@ fn type_tag_recursion_cap() {
         "option<".repeat(TypeTagTree::MAX_DEPTH + 1),
         ">".repeat(TypeTagTree::MAX_DEPTH + 1)
     );
-    let errors = SchemaFileTree::parse_source(deep_options.as_str()).unwrap_err();
+    let errors =
+        SchemaFileTree::parse_source(deep_options.as_str()).expect_err("the type is too deep");
     assert_eq!(errors[0].reason(), ParseErrorReason::TypeTagTooDeep);
 
     let deep_sets: String = format!(
@@ -90,7 +92,8 @@ fn type_tag_recursion_cap() {
         "set<".repeat(TypeTagTree::MAX_DEPTH + 1),
         ">".repeat(TypeTagTree::MAX_DEPTH + 1)
     );
-    let errors = SchemaFileTree::parse_source(deep_sets.as_str()).unwrap_err();
+    let errors =
+        SchemaFileTree::parse_source(deep_sets.as_str()).expect_err("the type is too deep");
     assert_eq!(errors[0].reason(), ParseErrorReason::TypeTagTooDeep);
 
     let deep_maps: String = format!(
@@ -98,7 +101,8 @@ fn type_tag_recursion_cap() {
         "map<u8, ".repeat(TypeTagTree::MAX_DEPTH + 1),
         ">".repeat(TypeTagTree::MAX_DEPTH + 1)
     );
-    let errors = SchemaFileTree::parse_source(deep_maps.as_str()).unwrap_err();
+    let errors =
+        SchemaFileTree::parse_source(deep_maps.as_str()).expect_err("the type is too deep");
     assert_eq!(errors[0].reason(), ParseErrorReason::TypeTagTooDeep);
 }
 
@@ -122,7 +126,8 @@ fn rejected_characters() {
             format!("struct A{c}{{}}\n"),
             format!("{c}struct A {{}}\n"),
         ] {
-            let errors = SchemaFileTree::parse_source(source.as_str()).unwrap_err();
+            let errors = SchemaFileTree::parse_source(source.as_str())
+                .expect_err("the character is rejected");
             assert_eq!(
                 errors[0].message(source.as_str()),
                 format!("unrecognized character `{code}`")
@@ -159,7 +164,9 @@ fn struct_layout_handles_saturated_sizes_without_panic() {
 #[test]
 fn rust_generator_check_enforces_struct_limits() {
     let too_large: LinkedProject = link_single("struct Bad { a: [4294967295]u128; }");
-    let error: GenError = RustGenerator::default().check(&too_large).unwrap_err();
+    let error: GenError = RustGenerator::default()
+        .check(&too_large)
+        .expect_err("the struct is too large");
     assert_eq!(error.code(), "G_STRUCT_TOO_LARGE");
 
     let mut deep_source: String = String::from("struct S1 { value: u8; }\n");
@@ -168,7 +175,9 @@ fn rust_generator_check_enforces_struct_limits() {
     }
     deep_source.push_str("struct Bad { deep: option<S64>; }\n");
     let too_deep: LinkedProject = link_single(deep_source.as_str());
-    let error: GenError = RustGenerator::default().check(&too_deep).unwrap_err();
+    let error: GenError = RustGenerator::default()
+        .check(&too_deep)
+        .expect_err("the struct is too deep");
     assert_eq!(error.code(), "G_STRUCT_TOO_DEEP");
 }
 
@@ -185,7 +194,9 @@ fn target_writer_rejects_unsafe_paths_and_nested_dot_entries() {
             PathBuf::from(bad_path),
             format!("{}\n", GeneratedFile::marker_line("//")),
         ));
-        let error: CompileError = writer.write(target.as_path(), &queue).unwrap_err();
+        let error: CompileError = writer
+            .write(target.as_path(), &queue)
+            .expect_err("the path is unsafe");
         assert_eq!(error.code(), "C_WRITE_FILE");
     }
     assert!(!target.exists());
@@ -196,36 +207,42 @@ fn target_writer_rejects_unsafe_paths_and_nested_dot_entries() {
         PathBuf::from("sub/file.rs"),
         format!("{}\n", GeneratedFile::marker_line("//")),
     ));
-    writer.write(target.as_path(), &queue).unwrap();
+    writer
+        .write(target.as_path(), &queue)
+        .expect("the target is new");
 
     // Top-level dot entries are preserved.
     let top_dot: PathBuf = target.join(".keep");
-    std::fs::write(top_dot.as_path(), "keep").unwrap();
+    std::fs::write(top_dot.as_path(), "keep").expect("the file is written");
 
     // Nested dot files and empty dot folders must be rejected without deletion.
     let nested_file: PathBuf = target.join("sub/.gitignore");
-    std::fs::write(nested_file.as_path(), "*.tmp\n").unwrap();
+    std::fs::write(nested_file.as_path(), "*.tmp\n").expect("the file is written");
     let queue2: GeneratedFileQueue = GeneratedFileQueue::default();
     queue2.push(GeneratedFile::new(
         PathBuf::from("sub/file.rs"),
         format!("{}\n", GeneratedFile::marker_line("//")),
     ));
-    let error: CompileError = writer.write(target.as_path(), &queue2).unwrap_err();
+    let error: CompileError = writer
+        .write(target.as_path(), &queue2)
+        .expect_err("the nested file isn't generated");
     assert_eq!(error.code(), "C_TARGET_NOT_GENERATED");
     assert!(nested_file.exists());
-    std::fs::remove_file(nested_file.as_path()).unwrap();
+    std::fs::remove_file(nested_file.as_path()).expect("the file exists");
 
     let nested_dir: PathBuf = target.join("sub/.empty");
-    std::fs::create_dir(nested_dir.as_path()).unwrap();
+    std::fs::create_dir(nested_dir.as_path()).expect("the folder is new");
     let queue3: GeneratedFileQueue = GeneratedFileQueue::default();
     queue3.push(GeneratedFile::new(
         PathBuf::from("sub/file.rs"),
         format!("{}\n", GeneratedFile::marker_line("//")),
     ));
-    let error: CompileError = writer.write(target.as_path(), &queue3).unwrap_err();
+    let error: CompileError = writer
+        .write(target.as_path(), &queue3)
+        .expect_err("the nested folder isn't generated");
     assert_eq!(error.code(), "C_TARGET_NOT_GENERATED");
     assert!(nested_dir.exists());
-    std::fs::remove_dir(nested_dir.as_path()).unwrap();
+    std::fs::remove_dir(nested_dir.as_path()).expect("the folder is empty");
 
     // Removing the nested dot entries allows the compile to succeed and keeps top-level `.keep`.
     let queue4: GeneratedFileQueue = GeneratedFileQueue::default();
@@ -233,7 +250,9 @@ fn target_writer_rejects_unsafe_paths_and_nested_dot_entries() {
         PathBuf::from("sub/file.rs"),
         format!("{}\n", GeneratedFile::marker_line("//")),
     ));
-    writer.write(target.as_path(), &queue4).unwrap();
+    writer
+        .write(target.as_path(), &queue4)
+        .expect("the target is generated");
     assert!(top_dot.exists());
 }
 
@@ -250,33 +269,35 @@ fn target_writer_allows_the_files_of_python_and_macos() {
         ));
         writer.write(target.as_path(), &queue)
     };
-    write("a = 1\n").unwrap();
+    write("a = 1\n").expect("the target is new");
 
     let caches: [PathBuf; 2] = [target.join("__pycache__"), target.join("sub/__pycache__")];
     for cache in &caches {
-        std::fs::create_dir(cache.as_path()).unwrap();
-        std::fs::write(cache.join("file.cpython-313.pyc"), [0xFF; 16]).unwrap();
+        std::fs::create_dir(cache.as_path()).expect("the folder is new");
+        std::fs::write(cache.join("file.cpython-313.pyc"), [0xFF; 16])
+            .expect("the file is written");
     }
     let folder_file: PathBuf = target.join("sub/.DS_Store");
-    std::fs::write(folder_file.as_path(), [0xFF; 16]).unwrap();
+    std::fs::write(folder_file.as_path(), [0xFF; 16]).expect("the file is written");
 
     // Nothing is written if nothing changed, so the files stay.
-    write("a = 1\n").unwrap();
+    write("a = 1\n").expect("nothing changed");
     assert!(caches.iter().all(|cache: &PathBuf| cache.exists()));
     assert!(folder_file.exists());
 
     // Any other file in a cache is rejected without deletion.
     let other: PathBuf = caches[1].join("notes.txt");
-    std::fs::write(other.as_path(), "notes").unwrap();
-    let error: CompileError = write("a = 2\n").unwrap_err();
+    std::fs::write(other.as_path(), "notes").expect("the file is written");
+    let error: CompileError = write("a = 2\n").expect_err("the cache has another file");
     assert_eq!(error.code(), "C_TARGET_NOT_GENERATED");
     assert!(other.exists());
-    std::fs::remove_file(other.as_path()).unwrap();
+    std::fs::remove_file(other.as_path()).expect("the file exists");
 
     // A change replaces the folder, without the compiled code of the earlier files.
-    write("a = 2\n").unwrap();
+    write("a = 2\n").expect("the target is generated");
     assert!(!caches.iter().any(|cache: &PathBuf| cache.exists()));
-    let text: String = std::fs::read_to_string(target.join("sub/file.py")).unwrap();
+    let text: String =
+        std::fs::read_to_string(target.join("sub/file.py")).expect("the file is readable");
     assert!(text.ends_with("a = 2\n"));
 }
 
@@ -325,7 +346,10 @@ fn link_files(files: &[(&str, &str)]) -> (LinkedProject, Vec<LinkWarning>) {
             .validate(&parsed)
             .expect("validate schema");
         project
-            .add_schema_file(ModPath::new(*mod_path).unwrap(), schema)
+            .add_schema_file(
+                ModPath::new(*mod_path).expect("the mod path is valid"),
+                schema,
+            )
             .expect("add schema");
     }
     ProjectLinker::default()
@@ -403,9 +427,11 @@ fn array_too_large_rejected_everywhere() {
     ];
     for (index, (source, expected_code)) in cases.iter().enumerate() {
         let dir: TestDir = TestDir::new(&format!("array-limit-{index}"));
-        std::fs::write(dir.path().join("schema.pps"), source).unwrap();
+        std::fs::write(dir.path().join("schema.pps"), source).expect("the file is written");
         let compiler: Compiler = Compiler::new(Box::new(RustGenerator::default()));
-        let error: CompileError = compiler.check(dir.path()).unwrap_err();
+        let error: CompileError = compiler
+            .check(dir.path())
+            .expect_err("the type is too large");
         assert_eq!(error.code(), *expected_code, "source: {source}");
     }
 
@@ -414,7 +440,7 @@ fn array_too_large_rejected_everywhere() {
         ok_dir.path().join("schema.pps"),
         "struct Empty {}\nmessage M { a: [65536]Empty = 1; }\n",
     )
-    .unwrap();
+    .expect("the file is written");
     Compiler::new(Box::new(RustGenerator::default()))
         .check(ok_dir.path())
         .expect("within zero-sized limit");
@@ -446,7 +472,9 @@ fn parser_recovery_and_formatter_import_comment() {
 
     let commented_import: &str =
         "// Leading comment.\nimport a.Foo;\n\nstruct S {\n    x: u8;\n}\n";
-    let formatted: String = SchemaFormatter.format(commented_import).unwrap();
+    let formatted: String = SchemaFormatter
+        .format(commented_import)
+        .expect("the schema is valid");
     assert_eq!(formatted, commented_import);
 }
 
@@ -467,8 +495,9 @@ struct Holder {
         .find(|warning| matches!(warning, LinkWarning::UnusedImport { .. }))
         .expect("unused import warning");
     let unused_span = unused.span_in(main_alias_used).expect("unused span");
-    let second_import_offset: u32 =
-        main_alias_used.find("import points.Point as Pt;").unwrap() as u32;
+    let second_import_offset: u32 = main_alias_used
+        .find("import points.Point as Pt;")
+        .expect("the source has the import") as u32;
     assert!(unused_span.offset() < second_import_offset);
     assert_eq!(unused_span.text(main_alias_used), "points.Point");
 
@@ -495,8 +524,9 @@ struct Holder {
         .find(|warning| matches!(warning, LinkWarning::UnusedImport { .. }))
         .expect("unused alias warning");
     let unused_span = unused.span_in(main_plain_used).expect("unused alias span");
-    let second_import_offset: u32 =
-        main_plain_used.find("import points.Point as Pt;").unwrap() as u32;
+    let second_import_offset: u32 = main_plain_used
+        .find("import points.Point as Pt;")
+        .expect("the source has the import") as u32;
     assert!(unused_span.offset() > second_import_offset);
     assert_eq!(unused_span.text(main_plain_used), "points.Point");
 }
@@ -506,7 +536,7 @@ fn rust_codegen_checks_and_hygiene() {
     let prelude_collision: LinkedProject = link_single("struct As { x: u32; }\n");
     let error: GenError = RustGenerator::default()
         .check(&prelude_collision)
-        .unwrap_err();
+        .expect_err("the type name is reserved");
     assert_eq!(error.code(), "G_RESERVED_TYPE_NAME");
 
     let (sibling_collision, _) = link_files(&[
@@ -515,7 +545,7 @@ fn rust_codegen_checks_and_hygiene() {
     ]);
     let error: GenError = RustGenerator::default()
         .check(&sibling_collision)
-        .unwrap_err();
+        .expect_err("the mod paths conflict");
     assert_eq!(error.code(), "G_MOD_PATH_CONFLICT");
 
     let (nested_collision, _) = link_files(&[
@@ -524,7 +554,7 @@ fn rust_codegen_checks_and_hygiene() {
     ]);
     let error: GenError = RustGenerator::default()
         .check(&nested_collision)
-        .unwrap_err();
+        .expect_err("the mod paths conflict");
     assert_eq!(error.code(), "G_MOD_PATH_CONFLICT");
 
     let (hygiene_project, _) = link_files(&[

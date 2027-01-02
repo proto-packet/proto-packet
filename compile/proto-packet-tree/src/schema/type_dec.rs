@@ -79,8 +79,8 @@ impl TypeDec {
     /// - The `map` function gets the name of the type, the name of the member and its type tag.
     ///
     /// # Errors
-    /// Returns the first error of the `map` function without changing the type declaration.
-    pub fn try_map_type_tags<E, F>(&mut self, map: F) -> Result<(), E>
+    /// Returns the first error of the `map` function. The type tags before it stay mapped.
+    pub(crate) fn try_map_type_tags<E, F>(&mut self, map: F) -> Result<(), E>
     where
         F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
     {
@@ -90,35 +90,6 @@ impl TypeDec {
             Self::Enum(_) => Ok(()),
             Self::Variant(variant) => variant.try_map_type_tags(map),
             Self::Service(service) => service.try_map_type_tags(map),
-        }
-    }
-
-    /// Collects the mapped type tag of each member into `mapped`.
-    pub(crate) fn collect_type_tags<E, F>(
-        &self,
-        map: &mut F,
-        mapped: &mut Vec<TypeTag>,
-    ) -> Result<(), E>
-    where
-        F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
-    {
-        match self {
-            Self::Struct(structure) => structure.collect_type_tags(map, mapped),
-            Self::Message(message) => message.collect_type_tags(map, mapped),
-            Self::Enum(_) => Ok(()),
-            Self::Variant(variant) => variant.collect_type_tags(map, mapped),
-            Self::Service(service) => service.collect_type_tags(map, mapped),
-        }
-    }
-
-    /// Sets the type tag of each member from `mapped`.
-    pub(crate) fn apply_type_tags(&mut self, mapped: &mut impl Iterator<Item = TypeTag>) {
-        match self {
-            Self::Struct(structure) => structure.apply_type_tags(mapped),
-            Self::Message(message) => message.apply_type_tags(mapped),
-            Self::Enum(_) => {}
-            Self::Variant(variant) => variant.apply_type_tags(mapped),
-            Self::Service(service) => service.apply_type_tags(mapped),
         }
     }
 }
@@ -134,36 +105,14 @@ impl TypeDec {
     ///   its service.
     ///
     /// # Errors
-    /// Returns the first error of the `map` function without changing the type declaration.
-    pub fn try_map_sub_services<E, F>(&mut self, map: F) -> Result<(), E>
+    /// Returns the first error of the `map` function. The names before it stay mapped.
+    pub(crate) fn try_map_sub_services<E, F>(&mut self, map: F) -> Result<(), E>
     where
         F: FnMut(TypeNameRef<'_>, &str, &QualifiedName) -> Result<QualifiedName, E>,
     {
         match self {
             Self::Struct(_) | Self::Message(_) | Self::Enum(_) | Self::Variant(_) => Ok(()),
             Self::Service(service) => service.try_map_sub_services(map),
-        }
-    }
-
-    /// Collects the mapped service name of each sub-service into `mapped`.
-    pub(crate) fn collect_sub_services<E, F>(
-        &self,
-        map: &mut F,
-        mapped: &mut Vec<QualifiedName>,
-    ) -> Result<(), E>
-    where
-        F: FnMut(TypeNameRef<'_>, &str, &QualifiedName) -> Result<QualifiedName, E>,
-    {
-        match self {
-            Self::Struct(_) | Self::Message(_) | Self::Enum(_) | Self::Variant(_) => Ok(()),
-            Self::Service(service) => service.collect_sub_services(map, mapped),
-        }
-    }
-
-    /// Sets the service name of each sub-service from `mapped`.
-    pub(crate) fn apply_sub_services(&mut self, mapped: &mut impl Iterator<Item = QualifiedName>) {
-        if let Self::Service(service) = self {
-            service.apply_sub_services(mapped);
         }
     }
 }

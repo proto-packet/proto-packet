@@ -15,16 +15,6 @@ pub struct Reserved {
 }
 
 impl Reserved {
-    //! Properties
-
-    /// Checks if nothing is reserved.
-    #[must_use]
-    pub const fn is_empty(&self) -> bool {
-        self.tag_ranges.is_empty() && self.names.is_empty()
-    }
-}
-
-impl Reserved {
     //! Tag Numbers
 
     /// Gets the ranges of tag numbers.
@@ -126,10 +116,7 @@ impl Reserved {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn tag(value: u16) -> NonZeroU16 {
-        NonZeroU16::new(value).unwrap()
-    }
+    use crate::{tag, type_name};
 
     #[test]
     fn add_name_validates_names() {
@@ -155,43 +142,55 @@ mod tests {
     }
 
     #[test]
-    fn add_tag_range_distinguishes_duplicate_and_partial_overlap() {
+    fn rejects_tags_that_are_already_reserved() {
+        let existing: TagRange = TagRange::new(tag(2), tag(4)).expect("the range is valid");
         let mut reserved: Reserved = Reserved::default();
-        let range: TagRange = TagRange::new(tag(2), tag(4)).unwrap();
-        reserved.add_tag_range(range).unwrap();
+        reserved.add_tag_range(existing).expect("the tags are new");
 
-        assert_eq!(
-            reserved.add_tag_range(TagRange::from(tag(3))),
-            Err(TreeError::DuplicateReserved {
-                item: "3".to_string()
-            })
-        );
-        let partial: TagRange = TagRange::new(tag(4), tag(6)).unwrap();
-        let error: TreeError = reserved.add_tag_range(partial).unwrap_err();
-        assert_eq!(
-            error,
-            TreeError::OverlappingReserved {
-                tag_range: partial,
-                existing: range,
-            }
-        );
-        assert_eq!(error.to_string(), "`4 to 6` overlaps the reserved `2 to 4`");
+        let test_cases: [(u16, u16, bool); 7] = [
+            (2, 4, true),
+            (2, 3, true),
+            (3, 3, true),
+            (3, 4, true),
+            (1, 2, false),
+            (4, 6, false),
+            (1, 5, false),
+        ];
+        for (start, end, is_duplicate) in test_cases {
+            let tag_range: TagRange =
+                TagRange::new(tag(start), tag(end)).expect("the range is valid");
+            let expected: TreeError = if is_duplicate {
+                TreeError::DuplicateReserved {
+                    item: tag_range.to_string(),
+                }
+            } else {
+                TreeError::OverlappingReserved {
+                    tag_range,
+                    existing,
+                }
+            };
+            assert_eq!(
+                reserved.add_tag_range(tag_range),
+                Err(expected),
+                "{tag_range}"
+            );
+        }
     }
 
     #[test]
-    fn queries_and_allows_checks() {
+    fn rejects_members_with_a_reserved_tag_or_name() {
         let mut reserved: Reserved = Reserved::default();
-        assert!(reserved.is_empty());
         assert!(reserved.tag_ranges().is_empty());
         assert!(reserved.names().is_empty());
 
-        let first: TagRange = TagRange::new(tag(2), tag(4)).unwrap();
-        let second: TagRange = TagRange::new(tag(5), tag(6)).unwrap();
-        reserved.add_tag_range(first).unwrap();
-        reserved.add_tag_range(second).unwrap();
-        reserved.add_name("legacy".to_string()).unwrap();
+        let first: TagRange = TagRange::new(tag(2), tag(4)).expect("the range is valid");
+        let second: TagRange = TagRange::new(tag(5), tag(6)).expect("the range is valid");
+        reserved.add_tag_range(first).expect("the tags are new");
+        reserved.add_tag_range(second).expect("the tags are new");
+        reserved
+            .add_name("legacy".to_string())
+            .expect("the name is new");
 
-        assert!(!reserved.is_empty());
         assert_eq!(reserved.tag_ranges(), &[first, second]);
         assert_eq!(reserved.names(), &["legacy".to_string()]);
         assert!(!reserved.is_tag_reserved(tag(1)));
@@ -201,7 +200,7 @@ mod tests {
         assert!(reserved.is_name_reserved("legacy"));
         assert!(!reserved.is_name_reserved("active"));
 
-        let type_name: TypeName = TypeName::new("Note").unwrap();
+        let type_name: TypeName = type_name("Note");
         assert!(reserved.allows_member(&type_name, tag(1), "active").is_ok());
         assert_eq!(
             reserved.allows_member(&type_name, tag(3), "active"),

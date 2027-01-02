@@ -7,15 +7,6 @@ pub trait WithReserved {
 
     /// Sets the `reserved` tag numbers and names.
     fn set_reserved(&mut self, reserved: Reserved) -> Result<(), TreeError>;
-
-    /// Sets the `reserved` tag numbers and names. Returns the element itself.
-    fn with_reserved(mut self, reserved: Reserved) -> Result<Self, TreeError>
-    where
-        Self: Sized,
-    {
-        self.set_reserved(reserved)?;
-        Ok(self)
-    }
 }
 
 /// Implements [WithReserved] for a type with `type_name`, `reserved` and `$members` fields.
@@ -44,3 +35,16 @@ macro_rules! impl_with_reserved {
     };
 }
 pub(crate) use impl_with_reserved;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Message, type_name};
+
+    #[test]
+    fn works_as_a_trait_object() {
+        let message: Message = Message::new(type_name("Note"));
+        let element: &dyn WithReserved = &message;
+        assert_eq!(element.reserved(), &Reserved::default());
+    }
+}

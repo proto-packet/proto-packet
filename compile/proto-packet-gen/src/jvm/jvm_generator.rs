@@ -150,14 +150,14 @@ pub(crate) trait JvmGenerator: Generator + Sized {
         project: &LinkedProject,
         mod_path: &ModPath,
     ) -> Result<String, GenError> {
-        let (mount, rest) = mod_path.split_first();
+        let mount: ModNameRef<'_> = mod_path.first();
         let root: &str = project
             .mount_package(mount, self.language().config_mod())
             .ok_or_else(|| GenError::MissingPackage {
                 language: self.language(),
                 mount: ModPath::from(mount),
             })?;
-        Ok(self.package_of_mods(Some(root), rest.into_iter().flat_map(|r| r.mod_names())))
+        Ok(self.package_of_mods(Some(root), mod_path.mod_names().skip(1)))
     }
 
     /// Checks that no type of the `project` makes the full name of a type of a dependency.

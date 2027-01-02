@@ -22,7 +22,7 @@ pub fn fuzz_source(source: &str, line: u32, character: u32) {
     assert!(source.is_char_boundary(span.end() as usize));
     let _ = lines.range(span);
 
-    let uri: Uri = Uri::from_str("file:///fuzz.pps").unwrap();
+    let uri: Uri = Uri::from_str("file:///fuzz.pps").expect("the URI is valid");
     let _ = SchemaFileChecker::new(&uri, source).check();
 
     let path_buf: PathBuf = PathBuf::from("/fuzz.pps");
@@ -38,13 +38,19 @@ pub fn fuzz_source(source: &str, line: u32, character: u32) {
     let mut prev_end: u32 = 0;
     for token in &tokens {
         if token.delta_line > 0 {
-            token_line = token_line.checked_add(token.delta_line).unwrap();
+            token_line = token_line
+                .checked_add(token.delta_line)
+                .expect("the line fits in a u32");
             token_start = 0;
             prev_end = 0;
         }
-        token_start = token_start.checked_add(token.delta_start).unwrap();
+        token_start = token_start
+            .checked_add(token.delta_start)
+            .expect("the start fits in a u32");
         assert!(token_start >= prev_end);
-        prev_end = token_start.checked_add(token.length).unwrap();
+        prev_end = token_start
+            .checked_add(token.length)
+            .expect("the end fits in a u32");
         let start_offset: usize = lines.offset(Position::new(token_line, token_start));
         let end_offset: usize = lines.offset(Position::new(token_line, prev_end));
         assert!(source.is_char_boundary(start_offset));

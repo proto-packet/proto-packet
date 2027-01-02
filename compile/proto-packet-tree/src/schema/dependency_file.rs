@@ -37,7 +37,7 @@ impl DependencyFile {
     /// Checks if the project lists the dependency directly.
     #[must_use]
     pub fn is_direct(&self) -> bool {
-        self.mount.split_first().1.is_none()
+        self.mount.mod_names().count() == 1
     }
 
     /// Gets the schema file.

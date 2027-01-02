@@ -226,15 +226,23 @@ impl Display for TreeError {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{tag, type_name};
 
     #[test]
-    fn import_name_conflict_display() {
-        let error: TreeError = TreeError::ImportNameConflict {
-            type_name: TypeName::new("Amount").unwrap(),
+    fn displays_what_is_wrong() {
+        let conflict: TreeError = TreeError::ImportNameConflict {
+            type_name: type_name("Amount"),
         };
-        assert_eq!(
-            error.to_string(),
-            "the name `Amount` is imported and declared"
-        );
+        let overlap: TreeError = TreeError::OverlappingReserved {
+            tag_range: TagRange::new(tag(4), tag(6)).expect("the range is valid"),
+            existing: TagRange::new(tag(2), tag(4)).expect("the range is valid"),
+        };
+        let test_cases: [(TreeError, &str); 2] = [
+            (conflict, "the name `Amount` is imported and declared"),
+            (overlap, "`4 to 6` overlaps the reserved `2 to 4`"),
+        ];
+        for (error, expected) in test_cases {
+            assert_eq!(error.to_string(), expected, "{error:?}");
+        }
     }
 }

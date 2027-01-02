@@ -68,21 +68,6 @@ impl Project {
 impl Project {
     //! Packages
 
-    /// Gets the package of the generated code in each language that has one.
-    #[must_use]
-    pub const fn packages(&self) -> &BTreeMap<String, String> {
-        &self.packages
-    }
-
-    /// Gets the package of the generated code in the `language`.
-    ///
-    /// # Note
-    /// - The `language` is the name of its config mod. (ex: `java`)
-    #[must_use]
-    pub fn package(&self, language: &str) -> Option<&str> {
-        self.packages.get(language).map(String::as_str)
-    }
-
     /// Sets the package of the generated code in each language that has one.
     ///
     /// # Note
@@ -246,18 +231,6 @@ impl Project {
             .flat_map(Self::file_type_decs)
     }
 
-    /// Gets each type declaration of the schema `file` with its qualified name.
-    fn file_type_decs<'a>(
-        file: (&'a ModPath, &'a SchemaFile),
-    ) -> impl Iterator<Item = (QualifiedName, &'a TypeDec)> {
-        let (mod_path, schema_file): (&ModPath, &SchemaFile) = file;
-        schema_file.type_decs().iter().map(|type_dec: &TypeDec| {
-            let name: QualifiedName =
-                QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
-            (name, type_dec)
-        })
-    }
-
     /// Gets the type declaration of the project or a dependency with the qualified `name`.
     #[must_use]
     pub fn type_dec_with_name(&self, name: QualifiedNameRef<'_>) -> Option<&TypeDec> {
@@ -269,45 +242,64 @@ impl Project {
             })?
             .type_dec_with_name(name.type_name().value())
     }
+
+    /// Gets each type declaration of the schema `file` with its qualified name.
+    fn file_type_decs<'a>(
+        file: (&'a ModPath, &'a SchemaFile),
+    ) -> impl Iterator<Item = (QualifiedName, &'a TypeDec)> {
+        let (mod_path, schema_file): (&ModPath, &SchemaFile) = file;
+        schema_file.type_decs().iter().map(|type_dec: &TypeDec| {
+            let name: QualifiedName =
+                QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+            (name, type_dec)
+        })
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Struct, TypeName};
+    use crate::{
+        GeneralType, Service, ServiceCall, Struct, StructField, SubService, WithTypeTag, call_name,
+        field_name, mod_name, mod_path, qualified_name, type_name,
+    };
+
+    fn linked(project: Project) -> LinkedProject {
+        unsafe { LinkedProject::new_unchecked(project) }
+    }
 
     #[test]
     fn type_mount_requires_declared_type() {
         let mut dependency: Project = Project::default();
         let mut dep_file: SchemaFile = SchemaFile::default();
         dep_file
-            .add_type_dec(TypeDec::from(Struct::new(TypeName::new("Amount").unwrap())))
-            .unwrap();
+            .add_type_dec(TypeDec::from(Struct::new(type_name("Amount"))))
+            .expect("the type is new");
         dependency
-            .add_schema_file(ModPath::new("money").unwrap(), dep_file)
-            .unwrap();
-        let dependency: LinkedProject = unsafe { LinkedProject::new_unchecked(dependency) };
+            .add_schema_file(mod_path("money"), dep_file)
+            .expect("the mod path is new");
+        let dependency: LinkedProject = linked(dependency);
 
         let mut project: Project = Project::default();
         let mut own_file: SchemaFile = SchemaFile::default();
         own_file
-            .add_type_dec(TypeDec::from(Struct::new(TypeName::new("Order").unwrap())))
-            .unwrap();
+            .add_type_dec(TypeDec::from(Struct::new(type_name("Order"))))
+            .expect("the type is new");
         project
-            .add_schema_file(ModPath::new("shop").unwrap(), own_file)
-            .unwrap();
+            .add_schema_file(mod_path("shop"), own_file)
+            .expect("the mod path is new");
         project
-            .add_dependency(ModName::new("core").unwrap(), dependency)
-            .unwrap();
+            .add_dependency(mod_name("core"), dependency)
+            .expect("the mount is new");
 
-        let declared: QualifiedName = QualifiedName::new("core.money.Amount").unwrap();
-        let missing: QualifiedName = QualifiedName::new("core.money.Missing").unwrap();
-        let own: QualifiedName = QualifiedName::new("shop.Order").unwrap();
-        let unqualified: QualifiedName = QualifiedName::new("Amount").unwrap();
+        let declared: QualifiedName = qualified_name("core.money.Amount");
+        let missing: QualifiedName = qualified_name("core.money.Missing");
+        let own: QualifiedName = qualified_name("shop.Order");
+        let unqualified: QualifiedName = qualified_name("Amount");
 
         assert_eq!(
             project.type_mount(declared.to_ref()),
-            Some(&ModPath::new("core").unwrap())
+            Some(&mod_path("core"))
         );
         assert_eq!(project.type_mount(missing.to_ref()), None);
         assert_eq!(project.type_mount(own.to_ref()), None);
@@ -315,154 +307,139 @@ mod tests {
     }
 
     #[test]
-    fn packages_getters_return_set_packages() {
-        let mut project: Project = Project::default();
-        assert!(project.packages().is_empty());
-        assert_eq!(project.package("java"), None);
-
-        let packages: BTreeMap<String, String> =
-            BTreeMap::from([("java".to_string(), "com.example".to_string())]);
-        project.set_packages(packages.clone());
-        assert_eq!(project.packages(), &packages);
-        assert_eq!(project.package("java"), Some("com.example"));
-        assert_eq!(project.package("go"), None);
-    }
-
-    #[test]
-    fn transitive_dependencies_and_lookups() {
-        use crate::{
-            CallName, FieldName, GeneralType, Service, ServiceCall, StructField, SubService,
-            WithTypeTag,
-        };
-
+    fn mounts_the_dependencies_of_a_dependency() {
         let mut base: Project = Project::default();
         let mut ids_file: SchemaFile = SchemaFile::default();
-        let mut id_struct: Struct = Struct::new(TypeName::new("Id").unwrap());
+        let mut id_struct: Struct = Struct::new(type_name("Id"));
         id_struct
             .add_field(StructField::new(
-                FieldName::new("raw").unwrap(),
+                field_name("raw"),
                 TypeTag::from(GeneralType::Uuid),
             ))
-            .unwrap();
-        ids_file.add_type_dec(TypeDec::from(id_struct)).unwrap();
-        let mut id_service: Service = Service::new(TypeName::new("IdService").unwrap());
+            .expect("the field is new");
+        ids_file
+            .add_type_dec(TypeDec::from(id_struct))
+            .expect("the type is new");
+        let mut id_service: Service = Service::new(type_name("IdService"));
         id_service
             .add_call(ServiceCall::new(
-                CallName::new("next").unwrap(),
+                call_name("next"),
                 TypeTag::from(GeneralType::Boolean),
-                TypeTag::from(QualifiedName::new("ids.Id").unwrap()),
+                TypeTag::from(qualified_name("ids.Id")),
             ))
-            .unwrap();
-        ids_file.add_type_dec(TypeDec::from(id_service)).unwrap();
-        base.add_schema_file(ModPath::new("ids").unwrap(), ids_file)
-            .unwrap();
-        // SAFETY: `base` has no imports and all named types have mod paths.
-        let base: LinkedProject = unsafe { LinkedProject::new_unchecked(base) };
+            .expect("the call is new");
+        ids_file
+            .add_type_dec(TypeDec::from(id_service))
+            .expect("the type is new");
+        base.add_schema_file(mod_path("ids"), ids_file)
+            .expect("the mod path is new");
+        let base: LinkedProject = linked(base);
 
         let mut mid: Project = Project::default();
         mid.set_packages(BTreeMap::from([(
             "java".to_string(),
             "com.example.billing".to_string(),
         )]));
-        mid.add_dependency(ModName::new("core").unwrap(), base)
-            .unwrap();
+        mid.add_dependency(mod_name("core"), base)
+            .expect("the mount is new");
         let mut cards_file: SchemaFile = SchemaFile::default();
-        let mut card: Struct = Struct::new(TypeName::new("Card").unwrap());
+        let mut card: Struct = Struct::new(type_name("Card"));
         card.add_field(StructField::new(
-            FieldName::new("id").unwrap(),
-            TypeTag::from(QualifiedName::new("core.ids.Id").unwrap()),
+            field_name("id"),
+            TypeTag::from(qualified_name("core.ids.Id")),
         ))
-        .unwrap();
-        cards_file.add_type_dec(TypeDec::from(card)).unwrap();
-        let mut card_service: Service = Service::new(TypeName::new("CardService").unwrap());
+        .expect("the field is new");
+        cards_file
+            .add_type_dec(TypeDec::from(card))
+            .expect("the type is new");
+        let mut card_service: Service = Service::new(type_name("CardService"));
         card_service
             .add_sub_service(SubService::new(
-                CallName::new("ids").unwrap(),
-                QualifiedName::new("core.ids.IdService").unwrap(),
+                call_name("ids"),
+                qualified_name("core.ids.IdService"),
             ))
-            .unwrap();
+            .expect("the sub-service is new");
         cards_file
             .add_type_dec(TypeDec::from(card_service))
-            .unwrap();
-        mid.add_schema_file(ModPath::new("cards").unwrap(), cards_file)
-            .unwrap();
-        // SAFETY: `mid` has no imports and all named types and sub-services have mod paths.
-        let mid: LinkedProject = unsafe { LinkedProject::new_unchecked(mid) };
+            .expect("the type is new");
+        mid.add_schema_file(mod_path("cards"), cards_file)
+            .expect("the mod path is new");
+        let mid: LinkedProject = linked(mid);
 
         let mut app: Project = Project::default();
         let mut shop_file: SchemaFile = SchemaFile::default();
-        let mut order: Struct = Struct::new(TypeName::new("Order").unwrap());
+        let mut order: Struct = Struct::new(type_name("Order"));
         order
             .add_field(StructField::new(
-                FieldName::new("card").unwrap(),
-                TypeTag::from(QualifiedName::new("billing.cards.Card").unwrap()),
+                field_name("card"),
+                TypeTag::from(qualified_name("billing.cards.Card")),
             ))
-            .unwrap();
-        shop_file.add_type_dec(TypeDec::from(order)).unwrap();
-        app.add_schema_file(ModPath::new("shop").unwrap(), shop_file)
-            .unwrap();
-        app.add_dependency(ModName::new("billing").unwrap(), mid)
-            .unwrap();
+            .expect("the field is new");
+        shop_file
+            .add_type_dec(TypeDec::from(order))
+            .expect("the type is new");
+        app.add_schema_file(mod_path("shop"), shop_file)
+            .expect("the mod path is new");
+        app.add_dependency(mod_name("billing"), mid)
+            .expect("the mount is new");
 
         let mounts: Vec<&str> = app.mounts().map(ModName::value).collect();
         assert_eq!(mounts, vec!["billing"]);
         assert_eq!(
-            app.mount_package(ModNameRef::new("billing").unwrap(), "java"),
+            app.mount_package(mod_name("billing").to_ref(), "java"),
             Some("com.example.billing")
         );
-        assert_eq!(
-            app.mount_package(ModNameRef::new("billing").unwrap(), "go"),
-            None
-        );
+        assert_eq!(app.mount_package(mod_name("billing").to_ref(), "go"), None);
 
-        let direct_file: &DependencyFile =
-            app.dependency_file_with_mod_path("billing.cards").unwrap();
+        let direct_file: &DependencyFile = app
+            .dependency_file_with_mod_path("billing.cards")
+            .expect("the file is mounted");
         assert_eq!(direct_file.mount(), "billing");
         assert!(direct_file.is_direct());
 
         let transitive_file: &DependencyFile = app
             .dependency_file_with_mod_path("billing.core.ids")
-            .unwrap();
+            .expect("the file is mounted");
         assert_eq!(transitive_file.mount(), "billing.core");
         assert!(!transitive_file.is_direct());
 
         let card_dec: &TypeDec = app
-            .type_dec_with_name(QualifiedNameRef::new("billing.cards.Card").unwrap())
-            .unwrap();
+            .type_dec_with_name(qualified_name("billing.cards.Card").to_ref())
+            .expect("the type is mounted");
         let TypeDec::Struct(card_struct) = card_dec else {
             panic!("expected Card struct");
         };
         assert_eq!(
-            card_struct.field_with_name("id").unwrap().type_tag(),
-            &TypeTag::from(QualifiedName::new("billing.core.ids.Id").unwrap())
+            card_struct
+                .field_with_name("id")
+                .expect("the struct has the field")
+                .type_tag(),
+            &TypeTag::from(qualified_name("billing.core.ids.Id"))
         );
 
         let card_service_dec: &TypeDec = app
-            .type_dec_with_name(QualifiedNameRef::new("billing.cards.CardService").unwrap())
-            .unwrap();
+            .type_dec_with_name(qualified_name("billing.cards.CardService").to_ref())
+            .expect("the type is mounted");
         let TypeDec::Service(card_service) = card_service_dec else {
             panic!("expected CardService");
         };
         assert_eq!(
             card_service
                 .sub_service_with_name("ids")
-                .unwrap()
+                .expect("the service has the sub-service")
                 .service_name(),
             "billing.core.ids.IdService"
         );
 
         assert_eq!(
-            app.type_mount(QualifiedNameRef::new("billing.cards.Card").unwrap()),
-            Some(&ModPath::new("billing").unwrap())
+            app.type_mount(qualified_name("billing.cards.Card").to_ref()),
+            Some(&mod_path("billing"))
         );
         assert_eq!(
-            app.type_mount(QualifiedNameRef::new("billing.core.ids.Id").unwrap()),
-            Some(&ModPath::new("billing.core").unwrap())
+            app.type_mount(qualified_name("billing.core.ids.Id").to_ref()),
+            Some(&mod_path("billing.core"))
         );
-        assert_eq!(
-            app.type_mount(QualifiedNameRef::new("shop.Order").unwrap()),
-            None
-        );
+        assert_eq!(app.type_mount(qualified_name("shop.Order").to_ref()), None);
 
         let own_names: Vec<String> = app
             .type_decs()
@@ -487,54 +464,47 @@ mod tests {
     }
 
     #[test]
-    fn duplicate_mod_path_duplicate_mount_and_mount_conflicts() {
-        let empty_dep = || {
-            let project: Project = Project::default();
-            // SAFETY: An empty project keeps the linked contract.
-            unsafe { LinkedProject::new_unchecked(project) }
-        };
-
+    fn rejects_taken_mod_paths_and_mounts() {
         let mut schema_first: Project = Project::default();
         schema_first
-            .add_schema_file(ModPath::new("core.money").unwrap(), SchemaFile::default())
-            .unwrap();
+            .add_schema_file(mod_path("core.money"), SchemaFile::default())
+            .expect("the mod path is new");
         assert_eq!(
-            schema_first
-                .add_schema_file(ModPath::new("core.money").unwrap(), SchemaFile::default()),
+            schema_first.add_schema_file(mod_path("core.money"), SchemaFile::default()),
             Err(TreeError::DuplicateModPath {
-                mod_path: ModPath::new("core.money").unwrap(),
+                mod_path: mod_path("core.money"),
             })
         );
         assert_eq!(
-            schema_first.add_dependency(ModName::new("core").unwrap(), empty_dep()),
+            schema_first.add_dependency(mod_name("core"), linked(Project::default())),
             Err(TreeError::MountConflict {
-                mount: ModName::new("core").unwrap(),
-                mod_path: ModPath::new("core.money").unwrap(),
+                mount: mod_name("core"),
+                mod_path: mod_path("core.money"),
             })
         );
 
         let mut dep_first: Project = Project::default();
         dep_first
-            .add_dependency(ModName::new("core").unwrap(), empty_dep())
-            .unwrap();
+            .add_dependency(mod_name("core"), linked(Project::default()))
+            .expect("the mount is new");
         assert_eq!(
-            dep_first.add_dependency(ModName::new("core").unwrap(), empty_dep()),
+            dep_first.add_dependency(mod_name("core"), linked(Project::default())),
             Err(TreeError::DuplicateMount {
-                mount: ModName::new("core").unwrap(),
+                mount: mod_name("core"),
             })
         );
         assert_eq!(
-            dep_first.add_schema_file(ModPath::new("core").unwrap(), SchemaFile::default()),
+            dep_first.add_schema_file(mod_path("core"), SchemaFile::default()),
             Err(TreeError::MountConflict {
-                mount: ModName::new("core").unwrap(),
-                mod_path: ModPath::new("core").unwrap(),
+                mount: mod_name("core"),
+                mod_path: mod_path("core"),
             })
         );
         assert_eq!(
-            dep_first.add_schema_file(ModPath::new("core.money").unwrap(), SchemaFile::default()),
+            dep_first.add_schema_file(mod_path("core.money"), SchemaFile::default()),
             Err(TreeError::MountConflict {
-                mount: ModName::new("core").unwrap(),
-                mod_path: ModPath::new("core.money").unwrap(),
+                mount: mod_name("core"),
+                mod_path: mod_path("core.money"),
             })
         );
     }

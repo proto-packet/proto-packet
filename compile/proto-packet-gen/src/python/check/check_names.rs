@@ -93,11 +93,11 @@ impl PythonGenerator {
         project: &LinkedProject,
         mod_path: &ModPath,
     ) -> Result<String, GenError> {
-        let (mount, rest) = mod_path.split_first();
+        let mount: ModNameRef<'_> = mod_path.first();
         let root: &str = self.dependency_package(project, mount)?;
-        let parts: Vec<String> = rest
-            .into_iter()
-            .flat_map(|rest| rest.mod_names())
+        let parts: Vec<String> = mod_path
+            .mod_names()
+            .skip(1)
             .map(|name: ModNameRef<'_>| self.mod_file_name(name))
             .collect();
         Ok(format!("{root}.{}", parts.join(".")))
