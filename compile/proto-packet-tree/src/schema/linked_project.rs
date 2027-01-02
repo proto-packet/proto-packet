@@ -123,3 +123,75 @@ fn type_tag_has_mod_paths(type_tag: &TypeTag) -> bool {
         | TypeTag::Time(_) => true,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        FieldName, ModPath, QualifiedName, SchemaFile, Struct, StructField, TypeDec, TypeName,
+        TypeTag,
+    };
+
+    #[test]
+    fn linked_project_deref_and_into_project() {
+        let mut project: Project = Project::default();
+        let mut file: SchemaFile = SchemaFile::default();
+        let mut structure: Struct = Struct::new(TypeName::new("Order").unwrap());
+        structure
+            .add_field(StructField::new(
+                FieldName::new("item").unwrap(),
+                TypeTag::from(QualifiedName::new("shop.Item").unwrap()),
+            ))
+            .unwrap();
+        file.add_type_dec(TypeDec::from(structure)).unwrap();
+        project
+            .add_schema_file(ModPath::new("shop").unwrap(), file)
+            .unwrap();
+
+        // SAFETY: The schema file has no imports and all named types have mod paths.
+        let linked: LinkedProject = unsafe { LinkedProject::new_unchecked(project.clone()) };
+        assert!(linked.schema_file_with_mod_path("shop").is_some());
+        assert_eq!(linked.into_project(), project);
+    }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    #[should_panic]
+    fn debug_assert_rejects_imports() {
+        use crate::Import;
+
+        let mut project: Project = Project::default();
+        let mut file: SchemaFile = SchemaFile::default();
+        file.add_import(Import::new(
+            ModPath::new("core").unwrap().to_ref(),
+            TypeName::new("Id").unwrap().to_ref(),
+        ))
+        .unwrap();
+        project
+            .add_schema_file(ModPath::new("shop").unwrap(), file)
+            .unwrap();
+        // SAFETY: Intentionally testing the debug assertion on a broken contract.
+        let _ = unsafe { LinkedProject::new_unchecked(project) };
+    }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    #[should_panic]
+    fn debug_assert_rejects_unqualified_type_tag() {
+        let mut project: Project = Project::default();
+        let mut file: SchemaFile = SchemaFile::default();
+        let mut structure: Struct = Struct::new(TypeName::new("Order").unwrap());
+        structure
+            .add_field(StructField::new(
+                FieldName::new("item").unwrap(),
+                TypeTag::from(QualifiedName::new("Item").unwrap()),
+            ))
+            .unwrap();
+        file.add_type_dec(TypeDec::from(structure)).unwrap();
+        project
+            .add_schema_file(ModPath::new("shop").unwrap(), file)
+            .unwrap();
+        // SAFETY: Intentionally testing the debug assertion on a broken contract.
+        let _ = unsafe { LinkedProject::new_unchecked(project) };
+    }
+}

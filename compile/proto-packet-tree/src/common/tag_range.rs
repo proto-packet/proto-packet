@@ -114,4 +114,47 @@ mod tests {
         assert_eq!(VALID, Ok(RANGE));
         assert!(matches!(INVALID, Err(TreeError::InvalidTagRange { .. })));
     }
+
+    #[test]
+    fn boundaries_overlaps_and_display() {
+        let tag = |value: u16| NonZeroU16::new(value).unwrap();
+
+        let single: TagRange = TagRange::from(tag(5));
+        assert_eq!(single, TagRange::new(tag(5), tag(5)).unwrap());
+        assert_eq!(single.start(), tag(5));
+        assert_eq!(single.end(), tag(5));
+        assert!(!single.contains(tag(4)));
+        assert!(single.contains(tag(5)));
+        assert!(!single.contains(tag(6)));
+        assert_eq!(single.to_string(), "5");
+
+        let range: TagRange = TagRange::new(tag(2), tag(4)).unwrap();
+        assert!(!range.contains(tag(1)));
+        assert!(range.contains(tag(2)));
+        assert!(range.contains(tag(3)));
+        assert!(range.contains(tag(4)));
+        assert!(!range.contains(tag(5)));
+        assert_eq!(range.to_string(), "2 to 4");
+
+        let adjacent: TagRange = TagRange::new(tag(5), tag(7)).unwrap();
+        assert!(!range.overlaps(adjacent));
+        assert!(!adjacent.overlaps(range));
+
+        let touching: TagRange = TagRange::new(tag(4), tag(6)).unwrap();
+        assert!(range.overlaps(touching));
+        assert!(touching.overlaps(range));
+
+        let inner: TagRange = TagRange::new(tag(3), tag(3)).unwrap();
+        assert!(range.overlaps(inner));
+        assert!(inner.overlaps(range));
+
+        let invalid: TreeError = TagRange::new(tag(5), tag(4)).unwrap_err();
+        assert_eq!(
+            invalid,
+            TreeError::InvalidTagRange {
+                start: tag(5),
+                end: tag(4),
+            }
+        );
+    }
 }

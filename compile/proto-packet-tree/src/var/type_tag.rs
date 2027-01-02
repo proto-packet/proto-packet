@@ -262,4 +262,45 @@ mod tests {
             ]
         );
     }
+
+    #[test]
+    fn primitive_type_enums_round_trip() {
+        for general in GeneralType::ALL {
+            assert_eq!(GeneralType::from_name(general.name()), Some(*general));
+            assert_eq!(general.to_string(), general.name());
+            assert!(!general.description().is_empty());
+        }
+        assert_eq!(GeneralType::from_name("unknown"), None);
+
+        for integer in IntegerType::ALL {
+            assert_eq!(IntegerType::from_name(integer.name()), Some(*integer));
+            assert_eq!(integer.to_string(), integer.name());
+            assert!(!integer.description().is_empty());
+        }
+        assert_eq!(IntegerType::from_name("u256"), None);
+
+        for float in FloatType::ALL {
+            assert_eq!(FloatType::from_name(float.name()), Some(*float));
+            assert_eq!(float.to_string(), float.name());
+            assert!(!float.description().is_empty());
+        }
+        assert_eq!(FloatType::from_name("f8"), None);
+
+        for probability in ProbabilityType::ALL {
+            assert_eq!(
+                ProbabilityType::from_name(probability.name()),
+                Some(*probability)
+            );
+            assert_eq!(probability.to_string(), probability.name());
+            assert!(!probability.description().is_empty());
+        }
+        assert_eq!(ProbabilityType::from_name("p64"), None);
+
+        for time in TimeType::ALL {
+            assert_eq!(TimeType::from_name(time.name()), Some(*time));
+            assert_eq!(time.to_string(), time.name());
+            assert!(!time.description().is_empty());
+        }
+        assert_eq!(TimeType::from_name("year"), None);
+    }
 }

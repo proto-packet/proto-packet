@@ -245,4 +245,92 @@ mod tests {
         assert_eq!(result, Err("boom"));
         assert_eq!(file, original);
     }
+
+    #[test]
+    fn imports_type_decs_and_conflict_orders() {
+        use crate::{
+            Config, ConfigName, ConfigValue, Enum, ModPath, WithComments, WithConfig,
+            WithDeprecated,
+        };
+
+        let mut file: SchemaFile = SchemaFile::default();
+        let mod_path: ModPath = ModPath::new("core.money").unwrap();
+        let amount: TypeName = TypeName::new("Amount").unwrap();
+        let import: Import = Import::new(mod_path.to_ref(), amount.to_ref());
+        file.add_import(import.clone()).unwrap();
+        assert_eq!(file.imports(), std::slice::from_ref(&import));
+        assert_eq!(file.import_with_name("Amount"), Some(&import));
+        assert_eq!(file.import_with_name("Missing"), None);
+
+        assert_eq!(
+            file.add_import(Import::new(mod_path.to_ref(), amount.to_ref())),
+            Err(TreeError::DuplicateImportName {
+                type_name: amount.clone(),
+            })
+        );
+        assert_eq!(
+            file.add_type_dec(TypeDec::from(Struct::new(amount.clone()))),
+            Err(TreeError::ImportNameConflict {
+                type_name: amount.clone(),
+            })
+        );
+
+        let mut order: TypeDec = TypeDec::from(Struct::new(TypeName::new("Order").unwrap()));
+        order.add_comment("An order.");
+        let mut config: Config = Config::default();
+        config
+            .add_value(
+                ConfigName::new("rust.copy").unwrap(),
+                ConfigValue::Bool(true),
+            )
+            .unwrap();
+        order.set_config(config.clone());
+        order.set_deprecated(true);
+        assert_eq!(order.keyword(), "struct");
+        assert_eq!(order.comments(), &["An order.".to_string()]);
+        assert_eq!(order.config(), &config);
+        assert!(order.is_deprecated());
+
+        file.add_type_dec(order.clone()).unwrap();
+        assert_eq!(file.type_decs(), std::slice::from_ref(&order));
+        assert_eq!(file.type_dec_with_name("Order"), Some(&order));
+        assert_eq!(file.type_dec_with_name("Missing"), None);
+        assert_eq!(
+            file.add_type_dec(TypeDec::from(Enum::new(TypeName::new("Order").unwrap()))),
+            Err(TreeError::DuplicateTypeName {
+                type_name: TypeName::new("Order").unwrap(),
+            })
+        );
+
+        let aliased_conflict: Import =
+            Import::new(mod_path.to_ref(), TypeNameRef::new("Other").unwrap())
+                .with_alias(TypeName::new("Order").unwrap());
+        assert_eq!(
+            file.add_import(aliased_conflict),
+            Err(TreeError::ImportNameConflict {
+                type_name: TypeName::new("Order").unwrap(),
+            })
+        );
+
+        let taken: Vec<Import> = file.take_imports();
+        assert_eq!(taken, vec![import]);
+        assert!(file.imports().is_empty());
+
+        assert_eq!(
+            TypeDec::from(Message::new(TypeName::new("M").unwrap())).keyword(),
+            "message"
+        );
+        assert_eq!(
+            TypeDec::from(Enum::new(TypeName::new("E").unwrap())).keyword(),
+            "enum"
+        );
+        assert_eq!(
+            TypeDec::from(Variant::new(TypeName::new("V").unwrap())).keyword(),
+            "variant"
+        );
+        assert_eq!(
+            TypeDec::from(Service::new(TypeName::new("S").unwrap())).keyword(),
+            "service"
+        );
+    }
 }

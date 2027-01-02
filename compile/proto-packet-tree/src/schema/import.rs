@@ -58,3 +58,24 @@ impl WithTypeName for Import {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ModPath;
+
+    #[test]
+    fn import_type_name_and_alias() {
+        let mod_path: ModPath = ModPath::new("core.money").unwrap();
+        let amount: TypeName = TypeName::new("Amount").unwrap();
+        let import: Import = Import::new(mod_path.to_ref(), amount.to_ref());
+        assert_eq!(import.qualified_name(), "core.money.Amount");
+        assert_eq!(import.alias(), None);
+        assert_eq!(import.type_name(), "Amount");
+
+        let aliased: Import = import.with_alias(TypeName::new("Price").unwrap());
+        assert_eq!(aliased.qualified_name(), "core.money.Amount");
+        assert_eq!(aliased.alias(), Some(TypeNameRef::new("Price").unwrap()));
+        assert_eq!(aliased.type_name(), "Price");
+    }
+}
