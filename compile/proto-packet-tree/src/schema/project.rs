@@ -97,7 +97,7 @@ impl Project {
     //! Dependencies
     //!
     //! # Note
-    //! - A dependency is mounted on a mod, so its schema files are in that mod.
+    //! - A dependency is mounted on a mod. Its schema files live under that mod.
     //! - The dependencies of a dependency are mounted in it. (ex: `cards.core`)
     //! - The project can't name their types, but a type of the dependency can hold them.
 

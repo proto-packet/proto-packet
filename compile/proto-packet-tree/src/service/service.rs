@@ -188,7 +188,7 @@ impl Service {
 impl Service {
     //! Names
 
-    /// Gets the name of each call, and then of each sub-service.
+    /// Gets the name of each call followed by each sub-service.
     fn names(&self) -> impl Iterator<Item = CallNameRef<'_>> {
         self.calls
             .iter()

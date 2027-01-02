@@ -4,7 +4,7 @@ use std::fmt::{Display, Formatter};
 ///
 /// # Note
 /// - The integer has at most `precision` digits.
-/// - It is an `i64` when the precision is at most 18, and an `i128` when it is more.
+/// - It is an `i64` up to 18 digits. Above 18 digits it is an `i128`.
 #[must_use]
 #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 pub struct FixedType {

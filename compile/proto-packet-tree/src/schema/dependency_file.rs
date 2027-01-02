@@ -34,7 +34,7 @@ impl DependencyFile {
         &self.mount
     }
 
-    /// Checks if the project lists the dependency, so it can name its types.
+    /// Checks if the project lists the dependency directly.
     #[must_use]
     pub fn is_direct(&self) -> bool {
         self.mount.split_first().1.is_none()
