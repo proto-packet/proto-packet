@@ -78,3 +78,38 @@ impl Display for FixedType {
         write!(f, "{}<{}, {}>", Self::NAME, self.precision, self.scale)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn precision_scale_boundaries_size_and_display() {
+        assert_eq!(FixedType::new(0, 0), None);
+        assert_eq!(FixedType::new(1, 2), None);
+        assert_eq!(FixedType::new(18, 19), None);
+        assert_eq!(FixedType::new(38, 39), None);
+        assert_eq!(FixedType::new(39, 0), None);
+        assert_eq!(FixedType::new(39, 39), None);
+
+        for (precision, scale) in [(1, 0), (1, 1), (10, 2), (18, 0), (18, 18)] {
+            let fixed: FixedType = FixedType::new(precision, scale).unwrap();
+            assert_eq!(fixed.precision(), precision);
+            assert_eq!(fixed.scale(), scale);
+            assert!(fixed.is_i64());
+            assert_eq!(fixed.size(), 8);
+        }
+
+        for (precision, scale) in [(19, 0), (19, 19), (38, 0), (38, 38)] {
+            let fixed: FixedType = FixedType::new(precision, scale).unwrap();
+            assert_eq!(fixed.precision(), precision);
+            assert_eq!(fixed.scale(), scale);
+            assert!(!fixed.is_i64());
+            assert_eq!(fixed.size(), 16);
+        }
+
+        let money: FixedType = FixedType::new(10, 2).unwrap();
+        assert_eq!(money.to_string(), "fixed<10, 2>");
+        assert!(FixedType::new(10, 1).unwrap() < money);
+    }
+}

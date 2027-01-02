@@ -233,3 +233,109 @@ impl WithReserved for Service {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{CallName, GeneralType, TagRange};
+    use std::num::NonZeroU16;
+
+    #[test]
+    fn calls_sub_services_and_reserved_checks() {
+        let mut service: Service = Service::new(TypeName::new("Api").unwrap());
+        let mut reserved: Reserved = Reserved::default();
+        reserved.add_name("legacy".to_string()).unwrap();
+        service.set_reserved(reserved.clone()).unwrap();
+
+        let ping: ServiceCall = ServiceCall::new(
+            CallName::new("ping").unwrap(),
+            TypeTag::from(GeneralType::Boolean),
+            TypeTag::from(GeneralType::String),
+        );
+        let admin: SubService = SubService::new(
+            CallName::new("admin").unwrap(),
+            QualifiedName::new("ops.Admin").unwrap(),
+        );
+        service.add_call(ping.clone()).unwrap();
+        service.add_sub_service(admin.clone()).unwrap();
+
+        assert_eq!(service.calls(), std::slice::from_ref(&ping));
+        assert_eq!(service.call_with_name("ping"), Some(&ping));
+        assert_eq!(service.call_with_name("admin"), None);
+        assert_eq!(service.sub_services(), std::slice::from_ref(&admin));
+        assert_eq!(service.sub_service_with_name("admin"), Some(&admin));
+        assert_eq!(service.sub_service_with_name("ping"), None);
+
+        assert!(matches!(
+            service.add_call(ServiceCall::new(
+                CallName::new("ping").unwrap(),
+                TypeTag::from(GeneralType::Boolean),
+                TypeTag::from(GeneralType::Boolean),
+            )),
+            Err(TreeError::DuplicateCallName { .. })
+        ));
+        assert!(matches!(
+            service.add_call(ServiceCall::new(
+                CallName::new("admin").unwrap(),
+                TypeTag::from(GeneralType::Boolean),
+                TypeTag::from(GeneralType::Boolean),
+            )),
+            Err(TreeError::DuplicateCallName { .. })
+        ));
+        assert!(matches!(
+            service.add_sub_service(SubService::new(
+                CallName::new("ping").unwrap(),
+                QualifiedName::new("ops.Other").unwrap(),
+            )),
+            Err(TreeError::DuplicateCallName { .. })
+        ));
+        assert!(matches!(
+            service.add_sub_service(SubService::new(
+                CallName::new("admin").unwrap(),
+                QualifiedName::new("ops.Other").unwrap(),
+            )),
+            Err(TreeError::DuplicateCallName { .. })
+        ));
+        assert!(matches!(
+            service.add_call(ServiceCall::new(
+                CallName::new("legacy").unwrap(),
+                TypeTag::from(GeneralType::Boolean),
+                TypeTag::from(GeneralType::Boolean),
+            )),
+            Err(TreeError::ReservedName { .. })
+        ));
+        assert!(matches!(
+            service.add_sub_service(SubService::new(
+                CallName::new("legacy").unwrap(),
+                QualifiedName::new("ops.Legacy").unwrap(),
+            )),
+            Err(TreeError::ReservedName { .. })
+        ));
+
+        let mut with_tag: Reserved = Reserved::default();
+        with_tag
+            .add_tag_range(TagRange::from(NonZeroU16::new(1).unwrap()))
+            .unwrap();
+        assert!(matches!(
+            service.set_reserved(with_tag),
+            Err(TreeError::ReservedTagInService { .. })
+        ));
+        assert_eq!(service.reserved(), &reserved);
+
+        let mut conflicting_call: Reserved = Reserved::default();
+        conflicting_call.add_name("ping".to_string()).unwrap();
+        assert!(matches!(
+            service.set_reserved(conflicting_call),
+            Err(TreeError::ReservedName { .. })
+        ));
+        assert_eq!(service.reserved(), &reserved);
+
+        let mut conflicting_sub: Reserved = Reserved::default();
+        conflicting_sub.add_name("admin".to_string()).unwrap();
+        assert!(matches!(
+            service.set_reserved(conflicting_sub),
+            Err(TreeError::ReservedName { .. })
+        ));
+        assert_eq!(service.reserved(), &reserved);
+    }
+}

@@ -58,5 +58,12 @@ mod tests {
         let plain: ConfigName = ConfigName::new("plain").unwrap();
         assert_eq!(plain.mod_name(), None);
         assert_eq!(plain.to_ref().mod_name(), None);
+
+        let nested: ConfigName = ConfigName::new("rust.extra.key").unwrap();
+        assert_eq!(nested.mod_name(), Some(ModNameRef::new("rust").unwrap()));
+        assert_eq!(
+            nested.to_ref().mod_name(),
+            Some(ModNameRef::new("rust").unwrap())
+        );
     }
 }

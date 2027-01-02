@@ -110,3 +110,58 @@ impl WithTypeName for Struct {
         self.type_name.to_ref()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{FieldName, IntegerType};
+
+    #[test]
+    fn fields_duplicates_and_optional_base_type_tag() {
+        let mut structure: Struct = Struct::new(TypeName::new("Point").unwrap());
+        let required: StructField = StructField::new(
+            FieldName::new("x").unwrap(),
+            TypeTag::from(IntegerType::UnsignedInt8),
+        );
+        let optional: StructField = StructField::new(
+            FieldName::new("y").unwrap(),
+            TypeTag::from(IntegerType::UnsignedInt8).to_option(),
+        );
+        let nested_optional: StructField = StructField::new(
+            FieldName::new("z").unwrap(),
+            TypeTag::from(IntegerType::UnsignedInt8)
+                .to_option()
+                .to_option(),
+        );
+
+        assert!(!required.is_optional());
+        assert_eq!(
+            required.base_type_tag(),
+            &TypeTag::from(IntegerType::UnsignedInt8)
+        );
+        assert!(optional.is_optional());
+        assert_eq!(
+            optional.base_type_tag(),
+            &TypeTag::from(IntegerType::UnsignedInt8)
+        );
+        assert!(nested_optional.is_optional());
+        assert_eq!(
+            nested_optional.base_type_tag(),
+            &TypeTag::from(IntegerType::UnsignedInt8).to_option()
+        );
+
+        structure.add_field(required.clone()).unwrap();
+        structure.add_field(optional.clone()).unwrap();
+        assert_eq!(structure.fields(), &[required.clone(), optional]);
+        assert_eq!(structure.field_with_name("x"), Some(&required));
+        assert_eq!(structure.field_with_name("missing"), None);
+
+        assert!(matches!(
+            structure.add_field(StructField::new(
+                FieldName::new("x").unwrap(),
+                TypeTag::from(IntegerType::SignedInt8),
+            )),
+            Err(TreeError::DuplicateFieldName { .. })
+        ));
+    }
+}

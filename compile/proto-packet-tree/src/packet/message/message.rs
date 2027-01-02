@@ -119,3 +119,74 @@ impl WithTypeName for Message {
         self.type_name.to_ref()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{FieldName, GeneralType, TagRange, WithReserved};
+
+    fn tag(value: u16) -> NonZeroU16 {
+        NonZeroU16::new(value).unwrap()
+    }
+
+    #[test]
+    fn fields_duplicates_and_reserved_checks() {
+        let mut message: Message = Message::new(TypeName::new("Note").unwrap());
+        let mut reserved: Reserved = Reserved::default();
+        reserved.add_tag_range(TagRange::from(tag(5))).unwrap();
+        reserved.add_name("old_text".to_string()).unwrap();
+        message.set_reserved(reserved.clone()).unwrap();
+
+        let text: MessageField = MessageField::new(
+            FieldName::new("text").unwrap(),
+            TypeTag::from(GeneralType::String),
+            tag(1),
+        );
+        message.add_field(text.clone()).unwrap();
+        assert_eq!(message.fields(), std::slice::from_ref(&text));
+        assert_eq!(message.field_with_name("text"), Some(&text));
+        assert_eq!(message.field_with_tag_number(tag(1)), Some(&text));
+        assert_eq!(message.field_with_tag_number(tag(2)), None);
+
+        assert!(matches!(
+            message.add_field(MessageField::new(
+                FieldName::new("text").unwrap(),
+                TypeTag::from(GeneralType::Boolean),
+                tag(2),
+            )),
+            Err(TreeError::DuplicateFieldName { .. })
+        ));
+        assert!(matches!(
+            message.add_field(MessageField::new(
+                FieldName::new("other").unwrap(),
+                TypeTag::from(GeneralType::Boolean),
+                tag(1),
+            )),
+            Err(TreeError::DuplicateTagNumber { .. })
+        ));
+        assert!(matches!(
+            message.add_field(MessageField::new(
+                FieldName::new("other").unwrap(),
+                TypeTag::from(GeneralType::Boolean),
+                tag(5),
+            )),
+            Err(TreeError::ReservedTagNumber { .. })
+        ));
+        assert!(matches!(
+            message.add_field(MessageField::new(
+                FieldName::new("old_text").unwrap(),
+                TypeTag::from(GeneralType::Boolean),
+                tag(2),
+            )),
+            Err(TreeError::ReservedName { .. })
+        ));
+
+        let mut conflicting: Reserved = Reserved::default();
+        conflicting.add_tag_range(TagRange::from(tag(1))).unwrap();
+        assert!(matches!(
+            message.set_reserved(conflicting),
+            Err(TreeError::ReservedTagNumber { .. })
+        ));
+        assert_eq!(message.reserved(), &reserved);
+    }
+}

@@ -120,3 +120,77 @@ impl WithTypeName for Variant {
         self.type_name.to_ref()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{CaseName, GeneralType, TagRange, WithReserved};
+
+    fn tag(value: u16) -> NonZeroU16 {
+        NonZeroU16::new(value).unwrap()
+    }
+
+    #[test]
+    fn cases_duplicates_and_reserved_checks() {
+        let mut variant: Variant = Variant::new(TypeName::new("Value").unwrap());
+        let mut reserved: Reserved = Reserved::default();
+        reserved.add_tag_range(TagRange::from(tag(7))).unwrap();
+        reserved.add_name("Old".to_string()).unwrap();
+        variant.set_reserved(reserved.clone()).unwrap();
+
+        let empty: VariantCase = VariantCase::new(CaseName::new("Empty").unwrap(), None, tag(1));
+        let text: VariantCase = VariantCase::new_boxed(
+            CaseName::new("Text").unwrap(),
+            TypeTag::from(GeneralType::String),
+            tag(2),
+        );
+        variant.add_case(empty.clone()).unwrap();
+        variant.add_case(text.clone()).unwrap();
+
+        assert_eq!(variant.cases(), &[empty, text.clone()]);
+        assert_eq!(variant.case_with_name("Text"), Some(&text));
+        assert_eq!(variant.case_with_tag_number(tag(2)), Some(&text));
+        assert_eq!(variant.case_with_tag_number(tag(3)), None);
+
+        assert!(matches!(
+            variant.add_case(VariantCase::new(
+                CaseName::new("Empty").unwrap(),
+                None,
+                tag(3)
+            )),
+            Err(TreeError::DuplicateCaseName { .. })
+        ));
+        assert!(matches!(
+            variant.add_case(VariantCase::new(
+                CaseName::new("Other").unwrap(),
+                None,
+                tag(1)
+            )),
+            Err(TreeError::DuplicateTagNumber { .. })
+        ));
+        assert!(matches!(
+            variant.add_case(VariantCase::new(
+                CaseName::new("Other").unwrap(),
+                None,
+                tag(7)
+            )),
+            Err(TreeError::ReservedTagNumber { .. })
+        ));
+        assert!(matches!(
+            variant.add_case(VariantCase::new(
+                CaseName::new("Old").unwrap(),
+                None,
+                tag(3)
+            )),
+            Err(TreeError::ReservedName { .. })
+        ));
+
+        let mut conflicting: Reserved = Reserved::default();
+        conflicting.add_name("Text".to_string()).unwrap();
+        assert!(matches!(
+            variant.set_reserved(conflicting),
+            Err(TreeError::ReservedName { .. })
+        ));
+        assert_eq!(variant.reserved(), &reserved);
+    }
+}

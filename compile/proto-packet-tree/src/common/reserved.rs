@@ -177,4 +177,53 @@ mod tests {
         );
         assert_eq!(error.to_string(), "`4 to 6` overlaps the reserved `2 to 4`");
     }
+
+    #[test]
+    fn queries_and_allows_checks() {
+        let mut reserved: Reserved = Reserved::default();
+        assert!(reserved.is_empty());
+        assert!(reserved.tag_ranges().is_empty());
+        assert!(reserved.names().is_empty());
+
+        let first: TagRange = TagRange::new(tag(2), tag(4)).unwrap();
+        let second: TagRange = TagRange::new(tag(5), tag(6)).unwrap();
+        reserved.add_tag_range(first).unwrap();
+        reserved.add_tag_range(second).unwrap();
+        reserved.add_name("legacy".to_string()).unwrap();
+
+        assert!(!reserved.is_empty());
+        assert_eq!(reserved.tag_ranges(), &[first, second]);
+        assert_eq!(reserved.names(), &["legacy".to_string()]);
+        assert!(!reserved.is_tag_reserved(tag(1)));
+        assert!(reserved.is_tag_reserved(tag(2)));
+        assert!(reserved.is_tag_reserved(tag(5)));
+        assert!(!reserved.is_tag_reserved(tag(7)));
+        assert!(reserved.is_name_reserved("legacy"));
+        assert!(!reserved.is_name_reserved("active"));
+
+        let type_name: TypeName = TypeName::new("Note").unwrap();
+        assert!(reserved.allows_member(&type_name, tag(1), "active").is_ok());
+        assert_eq!(
+            reserved.allows_member(&type_name, tag(3), "active"),
+            Err(TreeError::ReservedTagNumber {
+                type_name: type_name.clone(),
+                tag_number: tag(3),
+            })
+        );
+        assert_eq!(
+            reserved.allows_member(&type_name, tag(1), "legacy"),
+            Err(TreeError::ReservedName {
+                type_name: type_name.clone(),
+                name: "legacy".to_string(),
+            })
+        );
+        assert!(reserved.allows_name(&type_name, "active").is_ok());
+        assert_eq!(
+            reserved.allows_name(&type_name, "legacy"),
+            Err(TreeError::ReservedName {
+                type_name,
+                name: "legacy".to_string(),
+            })
+        );
+    }
 }

@@ -150,4 +150,19 @@ mod tests {
         assert_eq!(from_ref, from_owned);
         assert_eq!(from_owned, "core");
     }
+
+    #[test]
+    fn mod_names_and_to_mounted() {
+        let mount: ModName = ModName::new("dep").unwrap();
+        let single: ModPath = ModPath::new("money").unwrap();
+        let nested: ModPath = ModPath::new("money.usd").unwrap();
+
+        let forward: Vec<&str> = nested
+            .mod_names()
+            .map(|name: ModNameRef<'_>| name.value())
+            .collect();
+        assert_eq!(forward, vec!["money", "usd"]);
+        assert_eq!(single.to_mounted(mount.to_ref()), "dep.money");
+        assert_eq!(nested.to_mounted(mount.to_ref()), "dep.money.usd");
+    }
 }

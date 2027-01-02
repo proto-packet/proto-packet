@@ -74,3 +74,65 @@ impl WithTypeName for Enum {
         self.type_name.to_ref()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{CaseName, TagRange, WithReserved};
+
+    fn tag(value: u16) -> NonZeroU16 {
+        NonZeroU16::new(value).unwrap()
+    }
+
+    #[test]
+    fn cases_duplicates_and_reserved_checks() {
+        let mut enumeration: Enum = Enum::new(TypeName::new("Status").unwrap());
+        let mut reserved: Reserved = Reserved::default();
+        reserved.add_tag_range(TagRange::from(tag(9))).unwrap();
+        reserved.add_name("Removed".to_string()).unwrap();
+        enumeration.set_reserved(reserved.clone()).unwrap();
+
+        let ok: EnumCase = EnumCase::new(CaseName::new("Ok").unwrap(), tag(1));
+        enumeration.add_case(ok.clone()).unwrap();
+        assert_eq!(enumeration.cases(), std::slice::from_ref(&ok));
+        assert_eq!(enumeration.case_with_name("Ok"), Some(&ok));
+        assert_eq!(enumeration.case_with_name("Missing"), None);
+        assert_eq!(enumeration.case_with_tag_number(tag(1)), Some(&ok));
+        assert_eq!(enumeration.case_with_tag_number(tag(2)), None);
+
+        assert!(matches!(
+            enumeration.add_case(EnumCase::new(CaseName::new("Ok").unwrap(), tag(2))),
+            Err(TreeError::DuplicateCaseName { .. })
+        ));
+        assert!(matches!(
+            enumeration.add_case(EnumCase::new(CaseName::new("Err").unwrap(), tag(1))),
+            Err(TreeError::DuplicateTagNumber { .. })
+        ));
+        assert!(matches!(
+            enumeration.add_case(EnumCase::new(CaseName::new("Err").unwrap(), tag(9))),
+            Err(TreeError::ReservedTagNumber { .. })
+        ));
+        assert!(matches!(
+            enumeration.add_case(EnumCase::new(CaseName::new("Removed").unwrap(), tag(2))),
+            Err(TreeError::ReservedName { .. })
+        ));
+
+        let mut conflicting_tag: Reserved = Reserved::default();
+        conflicting_tag
+            .add_tag_range(TagRange::from(tag(1)))
+            .unwrap();
+        assert!(matches!(
+            enumeration.set_reserved(conflicting_tag),
+            Err(TreeError::ReservedTagNumber { .. })
+        ));
+        assert_eq!(enumeration.reserved(), &reserved);
+
+        let mut conflicting_name: Reserved = Reserved::default();
+        conflicting_name.add_name("Ok".to_string()).unwrap();
+        assert!(matches!(
+            enumeration.set_reserved(conflicting_name),
+            Err(TreeError::ReservedName { .. })
+        ));
+        assert_eq!(enumeration.reserved(), &reserved);
+    }
+}

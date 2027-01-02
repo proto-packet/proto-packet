@@ -150,4 +150,25 @@ mod tests {
         assert_eq!(from_ref, from_owned);
         assert_eq!(from_owned, "Amount");
     }
+
+    #[test]
+    fn from_parts_mod_path_and_type_name() {
+        let mod_path: ModPath = ModPath::new("core.money").unwrap();
+        let type_name: TypeName = TypeName::new("Amount").unwrap();
+        let qualified: QualifiedName =
+            QualifiedName::from_parts(mod_path.to_ref(), type_name.to_ref());
+        assert_eq!(qualified, "core.money.Amount");
+        assert_eq!(qualified.mod_path(), Some(mod_path.to_ref()));
+        assert_eq!(qualified.type_name(), type_name.to_ref());
+        assert_eq!(qualified.to_ref().mod_path(), Some(mod_path.to_ref()));
+        assert_eq!(qualified.to_ref().type_name(), type_name.to_ref());
+        assert_eq!(
+            WithTypeName::type_name(&qualified.to_ref()),
+            type_name.to_ref()
+        );
+
+        let unqualified: QualifiedName = QualifiedName::new("Amount").unwrap();
+        assert_eq!(unqualified.mod_path(), None);
+        assert_eq!(unqualified.type_name(), type_name.to_ref());
+    }
 }

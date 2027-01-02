@@ -222,3 +222,19 @@ impl Display for TreeError {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn import_name_conflict_display() {
+        let error: TreeError = TreeError::ImportNameConflict {
+            type_name: TypeName::new("Amount").unwrap(),
+        };
+        assert_eq!(
+            error.to_string(),
+            "the name `Amount` is imported and declared"
+        );
+    }
+}
