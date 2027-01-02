@@ -46,6 +46,7 @@ impl Message {
     }
 
     /// Gets the field with the `name`.
+    #[must_use]
     pub fn field_with_name(&self, name: &str) -> Option<&MessageField> {
         self.fields
             .iter()
@@ -53,6 +54,7 @@ impl Message {
     }
 
     /// Gets the field with the `tag_number`.
+    #[must_use]
     pub fn field_with_tag_number(&self, tag_number: NonZeroU16) -> Option<&MessageField> {
         self.fields
             .iter()

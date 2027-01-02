@@ -57,6 +57,7 @@ impl TypeDec {
     //! Properties
 
     /// Gets the keyword of the kind of the type declaration. (ex: `struct`)
+    #[must_use]
     pub const fn keyword(&self) -> &'static str {
         match self {
             Self::Struct(_) => "struct",

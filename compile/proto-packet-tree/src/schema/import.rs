@@ -27,6 +27,7 @@ impl Import {
     //! Alias
 
     /// Gets the alias.
+    #[must_use]
     pub fn alias(&self) -> Option<TypeNameRef<'_>> {
         self.alias.as_ref().map(TypeName::to_ref)
     }

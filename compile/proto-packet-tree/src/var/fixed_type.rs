@@ -35,6 +35,7 @@ impl FixedType {
     /// Creates a new fixed-point type with the `precision` and the `scale`.
     ///
     /// Returns `None` unless `1 <= precision <= 38` and `scale <= precision`.
+    #[must_use]
     pub const fn new(precision: u8, scale: u8) -> Option<Self> {
         if precision >= 1 && precision <= Self::MAX_PRECISION && scale <= precision {
             Some(Self { precision, scale })

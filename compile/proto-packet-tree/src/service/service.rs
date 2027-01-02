@@ -47,6 +47,7 @@ impl Service {
     }
 
     /// Gets the call with the `name`.
+    #[must_use]
     pub fn call_with_name(&self, name: &str) -> Option<&ServiceCall> {
         self.calls
             .iter()
@@ -123,6 +124,7 @@ impl Service {
     }
 
     /// Gets the sub-service with the `name`.
+    #[must_use]
     pub fn sub_service_with_name(&self, name: &str) -> Option<&SubService> {
         self.sub_services
             .iter()

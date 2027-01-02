@@ -22,6 +22,7 @@ impl SchemaFile {
     }
 
     /// Gets the import with the type `name`.
+    #[must_use]
     pub fn import_with_name(&self, name: &str) -> Option<&Import> {
         self.imports
             .iter()
@@ -65,6 +66,7 @@ impl SchemaFile {
     }
 
     /// Gets the type declaration with the `name`.
+    #[must_use]
     pub fn type_dec_with_name(&self, name: &str) -> Option<&TypeDec> {
         self.type_decs
             .iter()

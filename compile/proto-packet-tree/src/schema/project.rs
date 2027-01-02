@@ -34,6 +34,7 @@ impl Project {
     }
 
     /// Gets the schema file with the `mod_path`.
+    #[must_use]
     pub fn schema_file_with_mod_path(&self, mod_path: &str) -> Option<&SchemaFile> {
         self.schema_files.get(mod_path)
     }
@@ -109,6 +110,7 @@ impl Project {
     ///
     /// # Note
     /// - The `language` is the name of its config mod. (ex: `java`)
+    #[must_use]
     pub fn mount_package(&self, mount: ModNameRef<'_>, language: &str) -> Option<&str> {
         self.mounts
             .get(mount.value())?
@@ -122,6 +124,7 @@ impl Project {
     }
 
     /// Gets the schema file of a dependency with the `mod_path`.
+    #[must_use]
     pub fn dependency_file_with_mod_path(&self, mod_path: &str) -> Option<&DependencyFile> {
         self.dependency_files.get(mod_path)
     }
@@ -130,6 +133,7 @@ impl Project {
     ///
     /// # Note
     /// - A type the project declares has none.
+    #[must_use]
     pub fn type_mount(&self, name: QualifiedNameRef<'_>) -> Option<&ModPath> {
         self.dependency_file_with_mod_path(name.mod_path()?.value())
             .filter(|file: &&DependencyFile| {
@@ -255,6 +259,7 @@ impl Project {
     }
 
     /// Gets the type declaration of the project or a dependency with the qualified `name`.
+    #[must_use]
     pub fn type_dec_with_name(&self, name: QualifiedNameRef<'_>) -> Option<&TypeDec> {
         let mod_path: &str = name.mod_path()?.value();
         self.schema_file_with_mod_path(mod_path)

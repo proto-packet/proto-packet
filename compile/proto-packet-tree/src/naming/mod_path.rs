@@ -44,6 +44,7 @@ impl ModPath {
     //! Mounts
 
     /// Gets the mod path in a dependency that is mounted on the `mount`. (ex: `core.money`)
+    #[must_use]
     pub fn to_mounted(&self, mount: ModNameRef<'_>) -> Self {
         Self {
             value: format!("{mount}.{self}"),

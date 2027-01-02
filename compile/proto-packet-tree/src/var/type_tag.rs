@@ -2,11 +2,12 @@ use crate::{
     FixedType, FloatType, GeneralType, IntegerType, ModNameRef, ProbabilityType, QualifiedName,
     TimeType,
 };
+use std::fmt::{Display, Formatter};
 use std::num::NonZeroU32;
 
 /// The type of a value.
 #[must_use]
-#[derive(Clone, Eq, PartialEq, Hash, Debug)]
+#[derive(Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 pub enum TypeTag {
     /// A general type.
     General(GeneralType),
@@ -180,6 +181,25 @@ impl TypeTag {
     }
 }
 
+impl Display for TypeTag {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::General(general) => Display::fmt(general, f),
+            Self::Integer(integer) => Display::fmt(integer, f),
+            Self::Float(float) => Display::fmt(float, f),
+            Self::Fixed(fixed) => Display::fmt(fixed, f),
+            Self::Probability(probability) => Display::fmt(probability, f),
+            Self::Time(time) => Display::fmt(time, f),
+            Self::Named(name) => Display::fmt(name, f),
+            Self::List { base } => write!(f, "[]{base}"),
+            Self::Array { len, base } => write!(f, "[{len}]{base}"),
+            Self::Set { base } => write!(f, "set<{base}>"),
+            Self::Map { key, value } => write!(f, "map<{key}, {value}>"),
+            Self::Option { base } => write!(f, "option<{base}>"),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -199,5 +219,47 @@ mod tests {
         );
         assert_eq!(unqualified.to_mounted(mount.to_ref()), None);
         assert_eq!(primitive.to_mounted(mount.to_ref()), Some(primitive));
+    }
+
+    #[test]
+    fn display_and_ord_cover_primitives_and_containers() {
+        assert_eq!(GeneralType::Boolean.to_string(), "bool");
+        assert_eq!(IntegerType::UnsignedInt8.to_string(), "u8");
+        assert_eq!(FloatType::Float64.to_string(), "f64");
+        assert_eq!(ProbabilityType::Probability16.to_string(), "p16");
+        assert_eq!(TimeType::Duration.to_string(), "duration");
+
+        let fixed: FixedType = FixedType::new(10, 2).unwrap();
+        let named: TypeTag = TypeTag::from(QualifiedName::new("money.Amount").unwrap());
+        let nested: TypeTag = TypeTag::map(
+            TypeTag::from(GeneralType::String),
+            TypeTag::from(fixed)
+                .to_array(NonZeroU32::new(3).unwrap())
+                .to_list()
+                .to_set()
+                .to_option(),
+        );
+        assert_eq!(named.to_string(), "money.Amount");
+        assert_eq!(
+            nested.to_string(),
+            "map<string, option<set<[][3]fixed<10, 2>>>>"
+        );
+
+        let mut tags: Vec<TypeTag> = vec![
+            TypeTag::from(TimeType::Date),
+            TypeTag::from(GeneralType::Boolean),
+            TypeTag::from(IntegerType::SignedInt8),
+            TypeTag::from(IntegerType::UnsignedInt8),
+        ];
+        tags.sort();
+        assert_eq!(
+            tags,
+            vec![
+                TypeTag::from(GeneralType::Boolean),
+                TypeTag::from(IntegerType::UnsignedInt8),
+                TypeTag::from(IntegerType::SignedInt8),
+                TypeTag::from(TimeType::Date),
+            ]
+        );
     }
 }
