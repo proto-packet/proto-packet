@@ -1,7 +1,7 @@
 use crate::TypeTag;
 
 /// An element with a type tag.
-pub trait WithTypeTag: Sized {
+pub trait WithTypeTag {
     /// Gets the type tag.
     fn type_tag(&self) -> &TypeTag;
 
@@ -10,7 +10,10 @@ pub trait WithTypeTag: Sized {
 
     /// Sets the `type_tag`. Returns the element itself.
     #[must_use]
-    fn with_type_tag(mut self, type_tag: TypeTag) -> Self {
+    fn with_type_tag(mut self, type_tag: TypeTag) -> Self
+    where
+        Self: Sized,
+    {
         self.set_type_tag(type_tag);
         self
     }
@@ -23,7 +26,10 @@ pub trait WithTypeTag: Sized {
 
     /// Sets if the element `is_boxed`. Returns the element itself.
     #[must_use]
-    fn with_boxed(mut self, is_boxed: bool) -> Self {
+    fn with_boxed(mut self, is_boxed: bool) -> Self
+    where
+        Self: Sized,
+    {
         self.set_boxed(is_boxed);
         self
     }

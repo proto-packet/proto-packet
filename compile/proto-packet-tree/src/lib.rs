@@ -58,3 +58,34 @@ impl_with_reserved!(Variant, cases);
 
 impl_with_type_tag!(MessageField);
 impl_with_type_tag!(StructField);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn with_traits_are_dyn_compatible() {
+        let mut message: Message = Message::new(TypeName::new("Note").unwrap()).with_comment("doc");
+        let comments: &dyn WithComments = &message;
+        assert_eq!(comments.comments(), &["doc".to_string()]);
+
+        let config: &mut dyn WithConfig = &mut message;
+        assert!(config.config().is_empty());
+
+        let deprecated: &mut dyn WithDeprecated = &mut message;
+        deprecated.set_deprecated(true);
+        assert!(deprecated.is_deprecated());
+
+        let reserved: &mut dyn WithReserved = &mut message;
+        assert!(reserved.reserved().is_empty());
+
+        let mut field: StructField = StructField::new(
+            FieldName::new("value").unwrap(),
+            TypeTag::from(GeneralType::Boolean),
+        );
+        let typed: &mut dyn WithTypeTag = &mut field;
+        typed.set_boxed(true);
+        assert!(typed.is_boxed());
+        assert_eq!(typed.type_tag(), &TypeTag::from(GeneralType::Boolean));
+    }
+}

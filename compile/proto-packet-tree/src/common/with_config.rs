@@ -1,7 +1,7 @@
 use crate::Config;
 
 /// An element with a config.
-pub trait WithConfig: Sized {
+pub trait WithConfig {
     /// Gets the config.
     fn config(&self) -> &Config;
 
@@ -10,7 +10,10 @@ pub trait WithConfig: Sized {
 
     /// Sets the `config`. Returns the element itself.
     #[must_use]
-    fn with_config(mut self, config: Config) -> Self {
+    fn with_config(mut self, config: Config) -> Self
+    where
+        Self: Sized,
+    {
         self.set_config(config);
         self
     }
