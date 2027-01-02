@@ -46,6 +46,7 @@ impl Variant {
     }
 
     /// Gets the case with the `name`.
+    #[must_use]
     pub fn case_with_name(&self, name: &str) -> Option<&VariantCase> {
         self.cases
             .iter()
@@ -53,6 +54,7 @@ impl Variant {
     }
 
     /// Gets the case with the `tag_number`.
+    #[must_use]
     pub fn case_with_tag_number(&self, tag_number: NonZeroU16) -> Option<&VariantCase> {
         self.cases
             .iter()

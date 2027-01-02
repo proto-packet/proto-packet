@@ -227,24 +227,7 @@ impl SchemaWriter {
 
     /// Gets the schema text of the `type_tag`. (ex: `map<string, []u8>`)
     pub fn type_tag_text(&self, type_tag: &TypeTag) -> String {
-        match type_tag {
-            TypeTag::General(general) => general.name().to_string(),
-            TypeTag::Integer(integer) => integer.name().to_string(),
-            TypeTag::Float(float) => float.name().to_string(),
-            TypeTag::Fixed(fixed) => fixed.to_string(),
-            TypeTag::Probability(probability) => probability.name().to_string(),
-            TypeTag::Time(time) => time.name().to_string(),
-            TypeTag::Named(name) => name.to_string(),
-            TypeTag::List { base } => format!("[]{}", self.type_tag_text(base)),
-            TypeTag::Array { len, base } => format!("[{len}]{}", self.type_tag_text(base)),
-            TypeTag::Set { base } => format!("set<{}>", self.type_tag_text(base)),
-            TypeTag::Map { key, value } => format!(
-                "map<{}, {}>",
-                self.type_tag_text(key),
-                self.type_tag_text(value)
-            ),
-            TypeTag::Option { base } => format!("option<{}>", self.type_tag_text(base)),
-        }
+        type_tag.to_string()
     }
 }
 

@@ -18,7 +18,7 @@ impl Reserved {
 
     /// Checks if nothing is reserved.
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.tag_ranges.is_empty() && self.names.is_empty()
     }
 }
@@ -65,6 +65,7 @@ impl Reserved {
     //! Names
 
     /// Gets the names.
+    #[must_use]
     pub fn names(&self) -> &[String] {
         self.names.as_slice()
     }

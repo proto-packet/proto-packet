@@ -36,7 +36,7 @@ impl StructField {
     /// # Note
     /// - Only the outer `option` makes the field optional. (ex: `option<option<u8>>`)
     #[must_use]
-    pub fn is_optional(&self) -> bool {
+    pub const fn is_optional(&self) -> bool {
         matches!(self.type_tag, TypeTag::Option { .. })
     }
 

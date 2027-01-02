@@ -29,6 +29,7 @@ impl DependencyFile {
     ///
     /// # Note
     /// - A dependency of a dependency is mounted in it. (ex: `cards.core`)
+    #[must_use]
     pub const fn mount(&self) -> &ModPath {
         &self.mount
     }

@@ -10,7 +10,7 @@ macro_rules! impl_type {
     ) => {
         $(#[$type_meta])*
         #[must_use]
-        #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
+        #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
         pub enum $type {
             $($(#[doc = $doc])+ $variant,)*
         }
@@ -26,6 +26,7 @@ macro_rules! impl_type {
             //! Construction
 
             /// Gets the type from the `name`.
+            #[must_use]
             pub fn from_name(name: &str) -> Option<Self> {
                 match name {
                     $($name => Some(Self::$variant),)*
@@ -38,6 +39,7 @@ macro_rules! impl_type {
             //! Properties
 
             /// Gets the name.
+            #[must_use]
             pub const fn name(self) -> &'static str {
                 match self {
                     $(Self::$variant => $name,)*
@@ -45,10 +47,17 @@ macro_rules! impl_type {
             }
 
             /// Gets the description. (ex: `An unsigned 8-bit integer.`)
+            #[must_use]
             pub fn description(self) -> &'static str {
                 match self {
                     $(Self::$variant => concat!($($doc),+).trim_start(),)*
                 }
+            }
+        }
+
+        impl ::std::fmt::Display for $type {
+            fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+                f.write_str(self.name())
             }
         }
     };

@@ -33,7 +33,8 @@ impl SubService {
     //! Properties
 
     /// Gets the name of its service.
-    pub fn service_name(&self) -> &QualifiedName {
+    #[must_use]
+    pub const fn service_name(&self) -> &QualifiedName {
         &self.service_name
     }
 }

@@ -40,6 +40,7 @@ impl Struct {
     }
 
     /// Gets the field with the `name`.
+    #[must_use]
     pub fn field_with_name(&self, name: &str) -> Option<&StructField> {
         self.fields
             .iter()

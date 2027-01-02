@@ -29,6 +29,7 @@ impl QualifiedName {
     //! Construction
 
     /// Creates a new qualified name with the `mod_path` and the `type_name`.
+    #[must_use]
     pub fn from_parts(mod_path: ModPathRef<'_>, type_name: TypeNameRef<'_>) -> Self {
         Self {
             value: format!("{mod_path}.{type_name}"),
@@ -78,6 +79,7 @@ impl QualifiedName {
     //! Properties
 
     /// Gets the mod path.
+    #[must_use]
     pub fn mod_path(&self) -> Option<ModPathRef<'_>> {
         self.to_ref().mod_path()
     }
@@ -87,6 +89,7 @@ impl<'a> QualifiedNameRef<'a> {
     //! Properties
 
     /// Gets the mod path.
+    #[must_use]
     pub fn mod_path(self) -> Option<ModPathRef<'a>> {
         let (mod_path, _): (Option<&str>, &str) = split(self.value);
         mod_path.map(|mod_path: &str| {
@@ -96,6 +99,7 @@ impl<'a> QualifiedNameRef<'a> {
     }
 
     /// Gets the type name.
+    #[must_use]
     pub fn type_name(self) -> TypeNameRef<'a> {
         let (_, type_name): (Option<&str>, &str) = split(self.value);
         // SAFETY: `QualifiedName` validates its suffix after the last `.` as a `TypeName`.

@@ -32,12 +32,12 @@ impl ServiceCall {
     //! Type Tags
 
     /// Gets the type tag of the request.
-    pub fn request(&self) -> &TypeTag {
+    pub const fn request(&self) -> &TypeTag {
         &self.request
     }
 
     /// Gets the type tag of the response.
-    pub fn response(&self) -> &TypeTag {
+    pub const fn response(&self) -> &TypeTag {
         &self.response
     }
 }

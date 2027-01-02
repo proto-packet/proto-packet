@@ -30,7 +30,7 @@ impl Config {
 
     /// Checks if there are no values.
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.values.is_empty()
     }
 
