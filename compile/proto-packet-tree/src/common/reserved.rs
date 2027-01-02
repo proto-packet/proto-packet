@@ -5,7 +5,8 @@ use std::num::NonZeroU16;
 /// The tag numbers and the names that can't be used.
 ///
 /// # Contract
-/// - No two ranges share a tag number, and no two names are the same.
+/// - No two ranges share a tag number.
+/// - No two names are the same.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug, Default)]
 pub struct Reserved {

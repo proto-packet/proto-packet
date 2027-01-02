@@ -176,7 +176,7 @@ impl Display for TreeError {
                 write!(f, "duplicate import name `{type_name}`")
             }
             Self::ImportNameConflict { type_name } => {
-                write!(f, "the name `{type_name}` is imported & declared")
+                write!(f, "the name `{type_name}` is imported and declared")
             }
             Self::DuplicateConfig { config_name } => {
                 write!(f, "duplicate config `{config_name}`")
